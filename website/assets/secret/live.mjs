@@ -7,6 +7,9 @@
  *                            card only with 'ready', and with 'error' what went wrong
  *                            'person': it is for one person, and no key is there yet
  *     limit, name            the most bytes, and the name of the file
+ *     pause, gap             milliseconds: how long nobody types before it is made, and the least time from the start of one picture to the start of the next, also for a switch
+ *     still                  the picture from before stays as it looks until the next one is there, without its corner marks, so that no reader of ours can read it either.
+ *                            Only a drawing has such marks: for a QR code or a plain code it is always the coarse copy, with the code painted over. Without `still` the coarse copy stands there, which says more clearly that the picture is not the message any more
  *     taken(card, how)       somebody took the picture without a button of the page: 'drag', or 'menu' when they opened the menu of the right button on it
  *   live.set(what, { soon })   what the person has chosen now. soon: do not wait for a pause, for a switch or a button. The same `what` again changes nothing
  *     what = { text, words, days, template, kind, artwork, person }
@@ -17,16 +20,18 @@
  *                  is of the file, and mark gives the bytes of the picture. Such a card has no block of text
  *   live.ready()               a promise for the card of what is chosen now, never of something from before. It starts at once, without the pause. When there is
  *                              nothing to make, it is refused with the state as its code. A card that is older than ten minutes is made again, for its end date
+ *   live.uncover()             the copy goes, for a page that is being left
  *   live.state(), live.clear()   clear() lets go of the text, the words and the picture
  *   card = { file, bytes, block, words, endsAt, at }. bytes: of the file. block: the encrypted text, or '' for another kind of card
  *
  * Nothing leaves the page and nothing is stored. Every making is a new seal(), with a new salt, key and IV. Drawing and check are done in pieces (drawn/softly.mjs), and thrown away
- * when something has changed meanwhile. Each card is read back before it is ready. From the first change on, the picture from before cannot be taken: the <img> is empty, under a coarse
- * copy (.live-cover) that no reader can read. The place around the <img> has position: relative. */
+ * when something has changed meanwhile. Each card is read back before it is ready. From the first change on, the picture from before cannot be taken: the <img> is empty, under a copy
+ * (.live-cover) that our reader finds nothing in: for a QR code or a plain code a coarse one with the code painted over, for a drawing a coarse one, or a sharp one with no corner marks (`still`). A test
+ * gives the copy of every kind to our reader. The place around the <img> has position: relative. */
 import { seal, inspect, tidy, toText } from './api.mjs'
 import { readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
-import { drawCard } from './card.mjs'
+import { drawCard, noCode, WIDTH } from './card.mjs'
 import { messageDrawing, cardAlt } from './message-card.mjs'
 import { reading, CORNERS, SCALE } from './drawn/engine.mjs'
 import { softly } from './drawn/softly.mjs'
@@ -94,13 +99,18 @@ export async function makePair(what, goOn = () => true) {
     }
     return out
 }
+/** Paints over the four corner marks of a drawing, without which no reader finds the message. */
+function noCorners(ctx, scale) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    for (const [x, y] of CORNERS) { const [r, g, b] = ctx.getImageData((x + 60) * scale, y * scale, 1, 1).data; ctx.fillStyle = `rgb(${r},${g},${b})`; ctx.fillRect((x - 58) * scale, (y - 58) * scale, 116 * scale, 116 * scale) }
+}
 /** The same card with made-up bytes, and the word Example across it. Its four corner marks are painted over, or its code is left out, so no reader takes it for a message. */
 async function example(what, goOn) {
     const canvas = document.createElement('canvas'), { kind } = what, drawn = kind.shape === 'drawn', bytes = Uint8Array.from({ length: 72 }, (_, i) => i * 73 + i * i * 17 + 43 & 255)
     try {
         const alt = await draw(canvas, bytes, what.days ? new Date(Date.now() + what.days * DAY) : null, { ...what, kind: drawn ? kind : { ...kind, draw() {} } }, goOn); if (!alt) return null
         const ctx = canvas.getContext('2d'), { width, height } = canvas, at = drawn ? height * .5 : height * .715
-        if (drawn) for (const [x, y] of CORNERS) { const [r, g, b] = ctx.getImageData((x + 60) * SCALE, y * SCALE, 1, 1).data; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgb(${r},${g},${b})`; ctx.fillRect((x - 58) * SCALE, (y - 58) * SCALE, 116 * SCALE, 116 * SCALE) }
+        if (drawn) noCorners(ctx, SCALE)
         ctx.setTransform(1, 0, 0, 1, width / 2, at); ctx.rotate(-.1); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(-width * .36, -95, width * .72, 190, 40); ctx.fill()
         ctx.fillStyle = '#0B1F33'; ctx.font = '800 136px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Example', 0, 6, width * .66)
         const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'))
@@ -108,8 +118,8 @@ async function example(what, goOn) {
     } finally { canvas.width = canvas.height = 0 }
 }
 
-export function keepCard({ image, changed = () => {}, taken = () => {}, pause = PAUSE, limit = LIMIT, name = 'send-picture.png' }) {
-    let what = null, key = '', turn = 0, job = null, card = null, timer, state = '', url = '', shown = '', real = false          // real: a message stands in the image, and not an example
+export function keepCard({ image, changed = () => {}, taken = () => {}, pause = PAUSE, gap = 0, still = false, limit = LIMIT, name = 'send-picture.png' }) {
+    let what = null, key = '', turn = 0, job = null, card = null, timer, last = -Infinity, state = '', url = '', shown = '', drawn = false, real = false          // real: a message stands in the image, and not an example
     const cover = Object.assign(document.createElement('canvas'), { className: 'live-cover' }); cover.setAttribute('aria-hidden', 'true')
     const same = w => JSON.stringify([w.text, w.words, w.days, w.template.id, w.template.title, w.kind.id, w.artwork, w.person === null ? 0 : w.person?.print, w.as?.id])
     function tell(now, more) { state = now; image.dataset.state = now; changed(now, more) }
@@ -121,23 +131,28 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
     /** The corner marks of a card are 1 pixel thin at this size, and a reader needs more. */
     function hide() {
         if (!real) return
-        cover.width = 150; cover.height = 188; const ctx = cover.getContext('2d'); ctx.imageSmoothingQuality = 'high'
-        try { ctx.drawImage(image, 0, 0, 150, 188) } catch { /* it was not there yet */ }
+        const calm = still && drawn; cover.className = calm ? 'live-cover still' : 'live-cover'; cover.width = calm ? 800 : 150; cover.height = calm ? 1000 : 188; const ctx = cover.getContext('2d'); ctx.imageSmoothingQuality = 'high'
+        try { ctx.drawImage(image, 0, 0, cover.width, cover.height); if (calm) noCorners(ctx, cover.width / image.naturalWidth * SCALE); else if (!drawn) noCode(ctx, cover.width / WIDTH) } catch { cover.width = 0 /* it was not there yet, or it could not be painted over: then nothing stands there */ }
         image.before(cover); image.removeAttribute('src'); image.alt = ''; URL.revokeObjectURL(url); url = ''; real = false
     }
-    async function show(why) {
+    /** How long to wait now: for a pause in the typing, and until the last picture was begun `gap` ago. */
+    const wait = soon => Math.max(soon ? 0 : pause, last + gap - performance.now(), 0)
+    async function show(why, soon) {
         const mine = turn, looks = same({ ...what, text: '', words: what.words && 'x' })
-        if (shown !== looks) { const got = await example(what, () => mine === turn).catch(() => null); if (mine !== turn) return; if (got) { shown = looks; await put(got.blob, got.alt, false); if (mine !== turn) return } }
+        if (shown !== looks) {
+            if (gap && (shown || url)) { await new Promise(ok => { timer = setTimeout(ok, wait(soon)) }); if (mine !== turn) return }          // the first one at once
+            last = performance.now(); const got = await example(what, () => mine === turn).catch(() => null); if (mine !== turn) return; if (got) { shown = looks; await put(got.blob, got.alt, false); if (mine !== turn) return }
+        }
         tell(why)
     }
     function begin() {
         clearTimeout(timer)
         if (job?.turn === turn) return job.done
-        const mine = turn, goOn = () => mine === turn
+        const mine = turn, goOn = () => mine === turn; last = performance.now()
         const done = (async () => {
             try {
                 const got = await make(what, goOn, name); if (!got || !goOn()) return
-                shown = ''; await put(got.file, got.alt, true); if (!goOn()) return
+                shown = ''; drawn = what.kind.shape === 'drawn'; await put(got.file, got.alt, true); if (!goOn()) return
                 card = got; tell('ready', card)
             } catch (e) { if (goOn()) { job = null; tell('error', e); throw e } }
         })()
@@ -155,8 +170,9 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
         set(next, { soon = false } = {}) {
             const now = same(next); if (now === key) return
             key = now; drop(); what = { ...next }
-            const why = problem(what, limit); if (why) { if (state !== why) tell('making'); return void show(why) }
-            tell('making'); later(soon ? 0 : pause)
+            if (!next.text.trim()) cover.remove()          // the message was taken away, so its copy goes at once too (security, on #666)
+            const why = problem(what, limit); if (why) { if (state !== why) tell('making'); return void show(why, soon) }
+            tell('making'); later(wait(soon))
         },
         async ready() {
             for (;;) {
@@ -169,6 +185,7 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
         },
         /** The card, when it is there already and is not too old. */
         now: () => card && !old() ? card : null,
+        uncover() { cover.remove(); cover.width = 0 },
         clear() { drop(); what = null; key = shown = ''; if (url) URL.revokeObjectURL(url); url = ''; real = false; cover.remove(); cover.width = 0; image.removeAttribute('src'); image.alt = ''; state = ''; delete image.dataset.state },
     }
 }

@@ -60,6 +60,14 @@ describe('home: what you give to the home page, and where it sends you', { concu
             const v = await open(), { page } = v; await give(page); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.waitForSelector('#given:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => document.activeElement.id), 'phrase')
             assert.doesNotMatch(await page.innerText('main'), /once more/); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'the note was read once'); assert.ok(!page.url().includes('#')); assert.ok(!v.sent?.some(x => x.includes('evil.png'))); await quiet(v, ours)
         })
+    test('while somebody types a secret the picture stands still, and its copy goes at once when the box is emptied or the page starts again (issue 666)', async () => {
+        const v = await visitor({ viewport: { width: 1280, height: 800 } }), { page } = v, state = s => page.waitForSelector(`#live-card[data-state=${s}]`, { timeout: WAIT }), covers = () => page.locator('.live-cover').count()
+        await page.goto(origin + '/'); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT })
+        const typed = async () => { await page.locator('#start-text').isVisible() ? await page.fill('#start-text', 'tulip ladder') : await page.fill('#secret-text', 'tulip ladder'); await state('ready'); await page.type('#secret-text', 'x'); assert.equal(await page.locator('.live-cover.still').count(), 1) }
+        await typed(); await page.fill('#secret-text', ''); assert.equal(await covers(), 0, 'the box is empty'); await state('example')
+        await typed(); await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))); assert.deepEqual(await page.evaluate(() => [document.querySelectorAll('.live-cover').length, document.querySelector('#live-card').getAttribute('src'), document.querySelector('#secret-text').value]), [0, null, ''], 'kept for Back: nothing of it stands there'); await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await state('example')
+        await typed(); await page.click('#start-again'); assert.equal(await covers(), 0, 'a new start'); await v.context.close()
+    })
     test('while somebody types a secret the picture is the message: it comes with the first key and not before, on a computer beside the box and on a phone between the field and the button; Copy gives it, the words come, and it counts once (issue 406)', async () => {
         for (const [width, height] of [[1280, 800], [390, 844]]) {
             const v = await visitor({ viewport: { width, height }, clipboard: true }), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); await countSteps(v.context); await v.context.grantPermissions(['clipboard-read', 'clipboard-write'])

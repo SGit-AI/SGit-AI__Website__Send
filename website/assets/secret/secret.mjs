@@ -174,7 +174,7 @@ const FORM = () => ({ text: $('secret').value, words: $('lock').checked ? $('wor
 /** The one picture on the page, always of what stands in the form, see live.mjs. */
 /** The line for a friend, in the language of the page: as forFriend() of ../app/ui.js, which this page does not load. */
 const forFriend = text => text.split('\n').map(x => globalThis.sgWords?.(x) ?? x).join('\n')
-const live = keepCard({ image: $('card'), changed: drawCard, taken: (card, how) => how === 'drag' ? took(card, 'You dragged the picture out of this page.') : hold(card) })
+const live = keepCard({ image: $('card'), pause: 900, gap: 1000, still: true, changed: drawCard, taken: (card, how) => how === 'drag' ? took(card, 'You dragged the picture out of this page.') : hold(card) })
 /** What is in the form goes into the picture. A key waits for a pause, and a switch or another choice does not. */
 const feed = soon => { if (now === 'make') live.set(FORM(), { soon }) }
 const SAYS = { example: 'An example, until you type', making: 'Making it', ready: 'Ready. This is your message.', long: 'Too long, so there is no picture', words: 'The passphrase is empty', easy: 'The passphrase is too easy', error: 'There is no picture' }
@@ -623,7 +623,7 @@ else {
     // persisted: the browser may keep this page as it is, for Back. Then what a sender made stays in memory, and off the page until they are back. All the rest goes now.
     addEventListener('pagehide', e => {
         if (!e.persisted) return clear()
-        clearReceived(); leaveStep(); away()
+        live.uncover(); clearReceived(); leaveStep(); away()          // no copy of a picture stands there when they come back
     })
     addEventListener('pageshow', e => {
         if (!e.persisted) return

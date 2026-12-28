@@ -356,7 +356,7 @@ let live = null, waking = null, counted = false
 function wake() {
     if (liveBox.dataset.on !== 'yes') { liveBox.dataset.on = 'yes'; if (job.what) $('#go-row').before(liveBox); liveBox.classList.remove('hidden') }
     return waking ??= import('../secret/live.mjs').then(m => {
-        live = m.keepCard({ image: $('#live-card'), limit: ROOM, name: 'send-secret.png', changed: state => { liveSays.textContent = SAYS[state] ?? '' }, taken: (card, way) => { if (way === 'drag') hand('drag') } }); awake = true; signFor(); feed(true); return live
+        live = m.keepCard({ image: $('#live-card'), limit: ROOM, name: 'send-secret.png', pause: 900, gap: 1000, still: true, changed: state => { liveSays.textContent = SAYS[state] ?? '' }, taken: (card, way) => { if (way === 'drag') hand('drag') } }); awake = true; signFor(); feed(true); return live
     }).catch(e => { waking = null; liveBox.classList.add('hidden'); throw e })
 }
 function wakeUp() { if (what() === 'secret' && !el.form.classList.contains('hidden')) wake().catch(() => {}) }
@@ -619,7 +619,7 @@ addEventListener('hashchange', arrive)
 /** The access key can come while this page is open: in another tab, or in Settings and back again. */
 const keyAgain = () => { const now = settings(send); if (now.endpoint === cfg.endpoint && now.token !== cfg.token) { cfg.token = now.token; if (cfg.token && !viaChosen && (google.radio.checked || pictureWay.checked)) transfer.checked = true; draw() } }      // a key that comes now: through Send, unless Google was chosen by the person (issue 385)
 addEventListener('storage', keyAgain); addEventListener('pageshow', keyAgain)
-addEventListener('pagehide', e => { el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren(); if (!e.persisted) { looked?.close?.(); over?.close() } })       // the picture and the text go too
+addEventListener('pageshow', e => { if (e.persisted) feed(true) }); addEventListener('pagehide', e => { live?.clear(); el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren(); if (!e.persisted) { looked?.close?.(); over?.close() } })       // the picture and the text go too
 const fill = () => { if (job.text) el.secret.value = job.text; count() }
 if (job.what) $(`input[name=what][value=${job.what}]`).checked = true
 fill()

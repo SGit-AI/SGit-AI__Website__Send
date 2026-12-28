@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -134,11 +134,12 @@ Encrypt and send Share the picture Save the picture
 
 Cancel
 
+Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. [More about this](/learn/security/#google-drive)
 What Send can see
 
 Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
 
-**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
+**What Send can see in your Drive:** only files that were made with this sign-in, and nothing else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
 
 For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 

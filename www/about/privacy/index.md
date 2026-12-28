@@ -2,7 +2,7 @@
 
 > send.sgit.ai counts page views and seven steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -49,6 +49,18 @@ No name, email, account or internet address. A second random number, new each ti
 Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
 **How long we keep it:** we keep the notes and the daily totals for as long as this site runs. Notes sent before 29 December 2026 are taken out of our records after 400 days, as this page promised then; the vault keeps a history, so older versions of it still hold them. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
+
+## If you use your own Google Drive
+
+Your browser talks to Google itself. We get no sign-in, no file, no file name, and nothing about your Google account.
+
+- **Your sign-in** is kept in this browser, encrypted, for up to an hour. It is deleted when you disconnect, when you sign out of your identity or delete it, and when you remove everything of Send from this browser. When its hour is over it is of no use, and the next page of that identity that needs Google deletes it.
+
+- **Your name, email address and photo** come from Google, so that you see which account you use. They stay in the page, and are gone when it closes.
+
+- **The encrypted file** is in your Drive until you remove it. Google holds it, and can see its size, its date and who fetches it. It has a name that Send makes up, and not the name of your file.
+
+What Send and our other sites can see in your Drive is on [the page about security](/learn/security/#google-drive).
 
 ## See it, or switch it off
 

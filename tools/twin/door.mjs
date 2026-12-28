@@ -40,7 +40,7 @@ export function signIn(address, win) {
         back.postMessage(how === 'yes' ? { from: 'google', state, token, expires: '3599', scope } : { from: 'google', state, error: 'access_denied' }); setTimeout(() => back.close(), 1000)
     }
     box.className = 'twin-google'; title.id = 'twin-google'; box.setAttribute('aria-labelledby', title.id); title.textContent = 'Here Google asks you to sign in'
-    text.textContent = 'This is a trial copy, so no account is needed, and Google is not asked. Send would get the right to see and change only the files that it makes.'
+    text.textContent = 'This is a trial copy, so no account is needed, and Google is not asked. Send would get the right to see and change only files that were made with this sign-in.'
     row.className = 'row-actions'
     for (const [how, words] of [['yes', 'Agree'], ['no', 'Say no'], ['closed', 'Close the window']]) { const b = document.createElement('button'); b.type = 'button'; b.className = how === 'yes' ? 'btn' : 'btn secondary'; b.textContent = words; b.dataset.twin = how; b.addEventListener('click', () => end(how)); row.append(b) }
     box.append(title, text, row); box.addEventListener('cancel', e => { e.preventDefault(); end('closed') }); document.body.append(box); box.showModal()

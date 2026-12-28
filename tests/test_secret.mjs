@@ -861,6 +861,24 @@ describe('live: what stands on the page is the message (issue 406)', { concurren
         await live(page, 'long'); assert.equal(await page.locator('.live-cover').count(), 0); await put(page, 'new'); await live(page); assert.equal(await page.locator('.live-cover').count(), 0)
         await page.evaluate(() => { CanvasRenderingContext2D.prototype.fillText = () => { throw new Error('no') } }); await put(page, ''); await live(page, 'example'); assert.equal(await src(page), null, 'the example could not be drawn, and the older picture is still gone')
     })
+    test('while one types the picture stands still, and its copy goes at once when the secret is taken away: the box emptied, a new start, the page left (issue 666)', async () => {
+        const { page } = await visitor(); await sender(page); await page.uncheck('#lock'); const still = page.locator('.live-cover.still'), count = () => page.evaluate(() => document.querySelectorAll('.live-cover').length)
+        const typed = async () => { await put(page, TEXT); await live(page); await page.type('#secret', 'x'); assert.equal(await still.count(), 1); assert.equal(await still.evaluate(c => getComputedStyle(c).opacity), '1') }
+        await typed(); await page.evaluate(() => { const i = document.getElementById('card'); window.made = 0; new MutationObserver(() => { if (i.src) window.made++ }).observe(i, { attributeFilter: ['src'] }) })
+        for (const c of 'abcdef') { await page.keyboard.type(c); await page.waitForTimeout(450) } assert.equal(await page.evaluate(() => window.made), 0, 'none while one types'); await live(page); assert.equal(await page.evaluate(() => window.made), 1)
+        await typed(); await page.fill('#secret', ''); assert.equal(await count(), 0, 'the box is empty'); await live(page, 'example')
+        await typed(); await page.evaluate(() => { dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); window.left = document.querySelectorAll('.live-cover').length; dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })) }); assert.equal(await page.evaluate(() => window.left), 0, 'kept for Back: the copy is gone before the page is seen again'); await live(page)
+        await typed(); await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }))); assert.equal(await count(), 0, 'the page is left')
+    })
+    test('a QR code and a plain code can be read without corner marks, so the copy over them has the code painted over (issue 666)', async () => {
+        const { page } = await visitor(), b = await visitor(); await sender(page); await page.uncheck('#lock')
+        const kinds = await page.evaluate(() => [...document.querySelectorAll('input[name=kind]')].map(i => i.value)); assert.ok(kinds.length > 1, 'there are other kinds')
+        for (const kind of kinds) {
+            await page.evaluate(k => { const i = document.querySelector(`input[name=kind][value="${k}"]`); i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })) }, kind); await put(page, TEXT); await live(page); await page.type('#secret', 'x')
+            const [name, width, png] = await page.evaluate(() => { const c = document.querySelector('.live-cover'); return [c.className, c.width, c.toDataURL().split(',')[1]] }); assert.deepEqual([name, width], kind === 'drawn' ? ['live-cover still', 800] : ['live-cover', 150], kind)
+            await b.page.goto('about:blank'); await b.page.goto(base); await choose(b.page, Buffer.from(png, 'base64')); await b.page.waitForSelector('#open-error p')
+        }
+    })
     test('the switch for the passphrase gives another picture at once: one that needs the words, or one that does not, and the line on it says which', async () => {
         const v = await visitor(), { page } = v, b = await visitor(); await v.context.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
         await sender(page); await live(page, 'example'); assert.match(await page.getAttribute('#card', 'alt'), /It asks for the words/); await page.uncheck('#lock'); await page.waitForFunction(() => /Whoever has this can read it/.test(document.getElementById('card').alt)); await live(page, 'example'); await page.check('#lock')

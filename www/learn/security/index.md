@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -57,10 +57,12 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 |---|---|
 | We | Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself |
 | Google | The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time |
-| Send, in your browser | One permission, to the files that Send made. With it, Send cannot see the rest of your Drive. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
+| Send, in your browser | One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
 | Anyone with the link, or with the address in the picture | The encrypted file. Only the key opens it |
 
-The sign-in is kept in the memory of the page, never in storage, and it ends within the hour. To disconnect makes the page forget it at once; at Google it ends by itself within the hour. "Remove Send from my Google account" ends the permission of Send on every device. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
+The other sites of ours that are set up for this sign-in: [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/).
+
+The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this identity; at Google it ends by itself within the hour. "End the permission at Google" takes it from Send and from our other sites that use the same sign-in, on every device. Google may take a short while. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
 
 ## Two secrets that must not be confused
 

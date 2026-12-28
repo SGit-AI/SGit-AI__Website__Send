@@ -24,7 +24,13 @@ for (const [lang, options] of [['English', {}], ['Portuguese', PT]]) for (const 
     await on(page, 'read'); await on(page, 'read-next')
     const next = page.locator('#read-next-link'), [b, text] = await Promise.all([next.boundingBox(), page.locator('#read-text').boundingBox()])
     assert.equal(await next.innerText(), lang === 'English' ? WORDS[kind] : pt(WORDS[kind])); assert.equal(await next.getAttribute('href'), kind === 'card' ? '/tools/cards/' : '/secret/share/')
+    // its words stand in the middle of it, and it is no further from the two buttons above than they are high (issue 606)
+    const at = await page.evaluate(() => { const a = document.querySelector('#read-next-link'), r = document.createRange(); r.selectNodeContents(a); const w = r.getBoundingClientRect(), b = a.getBoundingClientRect(), up = document.querySelector('#copy-secret').getBoundingClientRect(); return { above: w.top - b.top, below: b.bottom - w.bottom, left: w.left - b.left, right: b.right - w.right, gap: b.top - up.bottom } })
+    assert.ok(Math.abs(at.above - at.below) <= 2 && Math.abs(at.left - at.right) <= 2, JSON.stringify(at)); assert.ok(at.gap >= 8 && at.gap <= 24, `the gap above it: ${at.gap}`)
     assert.ok(b.y + b.height <= 844, `in the first screen: ${Math.round(b.y + b.height)}`); assert.ok(b.y >= text.y + text.height, 'under what was opened, not over it')
+    // what Copy says stands right under Copy, and the next step after it
+    await page.evaluate(() => { navigator.clipboard.writeText = navigator.clipboard.write = async () => { throw new Error('no') } }); await page.click('#copy-secret'); await page.waitForFunction(() => document.querySelector('#read-status').textContent)
+    const [copy, says, then] = await Promise.all(['#copy-secret', '#read-status', '#read-next-link'].map(s => page.locator(s).boundingBox())); assert.ok(says.y - copy.y - copy.height < 20, `beside Copy: ${says.y - copy.y - copy.height}`); assert.ok(then.y - says.y - says.height >= 8, `the next step after it: ${then.y - says.y - says.height}`)
     assert.ok(await page.locator('#read-steps').isHidden(), 'no second next step'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 

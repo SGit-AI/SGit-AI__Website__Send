@@ -10,6 +10,8 @@ const A = await import(path.join(import.meta.dirname, '../website/assets/app/acc
 
 class Store { constructor(o = {}) { this.m = new Map(Object.entries(o)) } get length() { return this.m.size } key(i) { return [...this.m.keys()][i] ?? null } getItem(k) { return this.m.has(k) ? this.m.get(k) : null } setItem(k, v) { this.m.set(k, String(v)) } removeItem(k) { this.m.delete(k) } }
 const idb = () => ({ deleted: [], deleteDatabase(n) { this.deleted.push(n) } })
+/** The two databases of an identity: its keys, and the key of its sign-in with Google (#658). */
+const both = id => ['send.sgit.ai.keys.' + id, 'send.sgit.ai.google.' + id]
 const BEFORE = { 'send.sgit.ai.keyring.v1': '{"version":1,"entries":[{"id":"old","label":"from before"}]}', 'sgit.send.ui.theme': 'night' }
 const T0 = Date.parse('2026-12-26T13:00:00Z')
 
@@ -25,14 +27,14 @@ describe('accounts: which one, where its things are, and its end', () => {
         assert.equal(local.getItem('send.sgit.ai.keyring.v1'), BEFORE['send.sgit.ai.keyring.v1'], 'the keyring from before is not the account\'s')
         const other = new Store(), b = A.start('day', { local, session: other, now: T0 }); assert.equal(A.current({ local, session, now: T0, idb: db }).id, a.id, 'this tab keeps its own'); assert.equal(A.current({ local, session: other, now: T0, idb: db }).id, b.id); A.end(b.id, { local, session: other, idb: db })
         A.end(a.id, { local, session, idb: db }); assert.equal(A.current({ local, session, now: T0, idb: db }), null)
-        assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + b.id, 'send.sgit.ai.keys.' + a.id])
+        assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, [...both(b.id), ...both(a.id)])
     })
     test('a day: there before its end; after it, current() ends it before it returns, says so once, and leaves the rest alone', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('day', { local, session, now: T0 })
         A.current({ local, session, now: T0, idb: db }).storage.setItem('k', 'made in the account')
         assert.equal(A.current({ local, session, now: T0 + A.DAY - 1, idb: db }).id, a.id)
         assert.equal(A.current({ local, session, now: T0 + A.DAY, idb: db }), null, 'over: no account, and nothing of it to read')
-        assert.equal(local.getItem(A.prefix(a.id) + 'k'), null); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + a.id])
+        assert.equal(local.getItem(A.prefix(a.id) + 'k'), null); assert.deepEqual(db.deleted, both(a.id))
         assert.equal(A.endedBefore(local), a.until); assert.equal(A.endedBefore(local), null, 'said once')
         for (const [k, v] of Object.entries(BEFORE)) assert.equal(local.getItem(k), v)
     })
@@ -40,7 +42,7 @@ describe('accounts: which one, where its things are, and its end', () => {
         const local = new Store(BEFORE), session = new Store(), a = A.start('never', { local, session, now: T0 })
         A.current({ local, session, now: T0, idb: idb() }).storage.setItem('k', 'v')
         local.setItem(A.ACCOUNTS, JSON.stringify([{ ...a, ending: true }]))          // as if the tab closed after the mark
-        const db = idb(); assert.equal(A.current({ local, session, now: T0, idb: db }), null); assert.equal(local.getItem(A.prefix(a.id) + 'k'), null); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + a.id])
+        const db = idb(); assert.equal(A.current({ local, session, now: T0, idb: db }), null); assert.equal(local.getItem(A.prefix(a.id) + 'k'), null); assert.deepEqual(db.deleted, both(a.id))
     })
     test('two tabs: an account of one tab is only there, wins there, and ends with it; the other tab is in the browser\'s account', () => {
         const local = new Store(BEFORE), one = new Store(), two = new Store(), here = A.start('never', { local, session: one, now: T0 })
@@ -86,7 +88,7 @@ describe('accounts: which one, where its things are, and its end', () => {
         assert.throws(() => A.rename(a.id, '  ', { local, session: one }), e => e.code === 'ENAME')
         const b = A.start('never', { local, session: two, now: T0, name: 'Made-Up Wren' }); assert.equal(A.current({ local, session: one, now: T0, idb: db }).id, a.id); assert.equal(A.current({ local, session: two, now: T0, idb: db }).id, b.id)
         A.leave(b.id, { local, session: two, idb: db }); assert.equal(A.current({ local, session: two, now: T0, idb: db }), null, 'this tab signed out'); assert.equal(A.current({ local, session: one, now: T0, idb: db }).id, a.id, 'the other tab keeps its own')
-        assert.deepEqual(A.list(local).map(x => x.id), [a.id, b.id], 'signing out deletes nothing'); assert.deepEqual(db.deleted, [], 'no database dropped')
+        assert.deepEqual(A.list(local).map(x => x.id), [a.id, b.id], 'signing out deletes nothing'); assert.deepEqual(db.deleted, ['send.sgit.ai.google.' + b.id], 'its keys stay: only the key of its sign-in with Google goes (#658)')
         A.use(b.id, { local, session: two }); assert.equal(A.current({ local, session: two, now: T0, idb: db }).id, b.id); assert.throws(() => A.use('nobody', { local, session: two }), e => e.code === 'ENONE')
         const t = A.start('tab', { local, session: new Store(), now: T0 }); assert.equal(A.list(local).some(x => x.id === t.id), false, 'a tab identity is not in the list of this browser')
     })
@@ -99,17 +101,18 @@ describe('accounts: which one, where its things are, and its end', () => {
     test('what a closed tab left is swept by age; an open tab keeps its own; ending a tab identity removes its database (security round 235)', () => {
         const local = new Store(), one = new Store(), two = new Store(), db = idb()
         const a = A.start('tab', { local, session: one, now: T0, idb: db }), b = A.start('tab', { local, session: two, now: T0, idb: db })
+        assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google', 'send.sgit.ai.google'], 'each start drops only a sign-in with Google from before an identity (#658)')
         assert.equal(A.current({ local, session: one, now: T0, idb: db }).keys, `send.sgit.ai.keys.${a.id}`); A.current({ local, session: two, now: T0, idb: db })
-        A.current({ local, session: one, now: T0 + A.TAB_AGE + 1, idb: db }); assert.deepEqual(db.deleted, [`send.sgit.ai.keys.${b.id}`], 'the tab not seen for two days, not this one')
+        A.current({ local, session: one, now: T0 + A.TAB_AGE + 1, idb: db }); assert.deepEqual(db.deleted, both(b.id).reverse(), 'the tab not seen for two days, not this one')
         assert.deepEqual(Object.keys(JSON.parse(local.getItem(A.TABS))), [a.id])
-        A.end(a.id, { local, session: one, idb: db }); assert.deepEqual(db.deleted, [`send.sgit.ai.keys.${b.id}`, `send.sgit.ai.keys.${a.id}`]); assert.equal(local.getItem(A.TABS), '{}'); assert.equal(one.getItem(A.TAB), null)
+        A.end(a.id, { local, session: one, idb: db }); assert.deepEqual(db.deleted, [...both(b.id).reverse(), ...both(a.id)]); assert.equal(local.getItem(A.TABS), '{}'); assert.equal(one.getItem(A.TAB), null)
     })
     test('a tab that is open holds its lock, so its keys are never swept, however old; what nobody holds goes after the age (conductor)', async () => {
         const local = new Store(), one = new Store(), two = new Store(), db = idb(), held = new Set(), locks = { request: async (name, opts, f) => f(held.has(name) ? null : { name }) }
-        const a = A.start('tab', { local, session: one, now: T0, idb: db }); held.add(`send.sgit.ai.tab.${a.id}`)
+        const a = A.start('tab', { local, session: one, now: T0, idb: db }); assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google']); held.add(`send.sgit.ai.tab.${a.id}`)
         A.sweep({ local, session: two, now: T0 + 30 * 86400e3, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [], 'asleep for 30 days, still open: kept')
         held.clear(); A.sweep({ local, session: two, now: T0 + A.TAB_AGE - 1000, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [], 'not yet old enough')
-        A.sweep({ local, session: two, now: T0 + A.TAB_AGE + 1, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [`send.sgit.ai.keys.${a.id}`]); assert.equal(local.getItem(A.TABS), '{}')
+        A.sweep({ local, session: two, now: T0 + A.TAB_AGE + 1, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, both(a.id).reverse()); assert.equal(local.getItem(A.TABS), '{}')
     })
     test('a tab whose identity was swept while it slept is in no identity, and says so once (security round 235, 7)', () => {
         const local = new Store(), one = new Store(), a = A.start('tab', { local, session: one, now: T0, idb: idb() }); local.setItem(A.TABS, '{}')

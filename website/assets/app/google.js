@@ -1,5 +1,5 @@
 /* google.js: a locked file in a person's own Google Drive. Sign in, save, share, fetch, take back. No script of Google is loaded, and nothing goes through a server of ours. The one permission
- * is drive.file: the files that Send makes. The token lives in this module's memory: never in storage or a log. The bytes are locked already: this file knows no key and no file name.
+ * is drive.file: the files that Send makes. The token is in this module's memory, and encrypted in this browser until it ends (google-keep.mjs, #658): never in a log or an address. The bytes are locked already: this file knows no key and no file name.
  * It follows our own module, drive.google.tool.sovereignweb.site/api/v0.5.0/drive.mjs, with a small window in place of a redirect, and an upload that carries on. */
 import { GOOGLE } from './google-config.js'
 
@@ -41,9 +41,36 @@ export function parseGoogleLink(input) {
 
 // --- signing in ----------------------------------------------------------------------------------------------------
 
-let token = null, ends = 0, waiting = null
-const live = () => (token && Date.now() < ends - 30000 ? token : null)
+let token = null, ends = 0, waiting = null, kept = null, store = null          // kept: the id of what google-keep.mjs has of it, null when it is in this page alone. store: that module, once it is here
+/** Not with the page: who opens a file needs none of it. */
+const keeper = async () => {
+    if (!store) { const k = await import('./google-keep.mjs'); if (!store) { store = k; k.onChange(async what => { if (what === 'in') await take(); else if (kept) forget(); tellAll() }) } }
+    return store
+}
+const SIGNED = 'send.sgit.ai.google.signed'          // as in accounts.mjs
+/** Only a page whose policy lets it reach Google (policy.js) uses a kept sign-in. A closed page that has the code of sending, /use-cases/for-one-person/, never looks for one. */
+const mayKeep = !!document.querySelector('script[data-connect*="https://www.googleapis.com"]')
+const anyKept = () => { try { return mayKeep && [localStorage, sessionStorage].some(s => Object.keys(s).some(k => k.endsWith(SIGNED))) } catch { return false } }
+const forget = () => { token = null; ends = 0; me = null; kept = null }
+/** The token, while it may be used. When another tab signed out, what was kept is gone, and then this page forgets it too, also a page that slept and heard nothing. */
+function live() {
+    if (token && kept && store?.there() === false) forget()
+    if (token && Date.now() >= ends - 30000) { if (kept) store.drop(kept); forget() }
+    return token
+}
 export const isSignedIn = () => !!live()
+/** When this sign-in ends, for the page to say, or null. */
+export const until = () => live() && new Date(ends)
+
+/** A sign-in that this browser kept from another page. One of this page is never changed by another tab: a file that began in one Drive would be shared in another. */
+async function take() { const k = await (await keeper()).load(); if (k && !live() && k.ends - 30000 > Date.now()) { ({ token, ends } = k); kept = k.id; me = null } }
+/** Has this browser a sign-in? Known when this is done. Every request waits for it. */
+export const ready = configured() && anyKept() ? take().catch(() => {}) : Promise.resolve()
+const changed = new Set(), tellAll = () => { for (const f of changed) f() }
+/** f() after another tab signed in or out. */
+export const onChange = f => { changed.add(f) }
+// A page with no sign-in has not loaded google-keep.mjs. The browser tells it when another tab kept one, and take() finds out whether it is of this identity.
+if (configured() && mayKeep) addEventListener('storage', e => { if (e.newValue && e.key?.endsWith(SIGNED) && !live()) take().then(tellAll, () => {}) })
 
 /**
  * Call it straight from a click: a browser blocks a window that opens later. Google's page can cut the tie between the
@@ -62,7 +89,7 @@ export function signIn({ onClosed = () => {}, another = false } = {}) {
         const channel = new BroadcastChannel('send.sgit.ai.google.' + state)
         const look = setInterval(() => { if (win.closed) { clearInterval(look); onClosed() } }, 700)
         const late = setTimeout(() => end(new GoogleError('late', 'Google did not answer in time. Sign in again.')), PATIENCE)
-        const end = err => { clearInterval(look); clearTimeout(late); channel.close(); waiting = null; if (err) reject(err); else resolve() }
+        const end = err => { clearInterval(look); clearTimeout(late); channel.close(); waiting = null; if (err) return reject(err); const mine = token; (mayKeep ? keeper().then(k => k.save({ token, ends })) : Promise.resolve(null)).catch(() => null).then(id => { if (token === mine) kept = id; else if (id) store.drop(id); resolve() }) }          // signed out in the meantime: then it is not kept
         waiting = end
         channel.onmessage = e => {
             const m = e.data || {}
@@ -76,17 +103,17 @@ export function signIn({ onClosed = () => {}, another = false } = {}) {
 function keep(m) {
     if (m.error === 'access_denied') fail('denied', 'You did not agree in the Google window, so nothing was sent. You can sign in again.')
     const got = String(m.scope || '').split(/\s+/).filter(Boolean)
-    if (!m.error && got.some(s => s !== SCOPE)) { if (m.token) revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }        // /google/ gives it back too
+    if (!m.error && got.some(s => s !== SCOPE)) fail('wide', 'Google gave more access than we asked for. We did not use it, and nothing was sent. You can remove it at myaccount.google.com/permissions.')          // forgotten, and never kept: /google/ hands on no token of that kind
     if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
-    if (!got.length) { revoke(m.token); fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.') }
-    token = m.token; me = null
+    if (!got.length) fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.')
+    token = m.token; me = null; kept = null
     ends = Date.now() + Math.min(Number(m.expires) || 3600, 3600) * 1000
 }
 
 const revoke = t => fetch(GOOGLE.revoke, { method: 'POST', credentials: 'omit', body: new URLSearchParams({ token: t }) }).then(r => r.ok, () => false)
 
 // Sign out only forgets; a revoke ends Send everywhere (#511), so it is removeSend(), its own button
-export function signOut() { token = null; ends = 0; me = null }
+export function signOut() { forget(); if (store) store.drop(); else if (anyKept()) keeper().then(k => k.drop()) }
 export async function removeSend() { const t = token; signOut(); return t ? revoke(t) : false }
 
 // --- what Google answers -------------------------------------------------------------------------------------------
@@ -95,10 +122,11 @@ const OFFLINE = 'Google could not be reached. Check your connection and try agai
 
 /** What to say of a bad answer, and trying again after a 5xx: google-help.js, loaded only then (issue 473). */
 const help = () => import('./google-help.js').catch(() => fail('offline', OFFLINE))
-async function refusal(r) { if (r.status === 401) token = null; return new GoogleError(...await (await help()).refusal(r)) }
+async function refusal(r) { if (r.status === 401) { if (kept) store.drop(kept); forget() } return new GoogleError(...await (await help()).refusal(r)) }
 const twice = async (ask, how) => { const r = await ask(); return how && r.status > 499 ? (await help()).again(r, ask, how) : r }
 
 async function call(url, { headers = {}, again, ...init } = {}) {
+    await ready
     const t = live()
     if (!t) fail('signed-out', 'Your sign-in with Google has ended. Sign in again.')
     let r
@@ -169,13 +197,16 @@ export async function photoOf(address) {
 /** What the file is called in the person's Drive. It says nothing about what is inside. */
 export const driveName = (now = new Date()) => `Send, encrypted file, ${now.toISOString().slice(0, 10)}`
 
+/** What says that Send made a file, for a list of the files of one Drive (#657). Only this app reads it. A label, and never a reason to trust or to open a file. */
+const MARK = { kind: 'send-file', v: '1' }
+
 /** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there.
  *  onProgress(n, all, lost): n is what this browser has given to the network, and after each piece what Google says it has. */
 export async function put(bytes, { onProgress = () => {}, signal } = {}) {
     const total = bytes.length
     if (total > MAX_BYTES + ROOM) fail('large', 'This way takes files of up to 100 MB for now.')
     const name = driveName(), { wire } = await import('./wire.js')          // not with the page: opening needs none of it
-    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream' }), signal, again: { signal, wait: () => onProgress(0, total, 'google') } })          // a start that arrived twice makes no file: only its bytes do
+    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream', appProperties: MARK }), signal, again: { signal, wait: () => onProgress(0, total, 'google') } })          // a start that arrived twice makes no file: only its bytes do
     const session = start.headers.get('Location') || ''       // it works with no token, so it is treated like one
     if (!session.startsWith(new URL(GOOGLE.upload).origin + '/')) fail('refused', 'Google did not say where to send the file. Try again.')
     let at = 0, asking = false, failures = 0, last = false          // last: the end of the file was on its way at least once, so the file can be there

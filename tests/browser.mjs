@@ -120,7 +120,9 @@ export async function look(page, name) {
  *  a second time, with the decorations off. */
 export async function noFault(page, name, rules) {
     if (!axe) return
-    const ask = options => page.evaluate(`axe.run(${JSON.stringify({ resultTypes: ['violations', 'incomplete'], ...options })})`), found = r => r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`)
+    // what is half way in or out has no contrast of its own, as a button that comes up in a quarter of a second: while it looks, nothing takes time
+    const still = on => page.evaluate(on => { const have = document.adoptedStyleSheets.filter(s => !s.forAxe); if (on) { const s = Object.assign(new CSSStyleSheet(), { forAxe: true }); s.replaceSync('*, ::before, ::after { transition: none !important }'); have.push(s) } document.adoptedStyleSheets = have }, on)
+    const ask = async options => { await still(true); try { return await page.evaluate(`axe.run(${JSON.stringify({ resultTypes: ['violations', 'incomplete'], ...options })})`) } finally { await still(false) } }, found = r => r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`)
     if (await page.evaluate('typeof axe') === 'undefined') await page.evaluate(axe)          // loaded once for each page (#535)
     const r = await ask(rules && { runOnly: rules }); assert.deepEqual(found(r), [])
     if (!r.incomplete.some(x => x.id === 'color-contrast' && x.nodes.some(n => n.any[0]?.data?.messageKey === 'pseudoContent'))) return
