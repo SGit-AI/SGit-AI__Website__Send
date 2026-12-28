@@ -1,3 +1,11 @@
+/* sg-obs v1.6.2: as v1.6.1, keeping keyboard focus on Pause and Resume (Issues__Send #648, found by cg-1.send.design,
+ * 28 Dec 2026: after Enter or Space on Pause or Resume, focus fell to the page body).
+ *
+ * Change from v1.6.1 (cl-1.observability@dinis): the switch is redrawn as before, but when a control inside one switch had
+ * focus, the same control of that same switch gets it back after the redraw. A switch that did not have focus never takes it.
+ *
+ * v1.6.1's header follows.
+ *
 /* sg-obs v1.6.1: as v1.6.0, with SGObs.forget() for a site's "remove everything" (cl-1.send.dev found, 27 Dec 2026:
  * after "Remove everything from this browser" on send.sgit.ai's /keys/, the page's last note wrote the visitor id again).
  *
@@ -46,7 +54,7 @@
  */
 (function () {
   'use strict'
-  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.1' }
+  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.2' }
   window.SGObs = api
   try {
     var el = document.getElementById('sg-obs-config')
@@ -254,6 +262,8 @@
     }
     var drawSwitch = function () {
       Array.prototype.forEach.call(document.querySelectorAll('[data-sg-obs-switch]'), function (s) {
+        var ae = document.activeElement, had = ''                                   // v1.6.2: #648, only our own controls
+        if (ae && ae !== s && s.contains(ae) && ae.classList) ['sg-obs-btn', 'sg-obs-who'].forEach(function (k) { if (!had && ae.classList.contains(k)) had = k })
         s.textContent = ''
         var t = document.createElement('span')
         if (!live) { t.textContent = 'Page counting is off on this copy of the site.'; s.appendChild(t); return }
@@ -271,6 +281,7 @@
           lt.textContent = ' Share my email and account id with the team in these notes (' + (IDMODE === 'default-on' ? 'on by default for this deployment; untick to stop' : 'off unless you tick it') + '). Only the people who keep the counts can read them. ' + (who.email || who.account ? 'Signed in as ' + (who.email || who.account) + '.' : 'Nothing is shared until this site knows who you are.')
           lab.appendChild(cb); lab.appendChild(lt); s.appendChild(lab)
         }
+        if (had) { var f = s.querySelector('.' + had); if (f && f.focus) f.focus() }      // the same control, in the same switch
       })
       Array.prototype.forEach.call(document.querySelectorAll('[data-sg-obs-panel]'), function (s) {
         if (s.querySelector('button')) return

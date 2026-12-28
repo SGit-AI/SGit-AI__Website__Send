@@ -20,7 +20,7 @@ const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteD
 
 export async function removeAll() {
     keepNoMore()
-    try { globalThis.SGObs?.forget?.() } catch { /* no counting on this page */ }          // sg-obs v1.6.1: this page sends no visitor number any more, and writes none again
+    try { globalThis.SGObs?.forget?.() } catch { /* no counting on this page */ }          // sg-obs v1.6.1 and later: this page sends no visitor number any more, and writes none again
     quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
     for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
     for (const name of await databases()) await drop(name)

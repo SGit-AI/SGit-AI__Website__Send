@@ -276,6 +276,18 @@ test('Pause deletes the number that is there, and so does Global Privacy Control
     await context.close()
 })
 
+for (const lang of ['', '/pt']) test(`${lang || 'English'}: Pause and Resume by keyboard keep the focus on the button, with Enter and with Space (sg-obs v1.6.2, #648)`, { skip: !existsSync(path.join(WWW, lang, 'about/privacy/index.html')) && `no ${lang}/about/privacy/ in this build: it comes with #644` }, async () => {
+    const { page, context } = await visitor()
+    await page.goto(SITE + lang + '/about/privacy/'); await settle(page)
+    const on = () => page.evaluate(() => document.activeElement?.classList.contains('sg-obs-btn') && !!document.activeElement.closest('[data-sg-obs-switch]')), off = () => page.evaluate(() => localStorage.getItem('sg.obs.off'))
+    await page.locator('[data-sg-obs-switch] .sg-obs-btn').first().focus()
+    await page.keyboard.press('Enter'); assert.equal(await off(), '1', 'Enter pauses'); assert.ok(await on(), 'still on the button after Pause')
+    await page.keyboard.press('Space'); assert.equal(await off(), null, 'Space resumes'); assert.ok(await on(), 'still on the button after Resume')
+    await page.keyboard.press('Space'); assert.equal(await off(), '1'); await page.keyboard.press('Enter'); assert.equal(await off(), null); assert.ok(await on(), 'and again')
+    assert.equal(await page.evaluate(() => window.SGObs.version), '1.6.2')
+    await context.close()
+})
+
 test('nobody can be named: identity is off, whatever a page or a script asks (408)', async () => {
     const { page, context } = await visitor()
     await page.goto(SITE + '/learn/'); await settle(page)

@@ -436,10 +436,10 @@ class Gate:
     NOTE = 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'   # the one address a counted page may send to: the write-only box of assets/obs/config.js, not the host
 
     def obs_pin(self):
-        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.1, byte for byte. Pages that hold keys or secrets, and
+        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.2, byte for byte. Pages that hold keys or secrets, and
         strict ones, load nothing of it; a counted page with a policy names the note address in it."""
         print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
-        want = 'b1f0595f092c034a72d735a65da6c5da95b98c4a881c0ab1cf052254e380a965'   # Site__Template__Observability client/SHA256SUMS, v1.6.1 (dev a51b519)
+        want = 'e474f9660905a7c927eef07460e454dba639f933ccfb17106d2c5abaaba5be89'   # Site__Template__Observability client/v1.6.2/sg-obs.js (dev 2b39c44), Issues__Send #648
         got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
         conf = (ROOT / 'website' / 'assets' / 'obs' / 'config.js').read_text(encoding='utf-8')
         about = (ROOT / 'website' / 'pages' / 'about' / 'privacy' / 'index.html').read_text(encoding='utf-8')
@@ -454,7 +454,7 @@ class Gate:
         if not forever_ok: self.fail('how long the notes are kept: assets/obs/config.js (retain) and /about/privacy/ do not say the same')
         endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
         if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
-        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.1 ({got[:16]})')
+        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.2 ({got[:16]})')
         import ast
         closed = re.search(r'QUIET = (\([^)]*\))', (ROOT / 'tools/sitekit.py').read_text(encoding='utf-8'))          # one list, in sitekit.py, so that the two cannot differ (security round 230)
         quiet = tuple(u.strip('/') + '/' for u in ast.literal_eval(closed[1]))   # the closed pages (group B)

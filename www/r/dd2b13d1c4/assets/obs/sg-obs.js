@@ -1,7 +1,7 @@
 /* obs/sg-obs.js, with its comments: website/assets/obs/sg-obs.js of github.com/SGit-AI/SGit-AI__Website__Send */
 (function () {
   'use strict'
-  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.1' }
+  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.2' }
   window.SGObs = api
   try {
     var el = document.getElementById('sg-obs-config')
@@ -206,6 +206,8 @@
     }
     var drawSwitch = function () {
       Array.prototype.forEach.call(document.querySelectorAll('[data-sg-obs-switch]'), function (s) {
+        var ae = document.activeElement, had = ''                                   // v1.6.2: #648, only our own controls
+        if (ae && ae !== s && s.contains(ae) && ae.classList) ['sg-obs-btn', 'sg-obs-who'].forEach(function (k) { if (!had && ae.classList.contains(k)) had = k })
         s.textContent = ''
         var t = document.createElement('span')
         if (!live) { t.textContent = 'Page counting is off on this copy of the site.'; s.appendChild(t); return }
@@ -223,6 +225,7 @@
           lt.textContent = ' Share my email and account id with the team in these notes (' + (IDMODE === 'default-on' ? 'on by default for this deployment; untick to stop' : 'off unless you tick it') + '). Only the people who keep the counts can read them. ' + (who.email || who.account ? 'Signed in as ' + (who.email || who.account) + '.' : 'Nothing is shared until this site knows who you are.')
           lab.appendChild(cb); lab.appendChild(lt); s.appendChild(lab)
         }
+        if (had) { var f = s.querySelector('.' + had); if (f && f.focus) f.focus() }      // the same control, in the same switch
       })
       Array.prototype.forEach.call(document.querySelectorAll('[data-sg-obs-panel]'), function (s) {
         if (s.querySelector('button')) return
