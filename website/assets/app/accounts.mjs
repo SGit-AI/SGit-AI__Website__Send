@@ -146,6 +146,16 @@ export function removed(storage, list, id, now = Date.now()) {
     if (!storage) return; let all = []; try { all = JSON.parse(storage.getItem(REMOVED)) ?? [] } catch { /* none */ }
     storage.setItem(REMOVED, JSON.stringify([...all.filter(r => !(r.list === list && r.id === id)), { list, id: String(id), at: new Date(now).toISOString() }]))
 }
+/** #665: the look of an identity, kept in its entry, and a small copy for the first paint under its own names, LOOK: { colour, mode, letters, tab }
+ *  and nothing more, so that persona-paint.js reads no name and no list (security, plan of #665). look comes from tidyLook() of persona-look.mjs;
+ *  letters are the first letters of the name, which the caller makes again after a rename. Ending the identity removes both with its other names. */
+export const LOOK = 'look'
+export function setLook(id, { colour, mode, band, tab }, letters, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
+    const look = { colour, mode, band, tab }, paint = JSON.stringify({ colour, mode, letters, tab }), here = read(session, TAB, null)
+    if (here?.id === id) { session.setItem(TAB, JSON.stringify({ ...here, look })); session.setItem(prefix(id) + LOOK, paint); return look }
+    const all = read(local, ACCOUNTS, []); if (!all.some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
+    local.setItem(ACCOUNTS, JSON.stringify(all.map(a => a.id === id ? { ...a, look } : a))); local.setItem(prefix(id) + LOOK, paint); return look
+}
 /** The name of an identity, changed in place. */
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
     const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })

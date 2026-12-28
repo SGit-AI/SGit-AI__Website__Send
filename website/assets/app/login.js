@@ -6,10 +6,11 @@
  * accounts stays where it is until the person brings it in. Send keeps no list of accounts. */
 import { h, button, status, saveAs, sure } from './ui.js'
 import { icon } from './icons.mjs'
+import { tidyLook, freeColour, letters } from './persona-look.mjs'
 import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
 import { GOOGLE } from './google-config.js'
-import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
+import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
 const box = document.getElementById('login'), prog = document.getElementById('progress')
@@ -79,13 +80,18 @@ async function moveContacts() {
     localStorage.removeItem(MOVING)
 }
 
+/** #665: an identity gets its look, a colour that none of the others of this browser has while there is one, or the one it brought in its file. */
+function looks(a, look = null) {
+    const others = [...list(), current()].filter(x => x && x.id !== a.id && x.look).map(x => tidyLook(x.look).colour)
+    return setLook(a.id, tidyLook(look ?? { colour: freeColour(others) }), letters(a.name))
+}
 async function start() { return begin(box.querySelector('input[name=ends]:checked')?.value ?? 'never') }
 
 async function begin(ends) {
     const b = box.querySelector('#start'); if (b) b.disabled = true
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }
-        const name = (await import('./swap.js')).madeUpName(); startAccount(ends, { name })
+        const name = (await import('./swap.js')).madeUpName(), a = startAccount(ends, { name }); looks(a)
         { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
         if (!old.files && !old.other && !old.contacts) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).flatMap((x, i, all) => i ? [i === all.length - 1 ? [' ', 'and', ' '] : ', ', x] : [x])
@@ -112,6 +118,7 @@ async function area({ fresh = false, said = '' } = {}) {
     const account = current()
     if (!account) { bar(''); return ways() }
     bar(account.name)
+    if (!account.look) account.look = looks(account)          // an identity from before #665: its look once, at the first visit here
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this identity in your own Google Drive too, to use it on your other devices.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
@@ -156,7 +163,7 @@ async function area({ fresh = false, said = '' } = {}) {
 /** The name of the identity, changed in place (#605). */
 function nameField(account) {
     const field = h('input', { type: 'text', id: 'identity-name', value: account.name || '', maxlength: '40', autocomplete: 'off', 'aria-label': 'The name of this identity' })
-    const save = button('Save the name', async () => { try { rename(account.id, field.value); await area(); status(box.querySelector('#name-says'), 'The name is changed. New cards say the new name; contacts keep the name that they gave you.', 'ok'); box.querySelector('#mine')?.focus() } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })          // the keyboard goes to the new name (#641)
+    const save = button('Save the name', async () => { try { rename(account.id, field.value); const now = current(); looks(now, now.look); await area(); status(box.querySelector('#name-says'), 'The name is changed. New cards say the new name; contacts keep the name that they gave you.', 'ok'); box.querySelector('#mine')?.focus() } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })          // the keyboard goes to the new name (#641)
     return h('span', { class: 'identity-name' }, field, save)
 }
 
@@ -208,7 +215,7 @@ async function bringText(text, tell, { drive = null } = {}) {
     const [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')])
     const got = await F.read({ send: await loadApi(), text }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
     if (twice && !sure(`A key in this file is already in this browser, in ${twice}. Keep a second copy of it, in a new identity?`)) return tell('Nothing was kept.', 'ok')
-    await keepNew(got, { drive })
+    const kept = await keepNew(got, { drive }); looks(kept, got.identity.look)
     await area({ said: [{ name: got.identity.name }, ' ', ...(drive ? ['is here, from your Google Drive:', ' ', ...whatCame(got), 'It stays in step with Drive when you press Bring it in step now.'] : ['is here, from its file:', ' ', ...whatCame(got), 'Delete the file now that the move is done.'])] })
 }
 
