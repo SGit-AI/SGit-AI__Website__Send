@@ -2215,7 +2215,7 @@ Numbers are big-endian. RSA is OAEP with SHA-256 for both hashes, 4096 bits, exp
 
 ### A secret
 
-| Bytes | |
+| Bytes | What they are |
 |---|---|
 | 1 | 17, 18 or 19: version 1, and how it opens |
 | 3 | the end, in quarters of an hour since 1970, UTC. 0: no end |
@@ -2252,7 +2252,7 @@ The four letters only help to find the pair: there are 923,521 of them, and two 
 
 ### A key card, `card.`
 
-| Bytes | |
+| Bytes | What they are |
 |---|---|
 | 1 | version, 2 |
 | 1 | 1 when a mailbox follows, else 0 |
@@ -2283,7 +2283,7 @@ Always 2,469 bytes: 1 byte version, 1. 8 bytes that name the key. 512 bytes, an 
 
 Inside are 1,920 bytes: three parts, each with its length in 2 bytes, and then only zeros. They are the writer's **card,** a **record,** and the **text** (1 to 800 bytes). The record:
 
-| Bytes | |
+| Bytes | What they are |
 |---|---|
 | 1 | version, 1 |
 | 1 | 3: a text |
