@@ -46,7 +46,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
             const total = Number(m[3]); if (!session.size) { session.size = total; session.data = Buffer.alloc(total) } assert.equal(total, session.size)
             if (m[1]) { const from = Number(m[1]); assert.ok(from <= session.kept, 'no gap'); assert.ok(body.length % UNIT === 0 || Number(m[2]) + 1 === total); session.data.set(body, from); session.kept = Math.max(session.kept, from + body.length) }     // Chromium repeats a piece by itself once, so a piece can overlap
             if (session.kept < total) { r.writeHead(308, { ...cors, ...(session.kept ? { range: `bytes=0-${session.kept - 1}` } : {}) }); return r.end() }
-            const id = session.id ??= '1' + randomBytes(24).toString('base64url'); if (!g.files.has(id)) g.files.set(id, { id, name: session.name, data: session.data, permissions: [{ id: 'owner1', type: 'user' }], trashed: false }); if (o.late) await new Promise(ok => setTimeout(ok, o.late)); return answer(200, { id, sha256Checksum: o.damaged ? 'f'.repeat(64) : createHash('sha256').update(session.data).digest('hex') })
+            const id = session.id ??= '1' + randomBytes(24).toString('base64url'); if (!g.files.has(id)) g.files.set(id, { id, name: session.name, ...(session.mark && { appProperties: session.mark }), data: session.data, permissions: [{ id: 'owner1', type: 'user' }], trashed: false }); if (o.late) await new Promise(ok => setTimeout(ok, o.late)); return answer(200, { id, sha256Checksum: o.damaged ? 'f'.repeat(64) : createHash('sha256').update(session.data).digest('hex') })
         }
         if (u.pathname === '/upload/files' && q.method === 'PUT') return no(404, 'notFound')
         const [, id, sub] = /^\/drive\/files\/([^/]+)(\/permissions.*)?$/.exec(u.pathname) || [], f = g.files.get(id)
@@ -72,7 +72,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
             if (o.off) return no(403, 'domainPolicy')
             if (stumbles('start')) return no(503, 'backendError')
             if (o.full) return no(403, 'storageQuotaExceeded')
-            const sid = randomBytes(8).toString('hex'); g.sessions.set(sid, { name: JSON.parse(body).name, size: o.size, data: Buffer.alloc(o.size ?? 0), kept: 0 }); return answer(200, {}, { location: `${g.base}/upload/files?uploadType=resumable&upload_id=${sid}` })
+            const sid = randomBytes(8).toString('hex'); g.sessions.set(sid, { name: JSON.parse(body).name, mark: JSON.parse(body).appProperties, size: o.size, data: Buffer.alloc(o.size ?? 0), kept: 0 }); return answer(200, {}, { location: `${g.base}/upload/files?uploadType=resumable&upload_id=${sid}` })
         }
         if (!f) return no(404, 'notFound')
         if (sub && q.method === 'POST') { const late = stumbles('share'); if (late && !o.late503) return no(503, 'backendError'); if (o.noSharing) return no(403, 'publishOutNotPermitted'); const p = JSON.parse(body); assert.deepEqual(p, { type: 'anyone', role: 'reader', allowFileDiscovery: false }); f.permissions.push({ id: 'anyoneWithLink', type: 'anyone' }); if (late) return no(503, 'backendError'); return answer(200, { id: 'anyoneWithLink' }) }

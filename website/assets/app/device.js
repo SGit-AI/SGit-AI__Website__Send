@@ -21,8 +21,8 @@ export async function left() {
     for (const c of document.cookie.split('; ').filter(Boolean)) all.push('Cookie: ' + c.split('=')[0])
     return all
 }
-/** Firefox before 126 cannot say which databases there are, so the one of keystore.js is named. */
-const databases = async () => new Set(['send.sgit.ai.keys', ...(await quiet(() => indexedDB.databases())?.catch(() => []) ?? []).map(d => d.name)])
+/** Firefox before 126 cannot say which databases there are, so the ones of keystore.js and google-keep.mjs are named. */
+const databases = async () => new Set(['send.sgit.ai.keys', 'send.sgit.ai.google', ...(await quiet(() => indexedDB.databases())?.catch(() => []) ?? []).map(d => d.name)])
 /** Another tab that uses it lets go when it is asked, see keystore.js. One that does not is told to the person, and not waited for. */
 const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteDatabase(name)); if (!r) return ok(); r.onsuccess = r.onerror = ok; r.onblocked = () => setTimeout(ok, 1500) })
 

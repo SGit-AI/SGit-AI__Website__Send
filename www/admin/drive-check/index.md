@@ -10,7 +10,7 @@
 
 Sign in with Google, and this page lists the files that Send made in your Google Drive. Use it on a device where you did not send them: if they are listed, Send can find an identity kept in Drive there too.
 
-It asks for the same one permission as sending through Drive: only the files that Send makes. It changes nothing, and it keeps nothing.
+It asks for the same one permission as sending through Drive: only the files that Send makes. It changes nothing. Your sign-in is kept in this browser, encrypted, for an hour at most.
 
 Sign in with Google
 

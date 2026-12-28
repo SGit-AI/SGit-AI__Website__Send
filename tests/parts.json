@@ -71,6 +71,7 @@
   {"file": "contacts", "part": "contacts", "seconds": 54},
   {"file": "agents", "part": "agents", "seconds": 116, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"]},
   {"file": "google", "part": "google", "seconds": 45},
+  {"file": "signin", "part": "signin", "seconds": 20, "about": "the sign-in with Google, kept in this browser (Issues__Send #658)"},
   {"file": "policy", "part": "policy", "seconds": 18},
   {"file": "obs", "part": "counting", "seconds": 18, "about": "what send.sgit.ai counts (Issues__Send #206); no note leaves the runner"},
   {"file": "problems", "part": "problems", "seconds": 46},

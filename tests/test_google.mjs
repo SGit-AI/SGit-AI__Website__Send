@@ -150,7 +150,8 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const print = async p => { await p.goto(origin + '/keys/'); await p.waitForSelector('#my-key [data-key]', { timeout: 10000 }); return p.getAttribute('#my-key [data-key]', 'data-key') }
         assert.equal(await print(b.page), await print(a.page), 'the same identity, the same key, on both')
         await b.page.evaluate(() => { const id = JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].id, k = `send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, r = JSON.parse(localStorage.getItem(k) ?? '{"version":1,"entries":[]}'); r.entries.push({ id: 'from-b', kind: 'send-transfer', label: 'from-b.txt', endpoint: 'https://send.sgraph.ai', created: new Date().toISOString() }); localStorage.setItem(k, JSON.stringify(r)) })
-        for (const v of [b, a]) { await v.page.goto(origin + '/login/drive/'); const p = await popup(v, '#drive-sync'); await p.click('#yes'); await says(v.page, '#drive-says', /In step with your Google Drive/) }
+        for (const v of [b, a]) { await v.page.goto(origin + '/login/drive/'); if (v === b) { const p = await popup(v, '#drive-sync'); await p.click('#yes') } else await v.page.click('#drive-sync')          // b signed in before it had this identity, a in it: its sign-in is kept (#658)
+            await says(v.page, '#drive-says', /In step with your Google Drive/) }
         assert.ok((await a.page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.endsWith('/send.sgit.ai.keyring.v1')).map(([, v]) => v).join(''))).includes('from-b'), 'what the other device added is here')
         await a.page.click('#delete-both'); await says(a.page, '#drive-says', /Deleted, here and in your Google Drive/)
         assert.equal(g.files.size, 0, 'deleted from Drive for good, not into the bin'); assert.equal(await a.page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts') ?? '[]').length), 0)
@@ -164,7 +165,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const [a, fa] = await keep(), [b, fb] = await keep(), [c, fc] = await keep()
         const print = async p => { await p.goto(origin + '/keys/'); await p.waitForSelector('#my-key [data-key]', { timeout: 10000 }); return p.getAttribute('#my-key [data-key]', 'data-key') }
         const pb = await print(b.page), pc = await print(c.page)
-        const clash = async v => { await v.page.goto(origin + '/login/drive/'); const p = await popup(v, '#drive-sync'); await p.click('#yes'); await says(v.page, '#drive-says', /other keys in your Google Drive than in this browser/); await v.page.waitForSelector('#keys-choice') }
+        const clash = async v => { await v.page.goto(origin + '/login/drive/'); v.page.once('popup', () => assert.fail('signed in already (#658)')); await v.page.click('#drive-sync'); await says(v.page, '#drive-says', /other keys in your Google Drive than in this browser/); await v.page.waitForSelector('#keys-choice') }
         fa.data = Buffer.from(fb.data); await clash(a); await a.page.click('#keys-theirs'); await says(a.page, '#drive-says', /from your Google Drive/)
         assert.equal(await a.page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).length), 2, 'the one in Drive comes in beside this one'); assert.equal(await print(a.page), pb, 'and it is the one with the keys from Drive')
         fc.data = Buffer.from(fb.data); await clash(c); await c.page.click('#keys-mine'); await says(c.page, '#drive-says', /Your Google Drive has this browser's identity now/)

@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/e35a96a208/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/8ff5424d60/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security, who can open it and what the server sees, send.sgit.ai</title>
 <meta name="description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
@@ -27,19 +27,19 @@
 <meta name="twitter:description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/r/e35a96a208/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/e35a96a208/assets/theme.js"></script>
+<script src="/r/8ff5424d60/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/8ff5424d60/assets/theme.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/security/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/security/">
-<script src="/r/e35a96a208/assets/lang.js"></script>
+<script src="/r/8ff5424d60/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/e35a96a208/assets/themes.css">
-<link rel="stylesheet" href="/r/e35a96a208/assets/site.css">
-<script src="/r/e35a96a208/assets/nav.js" defer></script>
-<script src="/r/e35a96a208/assets/obs/config.js" defer></script>
-<script src="/r/e35a96a208/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/8ff5424d60/assets/themes.css">
+<link rel="stylesheet" href="/r/8ff5424d60/assets/site.css">
+<script src="/r/8ff5424d60/assets/nav.js" defer></script>
+<script src="/r/8ff5424d60/assets/obs/config.js" defer></script>
+<script src="/r/8ff5424d60/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/e35a96a208/assets/wide.js" defer></script>
+<script src="/r/8ff5424d60/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/learn/security/">
@@ -79,7 +79,7 @@
 <h2 id="google-drive">A file in your own Google Drive</h2>
 <p><a href="https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md">The threat model</a> says what our two public values at Google can do, and what they cannot. Our own security agent has read it: <a href="#review">what has been reviewed</a>.</p>
 <table><thead><tr><th>Who</th><th>Gets</th></tr></thead><tbody><tr><td>We</td><td>Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself</td></tr><tr><td>Google</td><td>The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time</td></tr><tr><td>Send, in your browser</td><td>One permission, to the files that Send made. With it, Send cannot see the rest of your Drive. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes</td></tr><tr><td>Anyone with the link, or with the address in the picture</td><td>The encrypted file. Only the key opens it</td></tr></tbody></table>
-<p>The sign-in is kept in the memory of the page, never in storage, and it ends within the hour. To disconnect makes the page forget it at once; at Google it ends by itself within the hour. "Remove Send from my Google account" ends the permission of Send on every device. Google brings it back in an address of <a href="/google/">a small page of ours</a>, which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. <strong>Take it back</strong> stops the sharing first, and then puts the file in the bin.</p>
+<p>The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this identity; at Google it ends by itself within the hour. "Remove Send from my Google account" ends the permission of Send on every device. Google brings it back in an address of <a href="/google/">a small page of ours</a>, which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. <strong>Take it back</strong> stops the sharing first, and then puts the file in the bin.</p>
 <h2 id="two-secrets-that-must-not-be-confused">Two secrets that must not be confused</h2>
 <p>The <strong>access key</strong> says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. It can travel as <a href="/keys/access-card/">a picture</a>, encrypted. Whoever has the picture and the words can send with the key, and the end date of the picture does not end the key. A page takes a key from a picture only for the server that you use already, and only after you say yes. The <strong>decryption key</strong> says who may read. It goes in the link after <code>#</code> or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on <a href="https://api.send.sgit.ai/start/">the quick start</a>.</p>
 <h2 id="a-passphrase-and-one-person-s-key">A passphrase, and one person's key</h2>

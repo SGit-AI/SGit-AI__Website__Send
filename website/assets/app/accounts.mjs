@@ -33,11 +33,14 @@ function hold(id, local) {
 /** Deletes what a closed tab left, only when no tab holds its lock; without Web Locks, by the age alone. Its entry goes when the database has gone. */
 function drop(id, local, idb, locks) {
     const gone = () => { const t = read(local, TABS, {}); delete t[id]; local.setItem(TABS, JSON.stringify(t)) }
-    const go = () => { let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
+    const go = () => { unsign(id, idb); let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
     if (locks) locks.request(LOCK(id), { ifAvailable: true }, lock => { if (lock) go() }).catch(() => {}); else go()
 }
 /** #605: the identity of this tab (CHOSEN), and a tab that signed out and takes none (OUT), in sessionStorage. HERE is the one used last: a new tab begins with it. */
 export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
+/** The sign-in with Google that an identity keeps (google-keep.mjs, #658): a record in its storage, and a database with the key of it. Both go when it ends, and when it signs out. */
+export const SIGNED = 'send.sgit.ai.google.signed', signedDb = id => 'send.sgit.ai.google' + (id ? '.' + id : '')
+const unsign = (id, idb) => { try { idb?.deleteDatabase(signedDb(id)) } catch { /* nothing kept there */ } }
 export const prefix = id => `send.sgit.ai.acct.${id}/`
 const read = (s, k, or) => { try { return JSON.parse(s.getItem(k)) ?? or } catch { return or } }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -51,7 +54,7 @@ function finish(id, local, idb) {
     const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
     if (a && !a.ending) { a.ending = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
     for (const k of names(local, id)) local.removeItem(k)
-    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ }
+    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb)
     if (local.getItem(HERE) === id) local.removeItem(HERE)
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
     told?.postMessage({ ended: id })          // other tabs drop what they hold of it, and let go of its database
@@ -126,6 +129,7 @@ export function use(id, { local = globalThis.localStorage, session = globalThis.
 /** Sign out: this tab leaves its identity, which stays in this browser; another tab keeps the one it has. A tab identity has nowhere to stay, so it ends. */
 export function leave(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
     if (read(session, TAB, null)?.id === id) return end(id, { local, session, idb })
+    under(local, id).removeItem(SIGNED); unsign(id, idb)          // and its sign-in with Google goes, in every tab (#658)
     session.removeItem(CHOSEN); session.setItem(OUT, '1'); if (local.getItem(HERE) === id) local.removeItem(HERE)
 }
 /** A name as a card takes it: the one rule of secret/name-rule.mjs, which key-card.mjs uses too. */
@@ -148,7 +152,7 @@ export function rename(id, name, { local = globalThis.localStorage, session = gl
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
-    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
+    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
     if (session.getItem(CHOSEN) === id) session.removeItem(CHOSEN)
     finish(id, local, idb)
 }

@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/e35a96a208/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/8ff5424d60/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Segurança, quem o pode abrir e o que o servidor vê, send.sgit.ai</title>
 <meta name="description" content="Quem pode abrir o que envias, o que o servidor consegue ver, o que não consegue, os dois segredos que não se podem confundir, o que custa um código fácil de dizer, e o que este site não promete.">
@@ -27,23 +27,23 @@
 <meta name="twitter:description" content="Quem pode abrir o que envias, o que o servidor consegue ver, o que não consegue, os dois segredos que não se podem confundir, o que custa um código fácil de dizer, e o que este site não promete.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Envia um ficheiro ou um segredo, encriptado antes de sair daí. Um fim de tarde nas colinas, e duas imagens com um segredo encriptado dentro: Saturno, com o anel que é a mensagem, e uma borboleta.">
-<script src="/r/e35a96a208/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/e35a96a208/assets/theme.js"></script>
+<script src="/r/8ff5424d60/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/8ff5424d60/assets/theme.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/security/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/security/">
-<script src="/r/e35a96a208/assets/lang.js"></script>
+<script src="/r/8ff5424d60/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/e35a96a208/assets/themes.css">
-<link rel="stylesheet" href="/r/e35a96a208/assets/site.css">
-<script src="/r/e35a96a208/assets/nav.js" defer></script>
-<script src="/r/e35a96a208/assets/obs/config.js" defer></script>
-<script src="/r/e35a96a208/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/8ff5424d60/assets/themes.css">
+<link rel="stylesheet" href="/r/8ff5424d60/assets/site.css">
+<script src="/r/8ff5424d60/assets/nav.js" defer></script>
+<script src="/r/8ff5424d60/assets/obs/config.js" defer></script>
+<script src="/r/8ff5424d60/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/e35a96a208/assets/wide.js" defer></script>
+<script src="/r/8ff5424d60/assets/wide.js" defer></script>
 
-<script type="module" src="/r/e35a96a208/assets/lang/pt/learn-security.mjs"></script>
-<link rel="modulepreload" href="/r/e35a96a208/assets/lang/pt/learn-security.mjs">
-<link rel="modulepreload" href="/r/e35a96a208/assets/lang/say.mjs">
+<script type="module" src="/r/8ff5424d60/assets/lang/pt/learn-security.mjs"></script>
+<link rel="modulepreload" href="/r/8ff5424d60/assets/lang/pt/learn-security.mjs">
+<link rel="modulepreload" href="/r/8ff5424d60/assets/lang/say.mjs">
 </head>
 <body data-page="/learn/security/">
 <a class="sg-skip" href="#main">Saltar para a página</a>
@@ -82,7 +82,7 @@
 <h2 id="google-drive">Um ficheiro no teu próprio Google Drive</h2>
 <p><a href="https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md">O modelo de ameaças</a> diz o que os nossos dois valores públicos no Google podem fazer, e o que não podem. O nosso próprio agente de segurança leu-o: <a href="#review">o que foi revisto</a>.</p>
 <table><thead><tr><th>Quem</th><th>Recebe</th></tr></thead><tbody><tr><td>Nós</td><td>Nada: nem ficheiro, nem nome, nem chave, nem sessão. É o teu navegador que fala com o Google</td></tr><tr><td>Google</td><td>O ficheiro encriptado, o tamanho e a data, no teu Drive com um nome que não diz nada sobre ele. Também vê quem o vai buscar: o endereço de internet e a hora</td></tr><tr><td>O Send, no teu navegador</td><td>Uma só permissão, para os ficheiros que o Send fez. Com ela, o Send não consegue ver o resto do teu Drive. Pede ao Google o teu nome, o teu e-mail e a tua fotografia, só para tos mostrar nesta página. Nós nunca os recebemos, e a página esquece-os quando fecha</td></tr><tr><td>Quem tiver o link, ou o endereço que está na imagem</td><td>O ficheiro encriptado. Só a chave o abre</td></tr></tbody></table>
-<p>A sessão fica na memória da página, nunca guardada, e acaba dentro de uma hora. Desligar faz a página esquecê-la logo; no Google acaba sozinha dentro de uma hora. "Tirar o Send da minha conta Google" acaba com a permissão do Send em todos os aparelhos. O Google trá-la de volta num endereço de <a href="/google/" hreflang="en">uma pequena página nossa</a> <span class="en-only">(em inglês)</span>, que a tira do endereço antes de fazer qualquer outra coisa. O ficheiro fica no teu Drive até o tirares. <strong>Tirar</strong> acaba primeiro com a partilha, e depois põe o ficheiro no lixo.</p>
+<p>A sessão fica guardada neste navegador, encriptada com uma chave deste navegador que não se pode copiar para fora, no máximo uma hora, e é apagada quando sais. Assim continua depois de recarregar, e nas outras páginas do Send. Todas as páginas de send.sgit.ai partilham o mesmo armazenamento no teu navegador. As páginas que guardam segredos (Segredo, Chaves, Contactos, Ferramentas) não carregam o código do Google nem lhe conseguem chegar, por isso nunca usam a tua sessão. Uma falha em qualquer página deste site podia usá-la. Desligar faz este navegador esquecê-la logo, em todos os separadores desta identidade; no Google acaba sozinha dentro de uma hora. "Tirar o Send da minha conta Google" acaba com a permissão do Send em todos os aparelhos. O Google trá-la de volta num endereço de <a href="/google/" hreflang="en">uma pequena página nossa</a> <span class="en-only">(em inglês)</span>, que a tira do endereço antes de fazer qualquer outra coisa. O ficheiro fica no teu Drive até o tirares. <strong>Tirar</strong> acaba primeiro com a partilha, e depois põe o ficheiro no lixo.</p>
 <h2 id="two-secrets-that-must-not-be-confused">Dois segredos que não se podem confundir</h2>
 <p>A <strong>chave de acesso</strong> diz quem pode enviar. Vai num cabeçalho do pedido para o servidor que escolheste e para mais lado nenhum: nunca num endereço, nunca num registo. Pode viajar como <a href="/keys/access-card/" hreflang="en">uma imagem</a> <span class="en-only">(em inglês)</span>, encriptada. Quem tiver a imagem e as palavras pode enviar com a chave, e a data em que a imagem acaba não acaba com a chave. Uma página só aceita uma chave de uma imagem para o servidor que já usas, e só depois de dizeres que sim. A <strong>chave que desencripta</strong> diz quem pode ler. Vai no link, a seguir ao <code>#</code> ou por outro lado, e nunca chega a nenhum servidor. São valores sem relação entre si. Confundi-los não dá nenhum erro, e é por isso que é a primeira coisa em <a href="https://api.send.sgit.ai/start/">Começo rápido</a>.</p>
 <h2 id="a-passphrase-and-one-person-s-key">Palavras secretas, e a chave de uma pessoa</h2>
