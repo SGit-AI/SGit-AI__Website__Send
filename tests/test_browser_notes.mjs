@@ -202,24 +202,26 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' count records on reque
     } finally { await v.context.close() }
 })
 
-for (const ends of ['never', 'tab']) test('account ' + ends + ' keeps its counts separate from the browser', async () => {
+for (const prefix of ['', '/pt']) for (const ends of ['never', 'tab']) test(prefix + '/keys/ identity ' + ends + ' keeps its counts separate from the browser', async () => {
+    const tr = prefix ? pt : s => s
     const v = await visitor(), { page } = v
     try {
-        await go(page, '/keys/')
+        await go(page, prefix + '/keys/')
         await page.waitForSelector('#make-key', { timeout: WAIT })
         await seed(page)
-        await go(page, '/login/')
+        await go(page, prefix + '/login/')
         await page.check('input[name=ends][value=' + ends + ']')
         await page.click('#start')
         if (ends === 'never') await page.click('#leave', { timeout: WAIT })
         await page.waitForSelector('#line', { timeout: WAIT })
-        await go(page, '/keys/')
+        await go(page, prefix + '/keys/')
         await page.waitForSelector('#my-key [data-key]', { timeout: WAIT })          // #605: the key of an identity is made at once
         assert.deepEqual(await totals(page), ['1', '0'])          // #605: an identity has its key from the start; none of the browser's own
         const panel = page.locator('#browser-notes')
         const expected = ends === 'tab' ? 'Temporary identity for this tab only' : 'Saved identity chosen for this tab'
-        assert.ok((await panel.innerText()).includes(expected))
-        assert.match(await page.innerText('#key-counts h3'), ends === 'tab' ? /in this tab/ : /of this identity/)
+        assert.ok((await panel.innerText()).includes(tr(expected)))
+        const heading = ends === 'tab' ? 'Keys and contacts in this tab' : 'Keys and contacts of this identity'
+        assert.equal(await page.innerText('#key-counts h3'), tr(heading))
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
