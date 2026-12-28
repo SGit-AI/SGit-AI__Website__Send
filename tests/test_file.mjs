@@ -49,6 +49,7 @@ const alt = page => page.getAttribute('#file-card', 'alt')
 
 test('two pictures for two chats (#522 step two): the file card holds the data half only, the key picture the key; nothing on the page holds both; the keyring keeps the data half; one alone opens nothing; the two open the file', async () => {
     const v = await person(null, { token: true }), { page } = v, bytes = randomBytes(3000)
+    await v.context.addInitScript(() => { const s = globalThis.crypto?.subtle; if (!s) return; const out = s.exportKey.bind(s); globalThis.keysMade = []; s.exportKey = async (f, k) => { const r = await out(f, k); if (f === 'raw' && r.byteLength === 32) keysMade.push(btoa(String.fromCharCode(...new Uint8Array(r))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')); return r } })          // every key of 43 characters that the page makes, for the test below
     await toSend(page); await choice(page, 'input[name=who][value=pair]'); await page.setInputFiles('#file', { name: 'made-up.bin', mimeType: 'application/octet-stream', buffer: bytes }); await page.waitForSelector('#go:enabled'); await page.click('#go')
     await page.waitForSelector('#pair-part img', { timeout: WAIT }); await page.waitForSelector('#pair-key img', { timeout: WAIT })
     for (const hidden of ['#hand-ways', '#two-link', '#old-link', '#file-live']) assert.ok(!await page.isVisible(hidden), `${hidden} is not there in this way`)
@@ -56,6 +57,8 @@ test('two pictures for two chats (#522 step two): the file card holds the data h
     await page.waitForFunction(() => /\/s\./.test(JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.find(e => e.kind === 'send-transfer')?.value ?? ''), null, { timeout: WAIT })
     const kept = (await ring(page)).value, half = Buffer.from(kept.split('/s.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64')
     assert.equal(half.subarray(0, 5).toString('latin1'), 'part.', 'the keyring keeps the data half, never the key half'); assert.match((await ring(page)).link, /#[A-Za-z0-9]{8,32}$/, 'the link is the address alone, with no key')
+    const keys = await page.evaluate(() => globalThis.keysMade), seen = await page.evaluate(() => document.documentElement.outerHTML + [...document.querySelectorAll('input, textarea')].map(i => i.value).join(' ')), entry = await ring(page)
+    assert.ok(keys.length > 0, 'the file key was seen being made'); for (const k of keys) { assert.ok(!seen.includes(k), 'the file key is nowhere on the page, in no attribute and no input (security)'); assert.ok(!entry.value.includes(k) && !(entry.link ?? '').includes(k), 'nor in the keyring') }
     const one = await saved(page, () => page.click('#save-pair-part')), two = await saved(page, () => page.click('#save-pair-key'))
     const other = await visitor(); await go(other.page, '/open/'); await other.page.setInputFiles('#open-picture', picture(one.body, one.name))
     await other.page.waitForSelector('#pair-next', { timeout: WAIT }); assert.match(await other.page.innerText('#open-box'), /one half|key picture|the picture with the/i, 'one alone opens nothing')
