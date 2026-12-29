@@ -44,7 +44,7 @@ Then drop its answer on [Open](/open/), in the same browser.
 
 ## Who can do what today {#who}
 
-| | You, on this site | Your agent, with our programs |
+| What | You, on this site | Your agent, with our programs |
 |---|---|---|
 | Make a key | yes | yes, one of its own |
 | Make a secret: for one key, in two halves, or for anybody | yes | yes |
