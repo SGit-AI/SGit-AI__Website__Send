@@ -51,9 +51,10 @@ export const lookAlikes = (list, { name, fingerprint }) => list.filter(c => c.fi
 export const allContacts = async () => (await contacts.list()).sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))
 /** In an identity kept in Google Drive the removal is marked, so that it travels to the other devices (#605 piece E, drive-merge.mjs). */
 export async function removeContact(fingerprint) {
+    const gone = await contacts.get(fingerprint).catch(() => null)
     await contacts.remove(fingerprint)
     const { accountNow } = await import('./api.js'), a = accountNow()
-    if (a?.drive) (await import('./accounts.mjs')).removed(a.storage, 'contacts', fingerprint)
+    if (a?.drive) (await import('./accounts.mjs')).removed(a.storage, 'contacts', fingerprint, Date.now(), gone?.created ?? undefined)
 }
 export async function markCompared(c) {          // with a key card, what was compared is that card (both of its keys), and it is named by its id (issue 410)
     let comparedCard = null
