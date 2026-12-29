@@ -382,10 +382,11 @@ describe('Alex on a computer, Bea on a phone: the answer dropped where step 1 sa
         assert.equal(await page.innerText('#swap-title'), 'Calls themselves Bea, not compared yet'); assert.equal(await page.innerText('#swap-keep'), 'Keep Bea and write to them')
         await askedForAnswer(page); assert.ok(await drop(page, '#swap-picture', 'my-answer.png', answer), 'anywhere on the panel'); await page.waitForSelector('#swap-keep', { timeout: WAIT })
     })
-    test('the number to compare stays inside its box beside the picture, on a computer too (#499, film 5)', async () => {
-        const { page } = alex; await askedForAnswer(page); assert.ok(await drop(page, '#open-card', 'my-answer.png', answer)); await page.waitForSelector('#swap-number summary', { timeout: WAIT }); await page.click('#swap-number summary'); await page.waitForSelector('#swap-pair', { timeout: WAIT })
-        for (const width of [1280, 800, 1024]) { await page.setViewportSize({ width, height: 800 }); const [number, frame] = await page.evaluate(() => { const n = document.querySelector('#swap-pair'); return [n, n.closest('.swap-compare-box')].map(e => e.getBoundingClientRect().right) }); assert.ok(number <= frame, `${width}: ${number} in ${frame}`) }
-        await page.setViewportSize({ width: 1280, height: 800 })
+    test('the number to compare stays inside its box beside the picture, on a computer too: on /open/, after an answer (#499, film 5)', async () => {
+        const v = await visitor({ viewport: { width: 1280, height: 800 } }), { page } = v; await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: 'my-key-card.png', mimeType: 'image/png', buffer: card })
+        await page.fill('#swap-my-name', 'Rui', { timeout: WAIT }); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT }); await page.click('#swap-number summary'); await page.waitForSelector('#swap-pair', { timeout: WAIT })
+        for (const width of [1280, 1024, 800]) { await page.setViewportSize({ width, height: 800 }); const [number, frame] = await page.evaluate(() => { const n = document.querySelector('#swap-pair'); return [n, n.closest('.swap-compare-box')].map(e => Math.round(e.getBoundingClientRect().right)) }); assert.ok(number <= frame, `${width}: ${number} in ${frame}`) }
+        assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('their answer chosen with the button is read the same way; a picture that is not theirs is said', async () => {
         const { page } = alex; await askedForAnswer(page)
