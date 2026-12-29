@@ -149,7 +149,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
     box.addEventListener('input', () => { waiting = take() })
     const message = $('#ask-text')
     const ask = () => { message.value = forFriend(ASK(`${location.origin}${ourPage('/keys/')}`)) }; ask(); document.addEventListener('sg-words', ask)          // the words of another language can come after this
-    $('#ask-copy').addEventListener('click', async () => { const says = $('#ask-copied'); try { await navigator.clipboard.writeText(message.value); says.textContent = 'Copied. Paste it in your chat.' } catch { message.focus(); message.select(); says.textContent = 'Not copied. The message is selected: copy it.' } })
+    $('#ask-copy').addEventListener('click', async () => { const says = $('#ask-copied'); says.textContent = ''; try { await navigator.clipboard.writeText(message.value); says.textContent = 'Copied. Paste it in a chat or an e-mail to them.' } catch { message.focus(); message.select(); says.textContent = 'Not copied: this browser did not let the page do it. The message is selected: copy it.' } })
 
     return {
         opens,

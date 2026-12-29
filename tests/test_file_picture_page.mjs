@@ -128,7 +128,8 @@ describe('sizes, Cancel and looks', () => {
         const w = await visitor({ viewport: { width: 390, height: 844 } }), { page } = w; await choosePicture(page, Buffer.from('made up')); const goes = () => page.innerText('#goes'), says = /Anyone who has this picture can open the file, for ever\. It cannot be ended or taken back\. Send it only where the right person alone will see it\./
         assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), says); assert.ok(await page.isVisible('#goes')); assert.equal(await page.locator('input[name=who][value=passphrase]').count(), 0)
         await page.check('input[name=via][value=google]'); await page.check('input[name=via][value=picture]')
-        assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), says); assert.deepEqual(w.faults, []); await w.context.close()
+        assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), says)
+        await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=who][value=pair]'); assert.equal(await goes(), 'It is encrypted here, in this browser. Then you send the picture yourself.', 'it says who sends it (#749)'); assert.ok(await page.isVisible('#goes')); assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('two pictures (#522 b): the big picture holds the data half, the key picture the key half; the bare key is nowhere; the two open the file', async () => {
         const w = await visitor(), { page } = w, bytes = bytesOf(5000, 11), pair = 'input[name=who][value=pair]'

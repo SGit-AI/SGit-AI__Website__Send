@@ -187,6 +187,8 @@ describe('who can open it', { concurrency: 4 }, () => {
         await asSecret(page); await page.fill('#secret-text', 'x'); await page.click('#go'); await page.waitForTimeout(200); assert.ok(!await page.isVisible('#result'))
         await give('hello'); await page.fill('#their-key', ''); await page.click('#go'); assert.match(await says(page, '#their-key-says'), /Give this page the picture with their public key first/)
         await page.click('#who-person summary'); await page.click('#ask-copy'); assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/keys\/ and make your key there/)
+        await page.waitForFunction(() => document.querySelector('#ask-copied').textContent === 'Copied. Paste it in a chat or an e-mail to them.'); assert.ok(await page.isVisible('#ask-copied'))
+        await page.evaluate(() => { getSelection().removeAllRanges(); navigator.clipboard.writeText = () => Promise.reject(new Error('no')) }); await page.click('#ask-copy'); await page.waitForFunction(() => /^Not copied: .* The message is selected: copy it\.$/.test(document.querySelector('#ask-copied').textContent)); assert.equal(await page.evaluate(() => { const t = document.querySelector('#ask-text'); return document.activeElement === t && t.selectionEnd - t.selectionStart === t.value.length }), true, 'all of it is selected')
         await quiet(v, null, mine.short.slice(8, 200), mine.pem.slice(40, 90))
     })
     test('an old link to receive still opens the send page with them in it; damaged or private, it says so', async () => {
