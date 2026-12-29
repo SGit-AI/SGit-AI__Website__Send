@@ -87,3 +87,5 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
 }
 .u-free a{color:inherit;margin-left:.5em}
 .o-agents{margin:.4em 0 0;font-size:.95rem}.o-agents a{color:inherit}          /* for an agent that came by the address on a picture (Issues__Send #683, part 6) */
+/* the page for secrets, shown in its frame when there is no connection (Issues__Send #749) */
+#secret-frame.shown { border: 0; display: block; height: calc(100vh - 4rem); width: 100%; }
