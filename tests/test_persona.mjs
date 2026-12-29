@@ -29,7 +29,7 @@ const at = page => page.evaluate(() => document.activeElement.dataset.personaId 
 
 test('the menu: the one of this tab first and marked, one press changes, a button beside each opens a new tab, and it leaves nothing behind', async () => {
     const { page: p, context } = await page()
-    await open(p, { current: 'b' }); assert.deepEqual(await p.locator('.persona-one b').allInnerTexts(), ['Work', 'Quiet Heron', 'Amber Fox']); assert.equal(await p.locator('[aria-current=true]').innerText().then(t => t.includes('You, in this tab')), true)
+    await open(p, { current: 'b' }); assert.deepEqual(await p.locator('.persona-one b').allInnerTexts(), ['Work', 'Quiet Heron', 'Amber Fox']); assert.equal(await p.locator('.persona-one[aria-current=true]').innerText().then(t => t.includes('You, in this tab')), true)
     assert.equal(await p.getAttribute('#who', 'aria-expanded'), 'true'); assert.equal(await p.locator('.persona-tab').count(), 2, 'one that ends with its tab cannot be opened in another')
     await p.click('[data-persona-id=a]'); assert.deepEqual(await did(p), [['change', 'a', false]]); await gone(p); assert.equal(await p.getAttribute('#who', 'aria-expanded'), 'false')
     await open(p); await p.getByRole('button', { name: 'Open Work in a new tab' }).click(); assert.deepEqual(await did(p), [['newTab', 'b', false]])
@@ -100,7 +100,7 @@ test('every colour can be read, by day and by night: the accent on the paper and
 })
 
 for (const [width, colorScheme] of [[390, 'light'], [320, 'dark'], [1280, 'dark']]) test(`${width} px, ${colorScheme}: the menu and the box fit and have no fault, also with double text`, async () => {
-    const { page: p, context } = await page({ viewport: { width, height: 844 }, colorScheme }), fits = n => p.evaluate(() => { const d = document.querySelector('dialog'), r = d.getBoundingClientRect(); return d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1 }).then(ok => assert.ok(ok, n))
+    const { page: p, context } = await page({ viewport: { width, height: 844 }, colorScheme }), fits = n => p.evaluate(async () => { const d = document.querySelector('dialog'); await Promise.all(d.getAnimations({ subtree: true }).map(a => a.finished)); const r = d.getBoundingClientRect(); return d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1 }).then(ok => assert.ok(ok, n))
     for (const size of ['', '200%']) {
         await p.evaluate(s => { document.documentElement.style.fontSize = s; document.querySelector('#who').hidden = false }, size)
         await open(p, { half: 'A letter is begun.' }); await fits('menu'); if (!size) await look(p, `persona-menu-${width}`); await p.click('[data-persona-id=b]'); await fits('half done'); if (!size) await look(p, `persona-half-${width}`); await escape(p)

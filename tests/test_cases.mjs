@@ -184,7 +184,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const f of PAGES) { const ids = [...(await html('use-cases/' + f)).matchAll(/\sid="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], f + ': an id stands twice') }
     })
     test('/use-cases/ lists what works, each page leads to the next, the menu and the foot lead there, and no word promises what is not there', async () => {
-        const { page } = await visitor(); await go(page, '/'); assert.equal(await page.locator('nav.site a[href="/use-cases/"]').count(), 1); await page.locator('footer a[href="/use-cases/"]').click(); await page.waitForURL('**/use-cases/')
+        const { page } = await visitor(); await go(page, '/'); assert.equal(await page.locator('nav.site .sub a[href="/use-cases/"]').count(), 1); await page.locator('footer a[href="/use-cases/"]').click(); await page.waitForURL('**/use-cases/')
         assert.deepEqual((await page.$$eval('.u-cards a', a => a.map(x => x.getAttribute('href')))).sort(), cases.map(c => c.page ? at(c.id) : c.href).sort()); assert.doesNotMatch(await page.innerText('main'), /large file|opens once|collect|Google Drive|soon|coming/i)
         await go(page, at(PAGES[0])); const seen = new Set(); for (let i = 0; i < PAGES.length; i++) { seen.add(new URL(page.url()).pathname); await page.click('.u-next'); await page.waitForLoadState() } assert.deepEqual([...seen].sort(), PAGES.map(at).sort())
         assert.deepEqual((await readdir(path.join(WWW, 'use-cases'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name).sort(), [...PAGES].sort())

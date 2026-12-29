@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -257,6 +257,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A persona as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new persona, in this browser or another one. The file is not encrypted: whoever has it is you | trial | v0.2.34 | `website/assets/app/identity-file.mjs`, `website/assets/app/login.js`, `tests/test_identity_file.mjs` (Issues__Send #605) |
 | How it works, in Portuguese, since v0.2.33: /pt/learn/, /pt/learn/what-a-letter-proves/, /pt/learn/letters/, /pt/learn/qr-codes/ and /pt/learn/vaults-and-keys/ | shipped | v0.2.33 | `website/lang/pt/`, `tests/test_lang.mjs`, `tests/test_letters_page.mjs` (Issues__Send #581) |
 | A picture made on a page in Portuguese has Portuguese words on it, since v0.2.47: secrets, files, cards and keys. What the drawings carry is the same in both languages | trial | v0.2.47 | `assets/secret/`, `tests/test_lang.mjs` (Issues__Send #212) |
+| A menu of six entries, since v0.2.48, with English and Portuguese and the number of the version always in sight; and /skills/, a page that says what one can ask one's own agent to do | live | v0.2.48 | `website/site.json`, `pages/skills/`, `tests/test_home.mjs` (Issues__Send #676, #824) |
 | The first five minutes, and what to do when something goes wrong, in Portuguese, since v0.2.31: /pt/learn/start/, /pt/learn/problems/ and /pt/learn/problems/letter/, in the words that the buttons and messages have | shipped | v0.2.31 | `website/lang/pt/`, `tools/lang.py`, `tests/test_lang.mjs` (Issues__Send #581) |
 | What a letter proves, since v0.2.30: a page that says what the signature and the number to compare are worth, linked under every opened letter; and letter.py, with which an agent opens and checks a letter in Python | shipped | v0.2.30 | `website/pages/learn/what-a-letter-proves/index.md`, `website/static/test-agents/letter.py`, `tests/test_letters_program.mjs` (Issues__Send #574, #576) |
 | What you sent, Settings and Vaults in Portuguese, since v0.2.29: /pt/sent/, /pt/settings/ and /pt/vaults/ | shipped | v0.2.29 | `website/lang/pt/`, `tests/test_lang_keys.mjs` (Issues__Send #581) |
@@ -293,4 +294,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 22 proposed, 52 shipped, 94 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 52 shipped, 94 trial.

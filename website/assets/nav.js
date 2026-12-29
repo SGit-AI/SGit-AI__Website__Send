@@ -7,7 +7,7 @@
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
     document.addEventListener('touchstart', e => import('/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
-    var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
+    var groups = [].slice.call(nav.querySelectorAll('.ni-has')), you = nav.querySelector('.ni-you')          // you: what is yours, in the bar itself at every width
     function set(group, open) {
         group.classList.toggle('open', open)
         if (small.matches) group.querySelector('.nl').setAttribute('aria-expanded', open ? 'true' : 'false')
@@ -29,7 +29,8 @@
     document.addEventListener('click', function (event) {
         var link = event.target.closest('nav.site .ni-has > .nl'), group = link && link.parentNode
         groups.forEach(function (g) { if (g !== group && g.classList.contains('open')) set(g, false) })
-        if (group && small.matches) { event.preventDefault(); set(group, !group.classList.contains('open')) }
+        if (group && group === you && you.querySelector('[data-identity]')) return menu(false)          // a persona has its own menu, below
+        if (group && small.matches) { if (group === you) menu(false); event.preventDefault(); set(group, !group.classList.contains('open')) }
         else if (group && finger.matches && !group.classList.contains('open')) { event.preventDefault(); group.classList.add('open') }
         else if (!event.target.closest('nav.site') || event.target.closest('nav.site a[href*="#"]')) menu(false)
     })
@@ -44,7 +45,10 @@
             if (g.contains(event.target)) return
             set(g, false); g.classList.toggle('shut', g.matches(':hover'))
         })
-        else if (nav.classList.contains('open') && event.target !== toggle && !event.target.closest('.nav-items')) shut()
+        else {
+            if (you && !you.contains(event.target)) set(you, false)
+            if (nav.classList.contains('open') && event.target !== toggle && !event.target.closest('.nav-items')) { menu(false); groups.forEach(function (g) { if (g !== you) set(g, false) }) }
+        }
     })
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape') return

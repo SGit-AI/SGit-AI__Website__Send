@@ -44,7 +44,7 @@ test('every example is there once, with what is inside it and its ways, and noth
     assert.deepEqual(await page.locator('.m-one').evaluateAll(a => a.map(x => x.id)), [...examples, ...messages, ...closed].map(e => 'x-' + e.id)); assert.deepEqual(messages.map(m => m.id), MESSAGES.map(m => m.id))
     for (const e of [...examples, ...messages]) { const at = page.locator('#x-' + e.id); assert.ok((await at.innerText()).includes(e.file ?? e.says), e.id); for (const a of ['.h-btn', '.x-art']) assert.equal(await at.locator(a).getAttribute('href'), `/open/?example=${e.id}`) }
     assert.deepEqual(v.sent.filter(s => s.includes(api.base)), []); assert.deepEqual(v.faults, [])
-    for (const [title, href] of [['Use cases', '/use-cases/'], ['Examples', '/examples/']]) assert.equal(await page.locator(`nav.site a.nl[href="${href}"]`).innerText(), title)
+    for (const [title, href] of [['Use cases', '/use-cases/'], ['Examples', '/examples/']]) assert.equal(await page.locator(`nav.site .sub a[href="${href}"]`).textContent(), title)
     await v.context.close()
 })
 test('what is dragged from the page is the picture, and not the link around it', async () => {

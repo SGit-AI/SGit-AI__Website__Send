@@ -41,6 +41,7 @@ export function say(code, words, part = x => x, links = {}) {
     new MutationObserver(list => { for (const m of list) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'characterData') put(m.target); else if (m.attributeName === 'href') link(m.target); else name(m.target, m.attributeName) })
         .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...NAMES, 'href'] })
     for (const a of document.querySelectorAll(`[data-lang][lang="${short}"]`)) { a.textContent = 'English'; a.lang = 'en'; a.href = '?lang=en' }
+    for (const a of document.querySelectorAll('.sg-lang a')) if (a.lang === short) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current')          // the bar, on a page with one address for every language
     globalThis.sgWords = turn; globalThis.sgPage = page; document.dispatchEvent(new Event('sg-words'))          // for a line that is ready to send to a friend: forFriend() of ui.js
     return turn
 }

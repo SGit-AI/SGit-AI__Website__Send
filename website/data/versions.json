@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.48",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "A menu of six, and a page for skills",
+      "notes": "The menu has six entries: Send, Open, Ideas, Skills, How it works and Prices (issue 676). English and Portuguese are one press away on every page, and the number of the version is always at the top. What is yours is under User area, and everything else is in the foot. Skills is a new page: what you can say to your own agent today, and the three skills that are coming (issue 824). The box on the home page fills its place on a tablet. The number that two people compare is the same for both of them now: Keys shows the number of the card (issue 833)."
+    },
+    {
       "version": "v0.2.47",
       "date": "2026-12-29",
       "kind": "feature",

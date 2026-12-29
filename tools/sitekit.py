@@ -505,13 +505,18 @@ class Site:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
                 items.append(f'<div class="ni"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}</a></div>')
-        theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
+        return ''.join(items)
+
+    def yours_html(self, page):
+        """What is yours, behind "User area" at the end of the bar: your keys, your contacts, what you sent, and light or dark. With a persona the press opens its own menu (nav.js), which has the same places."""
+        links = ''.join(f'<a class="sl{" here" if page["url"] == s["href"] else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in self.cfg['yours'])
+        theme = ('<div class="ni-theme" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
                  '<a class="sl ni-designs" href="/designs/" data-designs>All designs</a>'
-                 f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div></div>')
+                 f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div>')
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it, nor the designs
-        return ''.join(items) + theme
+        return f'<div class="ni ni-has ni-you"><a class="nl sign" href="/login/">User area</a><div class="sub">{links}{theme}</div></div>'
 
     def foot_html(self):
         return ''.join(f'<div><h2>{html.escape(col["title"])}</h2><ul>' + ''.join(f'<li><a href="{html.escape(i["href"])}">{html.escape(i["title"])}</a></li>' for i in col['items']) + '</ul></div>\n' for col in self.cfg['foot'])
@@ -708,12 +713,11 @@ class Site:
 <header class="sg-header">
 <nav class="site" aria-label="Site">
 <div class="row">
-{self.logo('/')}
-<a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
+{self.logo('/', f'<a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c["stage"])}</b></a>')}
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
-<a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Open source: star us on GitHub"><span>Star</span></a>
-<a class="nl sign" href="/login/">User area</a>
+{lang.bar(page['url'], root=self.root)}
+{self.yours_html(page)}
 </div>
 </nav>
 </header>
@@ -726,13 +730,13 @@ class Site:
 <p>{lang.foot(page['url'], self.root)}<a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
 </div></footer>'''
 
-    def logo(self, home=''):
+    def logo(self, home='', beside=''):
         """The logo and, small below it, the address of the site, so that people still read where they are. "brand" in site.json has the name and the file of the logo,
         which is in the page itself: no request, and it is there with the first paint. Without a "logo" the name stands in letters, so another name never has our bird.
-        home: with one link to that page, which covers the address too, for the top of a page. Without it: for <!-- logo --> in a design of the home page."""
+        home: with one link to that page, which covers the address too, for the top of a page. beside: the version, small and beside the address. Without a home: for <!-- logo --> in a design of the home page."""
         name, file, site = html.escape(self.cfg['brand']['name']), self.cfg['brand'].get('logo'), f'<span class="sg-logo__site">{html.escape(self.cfg["cname"])}</span>'
         sign = (self.root / file).read_text(encoding='utf-8').strip().replace('<svg ', '<svg aria-hidden="true" ' if home else f'<svg role="img" aria-label="{name}" ', 1) if file else f'<b class="sg-logo__name">{name}</b>'
-        return f'<div class="sg-logo"><a class="brand" href="{home}" aria-label="{name}, home">{sign}</a>{site}</div>' if home else f'<span class="sg-logo">{sign}{site}</span>'
+        return f'<div class="sg-logo"><a class="brand" href="{home}" aria-label="{name}, home">{sign}</a><span class="sg-logo__line">{site}{beside}</span></div>' if home else f'<span class="sg-logo">{sign}{site}</span>'
 
     def designs_bar(self, here):
         """The slim bar that leads from one design of the home page to the next."""

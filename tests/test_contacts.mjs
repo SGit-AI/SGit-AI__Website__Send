@@ -80,6 +80,18 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.reload(); await says(page, '#count', /\(1\)/); assert.equal(await page.locator('main details[open]').count(), 0, 'whoever has contacts sees them first')
         for (const id of ['ready', 'team', 'file', 'compare', 'be-here']) { await page.goto('about:blank'); await go(page, `/contacts/#${id}`); await page.waitForFunction(i => document.getElementById(i)?.open, id, { timeout: WAIT }) } clean(v)
     })
+    test('one number for one card (Issues__Send #833): the number that Rui is asked to compare stands on the page Keys of Ana, letter for letter, also for a contact kept before', async () => {
+        const a = await visitor(), b = await visitor(), ana = a.page, rui = b.page
+        await go(ana, '/login/'); await ana.click('#start'); await ana.waitForSelector('#mine', { timeout: WAIT }); await go(ana, '/keys/'); await ana.waitForSelector('#named-picture img', { timeout: WAIT })
+        const html = await ana.evaluate(() => { const d = new DataTransfer(); document.querySelector('#named-picture img').dispatchEvent(new DragEvent('dragstart', { dataTransfer: d, bubbles: true, cancelable: true })); return d.getData('text/html') })
+        const onKeys = async () => { await go(ana, '/keys/'); await ana.waitForSelector('#my-key .compare', { state: 'attached', timeout: WAIT }); return (await ana.locator('#my-key .compare').first().textContent()).trim() }
+        await go(rui, '/contacts/'); await rui.waitForSelector('#people > *', { timeout: WAIT })
+        await rui.evaluate(html => { const d = new DataTransfer(); d.setData('text/html', html); document.querySelector('#key-drop').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, html)
+        await rui.waitForFunction(() => document.querySelector('#new-name')?.value, null, { timeout: WAIT }); await rui.click('#keep'); await rui.waitForSelector('.person .compare', { state: 'attached', timeout: WAIT })
+        const asked = (await rui.locator('.person .compare').first().textContent()).trim(); assert.match(asked, /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/, '128 bits'); assert.equal(await onKeys(), asked, 'the same number on both sides')
+        await rui.reload(); await rui.waitForSelector('.person .compare', { state: 'attached', timeout: WAIT }); assert.equal((await rui.locator('.person .compare').first().textContent()).trim(), asked, 'and after a reload, for the contact that is kept')
+        a.context.close(); b.context.close()
+    })
     test('pasted anywhere on the page, or dropped beside the box: a picture and a key are read, and text for a box goes into that box (issue 649)', async () => {
         const v = await visitor(), { page } = v, png = Buffer.from(await agentFile('lamp/public-key.png')).toString('base64'); await go(page, '/contacts/'); await says(page, '#people', /Nobody yet/)
         const give = (kind, at, what) => page.evaluate(([kind, at, { file, html, text }]) => { const d = new DataTransfer(); if (file) d.items.add(new File([Uint8Array.from(atob(file), c => c.charCodeAt(0))], 'k.png', { type: 'image/png' })); if (html) d.setData('text/html', html); if (text) d.setData('text/plain', text); const more = { bubbles: true, cancelable: true }, e = kind === 'paste' ? new ClipboardEvent('paste', { clipboardData: d, ...more }) : new DragEvent('drop', { dataTransfer: d, ...more }); document.querySelector(at).dispatchEvent(e); return e.defaultPrevented }, [kind, at, what])

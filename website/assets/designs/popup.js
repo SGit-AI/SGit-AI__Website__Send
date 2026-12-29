@@ -144,6 +144,6 @@ dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() 
 dialog.addEventListener('close', () => {
     alone(false); overview(false)
     // From the menu Theme, or the menu of a phone, the focus goes back to the button of that menu, always. The entry itself can be seen or not at this moment: that depends on when the browser works out again what the mouse is over (Issues__Send #534).
-    const menu = (opener.closest('.ni-theme') || !opener.getClientRects().length) && [...document.querySelectorAll('.ni-theme .nl, .nav-toggle')].find(x => x.getClientRects().length)
+    const menu = (opener.closest('.ni-theme') || !opener.getClientRects().length) && ['.ni-you .nl', '.nav-toggle'].map(s => document.querySelector(s)).find(x => x?.getClientRects().length)
     ;(menu || opener).focus()
 })
