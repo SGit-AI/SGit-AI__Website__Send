@@ -54,7 +54,8 @@
 /* a picture, small and large (issue 848) */
 #feedback .fb-see { background: none; border: 0; border-radius: 10px; cursor: zoom-in; min-height: 0; padding: 0; }
 .fb-large { background: var(--sg-bg); border: 0; border-radius: 14px; box-sizing: border-box; color: var(--sg-text); max-height: calc(100dvh - 16px); max-width: calc(100vw - 16px); overflow: auto; padding: 14px; }
-.fb-large::backdrop { background: rgb(8 16 30 / .7); }
+.fb-large, .fb-view { --fb-veil: rgb(8 16 30 / .7); }
+:is(.fb-large, .fb-view)::backdrop { background: var(--fb-veil); }
 .fb-large img { display: block; height: auto; margin: 10px 0; max-width: 100%; }
 #feedback .fb-large .row-actions { justify-content: flex-end; margin: 0; }
 /* the way back: what the one who reads answers (issue 654) */
@@ -76,3 +77,24 @@
 #feedback .fb-ask { border: 0; border-top: 1px solid var(--sg-border); margin: 10px 0 0; padding: 10px 0 0; }
 #feedback .fb-ask legend { color: var(--sg-text-heading); float: left; font-weight: 650; margin-bottom: 8px; padding: 0; width: 100%; }
 #feedback .fb-ask > p { clear: both; }
+/* a debrief, and several questions with one button (issue 857) */
+#feedback .fb-brief { align-items: flex-start; border: 1px solid var(--sg-border); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding: 12px; }
+#feedback .fb-brief .fb-see { flex: 0 1 11rem; }
+#feedback .fb-brief .fb-see img { border: 1px solid var(--sg-border); border-radius: 8px; display: block; height: auto; width: 100%; }
+#feedback .fb-brief > div { flex: 1 1 12rem; min-width: 0; }
+#feedback .fb-brief :is(h3, p) { margin: 0 0 8px; overflow-wrap: anywhere; }
+#feedback .fb-brief-says:empty { display: none; }
+#feedback .fb-asks textarea { min-height: 3.2rem; width: 100%; box-sizing: border-box; }
+#feedback .fb-asks .btn[aria-pressed=true] { background: var(--sg-accent); border-color: var(--sg-accent); color: var(--sg-on-accent); }
+#feedback .fb-asks .btn[aria-pressed=true]::before { content: "\2713\00A0"; }
+#feedback .fb-asks-end { border-top: 1px solid var(--sg-border); margin-top: 12px; padding-top: 10px; }
+#feedback .fb-asks-end p { margin: 0 0 8px; }
+#feedback .fb-send-asks[aria-disabled=true] { opacity: .6; }
+#feedback .fb-said { border-top: 1px solid var(--sg-border); font-weight: 650; margin: 10px 0 0; padding-top: 10px; }
+/* a debrief, open */
+.fb-view { background: var(--sg-bg); border: 0; border-radius: 14px; box-sizing: border-box; color: var(--sg-text); height: calc(100dvh - 16px); max-height: none; max-width: 78rem; padding: 10px; width: calc(100vw - 16px); }
+.fb-view[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+#feedback .fb-view > p { align-items: center; justify-content: space-between; margin: 0 0 8px; }
+#feedback .fb-view > .progress:empty { display: none; }
+.fb-view-in { grid-row: 3; min-height: 0; }
+.fb-view .briefing-frame { height: 100%; min-height: 0; }

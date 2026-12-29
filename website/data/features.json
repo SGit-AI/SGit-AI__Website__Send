@@ -333,6 +333,13 @@
       "title": "Opening",
       "features": [
         {
+          "feature": "A picture with several signed files in it opens when it is dropped on the home page, on /send/ or on /open/: slides, text and pictures, who signed it from our own list of keys, and answers and notes to copy. HTML, SVG, PDF and film are only saved. It is shown in a frame of /briefing/, a closed page. Signed, not encrypted",
+          "status": "trial",
+          "since": "v0.2.52",
+          "evidence": "`assets/briefing/read.mjs`, `assets/briefing/view.mjs`, `tests/test_briefing.mjs`, `tests/test_briefing_page.mjs` (Issues__Send #857)",
+          "counted": "no: the page is closed and can reach no server; on the page around it the step secret.read counts that a picture of ours was read, and not that it was a briefing"
+        },
+        {
           "feature": "A card of any shape, with letters or a logo as the drawing: a band in the picture says which cells of a grid of 64 x 48 hold the data. Opening only; it is made on a trial page",
           "status": "trial",
           "since": "v0.2.19",

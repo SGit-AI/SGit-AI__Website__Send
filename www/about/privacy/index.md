@@ -1,8 +1,8 @@
 # What this site counts
 
-> send.sgit.ai counts page views and seven steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.51 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.52 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,11 +26,9 @@ The first time that a page sends a note, it draws a random number and keeps it i
 
 - **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
-## Seven steps
+## Six steps
 
-The notes also say when one of these seven steps happened, and nothing about what was in it:
-
-- **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB), through our server or into your own Google Drive, and not which of the two.
+The notes also say when one of these six steps happened, and nothing about what was in it:
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
@@ -39,6 +37,14 @@ The notes also say when one of these seven steps happened, and nothing about wha
 - **One of our pictures was read**, or **a picture could not be read**, when you give a picture to be opened on the home page, the send page or the open page. Only that: not what kind of picture it was, what was in it, or whether you then opened it. A photo that you only send as a file is not counted. The secret pages, which can send nothing, do not count it.
 
 - **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Since v0.2.46 also the one button at the top of Prices, of the page for when something goes wrong, of each short answer, and of the page about what a letter proves. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
+
+## Four counts about the files you send
+
+When something you send has gone, four more notes count it, each on its own. None carries the random number of this browser or the number of the page; each has a random number of its own, and each leaves at its own moment, one to eight seconds later. So they cannot be put back together, and none can be joined to your visit.
+
+- **A file was sent**: one note for each file, at most 15 for one send. **The size** of what was sent, all together, as one of twelve steps that double: under 1 MB (`u1m`), from 1 MB (`1m`), 2 MB (`2m`), 4 MB (`4m`), 8 MB (`8m`), 16 MB (`16m`), 32 MB (`32m`), 64 MB (`64m`), 128 MB (`128m`), 256 MB (`256m`), 512 MB (`512m`), and 1 GB and more (`1g`). Never the size itself. **The type**, as one of these words: `image`, `video`, `audio`, `pdf`, `text`, `doc`, `sheet`, `slides`, `archive`, `code` or `other`. Your browser works it out from the file, and only the word leaves: never the name, nor its ending. **How it went**, as one of these words: `direct` (through our server at once), `parts` (through our server in parts), `drive` (into your own Google Drive), `picture` (in a picture) or `several` (several files together).
+
+We keep these four only as counts for each hour, never as notes, and never next to a visitor number. A public page shows any count under 5 as "fewer than 5"; our private vault keeps the exact small counts. Until 29 December 2026 a file that was sent was one step of the notes, with its size in one of five bands; those stay as they were.
 
 ## What is not in the notes
 

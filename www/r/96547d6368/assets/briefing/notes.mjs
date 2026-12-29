@@ -1,0 +1,27 @@
+/* briefing/notes.mjs, with its comments: website/assets/briefing/notes.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
+import { h, button, flash } from '../app/ui.js'
+import { MOST, check } from './reply.mjs'
+const ASKS = ['Give me the link', 'Tell me more']
+async function copyFrom(pre, whole, b) {
+    try { await navigator.clipboard.writeText(pre.textContent); return flash(b, 'Copied') } catch { /* the older way */ }
+    const was = whole.open; whole.open = true; getSelection().selectAllChildren(pre); let done = false; try { done = document.execCommand('copy') } catch { /* by hand */ }
+    if (done) { getSelection().removeAllRanges(); whole.open = was } flash(b, done ? 'Copied' : 'Select and copy')
+}
+export function notes({ from, number, at, give = null }) {
+    const said = [], pre = h('pre', { tabindex: '0' }), count = h('summary', {}), whole = h('details', {}, count, pre), go = button(give ? 'I have seen it' : 'Copy my answers', () => { if (!give) return copyFrom(pre, whole, go); const r = reply(); if (r) give(r) }, ''), bar = h('div', { class: 'b-answers', role: 'region', 'aria-label': 'Your answers', hidden: !give }, whole, go); let n = 0
+    const write = () => {
+        const has = said.filter(a => a.picks.size || a.text), A = has.filter(a => a.need), M = has.filter(a => !a.need), words = a => [...a.picks, a.text].filter(Boolean).join('. '), many = (k, w) => k && `${k} ${w}${k > 1 ? 's' : ''}`
+        if (give) go.textContent = has.length ? 'Send my answers' : 'I have seen it'; bar.hidden = !has.length && !give; whole.hidden = !has.length; count.textContent = [many(A.length, 'answer'), many(M.length, 'note')].filter(Boolean).join(', ')
+        pre.textContent = [`My answers to debrief ${number} of ${from} (${at}):`, ...A.map(a => `${a.need}. ${a.title}: ${words(a)}`), ...(M.length ? ['Notes:'] : []), ...M.map(a => `- ${a.where}, "${a.title}": ${words(a)}`)].join('\n')
+    }
+    const reply = () => check({ seen: true, picks: said.filter(a => a.need && (a.picks.size || a.text)).slice(0, MOST.picks).map(a => ({ id: a.id, ...(a.picks.size ? { pick: a.choices.indexOf([...a.picks][0]) } : {}), ...(a.text ? { text: a.text } : {}) })),
+        notes: said.filter(a => !a.need && (a.picks.size || a.text)).slice(0, MOST.notes).map(a => ({ on: a.id, asks: ASKS.flatMap((x, i) => a.picks.has(x) ? [i] : []), ...(a.text ? { text: a.text } : {}) })) })
+    const field = (about, choices, label, one) => {
+        const a = { ...about, choices, picks: new Set(), text: '' }, id = `b-say-${n++}`, all = []; said.push(a)
+        const press = o => () => { const was = a.picks.has(o); if (one) a.picks.clear(); if (was) a.picks.delete(o); else a.picks.add(o); for (const [b, x] of all) b.setAttribute('aria-pressed', String(a.picks.has(x))); write() }
+        const make = (words, o, more = {}) => { const b = button(words, press(o), 'secondary', { 'aria-pressed': 'false', ...more }); all.push([b, o]); return b }
+        const row = one ? h('ol', { class: 'b-choices' }, choices.map((o, i) => h('li', {}, make(`Choose ${i + 1}`, o, { 'aria-describedby': `${id}-${i}` }), h('span', { id: `${id}-${i}`, translate: 'no' }, o)))) : h('p', { class: 'b-asks' }, choices.map(o => make(o, o)))
+        const t = h('textarea', { id, rows: '2', maxlength: String(MOST.text), oninput: () => { a.text = t.value.trim(); write() } }); return [choices.length > 0 && row, h('label', { for: id }, label), t]
+    }
+    return { bar, need: (k, id, title, choices) => field({ need: k, id, title }, choices, 'In your words', true), note: (where, id, title) => h('details', { class: 'b-note' }, h('summary', { 'aria-label': `Add a note on: ${title}` }, 'Add a note'), ...field({ where, id, title }, ASKS, 'Your question or note', false)) }
+}

@@ -7,7 +7,7 @@ import { writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, ready, takePicture, countSteps, choice, oldWords, WAIT, oldLock } from './browser.mjs'
+import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, ready, takePicture, countSteps, choice, oldWords, WAIT, oldLock, stepsNow } from './browser.mjs'
 import { pretend } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
@@ -154,7 +154,7 @@ if (part('going')) {
         await page.click('#go'); await card(page); const one = Math.max(first, await copy()), seen = await page.evaluate(() => window.seen), worst = await page.evaluate(() => window.worst)
         assert.deepEqual(seen[0], ['Encrypting', null], 'no number while nothing can be counted'); const steps = seen.filter(([t]) => /^Sending, /.test(t)); assert.ok(steps.length > 8, `it moves: ${steps.length}`); for (const [text, value] of steps) { const [, n, all] = /^Sending, (\d+) of (\d+) MB$/.exec(text); assert.equal(all, '51'); assert.ok(Math.abs(value * 50.0001 - n) < 1.1, `${text} at ${value}`) }
         assert.ok(seen.some(([t]) => /^The connection was lost\. Carrying on from where it stopped\.$/.test(t))); const still = `the longest moment with no new frame was ${Math.round(worst)} ms, or ${(worst / one).toFixed(1)} copies of 50 MB; one takes ${Math.round(one)} ms on this machine now`; console.log(`# ${still}`); const most = 120 + 4.5 * one; assert.ok(worst < most, `${still}. The most is ${Math.round(most)} ms`)
-        assert.equal((await page.evaluate(() => window.__steps)).filter(([s]) => s === 'file.sent').length, 1)
+        assert.equal((await stepsNow(page, 4)).filter(([s]) => s === 'file.sent').length, 1)
         const b = await person(g); await go(b.page, '/'); await b.page.waitForLoadState('networkidle'); await b.page.setInputFiles('#got-file', picture((await take(page)).body)); await opened(b.page, buffer, 'large.bin'); assert.deepEqual([...v.faults.filter(f => !/ERR_/.test(f)), ...b.faults], [])
     })
     test('Cancel stops at each moment, nothing stays in the Drive, the file is still chosen, and it can go again', { timeout: 200000 }, async () => {
@@ -206,7 +206,7 @@ if (part('ways')) {
         const pair = await send.keys.makeKeyPair(), print = await send.keys.fingerprint(pair.publicKey); await page.check('input[name=who][value=person]'); await page.fill('#their-key', await send.keys.publicKeyText(pair.publicKey)); await page.waitForSelector('#their-print', { timeout: WAIT }); await card(page); assert.match(await alt(page), new RegExp(`Only their key opens it\\. .*Encrypted for the key ${print}`)); await page.waitForFunction(p => JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries[0].label.includes(p), print, { timeout: WAIT }); e = await ring(page); assert.equal(await send.secret.openKey(e.value.split('/')[1], { privateKey: pair.privateKey }), bare)
         // and back, with the old link
         await page.check('input[name=who][value=open]'); await card(page); await page.waitForFunction(() => /\/[\w-]{43}$/.test(JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries[0].value), null, { timeout: WAIT }); await nowhere(); assert.equal(await oldLink(page), `${origin}/open/#${where}/${bare}`); assert.equal((await ring(page)).link, `${origin}/open/#${where}/${bare}`)
-        assert.equal(uploads(), n, 'nothing was sent again'); assert.deepEqual(await page.evaluate(() => window.__steps), [['file.sent', 'under-1mb']], 'one file, counted once'); assert.ok(!v.sent.some(s => s.includes(bare)))
+        assert.equal(uploads(), n, 'nothing was sent again'); assert.deepEqual((await stepsNow(page, 4)).filter(([s]) => s === 'file.sent'), [['file.sent']], 'one file, counted once'); assert.ok(!v.sent.some(s => s.includes(bare)))
         await page.click('.take-back > summary'); await page.click('#take-back'); await says(page, '#result', /does not open any more/); assert.ok(f.trashed); assert.ok(await page.isVisible('#send-form')); assert.ok(await page.isVisible('#send-form #look img')); assert.equal(await page.locator('#more #who-box').count(), 1, 'the box went back into the form'); assert.deepEqual([...v.faults, ...alone.faults], [])
     })
     test('who changes their mind after a picture is out is told that it still opens the file; and the browser asks before a sending, or a picture that nobody has, is lost', { timeout: 200000 }, async () => {

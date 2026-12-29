@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.52",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "A briefing in one picture opens here, and files sent are counted by size and type",
+      "notes": "A picture that holds several signed files, as our debriefs do, opens when it is dropped on the home page, on Send or on Open: slides with arrows, pictures and text, the name of who signed it from our own list of keys, and questions to answer. It is shown on a closed page that can reach nothing (issue 857). In Messages a debrief comes from the team, opens in the same way, and the answers go back as one signed message (issues 654 and 857). Files that are sent are counted by number, by a step of size, by type and by way: four counts that go out apart, at their own moments, with nothing that joins them to each other, to a visit or to a person. Never a name or an exact size. The page about counting says it in full (issue 853)."
+    },
+    {
       "version": "v0.2.51",
       "date": "2026-12-29",
       "kind": "fix",

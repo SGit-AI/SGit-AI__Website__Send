@@ -5,9 +5,9 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-const ROOT = path.resolve(import.meta.dirname, '..'), read = f => readFileSync(path.join(ROOT, f), 'utf8'), CODE = read('website/assets/obs/count.js'), PAGE = read('website/pages/about/privacy/index.html')
+const ROOT = path.resolve(import.meta.dirname, '..'), read = f => readFileSync(path.join(ROOT, f), 'utf8'), CODE = read('website/assets/obs/count.js'), PAGE = read('website/pages/about/privacy/index.html'), FILES = read('website/assets/app/files-count.js')
 const python = (code, input) => { const r = spawnSync('python3', ['-B', '-c', `import json, sys; sys.path.insert(0, sys.argv[1]); ${code}`, path.join(ROOT, 'tools')], { input, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return JSON.parse(r.stdout.trim().split('\n').at(-1)) }
-const wrong = (rows, code = CODE, page = PAGE) => python('import counted; f, c, p = json.load(sys.stdin); print(json.dumps(list(counted.wrong(f, c, p))))', JSON.stringify([{ sections: [{ features: rows }] }, code, page])), row = more => ({ feature: 'A made-up feature', status: 'trial', since: 'v0.2.50', evidence: '', ...more })
+const wrong = (rows, code = CODE, page = PAGE, files = FILES) => python('import counted; f, c, p, x = json.load(sys.stdin); print(json.dumps(list(counted.wrong(f, c, p, x))))', JSON.stringify([{ sections: [{ features: rows }] }, code, page, files])), row = more => ({ feature: 'A made-up feature', status: 'trial', since: 'v0.2.50', evidence: '', ...more })
 
 test('a new feature without the field is named, and one with a step or a reason is not', () => {
     const [no] = wrong([row()]); assert.match(no, /"A made-up feature" is new and does not say what is counted/); assert.equal(wrong([row({ since: 'v0.3.0' }), row({ since: 'v1.0.0' })]).length, 2)
@@ -20,8 +20,21 @@ test('a step that is not counted, a no without a reason, and what is no text are
     assert.equal(wrong([row({ since: 'v0.1.7', counted: 'nothing' })]).length, 1, 'also on an old row, when it says something')
 })
 test('the page about the counting says each step that counts, and no other', () => {
-    assert.match(wrong([], CODE.replace("'file.sent'", "'file.sent', 'menu.opened'"))[0], /has to say the step menu\.opened once/); assert.match(wrong([], CODE, PAGE.replace('data-step="file.sent"', ''))[0], /step file\.sent once/); assert.match(wrong([], CODE.replace("'file.sent', ", ''))[0], /says the step file\.sent, and .* does not count it/); assert.match(wrong([], 'nothing').join('\n'), /no list of STEPS/)
+    assert.match(wrong([], CODE.replace("'file.sent'", "'file.sent', 'menu.opened'"))[0], /has to say the step menu\.opened once/); assert.match(wrong([], CODE, PAGE.replace('data-step="file.sent file.size', 'data-step="file.size'))[0], /step file\.sent once/); assert.match(wrong([], CODE.replace("'file.sent', ", ''), PAGE, '')[0], /says the step file\.sent, and .* does not count it/); assert.match(wrong([], 'nothing').join('\n'), /no list of STEPS/)
 })
 test('the gate asks it, about the site as it is', () => {
     assert.deepEqual(python('import counted; print(json.dumps(counted.main([])))'), []); assert.deepEqual(python("import check; g = check.Gate(); check.counted.main = lambda a: ['a made-up fault']; g.counted(); print(json.dumps(g.failures))"), ['a made-up fault']); assert.match(read('tools/check.py'), /self\.reality\(\); self\.counted\(\);/)
+})
+
+test('the four file counts of #853 are steps too: the page says each once, and a name that app/files-count.js does not send is refused', () => {
+    assert.deepEqual(wrong([row({ counted: 'file.size, file.type, file.way' })]), [])
+    assert.match(wrong([], CODE, PAGE.replace('data-step="file.sent file.size file.type file.way"', 'data-step="file.sent file.type file.way"'))[0], /has to say the step file\.size once/)
+    assert.match(wrong([], CODE, PAGE, FILES.replace("'file.way': WAYS", "'file.way': WAYS, 'file.name': WAYS"))[0], /has to say the step file\.name once/)
+})
+
+test('the page names each size step, type and way that app/files-count.js can send, as written, and no other (#853; the drain keeps the same lists)', () => {
+    const list = name => [...FILES.match(new RegExp(`export const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'([\w.-]+)'/g)].map(m => m[1])
+    const line = PAGE.match(/<li data-step="file\.sent file\.size file\.type file\.way">([\s\S]*?)<\/li>/)[1], said = [...line.matchAll(/<code>([\w.-]+)<\/code>/g)].map(m => m[1])
+    assert.deepEqual(said, [...list('SIZES'), ...list('TYPES'), ...list('WAYS')])
+    assert.equal(list('SIZES').length, 12); assert.equal(list('TYPES').length, 11); assert.equal(list('WAYS').length, 5)
 })

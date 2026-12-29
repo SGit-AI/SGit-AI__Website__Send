@@ -2,7 +2,7 @@
 
 > Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.51 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.52 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -67,6 +67,8 @@ Looks likeIt isWhat happens
 a picture: a drawing with many small coloured marks, or a codea secret, inside the picturechoose it, drop it anywhere on this page or paste it. Encrypted for you alone, it opens here, with your key from [Keys](/keys/). With a passphrase, or for everybody, this page passes it to [our page for secrets](/secret/), inside your browser. That page can talk to nobody
 
 a picture that says "A file for you"the address of an encrypted file, and its keyyour browser gets the file from the server or from the sender's Google Drive, and shows it beside the picture. If it can be opened only a few times, this page asks first
+
+a picture with several filessigned, not encryptedshown on [a closed page](/briefing/)
 
 a picture that says "The key to a file"the key alone. The sender gave you a link tooopen the link, and drop the picture there
 
