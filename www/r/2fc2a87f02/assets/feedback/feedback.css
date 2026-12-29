@@ -10,6 +10,7 @@
 #feedback :is(.fb-pictures, .fb-sent, .fb-steps) { list-style: none; margin: 0; padding: 0; }
 #feedback .fb-pictures { display: flex; flex-wrap: wrap; gap: 12px; }
 #feedback .fb-pictures:not(:empty) { margin-bottom: 14px; }
+#feedback .fb-pictures .fb-adding { align-content: center; background: var(--sg-tint); border: 1px dashed var(--sg-control-border); border-radius: 10px; box-sizing: border-box; height: 110px; padding: 10px; text-align: center; width: 150px; }
 .fb-pictures li { display: grid; gap: 6px; justify-items: start; }
 .fb-pictures img { border: 1px solid var(--sg-border); border-radius: 10px; height: 110px; max-width: 100%; object-fit: cover; width: 150px; }
 #feedback .fb-steps:not(:empty) { margin: 0 0 14px; }
