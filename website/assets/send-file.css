@@ -161,3 +161,8 @@
 #swap-only-key .row-actions { margin-top: var(--sg-sp-3); }
 .letter-write-box textarea { box-sizing: border-box; font-family: inherit; font-size: 1rem; width: 100%; }          /* a letter, and not code */
 .letter-write-box label[for="letter-write"] { display: block; margin-bottom: 8px; }          /* the ring of the box lay over it */
+/* the access key, given where it is needed (Issues__Send #838) */
+#send-form .key-here { display: grid; gap: 10px; margin: 0 0 14px; max-width: 34rem; } #send-form .key-here.hidden { display: none; }
+#send-form .key-here :is(p, label) { margin: 0; } #send-form .key-here .progress:empty { display: none; }
+.key-works { color: var(--sg-text); } .key-works::before { color: var(--sg-accent); content: "\2713"; font-weight: 800; margin-right: 8px; }
+#send-form[data-stage]:is([data-stage="start"], [data-stage="open"], [data-stage="secret"]) .key-here { display: none; }

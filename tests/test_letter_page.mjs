@@ -47,6 +47,13 @@ describe('a letter, opened where a key is', () => {
         assert.ok((await page.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list())).some(c => c.name === 'Ana Made-Up' && c.card), 'kept with her card')
         assert.deepEqual(ben.faults ?? [], [])
     })
+    test('"Open something else" after a letter, and after a key card: the page takes the next picture, and does not stand there empty (#818)', async () => {
+        const { page } = ben, ready = async () => { assert.ok(await page.isVisible('#choose-picture'), 'the button for a picture'); assert.ok(await page.isVisible('#manual')); assert.ok(await page.isHidden('#link-title')); assert.equal(await page.innerText('#open-box'), '') }
+        await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT }); await page.click('#another'); await ready()
+        await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT }); assert.equal(await page.textContent('#letter-text'), TEXT, 'and it opens')
+        const key = await page.evaluate(async bytes => { const { drawKeyCard } = await import('/assets/secret/key-card-paper.mjs'), { withMark } = await import('/assets/secret/carry.mjs'), c = document.createElement('canvas'); drawKeyCard(c, { bytes: withMark('card.', Uint8Array.from(bytes)), name: 'Ana Made-Up' }); return c.toDataURL().split(',')[1] }, [...ana.card])
+        await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(Buffer.from(key, 'base64'), 'a-key.png')); await page.waitForSelector('#swap-place *', { timeout: WAIT }); await page.click('#another'); await ready()
+    })
     test('the same letter again: said so, and in the box at the top of the home page', async () => {
         const { page } = ben; await home(page); await page.setInputFiles('#file', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
         assert.equal(await page.textContent('#letter-text'), TEXT); assert.equal(await page.textContent('#letter-again'), 'You opened this same letter before.'); assert.equal(await page.getAttribute('#letter-again', 'class'), 'muted', 'a quiet line, not an error')

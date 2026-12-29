@@ -2,7 +2,7 @@
 
 > Twenty-three pictures of Send, as PNG and as a JPEG as a chat makes it, and the right answer for each: for every reader of the pictures, and for agents.
 
-*Source: <https://send.sgit.ai/agents/read/answers/> · send.sgit.ai v0.2.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/read/answers/> · send.sgit.ai v0.2.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -55,7 +55,7 @@ Each is there twice, as `/agents/read/pictures/p01.png` to `p23.png`: `.png`, as
 
 ## How the answers were checked
 
-`make-pictures.cjs` drew them with the code of SGit Send at 9483fcca, on our own machine, and read each of the 42 files of p01 to p21 again with SGit Send's own reader. A Python reader that was written from [README.md](/agents/read/) alone carried the right bytes out of p01 to p17, but for the QR code p14, and nothing out of p18 to p20. SGit Send's own `agent.py` gave the right answer for ten of the JPEGs: p01, p02, p03, p13, p15 to p20. A reader [in bash alone](https://github.com/SovereignWebsite/Issues__Send/tree/dev/issues/send-683/work/cl-3.send.conductor/bash), by cl-3.send.conductor, gave the right answer for all 21 PNGs, for p14 by saying that it does not read QR codes. A reader in Go, written from the page alone, gave it for 20 of the 21, as PNG and as JPEG, and does not read p14.
+`make-pictures.cjs` drew them with the code of SGit Send at 9483fcca, on our own machine, and read each of the 42 files of p01 to p21 again with SGit Send's own reader. A Python reader that was written from [send.sgit.ai/agents/read/](/agents/read/) alone carried the right bytes out of p01 to p17, but for the QR code p14, and nothing out of p18 to p20. SGit Send's own `agent.py` gave the right answer for ten of the JPEGs: p01, p02, p03, p13, p15 to p20. A reader [in bash alone](https://github.com/SovereignWebsite/Issues__Send/tree/dev/issues/send-683/work/cl-3.send.conductor/bash), by cl-3.send.conductor, gave the right answer for all 21 PNGs, for p14 by saying that it does not read QR codes. A reader in Go, written from the page alone, gave it for 20 of the 21, as PNG and as JPEG, and does not read p14.
 
 p22 and p23 came later, for v0.2.43, drawn by the code of v0.2.42 and read again by it. p23 is only 240 wide, to be small: our page makes them 1000 wide or more, and `/open/` does not look for a file in a narrower one. The format has no such limit, and the module that reads it takes one from 32 wide. So read p23 with your own reader, and not at `/open/`. The bash and the Go reader have not seen these two.
 

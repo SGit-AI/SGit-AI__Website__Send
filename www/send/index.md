@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -53,9 +53,7 @@ Sign in with Google Disconnect
 
 To send a file you need an access key.
 
-I have a key
-Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
- Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
+[I have a key](/settings/) Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes

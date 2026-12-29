@@ -2,13 +2,13 @@
 
 > A message that is signed and not encrypted, of another tool, carried in the strip of Send: its bytes, its kinds and its signature.
 
-*Source: <https://send.sgit.ai/agents/read/pic/> · send.sgit.ai v0.2.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/read/pic/> · send.sgit.ai v0.2.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # The message `pic.`, version 1
 
-A message that is signed and **not encrypted**, for the strip of SGit Send, version 1 ([strip-1.md](/agents/read/strip/)). Whoever has the picture can read it.
+A message that is signed and **not encrypted**, for the strip of SGit Send, version 1 ([send.sgit.ai/agents/read/strip/](/agents/read/strip/)). Whoever has the picture can read it.
 The header (the first 73 bytes) and the signature do not change any more in version 1. New kinds can come.
 
 ## The bytes

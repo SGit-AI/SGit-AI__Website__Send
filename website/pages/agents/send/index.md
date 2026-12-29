@@ -89,7 +89,7 @@ node send.mjs secret text.txt \
     --to secret.png
 ```
 
-- **For one key:** only the owner of that key opens it. `their-key.png` is the picture of their public key, or their key card. The program says which key it is. It cannot know whose it is: compare it with them. `--check sha256:...` refuses every other key.
+- **For one key:** only the owner of that key opens it. `their-key.png` is the picture of their public key, or their key card. The program says which key it is. It cannot know whose it is: compare it with them. `what` says two numbers of a key, a short one (`sha256:...`) and a long one, which is the one that our page shows both of you. `--check` with either of them refuses every other key; put the long one in quotes.
 - **In two halves:** neither picture opens alone. Send them by two different ways, and delete them here after.
 - **For anybody:** whoever has the picture can read it.
 

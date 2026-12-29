@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.49",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "The access key where you need it",
+      "notes": "An access key can be given on Send and on the home page: paste it, type it or drop its picture, and the file that you chose stays chosen. Settings says plainly what you have (issue 838). After a letter or a key card, Open something else shows the button for the next picture again (issue 818). The page for agents begins with what an agent needs (issue 816). Under How long it works, the page says that it may open a picture up to two days longer than the day on it (issue 749). Each tool answers one question that people ask (issue 821). send.mjs says of each secret until when it opens, and it shows the same number to compare as the pages (issues 713 and 833)."
+    },
+    {
       "version": "v0.2.48",
       "date": "2026-12-29",
       "kind": "feature",

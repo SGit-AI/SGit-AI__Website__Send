@@ -42,7 +42,7 @@ async function fill(page, opens, text = TEXT) {
 async function make(v, opens, text) {
     const { page } = v; await toSend(page); const words = await fill(page, opens, text), locked = await lockedText(page), png = await saved(page, () => page.click('#save-picture')); assert.equal(png.name, 'send-secret.png')
     const days = Number(await page.inputValue('#secret-days')), long = page.locator('#result .how-long'); await long.locator('summary').click(); assert.ok(await long.locator('p').isVisible())
-    assert.equal(await long.locator('p').innerText(), days ? `Our page opens it until ${lastDay(Date.now() + days * 864e5)}. Nobody can take it back. This page kept no copy.` : 'It has no end date. Nobody can take it back. This page kept no copy.', 'the page names the day of the picture (#749 item 2)')
+    assert.equal(await long.locator('p').innerText(), days ? `Our page opens it until ${lastDay(Date.now() + days * 864e5)}, and may open it up to two days longer. Nobody can take it back. This page kept no copy.` : 'It has no end date. Nobody can take it back. This page kept no copy.', 'the page names the day of the picture (#749 item 2)')
     return { text: locked, png: png.body, words }
 }
 const sealed = async (opens, more = {}) => secret.toText(await secret.seal({ text: TEXT, opens, passphrase: opens === 'passphrase' ? WORDS : undefined, to: opens === 'person' ? me.publicKey : undefined, endsAt: null, ...more }))

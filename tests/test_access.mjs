@@ -36,7 +36,7 @@ async function make(v, { name = 'The Ferncombe team', key = api.token, days = '7
 const PAGES = {
     send: { open: toSend, box: '#access', give: (page, f) => page.setInputFiles('#file', f) },
     open: { open: toOpen, box: '#open-box', give: (page, f) => page.setInputFiles('#open-picture', f) },
-    settings: { open: async page => { await go(page, '/settings/'); await page.waitForSelector('#access-button', { timeout: WAIT }) }, box: '#access', give: (page, f) => page.setInputFiles('#access-file', f) },
+    settings: { open: async page => { await go(page, '/settings/'); await page.waitForSelector('#access-button', { state: 'attached', timeout: WAIT }) }, box: '#access', give: (page, f) => page.setInputFiles('#access-file', f) },
     secret: { open: async page => { await go(page, '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }) }, box: '#access', give: (page, f) => page.setInputFiles('#file', f) },
 }
 async function unlock(page, words = WORDS) { await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await page.fill('#unlock-phrase', words); await page.click('.ask button[type=submit]') }
@@ -113,6 +113,29 @@ describe('take: another visitor gives it to each page', { concurrency: 2, skip: 
         await PAGES.send.open(page); await give(page, 'paste', f); await says(page, '#access', /This is an access key/); await PAGES.send.open(page); await give(page, 'drop', f, '#drop'); await says(page, '#access', /This is an access key/); assert.ok(await page.isHidden('#picked'))
         await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#got-file', f); await says(page, '#got-picture', /access key for sending files, encrypted in a picture[\s\S]*did not keep it/); await page.click('#got-picture button');await page.waitForURL('**/settings/')      // the box "Did somebody send you something?" has ids of its own on the home page (#385)
         await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#key-picture', f); await says(page, '#add-says', /access key for sending files, and not the key of a person/); assert.deepEqual(await tokens(page), [])
+    })
+})
+
+describe('given where it is needed (issue 838)', { concurrency: 1, skip: skip('take') }, () => {
+    const photo = { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }, open = async (page, at) => { await go(page, at); await page.waitForSelector('#file', { state: 'attached', timeout: WAIT }); await page.waitForFunction(() => document.querySelector('#via-google') || document.querySelector('#have-key')); await page.setInputFiles('#file', photo); await page.waitForSelector('#have-key a', { timeout: WAIT }) }
+    for (const at of ['/send/', '/']) test(`${at}: "I have an access key" opens a box there; a wrong key is not kept, the right one is, the file stays, and it goes through Send`, async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await open(page, at); const was = page.url(); await page.click('#have-key a'); await page.waitForSelector('#key-here-field', { timeout: WAIT }); assert.equal(page.url(), was, 'the page stays'); assert.equal(await page.evaluate(() => document.activeElement.id), 'key-here-field'); assert.equal(await page.getAttribute('#key-here-field', 'type'), 'password')
+        await page.click('#key-here-go'); await says(page, '#key-says', /Paste your access key first/); await page.fill('#key-here-field', 'two words'); await page.keyboard.press('Enter'); await says(page, '#key-says', /cannot be right/); assert.equal(await page.locator('#result:not(.hidden)').count(), 0, 'Enter sends nothing')
+        await page.fill('#key-here-field', 'made-up-wrong-key'); await page.click('#key-here-go'); await says(page, '#key-says', /does not know this key[\s\S]*Nothing was kept/); assert.deepEqual(await tokens(page), []); assert.equal(await page.innerText('#key-here-note a'), 'How to get a key'); await look(page, `key-here-${at === '/' ? 'home' : 'send'}`)
+        await page.fill('#key-here-field', ` ${api.token} `); await page.keyboard.press('Enter'); await says(page, '#key-works', /Your access key works/); assert.deepEqual(await tokens(page), [[api.token, api.base]]); assert.ok(await page.isChecked('input[name=via][value=transfer]')); assert.match(await page.innerText('#picked'), /made-up\.txt/); assert.equal(await page.evaluate(() => document.activeElement.id), 'go'); assert.ok(await page.isHidden('#have-key'))
+        await unseen(page, api.token); await page.click('#go'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT }); quiet(v, api.token, page); assert.deepEqual(faults(v), []); await v.context.close()
+    })
+    test('its picture too, in the same box; another picture says so; with no answer from the server nothing is kept', async () => {
+        const v = await visitor(), { page } = v, f = await card(v); await open(page, '/send/'); await page.click('#have-key a'); await page.waitForSelector('#key-here-field', { timeout: WAIT }); await page.setInputFiles('#key-here-file', photo); await says(page, '#key-says', /no access key in this picture/)
+        await v.context.route(`${api.base}/**`, r => r.abort()); await page.fill('#key-here-field', api.token); await page.click('#key-here-go'); await says(page, '#key-says', /so we did not keep it yet/); assert.deepEqual(await tokens(page), []); await v.context.unroute(`${api.base}/**`)
+        await page.setInputFiles('#key-here-file', f); await unlock(page); await page.waitForSelector('#access-yes', { timeout: WAIT }); assert.deepEqual(await tokens(page), []); await page.click('#access-yes'); await says(page, '#key-works', /works/); assert.deepEqual(await tokens(page), [[api.token, api.base]]); assert.match(await page.innerText('#picked'), /made-up\.txt/); await v.context.close()
+    })
+    test('Settings: with a key it says which one, first and in one look; "Use another" with an empty field takes nothing away, and "Remove it" asks first', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/settings/'); await page.waitForSelector('#access-button', { timeout: WAIT }); assert.ok(await page.isHidden('#access-now')); assert.ok(await page.isVisible('#token'))
+        await setToken(page, api.token); await page.reload(); await page.waitForSelector('#access-button', { state: 'attached', timeout: WAIT }); assert.equal(await page.innerText('#access-which'), `It ends in ${TAIL(api.token)}, and it goes only to ${new URL(api.base).host}.`); assert.ok(await page.isHidden('#token')); assert.equal(await page.innerText('#progress'), ''); const asked = v.sent.length
+        await page.click('#access-check'); await says(page, '#progress', /answers, and this access key works\./); assert.ok(v.sent.length > asked, 'asked at the press, and not before'); await look(page, 'settings-key-390')
+        await page.click('#access-other'); assert.equal(await page.inputValue('#token'), ''); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /Paste your access key first/); assert.deepEqual(await tokens(page), [[api.token, api.base]])
+        await page.reload(); await page.waitForSelector('#access-remove', { timeout: WAIT }); v.accept = false; await page.click('#access-remove'); assert.deepEqual(await tokens(page), [[api.token, api.base]]); v.accept = true; await page.click('#access-remove'); await says(page, '#progress', /not in this browser any more/); assert.deepEqual(await tokens(page), []); assert.ok(await page.isVisible('#token')); await v.context.close()
     })
 })
 

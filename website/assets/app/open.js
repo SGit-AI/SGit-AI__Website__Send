@@ -36,7 +36,7 @@ const head = (title, words) => { $('#link-title').textContent = title; $('#link-
 /** The picture that was given stands large in the box while it is read and opened. It is drawn here, and goes with the next one. */
 const chosen = $('#open-picture')                          // its label is the button, so it opens with no script
 const given = $('#given'), another = $('#another'); let drawn = 0
-another.addEventListener('click', () => { round++; forget(); showGiven(); newBadges(); el.box.replaceChildren(); status(el.prog, ''); history.replaceState(null, '', location.pathname); chosen.focus() })
+another.addEventListener('click', () => { round++; forget(); about1(false); nextBack(false); showGiven(); newBadges(); el.box.replaceChildren(); status(el.prog, ''); history.replaceState(null, '', location.pathname); chosen.focus() })
 async function showGiven(file) {
     const mine = ++drawn; given.hidden = another.hidden = true; given.width = given.height = 0; el.form.classList.remove('o-has')
     if (!file) return
