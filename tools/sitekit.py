@@ -601,7 +601,9 @@ class Site:
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if {'vault-files', 'answers'} & set(hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         if page['meta'].get('frames') == 'secret': rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/secret/')     # /open/: the page for secrets in a hidden frame, which shows a secret with no connection (Issues__Send #749, security 29 Dec)
-        if page['url'] in ('/', '/open/', '/send/', '/feedback/'):          # a picture with a briefing in it is shown in a frame of a page that can talk to nobody (Issues__Send #857, security 29 Dec)
+        cases = json.loads((self.root / 'website/data/use-cases.json').read_text(encoding='utf-8')); cases = cases if isinstance(cases, list) else cases.get('cases') or next(iter(cases.values()))
+        boxes = {f"/use-cases/{c['id']}/" for c in cases if isinstance(c, dict) and (c.get('page') or {}).get('product') == 'file'}          # the use cases that hold the box of /send/ ask whom it can, and no other
+        if page['url'] in {'/', '/open/', '/send/', '/feedback/'} | boxes:          # a picture with a briefing in it is shown in a frame of a page that can talk to nobody (Issues__Send #857, security 29 Dec)
             at = next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
             if at is None: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/briefing/')
             else: rules[at] += ' ' + self.cfg['host'] + '/briefing/'
