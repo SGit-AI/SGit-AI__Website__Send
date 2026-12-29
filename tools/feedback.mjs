@@ -64,20 +64,21 @@ export async function empty({ send, endpoint, vault, token, readKey, privateKey,
     return { good, apart, again, ids, deferred: todo }
 }
 
-/** The picture, drawn by the site's own modules in a page of www/ served on this machine. */
-export async function drawSetup(text, www = path.join(ROOT, 'www')) {
+/** The picture, drawn by the site's own modules in a page of www/ served on this machine. to: the public key (SPKI, base64) of the one browser that it is for: tools/answers.mjs. */
+export async function drawSetup(text, www = path.join(ROOT, 'www'), to = null) {
     const { createRequire } = await import('node:module'), http = await import('node:http'), { existsSync } = await import('node:fs')
     const { chromium } = createRequire(ROOT + '/')('playwright'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' }
     const server = http.createServer(async (q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(www, p); if (!f.startsWith(www) || !existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream' }); r.end(await readFile(f)) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const browser = await chromium.launch()
     try {
         const page = await browser.newPage(); await page.goto(`http://127.0.0.1:${server.address().port}/secret/share/`)
-        const b64 = await page.evaluate(async t => {
+        const b64 = await page.evaluate(async ([t, to]) => {
             const [api, { drawMessage }, { toPng }] = await Promise.all([import('/assets/secret/api.mjs'), import('/assets/secret/message-card.mjs'), import('/assets/secret/drawn/png.mjs')])
-            const bytes = await api.seal({ text: t, template: 'feedback', opens: 'open', endsAt: null }), c = document.createElement('canvas')
-            await drawMessage(c, { bytes, opens: 'open', title: 'Setup for one person', who: 'Whoever has it can write to us, and read nothing.', until: 'It has no end date', artwork: { drawing: 0, mood: 0 } })
+            const key = to && await crypto.subtle.importKey('spki', Uint8Array.from(atob(to), c => c.charCodeAt(0)), { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['encrypt'])
+            const bytes = await api.seal({ text: t, template: 'feedback', endsAt: null, ...key ? { opens: 'person', to: key } : { opens: 'open' } }), c = document.createElement('canvas')
+            await drawMessage(c, { bytes, opens: key ? 'person' : 'open', ...key ? { title: 'Answers for one browser', who: 'Paste it in Messages. No other browser can open it.' } : { title: 'Setup for one person', who: 'Whoever has it can write to us, and read nothing.' }, until: 'It has no end date', artwork: { drawing: 0, mood: 0 } })
             const png = new Uint8Array(await (await toPng(c)).arrayBuffer()); let s = ''; for (const x of png) s += String.fromCharCode(x); return btoa(s)
-        }, text)
+        }, [text, to])
         return Buffer.from(b64, 'base64')
     } finally { await browser.close(); server.close() }
 }

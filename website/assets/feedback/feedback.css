@@ -48,7 +48,7 @@
 .fb-in-drawer, .fb-in-drawer body { height: 100%; }
 .fb-in-drawer .u-top .h-wrap { display: block; max-width: none; padding: 0; }
 .fb-in-drawer #feedback { border: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; max-width: none; min-height: 100vh; }
-.fb-in-drawer #feedback.fb-chat { align-content: stretch; grid-template-rows: auto minmax(9rem, 1fr) auto auto; height: 100vh; }
+.fb-in-drawer #feedback.fb-chat { align-content: stretch; grid-template-rows: auto auto minmax(9rem, 1fr) auto auto; height: 100vh; }
 .fb-in-drawer .fb-log { max-height: none; }
 /* a picture, small and large (issue 848) */
 #feedback .fb-see { background: none; border: 0; border-radius: 10px; cursor: zoom-in; min-height: 0; padding: 0; }
@@ -56,3 +56,22 @@
 .fb-large::backdrop { background: rgb(8 16 30 / .7); }
 .fb-large img { display: block; height: auto; margin: 10px 0; max-width: 100%; }
 #feedback .fb-large .row-actions { justify-content: flex-end; margin: 0; }
+/* the way back: what the one who reads answers (issue 654) */
+#feedback .fb-way { background: var(--sg-tint); border-radius: 12px; padding: 10px 14px; }
+#feedback .fb-way p { margin: 0; }
+#feedback .fb-way .row-actions { margin-top: 8px; }
+#feedback .fb-way .progress:empty { display: none; }
+.fb-message.fb-answer { align-self: flex-start; }
+.fb-answer .fb-bubble { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: 16px 16px 16px 4px; }
+#feedback .fb-answer .fb-state { justify-content: flex-start; }
+#feedback .fb-tasks { list-style: none; margin: 8px 0 0; padding: 0; }
+.fb-tasks li { padding: 4px 0 4px 1.7em; position: relative; }
+.fb-tasks li::before { content: "\25CB"; left: 0; position: absolute; }
+.fb-tasks [data-state=working]::before { content: "\2026"; font-weight: 800; }
+.fb-tasks [data-state=done]::before { color: var(--sg-accent); content: "\2713"; font-weight: 700; }
+.fb-tasks [data-state=needs]::before { content: "!"; font-weight: 800; left: .3em; }
+.fb-tasks [data-state=no]::before { content: "\2715"; }
+.fb-tasks small { color: var(--sg-text-muted); font-size: .87rem; }
+#feedback .fb-ask { border: 0; border-top: 1px solid var(--sg-border); margin: 10px 0 0; padding: 10px 0 0; }
+#feedback .fb-ask legend { color: var(--sg-text-heading); float: left; font-weight: 650; margin-bottom: 8px; padding: 0; width: 100%; }
+#feedback .fb-ask > p { clear: both; }

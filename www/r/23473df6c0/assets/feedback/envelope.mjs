@@ -1,16 +1,18 @@
 /* feedback/envelope.mjs, with its comments: website/assets/feedback/envelope.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 export const V = 1, DOMAIN = 'send.sgit.ai feedback v1\n'
 export const LIMITS = { text: 20_000, image: 3_000_000, payload: 4_400_000, future: 2 * 86_400_000, past: 30 * 86_400_000 }
-const SIGN = { name: 'ECDSA', hash: 'SHA-256' }, P256 = { name: 'ECDSA', namedCurve: 'P-256' }, IMAGES = ['image/png', 'image/jpeg', 'image/webp']
-const subtle = () => globalThis.crypto.subtle, encode = s => new TextEncoder().encode(s)
+export const SIGN = { name: 'ECDSA', hash: 'SHA-256' }          // these few are for answers.mjs too
+const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, IMAGES = ['image/png', 'image/jpeg', 'image/webp']
+const subtle = () => globalThis.crypto.subtle
+export const encode = s => new TextEncoder().encode(s)
 const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')
-const join = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length } return out }
-const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+export const join = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length } return out }
+export const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
 const sha256 = async bytes => new Uint8Array(await subtle().digest('SHA-256', bytes))
 const SPKI_P256 = Uint8Array.from('3059301306072a8648ce3d020106082a8648ce3d030107034200'.match(/../g), x => parseInt(x, 16))
-const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s) }
-const unb64 = text => { if (typeof text !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(text)) throw new EnvelopeError('damaged'); return Uint8Array.from(atob(text), c => c.charCodeAt(0)) }
-const canonical = v => Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}` : JSON.stringify(v)
+export const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(s) }
+export const unb64 = text => { if (typeof text !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(text)) throw new EnvelopeError('damaged'); return Uint8Array.from(atob(text), c => c.charCodeAt(0)) }
+export const canonical = v => Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}` : JSON.stringify(v)
 
 export class EnvelopeError extends Error { constructor(code) { super(SAY[code] ?? code); this.name = 'EnvelopeError'; this.code = code } }
 export const SAY = {
@@ -21,11 +23,11 @@ export const SAY = {
 
 export const signerOf = async publicKey => `sha256:${hex((await sha256(join(SPKI_P256, new Uint8Array(await subtle().exportKey('raw', publicKey))))).subarray(0, 8))}`
 
-export function record({ on, version, w, h, text, image = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
+export function record({ on, version, w, h, text, image = null, answers = null, choice = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
     if (typeof text !== 'string' || !text.trim() || text.length > LIMITS.text) throw new TypeError('text: 1 to 20,000 letters')
     if (typeof on !== 'string' || !on.startsWith('/') || /[?#]/.test(on) || on.length > 300) throw new TypeError('on: the path of a page, without ? or #')
     if (image && (!IMAGES.includes(image.type) || !(image.bytes instanceof Uint8Array) || image.bytes.length > LIMITS.image)) throw new TypeError('image: png, jpeg or webp, up to 3 MB')
-    return { v: V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}) }
+    return { v: V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}) }
 }
 
 export async function seal({ send, record: r, signer, to, card = null }) {
