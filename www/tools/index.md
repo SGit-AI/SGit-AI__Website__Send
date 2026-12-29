@@ -26,6 +26,8 @@ What do you want to do?
 
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
+- [**Record a video** Your screen, camera and sound, on a site of its own. Tried in Chromium only](https://video-recorder.tool.sovereignweb.site/v0.2.0/)
+
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
 
 You do not have to believe that. Check it:
@@ -33,5 +35,7 @@ You do not have to believe that. Check it:
 - **Switch off the internet.** Open a tool, and then switch the internet off. Everything on the page still works. Copy what you made, close the page, and switch the internet on again.
 
 - **Look at the source.** At the top of each of these pages stands a rule for your browser, `Content-Security-Policy`. It begins with `default-src 'none'`. The page may load its own code, its style and its pictures from our two addresses, and one small frame of ours that counts the visit, which cannot read the page. Your browser refuses every other connection.
+
+The video recorder stands on a site of its own, because a browser gives the camera to a whole site. Its rule allows the page no connection, and it counts no visit. So far it was tried only in Chromium, which Chrome and Edge are built on.
 
 One note says that the page was opened and left. It holds which page, and nothing that you type or make. GitHub hosts this site and its code, and sees your internet address, as every host does.

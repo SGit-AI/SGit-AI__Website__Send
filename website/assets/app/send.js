@@ -131,7 +131,7 @@ async function showLook() {
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
 }
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
-function fileStage() { handCode(); if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
+function fileStage() { if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
 /** On a short screen the box comes to the top, once, when the look of the file is there and its styles with it, so that the ways and the main button are seen together (issue 426). Never again after that: somebody may read. */
 let seen = true
 function inView() { if (seen) return; seen = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
@@ -417,7 +417,7 @@ el.form.addEventListener('submit', async e => {
         const secret = what() === 'secret'
         if (secret) { if (await makeSecret(how, gone) === false) return }
         else {
-            view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : handCode()          // most often it is here already: fileStage()
+            view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : import('./hand-over.js').catch(() => null)          // it comes while the file goes
             if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading) }
             else if (where === 'vault') await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })), view)
             else { const sent = await (where === 'google' ? google.send(file, how, view) : sendTransfer(file, how, view)); await handOverFile(file, how, sent, await next) }
@@ -453,27 +453,15 @@ function watch() {
         end() { over = true; cancel.removeEventListener('click', pressed); delete el.form.dataset.sending; el.prog.removeAttribute('aria-live'); if (stageNow() === 'file') $('#stage-title').textContent = titleOf('file') },
     }
 }
-/** The code of the page after the sending, hand-over.js and all that makes the picture. It is asked for when a file is chosen, before the line is full of the file, and again when it did not come: null after the last time. */
-let handing = null
-const handCode = () => handing ??= (async () => {
-    for (const wait of [0, 1000, 3000]) { if (wait) await new Promise(ok => setTimeout(ok, wait)); try { return await import('./hand-over.js') } catch { /* once more */ } }
-    handing = null; return null
-})()
-/** The page after a file was sent. The file is saved already, so when the picture cannot be made now, the person presses once more: nothing is sent again. The link with the key in it is only behind a line (issue 299). */
+/** The page after a file was sent. Without its code, on a connection that broke just now, the link from before is there, because the file is sent already. */
 async function handOverFile(file, how, sent, code) {
     const node = looked?.file === file ? looked.node : null
     try {
         over = await code.handOver({ send, cfg, who, whoBox, file, look: node, how, sent, box: el.result, again: againRow() })
         showIt(over.heading)
     } catch {
-        whoBack(); const key = sent.locked.keyPart, google = sent.address.startsWith('g.') && await import('./google.js').catch(() => null), link = google ? google.googleLink({ openUrl: openUrl(), fileId: sent.address.slice(2), key }) : sent.address.startsWith('g.') ? `${openUrl()}#${sent.address}/${key}` : send.link.transferLink({ openUrl: openUrl(), transferId: sent.address, key })
-        const heading = h('h2', { tabindex: '-1' }, `${sent.address.startsWith('g.') ? 'Saved in your Drive' : 'Saved on the server'}. The picture is not made yet`), says = h('p', { class: 'progress', role: 'status', id: 'picture-again-says' })
-        const again = button('Make the picture', async () => { again.disabled = true; status(says, 'Making the picture…'); const more = await handCode(); if (!more) { again.disabled = false; return status(says, 'It did not come. Check your connection, and press once more. Your file is safe.', 'error') } handOverFile(file, how, sent, more) }, 'big', { id: 'picture-again' })
-        el.result.replaceChildren(heading, h('p', {}, h('strong', {}, file.name), ' ', h('span', { class: 'muted' }, bytesLabel(file.size))),
-            h('p', {}, 'Your file is saved, encrypted, and nobody knows of it yet. A part of this page did not arrive, so there is no picture to give away. Press here: nothing is sent again.'), h('p', { class: 'row-actions' }, again), says,
-            h('details', { class: 'more', id: 'old-link' }, h('summary', {}, 'One link with everything in it'), h('p', { class: 'muted' }, 'The key stands in the address, after the #. So it stays in the history of every browser that opens it, and in the chat. The picture is the better way.'), h('p', { class: 'row-actions' }, copyButton(link, 'Copy link', 'secondary'))),
-            sent.back ? h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), sent.back) : '', againRow())
-        showIt(heading)
+        whoBack(); const key = sent.locked.keyPart, google = sent.address.startsWith('g.') && await import('./google.js'), link = google ? google.googleLink({ openUrl: openUrl(), fileId: sent.address.slice(2), key }) : send.link.transferLink({ openUrl: openUrl(), transferId: sent.address, key })
+        showResult({ link, how, title: `${file.name} is sent`, note: `The picture could not be made, so this is a link with the key in it. ${sent.note}`, extra: sent.back })
     }
 }
 /** "Who can open it?" and the look at the file go back into the form. The bare key leaves the memory of the page. */

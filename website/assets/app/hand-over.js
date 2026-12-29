@@ -160,7 +160,6 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
             twoLink, h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, liveBox), main), pairBox,
             sides,
             h('p', { class: 'muted', id: 'sent-note' }, note, ' It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.'),
-            address.startsWith('g.') && h('p', { class: 'muted', id: 'in-drive' }, h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(address.slice(2))}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'See the encrypted file in my Google Drive'), '. Google cannot show what is in it: it opens on our page, with the picture.') || '',
             h('details', { class: 'more', id: 'more-ways' }, h('summary', {}, 'More choices'), h('div', {}, drawings, oldLink)),
             h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), back),
             again)

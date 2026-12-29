@@ -12,11 +12,14 @@
  "One, or 1,000. A name for a thing, not a secret": "Um, ou 1000. Um nome para uma coisa, e não um segredo",
  "Open a tool, and then switch the internet off. Everything on the page still works. Copy what you made, close the page, and switch the internet on again.": "Abre uma ferramenta, e depois desliga a internet. Tudo na página continua a funcionar. Copia o que fizeste, fecha a página, e volta a ligar a internet.",
  "Random words that you can say, type and remember": "Palavras ao acaso que consegues dizer, escrever e decorar",
+ "Record a video": "Gravar um vídeo",
  "Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.": "Tira a localização das fotografias, cria uma palavra-passe, palavras secretas ou um par de chaves, ou verifica uma chave. Grátis no teu navegador, sem conta.",
  "Send a password to somebody, sealed in a picture": "Enviar uma palavra-passe a alguém, encriptada numa imagem",
  "Switch off the internet.": "Desliga a internet.",
  "The place, the time and the phone, taken off": "O lugar, a hora e o telemóvel, fora da fotografia",
+ "The video recorder stands on a site of its own, because a browser gives the camera to a whole site. Its rule allows the page no connection, and it counts no visit. So far it was tried only in Chromium, which Chrome and Edge are built on.": "O gravador de vídeo está num site à parte, porque um navegador dá acesso à câmara a um site inteiro. A regra dele não permite à página nenhuma ligação, e não conta visitas. Até agora só foi testado no Chromium, a base do Chrome e do Edge.",
  "Tools for photos, passwords and keys": "Ferramentas para fotografias, palavras-passe e chaves",
  "What is it, what is its fingerprint, and are these two the same?": "O que é, qual é a impressão digital, e estas duas são iguais?",
- "You do not have to believe that. Check it:": "Não tens de acreditar. Verifica:"
+ "You do not have to believe that. Check it:": "Não tens de acreditar. Verifica:",
+ "Your screen, camera and sound, on a site of its own. Tried in Chromium only": "O teu ecrã, a câmara e o som, num site à parte. Testado só no Chromium"
 }
