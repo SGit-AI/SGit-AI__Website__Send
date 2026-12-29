@@ -19,8 +19,8 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
     test('looking around stores nothing: the bar says "Your persona", one line says it is kept at the first use, and nothing is in the browser or in any request', async () => {
         const v = await visitor(); await asTest(v); const { page } = v
         await go(page, '/'); await offered(page)
-        assert.equal(await page.innerText('#first-line span'), 'A key of your own is ready for you here. It is kept in this browser when you first use it.')
-        assert.equal((await page.innerText('a.nl.sign')).trim(), 'Your persona')
+        assert.equal(await page.innerText('#first-line span'), 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.')
+        assert.equal((await page.innerText('a.nl.sign')).trim(), 'You')
         await go(page, '/use-cases/'); await offered(page)
         const s = await stored(page); assert.deepEqual(s.accounts, []); assert.deepEqual(s.dbs, [], 'no database of keys'); assert.equal(s.ring, null)
         const name = await page.evaluate(() => globalThis.sendFirst?.name()); assert.match(name, /^[A-Z][a-z]+ [A-Z][a-z]+$/)
@@ -33,9 +33,10 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         const v = await visitor(); await asTest(v); const { page } = v
         await go(page, '/send/'); await offered(page); const name = await page.evaluate(() => globalThis.sendFirst.name())
         await lockSecret(page, 'a made-up secret')
+        assert.equal(await page.innerText('#first-line span'), 'This is you, in this browser. Your key is kept here, and nowhere else.', 'the line says what is true now')
         const s = await stored(page); assert.equal(s.accounts.length, 1); assert.equal(s.accounts[0].name, name); assert.equal(s.accounts[0].ends, 'never')
         await go(page, '/keys/'); const keys = await keysOf(page); assert.equal(keys.length, 1); assert.deepEqual([keys[0].name, keys[0].card, keys[0].signs], [name, true, true])
-        assert.match(await page.innerText('a.nl.sign'), new RegExp(name)); assert.equal(await page.locator('#first-line').count(), 0)
+        assert.match(await page.innerText('a.nl.sign'), new RegExp(name)); assert.equal(await page.locator('#first-line').count(), 0, 'and on the next page it is gone')
         assert.deepEqual(v.faults, [])
     })
 

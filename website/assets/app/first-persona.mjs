@@ -37,8 +37,8 @@ export async function nothingBefore(win = globalThis) {
 let made = null, kept = false, line = null
 const pt = () => /^pt/.test(document.documentElement.lang)
 const SAYS = {
-    en: { mark: 'Your persona', line: 'A key of your own is ready for you here. It is kept in this browser when you first use it.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Change the name', close: 'Close' },
-    pt: { mark: 'A tua persona', line: 'Uma chave tua está pronta para ti aqui. Fica guardada neste navegador quando a usares pela primeira vez.', named: n => `Aqui és ${n}. A tua chave fica guardada neste navegador quando a usares pela primeira vez.`, change: 'Mudar o nome', close: 'Fechar' },
+    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Change the name', close: 'Close' },
+    pt: { mark: 'Tu', line: 'Não precisas de conta. Uma chave tua está pronta para ti aqui. Fica guardada neste navegador quando a usares pela primeira vez.', kept: 'Isto és tu, neste navegador. A tua chave está guardada aqui, e em mais lado nenhum.', named: n => `Aqui és ${n}. A tua chave fica guardada neste navegador quando a usares pela primeira vez.`, change: 'Mudar o nome', close: 'Fechar' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
@@ -87,7 +87,8 @@ export async function keep() {
             const signingKey = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', now.signing.privateKey), P256, out, ['sign'])
             await K.myKeys.put({ fingerprint: key.fingerprint, privateKey: key.privateKey, publicText: now.publicText, created: new Date().toISOString(), backup: false, signingKey, signingPublic: now.signing.publicKey, name: now.name, card: b64(now.card) })
         } catch (e) { A.end(a.id); throw e }          // no persona without its key
-        kept = true; made = null; hide(); try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
+        kept = true; made = null; try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
+        if (line) { const w = SAYS[pt() ? 'pt' : 'en']; line.querySelector('span').textContent = w.kept; line.querySelector('#first-change')?.remove() }          // now true: it is kept (cl-1.send.design's words)
         if (globalThis.sendFirst) globalThis.sendFirst.pending = false
         globalThis.sendBar?.(a.name)
         return A.current()
