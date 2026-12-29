@@ -7,8 +7,9 @@
  *   until      a line of text, see carry.mjs
  *   artwork    { drawing, mood, address } from drawn/pick.mjs. Nothing chosen: Saturn. address: with a QR code of the address where it opens
  *
+ * On a page in another language the words are in that language (own, in drawn/engine.mjs), but for a card of the card creator (theirs): a person chose its language and wrote its title.
  * The words are in one place, cardWords(), for the picture and for somebody who cannot see it. The sender's own name for a contact is never on it. */
-import { drawCard, drawing } from './drawn/engine.mjs'
+import { drawCard, drawing, own } from './drawn/engine.mjs'
 import { DRAWINGS } from './drawn/index.mjs'
 
 /** Which page of ours opens it. The words and the QR code say the same. */
@@ -26,12 +27,14 @@ export function cardWords({ opens = 'person', print = '', name = '', title, who:
         until: `${until.replace(/\.$/, '')}. Beta.`,
     }
 }
+/** The words as they stand on the picture: with the lines about where the marks are, and in the language of the page. */
+const said = what => { const at = what.artwork?.drawing ?? 0, { says } = DRAWINGS[at] ?? at, w = cardWords(what), all = { ...w, says: w.says ?? says }; return what.theirs ? all : own(all) }          // a drawing can be the object itself, as in engine.mjs
 /** The same for somebody who cannot see it, with the drawing, and where in it the message is. */
 export function cardAlt(what) {
-    const { title, who, how, note, until, says: own } = cardWords(what), at = what.artwork?.drawing ?? 0, { alt, says: drawn } = DRAWINGS[at] ?? at, says = own ?? drawn          // a drawing can be the object itself, as in engine.mjs
+    const { title, who, how, note, until, says } = said(what), at = what.artwork?.drawing ?? 0, { alt } = DRAWINGS[at] ?? at
     return `The picture to send: a card with a drawing, ${alt}. It says: ${title}. ${who} ${says.join(' ')} ${how}${what.artwork?.address ? '. The QR code holds only that address.' : '.'} ${note.replace(/\.?$/, '.')} ${until}`
 }
-const all = what => ({ bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && PLACE })
+const all = what => ({ bytes: what.bytes, words: said(what), ...what.artwork, address: what.artwork?.address && PLACE })
 export const drawMessage = (canvas, what) => drawCard(canvas, all(what))
 /** The same work in small pieces, see drawn/softly.mjs. */
 export const messageDrawing = (canvas, what) => drawing(canvas, all(what))

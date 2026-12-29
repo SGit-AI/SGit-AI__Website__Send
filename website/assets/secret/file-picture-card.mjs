@@ -3,18 +3,18 @@
  * dots are drawing, so its letters are sharp. Drawn on a canvas (or an OffscreenCanvas), and given back as rgb for makePixels.
  *
  *   card = pictureCard({ width: sizeFor(bytes).width, look: 'paper', size: '5 MB', opens: 'open' | 'passphrase' | 'person' | 'pair' }) -> { width, height, rgb } */
-import { drawLogo } from './drawn/engine.mjs'
+import { drawLogo, own } from './drawn/engine.mjs'
 import { CARDS } from './file-picture-art.mjs'
 import { cardHeight } from './file-picture.mjs'
 
 /** All that the card says, in the order in which it is read. Three ways: six words (the default), one person's key, or anyone who has it, for ever. */
 export function pictureWords({ size, opens }) {
-    return {
+    return own({
         title: `A file for you, ${size}`,
         who: opens === 'pair' ? 'It is encrypted. Its key is a second picture, sent another way.' : opens === 'person' ? 'It is encrypted for one person. Only their key opens it.' : opens === 'passphrase' ? 'It is encrypted. It asks for six words. The sender has them.' : 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back.',
         how: 'Open this picture at send.sgit.ai',
         pass: 'Send it as a file, not as a photo.',
-    }
+    })
 }
 /** The same for somebody who cannot see it. */
 export const pictureAlt = what => { const w = pictureWords(what); return `A file picture from SGit Send. ${w.title}. ${w.who} ${w.how}. ${w.pass} The drawing below is the file, encrypted.` }

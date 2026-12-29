@@ -233,3 +233,8 @@ export function* reading(picture, { milliseconds = LIMITS.milliseconds } = {}) {
     }
     return { found, status: found.length ? 'ok' : status, details }
 }
+
+/** The words on a picture, in the language of the page that makes it (Issues__Send #581). The sentences are in the list of the page, website/lang/<language>/shared-picture.json, like any other
+ *  sentence of ours: ../../lang/say.mjs gives sgWords, and on a page in English there is none, so nothing changes. Only words are other ones: the drawing and what is in it are the same, and every reader of ours opens it.
+ *  It is only for our own sentences. What a person wrote, as the name on a key card or the title of a card, is not given to it. */
+export const own = words => { const turn = globalThis.sgWords, one = v => typeof v === 'string' ? turn(v) ?? v : Array.isArray(v) ? v.map(one) : v; return turn ? Object.fromEntries(Object.entries(words).map(([k, v]) => [k, one(v)])) : words }
