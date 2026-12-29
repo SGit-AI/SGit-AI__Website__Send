@@ -1,0 +1,30 @@
+{
+ "note": "Made by tools/examples/home.mjs. Do not edit.",
+ "examples": [
+  {
+   "id": "trip",
+   "sha256": "4c9dd4b30bafb9c22aa44195b81aab4e2af7f1bf470b02867d0793b657d63810",
+   "bytes": 199584
+  },
+  {
+   "id": "invitation",
+   "sha256": "ce2fba70bf6421464f7179f0abf884ac2ed5d3aee6df90487f9125a49de4fd85",
+   "bytes": 86964
+  },
+  {
+   "id": "quote",
+   "sha256": "035a27d15f50d15a47fa4919f58aa1d45aa824b091fe355abb666598b171a04c",
+   "bytes": 85714
+  },
+  {
+   "id": "report",
+   "sha256": "bac3d724b89bf224ad59667f9fc9b5251ddaf33fc0114db3fb6cf44a960bb7ce",
+   "bytes": 124170
+  },
+  {
+   "id": "contract",
+   "sha256": "a12604209e8961c50173e122bff6a6e6e3ca70e81878f0b1f2d5bd6f1fd019df",
+   "bytes": 71861
+  }
+ ]
+}
