@@ -32,6 +32,9 @@ async function load() {
     return api
 }
 
+/** After a persona was kept on this page (#843): the page asks again which persona it is in, so that what follows goes into it. */
+export async function rebind() { account = pointed() ? (await import('./accounts.mjs')).current() : null }
+
 export function settings(send) {
     const ring = ringOf(send)
     const tokens = ring.list({ kind: send.KEYRING_KINDS.ACCESS_TOKEN })

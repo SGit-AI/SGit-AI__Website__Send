@@ -387,6 +387,7 @@ el.form.addEventListener('submit', async e => {
     e.preventDefault()
     const to = way ?? (canCopy ? 'copy' : 'save'); way = null
     if (busy || el.go.disabled || !secretFits()) return
+    if (globalThis.sendFirst?.pending) { try { await globalThis.sendFirst.keep(); Object.assign(cfg, settings(send)) } catch { /* sent without a persona, as before */ } }          // sending is a first act: the persona in memory is kept now (#843)
     if (!askFirstForWhom()) return                                                          // from one person to everybody: never without a question that names them (Issues__Send #844)
     const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself

@@ -13,6 +13,7 @@ import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
+import { mayOffer, nothingBefore } from './first-persona.mjs'          // #843: small, and named in the head of the page
 
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/: the Google Drive page in the language of this one (#637)
@@ -235,4 +236,5 @@ const gone = endedBefore(), swept = sweptBefore()
 const fresh = new URLSearchParams(location.search).get('new')          // "A new persona" (?new) or "Bring one in from a file" (?new=file) in the menu of the bar (#665): the ways in, also with a persona in this tab
 if (fresh !== null) { history.replaceState(null, '', location.pathname); ways(); const d = fresh === 'file' && box.querySelector('details[id="from-file"]'); if (d) { d.open = true; d.querySelector('summary')?.focus() } }
 else if (current()) await area()
+else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await begin('never')          // opening the page of the persona is a first act: a browser with nothing of Send gets its persona here at once (#843)
 else ways(swept === 'gone' ? 'This tab\'s persona was removed in another page of it, so this page stopped. What was made in it is gone.' : swept ? 'This tab\'s persona was removed after 14 days unused. What was made in it is gone.' : gone ? `A persona of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

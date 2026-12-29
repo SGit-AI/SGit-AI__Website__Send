@@ -1,0 +1,65 @@
+/* test_first_persona.mjs (Issues__Send #843): a persona with a key of its own from the first visit, kept only when the person first acts.
+ *
+ *   node --test tests/test_first_persona.mjs
+ *
+ * Playwright's browser says that it is driven (navigator.webdriver), and such a browser is never given a persona: so each test says first that it is a
+ * test (localStorage send.sgit.ai.first.test), as first-persona.mjs asks. One test leaves that out, and gets nothing. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { start, end, visitor, go, lockSecret, WAIT } from './browser.mjs'
+
+const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
+const offered = page => page.waitForSelector('#first-line', { timeout: WAIT })
+const stored = page => page.evaluate(async () => ({ accounts: JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]'), dbs: (await indexedDB.databases()).map(d => d.name).filter(n => n.startsWith('send.sgit.ai.keys')), ring: localStorage.getItem('send.sgit.ai.keyring.v1') }))
+const keysOf = page => page.evaluate(async () => { await (await import('/assets/app/api.js')).loadApi(); return (await (await import('/assets/app/keystore.js')).myKeys.list()).map(k => ({ name: k.name, card: !!k.card, signs: !!k.signingKey, fp: k.fingerprint })) })
+
+describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
+    before(start, { timeout: WAIT }); after(end)
+
+    test('looking around stores nothing: the bar says "Your persona", one line says it is kept at the first use, and nothing is in the browser or in any request', async () => {
+        const v = await visitor(); await asTest(v); const { page } = v
+        await go(page, '/'); await offered(page)
+        assert.equal(await page.innerText('#first-line span'), 'A key of your own is ready for you here. It is kept in this browser when you first use it.')
+        assert.equal((await page.innerText('a.nl.sign')).trim(), 'Your persona')
+        await go(page, '/use-cases/'); await offered(page)
+        const s = await stored(page); assert.deepEqual(s.accounts, []); assert.deepEqual(s.dbs, [], 'no database of keys'); assert.equal(s.ring, null)
+        const name = await page.evaluate(() => globalThis.sendFirst?.name()); assert.match(name, /^[A-Z][a-z]+ [A-Z][a-z]+$/)
+        assert.ok(!v.sent.some(r => r.includes(name) || r.includes('BEGIN PUBLIC KEY')), 'nothing of it in any request')
+        await page.click('#first-close'); assert.equal(await page.locator('#first-line').count(), 0)
+        assert.deepEqual(v.faults, [])
+    })
+
+    test('sending is the first act: the persona that was shown is kept, with its key and card, and the bar names it', async () => {
+        const v = await visitor(); await asTest(v); const { page } = v
+        await go(page, '/send/'); await offered(page); const name = await page.evaluate(() => globalThis.sendFirst.name())
+        await lockSecret(page, 'a made-up secret')
+        const s = await stored(page); assert.equal(s.accounts.length, 1); assert.equal(s.accounts[0].name, name); assert.equal(s.accounts[0].ends, 'never')
+        await go(page, '/keys/'); const keys = await keysOf(page); assert.equal(keys.length, 1); assert.deepEqual([keys[0].name, keys[0].card, keys[0].signs], [name, true, true])
+        assert.match(await page.innerText('a.nl.sign'), new RegExp(name)); assert.equal(await page.locator('#first-line').count(), 0)
+        assert.deepEqual(v.faults, [])
+    })
+
+    test('opening the page of the persona is a first act: /login/ keeps one at once; and a browser with things from before gets none by itself', async () => {
+        const v = await visitor(); await asTest(v); const { page } = v
+        await go(page, '/login/'); await page.waitForSelector('#mine', { timeout: WAIT })
+        assert.equal((await stored(page)).accounts.length, 1)
+        const w = await visitor(); await asTest(w); await w.context.addInitScript(() => { if (!localStorage.getItem('send.sgit.ai.keyring.v1')) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ entries: [{ kind: 'send-transfer' }] })) })
+        await go(w.page, '/'); await w.page.waitForTimeout(4000); assert.equal(await w.page.locator('#first-line').count(), 0)
+        await go(w.page, '/login/'); await w.page.waitForSelector('#start', { timeout: WAIT }); assert.deepEqual((await stored(w.page)).accounts, [], 'it asks, as before')
+    })
+
+    test('a driven browser that does not say it is a test, and ?via=synthetic-checks, are given nothing', async () => {
+        const v = await visitor(), { page } = v
+        await go(page, '/'); await page.waitForTimeout(4000); assert.equal(await page.locator('#first-line').count(), 0)
+        const w = await visitor(); await asTest(w); await go(w.page, '/?via=synthetic-checks'); await w.page.waitForTimeout(4000); assert.equal(await w.page.locator('#first-line').count(), 0)
+        assert.deepEqual((await stored(page)).accounts, [])
+    })
+
+    test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {
+        const v = await visitor(); await asTest(v); const a = v.page, b = await v.context.newPage()
+        await go(a, '/send/'); await go(b, '/send/'); await offered(a); await offered(b)
+        await lockSecret(a, 'a made-up secret'); await b.waitForSelector('#first-line', { state: 'detached', timeout: WAIT })
+        await lockSecret(b, 'another made-up secret')
+        assert.equal((await stored(b)).accounts.length, 1, 'one persona')
+    })
+})

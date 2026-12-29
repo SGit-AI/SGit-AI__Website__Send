@@ -29,6 +29,8 @@ async function load() {
     return api
 }
 
+export async function rebind() { account = pointed() ? (await import('./accounts.mjs')).current() : null }
+
 export function settings(send) {
     const ring = ringOf(send)
     const tokens = ring.list({ kind: send.KEYRING_KINDS.ACCESS_TOKEN })
