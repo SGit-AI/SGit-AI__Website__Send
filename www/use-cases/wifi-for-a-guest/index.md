@@ -17,11 +17,11 @@ The page needs a browser with JavaScript.
 1. Type the Wi-Fi password in the box The Wi-Fi password, at most 240 bytes. A plain letter takes 1 byte. Type only the password, so that the guest can paste it.
 2. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat. Tell the guest the name of the network too.
 
-Whoever has the picture can read the password, the chat service too. For more than that, send two pictures in two different chats from [Share a secret](/secret/share/), or encrypt it [for one person](/use-cases/for-one-person/).
+Whoever has the picture can read the password, and often the chat service too. For more than that, send two pictures in two different chats from [Share a secret](/secret/share/), or encrypt it [for one person](/use-cases/for-one-person/).
 
 The guest saves the picture on their phone, and opens it on [the page that opens it](/open/). Then they copy the password.
 
-We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
+We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 ## What happens
 
@@ -61,7 +61,7 @@ It is there at once, with a button to copy it. They paste it where the phone ask
 ## Questions
 
 Who can read the password?
-Whoever has the picture, the chat service too. So send it only to your guest.
+Whoever has the picture, and often the chat service too. So send it only to your guest.
 What if I want more than that?
 Send it as two pictures, in two different chats: one alone opens nothing. Or encrypt it for one person with their key: then only they can open it, and the chat cannot.
 Can they scan the picture with the camera?

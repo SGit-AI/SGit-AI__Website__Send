@@ -33,7 +33,7 @@ Choose a picture
 
 ### 1 Secrets
 
-Type a password, and get a picture. Send the picture in any chat. The drawing itself holds the encrypted secret. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
+Type a password, and get a picture. Send the picture in any chat. The drawing itself holds the encrypted secret. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 [Share a secret](/secret/share/) Free, with no access key.
 

@@ -63,7 +63,7 @@ Monday, 21 December
 Nothing stands here that is not on [the list of what exists](/about/reality/).
 
 - **A secret inside a picture**
-Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
+Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 [See it: A secret inside a picture](/secret/)
 
 - **Two halves**

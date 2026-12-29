@@ -7,7 +7,7 @@ import { writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, ready, takePicture, countSteps, choice, oldWords, WAIT } from './browser.mjs'
+import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, ready, takePicture, countSteps, choice, oldWords, WAIT, oldLock } from './browser.mjs'
 import { pretend } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
@@ -229,7 +229,7 @@ if (part('open')) {
     }
     const noNote = async page => assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'read once')
     test('on a slow connection too: a part of the home page that starts only when the picture goes on does not take it away, for a file and for a secret; and after Back another picture opens', async () => {
-        const g = await google({}), a = await person(g); await sent(a, photo); const A = await chat((await take(a.page)).body), one = await person(null); await go(one.page, '/secret/share/'); await one.page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await one.page.fill('#secret', 'tulip-ladder-42'); const words = await one.page.inputValue('#words'); await ready(one.page); const S = picture((await takePicture(one.page)).body)
+        const g = await google({}), a = await person(g); await sent(a, photo); const A = await chat((await take(a.page)).body), one = await person(null); await go(one.page, '/secret/share/'); await one.page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await one.page.fill('#secret', 'tulip-ladder-42'); await oldLock(one.page); const words = await one.page.inputValue('#words'); await ready(one.page); const S = picture((await takePicture(one.page)).body)
         const reads = async (page, w) => { await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); assert.ok(await page.isVisible('#given'), 'the picture is there too'); await noNote(page); await page.fill('#phrase', w); await page.click('#ask-button'); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await page.textContent('#read-text'), 'tulip-ladder-42') }
         const b = await person(g), asked = await late(b, '/open/'); await b.page.setInputFiles('#got-file', A); await opened(b.page, PHOTO, photo.name); assert.ok(asked()); assert.equal(new URL(b.page.url()).pathname, '/open/'); await noNote(b.page)
         await b.page.goBack(); await b.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); await b.page.setInputFiles('#got-file', S); await b.page.waitForURL('**/secret/', { timeout: WAIT }); await reads(b.page, words); assert.deepEqual(b.faults, [])

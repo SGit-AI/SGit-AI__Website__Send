@@ -7,7 +7,7 @@ description: Who can open what you send, what the server can see, what it cannot
 
 ## Who can open my file?
 
-**Whoever has the picture or the link, and what you chose to go with it.** The chat or e-mail service that carries it has it too. In two pictures, they need both. For one person, they need that person's key. If you chose neither, the picture or the link alone opens it, so check who you are sending it to.
+**Whoever has the picture or the link, and what you chose to go with it.** The chat or e-mail service that carries it can open it too, unless the chat is end-to-end encrypted, and so can whoever has its backups. In two pictures, they need both. For one person, they need that person's key. If you chose neither, the picture or the link alone opens it, so check who you are sending it to.
 
 **You found a weakness?** [Tell us first](/learn/security/bounty/), and get your name on the list.
 
@@ -35,7 +35,7 @@ The server is a capability-checked ciphertext store: every access decision it ma
 
 There is no unencrypted copy on any server. An encrypted one is kept by whoever carries it:
 
-- **A secret or an access key as a picture:** we get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. An access key always goes encrypted.
+- **A secret or an access key as a picture:** we get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. An access key always goes encrypted.
 - **A file inside a picture:** the same. The encrypted file is in the picture, up to 20 MB, and no server of ours gets it.
 - **A file through our server:** SG/Send keeps the encrypted file until it ends, and cannot read it.
 - **A file through your own Google Drive:** your Google Drive keeps the encrypted file until you remove it, and Google cannot read it.

@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/1e4346d1f3/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/b42a4ec9bc/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works: your file is encrypted in your browser, send.sgit.ai</title>
 <meta name="description" content="What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.">
@@ -27,20 +27,20 @@
 <meta name="twitter:description" content="What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/r/1e4346d1f3/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/1e4346d1f3/assets/theme.js"></script>
-<script src="/r/1e4346d1f3/assets/persona-paint.js"></script>
+<script src="/r/b42a4ec9bc/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/b42a4ec9bc/assets/theme.js"></script>
+<script src="/r/b42a4ec9bc/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/">
-<script src="/r/1e4346d1f3/assets/lang.js"></script>
+<script src="/r/b42a4ec9bc/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/1e4346d1f3/assets/themes.css">
-<link rel="stylesheet" href="/r/1e4346d1f3/assets/site.css">
-<script src="/r/1e4346d1f3/assets/nav.js" defer></script>
-<script src="/r/1e4346d1f3/assets/obs/config.js" defer></script>
-<script src="/r/1e4346d1f3/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/b42a4ec9bc/assets/themes.css">
+<link rel="stylesheet" href="/r/b42a4ec9bc/assets/site.css">
+<script src="/r/b42a4ec9bc/assets/nav.js" defer></script>
+<script src="/r/b42a4ec9bc/assets/obs/config.js" defer></script>
+<script src="/r/b42a4ec9bc/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/1e4346d1f3/assets/wide.js" defer></script>
+<script src="/r/b42a4ec9bc/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/learn/">
@@ -78,9 +78,9 @@
 <p>You choose it on <a href="/send/">the send page</a>, for a file and for a secret. A secret goes in two pictures from <a href="/secret/share/">Share a secret</a>. You hand over a picture. A secret is in it, encrypted. For a file in Google Drive or on our server it holds the address of the encrypted file, and its key. A file in a picture is in there itself. After a file is sent you can still change this, and nothing is sent again.</p>
 <p><strong>Or in two parts:</strong> a link in one chat, with only the address of the file, and a picture with the key in another. Each of them alone opens nothing.</p>
 <table><thead><tr><th>Who</th><th>How the key is in the picture</th><th>What they need</th></tr></thead><tbody><tr><td>Whoever has it</td><td>the key itself</td><td>the picture</td></tr><tr><td>Whoever has both pictures</td><td>the key is in a second picture</td><td>the two pictures, which you send in two different chats</td></tr><tr><td>One person, with their key</td><td>the key, encrypted to their public key</td><td>the picture, and the browser that has their private key</td></tr></tbody></table>
-<ul><li><strong>Whoever has it</strong> is the simplest, and the chat or e-mail service that carries the picture has it too.</li><li><strong>Two pictures</strong> protect more, when they go in two different chats. In one chat, two protect no more than one.</li><li><strong>One person</strong> makes a key once, on <a href="/keys/">Keys</a>. It has two halves. The public half is a key that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was encrypted for them stays encrypted.</li><li><strong>Is it really their key?</strong> Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: <code>sha256:</code> and 16 letters and digits.</li><li><strong>Who sent it?</strong> Everybody who has somebody's public half can encrypt something for them. After you swapped keys with a person ("Swap keys with somebody" on <a href="/">the home page</a>), what you send them is also signed with your key, and their page says from whom it is, and if they compared your key. When your browser cannot sign it, it says so, and it goes unsigned. Without a signature, nothing says who sent it.</li></ul>
+<ul><li><strong>Whoever has it</strong> is the simplest. The chat or e-mail service that carries the picture can often open it too.</li><li><strong>Two pictures</strong> protect more, when they go in two different chats. In one chat, two protect no more than one.</li><li><strong>One person</strong> makes a key once, on <a href="/keys/">Keys</a>. It has two halves. The public half is a key that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was encrypted for them stays encrypted.</li><li><strong>Is it really their key?</strong> Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: <code>sha256:</code> and 16 letters and digits.</li><li><strong>Who sent it?</strong> Everybody who has somebody's public half can encrypt something for them. After you swapped keys with a person ("Swap keys with somebody" on <a href="/">the home page</a>), what you send them is also signed with your key, and their page says from whom it is, and if they compared your key. When your browser cannot sign it, it says so, and it goes unsigned. Without a signature, nothing says who sent it.</li></ul>
 <h2 id="sending-a-secret">Sending a secret</h2>
-<p>A secret is short, so it fits in a picture. Your browser encrypts it, and draws a picture from the encrypted secret: the small coloured marks in the drawing are the secret, for example in the ring of Saturn, or in the wings of a butterfly. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. <strong>We never put a secret in a link.</strong> A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as encrypted text to paste.</p>
+<p>A secret is short, so it fits in a picture. Your browser encrypts it, and draws a picture from the encrypted secret: the small coloured marks in the drawing are the secret, for example in the ring of Saturn, or in the wings of a butterfly. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. <strong>We never put a secret in a link.</strong> A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as encrypted text to paste.</p>
 <p>A picture from the send page has room for 1,500 bytes, about 1,500 plain letters. For more than that, send a file. Links with a secret in them that were made before 23 December 2026 still open, until their end date.</p>
 <p>An access key for sending files can go in a picture too: <a href="/keys/access-card/">Give somebody an access key</a>. It is always encrypted, and our page asks before a browser keeps it.</p>
 <p>Nobody can take a secret back. You can choose an end date, and our page refuses after it. It is checked with the clock of the device that opens it and with nothing else, so it is a help and not a guarantee.</p>

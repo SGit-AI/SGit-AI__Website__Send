@@ -9,7 +9,7 @@ import path from 'node:path'
 
 const www = path.join(import.meta.dirname, '../www'), dated = /^(r|articles|versions|admin|storyboards|about\/(corrections|brief|debriefs))\//
 const files = readdirSync(www, { recursive: true }).filter(f => /(^|\/)index\.(html|md)$/.test(f) && !dated.test(f)), read = f => readFileSync(path.join(www, f), 'utf8').replace(/&#x27;|&#39;/g, "'")
-const TRUE = "Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key."
+const TRUE = "Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key."
 /** Here everything is encrypted for somebody's key, so the service that carries the picture cannot read it. */
 const KEY = ['use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'keys/access-card']
 const TRAVELS = ['', 'send', 'learn', 'learn/security', 'for/handing-over-logins'].map(p => path.join(p, 'index.html'))

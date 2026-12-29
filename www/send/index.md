@@ -171,6 +171,6 @@ Or a link holds the address, and a picture the key, for two different chatsthis 
 
 The link from before, with the key after the `#`, is under "More choices"this browsernothing: browsers never send that part
 
-A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. We make no link with a secret in it, because a link stays in the history of a browser.
+A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. We make no link with a secret in it, because a link stays in the history of a browser.
 
 [Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that encrypts it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.

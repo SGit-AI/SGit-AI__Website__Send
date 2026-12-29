@@ -16,7 +16,7 @@ import { WIDE } from './page-kinds.mjs'
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
 const site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
 const { skip } = parts('home', 'look', 'size')
-let ours
+let ours, six
 
 const visitor = options => someone({ server: false, accept: null, ...options })
 /** What the foot of a page has to say, in its language (#581): the English words, or what website/lang/ has for them. A page of a language that has not all of them is an error. */
@@ -57,17 +57,21 @@ before(async () => {
     await start({ asIs: true })
     const { page, context } = await visitor(); await page.goto(origin + '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42')
     ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: (await saved(page, () => page.click('#save-picture', { timeout: WAIT }))).body }; await context.close()
+    six = { name: 'send-picture.webp', mimeType: 'image/webp', buffer: await readFile(new URL('old-pictures/home-monarch-six-words.webp', import.meta.url)) }          // from before #522: it asks for its six words
 })
 after(end)
 
 describe('home: what you give to the home page, and where it sends you', { concurrency: 4, skip: skip('home') }, () => {
     /** The same picture as HTML, as it comes from another window without a file. type: or as the encrypted text. */
     const dropData = (page, type, x) => page.evaluate(([type, x]) => { const d = new DataTransfer(); d.setData(type, x); for (const k of ['dragenter', 'dragover']) document.querySelector('h1').dispatchEvent(new DragEvent(k, { dataTransfer: d, bubbles: true, cancelable: true })) }, [type, x]).then(() => page.waitForTimeout(700)).then(() => page.evaluate(([type, x]) => { const d = new DataTransfer(); d.setData(type, x); const t = document.querySelector('h1'), over = new DragEvent('dragover', { dataTransfer: d, bubbles: true, cancelable: true }); t.dispatchEvent(over); if (!over.defaultPrevented) throw Error('the page does not take it'); t.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, [type, x]))
-    for (const [way, give] of [['dropped on "Did somebody send you something?"', p => drop(p, '#got', ours)], ['dropped anywhere', p => drop(p, 'h1', ours)], ['pasted', p => paste(p, ours)], ['chosen', async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(ours) }], ['dropped from another window, as HTML', p => dropData(p, 'text/html', `<img src="${origin}/evil.png"><img src="data:image/png;base64,${ours.buffer.toString('base64')}">`)]])
-        test(`a picture of ours, ${way}, goes on to the page that opens it at once: there it stands, with the field for the words (issue 406)`, async () => {
+    for (const [way, give] of [['dropped on "Did somebody send you something?"', p => drop(p, '#got', six)], ['dropped anywhere', p => drop(p, 'h1', six)], ['pasted', p => paste(p, six)], ['chosen', async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(six) }], ['dropped from another window, as HTML', p => dropData(p, 'text/html', `<img src="${origin}/evil.png"><img src="data:image/png;base64,${six.buffer.toString('base64')}">`)]])
+        test(`a picture of ours, made with words, ${way}, goes on to the page that opens it at once: there it stands, with the field for the words (issue 406)`, async () => {
             const v = await open(), { page } = v; await give(page); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.waitForSelector('#given:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => document.activeElement.id), 'phrase')
-            assert.doesNotMatch(await page.innerText('main'), /once more/); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'the note was read once'); assert.ok(!page.url().includes('#')); assert.ok(!v.sent?.some(x => x.includes('evil.png'))); await quiet(v, ours)
+            assert.doesNotMatch(await page.innerText('main'), /once more/); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'the note was read once'); assert.ok(!page.url().includes('#')); assert.ok(!v.sent?.some(x => x.includes('evil.png'))); await quiet(v, six)
         })
+    test('a picture made today, dropped on "Did somebody send you something?", is read on the page that opens it, with no words asked for (issue 522)', async () => {
+        const v = await open(), { page } = v; await drop(page, '#got', ours); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.ok(await page.isHidden('#ask')); await quiet(v, ours)
+    })
     test('while somebody types a secret the picture stands still, and its copy goes at once when the box is emptied or the page starts again (issue 666)', async () => {
         const v = await visitor({ viewport: { width: 1280, height: 800 } }), { page } = v, state = s => page.waitForSelector(`#live-card[data-state=${s}]`, { timeout: WAIT }), covers = () => page.locator('.live-cover').count()
         await page.goto(origin + '/'); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT })

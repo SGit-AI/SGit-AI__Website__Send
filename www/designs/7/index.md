@@ -38,7 +38,7 @@ Send the link, or show the code to scan. That is what opens it.
 
 ## A password, inside a picture
 
-The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
+The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 You choose one of six drawings. Two of them are here. The pictures on this page are examples, and hold nothing.
 

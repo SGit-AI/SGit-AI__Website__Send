@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/1e4346d1f3/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/b42a4ec9bc/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Como funciona: o teu ficheiro é encriptado no teu navegador, send.sgit.ai</title>
 <meta name="description" content="O que acontece a um ficheiro entre o sítio onde o largas e quem o recebe, passo a passo, com o que cada parte tem em cada passo.">
@@ -27,24 +27,24 @@
 <meta name="twitter:description" content="O que acontece a um ficheiro entre o sítio onde o largas e quem o recebe, passo a passo, com o que cada parte tem em cada passo.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Envia um ficheiro ou um segredo, encriptado antes de sair daí. Um fim de tarde nas colinas, e duas imagens com um segredo encriptado dentro: Saturno, com o anel que é a mensagem, e uma borboleta.">
-<script src="/r/1e4346d1f3/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/1e4346d1f3/assets/theme.js"></script>
-<script src="/r/1e4346d1f3/assets/persona-paint.js"></script>
+<script src="/r/b42a4ec9bc/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/b42a4ec9bc/assets/theme.js"></script>
+<script src="/r/b42a4ec9bc/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/">
-<script src="/r/1e4346d1f3/assets/lang.js"></script>
+<script src="/r/b42a4ec9bc/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/1e4346d1f3/assets/themes.css">
-<link rel="stylesheet" href="/r/1e4346d1f3/assets/site.css">
-<script src="/r/1e4346d1f3/assets/nav.js" defer></script>
-<script src="/r/1e4346d1f3/assets/obs/config.js" defer></script>
-<script src="/r/1e4346d1f3/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/b42a4ec9bc/assets/themes.css">
+<link rel="stylesheet" href="/r/b42a4ec9bc/assets/site.css">
+<script src="/r/b42a4ec9bc/assets/nav.js" defer></script>
+<script src="/r/b42a4ec9bc/assets/obs/config.js" defer></script>
+<script src="/r/b42a4ec9bc/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/1e4346d1f3/assets/wide.js" defer></script>
+<script src="/r/b42a4ec9bc/assets/wide.js" defer></script>
 
-<script type="module" src="/r/1e4346d1f3/assets/lang/pt/learn.mjs"></script>
-<link rel="modulepreload" href="/r/1e4346d1f3/assets/lang/pt/learn.mjs">
-<link rel="modulepreload" href="/r/1e4346d1f3/assets/lang/say.mjs">
+<script type="module" src="/r/b42a4ec9bc/assets/lang/pt/learn.mjs"></script>
+<link rel="modulepreload" href="/r/b42a4ec9bc/assets/lang/pt/learn.mjs">
+<link rel="modulepreload" href="/r/b42a4ec9bc/assets/lang/say.mjs">
 </head>
 <body data-page="/learn/">
 <a class="sg-skip" href="#main">Saltar para a página</a>
@@ -81,9 +81,9 @@
 <p>Escolhes isso em <a href="/pt/send/">Enviar</a>, para um ficheiro e para um segredo. Um segredo vai em duas imagens a partir de <a href="/secret/share/?lang=pt">Partilhar um segredo</a>. Entregas uma imagem. Um segredo está lá dentro, encriptado. Para um ficheiro no Google Drive ou no nosso servidor, a imagem tem o endereço do ficheiro encriptado, e a chave. Um ficheiro numa imagem está ele próprio lá dentro. Depois de um ficheiro ser enviado ainda podes mudar isto, e nada é enviado outra vez.</p>
 <p><strong>Ou em duas partes:</strong> um link num chat, só com o endereço do ficheiro, e uma imagem com a chave noutro. Cada um deles, sozinho, não abre nada.</p>
 <table><thead><tr><th>Quem</th><th>Como a chave está na imagem</th><th>O que precisa de ter</th></tr></thead><tbody><tr><td>Quem a tiver</td><td>a própria chave</td><td>a imagem</td></tr><tr><td>Quem tiver as duas imagens</td><td>a chave está numa segunda imagem</td><td>as duas imagens, que tu envias em dois chats diferentes</td></tr><tr><td>Uma só pessoa, com a chave dela</td><td>a chave, encriptada para a chave pública dessa pessoa</td><td>a imagem, e o navegador que tem a sua chave privada</td></tr></tbody></table>
-<ul><li><strong>Quem a tiver</strong> é o mais simples, e o serviço de chat ou de e-mail que leva a imagem também a tem.</li><li><strong>Duas imagens</strong> protegem mais, quando vão em dois chats diferentes. No mesmo chat, duas não protegem mais do que uma.</li><li><strong>Uma pessoa</strong> faz uma chave uma só vez, em <a href="/pt/keys/">Chaves</a>. Tem duas metades. A metade pública é uma chave que dá a toda a gente, numa imagem. A metade privada é a única coisa que abre, e fica no seu navegador. Se limpar o navegador e não tiver cópia de segurança, o que foi encriptado para essa pessoa fica encriptado.</li><li><strong>É mesmo a chave dessa pessoa?</strong> Quem conseguir mudar o link que te enviaram pode pôr lá outra chave. Por isso compara a impressão digital com essa pessoa, numa chamada. É curta: <code>sha256:</code> e 16 letras e algarismos.</li><li><strong>Quem enviou isto?</strong> Toda a gente que tem a metade pública de alguém pode encriptar uma coisa para essa pessoa. Depois de trocares chaves com alguém ("Trocar chaves com alguém" na <a href="/pt/">página inicial</a>), o que lhe envias também vai assinado com a tua chave, e a página dessa pessoa diz de quem é, e se ela comparou a tua chave. Quando o teu navegador não consegue assinar, diz isso, e vai sem assinatura. Sem assinatura, nada diz quem enviou.</li></ul>
+<ul><li><strong>Quem a tiver</strong> é o mais simples. O serviço de chat ou de e-mail que leva a imagem muitas vezes também a consegue abrir.</li><li><strong>Duas imagens</strong> protegem mais, quando vão em dois chats diferentes. No mesmo chat, duas não protegem mais do que uma.</li><li><strong>Uma pessoa</strong> faz uma chave uma só vez, em <a href="/pt/keys/">Chaves</a>. Tem duas metades. A metade pública é uma chave que dá a toda a gente, numa imagem. A metade privada é a única coisa que abre, e fica no seu navegador. Se limpar o navegador e não tiver cópia de segurança, o que foi encriptado para essa pessoa fica encriptado.</li><li><strong>É mesmo a chave dessa pessoa?</strong> Quem conseguir mudar o link que te enviaram pode pôr lá outra chave. Por isso compara a impressão digital com essa pessoa, numa chamada. É curta: <code>sha256:</code> e 16 letras e algarismos.</li><li><strong>Quem enviou isto?</strong> Toda a gente que tem a metade pública de alguém pode encriptar uma coisa para essa pessoa. Depois de trocares chaves com alguém ("Trocar chaves com alguém" na <a href="/pt/">página inicial</a>), o que lhe envias também vai assinado com a tua chave, e a página dessa pessoa diz de quem é, e se ela comparou a tua chave. Quando o teu navegador não consegue assinar, diz isso, e vai sem assinatura. Sem assinatura, nada diz quem enviou.</li></ul>
 <h2 id="sending-a-secret">Enviar um segredo</h2>
-<p>Um segredo é curto, por isso cabe numa imagem. O teu navegador encripta-o, e desenha uma imagem com o segredo encriptado: as marcas pequenas e coloridas do desenho são o segredo, por exemplo no anel de Saturno, ou nas asas de uma borboleta. A própria imagem diz que cor quer dizer o quê, onde começar e em que sentido seguir. Envias a imagem em qualquer chat, com o endereço simples da página que a abre. Nós não recebemos nada e não guardamos nada. Quem receber a imagem consegue lê-la, e o serviço de chat ou de e-mail que a leva também. Para que esse serviço não a leia, envia duas imagens em dois chats diferentes, ou encripta para uma só pessoa com a chave dela. <strong>Nunca pomos um segredo num link.</strong> Um link fica no histórico de um navegador, e um chat pode cortá-lo. Para quem não consegue ver uma imagem, e para um agente, há o mesmo em texto encriptado para colar.</p>
+<p>Um segredo é curto, por isso cabe numa imagem. O teu navegador encripta-o, e desenha uma imagem com o segredo encriptado: as marcas pequenas e coloridas do desenho são o segredo, por exemplo no anel de Saturno, ou nas asas de uma borboleta. A própria imagem diz que cor quer dizer o quê, onde começar e em que sentido seguir. Envias a imagem em qualquer chat, com o endereço simples da página que a abre. Nós não recebemos nada e não guardamos nada. Quem receber a imagem consegue lê-la. O serviço de chat ou de e-mail que a leva também, a não ser que o chat seja encriptado de ponta a ponta, e quem tiver as cópias de segurança dele também. Para que não a leiam, envia duas imagens em dois chats diferentes, ou encripta para uma só pessoa com a chave dela. <strong>Nunca pomos um segredo num link.</strong> Um link fica no histórico de um navegador, e um chat pode cortá-lo. Para quem não consegue ver uma imagem, e para um agente, há o mesmo em texto encriptado para colar.</p>
 <p>Uma imagem da página Enviar tem lugar para 1500 bytes, cerca de 1500 letras simples. Para mais do que isso, envia um ficheiro. Os links com um segredo lá dentro, feitos antes de 23 de dezembro de 2026, ainda abrem, até à data em que acabam.</p>
 <p>Uma chave de acesso para enviar ficheiros também pode ir numa imagem: <a href="/keys/access-card/" hreflang="en">Dar uma chave de acesso a alguém</a> <span class="en-only">(em inglês)</span>. Vai sempre encriptada, e a nossa página pergunta antes de um navegador ficar com ela.</p>
 <p>Ninguém pode retirar um segredo. Podes escolher uma data em que acaba, e depois dela a nossa página recusa abri-lo. Isso é visto só pelo relógio do aparelho que o abre, por isso é uma ajuda e não uma garantia.</p>

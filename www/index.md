@@ -197,7 +197,7 @@ At send.sgit.ai/open/, choose the PNG. When Cat.jpg appears, choose **Save the f
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
+Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 [Put a password in a picture](/secret/share/)[Make a card with a message](/tools/cards/)
 
@@ -317,7 +317,7 @@ More answers are on the page [How it works](/learn/).
 Does the other person need an account?
 No. They drop the picture on this page, or open the link. Opening is free.
 Can you read what I send?
-No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, the chat service too, so send it to the right person. To keep it from the chat, send two pictures in two different chats, or encrypt it for one person with their key.
+No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, and often the chat service can too, so send it to the right person. To keep it from the chat, send two pictures in two different chats, or encrypt it for one person with their key.
 How large can a file be?
 Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive. Through our server, under 4 MB. Several files or a folder go as one zip.
 Can I use it for confidential files today?

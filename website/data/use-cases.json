@@ -18,7 +18,7 @@
     "lead": "Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.",
     "free": "Free. No account, for you or for them.",
     "product": "secret",
-    "note": "We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",
+    "note": "We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",
     "steps_title": "What happens",
     "steps": [
      ["You type the password", "Your browser encrypts it and makes a picture of it.", "a field with a password in dots, and a lock"],
@@ -199,7 +199,7 @@
     "free": "Free. No account, for you or for them.",
     "product": "secret",
     "field": "The Wi-Fi password",
-    "note": "We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",
+    "note": "We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",
     "steps_title": "What happens",
     "steps": [
      ["You type the Wi-Fi password", "Only the password, so that they can paste it. Your browser encrypts it and makes a picture of it.", "a Wi-Fi sign, and a note with the name of the network and its password"],
@@ -215,7 +215,7 @@
      ["They copy the password", "It is there at once, with a button to copy it. They paste it where the phone asks for the Wi-Fi password."]
     ],
     "questions": [
-     ["Who can read the password?", "Whoever has the picture, the chat service too. So send it only to your guest."],
+     ["Who can read the password?", "Whoever has the picture, and often the chat service too. So send it only to your guest."],
      ["What if I want more than that?", "Send it as two pictures, in two different chats: one alone opens nothing. Or encrypt it for one person with their key: then only they can open it, and the chat cannot."],
      ["Can they scan the picture with the camera?", "No. It opens only on our page. They save the picture, and choose it there."],
      ["What if they have no internet yet?", "Only for a moment, to open the picture on our page: with the mobile data of their phone, or before they come to you."],

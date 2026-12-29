@@ -42,7 +42,7 @@ Send the link, or show the code. That is what opens it.
 
 Type a password, and get a picture. Send it in any chat.
 
-The drawing itself holds the encrypted secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
+The drawing itself holds the encrypted secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 [Put a password in a picture](/secret/)
 
 Both are real, with a made-up message for a test agent. Everybody can open them.
