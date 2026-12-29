@@ -122,7 +122,8 @@ const OFFLINE = 'Google could not be reached. Check your connection and try agai
 
 /** What to say of a bad answer, and trying again after a 5xx: google-help.js, loaded only then (issue 473). */
 const help = () => import('./google-help.js').catch(() => fail('offline', OFFLINE))
-/** mine: the request went with this sign-in. Only then does a 401 mean that it has ended: a visitor's request, with the public key alone, never ends anybody's sign-in. */
+/** mine: the request is one of this sign-in. Only then does a 401 end it here: a visitor's request, with the public key alone, never ends anybody's. The pieces of an upload count as mine
+ * too. They carry no token, because their address is enough, so that is the cautious side: at worst the person signs in again. */
 async function refusal(r, mine = false) { if (mine && r.status === 401) { if (kept) store.drop(kept); forget() } return new GoogleError(...await (await help()).refusal(r)) }
 const twice = async (ask, how) => { const r = await ask(); return how && r.status > 499 ? (await help()).again(r, ask, how) : r }
 

@@ -145,6 +145,18 @@ describe('contacts', { concurrency: 3 }, () => {
         await choice(page, 'input[name=who][value=open]'); await page.click('#for-anybody'); assert.ok(await page.isChecked('input[name=who][value=open]')); assert.ok(await page.isHidden('#for-whom')); assert.equal(await page.inputValue('#secret-text'), typed)
         clean(v)
     })
+    test('a private key in the box for a key is never moved to the message, also as JSON with spaces, when a contact is chosen at once (Issues__Send #844, security)', async () => {
+        const v = await visitor(), { page } = v; await open(v); await added(page, maren.text, NAME)
+        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT }); await page.click('#to-change')
+        const jwk = '{ "kty" : "RSA", "n" : "made up", "e" : "AQAB", "d" : "made up too" }', escaped = JSON.stringify(jwk)
+        for (const text of [jwk, escaped, maren.short + ' and some words']) {
+            await page.evaluate(([text, print]) => { const box = document.querySelector('#their-key'), pick = document.querySelector('#contact'); box.value = text; box.dispatchEvent(new Event('input', { bubbles: true })); pick.value = print; pick.dispatchEvent(new Event('change', { bubbles: true })) }, [text, maren.print])
+            await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
+            assert.ok(!(await page.inputValue('#secret-text')).includes('kty') && !(await page.inputValue('#secret-text')).includes('private'), 'nothing of it in the message'); assert.equal(await page.inputValue('#their-key'), '')
+            await page.click('#to-change')
+        }
+        clean(v)
+    })
     test('another key for a name that is there is a warning: nothing changes until the person says so', async () => {
         const v = await visitor({ accept: false }), { page } = v; await open(v); v.accept = true; await added(page, maren.text, NAME, true); v.accept = false
         await add(page, second.text, NAME.toUpperCase()); const text = await says(page, '#new-says', /You have another key for Maren Tulipfield already/); for (const w of [maren.print, second.print, /We changed nothing/, /somebody else wants to read what you send/]) assert.match(text, new RegExp(w))
