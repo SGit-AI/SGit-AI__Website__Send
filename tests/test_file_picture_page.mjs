@@ -216,7 +216,7 @@ test('a wide table that opens in the box of the home page scrolls in itself, and
     await v.context.close()
 })
 describe('several designs (#463)', () => {
-    const sha = b => createHash('sha256').update(b).digest('hex'), take = async page => { return (await saved(page, () => page.click('#give-save'))).body }
+    const sha = b => createHash('sha256').update(b).digest('hex'), take = async page => { if (!await page.isVisible('#give-save')) await page.click('#step-1 .step-title'); return (await saved(page, () => page.click('#give-save'))).body }
     for (const width of [320, 1280]) test(`${width} px: the swift is what one gets; another design with the keyboard, and an own photo: the same file and nothing of the photo but its dots`, async () => {
         const v = await visitor({ viewport: { width, height: 800 } }), { page } = v, file = bytesOf(200000); await choosePicture(page, file); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const pictures = [await take(page)]
         await page.click('#designs > summary'); const all = page.locator('.design'); assert.equal(await all.count(), 7); assert.equal(await page.getAttribute('[data-design="swift-paper"]', 'aria-pressed'), 'true')

@@ -14,6 +14,7 @@ import { lockFile } from './lock.js'
 import { orStop } from './wire.js'
 import { whoLine } from './who.js'
 import { styled } from './send-look.js'
+import { giveSteps, inChat, theirPage, sentIt, fileBox } from './after-steps.js'
 import { makePicture, sizeFor, LIMITS } from '../secret/file-picture.mjs'
 import { pictureCard, pictureAlt } from '../secret/file-picture-card.mjs'
 import { DESIGNS, CARDS, photo } from '../secret/file-picture-art.mjs'
@@ -77,31 +78,37 @@ function designs(use) {
 export async function after({ box, file, how, made, look, again }) {
     await styled()
     let url = URL.createObjectURL(made.png); const canCopy = !!(navigator.clipboard?.write && window.ClipboardItem), canShare = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [made.png] })
-    const did = h('p', { class: 'progress', role: 'status', id: 'give-says' }), heading = h('h2', { tabindex: '-1' }, 'Your file is in this picture')
+    const did = h('p', { class: 'progress', role: 'status', id: 'give-says' }), heading = h('h2', { tabindex: '-1' })
+    const steps = giveSteps((n, by) => {
+        heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 1 ? made.key ? 'One thing left: give them the two pictures' : 'One thing left: give them the picture' : made.key ? 'Now send the key picture in another chat' : by === 'copy' ? 'Now paste it in your e-mail' : 'Now send it, as a file'
+        sentOne.classList.toggle('hidden', n === 3); turn.classList.toggle('hidden', n !== 3)
+    }), given = by => { if (steps.now === 1) steps.to(by === 'share' ? 3 : 2, by) }
+    const sentOne = sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, 'This page does not learn when they open it. Ask them, in the chat.')
     let taken = false
     async function give(by) {
         try {
             if (by === 'save') saveAs(made.png, NAME, 'image/png'); else if (by === 'copy') await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.png })]); else await navigator.share({ files: [made.png] })
-            taken = true; status(did, { save: 'Picture saved. Send it as a file, in any chat or e-mail.', copy: 'Picture copied. Paste it in an e-mail. For a chat, save it, and send it as a file.', share: 'Picture shared. Look in the chat: if it went as a photo, your file is not in it any more. Save it, and send it as a document.' }[by], 'ok')
+            taken = true; status(did, { save: 'Picture saved. Send it as a file, in any chat or e-mail.', copy: 'Picture copied. Paste it in an e-mail. For a chat, save it, and send it as a file.', share: 'Picture shared. Look in the chat: if it went as a photo, your file is not in it any more. Save it, and send it as a document.' }[by], 'ok'); given(by)
         } catch (e) { status(did, e.name === 'AbortError' ? 'Nothing was shared.' : `Not ${by === 'copy' ? 'copied' : 'shared'}. Save the picture, and send it as a file.`, 'error') }
     }
     const shown = h('img', { src: url, alt: made.alt, id: 'file-picture', class: 'file-picture' }), note = h('p', { class: 'muted', id: 'picture-note' }), sized = () => { note.textContent = `The picture is ${bytesLabel(made.png.size)}. A chat that makes pictures smaller, or turns them into photos, loses the file. Nothing left this browser: no server has the file or its key.` }
-    const other = made.again && designs(async d => { made.png = await made.again(d); const old = url; shown.src = url = URL.createObjectURL(made.png); URL.revokeObjectURL(old); taken = false; sized(); status(did, '') })
+    const other = made.again && designs(async d => { made.png = await made.again(d); const old = url; shown.src = chat.img.src = url = URL.createObjectURL(made.png); URL.revokeObjectURL(old); taken = false; sized(); status(did, ''); steps.to(1) })
     sized()
-    const buttons = h('div', {}, row(button('Save the picture', () => give('save'), '', { id: 'give-save' })), h('p', { class: 'as-file', id: 'as-file' }, h('strong', {}, 'Send it as a file, not as a photo.'), ' A photo is made smaller, and then your file is gone. In a chat, look for "Document" or "File" where you attach something.'))
+    const buttons = row(button('Save the picture', () => give('save'), '', { id: 'give-save' })), asFile = h('p', { class: 'as-file', id: 'as-file' }, h('strong', {}, 'Send it as a file, not as a photo.'), ' A photo is made smaller, and then your file is gone. In a chat, look for "Document" or "File" where you attach something.')
     // Many chats make a photo of a picture that is pasted or shared, and then the file in it is gone. So these two do not stand beside Save
     const others = (canCopy || canShare) && h('details', { class: 'more', id: 'other-ways' }, h('summary', {}, 'Copy or share it, for an e-mail'), h('div', {}, h('p', {}, 'Not for a chat: many chats make a photo of a picture that is pasted or shared, and then the file in it is gone.'),
         row(canCopy && button('Copy the picture', () => give('copy'), 'secondary', { id: 'give-copy' }), canShare && button('Share the picture', () => give('share'), 'secondary', { id: 'give-share' }))))
     let keyTaken = !made.key; const keyUrl = made.key && URL.createObjectURL(made.key.file)
     const keyBox = made.key ? h('figure', { class: 'pair-one', id: 'pair-key' }, h('img', { src: keyUrl, alt: made.key.alt ?? '', width: '600', height: '750' }), h('figcaption', {}, h('b', {}, '2. In another chat:'), ' the key picture. It survives a photo.'),
-        row(button('Save the key picture', () => { saveAs(made.key.file, made.key.file.name, 'image/png'); keyTaken = true }, 'secondary', { id: 'save-pair-key' }))) : ''
+        row(button('Save the key picture', () => { saveAs(made.key.file, made.key.file.name, 'image/png'); keyTaken = true; status(did, '') }, 'secondary', { id: 'save-pair-key' }))) : ''
     const who = made.key ? h('p', { class: 'sg-warn', id: 'pair-who' }, h('strong', {}, '1. In one chat: this picture, as a document.'), ' 2. In another chat: the key picture below. Each alone opens nothing. Whoever has both can open the file, so never send them together.') : how.opens === 'open' ? h('p', { class: 'sg-warn', id: 'anyone' }, h('strong', {}, 'Anyone who has this picture can open the file, for ever.'), ' It cannot be ended or taken back. Give it only to the right person.') : whoLine(how, 'picture')
-    box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', { class: 'muted' }, bytesLabel(file.size))))),
-        h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, shown),
-            h('div', { id: 'result-main' }, buttons, did, who, other || '', others,
-                note,
-                h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, 'send.sgit.ai')))),
-        keyBox, again)
+    const chat = inChat(url, NAME), yours = fileBox(file, [['Where it is', 'In the picture, encrypted'], ['Size', bytesLabel(file.size)]], note)
+    if (made.key) { steps.fill(1, 'Save this picture, for one chat', shown, buttons, asFile, did, others); steps.fill(2, 'Send the key picture in another chat', keyBox, sentOne) }
+    else { steps.fill(1, 'Save the picture', shown, buttons, asFile, did, others); steps.fill(2, 'Send it as a file, not as a photo', chat.node, h('p', { id: 'as-document' }, 'Attach it with "Document" or "File", and not with "Photo".'), sentOne) }
+    steps.fill(3, 'They open it', theirPage(look, file.name), h('p', { id: 'opens-at' }, how.opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'), turn)
+    box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', {}, 'is encrypted, and in this picture.')))),
+        steps.node, again, h('div', { class: 'after-two' }, h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Who can open it'), who, other || ''), yours.node))
+    steps.to(1)
     askFirst(heading, () => taken && keyTaken)          // a picture that nobody took is nowhere else
-    return { heading, close() { URL.revokeObjectURL(url); if (keyUrl) URL.revokeObjectURL(keyUrl) } }
+    return { heading, close() { yours.close(); URL.revokeObjectURL(url); if (keyUrl) URL.revokeObjectURL(keyUrl) } }
 }
