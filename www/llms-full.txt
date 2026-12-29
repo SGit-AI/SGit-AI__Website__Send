@@ -2714,7 +2714,7 @@ It has to say exactly these four lines, for `app`, `secret`, `api` and `test-age
 
 ```
 8c457aa5553aac9a9a56fe7f8ec878bc5fc886ae
-e8a3ec503cf6561f6dfcc0366c9020e2727342da
+a65968e1b08e000a39bd60cd8427492355560ba0
 f265c4016933457bd8bb570a0339884121a6a4ec
 1ea76de68aae7fdea589b274955fb0eff8e2b24b
 ```
@@ -7353,48 +7353,34 @@ It is free, with no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 
-The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is on when you start, and it decides if there is a second step.
+The page needs a browser with JavaScript. The picture holds the secret and its key: whoever has the picture can read it. There are no words to give.
 
 ## Make the picture
 
 1. Open [the page](/secret/share/). [/secret/](/secret/) is the place to open a picture. `Send a secret` at its top goes on to this form.
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
-3. Leave the switch `Passphrase` on, or turn it off.
-4. Another drawing or other colours? Press one under the passphrase. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
-5. The picture on the page is the message, all the time. It is made again a moment after every change. While the box is empty, `Example` stands on it.
-6. Press `Copy the picture` or `Save the picture`. A phone has `Share the picture` too. You can also drag the picture into a chat, or copy it with the right button of the mouse.
+3. Another drawing or other colours? Press one. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
+4. The picture on the page is the message, all the time. It is made again a moment after every change. While the box is empty, `Example` stands on it.
+5. Press `Copy the picture` or `Save the picture`. A phone has `Share the picture` too. You can also drag the picture into a chat, or copy it with the right button of the mouse. Then press `Done`.
+
+`Anyone who gets this picture can read it`, also after the day that the page says, when our pages stop opening it. Send it only where the right person alone will see it.
 
 Can they not see a picture, or is it for an agent? `The encrypted text` under it is the same. They paste it on the same page.
 
 `Send the picture itself.` The web address only opens our page, and holds nothing.
 
-## Passphrase on (default)
+Do you want to see what they will see? Save the picture, open `A message to go with it`, and press `Try it: open it as they will`.
 
-Two steps.
+## Two pictures, for two different chats
 
-1. Copy, share or save the picture, and send it.
-2. The page then shows six words, or your own. Did you drag the picture, or copy it with the right button? Then press `Next: the passphrase`. Give them another way: on a call, to a number that you already had. `Do not put the words in the chat with the picture.` Then press `I have told them`.
-
-Whoever has the picture and the words can read the secret. When you close the tab, the words are gone.
-
-The Back button of the browser goes one step back. If you go to another page in the same tab, Back brings your picture and the words back for ten minutes, if your browser kept the page. After the last button they are gone.
-
-Do you want to see what they will see? Save the picture, press `Back to the picture`, open `A message to go with it`, and press `Try it: open it as they will`.
-
-## Passphrase off
-
-One step.
-
-1. Copy, share or save the picture, and send it. Press `Done`.
-
-`This picture is the secret.` Anyone who has it can read it. There are no words to give.
+`Send it in two halves` makes one picture with the data and one with its key. Send them in two different chats: one alone opens nothing. In one chat, two protect no more than one.
 
 ## Open a picture that you got
 
 1. Save the picture from the chat, in full size.
 2. Open [the page for that](/secret/), press `Choose a picture`, and choose the saved one.
    On a computer you can also drop it anywhere on that page, or paste it. A picture that stands in another window can be dragged over.
-3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** the text is there at once.
+3. The text is there at once. An older picture can ask for words: call the sender for them, type them under `Passphrase`, and press `Open`.
 4. The text is on the page, beside the picture. `Hide` takes it off the screen. When you leave the page or go back, it is gone from it.
 
 `The code on our pictures only ever leads to send.sgit.ai/open/ or send.sgit.ai/secret/.` If a code leads anywhere else, the picture is not from us: type nothing there.
@@ -7453,48 +7439,34 @@ It is free, with no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 
-The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is on when you start, and it decides if there is a second step.
+The page needs a browser with JavaScript. The picture holds the secret and its key: whoever has the picture can read it. There are no words to give.
 
 ## Make the picture
 
 1. Open [the page](/secret/share/). [/secret/](/secret/) is the place to open a picture. `Send a secret` at its top goes on to this form.
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
-3. Leave the switch `Passphrase` on, or turn it off.
-4. Another drawing or other colours? Press one under the passphrase. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
-5. The picture on the page is the message, all the time. It is made again a moment after every change. While the box is empty, `Example` stands on it.
-6. Press `Copy the picture` or `Save the picture`. A phone has `Share the picture` too. You can also drag the picture into a chat, or copy it with the right button of the mouse.
+3. Another drawing or other colours? Press one. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
+4. The picture on the page is the message, all the time. It is made again a moment after every change. While the box is empty, `Example` stands on it.
+5. Press `Copy the picture` or `Save the picture`. A phone has `Share the picture` too. You can also drag the picture into a chat, or copy it with the right button of the mouse. Then press `Done`.
+
+`Anyone who gets this picture can read it`, also after the day that the page says, when our pages stop opening it. Send it only where the right person alone will see it.
 
 Can they not see a picture, or is it for an agent? `The encrypted text` under it is the same. They paste it on the same page.
 
 `Send the picture itself.` The web address only opens our page, and holds nothing.
 
-## Passphrase on (default)
+Do you want to see what they will see? Save the picture, open `A message to go with it`, and press `Try it: open it as they will`.
 
-Two steps.
+## Two pictures, for two different chats
 
-1. Copy, share or save the picture, and send it.
-2. The page then shows six words, or your own. Did you drag the picture, or copy it with the right button? Then press `Next: the passphrase`. Give them another way: on a call, to a number that you already had. `Do not put the words in the chat with the picture.` Then press `I have told them`.
-
-Whoever has the picture and the words can read the secret. When you close the tab, the words are gone.
-
-The Back button of the browser goes one step back. If you go to another page in the same tab, Back brings your picture and the words back for ten minutes, if your browser kept the page. After the last button they are gone.
-
-Do you want to see what they will see? Save the picture, press `Back to the picture`, open `A message to go with it`, and press `Try it: open it as they will`.
-
-## Passphrase off
-
-One step.
-
-1. Copy, share or save the picture, and send it. Press `Done`.
-
-`This picture is the secret.` Anyone who has it can read it. There are no words to give.
+`Send it in two halves` makes one picture with the data and one with its key. Send them in two different chats: one alone opens nothing. In one chat, two protect no more than one.
 
 ## Open a picture that you got
 
 1. Save the picture from the chat, in full size.
 2. Open [the page for that](/secret/), press `Choose a picture`, and choose the saved one.
    On a computer you can also drop it anywhere on that page, or paste it. A picture that stands in another window can be dragged over.
-3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** the text is there at once.
+3. The text is there at once. An older picture can ask for words: call the sender for them, type them under `Passphrase`, and press `Open`.
 4. The text is on the page, beside the picture. `Hide` takes it off the screen. When you leave the page or go back, it is gone from it.
 
 `The code on our pictures only ever leads to send.sgit.ai/open/ or send.sgit.ai/secret/.` If a code leads anywhere else, the picture is not from us: type nothing there.
@@ -10708,14 +10680,14 @@ It is free, and needs no access key.
 You need two things. Is one missing? Stop, and ask the person you work for.
 
 - **A browser that a script can drive.** Our API has no function for these pictures, so your script uses [the page](/secret/).
-- **Two roads to the reader:** one for the picture, and another one for the words that open it.
+- **A road that only the reader sees.** The picture holds the password and its key: whoever has the picture can read it. For one reader only, see [the way with one key](/use/agents/#one-key).
 
 ## Keep it out of your log
 
-**Your log keeps what you print, what you type in a command, and what you photograph.** So only your script touches the password and the words:
+**Your log keeps what you print, what you type in a command, and what you photograph.** So only your script touches the password:
 
-- It reads them from a file, or makes them. They are in no command, and you never print the file.
-- It takes no screenshot, trace or video while they are on the page.
+- It reads it from a file, or makes it. It is in no command, and you never print the file.
+- It takes no screenshot, trace or video while it is on the page.
 - It catches every error, and prints only the name of the step. Browser tools like to repeat what was typed.
 
 The names below, such as `#secret`, are the ids on the page. We keep them: a test of ours fails when one changes.
@@ -10723,12 +10695,11 @@ The names below, such as `#secret`, are the ids on the page. We keep them: a tes
 ## Send
 
 1. Open the page `https://send.sgit.ai/secret/share/`, and wait until `#make` is visible.
-2. Fill `#secret` with the password, at most 240 bytes. Leave the switch `#lock` on.
-3. Read the value of `#words` into a variable now. These six words open the picture, and the page empties the field in the next step.
-4. Press `#save-picture`. The page finishes the picture first, so you do not have to wait. The browser downloads it as a file, and then `#say` is visible. If it failed, `#secret-error` or `#make-error` says why.
-5. Never take `#card` before its `data-state` is `ready`: while the field is empty it is an example, with no secret in it.
-6. Check it: open the file in a new browser, as below, and compare. Print only "same" or "not the same".
-7. Send the picture by one road, and the words by the other. Write them nowhere else. You cannot call? Ask the person you work for to say the words.
+2. Fill `#secret` with the password, at most 240 bytes.
+3. Press `#save-picture`. The page finishes the picture first, so you do not have to wait. The browser downloads it as a file, and then `#send` is visible. If it failed, `#secret-error` or `#make-error` says why.
+4. Never take `#card` before its `data-state` is `ready`: while the field is empty it is an example, with no secret in it.
+5. Check it: open the file in a new browser, as below, and compare. Print only "same" or "not the same".
+6. Send the picture only where the right reader alone will see it. Anyone who gets it can read it, also after our page stops opening it.
 
 You cannot take a picture back. After 7 days our page does not open it any more. This is a help, not a guarantee.
 
@@ -10736,10 +10707,10 @@ You cannot take a picture back. After 7 days our page does not open it any more.
 
 Not sure who it is from? Ask the person you work for, before you open it.
 
-1. Get the picture as a file, and the words by the other road, in a second file.
+1. Get the picture as a file.
 2. Open the page `https://send.sgit.ai/secret/`, and wait until `#open` is visible.
-3. Give the picture to the file field `#file`, and wait until `#ask` or `#read` is visible. If it failed, `#open-error` says why. Is it `#read`? Then the picture has no passphrase and is open already: go on with step 5.
-4. Fill `#phrase` with the words, press `#ask-button`, and wait until `#read` is visible. If it failed, `#ask-error` says why.
+3. Give the picture to the file field `#file`, and wait until `#read` or `#ask` is visible. If it failed, `#open-error` says why.
+4. Is it `#ask`? Then it is an older picture that asks for words. Get them by another road, in a second file. Fill `#phrase` with them, press `#ask-button`, and wait until `#read` is visible. If it failed, `#ask-error` says why.
 5. Take the text of `#read-text` into a variable, and put it straight where it is needed. Needed only once? Do not save it.
 6. Press `#hide`, and close the browser. Print only "opened", or the step that failed.
 

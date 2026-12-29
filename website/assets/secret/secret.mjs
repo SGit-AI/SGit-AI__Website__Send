@@ -17,7 +17,7 @@ import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
-import { whatIs, untilWords } from './carry.mjs'
+import { whatIs, untilWords, lastDay } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
 import { given, filesIn, fromData, mayHold, easy, onlyAddress, ADDRESS_SAYS } from './given.mjs'
 
@@ -195,7 +195,7 @@ function drawKind() { const drawn = kindNow().shape === 'drawn'; show($('art-pic
 function drawNow() {
     const kind = kindNow()
     say('choices-now', [template().name, document.querySelector('input[name=days]:checked').parentElement.textContent.trim(), ...kind.shape === 'drawn' ? [] : [NAMES[kind.id] ?? kind.name]].join(', '))
-    feed(true)
+    drawLock(); feed(true)          // the sentence carries the day that was chosen
 }
 function drawTemplate() {
     say('secret-label', !template().id && job.field || template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
@@ -211,7 +211,7 @@ function drawLock() {
     const on = $('lock').checked
     say('lock-state', on ? 'ON' : 'OFF'); show($('lock-on'), on)
     $('lock-off').replaceChildren(); show($('lock-off'), !on)
-    if (!on) { const b = document.createElement('strong'); b.textContent = 'Anyone who has the picture can read this.'; $('lock-off').append(b, ` ${WHOLE}`) }
+    if (!on) $('lock-off').textContent = `Anyone who gets this picture can read it, also after ${lastDay(Date.now() + Number(document.querySelector('input[name=days]:checked').value) * 864e5)}, when our pages stop opening it. Send it only where the right person alone will see it.`          // security's words, before the picture is made (Issues__Send #522 e)
 }
 function drawWords() {
     const own = tidy($('words').value)
@@ -231,7 +231,7 @@ function start(options) {
     for (const input of document.querySelectorAll('input[name=template]')) input.checked = input.value === '0'
     for (const input of document.querySelectorAll('input[name=days]')) input.checked = input.value === '7'
     for (const input of document.querySelectorAll('input[name=kind]')) input.checked = input.value === KINDS[0].id
-    $('more-choices').open = false; $('lock').checked = true
+    $('more-choices').open = false; $('lock').checked = false          // no words are made for sending (Issues__Send #522 e); the code for them stays for the pictures already out
     now = null; mine = { text: '', suggested: randomWords(WORD_COUNT).join(' ') }; mine.typed = mine.suggested
     drawKind(); drawTemplate(); drawLock(); go('make', options)
 }
@@ -568,7 +568,6 @@ for (const half of ['part', 'key']) { on(`copy-${half}`, () => copyHalf(half)); 
 on('back-pair', () => back())
 on('pair-done', () => { const m = mine.pair?.mark; clear(); mine.kept = `This page kept nothing. The two pictures${m ? ` of pair ${m}` : ''} may still be on this device, and in the chats and mails that you sent them by.`; go('done', { instead: true }) })
 for (const id of ['back-link', 'back-open']) on(id, () => back())
-on('lock-it', () => back(() => { delete mine.made; $('lock').checked = true; drawLock(); drawWords(); feed(true) }))
 for (const [id, kept] of [
     ['told', 'This page kept nothing, and the words are gone from it. If you copied or saved the picture, it may still be on this device. Without the words it does not open.'],
     ['open-done', `This page kept nothing. ${WHOLE} On a shared computer, delete the file, copy some other text now, and sign out of your chat.`],

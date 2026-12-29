@@ -44,7 +44,7 @@ It has to say exactly these four lines, for `app`, `secret`, `api` and `test-age
 
 ```
 8c457aa5553aac9a9a56fe7f8ec878bc5fc886ae
-e8a3ec503cf6561f6dfcc0366c9020e2727342da
+a65968e1b08e000a39bd60cd8427492355560ba0
 f265c4016933457bd8bb570a0339884121a6a4ec
 1ea76de68aae7fdea589b274955fb0eff8e2b24b
 ```

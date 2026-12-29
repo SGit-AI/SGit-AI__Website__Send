@@ -170,6 +170,11 @@ export async function oldWords(page) {
     })
     await page.check('input[name=who][value=passphrase]'); await page.evaluate(() => document.querySelector('input[name=who][value=open]').dispatchEvent(new Event('change')))
 }
+/** The same for /secret/share/ (#522 e): its switch for a passphrase is gone, and a hidden box keeps the code of the pictures already out working. on: as the
+ *  pages before v0.2.46 started. Never a choice for a person. */
+export async function oldLock(page, on = true) {
+    await page.evaluate(on => { const l = document.getElementById('lock'); if (l.checked !== on) { l.checked = on; l.dispatchEvent(new Event('change', { bubbles: true })) } }, on)
+}
 /** Several files are one zip (issue 406). With an access key they can go into a vault one by one: this chooses it, when the zip is there. */
 export async function intoVault(page) { await page.waitForFunction(() => /\.zip/.test(document.querySelector('#picked').textContent), null, { timeout: WAIT }); await choice(page, 'input[name=where][value=vault]') }
 /** A result takes the place of the form (Issues__Send #385): "Send another" brings the form back. */

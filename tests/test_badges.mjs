@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture, intoVault } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture, intoVault, oldLock } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
 
@@ -113,7 +113,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
 describe('what is kept, and what is not', { concurrency: 2, skip: skip('keep') }, () => {
     test('the pages that say they keep nothing keep nothing: /secret/, a password from its use case, and a secret on /open/', async () => {
         for (const to of ['/secret/share/', '/use-cases/send-a-password/']) {
-            const v = await visitor(), { page } = v, on = id => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }); await go(page, to); await on('make'); const before = await storage(page), words = await page.inputValue('#words')
+            const v = await visitor(), { page } = v, on = id => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }); await go(page, to); await on('make'); await oldLock(page); const before = await storage(page), words = await page.inputValue('#words')
             await page.fill('#secret', SECRET); await ready(page); await page.click('#block-box summary'); await page.waitForFunction(() => document.querySelector('#block').value); const text = await page.inputValue('#block'); await takePicture(page); assert.match(await page.innerText('#say'), /The words are only in this tab/); await page.click('#told'); assert.match(await page.innerText('#done'), /kept nothing/)
             assert.deepEqual(await storage(page), before, to); await go(page, '/secret/'); await page.click('#have-one'); await page.fill('#pasted', text); await page.click('#paste-form button'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); assert.deepEqual(await storage(page), before)
             await openText(page, text); await page.waitForURL('**/secret/'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); await page.waitForTimeout(200); assert.deepEqual(await storage(page), before, 'given to /open/, opened by /secret/, and the note is gone')
