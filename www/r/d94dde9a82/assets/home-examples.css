@@ -69,6 +69,7 @@
 .x-seg label:has(:checked) { background: var(--sg-accent); color: var(--sg-on-accent); }
 .x-seg label:has(:focus-visible) { outline: 3px solid var(--sg-text-heading); outline-offset: -6px; }
 .x-mid { justify-content: center; margin-top: 24px; }
+.x-now #start { scroll-margin-top: 84px; }
 .h-top.x-now .h-hero { background: linear-gradient(var(--x-dusk-1), var(--x-dusk-2)); }
 .h-top.x-now .h-hero::before { content: none; }
 .x-now h2 { color: var(--x-ink); font-size: clamp(2rem, 1.3rem + 2.6vw, 3.2rem); letter-spacing: -.025em; line-height: 1.06; }

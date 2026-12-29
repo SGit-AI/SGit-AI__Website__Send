@@ -201,7 +201,7 @@ Several people
 
 Quick, and not secret: the chat app could open it too.
 
-Only that person can open it: not the chat app, and not us. They give you their key first, as a picture.
+Only that person can open it: not the chat app, and not us. They give you their key first, as a picture. They do that once.
 
 Make one picture for each of them, with their key. Nobody else can open it.
 
@@ -416,6 +416,8 @@ These are real pictures from Send, and what is in them is made up. The pattern i
 [Put a password in a picture](/use-cases/send-a-password/)[Make a card with a message](/tools/cards/)[More examples, also with files](/examples/)
 
 ## You choose who can open it
+
+We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 - [**One picture**Quick, and not secret: the chat app could open it too. Up to 20 MB in the picture, no account. Send it as a file, not as a photo.](/use-cases/several-files/)
 - [**Several people**One picture for each of them, made with their key. Nobody else can open it.](/use-cases/for-one-person/)
@@ -2841,7 +2843,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-102d792cad60dfb908971fe9b88e218fb4b50a0d
+e20601c2f2cfe5a8403e0acb49034b1200b1e104
 beea9125df96a777c190d51d054b0b6ed9bd87b8
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f

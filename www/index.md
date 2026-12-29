@@ -50,7 +50,7 @@ Several people
 
 Quick, and not secret: the chat app could open it too.
 
-Only that person can open it: not the chat app, and not us. They give you their key first, as a picture.
+Only that person can open it: not the chat app, and not us. They give you their key first, as a picture. They do that once.
 
 Make one picture for each of them, with their key. Nobody else can open it.
 
@@ -265,6 +265,8 @@ These are real pictures from Send, and what is in them is made up. The pattern i
 [Put a password in a picture](/use-cases/send-a-password/)[Make a card with a message](/tools/cards/)[More examples, also with files](/examples/)
 
 ## You choose who can open it
+
+We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 - [**One picture**Quick, and not secret: the chat app could open it too. Up to 20 MB in the picture, no account. Send it as a file, not as a photo.](/use-cases/several-files/)
 - [**Several people**One picture for each of them, made with their key. Nobody else can open it.](/use-cases/for-one-person/)

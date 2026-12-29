@@ -19,6 +19,7 @@ if (!navigator.connection?.saveData) { if (document.readyState === 'complete') l
 document.addEventListener('send-stage', e => {
     const k = e.detail; document.documentElement.dataset.stage = k
     for (const x of document.querySelectorAll('.h-hero__w [data-start]')) x.textContent = x.dataset[k] || x.dataset.start
+    const top = document.getElementById('start')?.getBoundingClientRect().top; if (k !== 'start' && (top < 0 || top > innerHeight * .6)) document.getElementById('start').scrollIntoView({ block: 'start' })
     place()
 })
 const hand = document.querySelector('.h-hand'), wide = matchMedia('(min-width: 900px)'), handSays = hand?.getAttribute('aria-label')

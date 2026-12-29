@@ -1,5 +1,5 @@
 /* open-box.css, with its comments: website/assets/open-box.css of github.com/SGit-AI/SGit-AI__Website__Send */
-html:has(#open-file > *) .h-hero__w > :is(h1, .h-lead), #send-form:has(#open-file > *) .stage-title, #open-says.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+html:has(#open-file > *) .h-hero__w > :is(h1, h2, .h-lead), #send-form:has(#open-file > *) .stage-title, #open-says.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 html:has(#open-file > *) .h-hero__w { justify-items: center; }
 html:has(#open-file > *) .h-hero__w > .h-box { box-sizing: border-box; min-width: 0; margin-inline: auto; max-width: 56rem; padding: clamp(18px, 3vw, 32px); width: 100%; }
 #send-form:has(#open-file > *) { position: relative; }
