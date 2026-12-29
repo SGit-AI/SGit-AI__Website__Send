@@ -277,6 +277,20 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const words = await readFile(path.join(CODE, 'app/google-help.js'), 'utf8'), html = await readFile(path.join(WWW, 'learn/problems/index.html'), 'utf8'), part = html.slice(html.indexOf('<h3 id="google">')).split(/<h[23] id=/)[1].replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/\s+/g, ' ')
         const said = [...words.matchAll(/return \['[\w-]+', '([^']+)'\]/g)].map(m => m[1]); assert.ok(said.length >= 8); for (const s of [...said, 'Google has a problem. Trying again.', 'Google has a problem at this moment (503).']) assert.ok(part.includes(s), s)
     })
+    test('the code that makes the picture is asked for before the file goes, and again when it does not come; else one press makes it, and nothing is sent twice; no link with the key stands on the page (issue 299)', async () => {
+        for (const fails of [2, 99]) {
+            const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), v = await visitor(g), { page } = v; let asked = 0, bad = fails
+            await v.context.route(u => u.pathname.endsWith('/assets/secret/live.mjs'), r => { asked++; return bad-- > 0 ? r.abort() : r.continue() })
+            await ready(v, file); for (let i = 0; i < 60 && !asked; i++) await page.waitForTimeout(50); assert.ok(asked > 0, 'asked for when the file is chosen'); assert.equal(g.files.size, 0, 'before anything is sent')
+            await signIn(v); await page.click('#go'); await page.waitForSelector('#result:not(.hidden)', { timeout: 25000 })
+            if (fails === 99) {
+                assert.match(await page.innerText('#result h2'), /^Saved in your Drive\. The picture is not made yet$/); assert.match(await page.innerText('#result'), /nobody knows of it yet[\s\S]*nothing is sent again/); assert.equal(await page.locator('#result a[href*="#"]').count(), 0); assert.equal(await page.locator('#old-link').evaluate(d => d.open), false)
+                bad = 0; await page.click('#picture-again'); await page.waitForSelector('#file-card', { timeout: 20000 })
+            }
+            await page.waitForFunction(() => /^Ready/.test(document.querySelector('#file-card-says')?.textContent), null, { timeout: 20000 }); assert.equal(g.files.size, 1, 'one file in Drive'); const [f] = g.files.values(); assert.equal(await page.getAttribute('#in-drive a', 'href'), `https://drive.google.com/file/d/${f.id}/view`); assert.match(await page.innerText('#in-drive'), /Google cannot show what is in it/)
+            await v.context.close()
+        }
+    })
     test('opening goes wrong: a removed file, a busy Google, a marked file, our own key refused, a damaged link', async () => {
         const g = await pretendGoogle(), { page, faults } = await visitor(g), id = '1' + 'a'.repeat(32), go = async hash => { await page.goto('about:blank'); await page.goto(`${origin}/open/#${hash}`) }
         await go(`g.${id}/${'k'.repeat(43)}`); await page.waitForSelector('#get')
