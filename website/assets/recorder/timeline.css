@@ -1,0 +1,11 @@
+/* timeline.css: /admin/timeline/ */
+.rec-part{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:28px}.rec-part[hidden]{display:none}.rec-part h3{margin:18px 0 6px;font-size:1rem}
+.rec-longest{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rec-longest li{background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:12px;padding:12px 16px;overflow-wrap:anywhere}.rec-longest b{font-size:1.2rem;color:var(--sg-warn)}.rec-longest small{display:block;color:var(--sg-text-muted);font-size:.92rem;margin:4px 0 8px}
+#rec-page{min-height:44px;max-width:100%;font:inherit;padding:6px 10px;border:1px solid var(--sg-control-border);border-radius:8px;background:var(--sg-panel);color:var(--sg-text)}
+.rec-kinds{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}.rec-kinds legend{float:left;font-weight:650;padding:10px 12px 0 0}.rec-kinds label{display:flex;align-items:center;gap:8px;min-height:44px}
+.rec-part .rec-stretch{display:block}.rec-one{border-top:1px solid var(--sg-border)}.rec-one summary{display:grid;grid-template-columns:4.6rem 6.4rem minmax(0,1fr) 4.6rem;gap:2px 10px;align-items:baseline;min-height:0;padding:5px 4px;cursor:pointer;list-style:none;font-weight:400}.rec-one summary::-webkit-details-marker{display:none}
+.rec-t,.rec-ms{font-variant-numeric:tabular-nums;color:var(--sg-text-muted);text-align:right}.rec-ms{color:var(--sg-text);font-weight:650}.rec-k{font-weight:650}.rec-w{overflow-wrap:anywhere}
+.rec-track{grid-column:1/-1;height:6px;background:var(--sg-tint);border-radius:3px;position:relative;overflow:hidden}.rec-bar{position:absolute;inset-block:0;left:min(var(--from),calc(100% - 3px));width:max(3px,var(--long));background:var(--sg-accent);border-radius:3px}
+.rec-one[data-k=do]{background:var(--sg-tint)}.rec-one[data-k=do] .rec-bar{background:var(--sg-amber)}.rec-one[data-k=bad] .rec-k{color:var(--sg-warn)}.rec-one[data-k=bad] .rec-bar{background:var(--sg-warn)}.rec-one[data-k=see] .rec-w{color:var(--sg-text-muted)}
+.rec-one dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0;padding:4px 4px 14px 12px}.rec-one dt{color:var(--sg-text-muted)}.rec-one dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:700px){.rec-one summary{grid-template-columns:4.2rem minmax(0,1fr) 4.2rem}.rec-w{grid-column:1/-1;order:5}.rec-track{order:6}}

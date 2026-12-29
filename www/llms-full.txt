@@ -31,6 +31,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Numbers](/admin/numbers/index.md): Is Send working? Seven numbers.
 - [Requests for the Send team](/admin/requests/index.md): What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
 - [Status](/admin/status/index.md): Who works on what for Send.
+- [Timeline](/admin/timeline/index.md): Write down every request and every press on this site, in this browser only, and see them on one line of time. For whoever builds Send.
 - [What does this picture say? For agents](/agents/read/index.md): How an agent, or a program in any language, reads the pictures of Send: what the first bytes say, the drawing and the strip, the formats of a secret, a key card, an answer and a letter, and pictures to test with.
 - [Pictures to test a reader with, and their answers](/agents/read/answers/index.md): Twenty-three pictures of Send, as PNG and as a JPEG as a chat makes it, and the right answer for each: for every reader of the pictures, and for agents.
 - [The message pic., version 1](/agents/read/pic/index.md): A message that is signed and not encrypted, of another tool, carried in the strip of Send: its bytes, its kinds and its signature.
@@ -2118,6 +2119,44 @@ What is being worked on, with its issue.
 Reading the list.
 
 This page reads its data with JavaScript.
+
+
+==============================================================================
+
+# Timeline
+
+> Write down every request and every press on this site, in this browser only, and see them on one line of time. For whoever builds Send.
+
+*Source: <https://send.sgit.ai/admin/timeline/> · send.sgit.ai v0.2.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Timeline
+
+Switch it on, use Send as always, and come back here: every request, every press, and how long each one took.
+
+Start recording Save as a file Copy as text Delete it all
+
+Once it is on, it stays on for every page of Send in this browser: when you reload, go to another page, open a new tab or close the browser. A red sign at the bottom left of each page says so. **Stop recording** ends it.
+
+**Never on the closed pages:** [/secret/](/secret/), [Contacts](/contacts/), the tools and some use cases. They promise that nothing watches there, so there it does not run and shows no sign. The page before shows only that you went there.
+
+It is kept in this browser for a week at most, and sent nowhere. Your texts, names, files, keys and what you type are never in it, so you can give the file to an agent. A request shows its address, its size and its times, and not what was in it.
+
+## Where you waited longest
+
+## One page after another
+
+Page
+
+Show
+ Requests
+
+ What you did
+
+ What changed
+
+ Errors and waits
 
 
 ==============================================================================
@@ -11284,7 +11323,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.49** | 2026-12-29 | **The access key where you need it.** An access key can be given on Send and on [the home page](/): paste it, type it or drop its picture, and the file that you chose stays chosen. [Settings](/settings/) says plainly what you have (issue [838](https://sovereignwebsite.github.io/Issues__Send/issues/send-838/)). After a letter or a key card, Open something else shows the button for the next picture again (issue [818](https://sovereignwebsite.github.io/Issues__Send/issues/send-818/)). The page for agents begins with what an agent needs (issue [816](https://sovereignwebsite.github.io/Issues__Send/issues/send-816/)). Under How long it works, the page says that it may open a picture up to two days longer than the day on it (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). Each tool answers one question that people ask (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)). send.mjs says of each secret until when it opens, and it shows the same number to compare as the pages (issues [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/) and [833](https://sovereignwebsite.github.io/Issues__Send/issues/send-833/)). | [v0.2.49](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.49), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.49) |
+| **v0.2.49** | 2026-12-29 | **The access key where you need it, and answers in Messages.** An access key can be given on Send and on [the home page](/): paste it, type it or drop its picture, and the file that you chose stays chosen. [Settings](/settings/) says plainly what you have (issue [838](https://sovereignwebsite.github.io/Issues__Send/issues/send-838/)). After a letter or a key card, Open something else shows the button for the next picture again (issue [818](https://sovereignwebsite.github.io/Issues__Send/issues/send-818/)). The page for agents begins with what an agent needs (issue [816](https://sovereignwebsite.github.io/Issues__Send/issues/send-816/)). Under How long it works, the page says that it may open a picture up to two days longer than the day on it (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). Each tool answers one question that people ask (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)). send.mjs says of each secret until when it opens, and it shows the same number to compare as the pages (issues [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/) and [833](https://sovereignwebsite.github.io/Issues__Send/issues/send-833/)). Messages stays open from page to page, shows large pictures, and has a way back: when the maintainer gives a browser its picture for answers, that browser shows them (issues [654](https://sovereignwebsite.github.io/Issues__Send/issues/send-654/) and [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). After a file is sent, a picture that does not come at once is tried again, and the page says that the file is safe (issue [839](https://sovereignwebsite.github.io/Issues__Send/issues/send-839/)). A new page for the maintainers shows what a page asks for and how long each part takes (issue [655](https://sovereignwebsite.github.io/Issues__Send/issues/send-655/)). | [v0.2.49](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.49), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.49) |
 | **v0.2.48** | 2026-12-29 | **A menu of six, and a page for skills.** The menu has six entries: Send, Open, Ideas, Skills, How it works and [Prices](/use/pricing/) (issue [676](https://sovereignwebsite.github.io/Issues__Send/issues/send-676/)). English and Portuguese are one press away on every page, and the number of the version is always at the top. What is yours is under User area, and everything else is in the foot. Skills is a new page: what you can say to your own agent today, and the three skills that are coming (issue [824](https://sovereignwebsite.github.io/Issues__Send/issues/send-824/)). The box on [the home page](/) fills its place on a tablet. The number that two people compare is the same for both of them now: Keys shows the number of the card (issue [833](https://sovereignwebsite.github.io/Issues__Send/issues/send-833/)). | with [v0.2.49](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.49) |
 | **v0.2.47** | 2026-12-29 | **Pictures with Portuguese words, and fewer surprises.** A picture that somebody makes in Portuguese has Portuguese words on it, and a reader in Portuguese no longer sees the English page first on the pages that open and share (issues [212](https://sovereignwebsite.github.io/Issues__Send/issues/send-212/) and [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). One Back leads from an opened example to the list. After a picture for one person, the page names the same day as the picture. For a Gmail password the page reminds you to tell the address another way. Copy this message says that it did. A key of a vault that we do not have gets a plain answer (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). Tools names photos first (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)), several cleaned photos are saved as one ZIP from above the list (issue [810](https://sovereignwebsite.github.io/Issues__Send/issues/send-810/)), and three first words are simpler (issue [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/)). When a preview picture changes, its address changes too (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). For agents: send.mjs reads a WebP too (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). | with [v0.2.49](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.49) |
 | **v0.2.46** | 2026-12-29 | **One picture with its key first, and no passphrase to send.** A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and only access cards still ask for six words. Old pictures with words still open (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). In the exchange of keys, their answer can be dropped or chosen where step 1 asks for it, and the box says for whom you write afterwards (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). The days and downloads of our server stand on the page before a file is chosen (issue [753](https://sovereignwebsite.github.io/Issues__Send/issues/send-753/)), each button of Do it with your agent says what it copies (issue [764](https://sovereignwebsite.github.io/Issues__Send/issues/send-764/)), and the page for the [REST API](/use/rest-api/) is in Portuguese (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). Every page that says how a picture travels says that the chat can read one picture with its key, and how to keep it from the chat (issues [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/) and [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). Each short answer has one button for what to do next, and so do [Prices](/use/pricing/) and the page for when something goes wrong (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). Examples has three shortcuts (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). For agents: read.py reads our pictures with Python alone, and send.mjs says clearly what it cannot read (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). | with [v0.2.49](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.49) |
