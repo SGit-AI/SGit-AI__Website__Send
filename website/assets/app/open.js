@@ -123,7 +123,7 @@ async function toSecretPage(words, opens) {
     status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
 }
 function inFrame(f) { el.box.replaceChildren(); status(el.prog, ''); f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }) }          // what was opened in sight, as on /secret/ after a change of page
-const answers = () => new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(false), 2000); i.onload = () => { clearTimeout(t); ok(true) }; i.onerror = () => { clearTimeout(t); ok(false) }; i.src = `/assets/icon.svg?${Date.now()}` })          // does our host answer now? navigator.onLine can say yes with no connection
+function answers() { return new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(false), 2000); i.onload = () => { clearTimeout(t); ok(true) }; i.onerror = () => { clearTimeout(t); ok(false) }; i.src = `/assets/icon.svg?${Date.now()}` }) }          // a declaration, so that a note read before this line runs can use it; does our host answer now? navigator.onLine can say yes with no connection
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
 document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })

@@ -164,7 +164,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
             return opens() === 'person' ? person && { opens: 'person', to: recipient } : opens() === 'open' ? { opens: 'open' } : opens() === 'pair' ? { opens: 'pair' } : phrase ? { opens: 'passphrase', passphrase: phrase, made: phrase === made } : null
         },
         /** A page for one job has this answer chosen already. */
-        start(kind) { $(`input[name=who][value=${kind}]`).checked = true; draw() },
+        start(kind) { ($(`input[name=who][value=${kind}]`) ?? $('input[name=who][value=open]')).checked = true; draw() },          // the passphrase is no choice any more (Issues__Send #522 e): a page that asks for it gets the picture with its key
         /** What lock.js takes. When something is missing it says so at the field, and throws an error with shown: true. */
         async read() {
             if (opens() === 'open') return { opens: 'open' }

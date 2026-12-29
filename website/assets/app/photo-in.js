@@ -3,7 +3,7 @@
  * the tab (../secret/pass-on.mjs), so it waits in a place of its own in IndexedDB, encrypted, and the key to it is in that note only. So when the tab is
  * closed on the way, what is left behind can be read by nobody. The home page takes it once, and the place is deleted in the same moment. It is never in an address, and nothing is sent: the box shows it, and the person sends it or not.
  *   put(file, own)  ->  true when it is there and the note is left. own: the person decided what stays in this photo, so Send does not take it off again
- *                       how: { way: 'google' or 'transfer', who: 'passphrase' }, what the person chose on the page of the tool
+ *                       how: { way: 'google' or 'transfer' }, what the person chose on the page of the tool (who opens it is the box's first choice: no words, #522 e)
  *   take(sealed)    ->  { file, own, how }, or null; it is gone from this browser after that
  *   choose(how)     chooses the same in the box, when the file is in it. The person can choose otherwise there */
 import { leaveNote } from '../secret/pass-on.mjs'
@@ -39,7 +39,6 @@ export function choose(how) {
     const press = (name, value) => { const r = document.querySelector(`#send-form input[name=${name}][value=${value}]`); if (!r || r.disabled || r.closest('label').classList.contains('hidden')) return; r.checked = true; r.dispatchEvent(new CustomEvent('change', { detail: 'tool', bubbles: true })) }
     document.addEventListener('send-stage', () => setTimeout(() => {
         if (['google', 'transfer'].includes(how.way)) press('via', how.way)
-        if (how.who === 'passphrase') { press('who', 'passphrase'); document.querySelector('#send-form #more').open = true }
     }), { once: true })
 }
 /** A place that was left behind, when somebody closed the tab between the two pages: it goes, and is not made when it is not there. */

@@ -70,8 +70,6 @@ Whoever has the picture the simplest way. Phones often keep pictures from a chat
 
 Two pictures, for two different chats one with the file, one with its key. In one chat, two pictures protect no more than one
 
-Whoever has the picture and a passphrase you tell them the words another way
-
 One person, with their key nobody else can open it, not even you
 
 The passphrase

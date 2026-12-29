@@ -19,7 +19,7 @@ import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
 import { testAgent } from './people.js'
 import { makePicture, asImage, handOut, otherDrawings } from './paper.js'
-import { ROOM, untilLine } from '../secret/carry.mjs'
+import { ROOM, untilLine, lastDay } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 import { myKeys } from './keystore.js'
 import { earn, lockedSecret } from './badge-keep.js'
@@ -244,11 +244,11 @@ function draw() {
     $('#vault-options').classList.toggle('hidden', !vault.checked)
     $('#drop-hint').textContent = drive ? 'A file, several files or a folder: up to 100 MB.' : free ? `A file, several files or a folder: under ${free.megabytes} MB.` : 'A file, several files or a folder.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
-    $('#goes').textContent = pic ? open ? 'Anyone who has the picture can open the file, for ever. It cannot be taken back.' : 'It is encrypted, and nothing leaves this browser.' : secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.'} Our page opens it ${ends}.` : drive ? `${google.signedIn() ? '' : 'Google opens in a small window. '}Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.` : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `It works ${ends}. SG/Send keeps the encrypted file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
+    $('#goes').textContent = pic ? open ? 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back. Send it only where the right person alone will see it.' : 'It is encrypted, and nothing leaves this browser.' : secret ? open ? (days ? `Anyone who gets this picture can read it, also after ${lastDay(Date.now() + days * 86400e3)}, when our pages stop opening it. Send it only where the right person alone will see it.` : 'Anyone who gets this picture can read it, for ever: it has no end date. Send it only where the right person alone will see it.') : `We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. Our page opens it ${ends}.` : drive ? `${google.signedIn() ? '' : 'Google opens in a small window. '}Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.` : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `It works ${ends}. SG/Send keeps the encrypted file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted || e.detail) whoChosen = true }))          // detail: photo-in.js
-const byDefault = () => { const pair = $('input[name=who][value=pair]'), noPair = what() === 'secret'; pair.closest('label').classList.toggle('hidden', noPair); if (noPair && pair.checked) who.start('passphrase'); if (!job.who && !whoChosen && who.opens() !== 'person') who.start(what() === 'secret' || pictureWay.checked ? 'passphrase' : 'open') }          // a secret has no two pictures for a file: a choice of them left over becomes the six words, never fewer locks
+const byDefault = () => { const pair = $('input[name=who][value=pair]'), noPair = what() === 'secret'; pair.closest('label').classList.toggle('hidden', noPair); if (noPair && pair.checked) who.start('open'); if (!job.who && !whoChosen && who.opens() !== 'person') who.start('open') }          // one picture with its key first (Dinis, 28 Dec; Issues__Send #522 e). A secret has no two pictures here: a choice of them left over becomes the open picture, with its sentence on the screen
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'what' || r.name === 'where') byDefault(); draw() }))
 const LINK = /^https:\/\/send\.sgit\.ai\/[\w\/.-]*#\S+$/, LOCKED = /^s\.[\w-]{40,}$/
 /** What is encrypted goes on to the page that opens it as a note in this tab, read once and for a minute: never the words or a key (issue 385). */

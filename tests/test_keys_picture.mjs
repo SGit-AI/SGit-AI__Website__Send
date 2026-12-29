@@ -5,7 +5,7 @@
  * See browser.mjs for what it needs. When something is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, saved, picture, origin, WAIT } from './browser.mjs'
+import { start, end, visitor, saved, picture, origin, oldWords, WAIT } from './browser.mjs'
 
 before(start, { timeout: WAIT }); after(end)
 
@@ -14,7 +14,7 @@ const send1 = async (page, name, bytes, words = false) => {
     await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
     await page.setInputFiles('#file', { name, mimeType: 'text/plain', buffer: bytes }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT })
     await page.check('input[name=via][value=transfer]')
-    if (words) { await page.click('#more summary'); await page.check('input[name=who][value=passphrase]') }
+    if (words) await oldWords(page)
     await page.click('#go'); await page.waitForSelector('#give-save', { timeout: WAIT })
 }
 describe('/keys/ makes the picture of a sent file again', () => {

@@ -83,7 +83,7 @@ export function handOn(place, { name = 'send-secret.png', back = () => {} } = {}
         const file = new File([text], name.replace(/^send-|\.png$/g, '') + '.txt', { type: 'text/plain' })
         try {
             const to = forOne && await keys.publicKeyText(person.to)
-            if (!await (await import('../app/photo-in.js')).put(file, false, { way, who: forOne ? '' : 'passphrase' })) throw 0
+            if (!await (await import('../app/photo-in.js')).put(file, false, { way })) throw 0
             if (to) (await import('../for.js')).goTo(to, '/'); else location.href = '/'
         } catch { onSays.textContent = 'Your browser did not let us take it there. Save it as a file, and choose that file on Send.' }
     }

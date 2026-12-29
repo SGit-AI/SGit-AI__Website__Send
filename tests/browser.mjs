@@ -157,8 +157,18 @@ export const toOpen = async page => { await go(page, '/open/'); await page.waitF
 
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 export async function choice(page, selector) {
+    if (/\[value=passphrase\]/.test(selector)) return oldWords(page)          // made no more, opened still (#522 e)
     const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary')
     await page.check(selector)
+}
+/** No page makes a picture with six words any more (Issues__Send #522 e), but those already sent must keep opening. This puts back, in this one tab, the
+ *  choice that the pages had before v0.2.46, so that a test makes such a picture with the code that made them, and opens it. Never a choice for a person. */
+export async function oldWords(page) {
+    await page.evaluate(() => {
+        const tiles = document.querySelector('#who-box .tiles'); for (const d of ['#more', '#who-more']) { const e = document.querySelector(d); if (e) e.open = true }
+        if (!tiles.querySelector('[value=passphrase]')) { const l = document.createElement('label'), r = Object.assign(document.createElement('input'), { type: 'radio', name: 'who', value: 'passphrase' }), t = document.createElement('span'); t.textContent = 'Whoever has the picture and a passphrase'; l.append(r, t); tiles.append(l) }          // no HTML: the pages take none (Trusted Types)
+    })
+    await page.check('input[name=who][value=passphrase]'); await page.evaluate(() => document.querySelector('input[name=who][value=open]').dispatchEvent(new Event('change')))
 }
 /** Several files are one zip (issue 406). With an access key they can go into a vault one by one: this chooses it, when the zip is there. */
 export async function intoVault(page) { await page.waitForFunction(() => /\.zip/.test(document.querySelector('#picked').textContent), null, { timeout: WAIT }); await choice(page, 'input[name=where][value=vault]') }
