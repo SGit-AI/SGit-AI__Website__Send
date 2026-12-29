@@ -34,7 +34,7 @@ git rev-parse HEAD:website/assets/secret HEAD:website/static/api HEAD:website/st
 It has to say exactly these three lines. If it does not, do not run the program:
 
 ```
-3d2f938bdf9ba9ffec9ee4a2ab315f1956a7ce97
+cad67f5e400589e4ac5c54bd4d3ed79b1d3073a3
 f265c4016933457bd8bb570a0339884121a6a4ec
 602a04bd371d2fbbf83d5eaf02d63b0496d8d1e9
 ```

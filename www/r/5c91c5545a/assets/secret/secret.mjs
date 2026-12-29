@@ -5,7 +5,7 @@ import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
-import { whatIs } from './carry.mjs'
+import { whatIs, untilWords } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
 import { given, filesIn, fromData, mayHold, easy, onlyAddress, ADDRESS_SAYS } from './given.mjs'
 
@@ -152,7 +152,7 @@ function drawCard(state, more) {
     $('message').value = !card ? '' : forFriend(card.words
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
         : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`)
-    say('send-until', card ? `Our page opens this picture until ${when(card.endsAt)}, your time.` : '')
+    say('send-until', card ? `Our page opens this picture until ${untilWords(card.endsAt, when)}.` : '')
     $('block').value = $('block-box').open && card?.block || ''
     show($('to-say'), !!mine.made?.words)
 }
@@ -284,6 +284,7 @@ const UNKNOWN = {
     ECARD: 'It holds an access key for sending files, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.',
 }
 const PROBLEMS = {
+    EFILEPIC: ['This is a file in a picture. A file opens on the page Open what you got.', 'Give the same picture there:'],
     ENONE: ['There is no secret in this picture that we can find.', 'Look for the picture that says "send.sgit.ai", and choose that one. Is this the right one? Then ask the sender to send it again, as a file if the chat can do that.'],
     ESMALL: ['This picture is very small, so we could not read it.', 'Open it large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EFOREIGN: ['This picture has a QR code, but it is not one of ours.', 'Look for the picture that says "send.sgit.ai", and choose that one.'],
@@ -313,7 +314,7 @@ function problem(code) {
     clearReceived({ keep: true }); go('open')
     const [what, next] = PROBLEMS[code] ?? PROBLEMS.EBROKEN, a = document.createElement('p'), b = document.createElement('p')
     a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next + ' '
-    b.append(Object.assign(document.createElement('a'), { href: code === 'ELETTER' ? '/learn/problems/letter/#open' : '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
+    b.append(code === 'EFILEPIC' ? Object.assign(document.createElement('a'), { href: '/open/', id: 'to-open', textContent: 'Open what you got' }) : Object.assign(document.createElement('a'), { href: code === 'ELETTER' ? '/learn/problems/letter/#open' : '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
     $('open-error').replaceChildren(a, b); show($('open-who'), false)
 }
 const begin = options => job.first === 'make' || location.pathname === SHARE ? start(options) : openStart(options)
@@ -324,6 +325,11 @@ function busySending() {
     if (!unfinished()) return false
     say('notice', 'You are still sharing a secret. Finish that first, or open the picture in a new tab.'); toTop()
     return true
+}
+async function filePicture(file) {
+    const b = new Uint8Array(await file.slice(0, 33).arrayBuffer().catch(() => new ArrayBuffer(0))); if (b.length < 33) return false
+    const v = new DataView(b.buffer), w = v.getUint32(16), tall = v.getUint32(20)
+    return [137, 80, 78, 71, 13, 10, 26, 10].every((x, i) => b[i] === x) && String.fromCharCode(...b.subarray(12, 16)) === 'IHDR' && w >= 1000 && w <= 4096 && tall * 3 >= w * 4 - 6 && tall * 2 <= w * 3 + 4 && b[24] === 8 && (b[25] === 2 || b[25] === 6)
 }
 async function take(files, beside, { half = false } = {}) {
     if (busySending()) return
@@ -337,6 +343,7 @@ async function take(files, beside, { half = false } = {}) {
     let bytes, code, picture
     try { picture = await loadPicture(files[0]); if (turn === round) { picture.show($('given'), 900); showGiven() } bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE', card: 'ESWAP', answer: 'ESWAP', letter: 'ELETTER' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
     if (picture && ['ENONE', 'EDAMAGED'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
+    if (['EMORE', 'ENONE', 'EDAMAGED'].includes(code) && await filePicture(files[0])) code = 'EFILEPIC'          // a file in a picture: it opens on /open/, as a secret given there opens here (Issues__Send #749)
     picture?.close()
     if (turn !== round) return
     if (code) return problem(code)
@@ -417,7 +424,7 @@ async function openNow(options) {
 }
 function drawAsk() {
     const { noun, opens, endsAt } = held, locked = opens === 'passphrase'
-    say('ask-until', endsAt ? `Our page opens this ${noun} until ${when(endsAt)}, your time.` : '')
+    say('ask-until', endsAt ? `Our page opens this ${noun} until ${untilWords(endsAt, when)}.` : '')
     show($('ask-words'), locked); show($('ask-button'), locked); say('ask-button', 'Open')
 }
 async function openIt(event) {
@@ -456,7 +463,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
     const back = $('read-next-link'); back.href = t === CARD ? '/tools/cards/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : 'Send them something back'; show($('read-next'), true)          // one next step, only once it is open (#606)
     back.onclick = () => { if (t === CARD && /^pt/.test(document.documentElement.lang)) back.href = '/pt/tools/cards/' }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
     say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too.`)
-    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
+    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${untilWords(endsAt, when)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
 }
 function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
 

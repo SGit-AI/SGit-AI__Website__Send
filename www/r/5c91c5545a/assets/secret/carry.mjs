@@ -5,9 +5,10 @@ const DAY = 86400000, MONTHS = ['January', 'February', 'March', 'April', 'May', 
 export function untilLine(endsAt, now = Date.now()) {
     if (!endsAt) return 'It has no end date'        // below: the end is kept in quarters of an hour, rounded up, so it can be a little later than a day
     if (endsAt - now <= DAY + 3600000) return 'Open it the same day. It ends 24 hours after it was made.'
-    const d = new Date(endsAt - 1.5 * DAY)
-    return `Our page opens it until ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+    return `Our page opens it until ${lastDay(endsAt)}`
 }
+export function lastDay(endsAt) { const d = new Date(endsAt - 1.5 * DAY); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` }
+export const untilWords = (endsAt, when, now = Date.now()) => endsAt - now <= DAY + 3600000 ? `${when(endsAt)}, your time` : lastDay(endsAt)
 
 export const ACCESS = 'access.'
 export const FILE = 'file.'
