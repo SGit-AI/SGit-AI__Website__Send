@@ -9,10 +9,8 @@ import { recipientFrom } from './lock.js'
 import { styled } from './send-look.js'
 import * as kc from '../secret/key-card.mjs'
 
-const FIRST = ['Quiet', 'Bright', 'Calm', 'Swift', 'Gentle', 'Brave', 'Clever', 'Merry', 'Steady', 'Sunny', 'Silver', 'Golden', 'Little', 'Kind', 'Lucky', 'Patient']
-const SECOND = ['Heron', 'Otter', 'Wren', 'Badger', 'Falcon', 'Lark', 'Hare', 'Robin', 'Finch', 'Puffin', 'Marten', 'Swallow', 'Plover', 'Kestrel', 'Beaver', 'Owl']
-const pick = list => list[crypto.getRandomValues(new Uint32Array(1))[0] % list.length]
-export const madeUpName = () => `${pick(FIRST)} ${pick(SECOND)}`
+import { madeUpName } from './made-up-name.mjs'
+export { madeUpName }
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }

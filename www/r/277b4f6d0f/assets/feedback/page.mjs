@@ -52,7 +52,7 @@ async function offer(setup) {
             try {
                 let account = current()
                 if (account && !account.keys) return status(says, 'A persona of this tab cannot keep the key of this device. Start a persona that stays, in the User area, and give the picture again.', 'error')
-                const fresh = !account; if (fresh) { start('never', { name: (await import('../app/swap.js')).madeUpName() }); account = current() }          // with a made-up name, as in the user area
+                const fresh = !account; if (fresh) { start('never', { name: (await import('../app/made-up-name.mjs')).madeUpName() }); account = current() }          // with a made-up name, as in the user area
                 await signer(account, true); account.storage.setItem(U.KEY, U.kept(setup)); localStorage.setItem(U.ON, '1')
                 if (fresh) return location.reload()          // the modules of this page asked who one is before there was an identity: its keys are found from the next load on
                 write(account)
