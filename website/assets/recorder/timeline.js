@@ -1,6 +1,6 @@
 /* timeline.js: /admin/timeline/ shows what record.mjs wrote down in this browser: where somebody waited longest, and each page on a line of time. It reads, and sends nothing. */
 import { h, $, $$, status, button, bytesLabel, saveAs, copy } from '../app/ui.js'
-import { ON, KEPT } from './record.mjs'
+import { ON, KEPT, tidy } from './record.mjs'
 
 const says = $('#rec-says'), pick = $('#rec-page'), line = $('#rec-line'), sort = { file: 'ask', call: 'ask', load: 'ask', do: 'do', see: 'see', note: 'see', fault: 'bad', busy: 'bad', slow: 'bad' }, MANY = 1500
 const isOn = () => { try { return !!localStorage.getItem(ON) } catch { return false } }
@@ -44,7 +44,7 @@ function show() {
     const on = isOn(), was = pick.value; kept = all(); $('#rec-switch').textContent = on ? 'Stop recording' : 'Start recording'; $('#rec-switch').setAttribute('aria-pressed', String(on))
     for (const id of ['#rec-save', '#rec-copy', '#rec-clear']) $(id).disabled = !kept.length; $('#rec-pages').hidden = !kept.length
     pick.replaceChildren(...kept.map(({ key, page, list }) => h('option', { value: key }, `${clock(page.at)} ${page.path}, ${list.length} lines`))); if (kept.some(p => p.key === was)) pick.value = was; waits(kept); draw()
-    status(says, on ? kept.length ? `It records. ${kept.length === 1 ? 'One page is' : `${kept.length} pages are`} kept, and this list follows.` : 'It records, on every page of Send in this browser, until you press Stop. Reloading a page or going to another one does not end it.' : kept.length ? 'It does not record. What is kept stays until you delete it.' : 'It does not record, and nothing is kept.', on ? 'ok' : '')
+    status(says, on ? kept.length ? `It records. ${kept.length === 1 ? 'One page is' : `${kept.length} pages are`} kept, and this list follows.` : 'It records, on every open page of Send in this browser, until you press Stop. Reloading a page or going to another one does not end it.' : kept.length ? 'It does not record. What is kept stays for a week, or until you delete it.' : 'It does not record, and nothing is kept.', on ? 'ok' : '')
 }
 /** For an agent, or an issue: one line for each thing, the oldest page first. */
 export const asText = pages => [...pages].reverse().map(p => [`== ${p.page.path} ${p.page.version} ${new Date(p.page.at).toISOString()} (${p.page.how ?? 'opened'}, ${p.page.wide} px)`, ...p.list.map(x => `${String(Math.round(x.t)).padStart(8)}  ${(NAMES[x.k] ?? x.k).padEnd(12)}  ${words(x)}${more(x).length ? `  [${more(x).map(([a, b]) => `${a} ${b}`).join(', ')}]` : ''}`)].join('\n')).join('\n\n')
@@ -54,5 +54,6 @@ $('#rec-save').addEventListener('click', () => saveAs(new TextEncoder().encode(J
 $('#rec-copy').addEventListener('click', e => copy(asText(kept), e.currentTarget))
 $('#rec-clear').addEventListener('click', () => { for (const k of Object.keys(localStorage)) if (k.startsWith(KEPT)) localStorage.removeItem(k); show() })
 pick.addEventListener('change', draw); $('.rec-kinds').addEventListener('change', draw)
+try { tidy() } catch { /* no storage */ }
 let soon = 0; addEventListener('storage', e => { if (e.key && e.key !== ON && !e.key.startsWith(KEPT)) return; clearTimeout(soon); soon = setTimeout(() => { if (!$('.rec-one[open]')) show(); else kept = all() }, 400) })          // another tab wrote. What somebody reads now does not jump
 show()

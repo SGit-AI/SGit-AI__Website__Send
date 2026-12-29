@@ -4,8 +4,12 @@
  * NEVER in it: what somebody types, a text, a name of a person or a file, a key, what comes after # or ? in an address, or what a request carries. A press is written as the button's own
  * id and class; an address without its long random parts; an error of ours as its name and its place in the code. People share pictures of such a page (security, #102 and #655).
  *
- * One entry in localStorage for each page that was opened, 'send.sgit.ai.rec.<when>': { page, list }. All of them together hold at most ROOM letters; the oldest go first. */
-export const ON = 'send.sgit.ai.recorder', KEPT = 'send.sgit.ai.rec.', ROOM = 1500000, MOST = 3000, HERE = '/admin/timeline/'
+ * Never on a closed page (page-kinds.json: /secret/, /contacts/, /tools/ and more): there nothing watches, also not for the person alone (cl-1.security.semgrep, 29 December 2026).
+ *
+ * One entry in localStorage for each page that was opened, 'send.sgit.ai.rec.<when>': { page, list }. All of them together hold at most ROOM letters, and none is older than DAYS; the oldest go first. */
+export const ON = 'send.sgit.ai.recorder', KEPT = 'send.sgit.ai.rec.', ROOM = 1500000, MOST = 3000, DAYS = 7, HERE = '/admin/timeline/'
+/** What is older than a week goes, also when nobody records any more. */
+export const tidy = (local = localStorage, now = Date.now()) => { for (const k of Object.keys(local)) if (k.startsWith(KEPT) && !(Number(k.slice(KEPT.length).split('.')[0]) > now - DAYS * 86400000)) local.removeItem(k) }
 
 /** A long random part of an address, as the id of a file, is only begun. The hash of a release stays: it says which code ran. */
 const part = s => /^[\w-]{8,}$/.test(s) && /\d/.test(s) && !/^v?\d[\d.-]*$/.test(s) ? `${s.slice(0, 4)}…` : s
@@ -31,7 +35,7 @@ export function fault(e, place = '') {
 }
 
 export function begin(win = globalThis) {
-    const { document, performance, localStorage } = win; if (win.location.pathname.endsWith(HERE) || document.getElementById('send-recorder')) return; try { if (!localStorage.getItem(ON)) return } catch { return }
+    const { document, performance, localStorage } = win; if (win.location.pathname.endsWith(HERE) || document.querySelector('script[data-count]') || document.getElementById('send-recorder')) return; try { if (!localStorage.getItem(ON)) return; tidy(localStorage) } catch { return }
     const r = n => Math.round(n * 10) / 10, now = () => performance.now(), list = [], key = `${KEPT}${Math.round(performance.timeOrigin)}.${Math.random().toString(36).slice(2, 6)}`
     const page = { at: Math.round(performance.timeOrigin), path: clean(win.location.href).path, version: /v[\d.]+/.exec(document.querySelector('.ver')?.textContent ?? '')?.[0] ?? '', wide: win.innerWidth, agent: win.navigator.userAgent.slice(0, 200) }
     let dirty = true, full = false, off = false
