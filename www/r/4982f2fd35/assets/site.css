@@ -602,7 +602,8 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 #send-form .several ul { margin: var(--sg-sp-2) 0 0; max-height: 14rem; overflow: auto; }
 #send-form .several li { overflow-wrap: anywhere; }
 
-#send-form[data-looking]:not([data-sending]) :is(#via-box, #key-here, #google-options, #token-notice, #many-note, #more, #go-row, #google-what) { display: none; }          /* while the page looks at a picture, nothing is offered to send (Issues__Send #749) */
+#send-form[data-looking]:not([data-sending]) :is(#via-box, #key-here, #google-options, #token-notice, #many-note, #more, #go-row, #google-what) { visibility: hidden; }
+#send-form[data-looking=yes]:not([data-sending]) :is(#via-box, #key-here, #google-options, #token-notice, #many-note, #more, #go-row, #google-what) { display: none; }          /* while the page looks at a picture, nothing is offered to send (Issues__Send #749) */
 #looking-at progress { accent-color: var(--sg-accent); display: block; margin: 0 0 var(--sg-sp-3); width: 100%; }
 #send-form:not([data-stage="file"]) .file-look, .file-look:empty, #send-form:not([data-sending]) :is(#sending, #cancel-row, .look figcaption), #send-form[data-sending] > :not(.stage-bar, #file-look, #sending, #progress, #cancel-row), #send-form[data-sending] .stage-bar > :not(.stage-title) { display: none !important; }
 #send-form { scroll-margin-top: 90px; }

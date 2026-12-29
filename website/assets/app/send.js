@@ -149,7 +149,8 @@ function take(picked) {
     const mine = latest, mineSays = h('p', { class: 'muted' }, 'Did somebody send you this picture? ', h('a', { href: '/open/' }, 'Open it'))
     // Nothing is offered to send before the page knows that it is not a picture that somebody sent to this person. On a slow line that took 12 seconds, and the form stood there as if nothing went on (#749)
     const plain = () => { if (el.picture.contains(wait)) el.picture.replaceChildren(mineSays); lookOver(); inView() }, wait = h('div', { id: 'looking-at' }, h('p', {}, 'Looking at the picture first: is it one that somebody sent you?'), h('progress', { 'aria-label': 'Looking at the picture' }))
-    el.form.dataset.looking = 'yes'; el.picture.replaceChildren(wait); lookTimer = setTimeout(() => wait.append(button('It is mine, I want to send it', () => { plain(); el.go.focus() }, 'secondary', { id: 'it-is-mine' })), 2500)
+    // another picture in the place of a file: what is not offered keeps its room, or the form falls together and grows again under the hand
+    el.form.dataset.looking = before.length ? 'again' : 'yes'; el.picture.replaceChildren(wait); lookTimer = setTimeout(() => wait.append(button('It is mine, I want to send it', () => { plain(); el.go.focus() }, 'secondary', { id: 'it-is-mine' })), 2500)
     looking = lookAt(picked[0], latest, before); looking.then(() => { if (mine === latest) plain() }, () => { if (mine === latest) plain() })
 }
 let lookTimer = 0
