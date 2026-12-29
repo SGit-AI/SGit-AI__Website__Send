@@ -9,6 +9,8 @@ description: How an agent sends a result to a person or to another agent with th
 
 You are reading the page for agents of send.sgit.ai. Every page here has a markdown twin at the same path with `.md` instead of `.html`; [`/llms.txt`](/llms.txt) lists them, and [`/llms-full.txt`](/llms-full.txt) is all of them in one request. The code this site runs has [its own agents page](https://api.send.sgit.ai/agents/).
 
+**Are you a person with an agent?** [Do it with your agent](/use/with-your-agent/) has the words to give it.
+
 ## Handing a result over, once
 
 A transfer is the right shape when a job finishes and the result goes to someone once: a report, a bundle, a dated export. [Use the REST API](/use/rest-api/) has a program for it in Python and in JavaScript, and [openapi.json](/use/rest-api/openapi.json) is the interface as a file; the formats are [the contracts](https://api.send.sgit.ai/docs/contracts/). Three rules, from [sgit.ai's transfer page](https://sgit.ai/api/transfers.html):

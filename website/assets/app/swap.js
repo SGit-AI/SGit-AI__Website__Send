@@ -234,7 +234,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     const first = have ? null : await keepAs(send, read, bytes, {}, !!other).catch(() => null); if (first?.contact) kept = first.contact          // a contact at once, not compared yet (#574 A1). A card under a known name with another key never takes the place of one
     const keptLine = kept ? keptBox(kept, read) : first?.conflict ? replaceBox(first.conflict, bytes, {}, c => { kept = c }) : ''
     const mineNow = (await myKeys.list().catch(() => []))[0]?.name, who = fits(accountNow()?.name ?? '') || null, myName = who ? null : nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
-    const from = () => who || myName.value.trim(), writes = { main: true, opened: () => { const only = place.querySelector('#swap-only-key'); if (only) only.hidden = true } }          // the letter first: it carries the key too, and three of three visitors saw two answers that compete (#578). Once it is open, the other way is gone
+    const from = () => who || myName.value.trim(), writes = { main: true, opened: () => { const only = place.querySelector('#swap-only-key'); if (only) only.hidden = true }, made: async me => { const now = place.querySelector('.swap-compare-box'); if (now && !now.querySelector('#swap-number')) now.replaceWith(await compareBox({ read, me, keep, open: !!warn })) } }          // the letter first: it carries the key too, and three of three visitors saw two answers that compete (#578). Once it is open, the other way is gone
     const offer = kept ? letterOffer(send, kept.name, keep, from, writes) : have ? letterOffer(send, have.name, async () => have, from, writes) : ''
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; myName?.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
@@ -309,10 +309,10 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
 }
 
 /** Step 3 (the conductor, 27 Dec): right after a card is given or an answer is kept, "Write a letter to Ana", where one is. keep(): the contact, kept now if it is not yet. */
-function letterOffer(send, name, keep, mineName = () => '', { main = false, opened = () => {} } = {}) {          // mineName: the name typed on that screen, for a first key. main: the first thing to do there. opened(): the box to write in is there
+function letterOffer(send, name, keep, mineName = () => '', { main = false, opened = () => {}, made } = {}) {          // mineName: the name typed on that screen, for a first key. main: the first thing to do there. opened(): the box to write in is there
     const place = h('div', { class: 'letter-place' }), go = button(`Write a letter to ${name}`, async () => {
         go.disabled = true
-        try { const contact = await keep(); await (await import('./letter-write.js')).writeBox({ send, place, contact, name: mineName() }); opened(); place.querySelector('#letter-write')?.scrollIntoView({ block: 'center' }) } catch (e) { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-warn' }, e.message)) }
+        try { const contact = await keep(); await (await import('./letter-write.js')).writeBox({ send, place, contact, name: mineName(), made }); opened(); place.querySelector('#letter-write')?.scrollIntoView({ block: 'center' }) } catch (e) { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-warn' }, e.message)) }
     }, main ? '' : 'secondary', { id: 'swap-letter' })
     return h('div', { class: 'swap-letter-box' }, row(go), main ? h('p', { class: 'muted', id: 'swap-letter-key' }, 'Your key goes with it, so they can write back.') : '', place)
 }

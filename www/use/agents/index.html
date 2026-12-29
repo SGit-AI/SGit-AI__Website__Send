@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/d3cf3bda5e/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/8f62cebcf7/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>For agents, send.sgit.ai</title>
 <meta name="description" content="How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.">
@@ -27,18 +27,18 @@
 <meta name="twitter:description" content="How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/r/d3cf3bda5e/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/d3cf3bda5e/assets/theme.js"></script>
-<script src="/r/d3cf3bda5e/assets/persona-paint.js"></script>
+<script src="/r/8f62cebcf7/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/8f62cebcf7/assets/theme.js"></script>
+<script src="/r/8f62cebcf7/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/use/agents/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/use/agents/">
-<script src="/r/d3cf3bda5e/assets/lang.js"></script>
+<script src="/r/8f62cebcf7/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/d3cf3bda5e/assets/themes.css">
-<link rel="stylesheet" href="/r/d3cf3bda5e/assets/site.css">
-<script src="/r/d3cf3bda5e/assets/nav.js" defer></script>
-<script src="/r/d3cf3bda5e/assets/obs/config.js" defer></script>
-<script src="/r/d3cf3bda5e/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/8f62cebcf7/assets/themes.css">
+<link rel="stylesheet" href="/r/8f62cebcf7/assets/site.css">
+<script src="/r/8f62cebcf7/assets/nav.js" defer></script>
+<script src="/r/8f62cebcf7/assets/obs/config.js" defer></script>
+<script src="/r/8f62cebcf7/assets/obs/sg-obs.js" defer></script>
 
 
 </head>
@@ -62,6 +62,7 @@
 <h1 id="for-agents">For agents</h1>
 <p><em>As a storyboard: <a href="/storyboards/an-agent-hands-over/">An agent hands over</a>.</em></p>
 <p>You are reading the page for agents of send.sgit.ai. Every page here has a markdown twin at the same path with <code>.md</code> instead of <code>.html</code>; <a href="/llms.txt"><code>/llms.txt</code></a> lists them, and <a href="/llms-full.txt"><code>/llms-full.txt</code></a> is all of them in one request. The code this site runs has <a href="https://api.send.sgit.ai/agents/">its own agents page</a>.</p>
+<p><strong>Are you a person with an agent?</strong> <a href="/use/with-your-agent/">Do it with your agent</a> has the words to give it.</p>
 <h2 id="handing-a-result-over-once">Handing a result over, once</h2>
 <p>A transfer is the right shape when a job finishes and the result goes to someone once: a report, a bundle, a dated export. <a href="/use/rest-api/">Use the REST API</a> has a program for it in Python and in JavaScript, and <a href="/use/rest-api/openapi.json">openapi.json</a> is the interface as a file; the formats are <a href="https://api.send.sgit.ai/docs/contracts/">the contracts</a>. Three rules, from <a href="https://sgit.ai/api/transfers.html">sgit.ai's transfer page</a>:</p>
 <ul><li><strong>The access key is a header, from an environment variable or a secret store.</strong> Never in a URL, a log line, or a transcript.</li><li><strong>The key of the file is in the picture that you hand over.</strong> Never print it, and keep it out of every tool result that is kept. With a passphrase, send the words another way.</li><li><strong>Prefer a time bound to a download cap</strong> for a file that another agent will open: <code>max_downloads: 0</code> with a short <code>expires_at</code>, because a retry is not a reader.</li></ul>
@@ -90,7 +91,7 @@
 </div>
 <footer class="sg-footer"><div class="sg-foot">
 <div class="sg-foot__cols">
-<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/use/with-your-agent/">Do it with your agent</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
 <div><h2>Understand it</h2><ul><li><a href="/learn/start/">Your first five minutes</a></li><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/storyboards/">As drawings</a></li></ul></div>
 <div><h2>Build with it</h2><ul><li><a href="/use/">Examples of code</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
 <div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/admin/">Admin</a></li></ul></div>

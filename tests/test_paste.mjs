@@ -57,9 +57,17 @@ describe('Paste picture', () => {
             assert.ok(!v.sent.some(x => x.includes('media.example'))); assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
-    test('where a page cannot read what was copied there is no such button, and the old sentence stays', async () => {
-        const v = await M.visitor(P), { page } = v; await v.context.addInitScript(() => { delete Clipboard.prototype.read })
-        await at(page, '/'); assert.ok(await page.isHidden('#paste-got')); assert.equal(await page.innerText('#got-how'), 'Choose it here'); await at(page, '/open/'); assert.ok(await page.isHidden('#paste-picture')); assert.match(await page.innerText('.o-drop'), /A screenshot of it works too/); await v.context.close()
+    for (const canRead of [true, false]) test(`phone: distinguish files from secrets, clipboard read ${canRead}`, async () => {
+        const v = await M.visitor(P), { page } = v
+        if (!canRead) await v.context.addInitScript(() => { delete Clipboard.prototype.read })
+        await at(page, '/')
+        assert.equal(await page.isVisible('#paste-got'), canRead)
+        if (!canRead) assert.equal(await page.innerText('#got-how'), 'Choose it here')
+        await at(page, '/open/')
+        assert.equal(await page.isVisible('#paste-picture'), canRead)
+        assert.ok(await page.isVisible('#paste-how'))
+        assert.equal(await page.innerText('#paste-how'), 'For files, choose the original picture. For a secret, a screenshot may work too.')
+        await v.context.close()
     })
     test('a file that is saved is not yet given: the title says so, the buttons are on the first screen of a phone, and the one who gets it presses "Save the file"', async () => {
         const v = await M.visitor({ ...P, viewport: { width: 375, height: 667 }, token: true }), { page } = v; await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') })
@@ -67,5 +75,12 @@ describe('Paste picture', () => {
         assert.equal(await page.innerText('#result h2'), 'Saved on the server. Now share this picture'); const y = await page.evaluate(() => ['#give-save', '#file-live'].map(s => document.querySelector(s).getBoundingClientRect())); assert.ok(y[0].bottom <= 667 && y[0].bottom < y[1].top, `${y[0].bottom} ${y[1].top}`); await M.look(page, 'saved')
         const card = (await M.saved(page, () => page.click('#give-save'))).body, w = await M.visitor(P); await at(w.page, '/open/'); await copy(w.page, { 'image/png': b64(card) }); await w.page.click('#paste-picture'); await w.page.waitForSelector('#save-file', { timeout: M.WAIT }); assert.equal(await w.page.innerText('#save-file'), 'Save the file')
         assert.deepEqual([...v.faults, ...w.faults], []); await v.context.close(); await w.context.close()
+    })
+    test('/use/with-your-agent/: a press copies the words for the agent as they stand, in both languages; without the clipboard they are selected (Issues__Send #713)', async () => {
+        for (const [lang, options, say, no] of [['', {}, 'Copied', /did not let us copy/], ['/pt', { locale: 'pt-PT' }, 'Copiado', /não nos deixou copiar/]]) {
+            const v = await M.visitor({ clipboard: true, viewport: { width: 390, height: 844 }, ...options }), { page } = v; await M.go(page, lang + '/use/with-your-agent/'); const rows = page.locator('main blockquote + .row-actions'), n = await page.locator('main blockquote').count(); assert.ok(n >= 4); assert.equal(await rows.count(), n)
+            for (let i = 0; i < n; i++) { const words = (await page.locator('main blockquote').nth(i).innerText()).trim(); await rows.nth(i).locator('button').click(); await page.waitForFunction(([i, say]) => document.querySelectorAll('main blockquote + .row-actions [role=status]')[i].textContent === say, [i, say], { timeout: M.WAIT }); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), words) }
+            await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new DOMException('no', 'NotAllowedError') } }); await rows.first().locator('button').click(); await page.waitForFunction(re => new RegExp(re).test(document.querySelector('main blockquote + .row-actions [role=status]').textContent), no.source, { timeout: M.WAIT }); assert.equal((await page.evaluate(() => getSelection().toString())).trim(), (await page.locator('main blockquote').first().innerText()).trim()); assert.deepEqual(v.faults, []); await v.context.close()
+        }
     })
 })

@@ -107,7 +107,7 @@ document.addEventListener('paste', e => {
 
 
 const pastePicture = $('#paste-picture')
-if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat or a post? A screenshot of it works too.' }
+if (navigator.clipboard?.read) pastePicture.hidden = false
 pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })).catch(() => status(el.prog, 'That did not load. Press again.', 'error')) })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here

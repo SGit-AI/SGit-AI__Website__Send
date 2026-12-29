@@ -25,7 +25,7 @@ Drop it here, a picture or a fileYou got a picture or a file?
 Choose a picture or a file
  Paste picture
 
-or paste itIs it in a chat or a post? A screenshot of it works too.
+or paste itFor files, choose the original picture. For a secret, a screenshot may work too.
 
 You got a link or a text? Paste it here
 

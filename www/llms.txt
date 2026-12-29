@@ -133,6 +133,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Send as an icon on your phone](/use/phone/index.md): Put Send on the first screen of an iPhone or an Android phone in three taps, with no app store. What it does, and what is different from the browser.
 - [Prices](/use/pricing/index.md): Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
 - [Use the REST API](/use/rest-api/index.md): Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.
+- [Do it with your agent](/use/with-your-agent/index.md): What you can hand to an AI agent on Send today, and what to say to it. It sends you a password that only you can open, reads a picture for you, or writes letters with you.
 - [Vaults](/vaults/index.md): The vaults this browser holds keys for. Create one, add files as commits, see the history, and share it read-only with a link and a QR code; clone it anywhere with sgit.
 - [Version history](/versions/index.md): What changed on send.sgit.ai and why, newest first, with the code of each version on GitHub.
 - [Version history, 0.1](/versions/0.1/index.md): The first line of versions of send.sgit.ai, from the first page to the first release, with the code of each one on GitHub.
