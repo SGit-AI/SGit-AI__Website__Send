@@ -42,7 +42,7 @@ function ways(said = '') {
                 h('details', { id: 'how-long' }, h('summary', {}, 'How long it stays'), choice, h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the persona goes. What this browser kept before stays as it is. The key of a closed tab goes after 14 days: to delete it at once, sign out.')),
                 h('p', { class: 'muted', id: 'leaves-says' }, LEAVES)),
             h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, h('span', { class: 'login-icon' }, icon('drive')), TO_DRIVE),
-                h('p', {}, 'On every device where you sign in. Google can read it, and so can whoever gets into your Google account.'),
+                h('p', {}, 'On every device where you sign in. Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.'),
                 button('Not ready yet', () => {}, 'secondary', { id: 'google', disabled: true }),
                 h('p', { class: 'muted', id: 'google-says' }, 'It comes next.'), h('ul', { id: 'drive-files' }))),
         h('div', { class: 'login-foot' },
@@ -54,7 +54,7 @@ function ways(said = '') {
             h('p', {}, h('a', { href: at('/send/'), id: 'only-send' }, 'I only want to send something'))),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
-    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/drive/`, id: 'from-drive' }, 'Bring in my persona from Google Drive')) }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
+    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/drive/`, id: 'from-drive' }, 'Start one, or bring one in')); if (go) box.querySelector('#google-says')?.remove() }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
 }
 
 /** What this browser kept before accounts, outside of any account: the list of what was sent, and the contacts (read without opening a store
@@ -67,7 +67,7 @@ async function before() {
 const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your persona can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
 /** The risks, where an identity is made (PRINCIPLES.md 9, security's table): the first four and the copied key, short, behind one summary. */
 const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, 'What can go wrong'), h('ul', {},
-    h('li', {}, CODE), h('li', {}, 'Signing out keeps your persona in this browser, so delete it if others use this browser.'), h('li', {}, 'Kept in your Google Drive, when that comes, Google can read it.'),
+    h('li', {}, CODE), h('li', {}, 'Signing out keeps your persona in this browser, so delete it if others use this browser.'), h('li', {}, 'Kept in your Google Drive, Google can read it, and so can our other sites that share this sign-in.'),
     h('li', {}, 'Clearing this browser loses it, for good.'), h('li', {}, 'If this key is ever copied, nothing can switch it off: tell your contacts, and make a new persona.')))
 /** Moves the contacts from before into the account: put there, read back, then removed from the old store. Marked, so that a move cut off
  * is finished the next time this page opens. */

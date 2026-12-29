@@ -33,6 +33,14 @@ describe('two devices, one persona (605 piece E)', () => {
         const m = merge(file({ contacts: [person('sha256:1', 'Jo here')] }), file({ contacts: [person('sha256:1', 'Jo there', { compared: T, comparedCard: 'made-up-card' })] }))
         assert.equal(m.contacts.length, 1); assert.equal(m.contacts[0].name, 'Jo here'); assert.equal(m.contacts[0].compared, T); assert.equal(m.contacts[0].comparedCard, 'made-up-card')
     })
+    test('a wrong clock never wins for ever: an entry from 2099 can be removed, and a removal from 2099 does not stop a contact that is added again', () => {
+        const now = Date.parse(T), far = '2099-01-01T00:00:00.000Z', later = n => new Date(now + n * 60000).toISOString()
+        const one = merge(file(), file({ contacts: [person('sha256:1', 'Jo', { created: far })] }), { now }); assert.equal(one.contacts[0].created, T, 'cut to now')
+        assert.deepEqual(merge(file({ removed: [{ list: 'contacts', id: 'sha256:1', at: later(5) }] }), one, { now: now + 6 * 60000 }).contacts, [], 'and then a removal holds')
+        const two = merge(file({ removed: [{ list: 'contacts', id: 'sha256:1', at: far }] }), file({ contacts: [person('sha256:1', 'Jo')] }), { now }); assert.deepEqual(two.contacts, []); assert.equal(two.removed[0].at, T)
+        assert.deepEqual(merge(file({ contacts: [person('sha256:1', 'Jo', { created: later(5) })] }), two, { now: now + 6 * 60000 }).contacts.map(c => c.name), ['Jo'], 'added again, it stays')
+        const near = '2026-12-27T20:00:00.000Z'; assert.equal(merge(file({ sent: [{ id: 'a', kind: 'send-transfer', created: near }] }), file(), { now }).sent[0].created, near, 'a few hours ahead stay as they are')
+    })
     test('two markers for one entry: the newer one stays', () => {
         const m = merge(file({ removed: [{ list: 'sent', id: 'a', at: '2026-12-27T11:00:00.000Z' }] }), file({ removed: [{ list: 'sent', id: 'a', at: T }] }))
         assert.deepEqual(m.removed, [{ list: 'sent', id: 'a', at: T }])
