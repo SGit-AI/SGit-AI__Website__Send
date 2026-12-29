@@ -132,7 +132,7 @@ async function photo(bytes, name, url) {
     img.removeAttribute('src'); return null
 }
 /** The first image of a movie, drawn once. The movie itself does not stay on the page. */
-async function movie(bytes, name, url) {
+export async function movie(bytes, name, url) {
     const media = mediaType(bytes); if (media?.tag !== 'video') return null
     const x = h('video', { muted: true, playsinline: true, preload: 'auto' }); x.muted = true
     try {
@@ -143,6 +143,7 @@ async function movie(bytes, name, url) {
         const painted = frame(x); await moved; await painted
         const k = Math.min(1, 960 / Math.max(x.videoWidth, x.videoHeight)), still = h('canvas', { width: Math.max(1, Math.round(x.videoWidth * k)), height: Math.max(1, Math.round(x.videoHeight * k)), role: 'img', 'aria-label': `The first image of the movie ${name}` })
         const pen = still.getContext('2d'); pen.drawImage(x, 0, 0, still.width, still.height)
+        still.film = { width: x.videoWidth, height: x.videoHeight, seconds: x.duration }          // for preview.mjs
         return pen.getImageData(0, 0, still.width, still.height).data.some(v => v) ? still : null          // nothing was drawn: then the sign, and not a black picture
     } finally { x.onerror = null; x.removeAttribute('src'); x.load() }
 }

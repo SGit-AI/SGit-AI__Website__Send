@@ -62,25 +62,44 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         const { signal } = view
         const locked = await orStop(signal, lockFile(send, file, how, { onProgress: view.step }))
         view.bytes(0, locked.payload.length)
-        const { fileId, name } = await google.put(locked.payload, { signal, onProgress: view.bytes })
+        const ahead = beside(file, locked.keyString)          // the preview of a large file goes at the same time (#840)
+        let sent; try { sent = await google.put(locked.payload, { signal, onProgress: view.bytes }) } catch (e) { dropLater(ahead); throw e }
+        const { fileId, name } = sent
         view.step('complete')
         try { await google.share(fileId, () => view.bytes(1, 1, 'google')) } catch (e) {
-            if (signal.aborted) await google.undo(fileId, name)
+            dropLater(ahead); if (signal.aborted) await google.undo(fileId, name)
             const { binned } = await google.remove(fileId).catch(() => ({}))
             throw new Error(`${e.message} ${binned ? 'We put the encrypted file in the bin of your Drive.' : `The encrypted file is still in your Drive, as "${name}". Nobody else has a link to it.`}`)
         }
-        if (signal.aborted) await google.undo(fileId, name)
+        if (signal.aborted) { dropLater(ahead); await google.undo(fileId, name) }
+        const previewId = await pointed(fileId, ahead)
+        if (signal.aborted) { dropLater(ahead); await google.undo(fileId, name) }
         view.last()          // from here on it is sent, and "Take it back" is the way
         const address = `g.${fileId}`, label = how => `${file.name}${lockedHow(how)} (in your Google Drive)`
         // The keyring has the address and the key as it was handed over: hand-over.js changes both when the person chooses another way.
-        const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart ?? ""}`, where: 'google-drive', fileId, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
+        const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart ?? ""}`, where: 'google-drive', fileId, ...previewId && { previewId }, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
         tally('file.sent', sizeBand(file.size))      // as the two other ways: one step and its size band, nothing about Google or the account (issue 385)
         status(el.prog, `Saved: ${bytesLabel(locked.payload.length)}, encrypted, in your own Google Drive. We never had it.`, 'ok')
-        return { address, place: 'google', until: 'It works until the sender takes it back', note: 'It works until you take it back. This way has no end date and no limit on downloads.', locked, entry, label, back: takeBack({ file, name, fileId, entry }) }
+        return { address, place: 'google', until: 'It works until the sender takes it back', note: 'It works until you take it back. This way has no end date and no limit on downloads.', locked, entry, label, back: takeBack({ file, name, fileId, entry, previewId }) }
+    }
+    /** The preview of a large file, in the same Drive: its id, or null. It never stops the sending: without it the file opens as before. Not for a file whose key is cut in two pictures or words to say: they have no key as text. */
+    async function beside(file, keyString) {
+        let id = null
+        try {
+            const P = await import('./preview.mjs'); if (file.size < P.FROM || !keyString) return null
+            id = (await google.put(await P.lock(send, await P.make(file), keyString), { preview: true })).fileId; await google.share(id); return id
+        } catch { if (id) google.remove(id).catch(() => {}); return null }
+    }
+    const SOON = 8000, dropLater = ahead => { ahead.then(id => id && google.remove(id)).catch(() => {}) }          // when the large file is not sent after all
+    /** The large file says where its preview is. When it does not come soon after the file, the file goes without it. */
+    async function pointed(fileId, ahead) {
+        const id = await Promise.race([ahead, new Promise(ok => setTimeout(ok, SOON, undefined))])
+        if (id) try { await google.pointToPreview(fileId, id); return id } catch { /* then without */ }
+        if (id !== null) dropLater(ahead); return null
     }
 
     /** The button that takes it back, for the page after the sending. */
-    function takeBack({ file, name, fileId, entry }) {
+    function takeBack({ file, name, fileId, entry, previewId }) {
         const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
         back.addEventListener('click', async () => {
             back.disabled = true
@@ -88,7 +107,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
                 if (!google.isSignedIn()) { status(tells, 'Sign in with Google once more, in the small window.'); await google.signIn({ onClosed: () => { back.disabled = false } }) }
                 back.disabled = true
                 status(tells, 'Taking it back…')
-                const { binned, gone } = await google.remove(fileId)
+                const { binned, gone } = await google.remove(fileId); if (previewId) await google.remove(previewId)
                 cfg.ring.update(entry.id, { label: `${file.name} (taken back)`, revoked: new Date().toISOString(), link: null })
                 again(
                     h('h2', {}, 'Taken back'),
