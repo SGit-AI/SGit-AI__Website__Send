@@ -42,6 +42,7 @@ import { KINDS } from './kinds/index.mjs'
 
 export const LIMIT = 240                                // bytes of UTF-8 on /secret/share/. The size to which every kind of picture was measured. A drawing holds 1,500, see carry.mjs
 export const PAGE = 'https://send.sgit.ai/open/'  // on the card and in the message, also in a test
+const DRAWN = 1500                                      // milliseconds that a finished picture waits for the browser to draw it
 export const PAUSE = 350, OLD = 10 * 60000              // milliseconds: without a key, before it is made. And how old a picture may be when it is taken
 export const NAMES = { drawn: 'a drawing', strip: 'plain colour code', qr: 'QR code' }
 const DAY = 86400000
@@ -126,7 +127,7 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
     async function put(blob, alt, message) {
         if (url) URL.revokeObjectURL(url)
         const mine = url = URL.createObjectURL(blob); real = message; image.src = url; image.alt = alt
-        await image.decode().catch(() => {}); if (mine === url) cover.remove()
+        await Promise.race([image.decode().catch(() => {}), new Promise(ok => setTimeout(ok, DRAWN))]); if (mine === url) cover.remove()          // it was read back already, so this is only for a quiet change of pictures: a browser that never answers must not hold it back
     }
     /** The corner marks of a card are 1 pixel thin at this size, and a reader needs more. */
     function hide() {
