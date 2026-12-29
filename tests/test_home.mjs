@@ -452,6 +452,7 @@ describe('no words for sending (Issues__Send #522 e, security condition d)', { s
         const seen = e => !!e && e.checkVisibility() && e.getBoundingClientRect().width > 0
         return [...document.querySelectorAll('input[name=who][value=passphrase], #phrase, #words, #lock, #tool-words, #say-words, #result .words, #words-line, [role=switch]')].filter(seen).map(e => e.id || e.name || e.className)
     })
+    // The one exception: /keys/access-card/ still offers a passphrase for an access key. v0.2.47 gives it two pictures (#522 step d), and then it joins this list.
     for (const at of ['/', '/send/', '/secret/share/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/security-report/', '/use-cases/several-files/', '/tools/password/', '/tools/passphrase/']) test(`${at}: no page that sends makes, shows or asks for words`, async () => {
         const { page } = await visitor(); await page.goto(origin + at); await page.waitForLoadState('networkidle'); assert.deepEqual(await words(page), [], 'as it loads')
         for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); assert.deepEqual(await words(page), [], 'with every choice open')
