@@ -22,12 +22,13 @@ export async function show(place, { says, cover, files }, { name, number, give =
     for (const u of urls) URL.revokeObjectURL(u); urls = []; keys = null
     let D = null; try { D = files.has('debrief.json') ? JSON.parse(new TextDecoder().decode(files.get('debrief.json'))) : null } catch { D = null } if (D?.format !== 'debrief/1' || Array.isArray(D)) D = null
     const from = str(D?.from ?? says.by, 60), N = D && notes({ from, number: str(D.number, 6), at: str(D.at, 20), give }), when = new Date(D?.at ?? says.at), type = pictureType(cover)
-    const needs = D && needed(D, N), rows = D && stands(D, N), log = D && since(D, N), stage = D && slides(D, files), title = str(D?.headline, 160) || str(says.title, 90)
+    const needs = D && needed(D, N), rows = D && stands(D, N), log = D && since(D, N), stage = D && slides(D, files), title = str(D?.headline, 160) || str(says.title, 90), count = list(D?.needs, 12).length
     const left = stage || type && h('div', { class: 'b-coverbox' }, h('img', { class: 'b-cover', src: url(cover, type), alt: 'The picture that you got' })), first = !stage && !needs && !rows
     place.replaceChildren(h('header', { class: 'b-head' }, h('span', { class: 'b-face', 'aria-hidden': 'true', translate: 'no' }, name ? [...name.split('.').at(-1)][0].toUpperCase() : '?'), h('div', {},
         h('p', { class: 'b-claims muted' }, !(name && from === name) && h('span', {}, `It says that it is from ${from || '?'}.`), ' ', str(D?.number, 6) && h('span', {}, str(D.version, 10) ? `Number ${str(D.number, 6)}, version ${str(D.version, 10)}.` : `Number ${str(D.number, 6)}.`), ' ', !Number.isNaN(+when) && h('span', {}, `Made on ${when.toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.`)),
         h('h1', { tabindex: '-1' }, title ? own(title) : 'Files in a picture'),
         h('p', { class: 'b-check', 'data-s': name ? 'live' : 'waits', id: 'b-who' }, name ? `Signed by ${name}: the key is in our own list. Nothing was changed.` : `Signed with a key that we do not know: ${number}. Nothing was changed since then, but we cannot say who it is. Ask the person that you think sent it.`),
+        stage && needs && h('p', { class: 'b-asks-you' }, h('button', { type: 'button', class: 'btn secondary', onclick: () => { needs.scrollIntoView({ block: 'start' }); needs.focus({ preventScroll: true }) } }, count === 1 ? '1 question for you' : `${count} questions for you`)),
         D && (D.status_says || D.class_says) && h('p', { class: 'muted', translate: 'no' }, [str(D.status_says, 90), str(D.class_says, 90)].filter(Boolean).join(' ')))),
     h('div', { class: 'b-main', 'data-two': left && needs ? 'yes' : 'no' }, left, needs), rows, log,
     h('details', { class: 'b-fold', id: 'b-files', ...(first ? { open: '' } : {}) }, h('summary', {}, files.size === 1 ? 'One file inside' : `${files.size} files inside`), all(files)), ...(N ? [N.bar] : []))
@@ -35,7 +36,7 @@ export async function show(place, { says, cover, files }, { name, number, give =
 
 function needed(D, N) {
     const needs = list(D.needs, 12); if (!needs.length) return null
-    return h('section', { class: 'b-need', id: 'b-needs' }, h('h2', {}, 'What is needed from you'), needs.map((n, i) => h('article', {}, h('h3', { translate: 'no' }, needs.length > 1 ? `${i + 1}. ${str(n.title, 160)}` : str(n.title, 160)), n.text && h('p', { translate: 'no' }, str(n.text)), n.why && h('p', { class: 'muted' }, h('span', {}, 'The reason: '), own(str(n.why))), address(n.link, n.link_says), N.need(i + 1, idOf(n.id, `needs/${i}`), str(n.title, 160), (Array.isArray(n.options) ? n.options : []).slice(0, 5).map(o => str(o, 60)).filter(Boolean)))))
+    return h('section', { class: 'b-need', id: 'b-needs', tabindex: '-1', 'aria-label': 'What is needed from you' }, h('h2', {}, 'What is needed from you'), needs.map((n, i) => h('article', {}, h('h3', { translate: 'no' }, needs.length > 1 ? `${i + 1}. ${str(n.title, 160)}` : str(n.title, 160)), n.text && h('p', { translate: 'no' }, str(n.text)), n.why && h('p', { class: 'muted' }, h('span', {}, 'The reason: '), own(str(n.why))), address(n.link, n.link_says), N.need(i + 1, idOf(n.id, `needs/${i}`), str(n.title, 160), (Array.isArray(n.options) ? n.options : []).slice(0, 5).map(o => str(o, 60)).filter(Boolean)))))
 }
 function stands(D, N) {
     const row = (state, title, says, x, where, id) => h('li', {}, tag(state), h('div', {}, h('b', { translate: 'no' }, title), ' ', says, address(x.link, x.link_says)), N.note(where, id, title)), who = x => str(x.who, 120)

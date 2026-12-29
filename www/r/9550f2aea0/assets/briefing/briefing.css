@@ -23,6 +23,9 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
 .b-main { align-items: start; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 .b-coverbox { max-width: 260px; }
 .b-cover { border: 1px solid var(--sg-border); border-radius: 12px; display: block; height: auto; width: 100%; }
+#b-needs:focus { outline: none; }
+.b-page .b-asks-you { margin-top: 10px; }
+.b-asks-you .btn { min-height: 44px; padding: 4px 16px; }
 .b-stage { background: var(--b-stage); border-radius: 16px; overflow: hidden; position: relative; }
 .b-stage img { display: block; height: auto; margin: auto; max-height: 78vh; object-fit: contain; width: 100%; }
 .b-stage:fullscreen { align-content: center; border-radius: 0; display: grid; }
@@ -84,6 +87,7 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
 .b-answers > button { font-size: 1.05rem; min-height: 50px; }
 @container deb (min-width: 820px) {
     .b-main[data-two=yes] { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+    .b-asks-you { display: none; }
     .b-main[data-two=yes]:has(> .b-coverbox) { grid-template-columns: 260px minmax(0, 1fr); }
 }
 @container deb (max-width: 520px) {

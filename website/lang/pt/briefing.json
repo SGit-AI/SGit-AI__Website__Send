@@ -1,4 +1,5 @@
 {
+ "1 question for you": "1 pergunta para ti",
  "A picture with a briefing inside": "Uma imagem com um relatório lá dentro",
  "Address:": "Endereço:",
  "All files": "Todos os ficheiros",
@@ -69,5 +70,6 @@
  "{} note": "{} nota",
  "{} notes": "{} notas",
  "{} of {}: {}": "{} de {}: {!}",
+ "{} questions for you": "{} perguntas para ti",
  "{}, {}": "{}, {}"
 }
