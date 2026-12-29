@@ -10,7 +10,7 @@
 
 # Psst. Got a password to pass on? Encrypt it first.
 
-Your browser encrypts it before it leaves you. Put it in a picture, send that in any chat, and say the passphrase another way.
+Your browser encrypts it before it leaves you. Put it in a picture, and send that in any chat.
 
 [Share a secret](/secret/share/)[Send a file](/send/)
 
@@ -38,7 +38,7 @@ Send the link, or show the code to scan. That is what opens it.
 
 ## A password, inside a picture
 
-The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. The chat or e-mail service that carries it keeps it encrypted, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 You choose one of six drawings. Two of them are here. The pictures on this page are examples, and hold nothing.
 
@@ -95,7 +95,7 @@ See you on Friday.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 ### No cookies, no advertising
 
@@ -109,7 +109,7 @@ This site is on GitHub, which sees your internet address, as every host does.
 
 - ### You hand over logins
 
-Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
+Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.
 [Put a login in a picture](/secret/share/) [More about logins](/for/handing-over-logins/)
 
 - ### You work with AI agents

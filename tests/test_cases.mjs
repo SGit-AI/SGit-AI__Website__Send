@@ -47,7 +47,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const decided of ['#template-box', '#days-box', '#art-picker', '.kind']) assert.ok(await page.isHidden(decided), decided + ' is decided')
         await page.fill('#secret', PASSWORD); const words = await page.inputValue('#words'); assert.equal(words.split(' ').length, 6); if (off) await page.uncheck('#lock')
         await ready(page); assert.ok((await page.inputValue('#message')).startsWith(cases[0].page.chat.message.split('\n')[0]), 'the page shows the message that the product writes')
-        if (!off) assert.equal(await page.inputValue('#message'), cases[0].page.chat.message)
+        if (off) assert.equal(await page.inputValue('#message'), cases[0].page.chat.message)
         const { body: png, name } = await takePicture(page); assert.equal(name, 'send-picture.png'); assert.equal(await page.evaluate(() => document.activeElement.textContent), off ? 'There are no words to say' : 'Now say these words to them'); assert.ok(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight }), 'the next step is in sight')
         if (off) assert.ok(await page.isVisible('#send-open')); else { assert.equal(await page.innerText('#say-words'), words); await page.click('#told'); await page.click('#again'); await on(page, 'make'); assert.notEqual(await page.inputValue('#words'), words) }
         for (const to of ['/secret/', at('send-a-password')]) {

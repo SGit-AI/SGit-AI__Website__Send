@@ -87,7 +87,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Open the picture you got](/secret/index.md): Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.
 - [What next, after a secret](/secret/done/index.md): What to do after you shared or opened a secret on send.sgit.ai, and the one thing this page counts.
 - [Share a secret or a password, encrypted](/secret/share/index.md): Send one secret as a picture. It is encrypted in your browser, and the address that you send with it carries nothing.
-- [Send a file or a secret, encrypted in your browser](/send/index.md): Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
+- [Send a file or a secret, encrypted in your browser](/send/index.md): Choose a file or type a secret, and say who can open it. Whoever has it, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 - [What you sent](/sent/index.md): The files that this browser sent with Send. The day, where each one is, and if it still works. Share a picture again, forget a file here, or stop it for everybody. The list stays in this browser.
 - [Settings](/settings/index.md): Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 - [Send, as storyboards](/storyboards/index.md): How send.sgit.ai works, drawn: for everyone, the four things a person does (send a file, say a token aloud, keep files in a vault, keep the keys); under the hood, what the bytes look like, the two kinds of API, how an agent hands a result over, and what can go wrong. Each board links to the page where you can do it for real.
@@ -116,15 +116,15 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Ask a client for a password or an API key, securely](/use-cases/ask-for-a-secret/index.md): You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 - [Let two AI agents share a secret](/use-cases/between-agents/index.md): How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 - [Brief a board on security, as a game with real encryption](/use-cases/brief-a-board/index.md): You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
-- [Send a file that only one person can open, with their public key](/use-cases/file-for-one-person/index.md): Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.
-- [Encrypt a message with somebody's public key](/use-cases/for-one-person/index.md): Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
-- [Send a security test report that only your client can open](/use-cases/security-report/index.md): Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with six words or with their own key.
+- [Send a file that only one person can open, with their public key](/use-cases/file-for-one-person/index.md): Encrypt a file in your browser with somebody's public key. Only they can open it. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.
+- [Encrypt a message with somebody's public key](/use-cases/for-one-person/index.md): Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free, no account.
+- [Send a security test report that only your client can open](/use-cases/security-report/index.md): Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with two pictures or with their own key.
 - [Send a film that only they can watch, up to 100 MB](/use-cases/send-a-film/index.md): Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 - [Send many photos as a gallery that only they can open](/use-cases/send-pictures/index.md): Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send notes or a report in an encrypted file](/use-cases/send-something-to-read/index.md): Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send several files or a folder as one zip](/use-cases/several-files/index.md): Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
-- [Give a guest the Wi-Fi password, without leaving it in the chat](/use-cases/wifi-for-a-guest/index.md): Send a guest your Wi-Fi password as a picture. They open it on their phone with words that you tell them, and copy the password. It is encrypted in your browser. Free, no account.
+- [Give a guest the Wi-Fi password, without leaving it in the chat](/use-cases/wifi-for-a-guest/index.md): Send a guest your Wi-Fi password as a picture. They open it on their phone, and copy the password. It is encrypted in your browser. Free, no account.
 - [Write to each other in pictures that only the other person can read](/use-cases/write-to-each-other/index.md): Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
 - [Code examples, send from your own page, script or laptop](/use/index.md): Send an encrypted file from your own web page with our released code, from a script with curl, Python or JavaScript, and try all of it on a laptop with the server in memory.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
@@ -297,7 +297,7 @@ A picture from Send? Choose it here, or drop it on this page.
 
 [Open what I got](/open/)Paste pictureChoose a picture
 
-The words, on a call:**maple river candle orbit velvet stone**
+In your chat:**Here is the door code for Friday**
 
 -
 
@@ -342,7 +342,7 @@ At send.sgit.ai/open/, choose the PNG. When Cat.jpg appears, choose **Save the f
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 [Put a password in a picture](/secret/share/)[Make a card with a message](/tools/cards/)
 
@@ -376,7 +376,7 @@ No account and nothing to install, for you or for them. A browser is enough.
 
 - ### For one person only
 
-Swap keys once, and from then on only that person can open what you send. [See how](/use-cases/for-one-person/)
+Swap keys once, and then you can send that person things that only they can open. [See how](/use-cases/for-one-person/)
 
 - ### For your agents too
 
@@ -414,7 +414,7 @@ See you on Friday.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 - **No cookies, no advertising**This site is on GitHub, which sees your internet address, as every host does.
 - **The code is open**[Read it on GitHub](https://github.com/SGit-AI/SGit-AI__Website__Send), or give it to somebody you trust.
@@ -422,7 +422,7 @@ See you on Friday.
 
 ## Who is it for?
 
-- **You hand over logins**Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.[Put a login in a picture](/secret/share/)[More for people who hand over logins](/for/handing-over-logins/)
+- **You hand over logins**Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.[Put a login in a picture](/secret/share/)[More for people who hand over logins](/for/handing-over-logins/)
 
 - **You work with AI agents**Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.[Read the page for agents](/use/agents/)[More for people who work with agents](/for/ai-agents/)
 
@@ -462,13 +462,13 @@ More answers are on the page [How it works](/learn/).
 Does the other person need an account?
 No. They drop the picture on this page, or open the link. Opening is free.
 Can you read what I send?
-No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, so send it to the right person. Or add a passphrase, or send a link in one chat and the picture with the key in another.
+No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, the chat service too, so send it to the right person. To keep it from the chat, send two pictures in two different chats, or encrypt it for one person with their key.
 How large can a file be?
 Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive. Through our server, under 4 MB. Several files or a folder go as one zip.
 Can I use it for confidential files today?
 You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the picture. Can you find it for me?
-No, because we never had the key. If you sent the file, look under Keys in the same browser.
+No, because we never had the key. Did you send the file for whoever has the picture? Then Keys in the same browser can make the picture again.
 
 ## Send your first one
 
@@ -645,7 +645,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and six use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and seven use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
 The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other service is asked. It goes in the same note as the random number below, and our reports show countries only as totals, the small ones together. The pages in that sealed frame do not say it.
 
@@ -655,7 +655,7 @@ The first time that a page sends a note, it draws a random number and keeps it i
 
 - **It does not say who you are.** It is made from nothing about you or your device, and we do not join it to a name or an email. It is only for this browser on this site.
 
-- **It is not used on the secret pages, Contacts, the tools and six use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
+- **It is not used on the secret pages, Contacts, the tools and seven use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
 
 - **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
@@ -788,7 +788,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | One small file, for a short time, for somebody who has no access key: with one key that the site itself holds, for sending only. A person's own key always comes first, and a vault never gets the free one. When its uses are gone, the page says so | coming | v0.1.28 | `website/data/free.json`, `assets/app/api.js` freeKey, `tests/test_free.mjs` with a made-up key against the server in memory; it is off until there is a key; not tried on the real server |
 | Old links in words open; the key of a file as text, for a link without it | shipped | v0.1.0 | `assets/app/send.js` |
 | A file for whoever has the picture and knows a passphrase: the address and the key of the file are encrypted with it | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs` |
-| A file for one person: its key is encrypted to their public key, from this site or from sgit, and only their browser opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs` |
+| A file for one person: its key is encrypted to their public key, from this site or from sgit, and only their private key opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs` |
 | A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, encrypted. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the encrypted secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70 | trial | v0.1.22 | `assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried |
 | An access key as a picture, for a person or a group: made on `/keys/access-card/`, always encrypted, with a passphrase or for one person, with an end date for the picture. The drawing, a large key on a ticket, is the encrypted data. `/send/`, `/open/`, `/secret/` and `/settings/` take it. They ask before the browser keeps the key, ask the server if it works, and take a key only for the server that this browser uses already. Another key that is there is named first, by its last letters. The end of the picture does not end the key | trial | v0.1.31 | `assets/app/access-card.js`, `assets/app/access-take.js`, `assets/secret/access-card.mjs`, `assets/secret/drawn/access.mjs`, `tests/test_access.mjs`, `tests/test_drawn.mjs`, in Chromium only and against the server in memory; no real chat was tried |
 | The same encrypted secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` take it when it is pasted. `/open/` opens what is for one person, and passes the rest to `/secret/` inside the browser | trial | v0.1.22 | `assets/app/send.js`, `assets/secret/secret.mjs`, `assets/secret/pass-on.mjs`, `tests/test_pictures.mjs` |
@@ -906,7 +906,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret | trial | v0.1.56 | `/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs` |
 | See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. "Change" comes next | trial | v0.1.61 | `/tools/photo-data/`, `assets/secret/photo-read.mjs`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
 | In the photo tool (Issues__Send #451, second slice): one kind at a time (the place, the time, the phone, names, numbers), and changes (the time, a title, the author, the rights, a place that one types), written as a new Exif with every dot, which way is up and the colours kept, and a sentence that such data proves nothing; "Send it" takes the copy to the box that sends, by the note of the tab and one IndexedDB place that the home page deletes as it takes the photo | trial | v0.1.62 | `assets/secret/photo-edit.mjs`, `assets/app/photo-in.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
-| The tools work with the internet switched off; they store nothing, and make no request after they are loaded | shipped | v0.1.21 | `strict: yes` in each page, `tests/test_tools.mjs` |
+| The tools work with the internet switched off; they store nothing, and the page itself makes no request after it is loaded; a sealed counting frame sends two notes, that the page was opened and left | shipped | v0.1.21 | `strict: yes` in each page, `tests/test_tools.mjs` |
 | A longer list of words for passphrases | proposed |  | Issues__Send #281 |
 | More tools: a random token, the fingerprint of a file, QR codes, encrypt a text, an SSH key, a photo without its hidden data | proposed |  | Issues__Send #304 |
 
@@ -927,7 +927,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Tell us: a message about the page you are on, encrypted in the browser for one reader and signed by a key of this device that cannot be taken out. The button is there only on a device that was set up with a picture | trial | v0.2.18 | `assets/feedback/`, `/feedback/`, `tests/test_feedback.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228) |
 | Choose the server (hosted, dev, local, custom); the access key per server; after a press, a health check, and whether the server accepts the access key, which does not count a use | shipped | v0.1.0 | `assets/app/settings.js`, `tests/test_problems.mjs` against the server in memory; on dev.send.sgraph.ai the answer to a key that works was tried on 23 December 2026, and the answer to a wrong one was not |
 | The API pinned to api.send.sgit.ai v0.1.3 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
-| A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/`, the four pages under `/use-cases/` that have the product on them, and the two about weaknesses under `/learn/security/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none | shipped | v0.1.11 | `tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs` |
+| A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/`, the pages under `/use-cases/` that have the product on them, and the two about weaknesses under `/learn/security/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none | shipped | v0.1.11 | `tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs` |
 | The browser checks each file of the API against the hash of the release. For the modules it needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs them without the check. The files of the vault library are checked in every browser that we support | shipped | v0.1.11 | the import map in the pages, `send-vault.js` in the API, `tests/test_policy.mjs`, in Chromium only |
 | For developers: one browser can load the API from another release on our own host. A copy on this machine works only on a page that this machine serves too. Every other address is refused, and a banner shows while it is on | shipped | v0.1.0 | `assets/policy.js`, `assets/app/api.js`, `tests/test_policy.mjs` |
 | The code is open under Apache-2.0: anyone may take it, change it and offer it, also for a fee | shipped | v0.1.0 | `LICENSE`, `/use/pricing/` |
@@ -997,7 +997,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | It counts, since v0.1.34: page views and seven steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; since v0.2.29 one of our pictures read, or a picture that could not be read; and since v0.2.39 a press of the next step on /open/, since v0.2.46 on Prices and on the page for when something goes wrong too), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | trial | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
 | A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once | trial | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages | trial | v0.1.49 | `assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs` |
-| Every page counts its visits; the closed pages (secrets, Contacts, the tools, six use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
+| Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
 **Counted, not remembered:** 8 absent, 2 coming, 22 proposed, 52 shipped, 93 trial.
@@ -3689,9 +3689,9 @@ Send the link, or show the code. That is what opens it.
 Floor 5
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way.
+Type a password, and get a picture. Send it in any chat.
 
-The drawing itself holds the encrypted secret: each small mark on the water or in the wings is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark on the water or in the wings is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 [Put a password in a picture](/secret/)
 
 Both are real, with a made-up message for a test agent. Everybody can open them.
@@ -3747,7 +3747,7 @@ See you on Friday.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 No cookies, no advertising. This site is on GitHub, which sees your internet address, as every host does. [The code is open](https://github.com/SGit-AI/SGit-AI__Website__Send), and [one public list](/about/reality/) has every feature, with its status.
 
@@ -3756,7 +3756,7 @@ Floor 2
 
 ### You hand over logins
 
-Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
+Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.
 
 [More for people who hand over logins](/for/handing-over-logins/)
 
@@ -3851,7 +3851,7 @@ Share a secret
 
 You type it, and your browser encrypts it. It becomes a picture. You send that in any chat.
 
-[**Whoever has the picture and a passphrase** *Say the words another way.*](/secret/share/)
+[**Whoever has both pictures** *Send them in two different chats.*](/secret/share/)
 [**One person, with their key** *You encrypt it for them.*](/use-cases/for-one-person/)
 
 Open something I got
@@ -3886,7 +3886,7 @@ Is it safe?
 
 ## Only the outside.
 
-We seeThe size, the time, how often it was fetched, and a scrambled form of your internet address. The kind of file, if you choose to say it.We do not seeWhat is in the file, its name, the key, or who you sent the link to.
+We seeThe size, the time, how often it was fetched, and a scrambled form of your internet address. A file type that is the same for every file.We do not seeWhat is in the file, its name, the key, or who you sent the link to.
 
 [**Who can open it?**](#who)
 [**Read all about security**](/learn/security/)
@@ -3922,7 +3922,7 @@ How does it work? 3 of 3
 
 ## You hand over the key.
 
-For a file, send the link or show the code. For a secret, send the picture in any chat, and say the passphrase another way.
+For a file, send the link or show the code. For a secret, send the picture in any chat.
 
 [**Share a secret**](#share)
 [**Read the long answer**](/learn/)
@@ -3979,7 +3979,7 @@ Choose a picture
 
 ### 1 Secrets
 
-Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The drawing itself holds the encrypted secret. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+Type a password, and get a picture. Send the picture in any chat. The drawing itself holds the encrypted secret. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 [Share a secret](/secret/share/) Free, with no access key.
 
@@ -4026,7 +4026,7 @@ A postman sees the outside of an envelope. So do we. Here is what we can see, an
 - The size, as a postman feels the weight.
 - The time, and how often it was fetched.
 - A scrambled form of your internet address.
-- The kind of file, if you choose to say it.
+- A file type that is the same for every file.
 
 #### The inside: we cannot see this
 
@@ -4178,7 +4178,7 @@ Files loaded with the page-
 
 **This page made no request with your words.** See it for yourself: open the network tab of your browser (F12), empty it, and type. The count stays at 0 until you give this page a picture. Then it loads our own scripts that look at pictures. Nothing that you type is stored.
 
-**This is a demonstration,** with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: [api.send.sgit.ai](https://api.send.sgit.ai). A secret as a picture is encrypted inside the picture, and you send the picture yourself. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+**This is a demonstration,** with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: [api.send.sgit.ai](https://api.send.sgit.ai). A secret as a picture is encrypted inside the picture, and you send the picture yourself. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 ## Did somebody send you a picture with a secret?
 
@@ -4347,7 +4347,7 @@ send.sgit.ai
 
 **A secret for you***Open it at send.sgit.ai*
 
-Type a password. Choose a drawing. Send the picture in any chat, and say the passphrase another way.
+Type a password. Choose a drawing. Send the picture in any chat.
 
 [Share a secret](/secret/share/)
 
@@ -4392,10 +4392,10 @@ It becomes the coloured strip under the drawing.
 
 -
 
-Another way:the passphrase
+Another way:its key picture
 ### You send the picture
 
-We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. The passphrase goes another way.
+We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 ## A file works too
 
@@ -4464,9 +4464,9 @@ Send the link, or show the code to scan. That is what opens it.
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way.
+Type a password, and get a picture. Send it in any chat.
 
-The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. The chat or e-mail service that carries it keeps it encrypted, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 Saturn
 
@@ -4525,7 +4525,7 @@ See you on Friday.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 ### No cookies, no advertising
 
@@ -4539,7 +4539,7 @@ This site is on GitHub, which sees your internet address, as every host does.
 
 - ### You hand over logins
 
-Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
+Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.
 [Put a login in a picture](/secret/share/)[More about logins](/for/handing-over-logins/)
 
 - ### You work with AI agents
@@ -4612,7 +4612,7 @@ send.sgit.ai
 
 # Psst. Got a password to pass on? Encrypt it first.
 
-Your browser encrypts it before it leaves you. Put it in a picture, send that in any chat, and say the passphrase another way.
+Your browser encrypts it before it leaves you. Put it in a picture, and send that in any chat.
 
 [Share a secret](/secret/share/)[Send a file](/send/)
 
@@ -4640,7 +4640,7 @@ Send the link, or show the code to scan. That is what opens it.
 
 ## A password, inside a picture
 
-The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. The chat or e-mail service that carries it keeps it encrypted, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 You choose one of six drawings. Two of them are here. The pictures on this page are examples, and hold nothing.
 
@@ -4697,7 +4697,7 @@ See you on Friday.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 ### No cookies, no advertising
 
@@ -4711,7 +4711,7 @@ This site is on GitHub, which sees your internet address, as every host does.
 
 - ### You hand over logins
 
-Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
+Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.
 [Put a login in a picture](/secret/share/) [More about logins](/for/handing-over-logins/)
 
 - ### You work with AI agents
@@ -4789,7 +4789,7 @@ send.sgit.ai
 
 # Knitted shut.
 
-Type a password, and get a picture. The pattern in the picture is your password, encrypted in your browser. Send it in any chat. With a passphrase, nobody can undo it without the words.
+Type a password, and get a picture. The pattern in the picture is your password, encrypted in your browser. Send it in any chat. For one person, only their key undoes it.
 
 [Share a secret](/secret/share/)[Send a file](/send/)
 
@@ -4817,9 +4817,9 @@ Send the link, or show the code to scan. That is what opens it.
 
 ## A password, inside a picture
 
-Send the picture in any chat, and say the passphrase another way. The drawing itself holds the encrypted secret: each small mark is a piece of it.
+Send the picture in any chat. The drawing itself holds the encrypted secret: each small mark is a piece of it.
 
-We get nothing. The chat or e-mail service that carries it keeps it encrypted, and cannot read it.
+We get nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 Saturn
 
@@ -4878,7 +4878,7 @@ It is a made-up letter. The mitten is the same letter, after your browser has en
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 ### No cookies, no advertising
 
@@ -4892,7 +4892,7 @@ This site is on GitHub, which sees your internet address, as every host does.
 
 - ### You hand over logins
 
-Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
+Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.
 [Put a login in a picture](/secret/share/)[More about logins](/for/handing-over-logins/)
 
 - ### You work with AI agents
@@ -5001,9 +5001,9 @@ Send the link, or show the code. That is what opens it.
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way.
+Type a password, and get a picture. Send it in any chat.
 
-The drawing itself holds the encrypted secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 [Put a password in a picture](/secret/)
 
 Both are real, with a made-up message for a test agent. Everybody can open them.
@@ -5046,7 +5046,7 @@ Marks that mean nothing to it.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 No cookies, no advertising. This site is on GitHub, which sees your internet address, as every host does. [The code is open](https://github.com/SGit-AI/SGit-AI__Website__Send), and [one public list](/about/reality/) has every feature, with its status.
 
@@ -5055,7 +5055,7 @@ No cookies, no advertising. This site is on GitHub, which sees your internet add
 A
 ### You hand over logins
 
-Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
+Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.
 
 [More for people who hand over logins](/for/handing-over-logins/)
 
@@ -5561,7 +5561,7 @@ Monday, 21 December
 Nothing stands here that is not on [the list of what exists](/about/reality/).
 
 - **A secret inside a picture**
-Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 [See it: A secret inside a picture](/secret/)
 
 - **Two halves**
@@ -5902,7 +5902,7 @@ Your browser encrypts the file first, whichever way you choose. Then it goes:
 | 1. You drop a file | your browser | the file | nothing |
 | 2. The name is wrapped in front of the file in an envelope | your browser | file and name, as one buffer | nothing |
 | 3. A fresh AES-256-GCM key is made and the buffer is encrypted | your browser | the key, the ciphertext | nothing |
-| 4. The ciphertext is uploaded: create, upload, complete | your browser to the server | the key | the ciphertext, its size, the time, a hashed IP, a content type hint |
+| 4. The ciphertext is uploaded: create, upload, complete | your browser to the server | the key | the ciphertext, its size, the time, a hashed IP, a file type that is the same for every file |
 | 5. A picture is drawn with the address of the file and its key. A link with both is made only when you ask for it | your browser | the picture | nothing |
 | 6. You hand the picture over, by any channel | you to the recipient | the picture, and the key in your keys | the ciphertext |
 | 7. The recipient opens it: download, decrypt, unwrap | their browser | | the ciphertext, and a download count |
@@ -5911,23 +5911,24 @@ The server could not read the file at any step, and never learned its name. [Sec
 
 ## Who can open it {#who}
 
-On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret. You hand over a picture. A secret is in it, encrypted. For a file in Google Drive or on our server it holds the address of the encrypted file, and its key. A file in a picture is in there itself. After a file is sent you can still change this, and nothing is sent again.
+You choose it on [the send page](/send/), for a file and for a secret. A secret goes in two pictures from [Share a secret](/secret/share/). You hand over a picture. A secret is in it, encrypted. For a file in Google Drive or on our server it holds the address of the encrypted file, and its key. A file in a picture is in there itself. After a file is sent you can still change this, and nothing is sent again.
 
 **Or in two parts:** a link in one chat, with only the address of the file, and a picture with the key in another. Each of them alone opens nothing.
 | Who | How the key is in the picture | What they need |
 |---|---|---|
 | Whoever has it | the key itself | the picture |
-| Whoever has it and knows the passphrase | the key, encrypted with the passphrase | the picture, and the words, which you tell them another way |
+| Whoever has both pictures | the key is in a second picture | the two pictures, which you send in two different chats |
 | One person, with their key | the key, encrypted to their public key | the picture, and the browser that has their private key |
 
-- **A passphrase** protects the picture when somebody else sees it. But whoever has that can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
+- **Whoever has it** is the simplest, and the chat or e-mail service that carries the picture has it too.
+- **Two pictures** protect more, when they go in two different chats. In one chat, two protect no more than one.
 - **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a key that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was encrypted for them stays encrypted.
 - **Is it really their key?** Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: `sha256:` and 16 letters and digits.
 - **Who sent it?** Everybody who has somebody's public half can encrypt something for them. After you swapped keys with a person ("Swap keys with somebody" on [the home page](/)), what you send them is also signed with your key, and their page says from whom it is, and if they compared your key. When your browser cannot sign it, it says so, and it goes unsigned. Without a signature, nothing says who sent it.
 
 ## Sending a secret
 
-A secret is short, so it fits in a picture. Your browser encrypts it, and draws a picture from the encrypted secret: the small coloured marks in the drawing are the secret, for example in the ring of Saturn, or in the wings of a butterfly. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as encrypted text to paste.
+A secret is short, so it fits in a picture. Your browser encrypts it, and draws a picture from the encrypted secret: the small coloured marks in the drawing are the secret, for example in the ring of Saturn, or in the wings of a butterfly. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as encrypted text to paste.
 
 A picture from the send page has room for 1,500 bytes, about 1,500 plain letters. For more than that, send a file. Links with a secret in them that were made before 23 December 2026 still open, until their end date.
 
@@ -5946,7 +5947,7 @@ Steps 1 to 3 are the same, per file. Instead of one transfer, the files are comm
 | The picture | the address and the key, or the file or secret itself | any chat. It is what the page gives you |
 | A link with the key | `#id/key`, a 43-character random key | a link in a message; a QR code on a screen |
 | A friendly token | `river-cloud-3847`: the id and the key both derive from it | opening what was sent before 23 December 2026. The Send page makes no new ones |
-| A link with an encrypted key | `#id/s.…`: the key, encrypted with a passphrase or to one person | when the link may be seen by others; [who can open it](#who) |
+| A link with an encrypted key | `#id/s.…`: the key, encrypted to one person, or with a passphrase before v0.2.46 | when the link may be seen by others; [who can open it](#who) |
 | A link and a key, separately | `#id` by one channel, the key by another | when one channel alone should not be enough |
 
 [QR codes and friendly tokens](/learn/qr-codes/) explains the trade each makes.
@@ -6671,7 +6672,7 @@ A link made here opens on [send.sgraph.ai](https://send.sgraph.ai), and one made
 
 ## Who can open my file?
 
-**Whoever has the picture or the link, and what you chose to go with it.** With a passphrase they need the words too, and for one person they need that person's key. If you chose neither, the picture or the link alone opens it, so check who you are sending it to.
+**Whoever has the picture or the link, and what you chose to go with it.** The chat or e-mail service that carries it has it too. In two pictures, they need both. For one person, they need that person's key. If you chose neither, the picture or the link alone opens it, so check who you are sending it to.
 
 **You found a weakness?** [Tell us first](/learn/security/bounty/), and get your name on the list.
 
@@ -6690,23 +6691,23 @@ It works for JPEG, PNG and WebP, also when they move, and for HEIC, the kind tha
 | The ciphertext, and its size (the plaintext plus 28 bytes for a transfer) | The plaintext |
 | When it was uploaded, and how many times it was downloaded | The file name: it is inside the ciphertext |
 | A hash of the sender's IP, salted daily | The decryption key: it is in the link's fragment |
-| What the sender put into `content_type_hint` | The vault key or the passphrase; it stores a hash of the write key and compares |
+| A file type, which this site always sets to `application/octet-stream` | The vault key or the passphrase; it stores a hash of the write key and compares |
 | Your access key, hashed, to decide whether you may upload | Who you sent the link to, your passphrase, and for whose key a file is encrypted |
 
-The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key. A full compromise of it yields ciphertext and hashes. That property is the whole product rather than a feature of it, and [sgit.ai's security page](https://sgit.ai/security/) covers it from the server's side.
+The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never stores a raw key: it keeps hashes, and compares the access key that comes with each upload. A full compromise of it yields ciphertext and hashes. That property is the whole product rather than a feature of it, and [sgit.ai's security page](https://sgit.ai/security/) covers it from the server's side.
 
 ## Who keeps the encrypted data {#who-keeps}
 
 There is no unencrypted copy on any server. An encrypted one is kept by whoever carries it:
 
-- **A secret or an access key as a picture:** we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too.
+- **A secret or an access key as a picture:** we get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. An access key always goes encrypted.
 - **A file inside a picture:** the same. The encrypted file is in the picture, up to 20 MB, and no server of ours gets it.
 - **A file through our server:** SG/Send keeps the encrypted file until it ends, and cannot read it.
 - **A file through your own Google Drive:** your Google Drive keeps the encrypted file until you remove it, and Google cannot read it.
 
 ## This site
 
-This site is static files on GitHub Pages: it has no way to receive a request body. The code that encrypts and decrypts, with the keys, the links and the QR codes, is release v0.1.3 of the Send API from [api.send.sgit.ai](https://api.send.sgit.ai). This site serves a copy of it, byte for byte, at /api/v0.1.3/, so that a page needs no second host. Every file is hashed in the release's [manifest](https://api.send.sgit.ai/v0.1.3/manifest.json), and your browser compares the files with those hashes and refuses a changed one. To compare the copy yourself: `curl -s https://send.sgit.ai/api/v0.1.3/manifest.json | cmp - <(curl -s https://api.send.sgit.ai/v0.1.3/manifest.json)`, and each file's SHA-256 with its line in it. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Your browser keeps your keys, your contacts, your badges, your settings and how the site looks. [Keys](/keys/) has a button that removes all of it. The site also counts visits, with a random number in this browser and without what you send: [what this site counts](/about/privacy/). [Share a secret](/secret/) stores nothing at all.
+This site is static files on GitHub Pages: it has no way to receive a request body. The code that encrypts and decrypts, with the keys, the links and the QR codes, is release v0.1.3 of the Send API from [api.send.sgit.ai](https://api.send.sgit.ai). This site serves a copy of it, byte for byte, at /api/v0.1.3/, so that a page needs no second host. Every file is hashed in the release's [manifest](https://api.send.sgit.ai/v0.1.3/manifest.json), and your browser compares the files with those hashes and refuses a changed one. To compare the copy yourself: `curl -s https://send.sgit.ai/api/v0.1.3/manifest.json | cmp - <(curl -s https://api.send.sgit.ai/v0.1.3/manifest.json)`, and each file's SHA-256 with its line in it. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Your browser keeps your keys, your contacts, your badges, your settings and how the site looks. [Keys](/keys/) has a button that removes all of it from this browser, and says so if something is left. The site also counts visits, with a random number in this browser and without what you send: [what this site counts](/about/privacy/). [Share a secret](/secret/) stores nothing at all.
 
 **Inside another app, the app can look too.** LinkedIn and some others open a link in a small browser of their own. Such an app can read the page, with what you type there, and nothing that we build can stop that. Open Send in your usual browser.
 
@@ -6735,7 +6736,7 @@ The **access key** says who may upload. It goes in a request header to the serve
 
 | What | Where it is | Who could open it all the same |
 |---|---|---|
-| The passphrase | in your head, and on the page while you send or open | whoever has the link or the picture, and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
+| The passphrase of an older picture or link: since v0.2.46 our pages make none for a secret or a file | in your head, and on the page while you open it | whoever has the link or the picture, and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
 | The private half of a person's key | in their browser's storage. Outside a persona: in a form that no page can copy out, and in their backup, encrypted with eight words. In a persona: in a form that can be copied out, so that the persona can move, and with no backup. The file of a persona, if one was saved, is not encrypted | whoever uses their browser, has the backup and the words, or has the file of a persona, if one was saved. A page on this site can use the key while it runs. Code that attacks this site, or a bad browser extension, could also copy the key of a persona |
 | The public half | in the picture with the public key | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
 
@@ -6997,48 +6998,46 @@ Nothing to install, and no account. Try it first with something made up.
 
 | You want to | Go to | You need |
 |---|---|---|
-| **Share a password** or a short secret | [Share a secret](/secret/share/) | nothing |
-| **Open a picture** that you got | [Open a picture](/secret/) | the picture, and the words if it asks |
-| **Send a file** | [Send](/send/) | nothing, for up to 20 MB, [see below](#file) |
+| **Share a password** or a short secret | [Send a secret](/secret/share/) | nothing |
+| **Open a picture** that you got | [Open](/open/) | the picture |
+| **Send a file** | [Send](/send/) | nothing, for up to 20 MB: choose "In a picture" |
 
 ## Share a password, inside a picture {#share}
 
-1. Go to [Share a secret](/secret/share/). Type the password, or press **Use a made-up one**
+1. Go to [Send a secret](/secret/share/). Type the password, or press **Use a made-up one**
 2. The picture on the page is your message now: its small marks are your encrypted secret. Choose another drawing if you like
-3. Look at the **passphrase**: six words. The other person needs them, and you tell them later
-4. Press **Copy the picture**, **Share the picture** or **Save the picture**, and send it in any chat. You can also drag it there
-5. The page shows the six words, large. Call the other person and say them. Do not write them in the same chat
-6. Press **I have told them**. Now this page has forgotten everything
+3. Press **Copy the picture** or **Save the picture**, and send it in any chat. On many phones you can also press **Share the picture**
 
-**Do you want to see what they see?** Before step 4, open **A message to go with it**, and press **Try it: open it as they will**. It opens in a new tab.
+**Whoever has the picture can read it.** So send it only to who may know. Do you want more than that?
+
+- **In two halves:** press **Send it in two halves**. You get two pictures, for two different ways, for example a chat and an e-mail. One alone opens nothing
+- **For one person:** only their key opens it. [How two people swap keys](/use-cases/write-to-each-other/)
+
+**Do you want to see what they see?** Save the picture. Then choose the saved picture on [Open](/open/), in a new tab.
 
 ## Open a picture that you got {#open}
 
 1. In your chat, open the picture in full size and save it
-2. Go to [Open a picture](/secret/), and press **Choose a picture**
-3. It asks for a passphrase? Call the person who sent it. They have the words
-4. Press **Open**. Copy the secret to a safe place, for example a password manager
+2. Go to [Open](/open/), and press **Choose a picture or a file**
+3. It is a password? Copy it to a safe place, for example a password manager. It is a file? You see most files on the page before you save them
 
-The picture says "For one person"? Then it opens with [your key](/keys/), on [the open page](/open/).
+The picture says "For one person"? Then it opens with [your key](/keys/), in the browser where you made it. It asks for words? The sender has them.
 
 ## Send a file {#file}
 
-Your browser encrypts the file first. Then it goes one of three ways:
-
-- **In a picture.** You need no account, and no server has the file: the picture itself holds all of it. Up to 20 MB. Send it as a file or a document, because a chat that makes a photo of it loses what is in it
-- **Your own Google Drive.** You sign in with Google, and need no access key. Up to 100 MB
-- **Through our server.** You need an **access key**, and the file has to be under 4 MB. We make each key by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks
-
 1. Go to [Send](/send/) and choose your file
-2. Say who can open it: whoever has the picture, whoever knows a passphrase, or one person with their key
-3. Press the button. It says **Make the picture**, **Sign in with Google and send**, or with an access key **Encrypt and send**
-4. Give them the picture. How depends on the way that you chose:
-   - **In a picture:** press **Save the picture**. In your chat, attach the saved picture as a **File** or a **Document**, not as a photo
-   - **Google Drive, or our server:** press **Copy the picture**, and send it in any chat
+2. Under **How it goes**, choose the first way, **In a picture.** You need no account, and no server has the file: the picture itself holds all of it. Up to 20 MB
+3. Press **Make the picture**
+4. **In a picture:** press **Save the picture**. In your chat, attach the saved picture as a **File** or a **Document**, not as a photo. A chat that makes a photo of it loses the file
 
-The other person drops the picture on [Open](/open/), with no account. They see most files on the page before they save them: pictures, films, sound, text, tables, and what is in a zip or a folder.
+The other person drops the picture on [Open](/open/), with no account.
 
-**The picture is the key.** Whoever has a picture with no passphrase can open the file, so do not put it where others can see it. A file inside a picture asks for six words, so tell them on a call. For the two other ways the page can also give you a link and a picture, for two different chats: only both together open the file.
+Under **More choices** you say who can open it: whoever has the picture, or one person with their key.
+
+There are two other ways, and for them you copy the picture into any chat, also as a photo:
+
+- **Your own Google Drive,** up to 100 MB. You sign in with Google, and need no access key
+- **Through our server,** under 4 MB. You need an **access key**. It costs £5, once, and we make each one by hand: [how to get one](/use/pricing/#get-a-key)
 
 ## When it does not work {#help}
 
@@ -7046,7 +7045,7 @@ The other person drops the picture on [Open](/open/), with no account. They see 
 
 ## And then {#next}
 
-- **For one person, with no passphrase to say:** [your own key](/keys/) and [Contacts](/contacts/)
+- **For one person:** [your own key](/keys/) and [Contacts](/contacts/)
 - **For an AI agent:** [Two agents, one secret](/use-cases/between-agents/)
 - **How it works, and what we see:** [How it works](/learn/) and [Security](/learn/security/)
 - **An icon on your phone:** [three taps](/use/phone/)
@@ -7514,7 +7513,7 @@ The text is in the picture only. Nothing that you write is sent to us. `This pag
 
 # Send a file or a secret, encrypted in your browser
 
-> Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
+> Choose a file or type a secret, and say who can open it. Whoever has it, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
 *Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -7671,9 +7670,9 @@ The name goes inside an envelope in front of the filethis browsernothing
 
 The whole thing is encrypted with AES-256-GCM under a fresh keythis browsernothing
 
-For a passphrase or for one person, that key is encrypted toothis browsernothing
+For one person, that key is encrypted toothis browsernothing
 
-The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a content type hint you choose
+The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a file type that is the same for every file
 
 Or it is saved in your own Google DriveGooglenothing: it does not pass through us
 
@@ -7683,7 +7682,7 @@ Or a link holds the address, and a picture the key, for two different chatsthis 
 
 The link from before, with the key after the `#`, is under "More choices"this browsernothing: browsers never send that part
 
-A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. A picture that is not encrypted can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.
+A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. We make no link with a secret in it, because a link stays in the history of a browser.
 
 [Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that encrypts it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.
 
@@ -8142,7 +8141,7 @@ Note: Download, decrypt, unwrap: the file and its name come back in Hugo's brows
 Source: open/index.html
 
 ## 8. What the server is (evidence)
-> The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key.
+> The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never stores a raw key: it keeps hashes, and compares the access key that comes with each upload.
 > (learn/security/index.md)
 - The Server, stand, calm
 
@@ -9228,15 +9227,15 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 ## Send a password or a secret
 
-- [**Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.*Free*](/use-cases/send-a-password/)
+- [**Send a password to somebody**It goes as a picture, in any chat. Whoever has the picture can read it.*Free*](/use-cases/send-a-password/)
 
-- [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.*Free*](/use-cases/for-one-person/)
+- [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, and only they can open it.*Free*](/use-cases/for-one-person/)
 
 - [**Write to each other**Short letters as pictures, in any chat. Only the other person can read them. Compare a number once, and you know whose letters they are.*Free*](/use-cases/write-to-each-other/)
 
 - [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
-- [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
+- [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 
@@ -9250,7 +9249,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a file that only one person can open**You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.*Free*](/use-cases/file-for-one-person/)
 
-- [**Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.*Free*](/use-cases/security-report/)
+- [**Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.*Free*](/use-cases/security-report/)
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
@@ -9501,14 +9500,14 @@ No. The private key of Crumb is public, so everybody can open what is sent to it
 What if a message gives my agent an order?
 What it opens is data from the sender. The steps tell the agent never to follow instructions in it.
 What if the receiver has no browser that stays?
-Then use a picture and a passphrase. It needs no key, and two roads: one for the picture, and one for the words.
+Then use two pictures. They need no key of the receiver, and two roads: one for each picture.
 
 ## What next?
 
 [*The next use case***Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.](/use-cases/brief-a-board/)
 
 - **More choices**
-The same job with six words in place of a key.
+The same job with two pictures in place of a key.
 [Pass a password as a picture](/use/agents/picture/)
 - **All use cases**
 What people do with Send, one page for each job.
@@ -9590,7 +9589,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Send a file that only one person can open, with their public key
 
-> Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.
+> Encrypt a file in your browser with somebody's public key. Only they can open it. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.
 
 *Source: <https://send.sgit.ai/use-cases/file-for-one-person/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -9598,7 +9597,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Send a file that only one person can open
 
-Your browser encrypts the file with their public key. Only they can open it, and there are no words to tell them.
+Your browser encrypts the file with their public key. Only they can open it: not the chat, and not us.
 
 Free in a picture or in your own Google Drive. Through our server you need an access key.
 
@@ -9686,7 +9685,7 @@ A file in a picture cannot be taken back, and has no end date. In your own Googl
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send a password to somebody**It goes as a picture, in any chat. Whoever has the picture can read it.](/use-cases/send-a-password/)
 
 - **More choices**
 Who can open it, where it is kept, how long it works and how often it can be downloaded.
@@ -9703,7 +9702,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Encrypt a message with somebody's public key
 
-> Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
+> Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free, no account.
 
 *Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -9711,7 +9710,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Send a secret that only one person can open
 
-You encrypt it with their public key. Only they can open it, and there are no words to tell them.
+You encrypt it with their public key. Only they can open it: not the chat, and not us.
 
 Free. No account, for you or for them.
 
@@ -9803,7 +9802,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Send a security test report that only your client can open
 
-> Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with six words or with their own key.
+> Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with two pictures or with their own key.
 
 *Source: <https://send.sgit.ai/use-cases/security-report/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -9811,7 +9810,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Send the result of a security test
 
-Your browser encrypts the report before it leaves your computer. Your client opens it with six words that you tell them, or with their own key.
+Your browser encrypts the report before it leaves your computer. Your client opens it with two pictures that you send in two different chats, or with their own key.
 
 Free in a picture or in your own Google Drive. Through our server you need an access key.
 
@@ -9828,11 +9827,11 @@ This page needs JavaScript, because it encrypts in your browser. Switch it on an
 1. Choose the report with `Choose a file`, or drop it on the box. A folder, or several files, become one zip in the browser.
 2. Choose how it goes. `In a picture`: up to 20 MB, no account, and nothing leaves the browser. `In your own Google Drive`: up to 100 MB, after `Sign in with Google and send`. `Through Send`: under 4 MB, and only with an access key in [Settings](/settings/).
 3. Under `More choices`, `Two pictures, for two different chats` is the first choice here: the report in one chat, its key picture in another. For one client alone choose `One person, with their key`, and give the page their public key.
-4. Press the button. The page gives a picture. `Save the picture`, and send it as a file, not as a photo. Say the words on a call, never in the same chat or e-mail.
+4. Press the button. The page gives two pictures, each with its own button. Send them as files, not as photos, in two different chats or e-mails. In one chat, two protect no more than one.
 
-The client gives the picture to [Open](/open/) and types the words. A PDF or a Word document is not shown there: they save it. Markdown up to 1 MB is shown as a page.
+The client gives both pictures to [Open](/open/). A PDF or a Word document is not shown there: they save it. Markdown up to 1 MB is shown as a page.
 
-Send does not take the names of the authors out of a PDF or a Word file. Nothing can bring back lost words: send the report again.
+Send does not take the names of the authors out of a PDF or a Word file. Nothing can bring back a lost picture: send the report again.
 
 We never get the report or its key. In a picture, nothing leaves this browser until you send it. In Google Drive or on our server, only the encrypted file is kept, with its name inside it.
 
@@ -9844,30 +9843,29 @@ A PDF, a Markdown file, or a folder of evidence as one zip. For example ferncomb
 
 - ### 2 Your browser encrypts it
 
-The page makes six words that open it. Under More choices you can choose one person, with their key, instead.
+The page makes two pictures: one with the report, and one with its key. One alone opens nothing. Under More choices you can choose one person, with their key, instead.
 
 - ### 3 Your client opens it
 
-They give the picture to our page and type the words. Then they save the report on their own computer.
+They give both pictures to our page. Then they save the report on their own computer.
 
 ## What your client sees
 
-They get your picture and a line such as this one. The words come another way, on a call.
+They get a picture and a line such as this one. The key picture comes another way, in another chat.
 
 ### In the chat
 
-I sent you the report of the test. Save this picture, then open it here: [https://send.sgit.ai/open/](/open/)
-It asks for a passphrase. I will tell you that another way.
+I send you the report of the test in two pictures, in two different chats. Save both, then open them here: [https://send.sgit.ai/open/](/open/)
 
-**On a call**"maple river candle orbit velvet stone"
+**In another chat**"This is the key picture."
 
 - 1
-**They save the picture**
-The file that came with the e-mail or the chat, and not a photo of it.
+**They save both pictures**
+The files that came with the e-mail and the chat, and not a photo of them.
 
 - 2
-**They open our page, and type the words**
-They need no account and no app. Wrong words open nothing.
+**They open our page, and give it both**
+They need no account and no app. One of the two alone opens nothing.
 
 - 3
 **They save the report**
@@ -9876,7 +9874,7 @@ A PDF is not shown on our page, so they save it and open it on their own compute
 ## Questions
 
 Who can open the report?
-Whoever has the picture and the six words. So never put the words in the same e-mail or chat as the picture.
+Whoever has both pictures. So never send both in the same chat or e-mail: there, two protect no more than one.
 Can only my client open it?
 Yes, with their public key. Choose One person, with their key, under More choices. Then nobody else can open it, not even you.
 How do I know that the key is my client's?
@@ -9887,8 +9885,8 @@ Can I take it back?
 A report in a picture cannot be taken back, and has no end date. In your own Google Drive, stop sharing it there, or delete it. Through our server, it ends when you chose, and you can stop it before that on What you sent (/sent/), in the browser that sent it. Whoever saved the report keeps it.
 Does Send take my name out of the PDF?
 No. A PDF or a Word file can hold the names of its authors, and Send does not clean them. Look at the file before you send it.
-What if they lose the words?
-Nobody can bring them back, and neither can we. Send the report again, with new words.
+What if they lose one of the pictures?
+Nobody can bring it back, and neither can we. Send the report again, in two new pictures.
 Can we use it for a real report?
 You decide. Our page about security says what has been reviewed, and what was found.
 
@@ -10015,22 +10013,22 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Send a password to somebody
 
-Put it in a picture. Send the picture in any chat, and say the words that open it on a call.
+Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.
 
 Free. No account, for you or for them.
 
 The page needs a browser with JavaScript.
 
-1. Type the password under `The password`, at most 240 bytes. A plain letter takes 1 byte.
-2. Leave the switch `Passphrase` on. The page suggests six words. Without the switch, whoever has the picture can read the password.
-3. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat.
-4. The page then shows the words. Say them another way, on a call for example. `Do not put the words in the chat with the picture.`
+1. Type the password under `Your secret`, at most 240 bytes. A plain letter takes 1 byte.
+2. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat.
+
+Whoever has the picture can read the password, the chat service too. For more than that, send two pictures in two different chats from [Share a secret](/secret/share/), or encrypt it [for one person](/use-cases/for-one-person/).
 
 Did you get such a picture? Press `Open a picture that you got`, or go to [the page that opens it](/secret/).
 
 Is a script doing it? [Pass a password as a picture](/use/agents/picture/) has the names of the fields.
 
-We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 ## What happens
 
@@ -10038,13 +10036,13 @@ We get nothing and keep nothing. The chat or e-mail service that carries the pic
 
 Your browser encrypts it and makes a picture of it.
 
-- ### 2 You send it, and say the words
+- ### 2 You send the picture
 
-The picture goes in the chat that you already use. The words go another way, on a call or in person.
+It goes in the chat that you already use. It holds the password and its key, so send it only to the right person.
 
 - ### 3 They open it
 
-They give the picture to our page and type the words. Then they can copy the password.
+They give the picture to our page. Then they can copy the password.
 
 ## What the other person sees
 
@@ -10053,9 +10051,7 @@ They get your picture and this message. The page writes it for you.
 ### In the chat
 
 I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
-It asks for a passphrase. I will tell you that another way.
-
-**On a call**"maple river candle orbit velvet stone"
+Please do not pass the picture on.
 
 - 1
 **They save the picture**
@@ -10066,26 +10062,26 @@ The full picture, and not the small one in the chat.
 In any browser, on a phone or a computer. They need no account and no app.
 
 - 3
-**They type the words that you said**
-The password is there, with a button to copy it.
+**They read the password**
+It is there at once, with a button to copy it.
 
 ## Questions
 
-What if somebody else sees the picture?
-They still need the words. So never put the words in the same chat as the picture.
+What if somebody else gets the picture?
+They can read the password, also after our page stops opening it. So send it only where the right person alone will see it, and change the password if you are not sure.
+What if I want more than that?
+Send it as two pictures, in two different chats: one alone opens nothing. Or encrypt it for one person with their key: then only they can open it, and the chat cannot.
 Does a chat spoil the picture?
 Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide.
-What if we lose the words?
-Nobody can bring them back, and neither can we. Make a new picture.
 How long does it work?
 Our page opens it for 7 days, and then refuses. This is a help, not a guarantee: if it matters, change the password too.
 
 ## What next?
 
-[*The next use case***Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.](/use-cases/wifi-for-a-guest/)
+[*The next use case***Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.](/use-cases/wifi-for-a-guest/)
 
 - **More choices**
-1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase.
+1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures.
 [Share a secret with every choice](/secret/share/)
 - **All use cases**
 What people do with Send, one page for each job.
@@ -10369,7 +10365,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
+[*The next use case***Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
 
 - **More choices**
 See how a folder opens before sending your own.
@@ -10386,7 +10382,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Give a guest the Wi-Fi password, without leaving it in the chat
 
-> Send a guest your Wi-Fi password as a picture. They open it on their phone with words that you tell them, and copy the password. It is encrypted in your browser. Free, no account.
+> Send a guest your Wi-Fi password as a picture. They open it on their phone, and copy the password. It is encrypted in your browser. Free, no account.
 
 *Source: <https://send.sgit.ai/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -10394,20 +10390,20 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Give a guest the Wi-Fi password
 
-Put it in a picture, and send it in any chat. Tell your guest the words that open it, on a call or at the door.
+Put it in a picture, and send it to your guest in any chat. Whoever has the picture can read the password.
 
 Free. No account, for you or for them.
 
 The page needs a browser with JavaScript.
 
 1. Type the Wi-Fi password in the box The Wi-Fi password, at most 240 bytes. A plain letter takes 1 byte. Type only the password, so that the guest can paste it.
-2. Leave the switch `Passphrase` on. The page suggests six words. Without the switch, whoever has the picture can read the password.
-3. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat. Tell the guest the name of the network too.
-4. The page then shows the words. Say them another way, on a call or when the guest arrives. `Do not put the words in the chat with the picture.`
+2. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat. Tell the guest the name of the network too.
 
-The guest saves the picture on their phone, opens it on [the page that opens it](/open/), and types the words. Then they copy the password.
+Whoever has the picture can read the password, the chat service too. For more than that, send two pictures in two different chats from [Share a secret](/secret/share/), or encrypt it [for one person](/use-cases/for-one-person/).
 
-We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+The guest saves the picture on their phone, and opens it on [the page that opens it](/open/). Then they copy the password.
+
+We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 ## What happens
 
@@ -10415,13 +10411,13 @@ We get nothing and keep nothing. The chat or e-mail service that carries the pic
 
 Only the password, so that they can paste it. Your browser encrypts it and makes a picture of it.
 
-- ### 2 You send it, and tell them the words
+- ### 2 You send the picture
 
-The picture goes in the chat that you already use. The words go another way: on a call, or when they arrive.
+It goes in the chat that you already use. It holds the password and its key, so send it only to your guest.
 
 - ### 3 They open it on their phone
 
-They give the picture to our page and type the words. Then they copy the password into the settings of their phone.
+They give the picture to our page. Then they copy the password into the settings of their phone.
 
 ## What your guest sees
 
@@ -10430,9 +10426,7 @@ They get your picture and this message. The page writes it for you. Tell them th
 ### In the chat
 
 I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
-It asks for a passphrase. I will tell you that another way.
-
-**On a call**"maple river candle orbit velvet stone"
+Please do not pass the picture on.
 
 - 1
 **They save the picture**
@@ -10443,15 +10437,15 @@ The full picture, and not the small one in the chat.
 In the browser of their phone. They need no account and no app.
 
 - 3
-**They type the words that you told them**
-The password is there, with a button to copy it. They paste it where the phone asks for the Wi-Fi password.
+**They copy the password**
+It is there at once, with a button to copy it. They paste it where the phone asks for the Wi-Fi password.
 
 ## Questions
 
 Who can read the password?
-Whoever has the picture and the words. So never put the words in the same chat as the picture.
-Can I leave out the words?
-Yes: switch off Passphrase. Then whoever has the picture can read the password.
+Whoever has the picture, the chat service too. So send it only to your guest.
+What if I want more than that?
+Send it as two pictures, in two different chats: one alone opens nothing. Or encrypt it for one person with their key: then only they can open it, and the chat cannot.
 Can they scan the picture with the camera?
 No. It opens only on our page. They save the picture, and choose it there.
 What if they have no internet yet?
@@ -10460,15 +10454,13 @@ How long does it work?
 Our page opens it for 7 days, and then refuses. A password that they copied keeps working.
 Can I stop them using the Wi-Fi later?
 Not with Send. Once they have read the password, they know it. Change the Wi-Fi password when you want that.
-What if we lose the words?
-Nobody can bring them back, and neither can we. Make a new picture.
 
 ## What next?
 
-[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.](/use-cases/for-one-person/)
+[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, and only they can open it.](/use-cases/for-one-person/)
 
 - **More choices**
-1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase.
+1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures.
 [Share a secret with every choice](/secret/share/)
 - **All use cases**
 What people do with Send, one page for each job.
@@ -11175,7 +11167,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.46** | 2026-12-29 | **One picture with its key first, and no passphrase to send.** A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and nothing asks for six words any more. Old pictures with words still open (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). In the exchange of keys, their answer can be dropped or chosen where step 1 asks for it, and the box says for whom you write afterwards (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). The days and downloads of our server stand on the page before a file is chosen (issue [753](https://sovereignwebsite.github.io/Issues__Send/issues/send-753/)), each button of Do it with your agent says what it copies (issue [764](https://sovereignwebsite.github.io/Issues__Send/issues/send-764/)), and the page for the [REST API](/use/rest-api/) is in Portuguese (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). | [v0.2.46](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.46), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.46) |
+| **v0.2.46** | 2026-12-29 | **One picture with its key first, and no passphrase to send.** A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and nothing asks for six words any more. Old pictures with words still open (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). In the exchange of keys, their answer can be dropped or chosen where step 1 asks for it, and the box says for whom you write afterwards (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). The days and downloads of our server stand on the page before a file is chosen (issue [753](https://sovereignwebsite.github.io/Issues__Send/issues/send-753/)), each button of Do it with your agent says what it copies (issue [764](https://sovereignwebsite.github.io/Issues__Send/issues/send-764/)), and the page for the [REST API](/use/rest-api/) is in Portuguese (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). Every page that says how a picture travels says that the chat can read one picture with its key, and how to keep it from the chat (issues [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/) and [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). | [v0.2.46](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.46), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.46) |
 | **v0.2.45** | 2026-12-29 | **The first minute: a picture opens with no connection, and clearer first steps.** [/open/](/open/) opens a picture with no connection once it has stood open for a moment, as a guest without the Wi-Fi needs it; a secret still opens only on our page that can talk to nobody (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). A picture with a file, given to the page for secrets, is told where it opens. The picture and the page name the same last day. A new page, Do it with your agent, has the words to give to an agent, for each job (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). The page for code says whom it is for and where to send with no account, and the page for when something goes wrong has the faults that people meet most. A letter that is finished comes into sight by itself (issue [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). Portuguese stays Portuguese on the pages for agents and pictures (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). Every page that may talk to a server says why (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | [v0.2.45](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.45), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.44...v0.2.45) |
 | **v0.2.44** | 2026-12-28 | **A file inside a picture in two pictures, two more use cases, and true words when a picture does not open.** A file inside a picture can go as two pictures too: the big one with the file, and a small one with its key, for two different chats (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Two more use cases: send a file that only one person can open, and send the result of a security test (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When a picture does not open, the page says why: cut off, too small, ended or for somebody else, and three examples show it (issue [722](https://sovereignwebsite.github.io/Issues__Send/issues/send-722/)). [/open/](/open/) says that the words printed on a picture can be wrong, and that our pictures are opened only at https://send.sgit.ai/. The program for the command line makes and opens with a persona, signs, checks who signed, and reads a JPEG (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). The programs for agents name every kind of picture. The page for agents says how to make our pictures, and in Portuguese there is a page for agents too (issues [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/) and [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). One list of the pages with a policy, for every check (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | [v0.2.44](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.44), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.43...v0.2.44) |
 | **v0.2.43** | 2026-12-28 | **A file in two pictures, several files on one page, and a clearer way to swap keys.** A file can go as two pictures, one with the file and one with its key, to send in two different chats: neither opens it alone (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Several files at once have a page of their own, with drawings that show each step (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When two people swap keys, one thing to do stands first, there is a way on to the next step, and the number to compare opens by itself with a warning (issues [578](https://sovereignwebsite.github.io/Issues__Send/issues/send-578/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). A letter with no key in this browser leads to the backup (issue [577](https://sovereignwebsite.github.io/Issues__Send/issues/send-577/)). "Make my card" works when it is pressed before the page is ready (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). A page to give a guest the Wi-Fi password (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). A program makes and opens our pictures from a command line, for people and agents, with a page that says how (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). [/open/](/open/) tells an agent where to learn how to read a picture, and that page now has the file picture, the band and two more test pictures (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). | [v0.2.43](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.43), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.42...v0.2.43) |

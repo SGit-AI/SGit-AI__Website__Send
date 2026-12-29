@@ -7,6 +7,7 @@
  "Do I need a key too?": "Também preciso de uma chave?",
  "Door 2580": "Porta 2580",
  "Encrypt a message with somebody's public key, send.sgit.ai": "Encriptar uma mensagem com a chave pública de alguém, send.sgit.ai",
+ "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free, no account.": "Encripta uma palavra-passe ou um texto curto com a chave pública de alguém, no teu navegador. Só quem tem essa chave o consegue abrir. Grátis, sem conta.",
  "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.": "Encripta uma palavra-passe ou um texto curto com a chave pública de alguém, no teu navegador. Só quem tem essa chave o consegue abrir. Sem palavras secretas para partilhar. Grátis, sem conta.",
  "In the browser where they made their key. They drop it, paste it or choose it, and type nothing.": "No navegador onde fez a chave. Larga-a, cola-a ou escolhe-a, e não escreve nada.",
  "It stays hidden at first": "Ao princípio fica escondido",
@@ -21,6 +22,7 @@
  "Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. For more than that, send a file.": "Até 1500 bytes, cerca de 1500 letras simples. A página conta enquanto escreves. Para mais do que isso, envia um ficheiro.",
  "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. This page keeps a contact only when you ask it to.": "Não recebemos nada e não guardamos nada. O serviço de chat ou de e-mail que leva a imagem guarda-a encriptada, e não a consegue ler. Esta página só guarda um contacto quando lho pedes.",
  "You encrypt it with their public key. Only they can open it, and there are no words to tell them.": "Encriptas com a chave pública dessa pessoa. Só ela o consegue abrir, e não há palavras para lhe dizer.",
+ "You encrypt it with their public key. Only they can open it: not the chat, and not us.": "Encripta-lo com a chave pública dela. Só essa pessoa o consegue abrir: nem o chat, nem nós.",
  "You encrypt the secret with it": "Encriptas o segredo com ela",
  "You send the picture. It opens in the browser that has their key.": "Envias a imagem. Abre no navegador que tem a chave dela."
 }

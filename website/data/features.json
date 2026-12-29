@@ -158,7 +158,7 @@
         },
         {
           "id": "who-person",
-          "feature": "A file for one person: its key is encrypted to their public key, from this site or from sgit, and only their browser opens it",
+          "feature": "A file for one person: its key is encrypted to their public key, from this site or from sgit, and only their private key opens it",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`"
@@ -817,7 +817,7 @@
           "evidence": "`assets/secret/photo-edit.mjs`, `assets/app/photo-in.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs`"
         },
         {
-          "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
+          "feature": "The tools work with the internet switched off; they store nothing, and the page itself makes no request after it is loaded; a sealed counting frame sends two notes, that the page was opened and left",
           "status": "shipped",
           "since": "v0.1.21",
           "evidence": "`strict: yes` in each page, `tests/test_tools.mjs`"
@@ -898,7 +898,7 @@
           "evidence": "`tools/api.json`, `tools/api-manifest.json`, `tools/check.py`"
         },
         {
-          "feature": "A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/`, the four pages under `/use-cases/` that have the product on them, and the two about weaknesses under `/learn/security/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none",
+          "feature": "A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/`, the pages under `/use-cases/` that have the product on them, and the two about weaknesses under `/learn/security/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none",
           "status": "shipped",
           "since": "v0.1.11",
           "evidence": "`tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs`",
@@ -1235,7 +1235,7 @@
           "evidence": "`assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs`"
         },
         {
-          "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, six use cases) through a sealed frame at /count/, with their own policy still shut",
+          "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut",
           "status": "trial",
           "since": "v0.1.38",
           "evidence": "`assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206)"

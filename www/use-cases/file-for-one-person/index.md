@@ -1,6 +1,6 @@
 # Send a file that only one person can open, with their public key
 
-> Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.
+> Encrypt a file in your browser with somebody's public key. Only they can open it. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.
 
 *Source: <https://send.sgit.ai/use-cases/file-for-one-person/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -8,7 +8,7 @@
 
 # Send a file that only one person can open
 
-Your browser encrypts the file with their public key. Only they can open it, and there are no words to tell them.
+Your browser encrypts the file with their public key. Only they can open it: not the chat, and not us.
 
 Free in a picture or in your own Google Drive. Through our server you need an access key.
 
@@ -96,7 +96,7 @@ A file in a picture cannot be taken back, and has no end date. In your own Googl
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send a password to somebody**It goes as a picture, in any chat. Whoever has the picture can read it.](/use-cases/send-a-password/)
 
 - **More choices**
 Who can open it, where it is kept, how long it works and how often it can be downloaded.

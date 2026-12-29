@@ -66,7 +66,7 @@ Note: Download, decrypt, unwrap: the file and its name come back in Hugo's brows
 Source: open/index.html
 
 ## 8. What the server is (evidence)
-> The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key.
+> The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never stores a raw key: it keeps hashes, and compares the access key that comes with each upload.
 > (learn/security/index.md)
 - The Server, stand, calm
 

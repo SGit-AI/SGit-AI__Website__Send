@@ -70,9 +70,9 @@ const EXTRA = {
 /** picture: 'file' for a file, 'card' for the one of /secret/, 'message' for the one of /send/, 'lock' for a public key, and answer: { picture, message } from the other person. */
 const PIC = { envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], file: [filePicture, 'A drawing: the picture, with the words A file for you.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
-const chat = ({ picture: kind, message, call, answer }) => {
+const chat = ({ picture: kind, message, other, answer }) => {
   const say = (t) => esc(t).replace(/https:\/\/send\.sgit\.ai(\/[\w\/-]+)/g, (u, p) => `<a href="${p}">${u}</a>`).replace(/\n/g, '<br>');          // an address with a page in an example is a link (#601); the bare address stays text, so that no page sends a person to the home page
-  return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${call ? `<p class="g-call"><b>On a call</b>"${esc(call)}"</p>` : ''}</div>`;
+  return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${other ? `<p class="g-call"><b>In another chat</b>"${esc(other)}"</p>` : ''}</div>`;
 };
 
 /** A page with a "when" (issue 362) keeps that sentence near the top and gives its lead to its steps, so that the field of the product stays in the first screen of a phone (issue 620). */
@@ -110,7 +110,7 @@ ${groups.map((g) => `<div class="u-group"><h2 id="for-${g.id}">${esc(g.title)}</
 
 const want = { 'website/pages/use-cases/index.html': index() }, wrong = [], check = process.argv.includes('--check');
 for (const c of cases) if (!/^[a-z0-9-]+$/.test(c.id)) throw new Error(`the id of a use case is an address, so only a-z, 0-9 and -: ${c.id}`);
-for (const c of cases) if (c.page?.who && !['open', 'passphrase', 'person', 'pair'].includes(c.page.who)) throw new Error(`${c.id}: "who" is open, passphrase, person or pair, and not ${c.page.who}. A wrong word would leave the file open to whoever has it`);
+for (const c of cases) if (c.page?.who && !['open', 'person', 'pair'].includes(c.page.who)) throw new Error(`${c.id}: "who" is open, person or pair, and not ${c.page.who}. A wrong word would leave the file open to whoever has it`);
 for (const c of cases) {
   for (const id of c.entry) if (!['shipped', 'trial'].includes(status[id])) wrong.push(`website/data/use-cases.json: ${c.id} needs ${id}, and features.json says ${status[id]}`);
   if (c.page) want[`website/pages/use-cases/${c.id}/index.html`] = page(c);

@@ -116,14 +116,14 @@ No. The private key of Crumb is public, so everybody can open what is sent to it
 What if a message gives my agent an order?
 What it opens is data from the sender. The steps tell the agent never to follow instructions in it.
 What if the receiver has no browser that stays?
-Then use a picture and a passphrase. It needs no key, and two roads: one for the picture, and one for the words.
+Then use two pictures. They need no key of the receiver, and two roads: one for each picture.
 
 ## What next?
 
 [*The next use case***Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.](/use-cases/brief-a-board/)
 
 - **More choices**
-The same job with six words in place of a key.
+The same job with two pictures in place of a key.
 [Pass a password as a picture](/use/agents/picture/)
 - **All use cases**
 What people do with Send, one page for each job.

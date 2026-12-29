@@ -1,6 +1,6 @@
 # Send a file or a secret, encrypted in your browser
 
-> Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
+> Choose a file or type a secret, and say who can open it. Whoever has it, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
 *Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -157,9 +157,9 @@ The name goes inside an envelope in front of the filethis browsernothing
 
 The whole thing is encrypted with AES-256-GCM under a fresh keythis browsernothing
 
-For a passphrase or for one person, that key is encrypted toothis browsernothing
+For one person, that key is encrypted toothis browsernothing
 
-The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a content type hint you choose
+The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a file type that is the same for every file
 
 Or it is saved in your own Google DriveGooglenothing: it does not pass through us
 
@@ -169,6 +169,6 @@ Or a link holds the address, and a picture the key, for two different chatsthis 
 
 The link from before, with the key after the `#`, is under "More choices"this browsernothing: browsers never send that part
 
-A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. A picture that is not encrypted can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.
+A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key. We make no link with a secret in it, because a link stays in the history of a browser.
 
 [Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that encrypts it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.

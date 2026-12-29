@@ -10,48 +10,48 @@
   {
    "id": "send-a-password", "group": "secret", "entry": ["secret"], "free": true,
    "name": "Send a password to somebody",
-   "text": "It goes as a picture, in any chat. You say the words that open it on a call.",
+   "text": "It goes as a picture, in any chat. Whoever has the picture can read it.",
    "page": {
     "title": "Send a password securely, to a client or anybody else",
     "description": "Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.",
     "h1": "Send a password to somebody",
-    "lead": "Put it in a picture. Send the picture in any chat, and say the words that open it on a call.",
+    "lead": "Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.",
     "free": "Free. No account, for you or for them.",
     "product": "secret",
-    "note": "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.",
+    "note": "We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",
     "steps_title": "What happens",
     "steps": [
      ["You type the password", "Your browser encrypts it and makes a picture of it.", "a field with a password in dots, and a lock"],
-     ["You send it, and say the words", "The picture goes in the chat that you already use. The words go another way, on a call or in person.", "two roads: the picture in a chat, and six words on a phone"],
-     ["They open it", "They give the picture to our page and type the words. Then they can copy the password.", "the picture on the page, and the login next to it"]
+     ["You send the picture", "It goes in the chat that you already use. It holds the password and its key, so send it only to the right person.", "the picture on its way to another person"],
+     ["They open it", "They give the picture to our page. Then they can copy the password.", "the picture on the page, and the login next to it"]
     ],
     "other_title": "What the other person sees",
     "other_lead": "They get your picture and this message. The page writes it for you.",
-    "chat": { "picture": "card", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nIt asks for a passphrase. I will tell you that another way.", "call": "maple river candle orbit velvet stone" },
+    "chat": { "picture": "card", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nPlease do not pass the picture on." },
     "does": [
      ["They save the picture", "The full picture, and not the small one in the chat."],
      ["They open our page", "In any browser, on a phone or a computer. They need no account and no app."],
-     ["They type the words that you said", "The password is there, with a button to copy it."]
+     ["They read the password", "It is there at once, with a button to copy it."]
     ],
     "questions": [
-     ["What if somebody else sees the picture?", "They still need the words. So never put the words in the same chat as the picture."],
+     ["What if somebody else gets the picture?", "They can read the password, also after our page stops opening it. So send it only where the right person alone will see it, and change the password if you are not sure."],
+     ["What if I want more than that?", "Send it as two pictures, in two different chats: one alone opens nothing. Or encrypt it for one person with their key: then only they can open it, and the chat cannot."],
      ["Does a chat spoil the picture?", "Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide."],
-     ["What if we lose the words?", "Nobody can bring them back, and neither can we. Make a new picture."],
      ["How long does it work?", "Our page opens it for 7 days, and then refuses. This is a help, not a guarantee: if it matters, change the password too."]
     ],
-    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase."],
+    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures."],
     "next": "wifi-for-a-guest"
    }
   },
   {
    "id": "for-one-person", "group": "secret", "entry": ["secret-picture", "contacts"], "free": true,
    "name": "Send a secret that only one person can open",
-   "text": "You encrypt it with their key. The picture can go in any chat, with no words to tell them.",
+   "text": "You encrypt it with their key. The picture can go in any chat, and only they can open it.",
    "page": {
     "title": "Encrypt a message with somebody's public key",
-    "description": "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.",
+    "description": "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free, no account.",
     "h1": "Send a secret that only one person can open",
-    "lead": "You encrypt it with their public key. Only they can open it, and there are no words to tell them.",
+    "lead": "You encrypt it with their public key. Only they can open it: not the chat, and not us.",
     "free": "Free. No account, for you or for them.",
     "product": "person",
     "note": "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. This page keeps a contact only when you ask it to.",
@@ -190,40 +190,39 @@
   {
    "id": "wifi-for-a-guest", "group": "secret", "entry": ["secret"], "free": true,
    "name": "Give a guest the Wi-Fi password",
-   "text": "It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.",
+   "text": "It goes as a picture. They open it on their phone, and copy the password.",
    "page": {
     "title": "Give a guest the Wi-Fi password, without leaving it in the chat",
-    "description": "Send a guest your Wi-Fi password as a picture. They open it on their phone with words that you tell them, and copy the password. It is encrypted in your browser. Free, no account.",
+    "description": "Send a guest your Wi-Fi password as a picture. They open it on their phone, and copy the password. It is encrypted in your browser. Free, no account.",
     "h1": "Give a guest the Wi-Fi password",
-    "lead": "Put it in a picture, and send it in any chat. Tell your guest the words that open it, on a call or at the door.",
+    "lead": "Put it in a picture, and send it to your guest in any chat. Whoever has the picture can read the password.",
     "free": "Free. No account, for you or for them.",
     "product": "secret",
     "field": "The Wi-Fi password",
-    "note": "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.",
+    "note": "We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",
     "steps_title": "What happens",
     "steps": [
      ["You type the Wi-Fi password", "Only the password, so that they can paste it. Your browser encrypts it and makes a picture of it.", "a Wi-Fi sign, and a note with the name of the network and its password"],
-     ["You send it, and tell them the words", "The picture goes in the chat that you already use. The words go another way: on a call, or when they arrive.", "two roads: the picture in a chat, and six words on a phone"],
-     ["They open it on their phone", "They give the picture to our page and type the words. Then they copy the password into the settings of their phone.", "a phone with the password on it, and a button to copy it"]
+     ["You send the picture", "It goes in the chat that you already use. It holds the password and its key, so send it only to your guest.", "the picture on its way to another person"],
+     ["They open it on their phone", "They give the picture to our page. Then they copy the password into the settings of their phone.", "a phone with the password on it, and a button to copy it"]
     ],
     "other_title": "What your guest sees",
     "other_lead": "They get your picture and this message. The page writes it for you. Tell them the name of the network too, for example Harbour-Guest.",
-    "chat": { "picture": "card", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nIt asks for a passphrase. I will tell you that another way.", "call": "maple river candle orbit velvet stone" },
+    "chat": { "picture": "card", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nPlease do not pass the picture on." },
     "does": [
      ["They save the picture", "The full picture, and not the small one in the chat."],
      ["They open our page", "In the browser of their phone. They need no account and no app."],
-     ["They type the words that you told them", "The password is there, with a button to copy it. They paste it where the phone asks for the Wi-Fi password."]
+     ["They copy the password", "It is there at once, with a button to copy it. They paste it where the phone asks for the Wi-Fi password."]
     ],
     "questions": [
-     ["Who can read the password?", "Whoever has the picture and the words. So never put the words in the same chat as the picture."],
-     ["Can I leave out the words?", "Yes: switch off Passphrase. Then whoever has the picture can read the password."],
+     ["Who can read the password?", "Whoever has the picture, the chat service too. So send it only to your guest."],
+     ["What if I want more than that?", "Send it as two pictures, in two different chats: one alone opens nothing. Or encrypt it for one person with their key: then only they can open it, and the chat cannot."],
      ["Can they scan the picture with the camera?", "No. It opens only on our page. They save the picture, and choose it there."],
      ["What if they have no internet yet?", "Only for a moment, to open the picture on our page: with the mobile data of their phone, or before they come to you."],
      ["How long does it work?", "Our page opens it for 7 days, and then refuses. A password that they copied keeps working."],
-     ["Can I stop them using the Wi-Fi later?", "Not with Send. Once they have read the password, they know it. Change the Wi-Fi password when you want that."],
-     ["What if we lose the words?", "Nobody can bring them back, and neither can we. Make a new picture."]
+     ["Can I stop them using the Wi-Fi later?", "Not with Send. Once they have read the password, they know it. Change the Wi-Fi password when you want that."]
     ],
-    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase."],
+    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures."],
     "next": "for-one-person"
    }
   },
@@ -526,9 +525,9 @@
    "text": "You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.",
    "page": {
     "title": "Send a file that only one person can open, with their public key",
-    "description": "Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.",
+    "description": "Encrypt a file in your browser with somebody's public key. Only they can open it. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.",
     "h1": "Send a file that only one person can open",
-    "lead": "Your browser encrypts the file with their public key. Only they can open it, and there are no words to tell them.",
+    "lead": "Your browser encrypts the file with their public key. Only they can open it: not the chat, and not us.",
     "free": "Free in a picture or in your own Google Drive. Through our server you need an access key.",
     "product": "file",
     "who": "person",
@@ -568,14 +567,14 @@
    }
   },
   {
-   "id": "security-report", "group": "file", "entry": ["file-in-picture", "who-passphrase", "who-person"], "free": true,
+   "id": "security-report", "group": "file", "entry": ["file-in-picture", "who-person"], "free": true,
    "name": "Send the result of a security test",
-   "text": "A report for your client, with six words or for one person. Our server never gets its name or its key.",
+   "text": "A report for your client, in two pictures or for one person. Our server never gets its name or its key.",
    "page": {
     "title": "Send a security test report that only your client can open",
-    "description": "Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with six words or with their own key.",
+    "description": "Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with two pictures or with their own key.",
     "h1": "Send the result of a security test",
-    "lead": "Your browser encrypts the report before it leaves your computer. Your client opens it with six words that you tell them, or with their own key.",
+    "lead": "Your browser encrypts the report before it leaves your computer. Your client opens it with two pictures that you send in two different chats, or with their own key.",
     "free": "Free in a picture or in your own Google Drive. Through our server you need an access key.",
     "product": "file",
     "who": "pair",
@@ -589,25 +588,25 @@
     "steps_title": "What happens",
     "steps": [
      ["You choose the report", "A PDF, a Markdown file, or a folder of evidence as one zip. For example ferncombe-test-report.pdf, for a made-up client.", "a report with four findings, each with a coloured mark, and the tester beside it"],
-     ["Your browser encrypts it", "The page makes six words that open it. Under More choices you can choose one person, with their key, instead.", "the report, encrypted into coloured squares"],
-     ["Your client opens it", "They give the picture to our page and type the words. Then they save the report on their own computer.", "a person in front of a screen with the report on it, and a key"]
+     ["Your browser encrypts it", "The page makes two pictures: one with the report, and one with its key. One alone opens nothing. Under More choices you can choose one person, with their key, instead.", "the report, encrypted into coloured squares"],
+     ["Your client opens it", "They give both pictures to our page. Then they save the report on their own computer.", "a person in front of a screen with the report on it, and a key"]
     ],
     "other_title": "What your client sees",
-    "other_lead": "They get your picture and a line such as this one. The words come another way, on a call.",
-    "chat": { "picture": "file", "message": "I sent you the report of the test. Save this picture, then open it here: https://send.sgit.ai/open/\nIt asks for a passphrase. I will tell you that another way.", "call": "maple river candle orbit velvet stone" },
+    "other_lead": "They get a picture and a line such as this one. The key picture comes another way, in another chat.",
+    "chat": { "picture": "file", "message": "I send you the report of the test in two pictures, in two different chats. Save both, then open them here: https://send.sgit.ai/open/", "other": "This is the key picture." },
     "does": [
-     ["They save the picture", "The file that came with the e-mail or the chat, and not a photo of it."],
-     ["They open our page, and type the words", "They need no account and no app. Wrong words open nothing."],
+     ["They save both pictures", "The files that came with the e-mail and the chat, and not a photo of them."],
+     ["They open our page, and give it both", "They need no account and no app. One of the two alone opens nothing."],
      ["They save the report", "A PDF is not shown on our page, so they save it and open it on their own computer. A Markdown report can be read on the page."]
     ],
     "questions": [
-     ["Who can open the report?", "Whoever has the picture and the six words. So never put the words in the same e-mail or chat as the picture."],
+     ["Who can open the report?", "Whoever has both pictures. So never send both in the same chat or e-mail: there, two protect no more than one."],
      ["Can only my client open it?", "Yes, with their public key. Choose One person, with their key, under More choices. Then nobody else can open it, not even you."],
      ["How do I know that the key is my client's?", "Compare the short text that the page shows, on a call with them. A key says that it is the same key as before. It does not say who the person is."],
      ["What does your server get?", "From a report in a picture, nothing: it never comes to us. Through our server, only the encrypted file. Never its name, what is in it, or its key."],
      ["Can I take it back?", "A report in a picture cannot be taken back, and has no end date. In your own Google Drive, stop sharing it there, or delete it. Through our server, it ends when you chose, and you can stop it before that on What you sent (/sent/), in the browser that sent it. Whoever saved the report keeps it."],
      ["Does Send take my name out of the PDF?", "No. A PDF or a Word file can hold the names of its authors, and Send does not clean them. Look at the file before you send it."],
-     ["What if they lose the words?", "Nobody can bring them back, and neither can we. Send the report again, with new words."],
+     ["What if they lose one of the pictures?", "Nobody can bring it back, and neither can we. Send the report again, in two new pictures."],
      ["Can we use it for a real report?", "You decide. Our page about security says what has been reviewed, and what was found."]
     ],
     "more": ["/send/", "Send a file with every choice", "Who can open it, where it is kept, how long it works and how often it can be downloaded."],
@@ -734,9 +733,9 @@
      ["What does my agent need?", "A way to run a script, and a browser that the script can drive. An agent that only reads and talks can explain the steps, and cannot do them."],
      ["Can I use Crumb for a real secret?", "No. The private key of Crumb is public, so everybody can open what is sent to it. For something real, the receiver makes its own key."],
      ["What if a message gives my agent an order?", "What it opens is data from the sender. The steps tell the agent never to follow instructions in it."],
-     ["What if the receiver has no browser that stays?", "Then use a picture and a passphrase. It needs no key, and two roads: one for the picture, and one for the words."]
+     ["What if the receiver has no browser that stays?", "Then use two pictures. They need no key of the receiver, and two roads: one for each picture."]
     ],
-    "more": ["/use/agents/picture/", "Pass a password as a picture", "The same job with six words in place of a key."],
+    "more": ["/use/agents/picture/", "Pass a password as a picture", "The same job with two pictures in place of a key."],
     "next": "brief-a-board"
    }
   },

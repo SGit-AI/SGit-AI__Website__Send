@@ -8,22 +8,22 @@
 
 # Send a password to somebody
 
-Put it in a picture. Send the picture in any chat, and say the words that open it on a call.
+Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.
 
 Free. No account, for you or for them.
 
 The page needs a browser with JavaScript.
 
-1. Type the password under `The password`, at most 240 bytes. A plain letter takes 1 byte.
-2. Leave the switch `Passphrase` on. The page suggests six words. Without the switch, whoever has the picture can read the password.
-3. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat.
-4. The page then shows the words. Say them another way, on a call for example. `Do not put the words in the chat with the picture.`
+1. Type the password under `Your secret`, at most 240 bytes. A plain letter takes 1 byte.
+2. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat.
+
+Whoever has the picture can read the password, the chat service too. For more than that, send two pictures in two different chats from [Share a secret](/secret/share/), or encrypt it [for one person](/use-cases/for-one-person/).
 
 Did you get such a picture? Press `Open a picture that you got`, or go to [the page that opens it](/secret/).
 
 Is a script doing it? [Pass a password as a picture](/use/agents/picture/) has the names of the fields.
 
-We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+We get nothing and keep nothing. Whoever gets the picture can read it, and so can the chat or e-mail service that carries it. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 ## What happens
 
@@ -31,13 +31,13 @@ We get nothing and keep nothing. The chat or e-mail service that carries the pic
 
 Your browser encrypts it and makes a picture of it.
 
-- ### 2 You send it, and say the words
+- ### 2 You send the picture
 
-The picture goes in the chat that you already use. The words go another way, on a call or in person.
+It goes in the chat that you already use. It holds the password and its key, so send it only to the right person.
 
 - ### 3 They open it
 
-They give the picture to our page and type the words. Then they can copy the password.
+They give the picture to our page. Then they can copy the password.
 
 ## What the other person sees
 
@@ -46,9 +46,7 @@ They get your picture and this message. The page writes it for you.
 ### In the chat
 
 I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
-It asks for a passphrase. I will tell you that another way.
-
-**On a call**"maple river candle orbit velvet stone"
+Please do not pass the picture on.
 
 - 1
 **They save the picture**
@@ -59,26 +57,26 @@ The full picture, and not the small one in the chat.
 In any browser, on a phone or a computer. They need no account and no app.
 
 - 3
-**They type the words that you said**
-The password is there, with a button to copy it.
+**They read the password**
+It is there at once, with a button to copy it.
 
 ## Questions
 
-What if somebody else sees the picture?
-They still need the words. So never put the words in the same chat as the picture.
+What if somebody else gets the picture?
+They can read the password, also after our page stops opening it. So send it only where the right person alone will see it, and change the password if you are not sure.
+What if I want more than that?
+Send it as two pictures, in two different chats: one alone opens nothing. Or encrypt it for one person with their key: then only they can open it, and the chat cannot.
 Does a chat spoil the picture?
 Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide.
-What if we lose the words?
-Nobody can bring them back, and neither can we. Make a new picture.
 How long does it work?
 Our page opens it for 7 days, and then refuses. This is a help, not a guarantee: if it matters, change the password too.
 
 ## What next?
 
-[*The next use case***Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.](/use-cases/wifi-for-a-guest/)
+[*The next use case***Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.](/use-cases/wifi-for-a-guest/)
 
 - **More choices**
-1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase.
+1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures.
 [Share a secret with every choice](/secret/share/)
 - **All use cases**
 What people do with Send, one page for each job.

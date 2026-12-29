@@ -997,9 +997,9 @@ describe('given: a picture from another window, and what one sees then (issue 40
     })
     test('the two examples of the site itself, dragged from another window of it: the address alone is enough, and an address of another place is still not asked', async () => {
         const at = new URL(base).origin
-        for (const [name, words] of [['saturn', 'maple river candle orbit velvet stone'], ['monarch', 'maple river candle orbit velvet stone']]) {
+        for (const name of ['saturn', 'monarch']) {          // for whoever has them since v0.2.46: they ask for nothing (#522 e)
             const b = await reader(), { page } = b; await letGo(b, { items: [...html(`<meta charset='utf-8'><img class="h-hand__a" src="${at}/assets/home/${name}.webp" alt="" width="720">`).items, item('text/uri-list', `${at}/assets/home/${name}.webp`)] })
-            await on(page, 'ask'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read'); assert.match(await page.textContent('#read-text'), /\S/, name)
+            await on(page, 'read'); assert.match(await page.textContent('#read-text'), /The door code is 4071/, name)
         }
         const b = await reader(), asked = []; b.page.on('request', r => { if (/evil|other/.test(r.url())) asked.push(r.url()) })
         for (const src of ['https://evil.example/assets/home/saturn.webp', `${at}/other/saturn.webp`, `${at}/assets/../other/saturn.webp`, `${at}/assets/home/saturn.webp?other`]) { await b.page.evaluate(() => { document.getElementById('open-error').replaceChildren() }); await letGo(b, html(`<img src="${src}">`)); await b.page.waitForSelector('#open-error p') }
