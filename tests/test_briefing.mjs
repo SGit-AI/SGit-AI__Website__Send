@@ -4,6 +4,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
 import { read, mayBe, LIMITS } from '../website/assets/briefing/read.mjs'
+import { strip } from '../website/assets/secret/photo-data.mjs'
 import { check, idOf, MOST } from '../website/assets/briefing/reply.mjs'
 import { signerOf, numberOf } from '../website/assets/briefing/signers.mjs'
 import { crc32 } from '../website/assets/app/zip.js'
@@ -66,4 +67,9 @@ test('the reply that comes out of the frame: exactly the form, and nothing besid
     for (const bad of [null, [], 'x', {}, { ...good, seen: false }, { ...good, more: 1 }, { seen: true, picks: {}, notes: [] }, p({ id: 'a' }), p({ id: 'a b', pick: 0 }), p({ id: ['a'], pick: 0 }), p({ id: 'x'.repeat(65), pick: 0 }), p({ id: 'a', pick: -1 }), p({ id: 'a', pick: MOST.choices }), p({ id: 'a', pick: '0' }), p({ id: 'a', pick: 0.5 }), p({ id: 'a', text: long }), p({ id: 'a', text: '' }), p({ id: 'a', pick: 0, url: 'x' }),
         n({ on: 'a', asks: [2] }), n({ on: 'a', asks: [0, 0] }), n({ on: 'a', asks: [] }), n({ on: '<b>', asks: [0] }), n({ on: 'a', asks: 'x' }), { seen: true, picks: [{ id: 'a', pick: 0 }, { id: 'a', pick: 1 }], notes: [] }, { seen: true, picks: Array.from({ length: MOST.picks + 1 }, (_, i) => ({ id: `a${i}`, pick: 0 })), notes: [] }, { seen: true, picks: [], notes: Array.from({ length: MOST.notes + 1 }, (_, i) => ({ on: `a${i}`, asks: [0] })) }]) assert.equal(check(bad), null, JSON.stringify(bad)?.slice(0, 80))
     assert.equal(idOf('records', 'needs/0'), 'records'); for (const x of ['a b', '', 5, null, '../<']) assert.equal(idOf(x, 'needs/0'), 'needs/0')
+})
+
+test('cleaning a photo never takes the files out of such a picture: it goes as it is, and the reader still opens it; any other picture with something behind it is cleaned as before (#857)', async () => {
+    const b = await parcel(), r = await strip(new Blob([b], { type: 'image/png' })); assert.equal(r.carries, true); assert.match(r.say, /has signed files in it, so it goes as it is/); assert.equal((await read(new Uint8Array(await r.blob.arrayBuffer()))).files.size, 2)
+    const other = await strip(new Blob([PNG, zip([['a.txt', 'x']], PNG.length), Buffer.alloc(600)])); assert.ok(!other.carries); assert.equal(other.blob.size, PNG.length)
 })

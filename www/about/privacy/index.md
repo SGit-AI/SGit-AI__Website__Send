@@ -66,6 +66,8 @@ Your browser talks to Google itself. We get no sign-in, no file, no file name, a
 
 - **The encrypted file** is in your Drive until you remove it. Google holds it, and can see its size, its date and who fetches it. It has a name that Send makes up, and not the name of your file.
 
+- **A persona that you keep in your Drive** is a file with its keys, not encrypted, until you delete it. Google can read it, and so can every site that shares this sign-in: [which sites, and what it means](/learn/security/#persona-in-drive). We do not get it.
+
 What Send and our other sites can see in your Drive is on [the page about security](/learn/security/#google-drive).
 
 ## See it, or switch it off

@@ -64,6 +64,7 @@ export async function strip(blob) {
     if (kind === 'heic') return (await import('./photo-heic.mjs')).heic(blob)          // loaded only for a HEIC (AVIF too, which it refuses by name): { kind, blob, found, removed, notes } or { unchanged, say }
     if (!CLEANED.includes(kind)) return { kind, blob, unchanged: kind ? 'not this kind' : 'not a photo' }
     if (blob.size > MOST) return { kind, blob, unchanged: 'too large' }
+    if (kind === 'png' && await carries(blob)) return { kind, blob, unchanged: 'carries files', carries: true, say: CARRIES }
     try {
         const r = await clean(kind, blob)
         if (!r.removed.length) return { kind, blob, found: [], removed: [], width: r.width, height: r.height }          // nothing to take off: byte for byte
@@ -71,6 +72,13 @@ export async function strip(blob) {
         if (again.removed.length || again.width !== r.width || again.height !== r.height) odd('not the same when read again')
         return { kind, blob: out, found: Object.keys(FOUND).filter(f => r.found.includes(f)), removed: r.removed, width: r.width, height: r.height }
     } catch (e) { if (e instanceof Odd) return { kind, blob, unchanged: e.message }; throw e }
+}
+/** Several signed files stand behind such a picture (#857, ../briefing/read.mjs): a ZIP that names parcel/1.json. Taking anything off would lose the files and break the
+ *  signature, and nobody would see it until the picture is opened. So it goes as it is, and each place that cleans says so. */
+export const CARRIES = 'This picture has signed files in it, so it goes as it is. Taking anything off it would lose them.'
+async function carries(blob) {
+    const latin = async n => new TextDecoder('latin1').decode(await blob.slice(-n).arrayBuffer())
+    return blob.size > 500 && /PK\x05\x06[^]{18}$/.test(await latin(22)) && (await latin(65536)).includes('parcel/1.json')
 }
 export const look = async blob => (await strip(blob)).found ?? []
 const clean = (kind, blob) => (kind === 'jpeg' ? jpeg : kind === 'png' ? png : webp)(source(blob), blob.size)

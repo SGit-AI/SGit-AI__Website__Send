@@ -61,6 +61,7 @@ describe('a picture with a briefing in it (#857)', { concurrency: 3 }, () => {
         assert.deepEqual(await page.evaluate(() => window.got), [{ seen: true, picks: [], notes: [] }, { seen: true, picks: [{ id: 'needs/0', pick: 1 }], notes: [{ on: 'blockers/0', asks: [1], text: 'Which key?' }] }]); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('on the home page it can still be sent on as a file', async () => {
-        const v = await visitor({ viewport: { width: 1280, height: 844 } }), { page } = v; await go(page, '/'); await page.waitForLoadState('networkidle'); await drop(page, '#drop', await made(page)); await inside(page); await page.getByRole('button', { name: 'Send it on as a file', exact: true }).click(); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator('.briefing-frame').count(), 0); assert.match(await page.innerText('#picked'), /seven\.png/); await v.context.close()
+        const v = await visitor({ viewport: { width: 1280, height: 844 } }), { page } = v; await go(page, '/'); await page.waitForLoadState('networkidle'); await drop(page, '#drop', await made(page)); await inside(page); await page.getByRole('button', { name: 'Send it on as a file', exact: true }).click(); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator('.briefing-frame').count(), 0); assert.match(await page.innerText('#picked'), /seven\.png/)
+        await page.waitForFunction(() => /signed files in it, so it goes as it is/.test(document.querySelector('#send-form').innerText), null, { timeout: WAIT }); assert.doesNotMatch(await page.innerText('#send-form'), /Notes removed/); await v.context.close()
     })
 })

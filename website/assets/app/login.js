@@ -44,8 +44,8 @@ function ways(said = '') {
                 h('p', { class: 'muted', id: 'leaves-says' }, LEAVES)),
             h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, h('span', { class: 'login-icon' }, driveLogo()), TO_DRIVE),
                 h('p', {}, personasInDrive() ? 'On every device where you sign in. Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.' : 'On every device where you sign in. Google can read it, and so can whoever gets into your Google account.'),
-                button('In a trial', () => {}, 'secondary', { id: 'google', disabled: true }),
-                h('p', { class: 'muted', id: 'google-says' }, 'We are trying it out first. It opens for everybody after that. Sending a file with your Google Drive works today.'),
+                button('Switched off', () => {}, 'secondary', { id: 'google', disabled: true }),
+                h('p', { class: 'muted', id: 'google-says' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'),
                 h('p', {}, h('a', { href: `${HERE_LANG}/learn/google-drive/`, id: 'why-google' }, 'Why Google Drive?')), h('ul', { id: 'drive-files' }))),
         h('div', { class: 'login-foot' },
             h('details', { id: 'from-file' }, h('summary', {}, 'I have one, as a file'),
@@ -202,7 +202,7 @@ async function take() {          // the file of #605 piece F: the identity whole
 }
 
 /** #605 piece F: an identity from its file. Always a new identity, never merged; all or nothing, read back before it is said to be done. */
-/** Piece E (#605), an identity kept in Google Drive: behind personasInDrive(), a trial. Its page is /login/drive/. */
+/** Piece E (#605), an identity kept in Google Drive: behind personasInDrive(). Its page is /login/drive/. */
 const driveOn = async () => personasInDrive()
 async function fromFile(input) {
     const said = box.querySelector('#from-file-says'), file = input.files[0], tell = (t, kind = 'error') => status(said, t, kind); if (!file) return

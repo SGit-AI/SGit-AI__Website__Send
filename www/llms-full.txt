@@ -85,7 +85,6 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [What a letter is, and what it proves](/learn/what-a-letter-proves/index.md): What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 - [User area: start in this browser](/login/index.md): One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
 - [Your persona in Google Drive](/login/drive/index.md): Keep your persona in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your persona reaches nothing.
-- [A trial: personas in Google Drive](/login/drive/trial/index.md): A trial for Dinis Cruz. It switches on, in this browser only, that a persona of Send can be kept in Google Drive. It is not ready for others.
 - [Open what you got](/open/index.md): Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open the picture you got](/secret/index.md): Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.
@@ -708,6 +707,8 @@ Your browser talks to Google itself. We get no sign-in, no file, no file name, a
 
 - **The encrypted file** is in your Drive until you remove it. Google holds it, and can see its size, its date and who fetches it. It has a name that Send makes up, and not the name of your file.
 
+- **A persona that you keep in your Drive** is a file with its keys, not encrypted, until you delete it. Google can read it, and so can every site that shares this sign-in: [which sites, and what it means](/learn/security/#persona-in-drive). We do not get it.
+
 What Send and our other sites can see in your Drive is on [the page about security](/learn/security/#google-drive).
 
 ## See it, or switch it off
@@ -1009,7 +1010,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A page that says how to tell us about a weakness, `/.well-known/security.txt` by RFC 9116, and a list of who found what, only of what is repaired. Thanks and a name on the list, and no money. The gate fails 30 days before security.txt ends | shipped | v0.1.23 | `/learn/security/bounty/`, `/learn/security/found/`, `website/data/findings.json`, `tools/bounty.py`, `tests/test_bounty.mjs`; no report from outside has gone the whole way yet |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 | From a contact to the message, since v0.2.53: Send to them opens with the person and one box, with nothing else yet, and the cursor in it | shipped | v0.2.53 | `tests/test_contacts.mjs` (Issues__Send #844) |
-| A persona of Send in one's own Google Drive, since v0.2.53: a trial, switched on in one browser at a time, to use on a second device. Not for everybody before a question about Google's terms is answered | trial | v0.2.53 | `tests/test_drive_merge.mjs`, `tests/test_login.mjs` (Issues__Send #605, #866) |
+| A persona of Send in one's own Google Drive, since v0.2.53, to use it on every device where one signs in. The file is not encrypted, and the page says who can read it before the choice | trial | v0.2.53 | `tests/test_drive_merge.mjs`, `tests/test_login.mjs` (Issues__Send #605, #866) |
 | After sending, since v0.2.50: three steps, for a file and for a secret: take the picture, give it to them, done; the code of the picture is asked for again when it does not come | shipped | v0.2.50 | `assets/app/hand-over.js`, `assets/app/send.js`, `tests/test_file.mjs`, `tests/test_home.mjs`, `tests/test_google.mjs` (Issues__Send #839) |
 | Before the download, since v0.2.50: a link to a file in Google Drive shows its name, its size and an encrypted preview, then a bar with Stop | shipped | v0.2.50 | `tests/test_google.mjs` (Issues__Send #840) |
 | A text for one person, since v0.2.50: kept when one starts again, and never sent to everybody without a question that names the person | shipped | v0.2.50 | `tests/test_swap.mjs`, `tests/test_contacts.mjs` (Issues__Send #844) |
@@ -2803,8 +2804,8 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-9ffdd65f7bc21c04d2aea330141f4fbf9bcadccf
-1d9d16dba0e2e2ced683e5485ebe67e598785e27
+e63657469788d09934bafae570730146a586a23b
+e4a9a690d9bd3f0517a0435d3293e638b8812a86
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f
 ```
@@ -6162,6 +6163,7 @@ Both are from [How Drive protects your privacy](https://support.google.com/drive
 ## What you should know too
 
 - **Google can open the files that you put there yourself.** The ones that you send with Send are encrypted with a key that Google does not have. [Can Google read my files in Google Drive?](/answers/can-google-read-my-drive/)
+- **A persona that you keep in Drive is not encrypted.** Its file has the keys in it. Google can read it, and so can every site that shares this sign-in. A persona in this browser alone does not have that risk. [More about this risk](/learn/security/#persona-in-drive)
 - **Google sees that there is a file,** how large it is and when it was made. When somebody opens your link, Google sees the visit: the time, and the internet address
 - **Some other sites of ours share this sign-in.** Each of them can see the files that the others made in your Drive. [Which sites, and what each side sees](/learn/security/#google-drive)
 - **Whoever gets into your Google account** gets to your Drive. What you sent stays encrypted there, but they can delete it
@@ -6916,6 +6918,14 @@ What is good about Google Drive for this, and how to protect your Google account
 
 The other sites of ours that are set up for this sign-in: [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/).
 
+There can be more addresses in the same Google project than these.
+
+### A persona that you keep in Google Drive {#persona-in-drive}
+
+It is a file there, with its keys, its contacts and the list of what it sent, and **it is not encrypted**. Google can read it, and so can whoever gets into your Google account, and every site that shares this sign-in. Whoever has the file is that persona: they can read what was sent to it, and sign as it. So keep there only a persona for which that is all right.
+
+To take it back, choose "Delete it here and in Google Drive" on [your persona in Google Drive](/login/drive/). Make a new persona if somebody else could have read it.
+
 The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this persona; at Google it ends by itself within the hour. "End the permission at Google" takes it from Send and from our other sites that use the same sign-in, on every device. Google may take a short while. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
 
 ## Two secrets that must not be confused
@@ -7394,53 +7404,6 @@ Looking in this browser…
 # Your persona in Google Drive
 
 The file of your persona, kept in your own Google Drive too, so that your other devices can have it. This page may reach Google Drive; the page of your persona reaches nothing.
-
-
-==============================================================================
-
-# A trial: personas in Google Drive
-
-> A trial for Dinis Cruz. It switches on, in this browser only, that a persona of Send can be kept in Google Drive. It is not ready for others.
-
-*Source: <https://send.sgit.ai/login/drive/trial/> · send.sgit.ai v0.2.53 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
-
----
-
-# A trial: personas in Google Drive
-
-This is for Dinis Cruz, who builds and tries it. It is not ready for anybody else, and no other page leads here.
-
-## What you should know first
-
-- **The file is not encrypted,** and it has the private keys of the persona in it. Whoever reads it can be that persona.
-
-- **Who can read it:** Google, whoever gets into the Google account, and every site that shares this sign-in.
-
-- **Use a persona made for this trial,** with nothing real in it.
-
-## The sites that share this sign-in
-
-- [health.sovereignweb.site](https://health.sovereignweb.site/)
-
-- [wellness.health.sovereignweb.site](https://wellness.health.sovereignweb.site/)
-
-- [mykneescore.health.sovereignweb.site](https://mykneescore.health.sovereignweb.site/)
-
-- [metrics.health.sovereignweb.site](https://metrics.health.sovereignweb.site/)
-
-- [supplements.health.sovereignweb.site](https://supplements.health.sovereignweb.site/)
-
-- [health-check.template.sovereignweb.site](https://health-check.template.sovereignweb.site/)
-
-There can be more addresses in the same Google project than these. Until each one has somebody who answers for it, this stays a trial.
-
-## Switch it on or off
-
-It counts for this browser only. On the second device, open this page again. This switch protects nothing: it only keeps the choice away from those who were not asked.
-
-Switch it on in this browser Switch it off
-
-Switching it off deletes nothing in Google Drive. Do that first, on [your persona in Google Drive](/login/drive/).
 
 
 ==============================================================================
@@ -11477,7 +11440,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.53** | 2026-12-29 | **From a contact straight to the message, and a trial of personas in your Google Drive.** Send to them, on a contact, opens with the person and one box, and the cursor in it (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). A key card in the field for their key is taken with its name, not compared yet (issue [831](https://sovereignwebsite.github.io/Issues__Send/issues/send-831/)). After sending, looking ahead at step 3 or stopping a share does not move the steps on (issue [839](https://sovereignwebsite.github.io/Issues__Send/issues/send-839/)). The sign-in with Google has Google's own button, and a page says why Google Drive (issue [865](https://sovereignwebsite.github.io/Issues__Send/issues/send-865/)). A trial, switched on in one browser at a time: a persona of Send kept in one's own Google Drive, to use on a second device (issue [605](https://sovereignwebsite.github.io/Issues__Send/issues/send-605/)). A briefing with documents and no question begins with the documents (issue [857](https://sovereignwebsite.github.io/Issues__Send/issues/send-857/)). The 62 pages in Portuguese have a preview picture of their own in a chat (issue [820](https://sovereignwebsite.github.io/Issues__Send/issues/send-820/)). A test holds that a picture with a signed record arrives with every byte when it is sent as it is (issue [854](https://sovereignwebsite.github.io/Issues__Send/issues/send-854/)). This page says at what time each version went live, in UTC. | [v0.2.53](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.53), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.52...v0.2.53) |
+| **v0.2.53** | 2026-12-29 | **From a contact straight to the message, and a persona in your own Google Drive.** Send to them, on a contact, opens with the person and one box, and the cursor in it (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). A key card in the field for their key is taken with its name, not compared yet (issue [831](https://sovereignwebsite.github.io/Issues__Send/issues/send-831/)). After sending, looking ahead at step 3 or stopping a share does not move the steps on (issue [839](https://sovereignwebsite.github.io/Issues__Send/issues/send-839/)). The sign-in with Google has Google's own button, and a page says why Google Drive (issue [865](https://sovereignwebsite.github.io/Issues__Send/issues/send-865/)). A persona of Send can be kept in one's own Google Drive, to use on a second device; its file is not encrypted, and the page says who can read it before the choice (issues [605](https://sovereignwebsite.github.io/Issues__Send/issues/send-605/) and [866](https://sovereignwebsite.github.io/Issues__Send/issues/send-866/)). A [debrief](/admin/debriefs/) that is sent on as a file keeps the files in it: in v0.2.52 they were lost (issue [857](https://sovereignwebsite.github.io/Issues__Send/issues/send-857/)). A briefing with documents and no question begins with the documents (issue [857](https://sovereignwebsite.github.io/Issues__Send/issues/send-857/)). The 62 pages in Portuguese have a preview picture of their own in a chat (issue [820](https://sovereignwebsite.github.io/Issues__Send/issues/send-820/)). A test holds that a picture with a signed record arrives with every byte when it is sent as it is (issue [854](https://sovereignwebsite.github.io/Issues__Send/issues/send-854/)). This page says at what time each version went live, in UTC. | [v0.2.53](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.53), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.52...v0.2.53) |
 | **v0.2.52** | 2026-12-29, 21:48 | **A briefing in one picture opens here, and files sent are counted by size and type.** A picture that holds several signed files, as our debriefs do, opens when it is dropped on [the home page](/), on Send or on Open: slides with arrows, pictures and text, the name of who signed it from our own list of keys, and questions to answer. It is shown on a closed page that can reach nothing (issue [857](https://sovereignwebsite.github.io/Issues__Send/issues/send-857/)). In Messages a [debrief](/admin/debriefs/) comes from the team, opens in the same way, and the answers go back as one signed message (issues [654](https://sovereignwebsite.github.io/Issues__Send/issues/send-654/) and [857](https://sovereignwebsite.github.io/Issues__Send/issues/send-857/)). Files that are sent are counted by number, by a step of size, by type and by way: four counts that go out apart, at their own moments, with nothing that joins them to each other, to a visit or to a person. Never a name or an exact size. The page about counting says it in full (issue [853](https://sovereignwebsite.github.io/Issues__Send/issues/send-853/)). | [v0.2.52](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.52), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.51...v0.2.52) |
 | **v0.2.51** | 2026-12-29, 19:02 | **Two small repairs, so that v0.2.50 can go live.** Everything of v0.2.49 and v0.2.50 comes with this version: the three steps after sending, answers in Messages, the access key where you need it, and a text for one person that is never lost. Repaired: Save the picture stays in sight after the picture was copied (issue [839](https://sovereignwebsite.github.io/Issues__Send/issues/send-839/)), and the form keeps its room while a second photo is looked at (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). | [v0.2.51](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.51), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.48...v0.2.51) |
 | **v0.2.50** | 2026-12-29 | **Three steps after sending, and a text for one person is never lost.** After a file or a secret is sent, the page leads through three steps: take the picture, give it to them, done (issue [839](https://sovereignwebsite.github.io/Issues__Send/issues/send-839/)). If the picture does not come at once, it is asked for again, in every browser, and nothing is sent twice. A link to a file in Google Drive shows its name, its size and a preview before the download, then a bar with Stop; the sender can leave the preview out (issue [840](https://sovereignwebsite.github.io/Issues__Send/issues/send-840/)). A text that was typed for one person is kept when one starts again, and never goes to everybody without a question that names the person (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). A chosen person stands as one line with Change, and Contacts counts its rows right. On a slow connection [/open/](/open/) waits and says so, instead of asking somebody who is online to go online (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). For whoever builds Send: every new feature says what it counts, and the build stops without it (issue [855](https://sovereignwebsite.github.io/Issues__Send/issues/send-855/)). | with [v0.2.51](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.51) |
