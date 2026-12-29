@@ -11,7 +11,7 @@
       "date": "2026-12-29",
       "kind": "feature",
       "title": "Pictures with Portuguese words, and fewer surprises",
-      "notes": "A picture that somebody makes in Portuguese has Portuguese words on it, and a reader in Portuguese no longer sees the English page first on the pages that open and share (issues 212 and 749). One Back leads from an opened example to the list. After a picture for one person, the page names the same day as the picture. For a Gmail password the page reminds you to tell the address another way. Copy this message says that it did. A key of a vault that we do not have gets a plain answer (issue 749). Tools names photos first (issue 224), and three first words are simpler (issue 291). When a preview picture changes, its address changes too (issue 224). For agents: send.mjs reads a WebP too (issue 683)."
+      "notes": "A picture that somebody makes in Portuguese has Portuguese words on it, and a reader in Portuguese no longer sees the English page first on the pages that open and share (issues 212 and 749). One Back leads from an opened example to the list. After a picture for one person, the page names the same day as the picture. For a Gmail password the page reminds you to tell the address another way. Copy this message says that it did. A key of a vault that we do not have gets a plain answer (issue 749). Tools names photos first (issue 224), several cleaned photos are saved as one ZIP from above the list (issue 810), and three first words are simpler (issue 291). When a preview picture changes, its address changes too (issue 224). For agents: send.mjs reads a WebP too (issue 683)."
     },
     {
       "version": "v0.2.46",

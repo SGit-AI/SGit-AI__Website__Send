@@ -16,7 +16,9 @@ Choose photos
 
 Or drop them here, or paste one. JPEG, PNG, WebP and HEIC can be cleaned. Movies are read, not cleaned yet.
 
-Remove it from all, and save them as one zip
+Save the cleaned photos as a ZIP
+
+Save the cleaned photos as a ZIP
 
 ## Send a photo without it
 
