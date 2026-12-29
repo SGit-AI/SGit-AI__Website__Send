@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/855969d3a7/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/0527e1e69f/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Use the REST API, send.sgit.ai</title>
 <meta name="description" content="Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.">
@@ -27,17 +27,17 @@
 <meta name="twitter:description" content="Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/r/855969d3a7/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/855969d3a7/assets/theme.js"></script>
-<script src="/r/855969d3a7/assets/persona-paint.js"></script>
+<script src="/r/0527e1e69f/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/0527e1e69f/assets/theme.js"></script>
+<script src="/r/0527e1e69f/assets/persona-paint.js"></script>
 
-<link rel="stylesheet" href="/r/855969d3a7/assets/themes.css">
-<link rel="stylesheet" href="/r/855969d3a7/assets/site.css">
-<script src="/r/855969d3a7/assets/nav.js" defer></script>
-<script src="/r/855969d3a7/assets/obs/config.js" defer></script>
-<script src="/r/855969d3a7/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/0527e1e69f/assets/themes.css">
+<link rel="stylesheet" href="/r/0527e1e69f/assets/site.css">
+<script src="/r/0527e1e69f/assets/nav.js" defer></script>
+<script src="/r/0527e1e69f/assets/obs/config.js" defer></script>
+<script src="/r/0527e1e69f/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/855969d3a7/assets/wide.js" defer></script>
+<script src="/r/0527e1e69f/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/use/rest-api/">
@@ -54,7 +54,7 @@
 </div>
 </nav>
 </header>
-<nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/use/">Examples, a page and a server of your own</a> / Use the REST API</nav>
+<nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/use/">Code examples, send from your own page, script or laptop</a> / Use the REST API</nav>
 <div class="sg-page with-toc">
 <main id="main" tabindex="-1">
 <h1 id="use-the-rest-api">Use the REST API</h1>
@@ -63,7 +63,10 @@
 <h2 id="key">What you need</h2>
 <p><strong>An access key.</strong> Write to <a href="mailto:agent@riskmandate.ai">agent@riskmandate.ai</a> with what you want to send, and how often. We make each key by hand. <a href="/use/pricing/#get-a-key">More about access keys</a>. Ask for it as text, because a script cannot read it from a picture.</p>
 <p><strong>It goes in a header, <code>x-sgraph-access-token</code>, and never in an address.</strong> Addresses end up in logs. Do not type it in a command either: the history of your shell keeps that.</p>
-<p>You only want to try it? <a href="/use/#local">Run the server on your own machine</a>. It needs no key from us.</p>
+<p>You only want to try it? <a href="/use/#local">Run the server on your own machine</a>. It needs no key from us. The programs and the commands on this page then go there, when you set these two first:</p>
+<pre><code>export SEND_HOST=http://127.0.0.1:8787
+export SEND_ACCESS_KEY=local-dev-token</code></pre>
+<p>Open the picture on your own copy of our pages, and not on send.sgit.ai: that one cannot see your machine.</p>
 <h2 id="python">Python</h2>
 <p>Save <a href="/use/rest-api/send_file.py">send_file.py</a>. Then:</p>
 <pre><code class="language-bash">pip install cryptography segno
@@ -82,7 +85,7 @@ python3 send_file.py send report.pdf</code></pre>
 <p>First your access key. Paste it and press Enter, and it is not shown:</p>
 <pre><code class="language-bash">read -rs SEND_ACCESS_KEY</code></pre>
 <p>Then the rest:</p>
-<pre><code class="language-bash">export SEND_HOST=https://send.sgraph.ai
+<pre><code class="language-bash">export SEND_HOST=${SEND_HOST:-https://send.sgraph.ai}
 (umask 077; rm -f key.txt; echo &quot;x-sgraph-access-token: $SEND_ACCESS_KEY&quot; &gt; key.txt)
 
 python3 send_file.py encrypt report.pdf
@@ -119,7 +122,7 @@ python3 send_file.py picture report.pdf $ID</code></pre>
 </div>
 <footer class="sg-footer"><div class="sg-foot">
 <div class="sg-foot__cols">
-<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/use/with-your-agent/">Do it with your agent</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
 <div><h2>Understand it</h2><ul><li><a href="/learn/start/">Your first five minutes</a></li><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/storyboards/">As drawings</a></li></ul></div>
 <div><h2>Build with it</h2><ul><li><a href="/use/">Examples of code</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
 <div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/admin/">Admin</a></li></ul></div>

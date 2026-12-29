@@ -18,7 +18,14 @@ For a script, a server or an agent that sends files. A person sends them more ea
 
 **It goes in a header, `x-sgraph-access-token`, and never in an address.** Addresses end up in logs. Do not type it in a command either: the history of your shell keeps that.
 
-You only want to try it? [Run the server on your own machine](/use/#local). It needs no key from us.
+You only want to try it? [Run the server on your own machine](/use/#local). It needs no key from us. The programs and the commands on this page then go there, when you set these two first:
+
+```
+export SEND_HOST=http://127.0.0.1:8787
+export SEND_ACCESS_KEY=local-dev-token
+```
+
+Open the picture on your own copy of our pages, and not on send.sgit.ai: that one cannot see your machine.
 
 ## Python {#python}
 
@@ -62,7 +69,7 @@ read -rs SEND_ACCESS_KEY
 Then the rest:
 
 ```bash
-export SEND_HOST=https://send.sgraph.ai
+export SEND_HOST=${SEND_HOST:-https://send.sgraph.ai}
 (umask 077; rm -f key.txt; echo "x-sgraph-access-token: $SEND_ACCESS_KEY" > key.txt)
 
 python3 send_file.py encrypt report.pdf

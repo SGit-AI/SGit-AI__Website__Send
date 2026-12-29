@@ -7,16 +7,16 @@ import { stop } from './stop.mjs'
 
 export const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const begin = () => chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
-export const launch = async () => { const b = await begin(); if (process.env.TALKS) listen(b); return b }
+export const launch = async () => { const b = await begin(); if (process.env.TALKS && !/test_policy/.test(process.argv[1])) listen(b); return b }
 
-/** TALKS=<a new file>: what each page asks another server for, while the tests run, one line each: the page, how, and the host, never more of an address. tools/talks.mjs reads it (Issues__Send #535). */
+/** TALKS=<a new file>: what each page asks another server for, while the tests run, one line each: the page, how, and the host, never more of an address. tools/talks.mjs reads it (Issues__Send #535). Not for test_policy: it asks every page for every host, on purpose. The server and the Google of the tests stand on this machine, and are told apart by their paths. */
 function listen(b) {
     const was = b.newContext.bind(b), seen = new Set()
     b.newContext = async (...a) => {
         const c = await was(...a); c.on('request', r => {
             let at, to; try { at = new URL(r.frame().url()); to = new URL(r.url()) } catch { return }          // a worker and a page that is gone have no frame
             if (!/^http/.test(at.protocol) || !/^http/.test(to.protocol) || at.origin === to.origin || r.isNavigationRequest()) return
-            const line = `${at.pathname}\t${r.method()}\t${to.host.replace(/^127\.0\.0\.1:\d+$/, 'server')}${/\/append\/write\//.test(to.pathname) ? to.pathname : ''}\t${r.resourceType()}\n`; if (!seen.has(line)) { seen.add(line); appendFileSync(process.env.TALKS, line) }
+            const line = `${at.pathname}\t${r.method()}\t${to.host.replace(/^(127\.0\.0\.1|localhost):\d+$/, /^\/(drive|upload)\//.test(to.pathname) ? 'drive' : to.pathname === '/revoke' ? 'drive-sign-out' : 'server')}${/\/append\/write\//.test(to.pathname) ? to.pathname : ''}\t${r.resourceType()}\n`; if (!seen.has(line)) { seen.add(line); appendFileSync(process.env.TALKS, line) }
         }); return c
     }
     b.newPage = async o => { const c = await b.newContext(o), p = await c.newPage(); p.on('close', () => c.close().catch(() => {})); return p }

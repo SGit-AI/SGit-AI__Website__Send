@@ -43,7 +43,10 @@ describe('letters, the whole way, as try.cjs went it', () => {
     test('1. Ana makes a key for one exchange, with her name first', async () => { await key(ana.page, 'Ana Made-Up', 'ana.png', true); assert.match(await ana.page.innerText('#swap-once-until'), /^This key is for one exchange\./) })
     test('2. her card given to Heron: Ana is a contact at once', async () => { await key(heron.page, 'Lucky Heron', 'heron.png'); await give(heron.page, 'ana.png'); await heron.page.waitForSelector('#swap-kept-now', { timeout: WAIT }); assert.match(await heron.page.innerText('#swap-kept-now'), /^Kept in your contacts as Ana Made-Up, not compared yet\./) })
     test('3. Heron writes from there; the letter opens for Ana as text, never as HTML', async () => {
-        await heron.page.click('#swap-letter'); await write(heron.page, 'Hi Ana! Olá, até já. <b>1 & 2</b>', 'l1.png'); await open(ana.page, 'l1.png')
+        await heron.page.setViewportSize({ width: 390, height: 844 }); await heron.page.click('#swap-letter'); await write(heron.page, 'Hi Ana! Olá, até já. <b>1 & 2</b>', 'l1.png')
+        // the finished letter comes into sight by itself, and the way to check whose key it is stands under it, with the key that wrote it (#649: three people had a doubt, and nothing to do about it)
+        const seen = await heron.page.evaluate(() => { const e = [...document.querySelectorAll('.letter-write-box h3')].at(-1), t = e.getBoundingClientRect(), p = document.querySelector('#letter-picture').getBoundingClientRect(); return [e.textContent, t.top >= 0 && p.bottom <= innerHeight, document.querySelector('.quiet-line')?.checkVisibility(), document.querySelector('#swap-number')?.open, document.querySelectorAll('.swap-one-card').length] })
+        assert.deepEqual(seen, ['Your letter is ready', true, true, false, 0]); await heron.page.setViewportSize({ width: 1280, height: 720 }); await open(ana.page, 'l1.png')
         assert.equal(await text(ana.page), 'Hi Ana! Olá, até já. <b>1 & 2</b>'); assert.equal(await ana.page.locator('#letter-text b').count(), 0)
     })
     test('4. Lucky Heron is a contact of Ana now, and the pattern of his key stands beside the letter', async () => { assert.ok((await contacts(ana.page)).includes('Lucky Heron')); assert.ok(await ana.page.isVisible('#letter-stamp')) })

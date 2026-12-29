@@ -69,7 +69,7 @@ Yes: switch off Passphrase. Then whoever has the picture can read the password.
 Can they scan the picture with the camera?
 No. It opens only on our page. They save the picture, and choose it there.
 What if they have no internet yet?
-They need it once, to open our page: with the mobile data of their phone, or before they come to you.
+Only for a moment, to open the picture on our page: with the mobile data of their phone, or before they come to you.
 How long does it work?
 Our page opens it for 7 days, and then refuses. A password that they copied keeps working.
 Can I stop them using the Wi-Fi later?

@@ -36,7 +36,7 @@ export async function zipLook(bytes, name, lookAt) {
     const list = h('div', { id: 'zip-files' }, listOf(all, show), zip.more > 0 && h('p', { class: 'muted' }, `And ${zip.more.toLocaleString('en-GB')} more. Save all to see them.`)), grid = h('div', { id: 'zip-pictures', hidden: true })
     const top = all.some(f => !f.folder) ? '' : all[0].folder.split('/')[0], readme = all.find(f => !f.stuck && f.folder === top && /^readme\.md$/i.test(f.name) && all.every(x => !top || x.path.startsWith(`${top}/`)))          // at the top, or in the one folder that holds everything
     const first = readme && button(`Read this first: ${plain(readme.name)}`, () => show(readme, first), '', { id: 'zip-readme' })
-    const other = button('', () => { chosen = grid.hidden; see(chosen) }, 'secondary', { id: 'zip-other' }), both = h('div', { id: 'zip-list' }, (first || count > 1) && h('p', { class: 'row-actions' }, first, count > 1 && other), grid, list,
+    const other = button('', () => { chosen = grid.hidden; see(chosen) }, 'secondary', { id: 'zip-other' }), both = h('div', { id: 'zip-list' }, count > 1 && h('p', { class: 'muted', id: 'zip-how' }, 'Press a file to see it, or save them all.'), (first || count > 1) && h('p', { class: 'row-actions' }, first, count > 1 && other), grid, list,
         zip.helpers > 0 && h('p', { class: 'muted', id: 'zip-helpers' }, `${files(zip.helpers)} that a program added by itself ${zip.helpers === 1 ? 'is' : 'are'} not shown. Save all has ${zip.helpers === 1 ? 'it' : 'them'}.`))
     const node = h('div', { class: 'zip', id: 'zip' }, both, one, says), put = () => { shown?.close(); shown = null; stage.replaceChildren() }
 

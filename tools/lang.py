@@ -36,12 +36,12 @@ def links(root=ROOT):
 def write(out, root=ROOT):
     """assets/lang/<language>/<page>.mjs, and card.mjs for the card creator. A module, because /secret/ may ask no server for anything, not even for its own words."""
     made, value = '/* Made by tools/lang.py from website/lang/{}/. Do not edit. */\n', lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
-    cards = []
+    cards, links = [], {'whole': whole(root), 'pages': [u for u in pages(root) if u not in whole(root)]}          # for the links that the code of a page makes: say.mjs does what link() of page_in does
     for c in languages(root):
         at, have, settings = out / 'assets' / 'lang' / c, files(c, root), read(folder(root) / c / 'settings.json'); at.mkdir(parents=True, exist_ok=True)
         for url, names in pages(root).items():
             words = {en: to for f in of(names, have) for en, to in have[f].items()}
-            (at / f'{slug(url)}.mjs').write_text(made.format(c) + f"import {{ speak }} from '../say.mjs'\nspeak({value(settings)}, {value(words)})\n", encoding='utf-8')
+            (at / f'{slug(url)}.mjs').write_text(made.format(c) + f"import {{ speak }} from '../say.mjs'\nspeak({value(settings)}, {value(words)}, {value(links)})\n", encoding='utf-8')
         card = folder(root) / c / 'card.json'
         if card.exists(): (at / 'card.mjs').write_text(made.format(c) + f'export default {value({**read(card), "english": settings["english"]})}\n', encoding='utf-8'); cards.append([c, settings['name']])
     (out / 'assets' / 'lang' / 'cards.mjs').write_text(f'/* Made by tools/lang.py: the languages that a card can have, besides English. */\nexport const CARDS = {value(cards)}\n', encoding='utf-8')
@@ -96,7 +96,7 @@ def page_in(code, url, text, root=ROOT):
             if tag == 'meta' and re.search(r'(?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:title|twitter:description|twitter:image:alt)"', piece): piece = re.sub(r'(\scontent=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
             if tag == 'a':
                 href = re.search(r'\shref="(/[^"?#]*)', piece)
-                if href and href[1].endswith('/') and href[1] not in whole(root) and href[1] not in pages(root) and any(t == 'main' for t, _ in at) and settings.get('english_only'):
+                if href and href[1].endswith('/') and href[1] not in whole(root) and href[1] not in pages(root) and any(t in ('main', 'footer') for t, _ in at) and settings.get('english_only'):
                     piece = piece[:-1] + ' hreflang="en">' if 'hreflang=' not in piece else piece; english.append(len(at))          # its words stay; after it, the hint (#617)
                 piece = re.sub(r'(\shref=)"(/[^"]*)"', link, piece)
         if tag == 'html': piece = re.sub(r'lang="[^"]*"', f'lang="{settings["code"]}"', piece)
