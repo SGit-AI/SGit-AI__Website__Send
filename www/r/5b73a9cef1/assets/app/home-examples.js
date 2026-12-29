@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), all = [...document.querySelectorAll
 const it = i => { const b = all[i]; return { id: b.dataset.x, name: b.querySelector('b').textContent, says: b.querySelector('span').textContent, pages: Number(b.dataset.n), front: b.dataset.front, to: b.dataset.to, one: b.dataset.one } }
 function pager(img, back, on, count, first = () => {}) {
     let x = 0, n = 1
-    const draw = () => { const e = it(x); img.src = `${folder}${e.id}-${n}.webp`; img.alt = `${e.says} (${n})`; const had = document.activeElement; back.hidden = n === 1; on.hidden = n === e.pages; count.hidden = e.pages === 1; count.textContent = `${n} of ${e.pages}`; if (had === back && back.hidden) on.focus({ preventScroll: true }); if (had === on && on.hidden) back.focus({ preventScroll: true }) }
+    const draw = () => { const e = it(x); img.src = `${folder}${e.id}-${n}.webp`; img.alt = e.says; const had = document.activeElement; back.hidden = n === 1; on.hidden = n === e.pages; count.hidden = e.pages === 1; count.textContent = `${n} of ${e.pages}`; if (had === back && back.hidden) on.focus({ preventScroll: true }); if (had === on && on.hidden) back.focus({ preventScroll: true }) }
     const step = d => { n = Math.max(1, Math.min(it(x).pages, n + d)); draw() }
     back.addEventListener('click', () => step(-1)); on.addEventListener('click', () => step(1))
     return { show: i => { x = i; n = 1; draw(); first() }, step }

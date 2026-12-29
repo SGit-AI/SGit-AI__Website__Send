@@ -41,7 +41,7 @@ const one = make('div', { class: 'one', hidden: true },
     said, stage)
 const dialog = make('dialog', { 'aria-labelledby': 'title' }, make('div', { class: 'top' }, heading, button('Close', () => dialog.close())), all, one)
 const root = make('div', { id: 'designs-popup' }).attachShadow({ mode: 'open' })
-const css = make('link', { rel: 'stylesheet', href: '/r/d94dde9a82/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
+const css = make('link', { rel: 'stylesheet', href: '/r/5b73a9cef1/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
 root.append(css, dialog)
 
 export async function open(from, which) {

@@ -5,7 +5,7 @@ const FRAME = '/feedback/', here = '?on=' + encodeURIComponent(location.pathname
 if (location.pathname !== FRAME && window.top === window && !document.getElementById('fb-button')) {
     const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, can = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)
     const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
-    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/d94dde9a82/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
+    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/5b73a9cef1/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
     const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, textContent: 'Messages' }); document.body.append(open)
     if (can) {
         let pane, frame
