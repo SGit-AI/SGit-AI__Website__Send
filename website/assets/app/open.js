@@ -105,14 +105,19 @@ const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
             document.querySelector('main').append(f)
         }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, 'Ready: this page opens a picture with no connection too.')) }).catch(() => {})
 }, 3000))
-/** Online, the page for secrets is loaded. With no connection the hidden frame of it shows the secret, which it takes from the note of this tab; the text is
- *  never shown on this page itself. When the frame is not there, the note waits, and the person is told to open the picture again once online. */
-function toSecretPage(words) {
-    if (navigator.onLine) { status(el.prog, words); location.href = '/secret/'; return }
-    const f = document.getElementById('secret-frame')
-    if (!f?.dataset.ready) return status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
-    el.box.replaceChildren(); status(el.prog, ''); f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })          // what was opened in sight, as on /secret/ after a change of page
+/** Where a secret that needs no key of this browser is shown: never on this page itself (Issues__Send #749, security 29 Dec). A secret that opens with nothing is
+ *  shown in the hidden frame of the page for secrets as soon as that is there, online too: one way, and no change of page that a weak connection can break.
+ *  A secret with a passphrase goes to /secret/ itself, so that the words are typed under a page that can talk to nobody; only when our host does not answer
+ *  within 2 s (a small picture of ours, which needs no other policy) does it take the frame. With neither, the note waits and the person is told to open it again. */
+async function toSecretPage(words, opens) {
+    const f = document.getElementById('secret-frame'), ready = !!f?.dataset.ready
+    if (ready && opens === 'open') return inFrame(f)
+    if (navigator.onLine && await answers()) { status(el.prog, words); location.href = '/secret/'; return }
+    if (ready) return inFrame(f)
+    status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
 }
+function inFrame(f) { el.box.replaceChildren(); status(el.prog, ''); f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }) }          // what was opened in sight, as on /secret/ after a change of page
+const answers = () => new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(false), 2000); i.onload = () => { clearTimeout(t); ok(true) }; i.onerror = () => { clearTimeout(t); ok(false) }; i.src = `/assets/icon.svg?${Date.now()}` })          // does our host answer now? navigator.onLine can say yes with no connection
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
 document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })
@@ -186,7 +191,7 @@ async function pairHere(bytes, file, want) {
     const { sealed, inner, mark } = r.joined
     if (!inner) {
         if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')
-        return toSecretPage('This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there')
+        return toSecretPage('This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there', 'open')          // the halves of a pair are of the open kind
     }
     try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
     const text = send.secret.toText(sealed)
@@ -268,7 +273,7 @@ async function secret(sealed, noun, current) {
     const place = h('div', { id: 'unlock' }), { opens, ended } = send.secret.inspect(send.secret.fromText(sealed)), person = opens === 'person'
     if (!person && !ended && leaveNote(sealed, noun, noun === 'picture' && small(given))) {
         history.replaceState(null, '', location.pathname)       // an old link is not in the history either
-        return toSecretPage('It opens on our page for secrets, which can talk to nobody. Going there…')
+        return toSecretPage('It opens on our page for secrets, which can talk to nobody. Going there…', opens)
     }
     head('Somebody sent you a secret', '')
     if (!ended) el.box.replaceChildren(h('h2', { class: 'o-given-only' }, 'Somebody sent you a secret'), h('p', {}, person ? 'It is encrypted for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)

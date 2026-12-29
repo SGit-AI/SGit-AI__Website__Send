@@ -306,3 +306,17 @@ test('the frame of the page for secrets acts on one signal from its parent only:
     await other.waitForTimeout(300); assert.equal(await f2.evaluate(() => document.querySelector('#read:not([hidden])')), null)
     await v.context.close()
 })
+test('a phone that says it is online and is not: a secret that opens with nothing is shown in the frame, online or not, with no change of page', async () => {
+    const v = await visitor(), { page } = v; await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT })
+    await v.context.route('**/*', r => r.abort()); assert.equal(await page.evaluate(() => navigator.onLine), true)          // every request refused, and the browser still says online
+    await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg')); await page.waitForSelector('#secret-frame.shown', { timeout: WAIT })
+    await page.frameLocator('#secret-frame').locator('#read-text').waitFor({ timeout: WAIT }); assert.ok(page.url().endsWith('/open/'), 'no change of page'); await v.context.close()
+})
+test('a secret with a passphrase goes to /secret/ itself when our host answers, and takes the frame only when it does not (security, 29 Dec)', async () => {
+    const lake = await old('secret-passphrase-lake.jpg')
+    const a = await visitor(); await a.page.goto(origin + '/open/'); await a.page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT })
+    await a.page.setInputFiles('#open-picture', lake); await a.page.waitForURL('**/secret/', { timeout: WAIT }); await a.page.waitForSelector('#phrase', { timeout: WAIT }); await a.context.close()
+    const b = await visitor(), { page } = b; await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT })
+    await b.context.route('**/*', r => r.abort()); await page.setInputFiles('#open-picture', lake); await page.waitForSelector('#secret-frame.shown', { timeout: WAIT })
+    await page.frameLocator('#secret-frame').locator('#phrase').waitFor({ timeout: WAIT }); assert.ok(page.url().endsWith('/open/')); await b.context.close()
+})
