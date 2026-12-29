@@ -2,7 +2,7 @@
 
 > send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.
 
-*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.51 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,10 +14,10 @@ It needs git, and Node 20.19 or newer, or 22.7 or newer. It needs no packages an
 
 ## Get the code, once
 
-The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.50:
+The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.51:
 
 ```
-git clone --depth 1 --branch v0.2.50 \
+git clone --depth 1 --branch v0.2.51 \
     --filter=blob:none --sparse \
     https://github.com/SGit-AI/SGit-AI__Website__Send \
     send-site
@@ -43,7 +43,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-1f7667c70f74b45973159045b8bf9fe1b2e0dba8
+96c885ab25c30e5e812ba41e1214019cec16a743
 1d9d16dba0e2e2ced683e5485ebe67e598785e27
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f

@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.51",
+      "date": "2026-12-29",
+      "kind": "fix",
+      "title": "Two small repairs, so that v0.2.50 can go live",
+      "notes": "Everything of v0.2.49 and v0.2.50 comes with this version: the three steps after sending, answers in Messages, the access key where you need it, and a text for one person that is never lost. Repaired: Save the picture stays in sight after the picture was copied (issue 839), and the form keeps its room while a second photo is looked at (issue 749)."
+    },
+    {
       "version": "v0.2.50",
       "date": "2026-12-29",
       "kind": "feature",
