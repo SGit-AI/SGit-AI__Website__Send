@@ -93,8 +93,12 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their public key' : 'The picture with their public key'
     }
     /** Words in the box for a key are somebody's message more often than a key: they are never thrown away, they go to the message (Issues__Send #844). */
-    const wordy = t => /\s\S+\s/.test(t.trim()) && !/-----BEGIN|#\s*to\./.test(t)
-    function rescue() { const t = box.value; if (t.trim() && !recipient && !refused && wordy(t)) onText(t) }
+    /** A private key, in any of its forms, before anything is moved: as it is, and with the escapes of JSON read (security, #844). */
+    const privateIn = t => { const look = x => /-----BEGIN [A-Z ]*PRIVATE KEY/.test(x) || /\bprivate\.[\w-]{20}/.test(x) || (/"kty\\*"\s*:/.test(x) && /"d\\*"\s*:/.test(x)); if (look(t)) return true; try { return look(JSON.stringify(JSON.parse(t))) } catch { return false } }
+    const wordy = t => /\s\S+\s/.test(t.trim()) && !/-----BEGIN|#\s*to\./.test(t) && !privateIn(t)
+    /** A private key in the box is taken out, and nothing of it is kept or moved. */
+    const refuse = () => { box.value = ''; refused = true; say(box, said, 'error', 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their public key.') }
+    function rescue() { const t = box.value; if (!t.trim() || recipient || refused) return; if (privateIn(t)) return refuse(); if (wordy(t)) onText(t) }
     async function choosePerson(fingerprint) {
         rescue(); nobody(); box.value = ''; say(box, said, '')
         const mine = latest, c = people.find(p => p.fingerprint === fingerprint)
@@ -156,7 +160,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
             if (e.code === 'EPRIVATE') { box.value = ''; refused = true }                   // it does not belong here, and we do not keep it
             const words = e.code !== 'EPRIVATE' && wordy(box.value)
             say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their public key.' : e.code ? e.message : 'We could not read this key.',
-                ...(words ? [' ', button('This is my message: move it', () => { const t = box.value; box.value = ''; say(box, said, ''); onText(t) }, 'secondary', { id: 'move-message' })] : []))
+                ...(words ? [' ', button('This is my message: move it', () => { const t = box.value; if (privateIn(t)) return refuse(); box.value = ''; say(box, said, ''); onText(t) }, 'secondary', { id: 'move-message' })] : []))
         }
     }
     box.addEventListener('input', () => { waiting = take() })
