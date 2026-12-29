@@ -283,6 +283,7 @@ export async function cardHere({ send, box, plain = false }) {          // plain
         if (plain) return box.replaceChildren(h('div', { class: 'as-picture', id: 'swap-picture' }, made.canvas), ...handOut(made, says, { share: 'share-card', copy: 'copy-card', save: 'save-card' }).filter(Boolean), says,
             h('p', { class: 'muted', id: 'swap-card-name' }, `It says ${k.name}. You can change your name in the `, h('a', { href: '/login/' }, 'User area'), '.'))
         box.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, h('p', { id: 'swap-card-name' }, `It says ${k.name}. To change the name, or to swap keys, press Swap keys with somebody on `, h('a', { href: '/send/' }, 'the page that sends'), '.'), backupLine(send)))
+        for (const [id, words] of [['share-card', 'Share the card'], ['copy-card', 'Copy the card'], ['save-card', 'Save the card']]) { const b = box.querySelector(`#${id}`); if (b) b.textContent = words }          // the picture of the public key stands on this page too, with the same three buttons (Issues__Send #776)
     } catch (e) { status(says, e.message, 'error') }
 }
 

@@ -4,7 +4,7 @@
  "A new key can mean a new computer. It can also mean that somebody else wants to read what you send. Call them, and compare the longer text, before you use it.": "Uma chave nova pode querer dizer um computador novo. Também pode querer dizer que outra pessoa quer ler o que envias. Liga-lhe, e comparem o texto mais comprido, antes de a usares.",
  "An e-mail address stands on every picture of your key, for everybody who sees it.": "Um endereço de e-mail fica em cada imagem da tua chave, à vista de quem a vir.",
  "Everybody can read this. Made-up content only.": "Toda a gente pode ler isto. Só coisas inventadas.",
- "It says {}. To change the name, or to swap keys, press Swap keys with somebody on": "Diz {!}. Para mudares o nome, ou para trocares chaves, carrega em Trocar chaves com alguém em",
+ "It says {}. To change the name, or to swap keys, press Swap keys with somebody on": "Diz {!}. Para mudares o nome ou trocares chaves, carrega em «Trocar chaves com alguém» na",
  "It stands on the picture of your key. A made-up name is fine.": "Fica na imagem da tua chave. Pode ser um nome inventado.",
  "Keep both": "Ficar com as duas",
  "Keep both: {}, with this key too": "Ficar com as duas: {!}, também com esta chave",
@@ -29,5 +29,6 @@
  "Your card has the name of this persona. If you change that name, new cards say the new one; contacts keep the name that they gave you.": "O teu cartão tem o nome desta persona. Se mudares esse nome, os novos cartões dizem o novo; os contactos guardam o nome que te deram.",
  "Your key, as a picture": "A tua chave, numa imagem",
  "Yours is": "A tua é",
+ "the page that sends": "página de envio",
  "{} is a": "{!} é um"
 }
