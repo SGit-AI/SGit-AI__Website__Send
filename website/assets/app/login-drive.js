@@ -112,9 +112,10 @@ async function draw({ said = '' } = {}) {
         part || h('section', { id: 'from-drive-part' }, h('h2', {}, TO_DRIVE), risk(),
             h('h3', {}, 'Start a new persona there'), h('p', {}, googleButton('Continue with Google', startInDrive, { id: 'start-drive' })),
             h('h3', {}, 'I have one there already'), h('p', {}, googleButton('Sign in with Google', fromDrive, { id: 'from-drive' })), h('ul', { id: 'drive-files' }),
+            h('h3', {}, 'Or keep it in this browser'), h('p', {}, 'Then no other site and nobody at Google can read it. It is only on this device.'), h('p', { class: 'row-actions' }, h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/`, id: 'browser-instead' }, 'Keep it in this browser instead')),
             h('p', {}, h('a', { href: `${HERE_LANG}/learn/google-drive/`, id: 'why-google' }, 'Why Google Drive?'))),
         part && account.drive ? h('p', { class: 'row-actions' }, button('Delete it here and in Google Drive', () => bothGone(account, t => status(box.querySelector('#drive-says'), t, 'error')), 'danger', { id: 'delete-both' })) : '',
-        part ? '' : says, h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
+        part ? h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')) : says)          // with no persona yet, "Keep it in this browser instead" leads there
     const line = box.querySelector('#drive-says'); if (Array.isArray(said)) { status(line, '', 'ok'); tellParts(line, said) } else if (said) status(line, said, 'ok')
 }
 draw()
