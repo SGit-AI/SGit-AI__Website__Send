@@ -45,7 +45,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         status(progress, ''); counted(mine.length)
         if (!mine.length && identity) { await firstKey(send); return draw() }          // every identity has a key from its first second, a tab's too, made again in each page (#605, principle 4)
         if (!mine.length) return start()
-        for (const k of mine) k.compare = await send.keys.compareText((await send.keys.readPublicKey(k.publicText)).publicKey)
+        for (const k of mine) k.compare = await numberOf(send, k)
         const [first, ...older] = mine
         box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'tab-only' }, 'This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.') : '', newest(first, offered), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
     }
@@ -57,6 +57,10 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     const numbers = k => [compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
         k.card && h('p', { id: 'swapped-compare' }, 'Did you swap keys with them? Then compare the number beside their name in ', h('a', { href: '/contacts/' }, 'your contacts'), '. They see the same one.')].filter(Boolean)
+async function numberOf(send, k) {
+    if (k.card) try { return (await (await import('../secret/key-card.mjs')).readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).compare } catch { /* then the key alone */ }
+    return send.keys.compareText((await send.keys.readPublicKey(k.publicText)).publicKey)
+}
     function withName() {
         const place = h('div', { id: 'named-picture' }); import('./swap.js').then(m => m.cardHere({ send, box: place, plain: k => keyFileName(k.name, k.fingerprint) })).catch(e => place.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e)))); return place
     }
