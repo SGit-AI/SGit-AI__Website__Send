@@ -1,7 +1,7 @@
 /* secret/key-card.mjs, with its comments: website/assets/secret/key-card.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 
 export const VERSION = 2, CARD = 'card.', ANSWER = 'answer.', SIGN_P256 = 1, RECORD_VERSION = 1, ANSWER_VERSION = 1, SIGNING_TEMPLATE = 'signing-key'
-import { nameOk } from './name-rule.mjs'          // the same rule as the name of an identity (security round 233)
+import { nameOk, readName } from './name-rule.mjs'          // the same rule as the name of an identity (security round 233)
 export const LIMITS = { name: 64, mailbox: 150, card: 1100, answer: 1500, record: 600, fileName: 255, kind: 100, future: 2 * 86400 }
 const DOMAIN = { card: 'send.sgit.ai card v2\n', compare: 'send.sgit.ai compare v2\n', pair: 'send.sgit.ai pair v1\n', answer: 'send.sgit.ai answer v1\n', record: 'send.sgit.ai signed v1\n' }
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, SIGN = { name: 'ECDSA', hash: 'SHA-256' }, RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }
@@ -75,7 +75,7 @@ export async function readCard(bytes, { now = Date.now() } = {}) {
     if (at !== bytes.length - 64) refuse('damaged')
     let name, mailbox = null
     try { name = new TextDecoder('utf-8', { fatal: true }).decode(nameBytes) } catch { refuse('name') }
-    cleanName(name); if (mailBytes) mailbox = cleanMailbox(String.fromCharCode(...mailBytes))
+    name = readName(name); if (!name) refuse('name'); if (mailBytes) mailbox = cleanMailbox(String.fromCharCode(...mailBytes))          // a card made before the rule still opens, without what nobody sees in its name
     if (made > now + LIMITS.future * 1000) refuse('date')
     const encryptKey = await subtle().importKey('spki', encSpki, RSA, true, ['encrypt']).catch(() => refuse('keys'))
     if (encryptKey.algorithm.modulusLength !== 4096 || !same(encryptKey.algorithm.publicExponent, Uint8Array.of(1, 0, 1))) refuse('keys')

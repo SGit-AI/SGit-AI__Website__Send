@@ -101,9 +101,17 @@ describe('accounts: which one, where its things are, and its end', () => {
         A.use(b.id, { local, session: two }); assert.equal(A.current({ local, session: two, now: T0, idb: db }).id, b.id); assert.throws(() => A.use('nobody', { local, session: two }), e => e.code === 'ENONE')
         const t = A.start('tab', { local, session: new Store(), now: T0 }); assert.equal(A.list(local).some(x => x.id === t.id), false, 'a tab persona is not in the list of this browser')
     })
+    test('a name holds nothing that nobody sees; a name with an emoji stays; a name from before still opens, without them', async () => {
+        const R = await import(path.join(import.meta.dirname, '../website/assets/secret/name-rule.mjs'))
+        for (const c of ['\u{e0041}', '\u{e0001}', '\u{e007f}', '\ufe0f', '\ufe00', '\u{e0100}', '\u034f', '\u115f', '\u1160', '\u3164', '\uffa0', '\ufff9', '\ufffa', '\ufffb', '\u200b', '\u200d', '\u2060', '\ufeff', '\u00ad', '\ue000']) {
+            const n = `An${c}a`; assert.equal(R.nameOk(n), false, JSON.stringify(n)); assert.equal(R.fits(n), 'Ana', JSON.stringify(n)); assert.equal(R.readName(n), 'Ana', 'one from before opens: ' + JSON.stringify(n))
+        }
+        assert.equal(R.nameOk('Ana \u{1F98A}'), true, 'an emoji is a name'); assert.equal(R.fits('Ana \u2764\ufe0f'), 'Ana \u2764', 'its variation selector goes'); assert.equal(R.fits('\u{1F468}\u200d\u{1F469}'), '\u{1F468}\u{1F469}', 'its joiner goes')
+        assert.equal(R.readName('A\u202ena'), '', 'what was refused before is refused still'); assert.equal(R.readName('A\u0000na'), '')
+    })
     test('one rule for a name: accounts.mjs gives what key-card.mjs takes, from the same module (security round 233)', async () => {
         const R = await import(path.join(import.meta.dirname, '../website/assets/secret/name-rule.mjs')); assert.equal(A.fits, R.fits, 'the same function')
-        const parts = ['a', 'Z', ' ', '\t', '\u0301', '\u00e9', '\u0436', '\u{1F98A}', '\u202e', '\u200f', '\u2028', '\u061c', '\u0000', '\u4e2d']
+        const parts = ['a', 'Z', ' ', '\t', '\u0301', '\u00e9', '\u0436', '\u{1F98A}', '\u202e', '\u200f', '\u2028', '\u061c', '\u0000', '\u4e2d', '\u{e0041}', '\ufe0f', '\u3164', '\u200d']
         let seed = 7; const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647
         for (let i = 0; i < 2000; i++) { const t = Array.from({ length: 1 + Math.floor(next() * 70) }, () => parts[Math.floor(next() * parts.length)]).join(''), n = R.fits(t); assert.ok(n === '' || R.nameOk(n), JSON.stringify(t)) }
     })

@@ -35,14 +35,14 @@ async function person(name, more = {}) {
     return { pair, signing, bytes, read: await card.readCard(bytes) }
 }
 let ana, ben, mal
-before(async () => { [ana, ben, mal] = await Promise.all([person('Ana Made-Up', { mailbox: 'm.' + 'x'.repeat(148) }), person('Ben 👩‍💻'), person('Ana Made-Up')]) })
+before(async () => { [ana, ben, mal] = await Promise.all([person('Ana Made-Up', { mailbox: 'm.' + 'x'.repeat(148) }), person('Ben 🦊'), person('Ana Made-Up')]) })
 
 describe('the card', () => {
     test('there and back, with its name, both fingerprints as sgit writes them, and one text to compare', async () => {
         const r = ana.read
         assert.equal(r.name, 'Ana Made-Up'); assert.equal(r.mailbox.length, 150); assert.ok(ana.bytes.length <= card.LIMITS.card, String(ana.bytes.length))
         assert.equal(r.fingerprint, await send.keys.fingerprint(ana.pair.publicKey)); assert.match(r.signingFingerprint, /^sha256:[0-9a-f]{16}$/)
-        assert.match(r.compare, /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/); assert.equal(ben.read.name, 'Ben 👩‍💻')
+        assert.match(r.compare, /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/); assert.equal(ben.read.name, 'Ben 🦊')
         console.log(`# a card is ${ben.bytes.length} bytes, ${ana.bytes.length} with a mailbox of 150`)
     })
     test('a changed letter anywhere is refused', async () => {
@@ -56,7 +56,7 @@ describe('the card', () => {
         await refused(card.readCard(ana.bytes.subarray(0, 400)), 'damaged'); await refused(card.readCard(new Uint8Array(card.LIMITS.card + 1)), 'damaged')
         const newer = ana.bytes.slice(); newer[0] = 3; await refused(card.readCard(newer), 'newer')
         await refused(card.readCard(ana.bytes, { now: Date.now() - 3 * 86400e3 }), 'date')
-        for (const name of ['', ' Ana', 'Ana\u202eniD', 'Ana\nBen', 'x'.repeat(65), 'e\u0301']) await refused(card.makeCard({ encryptKey: ana.pair.publicKey, signing: ana.signing, name }), 'name')
+        for (const name of ['', ' Ana', 'Ana\u202eniD', 'Ana\nBen', 'x'.repeat(65), 'e\u0301', 'Ben \u{1F469}\u200d\u{1F4BB}', 'An\u{e0041}a', 'An\u3164a']) await refused(card.makeCard({ encryptKey: ana.pair.publicKey, signing: ana.signing, name }), 'name')
     })
     test('another card with the same name is told apart: other keys, another text to compare', () => {
         assert.equal(mal.read.name, ana.read.name); assert.notEqual(mal.read.compare, ana.read.compare)
@@ -72,7 +72,7 @@ describe('one text to compare for the two of them', () => {
     test('both sides get the same text, in either order; a person in the middle gives two different ones', async () => {
         const ab = await card.pairCompare(ana.read, ben.read); assert.deepEqual(ab, await card.pairCompare(ben.read, ana.read))
         assert.equal(ab.length, 8); assert.ok(ab.every(g => /^\d{5}$/.test(g)), '40 digits in 8 groups of 5: 128 bits, nothing cut off')
-        const [m1, m2] = await Promise.all([person('Ben 👩‍💻'), person('Ana Made-Up')])          // Mal: towards Ana a card named Ben, towards Ben a card named Ana
+        const [m1, m2] = await Promise.all([person('Ben 🦊'), person('Ana Made-Up')])          // Mal: towards Ana a card named Ben, towards Ben a card named Ana
         const anaSees = await card.pairCompare(ana.read, m1.read), benSees = await card.pairCompare(m2.read, ben.read)
         assert.notDeepEqual(anaSees, benSees, 'read to each other on a call, they differ')
     })
@@ -84,7 +84,7 @@ describe('"Answer with my key"', () => {
     test('opens only for the person who asked, with the other card and the number', async () => {
         assert.ok(answer.bytes.length + card.ANSWER.length <= card.LIMITS.answer, String(answer.bytes.length))
         const got = await card.openAnswer({ send, bytes: answer.bytes, me: ana.read, privateKey: ana.pair.privateKey })
-        assert.equal(got.card.name, 'Ben 👩‍💻'); assert.equal(got.card.compare, ben.read.compare); assert.deepEqual(got.ask, answer.ask)
+        assert.equal(got.card.name, 'Ben 🦊'); assert.equal(got.card.compare, ben.read.compare); assert.deepEqual(got.ask, answer.ask)
         console.log(`# an answer is ${answer.bytes.length + card.ANSWER.length} bytes of 1,500`)
     })
     test('an answer meant for somebody else is refused before anything is opened, also when it is for their card with my name', async () => {
@@ -96,7 +96,7 @@ describe('"Answer with my key"', () => {
     })
     test('an answer to a card of version 1 (no key that signs, no id) opens for the owner of that key, and for nobody else', async () => {
         const old = { encSpki: ana.read.encSpki, encryptKey: ana.pair.publicKey }, a = await card.makeAnswer({ send, mine: ben.bytes, to: old })
-        const got = await card.openAnswer({ send, bytes: a.bytes, me: ana.read, privateKey: ana.pair.privateKey }); assert.equal(got.card.name, 'Ben 👩‍💻')
+        const got = await card.openAnswer({ send, bytes: a.bytes, me: ana.read, privateKey: ana.pair.privateKey }); assert.equal(got.card.name, 'Ben 🦊')
         await refused(card.openAnswer({ send, bytes: a.bytes, me: mal.read, privateKey: mal.pair.privateKey }), 'forOther')
     })
     test('an answer to a card with a large mailbox still fits a picture', async () => {

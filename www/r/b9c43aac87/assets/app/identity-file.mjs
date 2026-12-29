@@ -1,6 +1,6 @@
 /* app/identity-file.mjs, with its comments: website/assets/app/identity-file.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 import { readCard } from '../secret/key-card.mjs'
-import { nameOk, fits } from '../secret/name-rule.mjs'
+import { readName, fits } from '../secret/name-rule.mjs'
 import { ENDPOINTS } from './api.js'
 
 export const FORMAT = 'send.sgit.ai identity', VERSION = 1, MOST = 5 * 1024 * 1024
@@ -73,7 +73,7 @@ export async function read({ send, text: given }) {
     if (!f || typeof f !== 'object' || f.format !== FORMAT) throw fault('EFORMAT')
     if (f.version !== VERSION) throw fault(Number.isInteger(f.version) && f.version > VERSION ? 'ENEWER' : 'EFORMAT')
     const id = f.identity; need(id && typeof id === 'object' && text(id.name, 200) && ['never', 'day'].includes(id.ends) && iso(id.until ?? null))
-    if (!nameOk(id.name)) throw fault('ENAME')
+    const idName = readName(id.name); if (!idName) throw fault('ENAME')          // a file from before the rule still opens, without what nobody sees in the name
     need(Array.isArray(f.keys) && f.keys.length <= 50 && Array.isArray(f.contacts) && f.contacts.length <= 5000 && Array.isArray(f.sent ?? []) && Array.isArray(f.other ?? []))
     const keys = [], seen = new Set()
     for (const [i, k] of f.keys.entries()) { try {
@@ -91,7 +91,7 @@ export async function read({ send, text: given }) {
             try { const sd = unb64u(k.sign.private); signingKey = await subtle().importKey('pkcs8', sd, P256, true, ['sign']); sd.fill(0); signingPublic = await subtle().importKey('spki', unb64u(k.sign.public), P256, true, ['verify']) } catch { throw fault('EPAIR') }
             const probe2 = crypto.getRandomValues(new Uint8Array(32))
             if (!await subtle().verify(SIGN, signingPublic, await subtle().sign(SIGN, signingKey, probe2), probe2)) throw fault('EPAIR')
-            Object.assign(entry, { signingKey, signingPublic, name: id.name })
+            Object.assign(entry, { signingKey, signingPublic, name: idName })
         }
         if (k.card !== null && k.card !== undefined) {
             need(isB64u(k.card, 2000) && entry.signingKey)
@@ -114,5 +114,5 @@ export async function read({ send, text: given }) {
     const hosts = ENDPOINTS.map(x => x.endpoint)
     for (const [list, all] of [['sent', f.sent ?? []], ['other', f.other ?? []]]) for (const [i, e] of all.entries()) { try { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') } catch (x) { throw at(x, list, i) } }          // a file given to somebody else cannot point What you sent at another host (security round 239)
     const removed = f.removed ?? []; need(Array.isArray(removed) && removed.length <= 20000 && removed.every(r => r && ['contacts', 'sent', 'other'].includes(r.list) && text(r.id, 200) && iso(r.at) && r.at !== null))          // the markers of what was removed (piece E): a removal travels
-    return { identity: { name: id.name, ends: id.ends, until: id.until ?? null, look: id.look && typeof id.look === 'object' ? lookOf(id.look) : null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [], removed }
+    return { identity: { name: idName, ends: id.ends, until: id.until ?? null, look: id.look && typeof id.look === 'object' ? lookOf(id.look) : null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [], removed }
 }
