@@ -8,14 +8,15 @@
   "versions": [
     {
       "version": "v0.2.53",
-      "date": "2026-12-30",
+      "date": "2026-12-29",
       "kind": "feature",
       "title": "From a contact straight to the message, and a trial of personas in your Google Drive",
-      "notes": "Send to them, on a contact, opens with the person and one box, and the cursor in it (issue 844). A key card in the field for their key is taken with its name, not compared yet (issue 831). After sending, looking ahead at step 3 or stopping a share does not move the steps on (issue 839). The sign-in with Google has Google's own button, and a page says why Google Drive (issue 865). A trial, switched on in one browser at a time: a persona of Send kept in one's own Google Drive, to use on a second device (issue 605). A briefing with documents and no question begins with the documents (issue 857). The 62 pages in Portuguese have a preview picture of their own in a chat (issue 820). A test holds that a picture with a signed record arrives with every byte when it is sent as it is (issue 854)."
+      "notes": "Send to them, on a contact, opens with the person and one box, and the cursor in it (issue 844). A key card in the field for their key is taken with its name, not compared yet (issue 831). After sending, looking ahead at step 3 or stopping a share does not move the steps on (issue 839). The sign-in with Google has Google's own button, and a page says why Google Drive (issue 865). A trial, switched on in one browser at a time: a persona of Send kept in one's own Google Drive, to use on a second device (issue 605). A briefing with documents and no question begins with the documents (issue 857). The 62 pages in Portuguese have a preview picture of their own in a chat (issue 820). A test holds that a picture with a signed record arrives with every byte when it is sent as it is (issue 854). This page says at what time each version went live, in UTC."
     },
     {
       "version": "v0.2.52",
       "date": "2026-12-29",
+      "released": "2026-12-29T21:48Z",
       "kind": "feature",
       "title": "A briefing in one picture opens here, and files sent are counted by size and type",
       "notes": "A picture that holds several signed files, as our debriefs do, opens when it is dropped on the home page, on Send or on Open: slides with arrows, pictures and text, the name of who signed it from our own list of keys, and questions to answer. It is shown on a closed page that can reach nothing (issue 857). In Messages a debrief comes from the team, opens in the same way, and the answers go back as one signed message (issues 654 and 857). Files that are sent are counted by number, by a step of size, by type and by way: four counts that go out apart, at their own moments, with nothing that joins them to each other, to a visit or to a person. Never a name or an exact size. The page about counting says it in full (issue 853)."
@@ -23,6 +24,7 @@
     {
       "version": "v0.2.51",
       "date": "2026-12-29",
+      "released": "2026-12-29T19:02Z",
       "kind": "fix",
       "title": "Two small repairs, so that v0.2.50 can go live",
       "notes": "Everything of v0.2.49 and v0.2.50 comes with this version: the three steps after sending, answers in Messages, the access key where you need it, and a text for one person that is never lost. Repaired: Save the picture stays in sight after the picture was copied (issue 839), and the form keeps its room while a second photo is looked at (issue 749)."
@@ -44,6 +46,7 @@
     {
       "version": "v0.2.48",
       "date": "2026-12-29",
+      "released": "2026-12-29T15:26Z",
       "kind": "feature",
       "title": "A menu of six, and a page for skills",
       "notes": "The menu has six entries: Send, Open, Ideas, Skills, How it works and Prices (issue 676). English and Portuguese are one press away on every page, and the number of the version is always at the top. What is yours is under User area, and everything else is in the foot. Skills is a new page: what you can say to your own agent today, and the three skills that are coming (issue 824). The box on the home page fills its place on a tablet. The number that two people compare is the same for both of them now: Keys shows the number of the card (issue 833)."
@@ -64,7 +67,7 @@
     },
     {
       "version": "v0.2.45",
-      "released": true,
+      "released": "2026-12-29T13:19Z",
       "date": "2026-12-29",
       "kind": "feature",
       "title": "The first minute: a picture opens with no connection, and clearer first steps",
@@ -72,7 +75,7 @@
     },
     {
       "version": "v0.2.44",
-      "released": true,
+      "released": "2026-12-29T02:15Z",
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A file inside a picture in two pictures, two more use cases, and true words when a picture does not open",
@@ -80,7 +83,7 @@
     },
     {
       "version": "v0.2.43",
-      "released": true,
+      "released": "2026-12-28T22:49Z",
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A file in two pictures, several files on one page, and a clearer way to swap keys",
@@ -88,7 +91,7 @@
     },
     {
       "version": "v0.2.42",
-      "released": true,
+      "released": "2026-12-28T20:30Z",
       "date": "2026-12-28",
       "kind": "feature",
       "title": "Personas: change who you are from every page, and each has its own look",
@@ -96,7 +99,7 @@
     },
     {
       "version": "v0.2.41",
-      "released": true,
+      "released": "2026-12-28T18:08Z",
       "date": "2026-12-28",
       "kind": "feature",
       "title": "The user area, new: your name, and what you can do",
@@ -104,7 +107,7 @@
     },
     {
       "version": "v0.2.40",
-      "released": true,
+      "released": "2026-12-28T16:07Z",
       "date": "2026-12-28",
       "kind": "feature",
       "title": "Stay signed in to Google, and a card that stands still while you type",
@@ -112,56 +115,56 @@
     },
     {
       "version": "v0.2.39",
-      "released": true,
+      "released": "2026-12-28T14:39Z",
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A next step after opening, a better Tell us, and a name on your key",
       "notes": "The page says that a file inside a picture is not signed. After something opens there is one next step: make a card back, or send something back; and with nothing to open, one line leads to the card maker. A press of it on /open/ is counted, and nothing about what was opened (issue 606). The picture of a public key says whose key it is (issue 646). Tell us has one heading, and takes up to five pictures, pasted, dropped or chosen; a photo loses its place and time first (issues 228, 653). When no stop gets through, What you sent says so (issue 487). With large letters the link to the other language stays off the heading (issue 645). A promise changes: the notes of the counting are kept for as long as the site runs; notes sent before 29 December 2026 still go after 400 days."
     },
     {
-      "version": "v0.2.38", "released": true,
+      "version": "v0.2.38", "released": "2026-12-28T11:30Z",
       "date": "2026-12-28",
       "kind": "fix",
       "title": "Prices and more pages in Portuguese, and an identity that fits a phone",
       "notes": "Seven more pages of Use and For are in Portuguese, the prices among them (issue 581). The identity page and its Google Drive page lead to each other in the language of the page (issue 637), and the ways into an identity fit a phone with text twice as large (issue 638). The keyboard goes to the new name after a save, and back to its button after Keep this identity (issue 641). Three more tests: IDs that change their form, a file that a phone sent and a computer stops, and the counts on Keys in Portuguese."
     },
     {
-      "version": "v0.2.37", "released": true,
+      "version": "v0.2.37", "released": "2026-12-28T11:16Z",
       "date": "2026-12-28",
       "kind": "fix",
       "title": "An identity in Portuguese, and it is never called an account",
       "notes": "/pt/login/ is whole in Portuguese, and so are the photo tool and the card maker: every tool is (issue 581). An identity is called an identity on every page, and a test stops \"your account\" from coming back (issue 605). The UUID tool keeps the same IDs when only their form changes, the card maker keeps a title that you typed, and the row of tools works with text twice as large (issues 415, 525, 581). What you sent keeps the keyboard on the same file when another tab changes the list (issue 487). Keys names two more kinds of notes that this browser keeps (issue 509)."
     },
     {
-      "version": "v0.2.36", "released": true,
+      "version": "v0.2.36", "released": "2026-12-28T11:06Z",
       "date": "2026-12-28",
       "kind": "fix",
       "title": "Use cases, a game and tools in Portuguese, and small pictures for agents",
       "notes": "All the use cases, with the board game, and the tools but two are in Portuguese; a link in Portuguese that leads to a page in English says so (issues 581, 617). The programs for AI agents read a picture that a chat made small and saved as JPEG: they often said that they could not, of a picture that was good (issue 534). What you sent keeps the keyboard in its place when a file goes, when all are shown, and when nothing matches any more (issue 487). Keys says which identity a tab uses (issue 509). On Between agents one can type at once, also on a small phone (issue 620); the cards of the use cases fit with large text (issue 621); the board game leads the keyboard to the decision, and its last link keeps the language (issues 624, 625). The words that open a picture of the tools are never given to the translation of a browser."
     },
     {
-      "version": "v0.2.35", "released": true,
+      "version": "v0.2.35", "released": "2026-12-28T10:56Z",
       "date": "2026-12-27",
       "kind": "docs",
       "title": "Security in Portuguese, and what this browser keeps, again",
       "notes": "The page about security and From send.sgraph.ai to here are in Portuguese, and the second one is right again in English: it said that this site has no folders, secrets, viewers or gallery, and it has them (issue 581). On Keys, Refresh reads the list of what this browser keeps again in place, and says so when the browser does not let it look (issue 509). /admin/drive-check/ shows which files of Send a second device finds in a Google Drive, before an identity can be kept there. That part is built and switched off (issue 605). A newer push stops the tests of the older one (issue 534)."
     },
     {
-      "version": "v0.2.34", "released": true,
+      "version": "v0.2.34", "released": "2026-12-28T03:12Z",
       "date": "2026-12-27",
       "kind": "feature",
       "title": "Take an identity with you, as one file",
       "notes": "An identity can move: Take it with you, on Keys in the user area, saves one file with its keys, its contacts and what it sent, and From a file on the first page takes it in, in another browser too, as a new identity. The file is not encrypted: whoever has it is you, and it says so on its first line. An identity of one tab keeps its key across its pages now; what a closed tab leaves is deleted after 14 days, or at once with Sign out (issue 605). Remove everything also takes away the random number that counts visits, and the page says that the next page draws a new one. On the page about the letters that are the message, a press of the button to the next picture was lost when a slide stood still on its way, as on a busy phone: not any more (issue 534). Keys says that a new key can get a backup now, and no longer that it cannot, above the button that saves one (issue 581). When nobody answers, a picture, a PDF and a film say it in a whole sentence, in English and in Portuguese (issue 608). The bug bounty is in Portuguese (issue 581)."
     },
     {
-      "version": "v0.2.33", "released": true,
+      "version": "v0.2.33", "released": "2026-12-28T03:01Z",
       "date": "2026-12-27",
       "kind": "feature",
       "title": "An easier user area, cards with words, and examples to try",
       "notes": "The user area is easier (issue 605): no eight words, recovery code or passkey any more; Start in this browser makes your key at once and gives you a made-up name that you can change; the bar says User area and names the identity of each tab; Sign out keeps the identity in this browser, and Delete this identity is a button of its own; a card made in an identity takes its name, with no question; on Keys a key sealed with words from before is opened once with them and kept the new way, or removed and replaced with no words. Clearing this browser loses the key for good. The key of an identity is kept in a form that can be copied out, so that an identity will be able to move as a file, and the pages say what that risks. Where files are sent, somebody with no file at hand can try a made-up card, photo or text; it asks for no account (issue 605). The card creator can put the message in a large word with the drawing under it, or in words alone, and changing only the title of a card makes the picture again (issue 525). /pt/learn/ and its pages are in Portuguese: what a letter is and what it proves, how it works step by step, the letters that are the message with the descriptions of all 17 pictures, QR codes, and vaults with their keys. The link under an opened letter leads there. Security, From send.sgraph.ai to here, and the pages about weaknesses are still in English only (issue 581). On a slow connection a picture or a secret given to the home page could be lost on the way to the next page: not any more (issue 534). A file inside a picture is lost when a chat sends it as a photo, and the pages say so before you choose and after (issue 280). /use-cases/brief-a-board/ is a game in five short levels: swap keys with four invented people on a board, and brief each of them with real encryption."
     },
     {
-      "version": "v0.2.32", "released": true,
+      "version": "v0.2.32", "released": "2026-12-27T14:57Z",
       "date": "2026-12-27",
       "kind": "feature",
       "title": "A backup brings your card back too",
@@ -189,7 +192,7 @@
       "notes": "/pt/send/, /pt/keys/ and /pt/contacts/ are whole in Portuguese: your own key, its backup and the words, the keyring, the badges, everything removed from a browser, and the people you send to. The questions that the browser itself asks, as before a key is deleted, are in the language of the page too (issue 581). What you sent has \"Open\" beside \"Share again\" (issue 487). With the keyboard, Paste and \"or a folder\" do their own work, and no longer open the choice of a file; found by cg-1.send.design (issue 594). /pt/sent/, /pt/settings/ and /pt/vaults/ are whole in Portuguese: the list of what you sent, with the questions before a file is forgotten or stopped, your access key and the server, and a vault with its files. In such a question the name of a file, a person or a key always stays as it is (issue 581). Keys shows what this browser keeps, by its purpose and size, when you ask (issue 509). The site counts two more steps, and says so on What this site counts: one of our pictures was read, or a picture given to be opened could not be read; only the name of the step (issue 574). The trial's 27 checks of letters run on the site's own pages. Letters, as two new people found them live: a first letter in a browser with no key asks for your name and how long the key is kept, and takes the name you typed; under a letter not compared yet stand the number for both keys and We compared it; a card given a second time offers a letter too."
     },
     {
-      "version": "v0.2.28", "released": true,
+      "version": "v0.2.28", "released": "2026-12-27T10:40Z",
       "date": "2026-12-27",
       "kind": "feature",
       "title": "A key for one exchange, letters for agents, and the home page in Portuguese",
@@ -217,7 +220,7 @@
       "notes": "Swap keys with somebody asks what people should call you first, with a made-up name to take or change. A key card that you are given is kept in your contacts at once, not compared yet, and you can change what you call them. Your key page gives the card for swapping keys too. A press on Swap keys with somebody in the first seconds of the home page is no longer lost (issues 573 and 574)."
     },
     {
-      "version": "v0.2.24", "released": true,
+      "version": "v0.2.24", "released": "2026-12-27T01:29Z",
       "date": "2026-12-27",
       "kind": "fix",
       "title": "Your name on an answer, and clearer words when something does not open",
@@ -239,8 +242,8 @@
     },
     {"version": "v0.2.21", "date": "2026-12-27", "kind": "fix", "title": "The same tests, on fewer machines", "notes": "Nothing on the pages is different. Our tests run on ten machines and no longer on a hundred, begin when the quick checks are good, and stop at the first failure. Not one test is gone: a list says which there are, and a run fails when one is missing (issue 534)."},
     {
-      "version": "v0.2.20", "released": true,
-      "released": true,
+      "version": "v0.2.20", "released": "2026-12-26T23:59Z",
+      "released": "2026-12-26T23:59Z",
       "date": "2026-12-26",
       "kind": "feature",
       "title": "A secret in two pictures: the data, and its key",
@@ -275,14 +278,14 @@
       "notes": "Whoever copies a picture from a web page or a post often copies its address, and not the picture. Send said nothing then, or spoke of a chat. It says now what happened and what works: a screenshot of the picture, or Copy image on a computer. And when a screenshot has several cards in it, it says to tap one of them first (issue 525)."
     },
     {
-      "version": "v0.2.15", "released": true,
+      "version": "v0.2.15", "released": "2026-12-26T18:03Z",
       "date": "2026-12-26",
       "kind": "fix",
       "title": "Whoever gets a picture sees at once what to do with it",
       "notes": "A link to our page in a chat now shows a picture for the person who got something: there is a message inside, and this is where it opens. Before, it spoke to the person who sends, and showed a picture with a passphrase. Pictures and cards say now that they open at send.sgit.ai/open/, the page for whatever somebody got; the address on older pictures goes on working. The words of a card say open it here, because nobody can drop a picture on a phone. Under Tools, a card can be tried before it goes: one press opens it in a new tab as the friend will see it. And Copy the picture says what it does, also when the browser never answers (issues 525 and 522)."
     },
     {
-      "version": "v0.2.14", "released": true,
+      "version": "v0.2.14", "released": "2026-12-26T17:12Z",
       "date": "2026-12-26",
       "kind": "feature",
       "title": "Make a card with a message inside, for any occasion",
@@ -290,7 +293,7 @@
     },
     {
       "version": "v0.2.13",
-      "released": true,
+      "released": "2026-12-26T15:23Z",
       "date": "2026-12-26",
       "kind": "feature",
       "title": "A first account: one press, in this browser only",
@@ -298,7 +301,7 @@
     },
     {
       "version": "v0.2.12",
-      "released": true,
+      "released": "2026-12-26T14:24Z",
       "date": "2026-12-26",
       "kind": "fix",
       "title": "Signing out of Google ends it here, and not on your other devices",
@@ -348,7 +351,7 @@
     },
     {
       "version": "v0.2.5",
-      "released": true,
+      "released": "2026-12-26T11:00Z",
       "date": "2026-12-26",
       "kind": "fix",
       "title": "The programs for scripts ask for your access key, and never show it",
@@ -384,7 +387,7 @@
     },
     {
       "version": "v0.2.0",
-      "released": true,
+      "released": "2026-12-25T23:12Z",
       "date": "2026-12-25",
       "kind": "release",
       "title": "The first release: send a file, a folder or a password, encrypted, as a picture",
@@ -392,7 +395,7 @@
     },
     {
       "version": "v0.1.81",
-      "released": true,
+      "released": "2026-12-25T22:41Z",
       "date": "2026-12-25",
       "kind": "feature",
       "title": "A HEIC photo is shown where the browser can",
@@ -400,7 +403,7 @@
     },
     {
       "version": "v0.1.80",
-      "released": true,
+      "released": "2026-12-25T22:03Z",
       "date": "2026-12-25",
       "kind": "fix",
       "title": "A gallery that is easier to read and to use with the keyboard",
@@ -450,7 +453,7 @@
     },
     {
       "version": "v0.1.73",
-      "released": true,
+      "released": "2026-12-25T18:55Z",
       "date": "2026-12-25",
       "kind": "feature",
       "title": "A HEIC photo as a JPEG: built, not switched on yet",
@@ -458,7 +461,7 @@
     },
     {
       "version": "v0.1.72",
-      "released": true,
+      "released": "2026-12-25T18:20Z",
       "date": "2026-12-25",
       "kind": "fix",
       "title": "A file that opens on the home page has one title, and room",
@@ -480,7 +483,7 @@
     },
     {
       "version": "v0.1.69",
-      "released": true,
+      "released": "2026-12-25T17:48Z",
       "date": "2026-12-25",
       "kind": "feature",
       "title": "A HEIC photo loses its place too",
@@ -488,7 +491,7 @@
     },
     {
       "version": "v0.1.68",
-      "released": true,
+      "released": "2026-12-25T17:27Z",
       "date": "2026-12-25",
       "kind": "feature",
       "title": "Drive connected: which account your files go to",
@@ -503,7 +506,7 @@
     },
     {
       "version": "v0.1.66",
-      "released": true,
+      "released": "2026-12-25T15:55Z",
       "date": "2026-12-25",
       "kind": "fix",
       "title": "What you sent: two files with the same name are told apart",
@@ -574,7 +577,7 @@
     },
     {
       "version": "v0.1.56",
-      "released": true,
+      "released": "2026-12-25T10:27Z",
       "date": "2026-12-25",
       "kind": "feature",
       "title": "The tools hand on what they made, and a new tool makes UUIDs",
@@ -617,7 +620,7 @@
     },
     {
       "version": "v0.1.50",
-      "released": true,
+      "released": "2026-12-25T01:53Z",
       "date": "2026-12-25",
       "kind": "feature",
       "title": "swap keys with somebody in three messages, and on a phone the button to send is always in view",
@@ -632,7 +635,7 @@
     },
     {
       "version": "v0.1.48",
-      "released": true,
+      "released": "2026-12-25T00:14Z",
       "date": "2026-12-24",
       "kind": "feature",
       "title": "a file inside a picture: up to 20 MB, with no account and no server",
@@ -654,7 +657,7 @@
     },
     {
       "version": "v0.1.45",
-      "released": true,
+      "released": "2026-12-24T18:32Z",
       "date": "2026-12-24",
       "kind": "feature",
       "title": "start on the home page: send a file, a folder or a password, or open what you got",
@@ -669,7 +672,7 @@
     },
     {
       "version": "v0.1.43",
-      "released": true,
+      "released": "2026-12-24T11:24Z",
       "date": "2026-12-24",
       "kind": "feature",
       "title": "how our agents are governed, and what has been reviewed",
@@ -684,7 +687,7 @@
     },
     {
       "version": "v0.1.41",
-      "released": true,
+      "released": "2026-12-24T10:17Z",
       "date": "2026-12-24",
       "kind": "feature",
       "title": "the picture of your open lock in place of a link to receive",
@@ -748,7 +751,7 @@
     },
     {
       "version": "v0.1.32",
-      "released": true,
+      "released": "2026-12-23T23:35Z",
       "date": "2026-12-23",
       "kind": "feature",
       "title": "the designs of the home page in a pop-up, to show and to pick, and three new ones",
@@ -777,7 +780,7 @@
     },
     {
       "version": "v0.1.27",
-      "released": true,
+      "released": "2026-12-23T20:57Z",
       "date": "2026-12-23",
       "kind": "feature",
       "title": "contacts for demos first, a place for people and agents of other teams, and a team from a file",
@@ -785,7 +788,7 @@
     },
     {
       "version": "v0.1.26",
-      "released": true,
+      "released": "2026-12-23T19:34Z",
       "date": "2026-12-23",
       "kind": "fix",
       "title": "when something goes wrong, the pages say the right thing, and one link does not disturb the next",
@@ -821,7 +824,7 @@
     },
     {
       "version": "v0.1.21",
-      "released": true,
+      "released": "2026-12-23T15:15Z",
       "date": "2026-12-23",
       "kind": "feature",
       "title": "small tools: make a password, a passphrase or a key pair, and read a key",
@@ -843,7 +846,7 @@
     },
     {
       "version": "v0.1.18",
-      "released": true,
+      "released": "2026-12-23T13:43Z",
       "date": "2026-12-23",
       "kind": "fix",
       "title": "when something goes wrong, there is a page for it, and large text fits",
@@ -858,7 +861,7 @@
     },
     {
       "version": "v0.1.16",
-      "released": true,
+      "released": "2026-12-23T12:18Z",
       "date": "2026-12-23",
       "kind": "fix",
       "title": "no new links in the form river-cloud-3847",
@@ -866,7 +869,7 @@
     },
     {
       "version": "v0.1.15",
-      "released": true,
+      "released": "2026-12-23T10:41Z",
       "date": "2026-12-23",
       "kind": "feature",
       "title": "five designs of the home page to choose from, Prices answers first, and an honest size for files",
@@ -874,7 +877,7 @@
     },
     {
       "version": "v0.1.14",
-      "released": true,
+      "released": "2026-12-23T09:37Z",
       "date": "2026-12-23",
       "kind": "fix",
       "title": "a photo to send is not stopped any more, and the picture says how to open it",
@@ -910,7 +913,7 @@
     },
     {
       "version": "v0.1.9",
-      "released": true,
+      "released": "2026-12-22T23:52Z",
       "date": "2026-12-22",
       "kind": "feature",
       "title": "the prompt that brings another account into the team, on a page of the admin section",
@@ -918,7 +921,7 @@
     },
     {
       "version": "v0.1.8",
-      "released": true,
+      "released": "2026-12-22T23:30Z",
       "date": "2026-12-22",
       "kind": "feature",
       "title": "who it is for: the first two pages, for people who hand over logins and for AI agents",
@@ -926,7 +929,7 @@
     },
     {
       "version": "v0.1.7",
-      "released": true,
+      "released": "2026-12-22T23:22Z",
       "date": "2026-12-22",
       "kind": "feature",
       "title": "a new home page, the send box at its own address, and an admin page",
@@ -934,7 +937,7 @@
     },
     {
       "version": "v0.1.6",
-      "released": true,
+      "released": "2026-12-22T19:14Z",
       "date": "2026-12-22",
       "kind": "feature",
       "title": "a trial: send one secret as a picture, and open one that you got",
@@ -942,7 +945,7 @@
     },
     {
       "version": "v0.1.5",
-      "released": true,
+      "released": "2026-12-22T17:20Z",
       "date": "2026-12-22",
       "kind": "fix",
       "title": "the box for the vault's name appears with several files, and the site goes live only when the browser tests pass",
@@ -950,7 +953,7 @@
     },
     {
       "version": "v0.1.4",
-      "released": true,
+      "released": "2026-10-20T22:26Z",
       "date": "2026-10-20",
       "kind": "feature",
       "title": "Send, as storyboards: eight boards on two shelves, drawn in the browser by the storyboard kit",
@@ -958,7 +961,7 @@
     },
     {
       "version": "v0.1.3",
-      "released": true,
+      "released": "2026-10-20T22:09Z",
       "date": "2026-10-20",
       "kind": "docs",
       "title": "an article records the naming rule for the two kinds of API",
@@ -966,7 +969,7 @@
     },
     {
       "version": "v0.1.2",
-      "released": true,
+      "released": "2026-10-20T14:34Z",
       "date": "2026-10-20",
       "kind": "fix",
       "title": "the pin check leaves articles alone",
@@ -981,7 +984,7 @@
     },
     {
       "version": "v0.1.0",
-      "released": true,
+      "released": "2026-10-20T14:30Z",
       "date": "2026-10-20",
       "kind": "release",
       "title": "the first version of send.sgit.ai: send, open, vaults, keys and settings on the pinned API, with the explanations, the examples, the commercial model and three articles",

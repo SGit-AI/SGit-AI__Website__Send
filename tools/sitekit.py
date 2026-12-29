@@ -431,13 +431,15 @@ class Site:
             text = re.sub(r'`?(?<![\w.])(/(?:[a-z0-9-]+/)+)`?(?![\w.])', lambda m: keep(m[1], m[1]) if m[1] in pages else m[0], text)
             for k in sorted(words, key=len, reverse=True): text = re.sub(rf'(?<![\w-]){re.escape(k)}(?![\w-])', lambda m: keep(k, words[k]), text, count=1)
             return re.sub(r'\x00(\d+)\x00', lambda m: made[int(m[1])], text)
-        rows = ['| Version | Date | What changed, and why | The code |', '|---|---|---|---|']
+        rows = ['| Version | Date and time (UTC) | What changed, and why | The code |', '|---|---|---|---|']
         for i, v in enumerate(data):
             if not v['version'].startswith(f'v{line}.'): continue
             name, came = v['version'], next(data[k]['version'] for k in reversed(live) if k <= i)
             before = next((data[k]['version'] for k in live if k > i), None)
             code = (f"[{name}]({repo}/tree/{name})" + (f", [what changed]({repo}/compare/{before}...{name})" if before else '')) if i in live else f"with [{came}]({repo}/tree/{came})"
-            rows.append(f"| **{name}** | {v['date']} | **{v['title']}.** {linked(v['notes'])} | {code} |")
+            # "released" is the moment at which the deploy ended, in UTC. The newest one cannot know it before it is live: the page asks its own file (live-time.js).
+            at = v.get('released'); when = f"{at[:10]}, {at[11:16]}" if at else v['date']
+            rows.append(f"| **{name}** | {when} | **{v['title']}.** {linked(v['notes'])} | {code} |")
         return '\n'.join(rows)
 
     def reality_md(self):
