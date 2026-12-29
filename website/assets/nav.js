@@ -7,7 +7,8 @@
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
     document.addEventListener('touchstart', e => import('/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
-    var groups = [].slice.call(nav.querySelectorAll('.ni-has')), you = nav.querySelector('.ni-you')          // you: what is yours, in the bar itself at every width
+    // you: what is yours, in the bar itself at every width
+    var groups = [].slice.call(nav.querySelectorAll('.ni-has')), you = nav.querySelector('.ni-you')
     function set(group, open) {
         group.classList.toggle('open', open)
         if (small.matches) group.querySelector('.nl').setAttribute('aria-expanded', open ? 'true' : 'false')
@@ -29,7 +30,8 @@
     document.addEventListener('click', function (event) {
         var link = event.target.closest('nav.site .ni-has > .nl'), group = link && link.parentNode
         groups.forEach(function (g) { if (g !== group && g.classList.contains('open')) set(g, false) })
-        if (group && group === you && you.querySelector('[data-identity]')) return menu(false)          // a persona has its own menu, below
+        // a persona has its own menu, below
+        if (group && group === you && you.querySelector('[data-identity]')) return menu(false)
         if (group && small.matches) { if (group === you) menu(false); event.preventDefault(); set(group, !group.classList.contains('open')) }
         else if (group && finger.matches && !group.classList.contains('open')) { event.preventDefault(); group.classList.add('open') }
         else if (!event.target.closest('nav.site') || event.target.closest('nav.site a[href*="#"]')) menu(false)
@@ -63,14 +65,20 @@ if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userA
     document.documentElement.dataset.inside = 'yes'
     import('/assets/app/inside.js')
 }
-try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }          // feedback, where it is set up (Issues__Send #228)
+// feedback, where it is set up (Issues__Send #228)
+try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
+// /admin/timeline/, and never on a closed page, as /secret/ is (security): those count through a frame, with a script[data-count]
+function record() { try { if (!document.querySelector('script[data-count]') && localStorage.getItem('send.sgit.ai.recorder')) import('/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
+record(); addEventListener('storage', record)
 /* #605, #665: the bar names the persona of this tab (accounts.mjs), and the press opens the menu (app/persona-switch.mjs). */
 try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
     var idNow = idTab || (idChosen && (JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').filter(function (a) { return a.id === idChosen })[0]))
     var idLink = document.querySelector('a.nl.sign'), idMenu = function () { return idLink.hasAttribute('data-identity') }
-    if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)          // this tab keeps it
-    window.sendBar = function (name) {          // null: nobody
+    // this tab keeps it
+    if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)
+    // null: nobody
+    window.sendBar = function (name) {
         var pt = /^pt/.test(document.documentElement.lang), area = pt ? 'Persona' : 'User area', all = document.createElement('span'), says = name || (pt ? 'a tua persona' : 'your persona')
         all.setAttribute('translate', 'no'); all.textContent = says; idLink.replaceChildren(name === null ? area : all)
         var set = { 'aria-label': area + ': ' + says, role: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-identity': '', 'data-letters': (name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0].toUpperCase() }).join('') }
@@ -81,5 +89,12 @@ try {
         if (!idMenu() || e.ctrlKey || e.metaKey || e.shiftKey) return
         e.preventDefault(); import('/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
     })
+    // the code of the menu, all at once and before the press: fetched, not run
+    var idWarm = function () {
+        if (idMenu()) '/assets/persona.css /assets/app/persona-switch.mjs /assets/app/accounts.mjs /assets/app/persona-menu.mjs /assets/app/ui.js /assets/app/persona-look.mjs /assets/app/icons.mjs /assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
+            var l = document.createElement('link'); l.rel = i ? 'modulepreload' : 'preload'; if (!i) l.as = 'style'; l.href = f; document.head.append(l)
+        })
+    }
+    ;['pointerenter', 'touchstart', 'focus'].forEach(function (on) { idLink.addEventListener(on, idWarm, { passive: true, once: true }) })
     idLink.addEventListener('keydown', function (e) { if (e.key === ' ' && idMenu()) { e.preventDefault(); idLink.click() } })
 } catch (e) { /* no storage: no identity */ }

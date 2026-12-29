@@ -19,6 +19,7 @@
         { "title": "Debriefs", "href": "/admin/debriefs/" },
         { "title": "Another account", "href": "/admin/join/" },
         { "title": "Drive check", "href": "/admin/drive-check/" },
+        { "title": "Timeline", "href": "/admin/timeline/" },
         { "title": "All links", "href": "/admin/links/" }
       ]
     },
