@@ -7,12 +7,12 @@ async function copyFrom(pre, whole, b) {
     const was = whole.open; whole.open = true; getSelection().selectAllChildren(pre); let done = false; try { done = document.execCommand('copy') } catch { /* by hand */ }
     if (done) { getSelection().removeAllRanges(); whole.open = was } flash(b, done ? 'Copied' : 'Select and copy')
 }
-export function notes({ from, number, at, give = null }) {
+export function notes({ from, number, at, title = '', give = null }) {
     const said = [], pre = h('pre', { tabindex: '0' }), count = h('summary', {}), whole = h('details', {}, count, pre), idle = h('p', { class: 'muted' }, 'This says that you have seen it, and not that you agree.'), go = button(give ? 'I have seen it' : 'Copy my answers', () => { if (!give) return copyFrom(pre, whole, go); const r = reply(); if (r) give(r) }, ''), bar = h('div', { class: 'b-answers', role: 'region', 'aria-label': 'Your answers', hidden: !give }, whole, give && idle, go); let n = 0; whole.hidden = true
     const write = () => {
         const has = said.filter(a => a.picks.size || a.text), A = has.filter(a => a.need), M = has.filter(a => !a.need), words = a => [...a.picks, a.text].filter(Boolean).join('. '), many = (k, w) => k && `${k} ${w}${k > 1 ? 's' : ''}`
         if (give) go.textContent = has.length ? 'Send my answers' : 'I have seen it'; bar.hidden = !has.length && !give; whole.hidden = !has.length; idle.hidden = !!has.length; for (const a of said) a.mark?.(a.picks.size || a.text); count.textContent = [many(A.length, 'answer'), many(M.length, 'note')].filter(Boolean).join(', ')
-        pre.textContent = [`My answers to debrief ${number} of ${from} (${at}):`, ...A.map(a => `${a.need}. ${a.title}: ${words(a)}`), ...(M.length ? ['Notes:'] : []), ...M.map(a => `- ${a.where}, "${a.title}": ${words(a)}`)].join('\n')
+        pre.textContent = [`My answers to ${number ? `debrief ${number}` : title ? `"${title}"` : 'the picture'} of ${from} (${at}):`, ...A.map(a => `${a.need}. ${a.title}: ${words(a)}`), ...(M.length ? ['Notes:'] : []), ...M.map(a => `- ${a.where}, "${a.title}": ${words(a)}`)].join('\n')
     }
     const reply = () => check({ seen: true, picks: said.filter(a => a.need && (a.picks.size || a.text)).slice(0, MOST.picks).map(a => ({ id: a.id, ...(a.picks.size ? { pick: a.choices.indexOf([...a.picks][0]) } : {}), ...(a.text ? { text: a.text } : {}) })),
         notes: said.filter(a => !a.need && (a.picks.size || a.text)).slice(0, MOST.notes).map(a => ({ on: a.id, asks: ASKS.flatMap((x, i) => a.picks.has(x) ? [i] : []), ...(a.text ? { text: a.text } : {}) })) })
