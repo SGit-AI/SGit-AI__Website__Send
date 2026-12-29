@@ -9,7 +9,7 @@ import { icon } from './icons.mjs'
 import { tidyLook, freeColour, letters } from './persona-look.mjs'
 import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
-import { personasInDrive } from './google-config.js'
+import { personasInDrive } from './personas-in-drive.mjs'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 

@@ -3,7 +3,7 @@
  * Behind personasInDrive() of google-config.js: a trial. What passes between this page and /login/ goes by this browser's own stores of the
  * identity (identity-store.mjs, accounts.mjs), never by an address; this page never writes an identity to a file. */
 import { h, button, status, sure } from './ui.js'
-import { personasInDrive } from './google-config.js'
+import { personasInDrive } from './personas-in-drive.mjs'
 import { current, start, end, setDrive, RING, REMOVED } from './accounts.mjs'
 import { TO_DRIVE, db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 
