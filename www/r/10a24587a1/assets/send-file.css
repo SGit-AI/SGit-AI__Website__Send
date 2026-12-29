@@ -105,7 +105,7 @@
 @media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
 @media (max-width: 759px) { .swap-here .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
 #result:has(.give-steps) { container: after / inline-size; }
-main:has(> #result:not(.hidden) > .give-steps) > :is(.sg-lead, #result ~ *) { display: none; }          /* on /send/: only what comes next */
+main:has(> #result:not(.hidden) > .give-steps) > :is(.sg-lead, #result ~ :not(.badge-line)) { display: none; }          /* on /send/: only what comes next */
 main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted); font-size: 1rem; font-weight: 600; margin: 0 0 var(--sg-sp-2); }
 #result .sent-top h2 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 6px; }
 #result .sent-top h2:focus { outline: none; }
