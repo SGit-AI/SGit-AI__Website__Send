@@ -1062,6 +1062,12 @@
           "evidence": "`assets/secret/`, `tests/test_lang.mjs` (Issues__Send #212)"
         },
         {
+          "feature": "A menu of six entries, since v0.2.48, with English and Portuguese and the number of the version always in sight; and /skills/, a page that says what one can ask one's own agent to do",
+          "status": "live",
+          "since": "v0.2.48",
+          "evidence": "`website/site.json`, `pages/skills/`, `tests/test_home.mjs` (Issues__Send #676, #824)"
+        },
+        {
           "feature": "The first five minutes, and what to do when something goes wrong, in Portuguese, since v0.2.31: /pt/learn/start/, /pt/learn/problems/ and /pt/learn/problems/letter/, in the words that the buttons and messages have",
           "status": "shipped",
           "since": "v0.2.31",

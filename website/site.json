@@ -27,13 +27,34 @@
     "[The storyboards, as data](/storyboards/series.json): eight boards drawn by api.storyboards.sgit.ai; each has storyboard.json, bundle.json and its script as index.md"
   ],
   "tools": [
-    { "title": "Card", "href": "/tools/cards/" },
-    { "title": "Password", "href": "/tools/password/" },
-    { "title": "Passphrase", "href": "/tools/passphrase/" },
-    { "title": "Key pair", "href": "/tools/key-pair/" },
-    { "title": "Read a key", "href": "/tools/read-a-key/" },
-    { "title": "UUID", "href": "/tools/uuid/" },
-    { "title": "Photo", "href": "/tools/photo-data/" }
+    {
+      "title": "Card",
+      "href": "/tools/cards/"
+    },
+    {
+      "title": "Password",
+      "href": "/tools/password/"
+    },
+    {
+      "title": "Passphrase",
+      "href": "/tools/passphrase/"
+    },
+    {
+      "title": "Key pair",
+      "href": "/tools/key-pair/"
+    },
+    {
+      "title": "Read a key",
+      "href": "/tools/read-a-key/"
+    },
+    {
+      "title": "UUID",
+      "href": "/tools/uuid/"
+    },
+    {
+      "title": "Photo",
+      "href": "/tools/photo-data/"
+    }
   ],
   "nav": [
     {
@@ -41,60 +62,94 @@
       "href": "/send/",
       "items": [
         {
-          "title": "Send a file or a secret",
+          "title": "A file, a folder or a password",
           "href": "/send/"
-        },
-        {
-          "title": "Open what you got",
-          "href": "/open/"
         },
         {
           "title": "A secret as a picture",
           "href": "/secret/share/"
         },
         {
-          "title": "Vaults",
-          "href": "/vaults/"
+          "title": "A letter for one person",
+          "href": "/use-cases/write-to-each-other/"
         },
         {
-          "title": "Settings",
-          "href": "/settings/"
+          "title": "A card with a message inside",
+          "href": "/tools/cards/"
+        },
+        {
+          "title": "Vaults",
+          "href": "/vaults/"
         }
       ]
     },
     {
-      "title": "Use cases",
-      "href": "/use-cases/"
+      "title": "Open",
+      "href": "/open/"
     },
     {
-      "title": "Examples",
-      "href": "/examples/"
-    },
-    {
-      "title": "Keys",
-      "href": "/keys/",
+      "title": "Ideas",
+      "href": "/use-cases/",
       "items": [
         {
-          "title": "Your key, and the keyring",
-          "href": "/keys/"
+          "title": "Use cases",
+          "href": "/use-cases/"
         },
         {
-          "title": "What you sent",
-          "href": "/sent/"
+          "title": "Examples",
+          "href": "/examples/"
         },
         {
-          "title": "Your contacts",
-          "href": "/contacts/"
+          "title": "Tools",
+          "href": "/tools/"
+        },
+        {
+          "title": "Short answers",
+          "href": "/answers/"
+        },
+        {
+          "title": "Who it is for",
+          "href": "/for/"
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "href": "/skills/",
+      "items": [
+        {
+          "title": "What your agent can do",
+          "href": "/skills/"
+        },
+        {
+          "title": "Do it with your agent",
+          "href": "/use/with-your-agent/"
+        },
+        {
+          "title": "For agents",
+          "href": "/use/agents/"
+        },
+        {
+          "title": "Examples of code",
+          "href": "/use/"
+        },
+        {
+          "title": "The REST API",
+          "href": "/use/rest-api/"
+        },
+        {
+          "title": "Embed it in your site",
+          "href": "/use/embed/"
         },
         {
           "title": "Test agents, to try it",
           "href": "/test-agents/"
+        },
+        {
+          "title": "Open source, on GitHub",
+          "href": "https://github.com/SGit-AI/SGit-AI__Website__Send"
         }
       ]
-    },
-    {
-      "title": "Tools",
-      "href": "/tools/"
     },
     {
       "title": "How it works",
@@ -109,134 +164,22 @@
           "href": "/learn/"
         },
         {
-          "title": "The letters are the message",
-          "href": "/learn/letters/"
-        },
-        {
           "title": "Security",
           "href": "/learn/security/"
         },
         {
+          "title": "When something goes wrong",
+          "href": "/learn/problems/"
+        },
+        {
           "title": "Questions people ask first",
           "href": "/#help"
-        },
-        {
-          "title": "Vaults and keys",
-          "href": "/learn/vaults-and-keys/"
-        },
-        {
-          "title": "QR codes and friendly tokens",
-          "href": "/learn/qr-codes/"
-        },
-        {
-          "title": "From send.sgraph.ai to here",
-          "href": "/learn/from-sgraph/"
-        },
-        {
-          "title": "The storyboards",
-          "href": "/storyboards/"
-        },
-        {
-          "title": "Start here: Send a file. Keep the key.",
-          "href": "/storyboards/send-a-file/"
-        },
-        {
-          "title": "Every panel on one page",
-          "href": "/storyboards/all/"
-        },
-        {
-          "title": "The cast and the model sheet",
-          "href": "/storyboards/model-sheet/"
-        },
-        {
-          "title": "Who it is for",
-          "href": "/for/"
-        },
-        {
-          "title": "Freelancers, small web agencies, and the person who does IT for everybody else",
-          "href": "/for/handing-over-logins/"
-        },
-        {
-          "title": "You run one agent or several, and they make files that somebody needs",
-          "href": "/for/ai-agents/"
         }
       ]
     },
     {
       "title": "Prices",
       "href": "/use/pricing/"
-    },
-    {
-      "title": "Build",
-      "href": "/use/",
-      "items": [
-        {
-          "title": "Examples of code",
-          "href": "/use/"
-        },
-        {
-          "title": "The REST API",
-          "href": "/use/rest-api/"
-        },
-        {
-          "title": "Embed it in your site",
-          "href": "/use/embed/"
-        },
-        {
-          "title": "For agents",
-          "href": "/use/agents/"
-        }
-      ]
-    },
-    {
-      "title": "About",
-      "href": "/about/",
-      "items": [
-        {
-          "title": "About this site",
-          "href": "/about/"
-        },
-        {
-          "title": "Articles",
-          "href": "/articles/"
-        },
-        {
-          "title": "The brief, in full",
-          "href": "/about/brief/"
-        },
-        {
-          "title": "Brief corrections",
-          "href": "/about/corrections/"
-        },
-        {
-          "title": "Reality: what exists",
-          "href": "/about/reality/"
-        },
-        {
-          "title": "Version history",
-          "href": "/versions/"
-        },
-        {
-          "title": "The team",
-          "href": "/about/team/"
-        },
-        {
-          "title": "How our agents are governed",
-          "href": "/policy/"
-        },
-        {
-          "title": "What needs a human",
-          "href": "/about/needs/"
-        },
-        {
-          "title": "Participant disclosure",
-          "href": "/about/participant/"
-        }
-      ]
-    },
-    {
-      "title": "Admin",
-      "href": "/admin/"
     }
   ],
   "preview": {
@@ -247,14 +190,19 @@
   },
   "previews": [
     {
-      "pages": ["/learn/letters/"],
+      "pages": [
+        "/learn/letters/"
+      ],
       "image": "/assets/preview-letters.jpg",
       "width": 1200,
       "height": 630,
       "alt": "The letters are the message. An encrypted message, in a picture you can open. A card with the word Alice in large letters, made of small coloured squares."
     },
     {
-      "pages": ["/secret/", "/open/"],
+      "pages": [
+        "/secret/",
+        "/open/"
+      ],
       "image": "/assets/preview-open.jpg",
       "width": 1200,
       "height": 630,
@@ -316,6 +264,14 @@
         {
           "title": "Tools",
           "href": "/tools/"
+        },
+        {
+          "title": "What you sent",
+          "href": "/sent/"
+        },
+        {
+          "title": "Settings",
+          "href": "/settings/"
         }
       ]
     },
@@ -351,8 +307,24 @@
           "href": "/use/pricing/"
         },
         {
+          "title": "Who it is for",
+          "href": "/for/"
+        },
+        {
           "title": "As drawings",
           "href": "/storyboards/"
+        },
+        {
+          "title": "Vaults and keys",
+          "href": "/learn/vaults-and-keys/"
+        },
+        {
+          "title": "QR codes and friendly tokens",
+          "href": "/learn/qr-codes/"
+        },
+        {
+          "title": "The letters are the message",
+          "href": "/learn/letters/"
         }
       ]
     },
@@ -360,8 +332,16 @@
       "title": "Build with it",
       "items": [
         {
+          "title": "Skills",
+          "href": "/skills/"
+        },
+        {
           "title": "Examples of code",
           "href": "/use/"
+        },
+        {
+          "title": "The REST API",
+          "href": "/use/rest-api/"
         },
         {
           "title": "In your own site",
@@ -401,10 +381,48 @@
           "href": "/about/participant/"
         },
         {
+          "title": "The team",
+          "href": "/about/team/"
+        },
+        {
+          "title": "How our agents are governed",
+          "href": "/policy/"
+        },
+        {
+          "title": "What needs a human",
+          "href": "/about/needs/"
+        },
+        {
+          "title": "All designs",
+          "href": "/designs/"
+        },
+        {
           "title": "Admin",
           "href": "/admin/"
         }
       ]
+    }
+  ],
+  "yours": [
+    {
+      "title": "User area",
+      "href": "/login/"
+    },
+    {
+      "title": "Your key, and the keyring",
+      "href": "/keys/"
+    },
+    {
+      "title": "Your contacts",
+      "href": "/contacts/"
+    },
+    {
+      "title": "What you sent",
+      "href": "/sent/"
+    },
+    {
+      "title": "Settings",
+      "href": "/settings/"
     }
   ]
 }

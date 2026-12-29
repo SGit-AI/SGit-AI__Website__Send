@@ -121,14 +121,23 @@ def foot(url, root=ROOT):
     """The link to the same page in the other language, in the foot."""
     return ''.join(f'<a href="/{c}{url}?lang={c}" lang="{c}" hreflang="{c}" data-other>{html.escape(read(folder(root) / c / "settings.json")["name"])}</a> · ' for c in languages(root)) if url in whole(root) else ''
 
+def bar(url, here='en', root=ROOT):
+    """The languages at the top of every page, each with one press (Issues__Send #676). A page that has no version in the other language leads to the first page in it, and says so."""
+    def one(c):
+        name = 'English' if c == 'en' else read(folder(root) / c / 'settings.json')['name']; at = '' if c == 'en' else f'/{c}'
+        to = f'{at}{url}?lang={c}' if url in whole(root) else f'?lang={c}' if url in pages(root) else url if c == 'en' else f'{at}/?lang={c}'
+        return f'<a href="{html.escape(to)}" lang="{c}" hreflang="{c}" translate="no" aria-label="{html.escape(name)}" title="{html.escape(name)}"{" aria-current=" + chr(34) + "true" + chr(34) if c == here else ""}>{c.upper()}</a>'
+    label = 'Language' if here == 'en' else read(folder(root) / here / 'every-page.json')['Language']
+    return f'<div class="sg-lang" role="group" aria-label="{html.escape(label)}">' + ''.join(map(one, ['en', *languages(root)])) + '</div>'
+
 def write_pages(out, rewrite, preload, root=ROOT):
     """out/<language>/<page>/index.html, for every page that is whole. The words come from website/lang/. rewrite: gives an address of code this build's folder (tools/versions.py). preload: the lines for the modules of a page (tools/modules.py), because this one has more."""
     made = []
     for c in languages(root):
         for url in whole(root):
             english = f'<a href="{url}?lang=en" lang="en" hreflang="en" data-other>English</a>'
-            text = (out / url.strip('/') / 'index.html').read_text(encoding='utf-8'); text = re.sub(rf'<a href="/{c}{re.escape(url)}\?lang={c}"[^>]*data-other>[^<]*</a>', lambda m: '\0', text)
-            to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english)); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t.replace('</head>', preload(t) + '</head>', 1), encoding='utf-8'); made.append(f'/{c}{url}')
+            text = (out / url.strip('/') / 'index.html').read_text(encoding='utf-8'); text = re.sub(rf'<a href="/{c}{re.escape(url)}\?lang={c}"[^>]*data-other>[^<]*</a>', lambda m: '\0', text); text = re.sub(r'<div class="sg-lang".*?</div>', '\1', text)
+            to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english).replace('\1', bar(url, c, root))); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t.replace('</head>', preload(t) + '</head>', 1), encoding='utf-8'); made.append(f'/{c}{url}')
     return made
 
 def questions(root=ROOT):

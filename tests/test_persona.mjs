@@ -29,7 +29,7 @@ const at = page => page.evaluate(() => document.activeElement.dataset.personaId 
 
 test('the menu: the one of this tab first and marked, one press changes, a button beside each opens a new tab, and it leaves nothing behind', async () => {
     const { page: p, context } = await page()
-    await open(p, { current: 'b' }); assert.deepEqual(await p.locator('.persona-one b').allInnerTexts(), ['Work', 'Quiet Heron', 'Amber Fox']); assert.equal(await p.locator('[aria-current=true]').innerText().then(t => t.includes('You, in this tab')), true)
+    await open(p, { current: 'b' }); assert.deepEqual(await p.locator('.persona-one b').allInnerTexts(), ['Work', 'Quiet Heron', 'Amber Fox']); assert.equal(await p.locator('.persona-one[aria-current=true]').innerText().then(t => t.includes('You, in this tab')), true)
     assert.equal(await p.getAttribute('#who', 'aria-expanded'), 'true'); assert.equal(await p.locator('.persona-tab').count(), 2, 'one that ends with its tab cannot be opened in another')
     await p.click('[data-persona-id=a]'); assert.deepEqual(await did(p), [['change', 'a', false]]); await gone(p); assert.equal(await p.getAttribute('#who', 'aria-expanded'), 'false')
     await open(p); await p.getByRole('button', { name: 'Open Work in a new tab' }).click(); assert.deepEqual(await did(p), [['newTab', 'b', false]])
