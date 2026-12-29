@@ -70,7 +70,7 @@ let over = null                   // a file was sent, and is handed over now: ha
 const whoBox = $('#who-box'), whoHome = whoBox.previousElementSibling
 let signer = null, awake = false          // signs a secret for a contact with a key card: signed.js. awake: the picture's code is here
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
-const who = whoCanOpen({ send, onChange: () => { draw(); over?.feed(true) }, onEdit: () => { if (what() === 'secret') draw(); over?.feed() } }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
+const who = whoCanOpen({ send, onChange: () => { remember(); draw(); over?.feed(true) }, onEdit: () => { remember(); if (what() === 'secret') draw(); over?.feed() }, onText: t => giveBack(t) }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
 
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host; $('#endpoint-why')?.classList.toggle('hidden', new URL(cfg.endpoint).host !== 'send.sgraph.ai')          // why another address (#212): only for the server that the site says it of, /learn/from-sgraph/
 
@@ -293,8 +293,40 @@ pasteButton.addEventListener('click', async e => {
         if (got.length) takeAny(got); else if (text.trim()) fromStart(text); else status(pasteSays, 'There is nothing to paste yet. Copy a file, a picture or a text first.')
     } catch { status(pasteSays, 'This browser did not let the page read what you copied. In the box below, press Ctrl and V, or Command and V on a Mac. On a phone, hold your finger there and choose Paste.', 'error'); startText.focus() }
 })
-/** Start again: everything goes, and only the box is there. */
+// ---------- a text is never lost, and never goes from one person to everybody without a question (Issues__Send #844) ----------
+let kept = ''               // the text that was typed before Start again, on this page only
+let meant = null            // the person that this text was for: { name, print }, until the person says otherwise
+let anybody = false         // they said yes: whoever has the picture may open it
+const keptLine = $('#kept-text'), forWhom = $('#for-whom')
+function keep(t) { kept = t; keptLine.classList.toggle('hidden', !t) }
+/** A text comes back to the message: after Start again, or from the box for a key. Added to what is there, never in its place. */
+function giveBack(t) {
+    if (!t.trim()) return
+    if (files.length && what() === 'file') return keep(kept ? kept + '\n' + t : t)          // a file is chosen: the text waits beside it, and is not sent with it unasked
+    const r = $('input[name=what][value=secret]'); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change')) }
+    el.secret.value = el.secret.value.trim() ? el.secret.value.replace(/\s*$/, '\n') + t : t; count(); draw(); toStage('secret'); el.secret.focus()
+}
+$('#kept-back').addEventListener('click', () => { const t = kept; keep(''); giveBack(t) })
+/** Whom the text is for now: the person, when one is chosen. Changing the person changes it; going to everybody asks first. */
+function remember() {
+    const to = who.opens() === 'person' && who.how()?.to
+    if (to?.fingerprint) { meant = { name: to.label || to.fingerprint, print: to.fingerprint }; anybody = false; forWhom.classList.add('hidden') }
+}
+const somethingToSend = () => !!el.secret.value.trim() || files.length > 0 || !!kept
+/** The question, with the person's name. Gives true when nothing needs asking. */
+function askFirstForWhom() {
+    if (!meant || anybody || who.opens() === 'person' || !somethingToSend()) return true
+    const name = meant.name, back = () => { forWhom.classList.add('hidden'); who.start('person'); draw() }
+    forWhom.replaceChildren(h('p', {}, h('strong', {}, `This was for ${name} only.`), ` With this choice, whoever gets the picture can open it, and not only ${name}.`),
+        row(button(`Keep it for ${name}`, back, '', { id: 'keep-for' }), button('Whoever has the picture', () => { anybody = true; meant = null; forWhom.classList.add('hidden'); draw() }, 'secondary', { id: 'for-anybody' })))
+    forWhom.classList.remove('hidden'); more.open = true; forWhom.focus()
+    return false
+}
+$$('input[name=who]').forEach(r => r.addEventListener('change', () => { if (r.checked && r.value !== 'person') askFirstForWhom() }))
+
+/** Start again: everything goes, and only the box is there. A text that was typed and not sent waits beside the box (Issues__Send #844). */
 function begin() {
+    if (el.secret.value.trim() && el.result.classList.contains('hidden')) keep(kept ? kept + '\n' + el.secret.value : el.secret.value)
     counted = false; writing = null; whoBack(); maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
     newBadges(); bundle = null; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
     el.secret.value = ''; startText.value = ''; count(); access.classList.add('hidden'); access.replaceChildren(); el.result.classList.add('hidden'); el.result.replaceChildren(); el.form.classList.remove('hidden'); status(el.prog, '')
@@ -399,6 +431,7 @@ el.form.addEventListener('submit', async e => {
     e.preventDefault()
     const to = way ?? (canCopy ? 'copy' : 'save'); way = null
     if (busy || el.go.disabled || !secretFits()) return
+    if (!askFirstForWhom()) return                                                          // from one person to everybody: never without a question that names them (Issues__Send #844)
     const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
     busy = true; begun = usedFree = false; draw(); newBadges(); let view = null
@@ -640,7 +673,7 @@ addEventListener('storage', keyAgain); addEventListener('pageshow', keyAgain)
 /** "I have an access key": given here, and the file stays (Issues__Send #838). With Ctrl or Cmd it is the link to Settings. */
 for (const a of $$('[data-key-here]')) a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault()
     import('./access-box.js').then(m => m.accessBox({ send, place: $('#key-here'), kept: () => { keyAgain(); viaChosen = true; transfer.checked = true; draw(); el.go.focus() } })).catch(() => { location.href = a.href }) })
-addEventListener('pageshow', e => { if (e.persisted) feed(true) }); addEventListener('pagehide', e => { live?.clear(); el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren(); if (!e.persisted) { looked?.close?.(); over?.close() } })       // the picture and the text go too
+addEventListener('pageshow', e => { if (e.persisted) feed(true) }); addEventListener('pagehide', e => { live?.clear(); el.secret.value = ''; keep(''); if ($('#locked-text')) el.result.replaceChildren(); if (!e.persisted) { looked?.close?.(); over?.close() } })       // the picture and the text go too
 const fill = () => { if (job.text) el.secret.value = job.text; count() }
 if (job.what) $(`input[name=what][value=${job.what}]`).checked = true
 fill()

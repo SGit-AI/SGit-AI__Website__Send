@@ -27,6 +27,8 @@ Share a secret
       Choose a file Paste or a folder
       A file, several files or a folder.
 
+The text that you typed is still here. Put it back
+
 or type a secret
 
 No file at hand? Try an example: Birthday card Photo Short text
@@ -75,6 +77,8 @@ The passphrase
 Hide Make other words
 
 Tell it to them another way, on a call or in person. **Not in the same chat as the picture.**
+
+**To: ** Change
 
 Your contacts
 

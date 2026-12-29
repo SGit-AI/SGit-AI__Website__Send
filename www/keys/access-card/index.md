@@ -42,6 +42,8 @@ Hide Make other words
 
 Tell it to them another way, on a call or in person. **Not in the same chat as the picture.**
 
+**To: ** Change
+
 Your contacts
 
 The picture with their public key

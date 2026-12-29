@@ -37,9 +37,10 @@ function withWords({ made, passphrase }, thing, under) {
     return box
 }
 
-export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // onEdit: the words or the key are others now (issue 406)
+export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {} }) {          // onText: a message typed into the box for a key goes to the message (Issues__Send #844)          // onEdit: the words or the key are others now (issue 406)
     const words = $('#phrase'), shown = $('#phrase-show'), note = $('#phrase-note'), box = $('#their-key'), said = $('#their-key-says')
     const pick = $('#contact'), keepBox = $('#keep-them'), keepName = $('#keep-name'), keepSays = $('#keep-says'), picture = $('#their-picture')
+    const chosen = $('#to-chosen'), ways = [$('#key-ways'), $('#key-ways-more')]
     let made = '', recipient = null, latest = 0, refused = false, waiting = null, people = [], from = '', loaded = null
 
     const opens = () => $('input[name=who]:checked').value
@@ -73,9 +74,16 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         say(box, said, 'ok', test || '', r.known && alikeWarning({ fingerprint: r.fingerprint }, lookAlikes(people, { name: r.label, fingerprint: r.fingerprint })) || '', 'This is the key ', h('strong', { class: 'mono', id: 'their-print' }, r.fingerprint), r.label ? ` of ${r.label}` : '',
             '. ', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : [compareLine(recipient), r.compared ? 'You compared it with them.' : r.pair ? 'Read it to each other, on a call for example. They see the same number beside your name in their contacts. If it is not the same, do not send. Somebody may be in between, or one of you has made a new key: swap again.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
         pick.value = r.known ? r.fingerprint : ''
+        shut(!!r.known, r.label)
         keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint); onEdit()
     }
-    function nobody() { latest++; recipient = null; pick.value = ''; keepBox.classList.add('hidden'); onEdit() }
+    function nobody() { latest++; recipient = null; pick.value = ''; keepBox.classList.add('hidden'); shut(false); onEdit() }
+    /** A chosen contact closes the question (Issues__Send #844): "To: (name)" and "Change", and no box for a key on the page, where a message could be typed by mistake. */
+    function shut(on, name = '') {
+        chosen.classList.toggle('hidden', !on); for (const w of ways) w.classList.toggle('hidden', on)
+        if (on) $('#to-name').textContent = name
+    }
+    $('#to-change').addEventListener('click', () => { nobody(); box.value = ''; say(box, said, ''); (people.length ? pick : $('#their-picture-button')).focus() })
 
     /** The contacts come first, when there are any. Without a place to keep them, pasting a key still works. */
     async function loadPeople() {
@@ -84,8 +92,11 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         $('#contact-row').classList.toggle('hidden', !people.length); $('#no-contacts').classList.toggle('hidden', !!people.length)
         $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their public key' : 'The picture with their public key'
     }
+    /** Words in the box for a key are somebody's message more often than a key: they are never thrown away, they go to the message (Issues__Send #844). */
+    const wordy = t => /\s\S+\s/.test(t.trim()) && !/-----BEGIN|#\s*to\./.test(t)
+    function rescue() { const t = box.value; if (t.trim() && !recipient && !refused && wordy(t)) onText(t) }
     async function choosePerson(fingerprint) {
-        nobody(); box.value = ''; say(box, said, '')
+        rescue(); nobody(); box.value = ''; say(box, said, '')
         const mine = latest, c = people.find(p => p.fingerprint === fingerprint)
         if (!c) return null
         pick.value = fingerprint
@@ -99,13 +110,13 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
     setTimeout(() => { if (picture.files.length) lookAt([...picture.files]) })            // on a slow phone it can be chosen before this code is here
     document.addEventListener('paste', e => {
         const files = [...e.clipboardData?.files ?? []], file = $('input[name=what]:checked')?.value === 'file'
-        if (opens() !== 'person' || !files.length || (file && !e.target.closest?.('#who-person'))) return           // a picture may be the file that is sent
+        if (opens() !== 'person' || !files.length || recipient?.known || (file && !e.target.closest?.('#who-person'))) return           // a picture may be the file that is sent; with a contact chosen it always is (Issues__Send #844)
         e.preventDefault(); e.stopImmediatePropagation(); lookAt(files)
     })
     function lookAt([file, ...more]) {
         picture.value = ''
         if (more.length || !isPicture(file)) { nobody(); box.value = ''; return say(box, said, 'error', more.length ? 'That was more than one file. Choose one picture.' : 'That is not a picture. Choose the picture with their public key, or paste their key as text.') }
-        nobody(); box.value = ''; say(box, said, '', 'Looking at the picture, in this browser…')
+        rescue(); nobody(); box.value = ''; say(box, said, '', 'Looking at the picture, in this browser…')
         const mine = latest
         waiting = inPicture(file).then(found => {
             if (mine !== latest) return
@@ -143,7 +154,9 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         } catch (e) {
             if (mine !== latest) return
             if (e.code === 'EPRIVATE') { box.value = ''; refused = true }                   // it does not belong here, and we do not keep it
-            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their public key.' : e.code ? e.message : 'We could not read this key.')
+            const words = e.code !== 'EPRIVATE' && wordy(box.value)
+            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their public key.' : e.code ? e.message : 'We could not read this key.',
+                ...(words ? [' ', button('This is my message: move it', () => { const t = box.value; box.value = ''; say(box, said, ''); onText(t) }, 'secondary', { id: 'move-message' })] : []))
         }
     }
     box.addEventListener('input', () => { waiting = take() })
