@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.46",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "One picture with its key first, and no passphrase to send",
+      "notes": "A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and nothing asks for six words any more. Old pictures with words still open (issue 522)."
+    },
+    {
       "version": "v0.2.45",
+      "released": true,
       "date": "2026-12-29",
       "kind": "feature",
       "title": "The first minute: a picture opens with no connection, and clearer first steps",

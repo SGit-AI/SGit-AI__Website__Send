@@ -436,6 +436,12 @@
           "evidence": "`assets/app/open.js`, `assets/secret/secret.mjs`, `tests/test_open.mjs`, `tests/test_file_picture_page.mjs` (Issues__Send #749)"
         },
         {
+          "feature": "No passphrase to send, since v0.2.46: a secret or a file starts as one picture with its key, with the plain truth beside it; two pictures, and one person with their key, are the other choices. What was made with words still opens",
+          "status": "trial",
+          "since": "v0.2.46",
+          "evidence": "`assets/app/who.js`, `assets/app/send.js`, `assets/secret/secret.mjs`, `tests/test_home.mjs` (Issues__Send #522)"
+        },
+        {
           "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the encrypted secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
           "status": "trial",
           "since": "v0.1.6",

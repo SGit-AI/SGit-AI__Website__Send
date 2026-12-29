@@ -2,7 +2,7 @@
 
 > How an agent makes a key, writes a letter that opens on send.sgit.ai/open/, opens the answer, and gets the number to compare, with letters.mjs and nothing but Node.
 
-*Source: <https://send.sgit.ai/test-agents/letters/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/test-agents/letters/> · send.sgit.ai v0.2.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
