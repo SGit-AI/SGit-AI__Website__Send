@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.52 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.53 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -43,7 +43,7 @@ This is an example, and not a file of yours. Everything in it is made up.
 
 **In a picture** no account, up to 20 MB: send it as a file
 
-**In your own Google Drive** free, up to 100 MB
+** In your own Google Drive** free, up to 100 MB
 
 **Through Send** with an access key
 

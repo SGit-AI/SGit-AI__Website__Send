@@ -35,9 +35,10 @@ export async function show(place, { says, cover, files }, { name, number, give =
     place.replaceChildren(h('div', { class: 'b-head' }, type && h('img', { class: 'b-cover', src: url(cover, type), alt: 'The picture that you got' }), h('div', {},
         h('h1', { tabindex: '-1' }, str(D?.headline, 160) || str(says.title, 90) ? own(str(D?.headline, 160) || str(says.title, 90)) : 'Files in a picture'),
         h('p', { class: 'b-check', 'data-s': name ? 'live' : 'waits', id: 'b-who' }, name ? `Signed by ${name}: the key is in our own list. Nothing was changed.` : `Signed with a key that we do not know: ${number}. Nothing was changed since then, but we cannot say who it is. Ask the person that you think sent it.`),
-        h('p', { class: 'b-claims muted' }, h('span', {}, `It says that it is from ${str(D?.from ?? says.by, 60) || '?'}.`), ' ', D && h('span', {}, `Number ${str(D.number, 6)}, version ${str(D.version, 10)}.`), ' ', !Number.isNaN(+when) && h('span', {}, `Made on ${when.toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.`)),
+        h('p', { class: 'b-claims muted' }, h('span', {}, `It says that it is from ${str(D?.from ?? says.by, 60) || '?'}.`), ' ', str(D?.number, 6) && h('span', {}, str(D.version, 10) ? `Number ${str(D.number, 6)}, version ${str(D.version, 10)}.` : `Number ${str(D.number, 6)}.`), ' ', !Number.isNaN(+when) && h('span', {}, `Made on ${when.toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.`)),
         D && h('p', { class: 'b-claims muted', translate: 'no' }, [str(D.status_says, 90), str(D.class_says, 90)].filter(Boolean).join(' ')))), tabs, ...panes, ...(N ? [N.bar] : []))
-    pick(parts[0][0])
+    const has = id => parts.some(p => p[0] === id), asks = D && ['needs', 'blockers', 'work', 'next'].some(k => list(D[k]).length)          // several documents and no question: it begins with them, and not with "Nothing is needed from you"
+    pick(asks ? 'now' : has('slides') ? 'slides' : 'files')
 }
 
 function now(D, N) {

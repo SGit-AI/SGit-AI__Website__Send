@@ -37,7 +37,7 @@ function withWords({ made, passphrase }, thing, under) {
     return box
 }
 
-export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {} }) {          // onText: a message typed into the box for a key goes to the message (Issues__Send #844)          // onEdit: the words or the key are others now (issue 406)
+export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {}, answers = false }) {          // onText: a message typed into the box for a key goes to the message (Issues__Send #844). answers: see swap.js inField          // onEdit: the words or the key are others now (issue 406)
     const words = $('#phrase'), shown = $('#phrase-show'), note = $('#phrase-note'), box = $('#their-key'), said = $('#their-key-says')
     const pick = $('#contact'), keepBox = $('#keep-them'), keepName = $('#keep-name'), keepSays = $('#keep-says'), picture = $('#their-picture')
     const chosen = $('#to-chosen'), ways = [$('#key-ways'), $('#key-ways-more')]
@@ -71,11 +71,11 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
     function setRecipient(r) {
         recipient = r
         const test = testWarning(r.fingerprint)
-        say(box, said, 'ok', test || '', r.known && alikeWarning({ fingerprint: r.fingerprint }, lookAlikes(people, { name: r.label, fingerprint: r.fingerprint })) || '', 'This is the key ', h('strong', { class: 'mono', id: 'their-print' }, r.fingerprint), r.label ? ` of ${r.label}` : '',
-            '. ', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : [compareLine(recipient), r.compared ? 'You compared it with them.' : r.pair ? 'Read it to each other, on a call for example. They see the same number beside your name in their contacts. If it is not the same, do not send. Somebody may be in between, or one of you has made a new key: swap again.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
+        say(box, said, 'ok', test || '', r.warn || '', r.known && alikeWarning({ fingerprint: r.fingerprint }, lookAlikes(people, { name: r.label, fingerprint: r.fingerprint })) || '', 'This is the key ', h('strong', { class: 'mono', id: 'their-print' }, r.fingerprint), r.label && (r.known || !r.named) ? ` of ${r.label}` : '',
+            '. ', r.known ? '' : r.named || '', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : r.offer && !r.known ? [r.offer] : [compareLine(recipient), r.compared ? 'You compared it with them.' : r.pair ? 'Read it to each other, on a call for example. They see the same number beside your name in their contacts. If it is not the same, do not send. Somebody may be in between, or one of you has made a new key: swap again.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
         pick.value = r.known ? r.fingerprint : ''
         shut(!!r.known, r.label)
-        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint); onEdit()
+        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint) || (r.card ? r.label : ''); onEdit()
     }
     function nobody() { latest++; recipient = null; pick.value = ''; keepBox.classList.add('hidden'); shut(false); onEdit() }
     /** A chosen contact closes the question (Issues__Send #844): "To: (name)" and "Change", and no box for a key on the page, where a message could be typed by mistake. */
@@ -125,15 +125,25 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         waiting = inPicture(file).then(found => {
             if (mine !== latest) return
             if (found.kind === 'public-key') { box.value = found.text; return take('a picture') }
-            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : found.kind === 'file' ? 'This is the key of a file that somebody sent, and not the public key of a person. Ask for the picture of their public key.' : found.kind === 'card' || found.kind === 'answer' ? 'This is a key card, or the answer to one. Start again, and drop it in the box itself: it keeps the person for you.' : 'There is a secret in this picture, and not a key.')
+            if (found.kind === 'card' || found.kind === 'answer') return takeCard(found, mine)
+            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : found.kind === 'file' ? 'This is the key of a file that somebody sent, and not the public key of a person. Ask for the picture of their public key.' : 'There is a secret in this picture, and not a key.')
         }, e => { if (mine === latest) say(box, said, 'error', unread(e, 'no key')) })
+    }
+
+    /** A key card, or an answer to one: swap.js reads it (#831) */
+    async function takeCard(found, mine) {
+        let got; try { got = await (await import('./swap.js')).inField(send, found, answers) } catch (e) { if (mine === latest) say(box, said, 'error', e.message); return }
+        if (mine !== latest) return
+        if (got.says) return say(box, said, 'error', ...got.says)
+        from = 'a key card'; const known = await named(got.r); await loaded
+        if (mine === latest) setRecipient({ ...(known.known ? known : got.r), warn: got.warn })
     }
 
     async function keepThem(both = false) {
         if (!recipient || recipient.known) return
         const r = recipient
         try {
-            const c = await keepContact(send, r, { name: keepName.value, from, both })
+            const c = await keepContact(send, r, { name: keepName.value, from, both, card: r.card ?? null })
             await loadPeople()
             if (recipient === r) { box.value = ''; setRecipient({ ...r, label: c.name, known: true, compared: false }) }
         } catch (e) {

@@ -1,5 +1,5 @@
 /* open-file.js: the card of one file that somebody sent, the same for every kind of link (issue 393): one sentence, one button, and then
- * the file. Nothing is asked of any server before the press, but the size and the preview of a file in Google Drive (open-google.js), and nothing is saved before the person presses Save. A key that is
+ * the file. Before the press nothing is asked but the size and preview of a file in Google Drive (open-google.js), and nothing is saved before the person presses Save. A key that is
  * locked, with a passphrase or for one person, is opened first by unlock.js. What is shown, and what is never shown: file-look.js. */
 import { h, bytesLabel, saveAs, button, row, status, failed } from './ui.js'
 import { unlockKeyPart } from './unlock.js'

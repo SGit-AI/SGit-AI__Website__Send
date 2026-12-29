@@ -67,13 +67,19 @@ def lean(text, rel, css=False):
     return head + '\n' + '\n'.join(out)
 
 
-def preview_urls(out, cfg):
+def preview_urls(out, cfg, language=None):
     """A new address when the picture changes, even on a build with the same code."""
     urls = {}
+    def versioned(image):
+        data = (out / image.lstrip('/')).read_bytes()
+        return cfg['host'] + image + '?v=' + hashlib.sha256(data).hexdigest()[:16]
     for pic in [cfg['preview'], *cfg.get('previews', [])]:
-        address = cfg['host'] + pic['image']
-        data = (out / pic['image'].lstrip('/')).read_bytes()
-        urls[address] = address + '?v=' + hashlib.sha256(data).hexdigest()[:16]
+        image = pic['image']
+        if language is None:
+            urls[cfg['host'] + image] = versioned(image)
+        elif language in pic.get('local', {}):
+            # Translated pages start from the already versioned English HTML.
+            urls[versioned(image)] = versioned(pic['local'][language])
     return urls
 
 

@@ -2,7 +2,7 @@
 
 > Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.2.52 (2026-12-29). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.2.53 (2026-12-29). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
@@ -72,6 +72,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Give somebody an access key as a picture](/keys/access-card/index.md): Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 - [How it works: your file is encrypted in your browser](/learn/index.md): What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 - [From send.sgraph.ai to here](/learn/from-sgraph/index.md): What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
+- [Why Google Drive?](/learn/google-drive/index.md): What is good about keeping what you send in your own Google Drive, what Google can see of it, and what you can do to protect your Google account.
 - [The letters are the message](/learn/letters/index.md): How a card carries an encrypted message in the small squares of its letters, in 17 pictures, with a real card to open at the end.
 - [When something goes wrong](/learn/problems/index.md): What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 - [I cannot open a letter](/learn/problems/letter/index.md): Find the browser that holds your key, try the original picture or ask for a new letter.
@@ -84,6 +85,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [What a letter is, and what it proves](/learn/what-a-letter-proves/index.md): What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 - [User area: start in this browser](/login/index.md): One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
 - [Your persona in Google Drive](/login/drive/index.md): Keep your persona in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your persona reaches nothing.
+- [A trial: personas in Google Drive](/login/drive/trial/index.md): A trial for Dinis Cruz. It switches on, in this browser only, that a persona of Send can be kept in Google Drive. It is not ready for others.
 - [Open what you got](/open/index.md): Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open the picture you got](/secret/index.md): Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.

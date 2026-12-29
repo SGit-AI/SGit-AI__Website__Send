@@ -11,7 +11,7 @@
  *
  * keyString, the bare key, is in the memory of this page only, until the next file or until the page is left. The keyring gets what was handed over last: the bare key when whoever
  * has the picture can open it, and else only the encrypted one. */
-import { h, bytesLabel, button, copyButton, row, status, saveAs, qrOf, askFirst, forFriend } from './ui.js'
+import { h, bytesLabel, button, copy, copyButton, row, status, saveAs, qrOf, askFirst, forFriend } from './ui.js'
 import { lockKey } from './lock.js'
 import { whoLine } from './who.js'
 import { testAgent } from './people.js'
@@ -113,15 +113,29 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
 
     // ---------- the two ways, and who can open it ----------
     const wayOf = (value, title, small) => h('label', {}, h('input', { type: 'radio', name: 'hand', value, checked: value === way, autocomplete: 'off', onchange: () => { way = value; status(did, ''); feed(true) } }), h('span', {}, h('b', {}, title), ' ', h('small', {}, small)))
-    const link = linkTo(send, address), twoLink = h('div', { id: 'two-link' }, row(navigator.share && touch && button('Share the link', async () => { try { await navigator.share({ url: link }) } catch { /* not shared */ } }, '', { id: 'share-link' }), copyButton(link, 'Copy the link', touch && navigator.share ? 'secondary' : '', { id: 'copy-link' })), h('p', { class: 'link mono', id: 'address-link' }, link))
-    twoLink.addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => given('link'), 600) })          // after the button said what it did
+    const link = linkTo(send, address)
+    let linkAttempt = 0
+    async function giveLink(action) {
+        const attempt = ++linkAttempt
+        if (action === 'share') {
+            try { await navigator.share({ url: link }) } catch { return }
+        } else if (!await copy(link, copyLink)) return
+        if (attempt === linkAttempt && twoLink.isConnected) given('link')
+    }
+    const shareLink = touch && navigator.share && button('Share the link', () => giveLink('share'), '', { id: 'share-link' })
+    const copyLink = button('Copy the link', () => giveLink('copy'), shareLink ? 'secondary' : '', { id: 'copy-link' })
+    const twoLink = h('div', { id: 'two-link' }, row(shareLink, copyLink), h('p', { class: 'link mono', id: 'address-link' }, link))
     const before = h('p', { id: 'gave-before', class: 'hidden', role: 'status' }), line = h('div', { id: 'give-who' }), whoNow = h('summary', {}), whoMore = h('details', { class: 'more', id: 'who-more', open: how.opens !== 'open' }, whoNow, h('div', { class: 'sg-form' }, whoBox)), sides = h('div'), withIt = h('div', { id: 'file-message' })
     const intro = h('span', { id: 'give-intro' }), heading = h('h2', { tabindex: '-1' }), drive = address.startsWith('g.')
     const chat = inChat(), theirs = theirPage(look, file.name), opensAt = h('p', { id: 'opens-at' }), sentOne = sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, drive ? 'This page does not learn when they open it. Ask them, in the chat.' : 'Did they open it? The list of what you sent can ask the server.')
     /** The three steps (#839). A new choice of who, or how, is a new picture, so it starts at the first step again. */
     let stepsFor = ''
     const steps = giveSteps((n, by) => { said(by); turn.classList.toggle('hidden', n !== 3); sentOne.classList.toggle('hidden', n === 3) })
-    const given = by => { if (steps.now === 1) steps.to(by === 'share' ? 3 : 2, by) }
+    const given = by => {
+        const linkFirst = way === 'two' && !isPair()
+        if (steps.now !== 1 || linkFirst !== (by === 'link')) return
+        steps.to(by === 'share' ? 3 : 2, by)
+    }
     function said(by) {
         const pair = isPair(), two = way === 'two' && !pair, n = steps.now
         heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 2 ? pair ? 'Now send the key picture in another chat' : two ? 'Now send the picture in another chat' : by === 'copy' ? 'Now paste it in your chat' : 'Now send it in your chat' : pair ? 'One thing left: give them the two pictures' : two ? 'One thing left: give them the link and the picture' : 'One thing left: give them the picture'
@@ -139,7 +153,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         else { steps.fill(1, first, twoLink, liveBox, buttons, did, line); steps.fill(2, 'Paste it in your chat with them', chat.node, withIt, sentOne) }
         steps.fill(3, 'They open it', theirs, opensAt, turn)
         opensAt.textContent = opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'
-        if (stepsFor !== idNow()) { stepsFor = idNow(); steps.to(1) } else said()
+        if (stepsFor !== idNow()) { linkAttempt++; stepsFor = idNow(); steps.to(1) } else said()
         whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${pair ? 'both pictures' : two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
         drawGave()
         const say = forFriend(pair ? `I send you two pictures, in two different chats. Save both, and drop them at ${location.host}/open/.` : `${two ? 'Click the link that I send you, and drop this picture there.' : `Save this picture, and open it at ${location.host}.`} ${opens === 'passphrase' ? 'I tell you the words another way.' : opens === 'person' ? 'Only your key opens it.' : 'Please do not pass it on.'}`)          // a line to go with it, as a secret has (#280)
@@ -175,7 +189,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     const liveBox = h('div', { class: 'live as-picture', id: 'file-live' }, image, says)
     const handWays = h('fieldset', { class: 'cards', id: 'hand-ways' }, h('legend', {}, 'How do you give it to them?'), wayOf('one', 'One picture', 'it opens the file'), wayOf('two', 'A link and a picture', 'in two chats: only both together open it'))
     const yours = fileBox(file, [['Where it is', drive ? 'Your Google Drive, encrypted' : 'The server, encrypted'], ['Size', bytesLabel(file.size)]],
-        drive && h('p', { class: 'muted', id: 'in-drive' }, h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(address.slice(2))}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'See the encrypted file in my Google Drive'), '. Google cannot show what is in it: it opens on our page, with the picture.'),
+        drive && h('p', { class: 'muted', id: 'in-drive' }, h('img', { class: 'g-drive', src: '/assets/google/drive.png', alt: '', width: '20', height: '20' }), ' ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(address.slice(2))}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'See the encrypted file in my Google Drive'), '. Google cannot show what is in it: it opens on our page, with the picture.'),
         h('p', { class: 'muted', id: 'sent-note' }, note, ' It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.'),
         h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), back))
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', {}, drive ? 'is encrypted, and in your Google Drive.' : 'is encrypted, and on the server.'), ' ', intro))),

@@ -127,9 +127,12 @@ describe('contacts', { concurrency: 3 }, () => {
     })
     test('a chosen contact closes the question; a message typed into the box for a key, or before Start again, is never lost; and from them to everybody there is a question that names them (Issues__Send #844)', async () => {
         const v = await visitor(), { page } = v, TEXT = 'Hello Maren, the made-up code is 4071.'; await open(v); await added(page, maren.text, NAME)
-        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
-        assert.equal(await page.innerText('#to-name'), NAME); for (const s of ['#their-key', '#their-picture-button', '#contact', '#ask-text']) assert.ok(await page.isHidden(s), `no box for a key while a contact is chosen: ${s}`)
-        await page.click('#to-change'); await page.waitForSelector('#their-key', { state: 'visible' }); assert.ok(await page.isHidden('#to-chosen'))
+        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#for-change', { timeout: WAIT })
+        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${NAME}\\. Type a secret or choose a file\\. Only they can open it\\.`)); assert.equal(await page.innerText('#stage-title'), `Write to ${NAME}: a secret or a file`)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'start-text', 'one can write at once'); assert.ok(await page.evaluate(() => { const b = document.querySelector('#start-text').getBoundingClientRect(); return scrollY === 0 && b.top > 0 && b.bottom < innerHeight }), 'the box to write in is on the first screen, and the page is at its top (fault 3)')
+        for (const s of ['#who-box', '#where-box', '#token-notice', '#go-row']) assert.ok(await page.isHidden(s), `nothing else is asked yet: ${s}`)
+        assert.equal(await page.textContent('#to-name'), NAME); for (const s of ['#their-key', '#their-picture-button', '#contact', '#ask-text']) assert.ok(await page.isHidden(s), `no box for a key while a contact is chosen: ${s}`)
+        await page.click('#for-change'); await page.waitForSelector('#their-key', { state: 'visible' }); assert.ok(await page.isHidden('#to-notice'), 'the line goes with the person'); assert.ok(await page.isHidden('#to-chosen'))
         await unchoose(page); await page.fill('#their-key', TEXT); await page.waitForSelector('#move-message', { timeout: WAIT }); await page.click('#move-message')
         assert.equal(await page.inputValue('#secret-text'), TEXT, 'the message typed into the box for a key goes to the message'); assert.equal(await page.inputValue('#their-key'), '')
         await unchoose(page); await page.fill('#their-key', TEXT + ' Again.'); await page.selectOption('#contact', maren.print); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
@@ -147,7 +150,7 @@ describe('contacts', { concurrency: 3 }, () => {
     })
     test('a private key in the box for a key is never moved to the message, also as JSON with spaces, when a contact is chosen at once (Issues__Send #844, security)', async () => {
         const v = await visitor(), { page } = v; await open(v); await added(page, maren.text, NAME)
-        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT }); await page.click('#to-change')
+        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.click('#for-change', { timeout: WAIT })
         const jwk = '{ "kty" : "RSA", "n" : "made up", "e" : "AQAB", "d" : "made up too" }', escaped = JSON.stringify(jwk)
         for (const text of [jwk, escaped, maren.short + ' and some words']) {
             await page.evaluate(([text, print]) => { const box = document.querySelector('#their-key'), pick = document.querySelector('#contact'); box.value = text; box.dispatchEvent(new Event('input', { bubbles: true })); pick.value = print; pick.dispatchEvent(new Event('change', { bubbles: true })) }, [text, maren.print])
@@ -228,7 +231,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await lockSecret(page, 'made up'); assert.match(await page.innerText('#result'), new RegExp(`not compared this key with them yet[\\s\\S]*Only the owner of the key ${maren.print} \\(${NAME}\\) can open it`))
         await another(page); await unchoose(page); await page.fill('#their-key', second.text); await says(page, '#their-key-says', new RegExp(second.print)); assert.equal(await page.inputValue('#contact'), ''); await page.fill('#keep-name', NAME); await page.click('#keep-button'); await says(page, '#keep-says', /another key for Maren Tulipfield already[\s\S]*We did not keep it/)
         await unchoose(page); await page.fill('#their-key', maren.pem); await says(page, '#their-key-says', new RegExp(`of ${NAME}`))                     // a pasted key of a contact is known
-        await open(v); await page.click('button:text("We compared it")'); await says(page, '.person', /Yes, on/); await page.click('.person button:text("Send to them")'); await says(page, '#their-key-says', new RegExp(`of ${NAME}[\\s\\S]*You compared it with them`)); assert.equal(page.url(), origin + '/send/', 'nothing about them is in the address'); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
+        await open(v); await page.click('button:text("We compared it")'); await says(page, '.person', /Yes, on/); await page.click('.person button:text("Send to them")'); await page.waitForSelector('#for-change', { timeout: WAIT }); await page.locator('#more > summary').press('Enter'); await says(page, '#their-key-says', new RegExp(`of ${NAME}[\\s\\S]*You compared it with them`)); assert.equal(page.url(), origin + '/send/', 'nothing about them is in the address'); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
         const link = await lockSecret(page, 'made up'); assert.ok(!(await page.innerText('#result')).includes('not compared')); assert.equal((await send.secret.open(send.secret.fromText(link), { privateKey: maren.privateKey })).text, 'made up')
         await another(page); await unchoose(page); assert.deepEqual(await page.locator('#contact option').allInnerTexts(), ['Choose somebody', NAME]); await page.selectOption('#contact', ''); await asSecret(page); await page.fill('#secret-text', 'x'); await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their public key first/)
         await page.reload(); await page.waitForFunction(() => document.querySelector('#ask-text').value, null, { timeout: WAIT }); assert.ok(await page.isChecked('input[name=who][value=open]'), 'only once'); clean(v)
@@ -237,7 +240,7 @@ describe('contacts', { concurrency: 3 }, () => {
         const v = await visitor({ token: true }), { page } = v; await open(v); await added(page, maren.text, NAME); await added(page, second.text, 'Otis Lanternby', true)
         await saved(page, () => page.click('#export')); await page.click('button:text("Rename") >> nth=0'); await page.fill('.person input', 'Maren Quillfeather'); await page.keyboard.press('Enter'); await says(page, '#people', /Quillfeather/)
         assert.equal(await page.evaluate(u => fetch(u).then(() => 'taken', () => 'refused'), origin + '/version.json'), 'refused'); assert.ok(v.faults.length && v.faults.every(f => /connect-src|default-src|Refused to connect|violates/.test(f))); v.faults.length = 0
-        await page.click(card(maren.print) + ' button:text("Send to them")'); await says(page, '#their-key-says', /Quillfeather/)
+        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#for-change', { timeout: WAIT }); await page.locator('#more > summary').press('Enter'); await says(page, '#their-key-says', /Quillfeather/)
         await page.setInputFiles('#file', { name: 'plan-for-maren.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); const file = await oldLink(page)
         const secret = await lockSecret(page, 'made up') + await page.inputValue('#message') + await page.getAttribute('#secret-picture', 'aria-label')
         assert.ok(v.sent.some(s => s.startsWith('POST ') || s.startsWith('PUT ')), 'the file did go to the server'); assert.ok(v.sent.length > 40)
@@ -260,7 +263,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.focus(at + ' button'); await page.keyboard.press('Enter'); await says(page, at, /In your contacts[\s\S]*Send something/); assert.equal(await page.locator(at + ' button').count(), 1); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Send something', 'the keyboard goes on from there'); assert.equal(v.sent.length, before, 'no request')
         assert.deepEqual((await kept(page)).map(({ created, ...c }) => c), [{ fingerprint: conductor.fingerprint, publicText: conductor.key, name: conductor.name, from: 'send.sgit.ai, their key as published on GitHub', compared: null }])
         assert.match(await page.innerText(card(conductor.fingerprint)), /From\s+send\.sgit\.ai, their key as published on GitHub, 20[\s\S]*You have not compared this key with them yet/)
-        await page.keyboard.press('Enter'); await says(page, '#their-key-says', new RegExp(`${conductor.fingerprint} of ${conductor.name}[\\s\\S]*not compared`)); assert.equal(page.url(), origin + '/send/')
+        await page.keyboard.press('Enter'); await page.waitForSelector('#for-change', { timeout: WAIT }); await page.locator('#more > summary').press('Enter'); await says(page, '#their-key-says', new RegExp(`${conductor.fingerprint} of ${conductor.name}[\\s\\S]*not compared`)); assert.equal(page.url(), origin + '/send/')
         const link = await lockSecret(page, 'made up'); assert.match(await page.innerText('#result'), new RegExp(`Only the owner of the key ${conductor.fingerprint} \\(${conductor.name}\\) can open it`))
         await assert.rejects(send.secret.open(send.secret.fromText(link), { privateKey: maren.privateKey }), e => e.message.includes(`It needs the key ${conductor.fingerprint}`)); clean(v)
     })
@@ -340,7 +343,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.click('#team-add'); await says(page, '#team-says', /Tick somebody first/); assert.deepEqual(await kept(page), [])
         await page.focus(inFile(maren.print) + ' input'); await page.keyboard.press('Space'); await page.check(inFile(second.print) + ' input'); await page.focus('#team-add'); await page.keyboard.press('Enter'); await says(page, '#team-says', /Added 2.[\s\S]*They count as not compared/); assert.equal(await page.evaluate(() => document.activeElement.id), 'team-add')
         assert.deepEqual((await kept(page)).map(c => [c.fingerprint, c.from, c.compared]).sort(), [maren, second].map(k => [k.print, 'the file of a team', null]).sort()); await says(page, inFile(maren.print), /In your contacts/); assert.equal(await page.locator('#team-list input').count(), 2); assert.equal(v.sent.length, before, 'no request')
-        await page.click(card(maren.print) + ' button:text("Send to them")'); await says(page, '#their-key-says', /not compared this key with them yet/); assert.match(await lockSecret(page, 'made up'), /^s\./); clean(v)
+        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#for-change', { timeout: WAIT }); await page.locator('#more > summary').press('Enter'); await says(page, '#their-key-says', /not compared this key with them yet/); assert.match(await lockSecret(page, 'made up'), /^s\./); clean(v)
     })
     test('a team from a file: a name that looks like one that is here is stopped, also when it is in the same file, and so is a name of this page', async () => {
         const v = await visitor(), { page } = v, third = await key(), fourth = await key(); await open(v); await added(page, maren.text, 'Ana Lopez', true)

@@ -184,6 +184,7 @@
   ],
   "preview": {
     "image": "/assets/preview.jpg",
+    "local": { "pt": "/assets/preview-pt.jpg" },
     "width": 1200,
     "height": 630,
     "alt": "Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly."
@@ -194,6 +195,7 @@
         "/learn/letters/"
       ],
       "image": "/assets/preview-letters.jpg",
+      "local": { "pt": "/assets/preview-letters-pt.jpg" },
       "width": 1200,
       "height": 630,
       "alt": "The letters are the message. An encrypted message, in a picture you can open. A card with the word Alice in large letters, made of small coloured squares."

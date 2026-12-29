@@ -81,6 +81,39 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         await page.click('#again'); assert.equal(await page.evaluate(() => document.activeElement.id), 'secret-text'); await go(page, at('for-one-person')); await page.waitForSelector('#contact-row:not(.hidden)', { timeout: WAIT }); await page.selectOption('#contact', { label: 'Mira' }); await page.fill('#secret-text', 'the second'); assert.equal(await opened(await result(page)), 'the second')
         await go(page, at('for-one-person') + '#' + crumb.publicKey); await says(page, '#their-key-says', /of Mira/); assert.match(await page.inputValue('#ask-text'), /Please open .*\/keys\/ and make your key there/); await quiet(v, PASSWORD, crumb.privateKey.slice(8, 200))
     })
+    test('for one person: the key card of an agent, given to the field for their key, is taken with its name, in English and Portuguese, and the secret opens with that key; a changed card, a known name with another key and an answer are each told (#831)', async () => {
+        const L = await import(path.join(ROOT, 'website/static/test-agents/letters.mjs')), kc = await import(path.join(ROOT, 'website/assets/secret/key-card.mjs')), { KEY_DRAWING } = await import(path.join(ROOT, 'website/assets/secret/drawn/index.mjs'))
+        const agent = async name => { const p = await send.keys.makeKeyPair(), card = await kc.makeCard({ encryptKey: p.publicKey, signing: await kc.makeSigningKey(), name }); return { p, card, read: await kc.readCard(card), png: Buffer.from(await L.keyPicture(card)) } }
+        const lamp = await agent('Lamp Made-Up'), drawn = async bytes => Buffer.from(await L.draw({ bytes, drawing: KEY_DRAWING, words: { title: 'Lamp Made-Up', who: 'Here is my key. Write me a letter.', how: 'Open it at send.sgit.ai/open/', note: '', until: 'It opens nothing. Answer it with your key.' } }))
+        const opened = async sealed => (await send.secret.open(send.secret.fromText(send.link.findSecret(sealed)), { privateKey: lamp.p.privateKey })).text
+        const toField = async (page, png) => { await page.setInputFiles('#their-picture', picture(png)) }
+        for (const prefix of ['', '/pt']) {
+            const v = await visitor(), { page } = v; await go(page, prefix + at('for-one-person')); await page.waitForSelector('#who-person:not(.hidden)', { timeout: WAIT })
+            await page.fill('#secret-text', PASSWORD); await toField(page, lamp.png)
+            await page.waitForSelector('#their-card-name', { timeout: WAIT })
+            const named = 'Calls themselves {}, not compared yet', said = await page.innerText('#their-key-says')
+            assert.equal(await page.innerText('#their-card-name'), prefix ? pt(named, 'Lamp Made-Up') : named.replace('{}', 'Lamp Made-Up'), prefix || 'en')
+            assert.doesNotMatch(said, prefix ? /Começa de novo/ : /Start again/, 'nobody is sent away'); assert.equal(await page.innerText('#their-print'), lamp.read.fingerprint, 'the key that encrypts of the card')
+            assert.ok(await page.isHidden('#their-compare .compare'), 'comparing is an offer, behind one line (#649)'); await page.click('#their-compare summary'); assert.ok(await page.isVisible('#their-compare .compare'))
+            assert.equal(await page.inputValue('#keep-name'), 'Lamp Made-Up', 'the name on the card is offered'); assert.ok(await page.isVisible('#keep-button'))
+            if (!prefix) { await page.click('#keep-button'); await says(page, '#their-key-says', /of Lamp Made-Up/) }
+            assert.equal(await opened(await result(page)), PASSWORD, 'it opens with the key of the card')
+            if (prefix) { await v.context.close(); continue }
+            const kept = await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).map(c => ({ name: c.name, fingerprint: c.fingerprint, card: !!c.card })))
+            assert.deepEqual(kept, [{ name: 'Lamp Made-Up', fingerprint: lamp.read.fingerprint, card: true }], 'kept with its card, as Contacts keeps it')
+            const changed = Uint8Array.from(lamp.card); changed[changed.length - 70] ^= 1          // a letter of the name, and the signature does not fit any more
+            await go(page, at('for-one-person')); await page.waitForSelector('#who-person:not(.hidden)', { timeout: WAIT }); await toField(page, await drawn(kc.toStrip(kc.CARD, changed)))
+            await says(page, '#their-key-says', /signature does not fit/); assert.ok(await page.isHidden('#keep-them'), 'nothing to keep')
+            const other = await agent('Lamp Made-Up'); await toField(page, other.png); await page.waitForSelector('#their-card-name', { timeout: WAIT })
+            assert.match(await page.innerText('#swap-same-name'), /You have a contact called Lamp Made-Up with another key|Two cards call themselves Lamp Made-Up/, 'a known name with another key is told')
+            await page.click('#keep-button'); await says(page, '#keep-says', /another key for Lamp Made-Up/)
+            assert.deepEqual(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).map(c => c.fingerprint)), [lamp.read.fingerprint], 'it takes nobody\'s place')
+            const { bytes: answer } = await kc.makeAnswer({ send, mine: other.card, to: lamp.read }); await toField(page, await drawn(kc.toStrip(kc.ANSWER, answer)))
+            await says(page, '#their-key-says', /This is the answer to a key card that you sent/); await page.click('#their-answer-open'); await page.waitForURL(origin + '/', { timeout: WAIT }); await page.waitForSelector('#swap-wrong', { timeout: WAIT })
+            assert.match(await page.innerText('#swap-wrong'), /made for another key/, 'the home page opens it: this one was for Lamp, and not for this browser')
+            await v.context.close()
+        }
+    })
     test('between agents: a person encrypts something for Crumb and sees it opened, and the warning is there before', async () => {
         const v = await visitor(), { page } = v; await go(page, at('between-agents')); await says(page, '#their-key-says', /Everybody can read this\. Made-up content only/); assert.equal(await page.locator('#open-as').count(), 0); assert.match(await page.inputValue('#secret-text'), /made-up/)
         for (const decided of ['#their-key', '#contact-row', '#no-contacts', '#their-picture-button', '#keep-them']) assert.ok(await page.isHidden(decided), decided + ' is decided')

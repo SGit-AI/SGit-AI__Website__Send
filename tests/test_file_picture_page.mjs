@@ -124,6 +124,22 @@ describe('a file in a picture, in the box that sends', () => {
 })
 
 describe('sizes, Cancel and looks', () => {
+    test('looking ahead in a picture leaves the first step to do (#839)', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', reducedMotion: 'reduce' }), { page } = v
+        await choosePicture(page, Buffer.from('made up'))
+        await page.click('#go')
+        await page.waitForSelector('#file-picture', { timeout: WAIT })
+        const heading = await page.innerText('#result h2')
+        await page.locator('#step-3 .step-title').press('Enter')
+        assert.ok(await page.isVisible('#step-3 .step-in'))
+        assert.equal(await page.innerText('#result h2'), heading)
+        assert.equal(await page.getAttribute('#step-1', 'aria-current'), 'step')
+        assert.deepEqual(await page.locator('.give-steps .step-title i').allTextContents(), ['1', '2', '3'])
+        assert.ok(!await page.isVisible('#their-turn'))
+        await page.click('#step-1 .step-title')
+        assert.ok(await page.isVisible('#give-save'))
+        await v.context.close()
+    })
     test('the open picture is the first choice for a file, and says before the picture is made what it means, also after a way and back (#522 e, security)', async () => {
         const w = await visitor({ viewport: { width: 390, height: 844 } }), { page } = w; await choosePicture(page, Buffer.from('made up')); const goes = () => page.innerText('#goes'), says = /Anyone who has this picture can open the file, for ever\. It cannot be ended or taken back\. Send it only where the right person alone will see it\./
         assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), says); assert.ok(await page.isVisible('#goes')); assert.equal(await page.locator('input[name=who][value=passphrase]').count(), 0)

@@ -1,0 +1,6 @@
+/* google-button.css: the button of Google, light, by its rules (Issues__Send #865): https://developers.google.com/identity/branding-guidelines. The colours are Google's and not of our themes. It is light in the dark look too, as Google allows. */
+.g-btn { --g-paper: #fff; --g-line: #747775; --g-ink: #1f1f1f; --g-over: #f2f2f2; align-items: center; background: var(--g-paper); border: 1px solid var(--g-line); border-radius: 99px; box-sizing: border-box; color: var(--g-ink); cursor: pointer; display: inline-flex; font-family: "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 1.05rem; font-weight: 500; gap: 12px; justify-content: center; line-height: 1.4; max-width: 100%; min-height: 48px; padding: 10px 20px 10px 16px; text-decoration: none; }
+.g-btn:hover { background: var(--g-over); color: var(--g-ink); }
+.g-btn:disabled { cursor: default; opacity: .6; }
+.g-btn > img { flex: none; height: 22px; width: 22px; }
+.g-drive { flex: none; height: 28px; width: 28px; }

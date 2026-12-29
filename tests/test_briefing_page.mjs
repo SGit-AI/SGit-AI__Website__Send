@@ -31,6 +31,11 @@ describe('a picture with a briefing in it (#857)', { concurrency: 3 }, () => {
         assert.equal(await f.evaluate(() => globalThis.EVIL), undefined); assert.equal(await f.evaluate(() => fetch('https://example.com/').then(() => 'out', () => 'shut')), 'shut')
         assert.deepEqual(await f.evaluate(() => { const no = g => { try { g(); return 'open' } catch { return 'shut' } }; return [self.origin, no(() => localStorage.length), no(() => indexedDB.open('x')), no(() => parent.document.body), no(() => document.cookie)] }), ['null', 'shut', 'shut', 'shut', 'shut']); await v.context.close()
     })
+    test('three documents and no question: it begins with the files, and names no version that is not there; with slides it begins with them, and with a question with the question', async () => {
+        const v = await visitor(), { page } = v, first = async form => { await go(page, '/open/'); const p = await slide(page); await page.setInputFiles('#open-picture', picture(Buffer.from(await parcel({ 'debrief.json': JSON.stringify({ format: 'debrief/1', from: 'Tomás', number: 7, at: D.at, headline: 'A trip', ...form }), 'plan.md': '# Plan', 'list.csv': 'a;b', 's/1.png': p })))); const f = await inside(page); return [await f.innerText('[role=tab][aria-selected=true]'), await f.innerText('.b-claims')] }
+        const [tab, claims] = await first({ slides: [] }); assert.equal(tab, 'All files'); assert.match(claims, /Number 7\. Made on/); assert.doesNotMatch(claims, /version/)
+        assert.equal((await first({ slides: [{ file: 's/1.png', title: 'One' }] }))[0], 'Slides'); assert.equal((await first({ needs: [{ title: 'Which day?', options: ['Friday'] }], slides: [{ file: 's/1.png', title: 'One' }] }))[0], 'Now'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('the frame is dark or light as the page around it, by the choice of the person', async () => {
         const v = await visitor({ viewport: { width: 1280, height: 844 }, colorScheme: 'light' }), { page } = v; await go(page, '/open/'); await page.evaluate(() => { document.documentElement.dataset.theme = 'night' }); await page.setInputFiles('#open-picture', picture(await made(page))); const f = await inside(page); assert.equal(await f.evaluate(() => document.documentElement.dataset.theme), 'night'); await noFault(page, 'briefing-dark'); await v.context.close()
     })

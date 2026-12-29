@@ -134,8 +134,8 @@ describe('two browsers side by side: three messages, two drags', () => {
     })
     test('his whole way (Issues__Send #844): Ana chooses Ben, writes, turns to everybody and back, starts again, and the text that Ben opens is hers and only his', async () => {
         const { page } = ana, TEXT = 'A made-up note for Ben: the door code is 4071.'
-        await page.goto(origin + '/contacts/'); await page.click(`button[aria-label="Send to ${benName}"]`, { timeout: WAIT }); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
-        assert.equal(await page.innerText('#to-name'), benName); for (const s of ['#their-key', '#their-picture-button']) assert.ok(await page.isHidden(s), s)
+        await page.goto(origin + '/contacts/'); await page.click(`button[aria-label="Send to ${benName}"]`, { timeout: WAIT }); await page.waitForSelector('#for-change', { timeout: WAIT })
+        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName}\\.`)); assert.equal(await page.textContent('#to-name'), benName); for (const s of ['#their-key', '#their-picture-button']) assert.ok(await page.isHidden(s), s)
         await page.fill('#start-text', TEXT); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
         await page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })
         await page.waitForSelector('#for-whom:not(.hidden)', { timeout: WAIT }); assert.match(await page.innerText('#for-whom'), new RegExp(`This was for ${benName} only`)); assert.equal(await page.inputValue('#secret-text'), TEXT)

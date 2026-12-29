@@ -2,14 +2,24 @@
  * Nothing here knows a key. A step that is done has a tick, the next one is the strong one, and on a narrow screen the others are one line each: a press on that line opens it. */
 import { h, button } from './ui.js'
 
-/** say(n, by): the page goes on to step n, 1 to 3. by: what the person did, for the heading. */
+/** to(n, by): the page goes on to step n, 1 to 3. by: what the person did, for the heading. */
 export function giveSteps(changed) {
     let now = 1
-    const li = [1, 2, 3].map(n => { const mark = h('i', {}, String(n)), title = h('span', {}), body = h('div', { class: 'step-in' }), open = h('button', { type: 'button', class: 'step-title', onclick: () => to(n) }, h('span', { class: 'step-word' }, 'Step'), ' ', mark, ' ', title); return { mark, title, body, open, node: h('li', { id: `step-${n}` }, h('h3', {}, open), body) } })
+    const li = [1, 2, 3].map(n => { const mark = h('i', {}, String(n)), title = h('span', {}), body = h('div', { class: 'step-in' }), open = h('button', { type: 'button', class: 'step-title', onclick: () => show(n) }, h('span', { class: 'step-word' }, 'Step'), ' ', mark, ' ', title); return { mark, title, body, open, node: h('li', { id: `step-${n}` }, h('h3', {}, open), body) } })
     const node = h('ol', { class: 'give-steps' }, ...li.map(x => x.node))
+    // Looking ahead or back opens the panel. Only an action changes progress.
+    function show(view) {
+        li.forEach((x, i) => {
+            const k = i + 1
+            x.node.className = k === view ? 'now' : k < now ? 'done' : ''
+            x.mark.textContent = k < now ? '✓' : String(k)
+            if (k === now) x.node.setAttribute('aria-current', 'step')
+            else x.node.removeAttribute('aria-current')
+        })
+    }
     function to(n, by) {
         now = n
-        li.forEach((x, i) => { const k = i + 1; x.node.className = k === n ? 'now' : k < n ? 'done' : ''; x.mark.textContent = k < n ? '✓' : String(k); if (k === n) x.node.setAttribute('aria-current', 'step'); else x.node.removeAttribute('aria-current') })
+        show(n)
         changed(n, by)
     }
     return { node, to, get now() { return now },

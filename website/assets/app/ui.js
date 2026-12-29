@@ -29,7 +29,7 @@ export function saveAs(bytes, filename, type = 'application/octet-stream') {
 }
 
 export async function copy(text, button) {
-    try { await navigator.clipboard.writeText(text); flash(button, 'Copied') } catch (e) { flash(button, 'Select and copy') }
+    try { await navigator.clipboard.writeText(text); flash(button, 'Copied'); return true } catch { flash(button, 'Select and copy'); return false }
 }
 
 /** The button says it for a moment. A second press in that moment starts the moment again, and the button still gets its own words back. */

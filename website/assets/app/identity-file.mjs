@@ -130,6 +130,6 @@ export async function read({ send, text: given }) {
     const entries = [...(f.sent ?? []), ...(f.other ?? [])]
     const hosts = ENDPOINTS.map(x => x.endpoint)
     for (const [list, all] of [['sent', f.sent ?? []], ['other', f.other ?? []]]) for (const [i, e] of all.entries()) { try { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') } catch (x) { throw at(x, list, i) } }          // a file given to somebody else cannot point What you sent at another host (security round 239)
-    const removed = f.removed ?? []; need(Array.isArray(removed) && removed.length <= 20000 && removed.every(r => r && ['contacts', 'sent', 'other'].includes(r.list) && text(r.id, 200) && iso(r.at) && r.at !== null))          // the markers of what was removed (piece E): a removal travels
+    const removed = f.removed ?? []; need(Array.isArray(removed) && removed.length <= 20000 && removed.every(r => r && ['contacts', 'sent', 'other'].includes(r.list) && text(r.id, 200) && iso(r.at) && r.at !== null && (r.was === undefined || iso(r.was))))          // the markers of what was removed (piece E): a removal travels
     return { identity: { name: id.name, ends: id.ends, until: id.until ?? null, look: id.look && typeof id.look === 'object' ? lookOf(id.look) : null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [], removed }
 }

@@ -782,12 +782,18 @@ class Site:
 
     def preview_problem(self):
         """Why a preview picture cannot be used, or ''."""
-        return next((x for x in map(self.picture_problem, [self.cfg['preview'], *self.cfg.get('previews', [])]) if x), '')
+        for p in [self.cfg['preview'], *self.cfg.get('previews', [])]:
+            for image in [p['image'], *p.get('local', {}).values()]:
+                problem = self.picture_problem(dict(p, image=image))
+                if problem: return problem
+        return ''
 
     def picture_problem(self, p):
         """Chats want a JPEG of 1200 by 630, and give up on a heavy one."""
         f = self.root / 'website' / p['image'].lstrip('/')
-        if not f.exists(): return f'{p["image"]} is missing: node tools/preview.mjs'
+        if not f.exists():
+            tool = 'preview-pt' if p['image'] == p.get('local', {}).get('pt') else 'preview'
+            return f'{p["image"]} is missing: node tools/{tool}.mjs'
         b, at = f.read_bytes(), 2
         if b[:2] != b'\xff\xd8': return f'{p["image"]} is not a JPEG'
         if len(b) > 300_000: return f'{p["image"]} is over 300 KB'
@@ -836,7 +842,7 @@ class Site:
         for page in self.pages:
             f = out / page['out']; text = f.read_text(encoding='utf-8')
             if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
-        lang.write_pages(out, lambda t: versions.rewrite(t, rid), lambda t: modules.links(t, lambda a: (out / a).read_text(encoding='utf-8')), self.root)          # /pt/examples/ and the others
+        lang.write_pages(out, lambda t, images: versions.rewrite(t, rid, images), lambda t: modules.links(t, lambda a: (out / a).read_text(encoding='utf-8')), self.root)          # /pt/examples/ and the others
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')

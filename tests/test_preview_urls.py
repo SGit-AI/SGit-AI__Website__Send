@@ -26,3 +26,24 @@ class PreviewURLs(unittest.TestCase):
         actual = versions.rewrite(tags + rest, 'build', after)
         self.assertEqual(actual, tags.replace(one, after[one]) + rest)
         self.assertEqual(versions.rewrite(actual, 'next', after), actual)
+
+    def test_local_picture_changes_only_its_own_two_tags(self):
+        host = 'https://example.invalid'
+        cfg = {'host': host, 'preview': {'image': '/a.jpg', 'local': {'pt': '/pt.jpg'}},
+               'previews': [{'image': '/other.jpg'}]}
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            for filename in ['a.jpg', 'other.jpg', 'pt.jpg']:
+                (out / filename).write_text(filename)
+            en = versions.preview_urls(out, cfg)
+            pt = versions.preview_urls(out, cfg, 'pt')
+            self.assertEqual(versions.preview_urls(out, cfg, 'fr'), {})
+            (out / 'pt.jpg').write_bytes(b'new')
+            self.assertEqual(en, versions.preview_urls(out, cfg))
+            self.assertNotEqual(pt, versions.preview_urls(out, cfg, 'pt'))
+        first, other = en[host + '/a.jpg'], en[host + '/other.jpg']
+        self.assertEqual(list(pt), [first])
+        self.assertTrue(pt[first].startswith(host + '/pt.jpg?v='))
+        tags = f'<meta property="og:image" content="{first}"><meta name="twitter:image" content="{first}">'
+        keep = f'<script>{tags}</script><meta property="og:image" content="{other}">'
+        self.assertEqual(versions.rewrite(tags + keep, 'id', pt), tags.replace(first, pt[first]) + keep)

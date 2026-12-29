@@ -7,7 +7,8 @@
  *
  * The key is made at once, with no backup first; the backup is offered after the first swap, in this tab, while the page still holds the
  * key in a form that can be written down (as /keys/ does today). Nothing here sends anything anywhere. */
-import { h, button, row, status, copyButton, saveAs, forFriend } from './ui.js'
+import { h, button, row, status, copyButton, saveAs, forFriend, ourPage } from './ui.js'
+import { leaveNote } from '../secret/pass-on.mjs'
 import { myKeys, contacts, leaves } from './keystore.js'
 import { accountNow } from './api.js'
 import { fits } from '../secret/name-rule.mjs'          // no side effects: accounts.mjs is not loaded for it (security round 237)
@@ -17,10 +18,8 @@ import { recipientFrom } from './lock.js'
 import { styled } from './send-look.js'
 import * as kc from '../secret/key-card.mjs'
 
-const FIRST = ['Quiet', 'Bright', 'Calm', 'Swift', 'Gentle', 'Brave', 'Clever', 'Merry', 'Steady', 'Sunny', 'Silver', 'Golden', 'Little', 'Kind', 'Lucky', 'Patient']
-const SECOND = ['Heron', 'Otter', 'Wren', 'Badger', 'Falcon', 'Lark', 'Hare', 'Robin', 'Finch', 'Puffin', 'Marten', 'Swallow', 'Plover', 'Kestrel', 'Beaver', 'Owl']
-const pick = list => list[crypto.getRandomValues(new Uint32Array(1))[0] % list.length]
-export const madeUpName = () => `${pick(FIRST)} ${pick(SECOND)}`
+import { madeUpName } from './made-up-name.mjs'
+export { madeUpName }
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
@@ -212,6 +211,20 @@ async function about(read) {
     const warns = [other && h('div', { class: 'sg-danger', id: 'swap-same-name' }, sameName),
         known && !sameCard && h('div', { class: 'sg-danger', id: 'swap-other-card' }, h('p', {}, h('strong', {}, known.card ? `This card has another signing key than the one that you have for ${known.name}.` : `You have ${known.name} from before, with no key that signs. This card brings one.`), ' Compare the number with them before you use it.'))].filter(Boolean)
     return { title, other, warn: warns.length ? h('div', {}, ...warns) : null, have: sameCard && known }
+}
+/** The field for their public key in who.js (#831), given a key card or an answer: { r, warn } for a card, checked as cardGiven checks it, with the name and the
+ *  number of the swap as an offer (#649), or { says } when it is no key to send with. A card that does not hold throws its reason. answers: an answer goes on to the home page. */
+export async function inField(send, found, answers) {
+    if (found.kind === 'answer') {
+        const note = h('p', {}), open = answers && button('Open the answer', () => { if (leaveNote(btoa(String.fromCharCode(...found.card)), 'answer')) location.href = ourPage('/'); else note.textContent = 'This is a key card, or the answer to one. Drop it in the box at the top of the home page.' }, 'secondary', { id: 'their-answer-open' })
+        return { says: ['This is the answer to a key card that you sent, and not a key to send with. Open it: it keeps the person in your contacts, and then you can choose them here.', open ? h('p', { class: 'row-actions' }, open) : '', note] }
+    }
+    const read = await kc.readCard(found.card)
+    for (const k of await myKeys.list().catch(() => [])) if (k.card && await idOf(k.card) === hexOf(read.id)) return { says: ['This is your own key. Send this picture to the other person, and drop theirs here.'] }
+    await styled()
+    const r = await recipientFrom(send, await send.keys.publicKeyText(read.encryptKey)), card = b64(found.card), { compare } = { compare: r.compare, ...await (await import('./signed.js')).comparing(r, { card }).catch(() => ({})) }
+    const offer = h('details', { id: 'their-compare' }, h('summary', {}, "Sending something important? Check on a call that it's really their key."), h('p', {}, 'Compare this: ', h('strong', { class: 'mono compare' }, compare)))
+    return { r: { ...r, compare, label: read.name, card, named: h('span', {}, h('strong', { id: 'their-card-name' }, `Calls themselves ${read.name}, not compared yet`), '. '), offer }, warn: (await about(read)).warn }
 }
 /** "Kept in your contacts, not compared yet", and a button to change what I call them. What they call themselves stays on the card and in the title. */
 function keptBox(c, read) {
