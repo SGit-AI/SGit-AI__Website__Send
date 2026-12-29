@@ -278,8 +278,9 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const said = [...words.matchAll(/return \['[\w-]+', '([^']+)'\]/g)].map(m => m[1]); assert.ok(said.length >= 8); for (const s of [...said, 'Google has a problem. Trying again.', 'Google has a problem at this moment (503).']) assert.ok(part.includes(s), s)
     })
     test('the code that makes the picture is asked for before the file goes, and again when it does not come; else one press makes it, and nothing is sent twice; no link with the key stands on the page (issue 299)', async () => {
-        for (const fails of [2, 99]) {
+        for (const [fails, plain] of [[2], [2, true], [99]]) {          // plain: a browser with no prefetch, as Safari
             const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), v = await visitor(g), { page } = v; let asked = 0, bad = fails
+            if (plain) await v.context.addInitScript(() => { const was = DOMTokenList.prototype.supports; DOMTokenList.prototype.supports = function (x) { return x !== 'prefetch' && was.call(this, x) } })
             await v.context.route(u => u.pathname.endsWith('/assets/secret/live.mjs'), r => { asked++; return bad-- > 0 ? r.abort() : r.continue() })
             await ready(v, file); for (let i = 0; i < 60 && !asked; i++) await page.waitForTimeout(50); assert.ok(asked > 0, 'asked for when the file is chosen'); assert.equal(g.files.size, 0, 'before anything is sent')
             await signIn(v); await page.click('#go'); await page.waitForSelector('#result:not(.hidden)', { timeout: 25000 })

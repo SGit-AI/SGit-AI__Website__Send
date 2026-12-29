@@ -454,9 +454,21 @@ function watch() {
     }
 }
 /** The code of the page after the sending, hand-over.js and all that makes the picture. It is asked for when a file is chosen, before the line is full of the file, and again when it did not come: null after the last time. */
+const MAKING = 'app/as-agent.js app/file-look.js app/gallery.js app/hand-over.js app/send-look.js secret/api.mjs secret/card.mjs secret/drawn/access.mjs secret/drawn/address.mjs secret/drawn/alpine.mjs secret/drawn/balloon.mjs secret/drawn/blossom.mjs secret/drawn/coded.mjs secret/drawn/engine.mjs secret/drawn/helix.mjs secret/drawn/index.mjs secret/drawn/liftoff.mjs secret/drawn/lock.mjs secret/drawn/marks.mjs secret/drawn/monarch.mjs secret/drawn/png.mjs secret/drawn/saturn.mjs secret/drawn/softly.mjs secret/file-card.mjs secret/kinds/drawn.mjs secret/kinds/index.mjs secret/kinds/qr.mjs secret/kinds/strip.mjs secret/live.mjs secret/message-card.mjs secret/picture.mjs secret/strip.mjs'.split(' ')          // hand-over.js and what it needs beyond this page: tools/check.py compares it with the import lines
+/** Asks for one file, and says if it came. Not with import(): some browsers never ask again for a module that failed once on a page (Chromium 153), so none is imported before all of them came.
+ *  prefetch puts it where import() finds it. Where a browser has none (Safari), preload asks under an address of its own each time, because a failed one is remembered too. */
+const here = new Set(), can = rel => !!document.createElement('link').relList?.supports?.(rel), AHEAD = can('prefetch') ? 'prefetch' : can('preload') ? 'preload' : null, LATE = 15000; let asks = 0
+const bring = file => here.has(file) || new Promise(ok => {
+    const l = h('link', { rel: AHEAD, as: 'script', crossorigin: '' }), end = came => { clearTimeout(late); if (came) here.add(file); l.remove(); ok(came) }, late = setTimeout(end, LATE, false)
+    l.onload = () => end(true); l.onerror = () => end(false); l.href = new URL(`../${file}`, import.meta.url).href + (AHEAD === 'preload' ? `?ask=${++asks}` : ''); document.head.append(l)
+})
 let handing = null
 const handCode = () => handing ??= (async () => {
-    for (const wait of [0, 1000, 3000]) { if (wait) await new Promise(ok => setTimeout(ok, wait)); try { return await import('./hand-over.js') } catch { /* once more */ } }
+    for (const wait of [0, 1000, 3000]) {
+        if (wait) await new Promise(ok => setTimeout(ok, wait))
+        if (AHEAD && !navigator.connection?.saveData && (await Promise.all(MAKING.map(bring))).includes(false)) continue          // who saves data gets no prefetch from the browser
+        try { return await import('./hand-over.js') } catch { /* once more */ }
+    }
     handing = null; return null
 })()
 /** The page after a file was sent. The file is saved already, so when the picture cannot be made now, the person presses once more: nothing is sent again. The link with the key in it is only behind a line (issue 299). */
