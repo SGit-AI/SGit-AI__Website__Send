@@ -182,7 +182,7 @@ const SAYS = { example: 'An example, until you type', making: 'Making it', ready
 function drawCard(state, more) {
     if (now !== 'make' || !SAYS[state]) return
     const card = live.now()
-    say('card-says', SAYS[state]); say('make-error', state === 'error' ? failure(more) : '')
+    say('card-says', SAYS[state === 'making' && more === 'example' ? more : state]); say('make-error', state === 'error' ? failure(more) : '')
     $('message').value = !card ? '' : forFriend(card.words
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
         : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`)

@@ -11,6 +11,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { start, end, visitor as someone, saved, look, countSteps, pin, origin, ROOT, WWW, WAIT } from './browser.mjs'
 import { parts } from './stop.mjs'
+import { pt } from './lang.mjs'
 import { WIDE } from './page-kinds.mjs'
 
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
@@ -71,6 +72,16 @@ describe('home: what you give to the home page, and where it sends you', { concu
         })
     test('a picture made today, dropped on "Did somebody send you something?", is read on the page that opens it, with no words asked for (issue 522)', async () => {
         const v = await open(), { page } = v; await drop(page, '#got', ours); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.ok(await page.isHidden('#ask')); await quiet(v, ours)
+    })
+    test('words that say what happens: a note has a heading of its own, the picture is an example before anything is typed, "Copy this message" says that it did, also in Portuguese, and a button pressed twice gets its words back (issue 749)', async () => {
+        const v = await visitor({ clipboard: true }), { page } = v; await v.context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.goto(origin + '/secret/share/')
+        await page.evaluate(() => { window.said = []; new MutationObserver(() => said.push(document.querySelector('#card-says').textContent)).observe(document.querySelector('#card-says'), { childList: true, characterData: true, subtree: true }) }); await page.waitForSelector('#card[data-state=example]', { timeout: WAIT })
+        await page.fill('#secret', 'made up'); await page.waitForSelector('#card[data-state=ready]', { timeout: WAIT }); await page.evaluate(() => { said.length = 0 }); await page.fill('#secret', ''); await page.waitForSelector('#card[data-state=example]', { timeout: WAIT }); assert.ok(!(await page.evaluate(() => said)).includes('Making it'), 'nothing is typed: nothing of theirs is made')
+        for (const at of ['/', '/pt/']) {
+            await page.goto(origin + at); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.fill('#start-text', 'the plumber comes on Friday'); await page.waitForSelector('#send-form[data-stage=secret]'); if (at === '/') assert.equal(await page.innerText('h1'), 'Send a password or a note, encrypted')
+            const says = at === '/' ? 'Copied. Paste it in your chat.' : pt('Copied. Paste it in your chat.'); await page.evaluate(() => document.querySelector('#ask-copy').click()); await page.waitForFunction(w => document.querySelector('#ask-copied').textContent === w, says, { timeout: WAIT }); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.inputValue('#ask-text'))
+        }
+        assert.equal(await page.evaluate(async () => { const { flash } = await import('/assets/app/ui.js'), b = document.createElement('button'); b.textContent = 'Its own'; flash(b, 'Copied'); await new Promise(ok => setTimeout(ok, 300)); flash(b, 'Copied'); await new Promise(ok => setTimeout(ok, 1700)); return b.textContent }), 'Its own'); await v.context.close()
     })
     test('while somebody types a secret the picture stands still, and its copy goes at once when the box is emptied or the page starts again (issue 666)', async () => {
         const v = await visitor({ viewport: { width: 1280, height: 800 } }), { page } = v, state = s => page.waitForSelector(`#live-card[data-state=${s}]`, { timeout: WAIT }), covers = () => page.locator('.live-cover').count()

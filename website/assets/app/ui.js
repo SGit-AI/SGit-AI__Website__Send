@@ -32,11 +32,13 @@ export async function copy(text, button) {
     try { await navigator.clipboard.writeText(text); flash(button, 'Copied') } catch (e) { flash(button, 'Select and copy') }
 }
 
+/** The button says it for a moment. A second press in that moment starts the moment again, and the button still gets its own words back. */
+const flashing = new WeakMap()
 export function flash(button, label) {
     if (!button) return
-    const old = button.textContent
-    button.textContent = label
-    setTimeout(() => { button.textContent = old }, 1400)
+    const was = flashing.get(button), old = was ? was.old : button.textContent
+    clearTimeout(was?.timer); button.textContent = label
+    flashing.set(button, { old, timer: setTimeout(() => { button.textContent = old; flashing.delete(button) }, 1400) })
 }
 
 export function status(el, text, kind = '') {

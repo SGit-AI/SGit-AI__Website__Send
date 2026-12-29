@@ -171,7 +171,7 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
             const now = same(next); if (now === key) return
             key = now; drop(); what = { ...next }
             if (!next.text.trim()) cover.remove()          // the message was taken away, so its copy goes at once too (security, on #666)
-            const why = problem(what, limit); if (why) { if (state !== why) tell('making'); return void show(why, soon) }
+            const why = problem(what, limit); if (why) { if (state !== why) tell('making', why); return void show(why, soon) }
             tell('making'); later(wait(soon))
         },
         async ready() {

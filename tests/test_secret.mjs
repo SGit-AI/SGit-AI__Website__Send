@@ -886,7 +886,7 @@ describe('live: what stands on the page is the message (issue 406)', { concurren
     })
     test('the switch for the passphrase gives another picture at once: one that needs the words, or one that does not, and the line on it says which', async () => {
         const v = await visitor(), { page } = v, b = await visitor(); await v.context.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
-        await sender(page); await live(page, 'example'); assert.match(await page.getAttribute('#card', 'alt'), /It asks for the words/); await oldLock(page, false); await page.waitForFunction(() => /Whoever has this can read it/.test(document.getElementById('card').alt)); await live(page, 'example'); await oldLock(page)
+        await sender(page); await page.waitForFunction(() => /It asks for the words/.test(document.getElementById('card').alt), null, { timeout: WAIT }); await live(page, 'example'); await oldLock(page, false); await page.waitForFunction(() => /Whoever has this can read it/.test(document.getElementById('card').alt)); await live(page, 'example'); await oldLock(page)
         await put(page, TEXT); const words = await page.inputValue('#words'), seen = new Set([await standing(page).then(x => x.toString('base64'))])
         for (const off of [true, false]) {
             await page.evaluate(() => { window.said = [] }); await oldLock(page, !off); assert.equal(await page.getAttribute('#card', 'data-state'), 'making'); const png = await standing(page); seen.add(png.toString('base64')); const said = (await page.evaluate(() => window.said)).join(' ')

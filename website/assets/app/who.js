@@ -1,6 +1,6 @@
 /* who.js: "Who can open it?" on /send/, and on /keys/access-card/ without the first way. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
-import { $, $$, h, askFirst, button, copy, fileDrop, forFriend, ourPage } from './ui.js'
+import { $, $$, h, askFirst, button, fileDrop, forFriend, ourPage } from './ui.js'
 import { recipientFrom } from './lock.js'
 import { easy } from '../secret/given.mjs'
 import { inPicture, isPicture } from './picture.js'
@@ -149,7 +149,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
     box.addEventListener('input', () => { waiting = take() })
     const message = $('#ask-text')
     const ask = () => { message.value = forFriend(ASK(`${location.origin}${ourPage('/keys/')}`)) }; ask(); document.addEventListener('sg-words', ask)          // the words of another language can come after this
-    $('#ask-copy').addEventListener('click', e => copy(message.value, e.currentTarget))
+    $('#ask-copy').addEventListener('click', async () => { const says = $('#ask-copied'); try { await navigator.clipboard.writeText(message.value); says.textContent = 'Copied. Paste it in your chat.' } catch { message.focus(); message.select(); says.textContent = 'Not copied. The message is selected: copy it.' } })
 
     return {
         opens,
