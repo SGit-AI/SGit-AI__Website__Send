@@ -3,6 +3,7 @@
  *   node --test tests/test_speed.mjs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { gzipSync } from 'node:zlib'
 import { existsSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
@@ -68,6 +69,15 @@ test('with those lines each module is asked for once, all before the page works,
         assert.equal(await page.evaluate(() => window.violations), undefined)
     }
     assert.deepEqual(v.faults, []); assert.deepEqual(said, []); await v.context.close()
+})
+test('after its load, /open/ gets what reading a picture needs, within the limit "after" of tools/budget.json, and the first load stays as it was (Issues__Send #749)', async () => {
+    const { pages: budget } = JSON.parse(await readFile(path.join(ROOT, 'tools/budget.json'), 'utf8')), most = budget['/open/'].after, v = await visit(), { page } = v, sizes = new Map()
+    page.on('response', async r => { try { sizes.set(r.url(), gzipSync(await r.body()).length) } catch { /* no body */ } })
+    await page.goto(SITE + '/open/'); await page.waitForLoadState('networkidle'); const first = new Set(sizes.keys())
+    await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT }); await page.waitForTimeout(1000)
+    const later = [...sizes].filter(([u]) => !first.has(u)), kb = Math.round(later.reduce((a, [, n]) => a + n, 0) / 1024)
+    assert.ok(later.length <= most.requests && kb <= most.kb, `/open/ asks after its load for ${later.length} of ${most.requests}, ${kb} KB of ${most.kb}: ${later.sort((a, b) => b[1] - a[1]).slice(0, 8).map(([u, n]) => u.replace(SITE, "") + " " + Math.round(n / 1024)).join(", ")}`); assert.ok(later.length > 10)
+    await v.context.close()
 })
 test('the budget (tools/budget.json) counts what a browser really asks for', async () => {
     const { pages: budget } = JSON.parse(await readFile(path.join(ROOT, 'tools/budget.json'), 'utf8')), v = await visit(), { page } = v

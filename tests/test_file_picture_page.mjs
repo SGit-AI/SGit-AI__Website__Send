@@ -83,6 +83,21 @@ describe('a file in a picture, in the box that sends', () => {
         await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', made.words); await page.keyboard.press('Enter')
         await page.waitForSelector('#got', { timeout: WAIT }); assert.match(await page.innerText('#got'), new RegExp(NAME.replace('.', '\\.'))); assert.deepEqual(w.faults, []); await w.context.close()
     })
+    test('a page that is open already opens it with no connection (Issues__Send #749)', async () => {
+        const w = await visitor(), { page } = w, missed = []; page.on('requestfailed', r => missed.push(r.url().replace(origin, '')))
+        await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT }); await w.context.setOffline(true)
+        await page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: made.png })
+        await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', made.words); await page.keyboard.press('Enter')
+        await page.waitForSelector('#got', { timeout: WAIT }); assert.match(await page.innerText('#got'), new RegExp(NAME.replace('.', '\\.')))
+        assert.deepEqual(missed, [], 'nothing was missing'); await w.context.setOffline(false); assert.deepEqual(w.faults, []); await w.context.close()
+    })
+    test('given to /secret/, it is told for what it is, and sent to /open/ (Issues__Send #749)', async () => {
+        const w = await visitor(), { page } = w
+        await page.goto(origin + '/secret/'); await page.setInputFiles('#file', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: made.png })
+        await page.waitForSelector('#open-error .err', { timeout: WAIT }); const said = await page.innerText('#open-error')
+        assert.match(said, /This is a file in a picture\. A file opens on the page Open what you got/); assert.doesNotMatch(said, /more than one code/); assert.equal(await page.getAttribute('#to-open', 'href'), '/open/')
+        assert.deepEqual(w.faults, []); await w.context.close()
+    })
     test('a changed picture is refused with its sentence, and nothing opens', async () => {
         const w = await visitor(), bad = Buffer.from(made.png); bad[Math.floor(bad.length / 2)] ^= 0x10
         await w.page.goto(origin + '/'); await w.page.setInputFiles('#file', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: bad })
@@ -125,7 +140,7 @@ describe('sizes, Cancel and looks', () => {
         await w.context.addInitScript(() => { const s = globalThis.crypto?.subtle; if (!s) return; const out = s.exportKey.bind(s); globalThis.keysMade = []; s.exportKey = async (f, k) => { const r = await out(f, k); if (f === 'raw' && r.byteLength === 32) keysMade.push(btoa(String.fromCharCode(...new Uint8Array(r))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')); return r } })
         await choosePicture(page, bytes); await page.evaluate(() => { document.querySelector('#more').open = true }); assert.ok(await page.isVisible(pair), 'offered for a file in a picture'); await page.check(pair)
         await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); await page.waitForSelector('#pair-key img', { timeout: WAIT })
-        assert.match(await page.innerText('#pair-who'), /never send them together/); assert.equal(await page.$('#anyone'), null); assert.equal(await page.$('#result .words'), null, 'no words to tell')
+        assert.match(await page.innerText('#pair-who'), /never send them together/); assert.equal(await page.locator('#anyone').count(), 0); assert.equal(await page.locator('#result .words').count(), 0, 'no words to tell')
         const keys = await page.evaluate(() => globalThis.keysMade), seen = await page.evaluate(() => document.documentElement.outerHTML + [...document.querySelectorAll('input, textarea')].map(i => i.value).join(' '))
         assert.ok(keys.length > 0); for (const k of keys) assert.ok(!seen.includes(k), 'the file key is nowhere on the page (security)')
         const big = await saved(page, () => page.click('#give-save')), key = await saved(page, () => page.click('#save-pair-key')); assert.match(key.name, /^send-key-[a-z0-9]{4}\.png$/)
@@ -136,6 +151,12 @@ describe('sizes, Cancel and looks', () => {
             return { part: part.kind, inner: part.inner, half: half.kind, name, long: opened.text.length, key: opened.text, file: btoa(String.fromCharCode(...file.bytes)), filename: file.filename }
         }, [big.body.toString('base64'), key.body.toString('base64')])
         assert.deepEqual([got.part, got.inner, got.half, got.name, got.long, got.filename], ['part', '', 'key', 'key', 43, NAME]); assert.ok(Buffer.from(got.file, 'base64').equals(bytes), 'byte for byte')
+        const wrong = await page.evaluate(async () => {          // the key picture of another pair with the same four letters: they do not belong together, not "damaged" (cl-1.send.dev-ops)
+            const [P, { keyOf }, { loadApi }] = await Promise.all(['/assets/secret/pair.mjs', '/assets/app/picture-file-look.js', '/assets/app/api.js'].map(f => import(f))), send = await loadApi()
+            const two = await Promise.all([1, 2].map(async () => P.split(await send.secret.seal({ text: 'k'.repeat(43), template: 'key-abcd', opens: 'open', endsAt: null }), 'abcd', '')))
+            try { await keyOf(send, P.rejoin(P.which(two[0].part), P.which(two[1].key))); return 'opened' } catch (e) { return e.message }
+        })
+        assert.equal(wrong, (await page.evaluate(async () => (await import('/assets/secret/pair.mjs')).SAY.other)))
         const png = x => ({ name: x.name, mimeType: 'image/png', buffer: x.body })
         for (const [first, second, says] of [[big, key, /one half of a pair: the picture with the data/], [key, big, /key picture of a pair\. It opens nothing alone/]]) {          // /open/ in both orders (#522 c)
             const o = await visitor(), q = o.page; await q.goto(origin + '/open/'); await q.setInputFiles('#open-picture', png(first))

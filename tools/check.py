@@ -343,7 +343,8 @@ class Gate:
             text = html.unescape(versions.plain((WWW / page / 'index.html').read_text(encoding='utf-8'))); found = re.search(r'data-connect="([^"]*)"' if 'server' in may['talks'] else r'connect-src ([^;"]*)', text)
             got, want = set(found[1].split()) if found else set(), {hosts[h] for h in may['talks'] if h in hosts} | (set() if closed else {hosts['notes']})
             if got != want: self.fail(f'/{page}/ may reach {" ".join(sorted(got)) or "nothing"}, and website/data/page-kinds.json says {" ".join(sorted(want)) or "nothing"}')
-            if set(may) - {'talks', 'closed', 'picture', 'media'}: self.fail(f'website/data/page-kinds.json: a word that nobody reads, at "{page}"')
+            if bool(may['talks']) != bool(may.get('why')): self.fail(f'website/data/page-kinds.json: "{page}" needs a "why" beside what it talks to, and none when it talks to nobody')
+            if set(may) - {'talks', 'why', 'closed', 'picture', 'media'}: self.fail(f'website/data/page-kinds.json: a word that nobody reads, at "{page}"')
 
     def speed(self):
         """Every module that a page needs is named in its head, and no other one (tools/modules.py), after the import map with the hashes and with its own hash.
@@ -474,6 +475,20 @@ class Gate:
                 for w in needed:
                     if w not in seen: self.fail(f'{lang + rel}: does not say the limit of a file for {w}, {limit[w]} MB')
 
+    def use_page(self):
+        print('== /use/ says whom it is for, before anything else (Issues__Send #749, part 4)')
+        import lang as words
+        own_code = 'Sending from your own code needs'          # in Portuguese it comes from the list, as every translation does
+        for lang, send, own in (('', '/send/', own_code), ('pt/', '/pt/send/', next((w[own_code] for w in words.files('pt').values() if own_code in w), own_code))):
+            page = WWW / lang / 'use' / 'index.html'
+            if not page.exists(): self.fail(f'{lang}use/index.html: is missing'); continue
+            main = page.read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]
+            top = main.split('<h2', 1)[0]
+            text = ' '.join(re.sub(r'<[^>]+>', ' ', main).split())
+            if f'href="{send}"' not in top: self.fail(f'{lang}use/: no link to {send} before the first heading: somebody new must find the way to send with no account at once')
+            if own not in text: self.fail(f'{lang}use/: does not say that an access key is for sending from your own code ("{own}")')
+            if re.search(r'\bSending\s+needs\b', text): self.fail(f'{lang}use/: says that sending needs an access key, which is true for code only (#749, part 4)')
+
     def versions(self):
         print('== the version, in one place')
         v = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))
@@ -582,7 +597,7 @@ class Gate:
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
         self.run_step('python3 tools/persona.py', [sys.executable, 'tools/persona.py'])          # "persona", and not "identity" (Issues__Send #665)
-        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.versions()
+        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.use_page(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

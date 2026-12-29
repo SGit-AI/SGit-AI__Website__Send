@@ -8,7 +8,7 @@ import { mine, firstKey, hexOf, b64, fromB64 } from './swap.js'
 
 const enc = s => new TextEncoder().encode(s)
 /** place: where the box goes. contact: from keystore.js, with a card. name: a name typed on the screen before, for a first key. */
-export async function writeBox({ send, place, contact, name = '' }) {
+export async function writeBox({ send, place, contact, name = '', made = () => {} }) {          // made(card): the letter is there, written with the key of this card
     await styled()
     const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')]), letterWords = L.letterWords
     const compared = !!contact.compared && contact.comparedCard === await kc.readCard(fromB64(contact.card)).then(r => hexOf(r.id), () => null)          // compared for this very card (security round 193)
@@ -38,6 +38,7 @@ export async function writeBox({ send, place, contact, name = '' }) {
                 globalThis.ClipboardItem && navigator.clipboard?.write && button('Copy the picture', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); status(done, 'Copied. Paste it in your chat.') } catch { status(done, 'Not copied. Save the picture.') } }, 'secondary', { id: 'letter-copy' }),
                 button('Save the picture', async () => { saveAs(new Uint8Array(await blob.arrayBuffer()), 'a-letter.png', 'image/png'); status(done, 'Saved as a-letter.png.') }, 'secondary', { id: 'letter-save' })].filter(Boolean)
             status(says, ''); out.replaceChildren(h('h3', {}, 'Your letter is ready'), h('p', {}, 'Send this picture in your chat. It has your message, your public key and your signature. Only their key opens it.'), h('p', { id: 'letter-answer-here' }, 'Their answer opens in this browser, where your key is.'), h('div', { class: 'letter-picture' }, canvas), row(...ways), done)
+            const ready = out.querySelector('h3'); ready.tabIndex = -1; ready.focus({ preventScroll: true }); ready.scrollIntoView({ block: 'start' }); made(me)          // two of three people looked for the finished picture below the screen (#649)
         } catch (e) { status(says, e.message, 'error') }
         go.disabled = false
     }

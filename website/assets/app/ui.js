@@ -119,6 +119,8 @@ export function askFirst(at, done) { still(); asks.add({ at, done }); addEventLi
 export const button = (text, onclick, kind = 'secondary', more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 /** A line that is ready for somebody to send to a friend, in the language of the page: each line of it by itself (assets/lang/say.mjs). In English when the page is, or when the list does not have it. */
 export const forFriend = text => text.split('\n').map(x => globalThis.sgWords?.(x) ?? x).join('\n')
+/** A page of ours in the language of this one: '/keys/' is '/pt/keys/' on a page in Portuguese, as tools/lang.py makes the links of a page (assets/lang/say.mjs). As it is in English. */
+export const ourPage = path => globalThis.sgPage?.(path) ?? path
 /** A question of the browser itself, in the language of the page. It is not a part of the page, so say.mjs does not see it. */
 export const sure = text => confirm(forFriend(text))
 export const copyButton = (text, label, kind = 'secondary', more = {}) => { const b = button(label, () => copy(text, b), kind, more); return b }

@@ -64,7 +64,7 @@ export async function show({ send, got, card, joined = null, alone = false }) {
 const dataHalf = (send, keyPart) => { if (!keyPart?.startsWith('s.')) return null; try { const b = send.secret.fromText(keyPart); return String.fromCharCode(...b.subarray(0, 5)) === 'part.' ? b : null } catch { return null } }
 /** The 43 characters from the two halves, put together: the secret inside has to be named key and end in the same mark. They go to the file and are shown nowhere (security, #522 b). */
 export async function keyOf(send, joined) {
-    const P = await import('../secret/pair.mjs'), opened = await send.secret.open(joined.sealed)
+    const P = await import('../secret/pair.mjs'), opened = await send.secret.open(joined.sealed).catch(e => { throw e?.code === 'EDAMAGED' ? new P.PairError('other') : e })          // a key picture of another pair with the same four letters breaks the checksum: they do not belong together (cl-1.send.dev-ops)
     if (joined.inner || P.checked(opened, joined.mark) !== 'key' || !/^[A-Za-z0-9_-]{43}$/.test(opened.text)) throw new P.PairError('kind')
     return opened.text
 }

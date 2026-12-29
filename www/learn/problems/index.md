@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -15,7 +15,9 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [I only got the home page, or a piece of a link or of encrypted text](#full-link)
 - [The picture does not open](#picture)
 - [I cannot open a letter](/learn/problems/letter/)
+- [The file in the picture is gone](#as-photo)
 - ["Paste picture" finds nothing](#paste)
+- [It is one of two pictures](#halves)
 - [The passphrase does not open it](#passphrase)
 - [The link ended, or was used up](#ended)
 - [It asks for a key, or the key is wrong](#key)
@@ -76,6 +78,14 @@ We cannot find the missing part for you. We do not have it.
 
 A picture that was cut cannot be repaired. The missing part is not in it.
 
+### The file in the picture is gone {#as-photo}
+
+**You see:** "This looks like one of our file pictures, but it came as a photo, so the file in it is gone. Ask the sender to send the same picture once more, as a file or a document, not as a photo."
+
+**Why:** a picture can hold a whole file, for example a film or a folder. A chat that sends it as a photo makes it smaller, and then the file is lost. That happens also when the picture still looks the same, and in its full size.
+
+**What to do:** ask the sender to send the same picture once more, and to attach it as a **File** or a **Document**. They need not make a new one. To save it larger, or to take a screenshot, does not help here.
+
 ### "Paste picture" finds nothing {#paste}
 
 **You see** one of these:
@@ -87,6 +97,18 @@ A picture that was cut cannot be repaired. The missing part is not in it.
 **Why:** some chats and many web pages, LinkedIn for example, copy the address of a picture, and not the picture. And a browser can ask you first, or say no to a page that wants to read what you copied. Our page reads it only when you press.
 
 **What to do:** tap the picture, so that you see it alone. Take a screenshot, and choose the screenshot on [Open](/open/). On a computer, press on the picture with the right button, and choose "Copy image". Saving the picture and choosing the saved one works too.
+
+### It is one of two pictures {#halves}
+
+**You see** one of these:
+
+- "This is one half of a pair: the picture with the data. It needs its key picture too."
+- "This is the key picture of a pair. It opens nothing alone: give the picture with the data too."
+- "These two pictures do not belong together: their marks are not the same."
+
+**Why:** the sender made two pictures, for two different ways. Only both together open.
+
+**What to do:** look for the second picture in your other chats and in your e-mail. Both have the same mark, four letters after the word "pair". Give one after the other to [Open](/open/). If there is no second one, ask the sender for it.
 
 ### The passphrase does not open it {#passphrase}
 
@@ -111,6 +133,7 @@ If nobody has the words any more, nothing can be done. The page does not keep th
 - "This link has ended, or it was downloaded as often as it may be. EGONE"
 - "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND"
 - "This secret is past its end date"
+- "This secret ended on", and then the day
 
 On our page for files you see it after you press "Open it". The word in capital letters at the end is for people who write programs.
 
@@ -144,7 +167,9 @@ Without the key nobody can open the file. We do not have it.
 2. Or bring the key back here: choose the backup file, type its words, and press "Bring my key back".
 3. Did you never make a key? Then it was encrypted for somebody else, or for a wrong key. Tell the sender.
 
-If the key is gone and you have no backup, nothing can be done. Nobody can open it, and we cannot either. [Make a new key](/keys/), give the sender your new link, and ask them to send it again.
+**The backup does not open?** "It did not open. Check each word, and the order." is about the words that you saved with the backup. "This file is not a backup of a key." means that you chose another file: ours is a text file, and its name begins with `send-key-backup`.
+
+If the key is gone and you have no backup, nothing can be done. Nobody can open it, and we cannot either. [Make a new key](/keys/), give the sender the picture of it, and ask them to send it again.
 
 ## You send something
 
@@ -189,7 +214,7 @@ You need no access key to send a file of up to 20 MB inside a picture, or one of
 
 **What to do:**
 
-- Up to 20 MB: choose "Make the picture".
+- Up to 20 MB: go back to your file. Under "How it goes" choose "In a picture", and then press "Make the picture".
 - Up to 100 MB: send it through your own Google Drive. Inside another app Google does not let you sign in. So first open Send in your browser: look for three dots, an arrow or a compass in the corner of the app's window, and choose "Open in browser". Then choose the file again there.
 - Over 100 MB: make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files and folders go together, as one zip.
 - With an access key, files that are each under 4 MB can also go into a vault one by one, under "More choices".
@@ -202,7 +227,7 @@ A long film does not fit, and there is no way around it here today.
 
 **Why:** a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/share/). A plain letter takes 1. A letter like é, or an emoji, takes more.
 
-**What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.
+**What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and choose the file on [Send](/send/): inside a picture it can be up to 20 MB, and you need no access key.
 
 ### It says something about the place where a photo was taken {#photo}
 

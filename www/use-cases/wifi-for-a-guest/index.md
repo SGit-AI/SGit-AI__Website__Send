@@ -2,7 +2,7 @@
 
 > Send a guest your Wi-Fi password as a picture. They open it on their phone with words that you tell them, and copy the password. It is encrypted in your browser. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -69,7 +69,7 @@ Yes: switch off Passphrase. Then whoever has the picture can read the password.
 Can they scan the picture with the camera?
 No. It opens only on our page. They save the picture, and choose it there.
 What if they have no internet yet?
-They need it once, to open our page: with the mobile data of their phone, or before they come to you.
+Only for a moment, to open the picture on our page: with the mobile data of their phone, or before they come to you.
 How long does it work?
 Our page opens it for 7 days, and then refuses. A password that they copied keeps working.
 Can I stop them using the Wi-Fi later?

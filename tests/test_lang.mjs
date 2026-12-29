@@ -118,6 +118,11 @@ test('no word of a translation stands in code, in a page or in a test, and each 
         await v.context.close()
     }
 })
+test('what a first visitor found in Portuguese does not come back (Issues__Send #291): the sentences that the code shows are in the list, and the words that were put right stay so', { skip: skip('list') }, () => {
+    for (const en of ['Type or paste a password', 'a new vault']) assert.ok(WORDS[en] && WORDS[en] !== en, `"${en}" stands in English on /pt/send/ and on the use cases`)
+    const all = Object.values(WORDS).join('\n')
+    for (const fault of ['Como vai', 'Copia-a no chat', 'deram a deles', 'Junta-os aos']) assert.ok(!all.includes(fault), fault)
+})
 test('the tool for a translator: a new sentence is found, with its file, and put there, sorted; a changed one is named; and what is wrong stops the build', { skip: skip('list') }, async () => {
     const at = await mkdtemp(path.join(os.tmpdir(), 'lang-'))
     try {
@@ -149,6 +154,17 @@ test('a page with an address of its own: whole without JavaScript too, its links
         const e = await visitor(at === '/' ? { locale: 'en-GB' } : PT); if (name) await e.context.addInitScript(name => sessionStorage.setItem('send.sgit.ai.acct.tab', JSON.stringify({ id: 'made-up', name, ends: 'tab' })), name)
         await go(e.page, at); await oneLine(e.page, at, name); await e.context.close()
     }
+})
+test('a link that the code of a Portuguese page makes leads to the Portuguese page, also in a browser in English, and so does the message that asks a friend for a key (Issues__Send #291)', { skip: skip('way') }, async () => {
+    const EN = { ...PT, locale: 'en-GB' }, ready = page => page.waitForFunction(() => document.documentElement.lang === 'pt-PT' && globalThis.sgWords, null, { timeout: WAIT }).then(() => page.waitForTimeout(400))
+    const v = await visitor(EN), { page } = v; await go(page, '/pt/use-cases/for-one-person/'); await ready(page)
+    const asks = await page.inputValue('#ask-text'); assert.ok(asks.includes(`${origin}/pt/keys/`) && !asks.includes(`${origin}/keys/`), asks)
+    assert.equal(await page.getAttribute('#secret-text', 'placeholder'), pt('Type or paste a password'))
+    await go(page, '/pt/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0, null, { timeout: WAIT }); await ready(page); assert.equal((await page.textContent('#vault-pick option[value=new]')).trim(), pt('a new vault'))
+    await go(page, '/pt/keys/'); await ready(page); await page.click('#make-key'); await page.waitForSelector('#get-theirs a', { timeout: WAIT }); assert.equal(await page.getAttribute('#get-theirs a', 'href'), '/pt/contacts/')
+    await go(page, '/open/?lang=pt'); await ready(page); assert.equal(await page.getAttribute('#next-back a', 'href'), '/pt/send/'); assert.equal(await page.locator('a[href="/send/"], a[href="/keys/"], a[href="/contacts/"], a[href="/settings/"]').count(), 0, 'every link of ours on /open/ in Portuguese')
+    assert.deepEqual(v.faults, []); await v.context.close()
+    const e = await visitor({ locale: 'en-GB' }); await go(e.page, '/keys/'); await e.page.click('#make-key'); await e.page.waitForSelector('#get-theirs a', { timeout: WAIT }); assert.equal(await e.page.getAttribute('#get-theirs a', 'href'), '/contacts/', 'in English it is as it was'); await e.context.close()
 })
 test('who has a browser in Portuguese is led to the Portuguese page, everybody else stays, and a choice is kept', { skip: skip('way') }, async () => {
     const at = PAGES.whole[0], v = await visitor(PT), { page } = v, where = () => page.evaluate(() => location.pathname); await go(page, at + '?via=x#made-up'); await page.waitForURL('**/pt' + at + '?via=x#made-up', { timeout: WAIT })          // with the part after the #: on other pages it holds a key

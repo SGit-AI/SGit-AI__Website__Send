@@ -253,7 +253,8 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
                 const D = Intl.DateTimeFormat; Intl.DateTimeFormat = function (...a) { const f = new D(...a); return { format: d => f.format(d) + ' GMT+0' } }
                 const t = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (x, ...a) { window.said.push(x); return t.call(this, x, ...a) }
             })
-            await sender(page); await live(page, 'example'); await page.evaluate(() => { window.said = [] }); await page.fill('#secret', 'x'); await live(page); assert.match(await page.textContent('#send-until'), /GMT\+0/, 'the other names are in use'); cards.push((await page.evaluate(() => window.said)).filter(x => x.startsWith('Our page opens it until')).join())
+            await sender(page); await live(page, 'example'); await page.evaluate(() => { window.said = [] }); await page.fill('#secret', 'x'); await live(page); const card = (await page.evaluate(() => window.said)).filter(x => x.startsWith('Our page opens it until')).join(); cards.push(card)
+            assert.equal(await page.textContent('#send-until'), card.replace('opens it until', 'opens this picture until').replace(' Beta.', ''), 'the page names the day of the card, one day for both (Issues__Send #749)')
         }
         assert.deepEqual(cards, Array(3).fill(['Our page opens it until 28 December 2026. Beta.', 'Our page opens it until 30 July 2026. Beta.']).flat())
     })
@@ -549,6 +550,15 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await a.page.click('#lock-it'); await on(a.page, 'make'); assert.ok(await a.page.isChecked('#lock')); await save(a.page); assert.ok(await a.page.isVisible('#say'))
         await clean(b, 'tulip-ladder-42', 's.E')
     })
+    test('Hide takes the drawing away too: a screenshot after Hide opens nothing, on this page and on /open/', { skip: AWAY && 'once is enough' }, async () => {
+        const a = await visitor(); const { png } = await makePicture(a.page, { off: true })
+        const nothing = async shot => { const c = await visitor(); await c.page.goto(base); await on(c.page, 'open'); await choose(c.page, shot); await c.page.waitForTimeout(2500); assert.ok(await c.page.isHidden('#read'), 'the screenshot opened the secret'); assert.ok(!(await body(c.page)).includes('tulip-ladder-42')); await c.context.close() }
+        const b = await visitor({ viewport: { width: 1280, height: 800 } }); await b.page.goto(base); await choose(b.page, png); await on(b.page, 'read'); await b.page.click('#hide'); assert.equal(await b.page.textContent('#read-text'), 'Hidden')
+        await nothing(await b.page.screenshot()); await b.page.click('#hide'); assert.ok(await b.page.isVisible('#given'), 'Show brings it back')
+        const o = await visitor({ viewport: { width: 1280, height: 800 } }); await o.context.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('no room') } })          // no note can be left: /open/ shows it itself
+        await o.page.goto(home + 'open/'); await o.page.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: png }); await o.page.waitForSelector('#reveal', { timeout: WAIT }); await o.page.click('#reveal'); assert.equal(await o.page.textContent('#secret-text'), 'Hidden')
+        await nothing(await o.page.screenshot()); for (const v of [a, b, o]) await v.context.close()
+    })
     test('a secret that holds HTML is shown as text, and gets no link', async () => {
         const v = await visitor(), { page } = v, text = '<img src=x onerror="document.title=1"><a href="https://example.com">Go to Google</a> https://example.com <script>1</script>'
         const { link, words } = await makeLink(page, { text, gmail: true })
@@ -728,7 +738,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         assert.match(await page.innerText('#say'), /Anyone who sees both can read your secret/); assert.match(await page.innerText('#say'), /on a number that you already had\.[\s\S]*Do not put the words in the chat with the picture/); await page.click('#told')
         await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ask'); assert.match(await page.innerText('#ask'), /free, with no account[\s\S]*Call the person[\s\S]*Our page opens this picture until/)
         assert.equal(await page.innerText('#phrase-help'), 'Call the sender for the words.')
-        await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.match(await page.innerText('#read-until'), /Our page opens this picture until Tuesday 29 December, 14:00, for anyone who also has the passphrase/)
+        await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.match(await page.innerText('#read-until'), /Our page opens this picture until 28 December 2026, for anyone who also has the passphrase/)
         await page.clock.setFixedTime(at + 8 * DAY); await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ended'); assert.equal(await page.innerText('#ended h1'), 'This secret is past its end date')
     })
     test('6: a cut link says whom to ask, a second try says it is still cut, the whole one opens', async () => {
@@ -924,8 +934,9 @@ describe('live: what stands on the page is the message (issue 406)', { concurren
     })
     test('older than ten minutes: it is made again before it is taken, so its end date is right, and a younger one is not', async () => {
         const at = Date.UTC(2026, 11, 22, 14, 0), { page } = await visitor({ at }); await sender(page); await put(page, TEXT); await live(page); const first = await src(page), until = () => page.textContent('#send-until')
-        assert.match(await until(), /29 December, 14:00/); await page.clock.setFixedTime(at + 9 * 60000); const same = await save(page); await page.click('#back-link'); assert.equal(await src(page), first); await page.clock.setFixedTime(at + 3 * 3600000)
-        const later = await save(page); assert.notDeepEqual(later, same); await page.click('#back-link'); await on(page, 'make'); assert.notEqual(await src(page), first); assert.match(await until(), /29 December, 17:00/)
+        assert.match(await until(), /until 28 December 2026\.$/);          // the day that the picture names, not a second one (Issues__Send #749)
+        await page.clock.setFixedTime(at + 9 * 60000); const same = await save(page); await page.click('#back-link'); assert.equal(await src(page), first); await page.clock.setFixedTime(at + 3 * 3600000)
+        const later = await save(page); assert.notDeepEqual(later, same); await page.click('#back-link'); await on(page, 'make'); assert.notEqual(await src(page), first); assert.match(await until(), /until 28 December 2026\.$/)
     })
     test('a draft is only on the page: nothing is sent or kept while somebody types, and the word for the count is left once, by the last button', async () => {
         const v = await visitor(), { page } = v; await sender(page); await page.waitForLoadState('networkidle'); v.sent.length = 0; const words = await page.inputValue('#words'); for (const t of ['tulip', TEXT, 'tulip-ladder-43']) { await put(page, t); await live(page) } assert.deepEqual(v.sent.filter(s => !/jsQR/.test(s)), []); assert.deepEqual(v.kept, [])

@@ -25,7 +25,8 @@ for (const [lang, options] of [['English', {}], ['Portuguese', PT]]) for (const 
     if (kind === 'secret') { await on(page, 'ask'); await page.fill('#phrase', PHRASE); await page.click('#ask-button') }
     await on(page, 'read'); await on(page, 'read-next')
     const next = page.locator('#read-next-link'), [b, text] = await Promise.all([next.boundingBox(), page.locator('#read-text').boundingBox()])
-    assert.equal(await next.innerText(), lang === 'English' ? WORDS[kind] : pt(WORDS[kind])); assert.equal(await next.getAttribute('href'), kind === 'card' ? '/tools/cards/' : '/secret/share/')
+    assert.equal(await next.innerText(), lang === 'English' ? WORDS[kind] : pt(WORDS[kind])); assert.equal(await next.getAttribute('href'), kind === 'card' ? (lang === 'English' ? '/tools/cards/' : '/pt/tools/cards/') : '/secret/share/')          // the page in the language of this one (#291)
+    if (kind === 'card') assert.equal((await page.request.get(new URL(await next.getAttribute('href'), page.url()).href)).status(), 200, 'and it is there')
     // its words stand in the middle of it, and it is no further from the two buttons above than they are high (issue 606)
     const at = await page.evaluate(() => { const a = document.querySelector('#read-next-link'), r = document.createRange(); r.selectNodeContents(a); const w = r.getBoundingClientRect(), b = a.getBoundingClientRect(), up = document.querySelector('#copy-secret').getBoundingClientRect(); return { above: w.top - b.top, below: b.bottom - w.bottom, left: w.left - b.left, right: b.right - w.right, gap: b.top - up.bottom } })
     assert.ok(Math.abs(at.above - at.below) <= 2 && Math.abs(at.left - at.right) <= 2, JSON.stringify(at)); assert.ok(at.gap >= 8 && at.gap <= 24, `the gap above it: ${at.gap}`)

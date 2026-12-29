@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.45",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "The first minute: a picture opens with no connection, and clearer first steps",
+      "notes": "/open/ opens a picture with no connection once it has stood open for a moment, as a guest without the Wi-Fi needs it; a secret still opens only on our page that can talk to nobody (issue 749). A picture with a file, given to the page for secrets, is told where it opens. The picture and the page name the same last day. A new page, Do it with your agent, has the words to give to an agent, for each job (issue 713). The page for code says whom it is for and where to send with no account, and the page for when something goes wrong has the faults that people meet most. A letter that is finished comes into sight by itself (issue 649). Portuguese stays Portuguese on the pages for agents and pictures (issues 291 and 581). Every page that may talk to a server says why (issue 535). Hide on an opened secret takes its picture away too, and a picture that sets up feedback goes on only when you press."
+    },
+    {
       "version": "v0.2.44",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A file inside a picture in two pictures, two more use cases, and true words when a picture does not open",

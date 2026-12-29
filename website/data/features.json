@@ -430,6 +430,12 @@
           "evidence": "`assets/app/picture-file.js`, `assets/secret/file-picture.mjs`, `assets/secret/pair.mjs`, `tests/test_file_picture_page.mjs` (Issues__Send #522)"
         },
         {
+          "feature": "A picture opens with no connection, since v0.2.45: once /open/ has stood open for a moment, it reads a picture with no internet; a secret is shown on our page for secrets, which can talk to nobody",
+          "status": "trial",
+          "since": "v0.2.45",
+          "evidence": "`assets/app/open.js`, `assets/secret/secret.mjs`, `tests/test_open.mjs`, `tests/test_file_picture_page.mjs` (Issues__Send #749)"
+        },
+        {
           "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the encrypted secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
           "status": "trial",
           "since": "v0.1.6",

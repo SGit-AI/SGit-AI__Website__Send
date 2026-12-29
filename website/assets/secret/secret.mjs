@@ -17,7 +17,7 @@ import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
-import { whatIs } from './carry.mjs'
+import { whatIs, untilWords } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
 import { given, filesIn, fromData, mayHold, easy, onlyAddress, ADDRESS_SAYS } from './given.mjs'
 
@@ -124,7 +124,7 @@ function clearMine() {
 /** The picture that somebody gave stands where the examples are: while it is read, when it is opened, and also when it is not one of ours. */
 let reading = false                                      // the first step is about that picture, and not about the next one
 function showGiven() {
-    const on = $('given').width > 0 && (['ask', 'read', 'ended', 'unknown', 'person'].includes(now) || now === 'open' && reading)
+    const on = $('given').width > 0 && (['ask', 'read', 'ended', 'unknown', 'person'].includes(now) || now === 'open' && reading) && !(now === 'read' && held.shown === false)          // Hide takes the drawing away too: it is the secret as well
     show($('given'), on); if (on) box.dataset.given = 'yes'; else delete box.dataset.given
 }
 /** Lets go of all that somebody received. keep: but not of the picture, because the next step is about it. */
@@ -186,7 +186,7 @@ function drawCard(state, more) {
     $('message').value = !card ? '' : forFriend(card.words
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
         : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`)
-    say('send-until', card ? `Our page opens this picture until ${when(card.endsAt)}, your time.` : '')
+    say('send-until', card ? `Our page opens this picture until ${untilWords(card.endsAt, when)}.` : '')
     $('block').value = $('block-box').open && card?.block || ''
     show($('to-say'), !!mine.made?.words)
 }
@@ -328,6 +328,7 @@ const UNKNOWN = {
 }
 /** What went wrong with a picture, and what to do next. */
 const PROBLEMS = {
+    EFILEPIC: ['This is a file in a picture. A file opens on the page Open what you got.', 'Give the same picture there:'],
     ENONE: ['There is no secret in this picture that we can find.', 'Look for the picture that says "send.sgit.ai", and choose that one. Is this the right one? Then ask the sender to send it again, as a file if the chat can do that.'],
     ESMALL: ['This picture is very small, so we could not read it.', 'Open it large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EFOREIGN: ['This picture has a QR code, but it is not one of ours.', 'Look for the picture that says "send.sgit.ai", and choose that one.'],
@@ -357,7 +358,7 @@ function problem(code) {
     clearReceived({ keep: true }); go('open')
     const [what, next] = PROBLEMS[code] ?? PROBLEMS.EBROKEN, a = document.createElement('p'), b = document.createElement('p')
     a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next + ' '
-    b.append(Object.assign(document.createElement('a'), { href: code === 'ELETTER' ? '/learn/problems/letter/#open' : '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
+    b.append(code === 'EFILEPIC' ? Object.assign(document.createElement('a'), { href: '/open/', id: 'to-open', textContent: 'Open what you got' }) : Object.assign(document.createElement('a'), { href: code === 'ELETTER' ? '/learn/problems/letter/#open' : '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
     $('open-error').replaceChildren(a, b); show($('open-who'), false)
 }
 const begin = options => job.first === 'make' || location.pathname === SHARE ? start(options) : openStart(options)
@@ -369,6 +370,12 @@ function busySending() {
     if (!unfinished()) return false
     say('notice', 'You are still sharing a secret. Finish that first, or open the picture in a new tab.'); toTop()
     return true
+}
+/** A file picture of ours (Issues__Send #280), by the first 33 bytes only, as picture-file-look.js tells it: a PNG of 8 bits, 1000 to 4096 wide, 3:4 to 2:3. */
+async function filePicture(file) {
+    const b = new Uint8Array(await file.slice(0, 33).arrayBuffer().catch(() => new ArrayBuffer(0))); if (b.length < 33) return false
+    const v = new DataView(b.buffer), w = v.getUint32(16), tall = v.getUint32(20)
+    return [137, 80, 78, 71, 13, 10, 26, 10].every((x, i) => b[i] === x) && String.fromCharCode(...b.subarray(12, 16)) === 'IHDR' && w >= 1000 && w <= 4096 && tall * 3 >= w * 4 - 6 && tall * 2 <= w * 3 + 4 && b[24] === 8 && (b[25] === 2 || b[25] === 6)
 }
 /** Files that were dropped, pasted or chosen: one way in for all three. beside: the encrypted text that came beside a picture of ours, when there is no file. */
 async function take(files, beside, { half = false } = {}) {
@@ -383,6 +390,7 @@ async function take(files, beside, { half = false } = {}) {
     let bytes, code, picture
     try { picture = await loadPicture(files[0]); if (turn === round) { picture.show($('given'), 900); showGiven() } bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE', card: 'ESWAP', answer: 'ESWAP', letter: 'ELETTER' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
     if (picture && ['ENONE', 'EDAMAGED', 'EMORE'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
+    if (['EMORE', 'ENONE', 'EDAMAGED'].includes(code) && await filePicture(files[0])) code = 'EFILEPIC'          // a file in a picture: it opens on /open/, as a secret given there opens here (Issues__Send #749)
     picture?.close()
     if (turn !== round) return
     if (code) return problem(code)
@@ -463,12 +471,19 @@ async function openNow(options) {
     if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
     { const named = String(got?.template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, ''); if (['access-key', 'file', 'key'].includes(named)) error = { code: named === 'access-key' ? 'ECARD' : 'EFILECARD' } }          // a key is never shown as a message, whatever mark its name ends in (security, #522 b)
     if (error) return refuse(error, noun)
-    if (got.template === 'feedback' && got.text.startsWith('feedback.') && leaveNote(got.text, 'feedback')) { location.href = '/feedback/'; return }          // the picture that sets feedback up: /feedback/ asks first (Issues__Send #228)
+    if (got.template === 'feedback' && got.text.startsWith('feedback.')) return toFeedback(got.text, options)          // the picture that sets feedback up: a press here, and /feedback/ asks again (Issues__Send #228)
+    show($('copy-secret'), true); show($('hide'), true); show($('to-feedback-row'), false)
     go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun)          // a pair: it says both pictures
+}
+/** A picture that sets feedback up goes on to /feedback/ only with a press: it comes from whoever made it, and this page cannot tell who that is. Its text is never shown: it holds a token. */
+function toFeedback(text, options) {
+    go('read', options); held.text = ''; say('read-label', 'This picture sets up feedback'); say('read-text', 'What you write there goes to whoever made this picture, and this page cannot tell who that is. Go on only if you know them.')
+    show($('copy-secret'), false); show($('hide'), false); show($('to-feedback-row'), true)
+    $('to-feedback').onclick = () => { if (leaveNote(text, 'feedback')) location.href = '/feedback/'; else say('read-status', 'This browser keeps no note for the next page, so it cannot go on.') }
 }
 function drawAsk() {
     const { noun, opens, endsAt } = held, locked = opens === 'passphrase'
-    say('ask-until', endsAt ? `Our page opens this ${noun} until ${when(endsAt)}, your time.` : '')
+    say('ask-until', endsAt ? `Our page opens this ${noun} until ${untilWords(endsAt, when)}.` : '')
     show($('ask-words'), locked); show($('ask-button'), locked); say('ask-button', 'Open')
 }
 async function openIt(event) {
@@ -508,9 +523,9 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
     const back = $('read-next-link'); back.href = t === CARD ? '/tools/cards/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : 'Send them something back'; show($('read-next'), true)          // one next step, only once it is open (#606)
     back.onclick = () => { if (t === CARD && /^pt/.test(document.documentElement.lang)) back.href = '/pt/tools/cards/' }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
     say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too.`)
-    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
+    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${untilWords(endsAt, when)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
 }
-function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
+function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on; showGiven() }
 
 // ---------- what the buttons do ----------
 $('make-form').addEventListener('submit', e => { e.preventDefault(); feed(true) })
@@ -588,9 +603,16 @@ async function showNote(address) {
 }
 say('limit', `Up to ${LIMIT} bytes, so that the picture stays easy to read. A plain letter takes 1. A letter like é, or an emoji, takes more.`)
 history.replaceState(null, ''); history.scrollRestoration = 'manual'       // a reload starts clean
-const note = takeNote([...FROM, AGAIN])                 // from another page of ours, and gone from the storage now, whatever happens next
-if (window.top !== window.self) show($('framed'), true)
+/** In a frame of /open/ only (Issues__Send #749): the page waits there, hidden, takes no note and counts nothing, until /open/ has no connection and a secret
+ *  to show. Then one fixed signal from its parent makes it take the note of this tab, as on a load. The signal carries nothing, and nothing is answered (security, 29 Dec). */
+const SIGNAL = 'send.sgit.ai/take-the-note', inOpen = (() => { try { return window.parent !== window && window.parent === window.top && window.parent.location.origin === location.origin && /^\/(pt\/)?open\/$/.test(window.parent.location.pathname) } catch { return false } })()
+const note = inOpen ? null : takeNote([...FROM, AGAIN])                 // from another page of ours, and gone from the storage now, whatever happens next
+if (window.top !== window.self && !inOpen) show($('framed'), true)
 else {
+    if (inOpen) addEventListener('message', e => {
+        if (e.origin !== location.origin || e.source !== window.parent || e.data !== SIGNAL) return
+        const n = takeNote([...FROM, AGAIN]); if (n?.sealed) { pairMark = n.mark ?? null; receive(n.sealed, n.noun); showNote(n.picture) }
+    }), document.documentElement.dataset.waits = '1'          // its code is here, and it listens: only then does /open/ say that it is ready
     if (!note || location.hash.length > 1) arrive({ focus: false })
     else if (note.noun === AGAIN) { openStart({ focus: false }); say('notice', ONCE_MORE) }
     else { pairMark = note.mark ?? null; receive(note.sealed, note.noun); showNote(note.picture) }          // a secret joined from a pair on /open/ is checked here (#522, security round 174)

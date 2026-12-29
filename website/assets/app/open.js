@@ -92,7 +92,29 @@ function give(sealed) { el.manual.value = ''; history.replaceState(null, '', loc
 const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) takeGiven({ files, text: '' }) }
 document.removeEventListener('change', chosenEarly, true); takeEarly = f => takeGiven({ files: [...f], text: '' }); if (waiting.length) { $('#progress').classList.remove('going'); waiting.splice(0).forEach(takeEarly) }
 for (const ev of ['dragenter', 'pointerdown']) addEventListener(ev, () => { import('./picture-file-look.js').catch(() => {}) }, { once: true, passive: true })          // what reads a picture, before it is given
-;(window.requestIdleCallback ?? setTimeout)(() => import('./picture-file-look.js').catch(() => {}))          // what was dropped or chosen before this was here (../boot.js)
+/** With no connection a page that is open already still reads a picture (Issues__Send #749). About 3 s after it stands there and is quiet, unless the browser
+ *  asks to save data: the readers of a picture, then the page for secrets in a hidden frame, which shows a secret with no connection (it can talk to nobody;
+ *  security, 29 Dec). Not part of the first load: tools/budget.json gives /open/ a limit "after" of its own. The viewers and photo tools stay lazy. */
+const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
+;(window.requestIdleCallback ?? setTimeout)(() => setTimeout(() => {
+    if (navigator.connection?.saveData) return
+    Promise.all([import('./picture-file-look.js'), import('../secret/kinds/index.mjs'), import('../secret/picture.mjs'), import('../secret/carry.mjs'), import('../secret/pair.mjs'), import('../secret/pair-hold.mjs'), import('../secret/file-picture.mjs'), import('./file-key.js'), import('./viewers.js'), import('./photo-said.js'), import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')])          // asked about every file that opens; the viewers that viewers.js loads stay lazy
+        .then(([, K]) => K.allHere()).then(() => { document.documentElement.dataset.readers = '1'; return new Promise(ok => {
+            const f = h('iframe', { id: 'secret-frame', src: '/secret/', title: 'Our page for secrets', hidden: '' })
+            const until = Date.now() + 60000, look = () => { let page = null; try { page = f.contentDocument } catch { /* an error page */ }          // the page itself counts as ready when its code runs, for the page can come and its code not; never a page of the browser that says it could not load
+                if (page?.documentElement.dataset.waits) { f.dataset.ready = '1'; ok() } else if (!page?.getElementById('read') || !page.getElementById('broken')?.hidden || Date.now() > until) f.remove(); else setTimeout(look, 100) }
+            f.addEventListener('load', look, { once: true })
+            document.querySelector('main').append(f)
+        }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, "Ready: this page opens a picture with no connection too, unless it is for one person's key.")) }).catch(() => {})
+}, 3000))
+/** Online, the page for secrets is loaded. With no connection the hidden frame of it shows the secret, which it takes from the note of this tab; the text is
+ *  never shown on this page itself. When the frame is not there, the note waits, and the person is told to open the picture again once online. */
+function toSecretPage(words) {
+    if (navigator.onLine) { status(el.prog, words); location.href = '/secret/'; return }
+    const f = document.getElementById('secret-frame')
+    if (!f?.dataset.ready) return status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
+    el.box.replaceChildren(); status(el.prog, ''); given.hidden = true; given.width = given.height = 0; f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })          // what was opened in sight, as on /secret/ after a change of page
+}
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
 document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })
@@ -107,7 +129,7 @@ document.addEventListener('paste', e => {
 
 
 const pastePicture = $('#paste-picture')
-if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat or a post? A screenshot of it works too.' }
+if (navigator.clipboard?.read) pastePicture.hidden = false
 pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })).catch(() => status(el.prog, 'That did not load. Press again.', 'error')) })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here
@@ -133,7 +155,7 @@ async function picture(files) {
         if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: fileCard(() => mine === round) }).catch(e => { if (mine === round) failed(el.prog, e) }) }
     }
     let found
-    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST, 'as-photo'); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     tally('secret.read')          // read, before any last button: only the step's name (#574)
     if (mine !== round) return
     status(el.prog, ''); el.prog.classList.remove('going')
@@ -166,7 +188,7 @@ async function pairHere(bytes, file, want) {
     const { sealed, inner, mark } = r.joined
     if (!inner) {
         if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')
-        status(el.prog, 'This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there'); location.href = '/secret/'; return
+        return toSecretPage('This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there')
     }
     try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
     const text = send.secret.toText(sealed)
@@ -248,8 +270,7 @@ async function secret(sealed, noun, current) {
     const place = h('div', { id: 'unlock' }), { opens, ended } = send.secret.inspect(send.secret.fromText(sealed)), person = opens === 'person'
     if (!person && !ended && leaveNote(sealed, noun, noun === 'picture' && small(given))) {
         history.replaceState(null, '', location.pathname)       // an old link is not in the history either
-        status(el.prog, 'It opens on our page for secrets, which can talk to nobody. Going there…')
-        location.href = '/secret/'; return
+        return toSecretPage('It opens on our page for secrets, which can talk to nobody. Going there…')
     }
     head('Somebody sent you a secret', '')
     if (!ended) el.box.replaceChildren(h('h2', { class: 'o-given-only' }, 'Somebody sent you a secret'), h('p', {}, person ? 'It is encrypted for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
@@ -263,7 +284,7 @@ async function secret(sealed, noun, current) {
     let text = got.text
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The secret' })
     let open = false
-    const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret' }
+    const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret'; if (given.width) given.hidden = !on }          // the drawing is the secret too: Hide takes it away with the text
     forget = () => { forget = () => {}; text = ''; shown.textContent = ''; showGiven(); el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
     show(true)
     const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))
