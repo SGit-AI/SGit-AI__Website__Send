@@ -60,7 +60,7 @@ async function offer(setup) {
             try {
                 let account = current()
                 if (account && !account.keys) return status(says, 'A persona of this tab cannot keep the key of this device. Start a persona that stays, in the User area, and give the picture again.', 'error')
-                const fresh = !account; if (fresh) { start('never', { name: (await import('../app/swap.js')).madeUpName() }); account = current() }          // with a made-up name, as in the user area
+                const fresh = !account; if (fresh) { start('never', { name: (await import('../app/made-up-name.mjs')).madeUpName() }); account = current() }          // with a made-up name, as in the user area
                 await signer(account, true); account.storage.setItem(U.KEY, U.kept(setup)); localStorage.setItem(U.ON, '1')
                 if (fresh) return location.reload()          // the modules of this page asked who one is before there was an identity: its keys are found from the next load on
                 write(account)
@@ -98,7 +98,7 @@ async function memory(account) {
 /** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
 async function fit(file) {
-    if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) { const r = await (await import('../secret/photo-data.mjs')).strip(file).catch(() => null), clean = r && !r.unchanged ? r.removed?.length ? r.blob : file : null; if (clean) return { type: file.type, bytes: new Uint8Array(await clean.arrayBuffer()) } }
+    if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) { const r = await (await import('../secret/photo-data.mjs')).strip(file).catch(() => null), clean = r?.carries ? file : r && !r.unchanged ? r.removed?.length ? r.blob : file : null; if (clean) return { type: file.type, bytes: new Uint8Array(await clean.arrayBuffer()) } }
     const map = await createImageBitmap(file).catch(() => { throw new Error('This is not a picture that this browser can read.') }), c = document.createElement('canvas')
     for (const longest of [4000, 2600, 1600]) {
         const k = Math.min(1, longest / Math.max(map.width, map.height)); c.width = Math.round(map.width * k); c.height = Math.round(map.height * k); c.getContext('2d').drawImage(map, 0, 0, c.width, c.height)

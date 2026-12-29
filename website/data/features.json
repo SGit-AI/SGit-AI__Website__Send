@@ -106,7 +106,7 @@
         },
         {
           "id": "file-in-picture",
-          "feature": "A file of up to 20 MB inside a picture, with no account and no server: with six words, for whoever has the picture, or for one person. The picture has to travel as a file: a chat that makes a photo of it loses the file, and then the page says so",
+          "feature": "Send a file of up to 20 MB inside a picture, with no account and no server. Anyone with the picture can open it unless you choose one person or split it into two pictures. Attach the file picture as a document so the chat keeps the original.",
           "status": "trial",
           "since": "v0.1.48",
           "evidence": "`assets/app/picture-file.js`, `assets/secret/file-picture.mjs`, `tests/test_file_picture.mjs`, `tests/test_file_picture_page.mjs`; tried on the live site from one browser to another; no real chat was tried",
@@ -124,7 +124,7 @@
         },
         {
           "id": "file-picture",
-          "feature": "How a file is handed over is chosen after it is sent, and nothing is sent again: one picture with the address and the key, or a link with only the address and a picture with the key, each of which alone opens nothing. For whoever has it, with a passphrase, or for one person",
+          "feature": "After uploading a file, give the recipient the picture with the address and key, or separate the address from the key. If you chose two pictures, send them by different routes. If you chose one person, they need their own key.",
           "status": "trial",
           "since": "v0.1.46",
           "evidence": "`assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, read by our own security agent before it went live (rounds 43 and 44 of its report, and the link with a picture in rounds 51, 52 and 62)"
@@ -151,7 +151,7 @@
         },
         {
           "id": "who-passphrase",
-          "feature": "A file for whoever has the picture and knows a passphrase: the address and the key of the file are encrypted with it",
+          "feature": "Open an older file sent with a passphrase. You still need the original words. New sends do not ask you to choose words.",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/lock.js`, `tests/test_lock.mjs`"
@@ -165,11 +165,11 @@
         },
         {
           "id": "secret-picture",
-          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, encrypted. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the encrypted secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70",
+          "feature": "Send a secret of up to 1,500 bytes on `/send/` without an access key. Anyone with the picture can read it by default. Choose one person to make their key necessary.",
           "status": "trial",
           "since": "v0.1.22",
           "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried",
-          "short": "Send a password inside a picture, with six words or for one person",
+          "short": "Send a password in a picture. Choose who can open it.",
           "at": "/send/"
         },
         {
@@ -222,7 +222,7 @@
         },
         {
           "id": "ask-first",
-          "feature": "The browser asks before you leave a page that has something nobody can make again: the six words that we made, a sending on its way, or a picture that you did not hand over",
+          "feature": "The browser asks before you leave a transfer in progress or a picture you have yet to hand over.",
           "status": "trial",
           "since": "v0.1.47",
           "evidence": "`assets/app/ui.js` askFirst, `assets/app/who.js`, `assets/app/hand-over.js`, `tests/test_file.mjs`"
@@ -243,7 +243,7 @@
         },
         {
           "id": "google-drive-send",
-          "feature": "Send one file of up to 100 MB through your own Google Drive: encrypted here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file",
+          "feature": "Send one file of up to 100 MB through your own Google Drive. The browser encrypts it before saving it there. Give the recipient the picture or send two pictures by separate routes. You can also choose one person with their key. Use Take it back to stop future downloads.",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). On for everybody since v0.1.44; read by our own security agent",
@@ -443,13 +443,13 @@
           "evidence": "`assets/app/open.js`, `assets/secret/secret.mjs`, `tests/test_open.mjs`, `tests/test_file_picture_page.mjs` (Issues__Send #749)"
         },
         {
-          "feature": "No passphrase to send, since v0.2.46: a secret or a file starts as one picture with its key, with the plain truth beside it; two pictures, and one person with their key, are the other choices. What was made with words still opens",
+          "feature": "Since v0.2.46, files and secrets start with one picture that includes its key. On `/send/` you can also choose one person. For two pictures, use the file options on `/send/` or Send it in two halves on `/secret/share/`. Older pictures made with words still open with those words.",
           "status": "trial",
           "since": "v0.2.46",
           "evidence": "`assets/app/who.js`, `assets/app/send.js`, `assets/secret/secret.mjs`, `tests/test_home.mjs` (Issues__Send #522)"
         },
         {
-          "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the encrypted secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
+          "feature": "On `/secret/share/`, send a secret in one picture that includes its key, or choose Send it in two halves. Send each half a different way. Neither half opens the secret alone.",
           "status": "trial",
           "since": "v0.1.6",
           "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`",
@@ -733,6 +733,13 @@
           "status": "trial",
           "since": "v0.2.41",
           "evidence": "`tests/test_swap.mjs` (Issues__Send #649)"
+        },
+        {
+          "feature": "The field for one person's key takes a key card too, since v0.2.53: it goes on with the name on the card, and comparing is an offer behind one line. A changed card, a known name with another key, your own card and an answer to a card are each told, and an answer goes to the home page",
+          "status": "trial",
+          "since": "v0.2.53",
+          "counted": "no: the card is read in this browser, and only what is then sent counts, as secret.made or file.sent",
+          "evidence": "`assets/app/who.js` takeCard, `assets/app/swap.js` cardForField, `tests/test_cases.mjs` (Issues__Send #831)"
         }
       ]
     },
@@ -771,13 +778,13 @@
         },
         {
           "id": "tool-hand-on",
-          "feature": "What a tool made goes on with one press (Issues__Send #415): a password or a passphrase as the live picture, opened by six words; a key pair to `/keys/`, as its encrypted backup, and a key that was read to `/send/` with its owner chosen, both as the note of the tab and never in an address",
+          "feature": "Turn a password or passphrase into a picture. Anyone with the picture can read it unless you choose one person. A key pair can go to `/keys/` as an encrypted backup. A public key you read can go to `/send/` with its owner selected.",
           "status": "trial",
           "since": "v0.1.56",
           "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
         },
         {
-          "feature": "From Make a password and Make a passphrase on to the box that sends, as a small text file: through the own Google Drive, or through our server with an access key. Six words or the person come along, and nothing is sent before the press",
+          "feature": "Take a generated password or passphrase to the send page as a small text file. Choose Google Drive or use an access key for the Send server. Nothing goes to storage until you confirm the send.",
           "status": "trial",
           "since": "v0.1.74",
           "evidence": "`assets/tools/hand-on.mjs`, `assets/app/photo-in.js`, `tests/test_tools.mjs`, `tests/test_google.mjs` (Issues__Send #415)"
@@ -790,7 +797,7 @@
         },
         {
           "id": "tool-hand-on-file-person",
-          "feature": "A password or a passphrase from the tools as a file, encrypted with the six words, which `/open/` takes; as plain text only when the person asks, and it says so. Or for one person: a contact, or the picture of their key, signed when they swapped keys (Issues__Send #415, second slice)",
+          "feature": "Save a generated password or passphrase as an encrypted file for `/open/`. By default the key travels in the file, so anyone with the file can read it. You can choose one person instead. Saving as plain text is a separate choice.",
           "status": "trial",
           "since": "v0.1.58",
           "evidence": "`assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs`"
@@ -1228,6 +1235,8 @@
           "since": "v0.1.0",
           "evidence": "`/about/reality/`, `tools/sitekit.py`"
         },
+        {"feature": "From a contact to the message, since v0.2.53: Send to them opens with the person and one box, with nothing else yet, and the cursor in it", "status": "shipped", "since": "v0.2.53", "counted": "secret.made", "evidence": "`tests/test_contacts.mjs` (Issues__Send #844)"},
+        {"feature": "A persona of Send in one's own Google Drive, since v0.2.53, to use it on every device where one signs in. The file is not encrypted, and the page says who can read it before the choice", "status": "trial", "since": "v0.2.53", "counted": "no: it would say who keeps a persona at Google", "evidence": "`tests/test_drive_merge.mjs`, `tests/test_login.mjs` (Issues__Send #605, #866)"},
         {"feature": "After sending, since v0.2.50: three steps, for a file and for a secret: take the picture, give it to them, done; the code of the picture is asked for again when it does not come", "status": "shipped", "since": "v0.2.50", "counted": "file.sent, secret.made", "evidence": "`assets/app/hand-over.js`, `assets/app/send.js`, `tests/test_file.mjs`, `tests/test_home.mjs`, `tests/test_google.mjs` (Issues__Send #839)"},
         {"feature": "Before the download, since v0.2.50: a link to a file in Google Drive shows its name, its size and an encrypted preview, then a bar with Stop", "status": "shipped", "since": "v0.2.50", "counted": "share.opened", "evidence": "`tests/test_google.mjs` (Issues__Send #840)"},
         {"feature": "A text for one person, since v0.2.50: kept when one starts again, and never sent to everybody without a question that names the person", "status": "shipped", "since": "v0.2.50", "counted": "secret.made", "evidence": "`tests/test_swap.mjs`, `tests/test_contacts.mjs` (Issues__Send #844)"},

@@ -53,10 +53,40 @@ if (part('look')) describe('after sending: three steps, and one of them is next 
         const g = await google(), v = await person(g, { viewport: { width: 1280, height: 900 } }), { page } = v; await sent(v, photo)
         assert.deepEqual(await page.$$eval('.give-steps h3', e => e.map(x => x.innerText.replace(/^Step\s+\S\s*/, ''))), ['Copy the picture', 'Paste it in your chat with them', 'They open it']); assert.equal(await title(page), 'One thing left: give them the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.deepEqual(await current(page), ['step-1'])
         assert.match(await page.innerText('#sent-name'), /^harbour-at-dusk\.jpg is encrypted, and in your Google Drive\. Nobody knows of it yet\.$/); assert.equal(await page.locator('#result .btn:visible', { hasText: /^Copy the picture$/ }).count(), 1, 'one button to copy it'); assert.ok(!await page.isVisible('#i-sent-it')); assert.ok(!await page.isVisible('main > h2'), 'nothing else of the page'); assert.equal(await page.$eval('main > .badge-line', e => getComputedStyle(e).display === 'none'), false, 'but the line of a new badge')
+        await page.locator('#step-3 .step-title').press('Enter')
+        assert.equal(await title(page), 'One thing left: give them the picture')
+        assert.deepEqual(await current(page), ['step-1'])
+        assert.deepEqual(await now(page), ['', '', 'now'])
+        assert.deepEqual(await page.locator('.give-steps .step-title i').allTextContents(), ['1', '2', '3'])
+        assert.ok(!await page.isVisible('#their-turn'))
         await page.click('#give-copy'); await says(page, '#give-says', /Picture copied/); assert.equal(await title(page), 'Now paste it in your chat'); assert.deepEqual(await now(page), ['done', 'now', '']); assert.ok(await page.isVisible('#give-copy'), 'once more, if one wants'); assert.ok(await page.$eval('.step-chat img', i => i.naturalWidth > 0))
         await page.click('#i-sent-it'); assert.equal(await title(page), 'Done. Now it is their turn'); assert.deepEqual(await now(page), ['done', 'done', 'now']); assert.match(await page.innerText('#their-turn'), /does not learn when they open it/); assert.ok(!await page.isVisible('#give-intro')); assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('#result h2')))
         await way(page, 'two'); assert.equal(await title(page), 'One thing left: give them the link and the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.ok(await page.isVisible('#step-1 #address-link')); assert.ok(await page.isVisible('#step-2 #give-copy')); await page.click('#copy-link'); await page.waitForSelector('#step-2.now', { timeout: WAIT })
         assert.match(await page.innerText('#your-file'), /Your Google Drive, encrypted[\s\S]*See the encrypted file in my Google Drive[\s\S]*Take it back/); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a link stays ready after cancelling Share or refusing Copy, then advances on success (#839)', async () => {
+        const g = await google(), v = await person(g, PHONE), { page } = v
+        await v.context.addInitScript(() => {
+            Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('Cancelled', 'AbortError') } })
+            if (navigator.clipboard) navigator.clipboard.writeText = async () => { throw new DOMException('Refused', 'NotAllowedError') }
+        })
+        await sent(v, photo)
+        await way(page, 'two')
+        for (const id of ['#share-link', '#copy-link']) {
+            await page.click(id)
+            await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 700))) // past the old 600 ms timer
+            assert.deepEqual(await current(page), ['step-1'])
+            assert.deepEqual(await now(page), ['now', '', ''])
+            assert.equal(await title(page), 'One thing left: give them the link and the picture')
+            assert.ok(await page.isVisible(id))
+        }
+        await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: async () => {} }) })
+        await page.click('#share-link')
+        await page.waitForSelector('#step-2.now', { timeout: WAIT })
+        assert.deepEqual(await current(page), ['step-2'])
+        assert.equal(await title(page), 'Now send the picture in another chat')
+        assert.deepEqual(v.faults, [])
+        await v.context.close()
     })
     test('on a phone only the next step stands open, a press opens another; a film can be watched from this page; nothing of it is asked of a server', async () => {
         const g = await google(), v = await person(g, { viewport: { width: 390, height: 844 } }), { page } = v; await sent(v, { name: 'made-up.mp4', mimeType: 'video/mp4', buffer: randomBytes(4000) })

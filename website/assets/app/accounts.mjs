@@ -140,11 +140,11 @@ export { fits }
 export function setDrive(id, drive, { local = globalThis.localStorage } = {}) {
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, drive: drive ? { fileId: String(drive.fileId), revision: String(drive.revision ?? '') } : undefined } : a)))
 }
-/** What was removed in an identity kept in Drive, so that the removal travels (drive-merge.mjs): { list, id, at }. In the identity's own storage. */
+/** What was removed in an identity kept in Drive, so that the removal travels (drive-merge.mjs): { list, id, at, was }. was: of a contact, the "created" of the one that was removed. In the identity's own storage. */
 export const REMOVED = 'send.sgit.ai.removed'
-export function removed(storage, list, id, now = Date.now()) {
+export function removed(storage, list, id, now = Date.now(), was = undefined) {
     if (!storage) return; let all = []; try { all = JSON.parse(storage.getItem(REMOVED)) ?? [] } catch { /* none */ }
-    storage.setItem(REMOVED, JSON.stringify([...all.filter(r => !(r.list === list && r.id === id)), { list, id: String(id), at: new Date(now).toISOString() }]))
+    storage.setItem(REMOVED, JSON.stringify([...all.filter(r => !(r.list === list && r.id === id && r.was === was)), { list, id: String(id), at: new Date(now).toISOString(), ...was && { was } }]))
 }
 /** #665: the look of an identity, kept in its entry, and a small copy for the first paint under its own names, LOOK: { colour, mode, letters, tab }
  *  and nothing more, so that persona-paint.js reads no name and no list (security, plan of #665). look comes from tidyLook() of persona-look.mjs;

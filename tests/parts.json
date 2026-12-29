@@ -24,6 +24,7 @@
   {"file": "file_picture_page", "part": "all", "seconds": 65, "about": "a file in a picture, in the box that sends and on /open/ (Issues__Send #280)"},
   {"file": "key_card", "part": "all", "seconds": 2, "pip": ["sgit-ai==0.27.0"], "about": "the card with which two people swap keys, version 2 (Issues__Send #410)"},
   {"file": "swap", "part": "all", "seconds": 176, "about": "swap keys in three messages: two browsers side by side (Issues__Send #410)"},
+  {"file": "signed_record", "part": "all", "seconds": 40, "about": "a picture with a signed record in it (Content Credentials, C2PA) arrives with every byte when it is sent as it is, and what happens without that (Issues__Send #854)"},
   {"file": "photo", "part": "module", "seconds": 7, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "the hidden data of a photo comes off before it is encrypted, read by Pillow (Issues__Send #450)"},
   {"file": "photo", "part": "pages", "seconds": 29, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"]},
   {"file": "photo", "part": "tool", "seconds": 14, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/tools/photo-data/: see and remove what a photo says (Issues__Send #451)"},
@@ -155,6 +156,7 @@
   {"file": "timeline", "part": "all", "seconds": 25, "about": "the recorder of /admin/timeline/: off for everybody, every request and press when on, and nothing private in it; and the menu of the persona with no request after the press (Issues__Send #655)"},
   {"file": "stored", "part": "all", "seconds": 26, "about": "no stored picture and no stored text has an end that is still to come, so that no test runs out in the middle of a release (Issues__Send #534)"},
   {"file": "files_count", "part": "all", "seconds": 1, "about": "what is counted when files are sent: four events apart, each from a fixed list, each at its own moment; never a name, an ending or a size (Issues__Send #853)"},
+  {"file": "persona_keys", "part": "all", "seconds": 3, "about": "the keys of a persona made in memory, with nothing stored and nothing sent while they are made (Issues__Send #843)"},
   {"file": "counted", "part": "all", "seconds": 1, "about": "a new feature that does not say what is counted stops the gate, and so does a step that the page about the counting does not say (Issues__Send #855)"},
   {"file": "letters", "part": "all", "seconds": 20, "about": "a card that says itself where its marks are (#555)"}
  ]

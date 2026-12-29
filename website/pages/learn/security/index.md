@@ -57,7 +57,17 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 | Send, in your browser | One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
 | Anyone with the link, or with the address in the picture | The encrypted file. Only the key opens it |
 
+What is good about Google Drive for this, and how to protect your Google account: [Why Google Drive?](/learn/google-drive/)
+
 The other sites of ours that are set up for this sign-in: [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/).
+
+There can be more addresses in the same Google project than these.
+
+### A persona that you keep in Google Drive {#persona-in-drive}
+
+It is a file there, with its keys, its contacts and the list of what it sent, and **it is not encrypted**. Google can read it, and so can whoever gets into your Google account, and every site that shares this sign-in. Whoever has the file is that persona: they can read what was sent to it, and sign as it. So keep there only a persona for which that is all right.
+
+To take it back, choose "Delete it here and in Google Drive" on [your persona in Google Drive](/login/drive/). Make a new persona if somebody else could have read it.
 
 The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this persona; at Google it ends by itself within the hour. "End the permission at Google" takes it from Send and from our other sites that use the same sign-in, on every device. Google may take a short while. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
 

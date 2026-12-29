@@ -22,7 +22,6 @@
  "The key that you swapped with {} is not in this browser any more. So it goes out without your signature. Swap keys with them again to sign it.": "A chave que trocaste com {!} já não está neste navegador. Por isso vai sem a tua assinatura. Troca outra vez de chaves com essa pessoa para assinar.",
  "The last words were used. These are new ones, for the next one.": "As últimas palavras já foram usadas. Estas são novas, para o próximo.",
  "There is a secret in this picture, and not a key.": "Nesta imagem há um segredo, e não uma chave.",
- "This is a key card, or the answer to one. Start again, and drop it in the box itself: it keeps the person for you.": "Isto é um cartão com uma chave, ou a resposta a um. Começa de novo, e larga-o na própria caixa: ela guarda-te a pessoa.",
  "This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.": "Esta é uma chave de acesso para enviar ficheiros, e não a chave pública de uma pessoa. Pede a imagem da chave pública.",
  "This is the key": "Esta é a chave",
  "This is the key of a file that somebody sent, and not the public key of a person. Ask for the picture of their public key.": "Esta é a chave de um ficheiro que alguém enviou, e não a chave pública de uma pessoa. Pede a imagem da chave pública.",
@@ -36,5 +35,6 @@
  "You compared it with them.": "Já o comparaste com essa pessoa.",
  "You have {} keys, and this browser does not know which one you swapped with {}. So it goes out without your signature. Swap keys with them again to sign it.": "Tens {} chaves, e este navegador não sabe qual trocaste com {!}. Por isso vai sem a tua assinatura. Troca outra vez de chaves com essa pessoa para assinar.",
  "can open it.": "consegue abrir.",
+ "of {}": "de {!}",
  "to change the key.": "para mudar a chave."
 }

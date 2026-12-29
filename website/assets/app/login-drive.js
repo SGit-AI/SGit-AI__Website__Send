@@ -1,18 +1,20 @@
 /* login-drive.js: /login/drive/, an identity kept in the person's own Google Drive (Issues__Send #605 piece E). A page of its own, which may reach Google
  * Drive (policy [server, drive]: policy.js narrows it at run time, as on /send/), so that /login/, which writes and reads the unencrypted identity file, reaches nobody (security round 252).
- * Behind GOOGLE.identities, off until the trial on two devices. What passes between this page and /login/ goes by this browser's own stores of the
+ * Behind personasInDrive(), one switch. What passes between this page and /login/ goes by this browser's own stores of the
  * identity (identity-store.mjs, accounts.mjs), never by an address; this page never writes an identity to a file. */
 import { h, button, status, sure } from './ui.js'
-import { GOOGLE } from './google-config.js'
-import { current, end, setDrive, RING, REMOVED } from './accounts.mjs'
+import { googleButton } from './google-button.js'
+import { personasInDrive } from './personas-in-drive.mjs'
+import { current, start, end, setDrive, RING, REMOVED } from './accounts.mjs'
 import { TO_DRIVE, db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 
 const box = document.getElementById('drive-page')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/drive/: the way back stays in the language of this page (#637)
-const DRIVE_RISK = 'Kept in your Google Drive, Google can read it, and so can whoever gets into your Google account. The Drive app on a computer can copy it to its disk as a plain file, and a file in Drive can be shared by mistake.'
-const driveOn = async () => GOOGLE.identities === true && !!GOOGLE.clientId
+const DRIVE_RISK = 'The file has your keys in it, and it is not encrypted. Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in. Whoever reads it can be you. The Drive app on a computer can copy it to its disk as a plain file, and a file in Drive can be shared by mistake.'
+const risk = () => h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK, ' ', h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'which-sites' }, 'Which sites, and how to take it back'))
+const driveOn = async () => personasInDrive()
 async function driveTools() {
-    const [google, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')])
+    const [base, own, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./google-identity.mjs'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')]), google = { ...base, ...own }
     await google.ready          // a sign-in that this browser kept: then no window opens (#658)
     if (!google.isSignedIn()) await google.signIn({})
     return { google, F, D, send: await loadApi() }
@@ -58,15 +60,27 @@ async function drivePart(account) {
     } catch (e) { tell(e.message) } }
     return h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'),
         account.drive ? h('p', { id: 'drive-kept' }, 'Kept in your Google Drive too.') : h('p', {}, 'Keep this persona in your own Google Drive too, to use it on your other devices.'),
-        h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
+        risk(),
         h('p', { class: 'row-actions' }, ...(account.drive ? [button('Bring it in step now', inStep, 'secondary', { id: 'drive-sync' }), button('Keep it only in this browser', offDrive, 'secondary', { id: 'off-drive' })] : [button(TO_DRIVE, toDrive, 'secondary', { id: 'to-drive' })])), says)
 }
+/** The first page: a new persona, kept in Google Drive from its first minute. It is made here first, with its key, so that nothing is lost when the Google window is closed or blocked:
+ *  then it is a persona of this browser, and the page offers Drive once more. */
+async function startInDrive() {
+    const tell = (t, kind = 'error') => status(box.querySelector('#drive-says'), t, kind), press = box.querySelector('#start-drive'); press.disabled = true
+    try {
+        tell('Making your persona…', 'ok'); const [{ madeUpName }, { firstKey }, { loadApi }] = await parts(), send = await loadApi()
+        start('never', { name: madeUpName() }); await firstKey(send)
+    } catch (e) { press.disabled = false; return tell(e.message) }
+    await draw(); box.querySelector('#to-drive')?.click()
+}
+const parts = () => Promise.all([import('./swap.js'), import('./mykey.js'), import('./api.js')])
+
 /** The first page: an identity of this person from their Google Drive, as a new identity of this browser that stays in step with it. */
 async function fromDrive() {
     const says = box.querySelector('#drive-says'), tell = (t, kind = 'error') => status(says, t, kind), place = box.querySelector('#drive-files')
     try {
         tell('Looking in your Google Drive…', 'ok'); const t = await driveTools(), files = await t.google.identityFiles()
-        if (!files.length) return tell('There is no persona of Send in this Google Drive yet. Start one in this browser, then keep it in your Google Drive.', 'ok')
+        if (!files.length) return tell('There is no persona of Send in this Google Drive yet. You can start one here.', 'ok')
         tell(files.length === 1 ? 'One persona in your Google Drive.' : `${files.length} personas in your Google Drive.`, 'ok')
         place.replaceChildren(...files.map(f => h('li', {}, h('span', { translate: 'no' }, f.name), ' ', button('Use this one', async () => { try { const { text, revision } = await t.google.readIdentity(f.id); await bring(t, text, tell, { fileId: f.id, revision }) } catch (e) { tell(e.message) } }, 'secondary', { 'data-drive-file': f.id }))))
     } catch (e) { tell(e.message) }
@@ -91,13 +105,17 @@ async function bothGone(account, tell) {
 
 async function draw({ said = '' } = {}) {
     const on = await driveOn(), account = current(), says = h('p', { class: 'progress', role: 'status', id: 'drive-says' })
-    if (!on) return box.replaceChildren(h('p', { id: 'drive-off' }, 'Keeping a persona in Google Drive is not switched on yet.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
+    if (!on) return box.replaceChildren(h('p', { id: 'drive-off' }, 'Keeping a persona in Google Drive is switched off.'),
+        account?.drive ? h('p', { id: 'drive-left' }, 'The file of this persona is still in your Google Drive, with its keys. ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(account.drive.fileId)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'Open it there, and delete it'), '. The persona stays in this browser.') : '', h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
     const part = account && account.ends !== 'tab' ? await drivePart(account) : null
     box.replaceChildren(
-        part || h('section', { id: 'from-drive-part' }, h('h2', {}, 'Bring in your persona from Google Drive'), h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
-            h('p', { class: 'row-actions' }, button('Look in my Google Drive', fromDrive, '', { id: 'from-drive' })), h('ul', { id: 'drive-files' })),
+        part || h('section', { id: 'from-drive-part' }, h('h2', {}, TO_DRIVE), risk(),
+            h('h3', {}, 'Start a new persona there'), h('p', {}, googleButton('Continue with Google', startInDrive, { id: 'start-drive' })),
+            h('h3', {}, 'I have one there already'), h('p', {}, googleButton('Sign in with Google', fromDrive, { id: 'from-drive' })), h('ul', { id: 'drive-files' }),
+            h('h3', {}, 'Or keep it in this browser'), h('p', {}, 'Then no other site and nobody at Google can read it. It is only on this device.'), h('p', { class: 'row-actions' }, h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/`, id: 'browser-instead' }, 'Keep it in this browser instead')),
+            h('p', {}, h('a', { href: `${HERE_LANG}/learn/google-drive/`, id: 'why-google' }, 'Why Google Drive?'))),
         part && account.drive ? h('p', { class: 'row-actions' }, button('Delete it here and in Google Drive', () => bothGone(account, t => status(box.querySelector('#drive-says'), t, 'error')), 'danger', { id: 'delete-both' })) : '',
-        part ? '' : says, h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
+        part ? h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')) : says)          // with no persona yet, "Keep it in this browser instead" leads there
     const line = box.querySelector('#drive-says'); if (Array.isArray(said)) { status(line, '', 'ok'); tellParts(line, said) } else if (said) status(line, said, 'ok')
 }
 draw()

@@ -8,14 +8,15 @@
  *   there()                   -> is a sign-in kept here now? null when this browser cannot say. At once, for every request: a tab that slept has not heard of a sign out
  *   drop(id)                  -> removes it, here and in the other tabs. With an id: only if it is still that one
  *   onChange(f)               -> f('in' | 'out') when another tab signed in or out. The token is never in what the tabs say to each other */
-import { current, SIGNED, signedDb } from './accounts.mjs'
+import { current, SIGNED, signedDb, TAB, CHOSEN } from './accounts.mjs'
 import { GOOGLE } from './google-config.js'
 
 const V = 1, RSA = { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, HOUR = 3600e3
 const text = b => btoa(String.fromCharCode(...new Uint8Array(b))), bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
-/** Where this page keeps it. A page has one identity for as long as it is open. null: it cannot be known, so nothing is kept. */
-let at
-const place = () => at !== undefined ? at : at = (() => { try { const a = current(); return { who: a?.id ?? '', store: a?.storage ?? localStorage, db: signedDb(a?.id) } } catch { return null } })()
+/** Where this page keeps it: with the identity of this tab. /login/drive/ makes or takes one while it is open, so it is looked up again when that changes. null: it cannot be known, so nothing is kept. */
+let at, of
+const tab = () => { try { return `${sessionStorage.getItem(TAB)}|${sessionStorage.getItem(CHOSEN)}` } catch { return '' } }
+const place = () => at !== undefined && of === tab() ? at : at = (() => { try { const a = current(); return { who: a?.id ?? '', store: a?.storage ?? localStorage, db: signedDb(a?.id) } } catch { return null } finally { of = tab() } })()
 const bound = (id, ends) => new TextEncoder().encode(JSON.stringify([V, place().who, id, ends, GOOGLE.clientId]))          // a record that is moved to another identity, or given another end, does not open
 
 /** The database is open only for one step, so that it never stands in the way of being deleted. */

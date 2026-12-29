@@ -2,7 +2,7 @@
 
 > send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.52 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.53 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -65,6 +65,8 @@ Your browser talks to Google itself. We get no sign-in, no file, no file name, a
 - **Your name, email address and photo** come from Google, so that you see which account you use. They stay in the page, and are gone when it closes.
 
 - **The encrypted file** is in your Drive until you remove it. Google holds it, and can see its size, its date and who fetches it. It has a name that Send makes up, and not the name of your file.
+
+- **A persona that you keep in your Drive** is a file with its keys, not encrypted, until you delete it. Google can read it, and so can every site that shares this sign-in: [which sites, and what it means](/learn/security/#persona-in-drive). We do not get it.
 
 What Send and our other sites can see in your Drive is on [the page about security](/learn/security/#google-drive).
 

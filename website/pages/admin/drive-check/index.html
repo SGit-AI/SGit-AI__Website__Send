@@ -4,12 +4,13 @@ description: A check for Issues__Send 605: sign in with Google and see the files
 look: product
 index: no
 policy: [server, drive]
+head: <link rel="stylesheet" href="/assets/google-button.css">
 ---
 <div class="h-wrap h-admin">
 <div class="h-admin__top"><h1>Drive on a second device</h1>
 <p class="h-lead">Sign in with Google, and this page lists the files in your Google Drive that were made with this sign-in, those of Send first. Use it on a device where you did not send them: if they are listed, Send can find a persona kept in Drive there too.</p>
 <p>It asks for the same one permission as sending through Drive: only files that were made with this sign-in. Other sites of ours share it, so the list can hold files that Send did not make. It changes nothing. Your sign-in is kept in this browser, encrypted, for an hour at most.</p>
-<p class="h-btns"><button class="h-btn" id="trial-sign-in" type="button">Sign in with Google</button></p>
+<p class="h-btns"><button class="g-btn" id="trial-sign-in" type="button"><img src="/assets/google/g.png" alt="" width="22" height="22"><span>Sign in with Google</span></button></p>
 <p id="trial-says" class="progress" role="status"></p>
 <div id="trial-files"></div>
 <p>When this page shows the files, <a href="/login/drive/">the page of a persona in Google Drive</a> can be switched on. Until then it says that it is not.</p>

@@ -310,7 +310,7 @@ test('the frame of the page for secrets acts on one signal from its parent only:
     await page.evaluate(() => { const f = document.getElementById('secret-frame').contentWindow; f.postMessage({ take: 'send.sgit.ai/take-the-note' }, location.origin); f.postMessage('send.sgit.ai/take-the-note ', location.origin); f.postMessage('take', location.origin) })
     await page.waitForTimeout(500); assert.notEqual(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'nothing was taken')
     const other = await v.context.newPage(); await other.setContent(`<iframe src="${origin}/secret/" style="width:600px;height:400px"></iframe>`); const f2 = other.frames()[1]; await f2.waitForLoadState('load')
-    assert.ok(await f2.isVisible('#framed'), 'framed by another site, it refuses'); await other.evaluate(() => document.querySelector('iframe').contentWindow.postMessage('send.sgit.ai/take-the-note', '*'))
+    await f2.waitForSelector('#framed', { state: 'visible', timeout: WAIT }).catch(() => assert.fail('framed by another site, it refuses')); await other.evaluate(() => document.querySelector('iframe').contentWindow.postMessage('send.sgit.ai/take-the-note', '*'))
     await other.waitForTimeout(300); assert.equal(await f2.evaluate(() => document.querySelector('#read:not([hidden])')), null)
     await v.context.close()
 })

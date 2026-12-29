@@ -431,13 +431,15 @@ class Site:
             text = re.sub(r'`?(?<![\w.])(/(?:[a-z0-9-]+/)+)`?(?![\w.])', lambda m: keep(m[1], m[1]) if m[1] in pages else m[0], text)
             for k in sorted(words, key=len, reverse=True): text = re.sub(rf'(?<![\w-]){re.escape(k)}(?![\w-])', lambda m: keep(k, words[k]), text, count=1)
             return re.sub(r'\x00(\d+)\x00', lambda m: made[int(m[1])], text)
-        rows = ['| Version | Date | What changed, and why | The code |', '|---|---|---|---|']
+        rows = ['| Version | Date and time (UTC) | What changed, and why | The code |', '|---|---|---|---|']
         for i, v in enumerate(data):
             if not v['version'].startswith(f'v{line}.'): continue
             name, came = v['version'], next(data[k]['version'] for k in reversed(live) if k <= i)
             before = next((data[k]['version'] for k in live if k > i), None)
             code = (f"[{name}]({repo}/tree/{name})" + (f", [what changed]({repo}/compare/{before}...{name})" if before else '')) if i in live else f"with [{came}]({repo}/tree/{came})"
-            rows.append(f"| **{name}** | {v['date']} | **{v['title']}.** {linked(v['notes'])} | {code} |")
+            # "released" is the moment at which the deploy ended, in UTC. The newest one cannot know it before it is live: the page asks its own file (live-time.js).
+            at = v.get('released'); when = f"{at[:10]}, {at[11:16]}" if at else v['date']
+            rows.append(f"| **{name}** | {when} | **{v['title']}.** {linked(v['notes'])} | {code} |")
         return '\n'.join(rows)
 
     def reality_md(self):
@@ -782,12 +784,18 @@ class Site:
 
     def preview_problem(self):
         """Why a preview picture cannot be used, or ''."""
-        return next((x for x in map(self.picture_problem, [self.cfg['preview'], *self.cfg.get('previews', [])]) if x), '')
+        for p in [self.cfg['preview'], *self.cfg.get('previews', [])]:
+            for image in [p['image'], *p.get('local', {}).values()]:
+                problem = self.picture_problem(dict(p, image=image))
+                if problem: return problem
+        return ''
 
     def picture_problem(self, p):
         """Chats want a JPEG of 1200 by 630, and give up on a heavy one."""
         f = self.root / 'website' / p['image'].lstrip('/')
-        if not f.exists(): return f'{p["image"]} is missing: node tools/preview.mjs'
+        if not f.exists():
+            tool = 'preview-pt' if p['image'] == p.get('local', {}).get('pt') else 'preview'
+            return f'{p["image"]} is missing: node tools/{tool}.mjs'
         b, at = f.read_bytes(), 2
         if b[:2] != b'\xff\xd8': return f'{p["image"]} is not a JPEG'
         if len(b) > 300_000: return f'{p["image"]} is over 300 KB'
@@ -836,7 +844,7 @@ class Site:
         for page in self.pages:
             f = out / page['out']; text = f.read_text(encoding='utf-8')
             if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
-        lang.write_pages(out, lambda t: versions.rewrite(t, rid), lambda t: modules.links(t, lambda a: (out / a).read_text(encoding='utf-8')), self.root)          # /pt/examples/ and the others
+        lang.write_pages(out, lambda t, images: versions.rewrite(t, rid, images), lambda t: modules.links(t, lambda a: (out / a).read_text(encoding='utf-8')), self.root)          # /pt/examples/ and the others
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')

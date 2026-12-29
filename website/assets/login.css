@@ -91,3 +91,6 @@
 .login-foot > :is(p, details) { margin: 0; }
 .login-foot > p > a { align-items: center; display: inline-flex; min-height: 44px; }
 .login-foot > .progress:empty { display: none; }
+/* Google's button is as wide as Start beside it: Google asks that it is seen as well as the other way (#865) */
+.login-ways .g-btn { min-height: 60px; width: 100%; }
+.login-ways p:has(> #why-google) { margin-top: var(--sg-sp-3); }

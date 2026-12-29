@@ -85,6 +85,17 @@ test('the version history: one page for each line, every version once, and each 
     }
     assert.deepEqual(seen, all.map(v => v.version))
 })
+test('the version history says when each version went live, in UTC, newest first; the newest one takes its time from the server', async () => {
+    const { versions: all } = JSON.parse(await readFile(path.join(M.ROOT, 'website/data/versions.json'), 'utf8')), live = all.filter(v => v.released)
+    for (const v of live) assert.match(v.released, /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/, v.version)
+    assert.deepEqual(live.map(v => v.released), live.map(v => v.released).sort().reverse())
+    const html = await readFile(path.join(M.WWW, 'versions/index.html'), 'utf8'); for (const v of live.filter(v => v.version.startsWith('v0.2.'))) assert.ok(html.includes(`<strong>${v.version}</strong></td><td>${v.released.slice(0, 10)}, ${v.released.slice(11, 16)}</td>`), v.version)
+    for (const [header, shows] of [['Tue, 29 Dec 2026 19:02:46 GMT', /^2026-12-29, 19:02$/], [new Date().toUTCString(), /^\d{4}-\d\d-\d\d$/]]) {
+        const v = await visitor();          // Chromium gives lastModified in the time zone of the machine, not of the test: GitHub's is UTC, as London in winter
+        await v.context.route('**/versions/', async r => { const got = await r.fetch(); await r.fulfill({ response: got, headers: { ...got.headers(), 'last-modified': header } }) })
+        await v.page.goto(M.origin + '/versions/', { waitUntil: 'load' }); assert.match(await v.page.locator('main tbody td:nth-child(2)').first().innerText(), shows); assert.deepEqual(v.faults, []); await v.context.close()
+    }
+})
 const dropOn = async (page, at = 'body') => {
     const dt = await page.evaluateHandle(() => { const d = new DataTransfer(); d.items.add(new File(['made-up words'], 'made-up-tulips.txt', { type: 'text/plain' })); return d })
     await page.dispatchEvent(at, 'dragover', { dataTransfer: dt }); const lit = await page.evaluate(() => document.documentElement.classList.contains('dragging'))
