@@ -61,6 +61,15 @@ test('/open/: a press of the next step is counted as next.pressed and nothing mo
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 
+test('/learn/problems/ and /use/pricing/, where many come in from a search: one button, on the first screen of a phone, in the same language, and a press is counted and nothing more', async () => {
+    for (const lang of ['', '/pt']) for (const [at, to] of [['/learn/problems/', '/open/'], ['/use/pricing/', '/send/']]) {
+        const v = await visitor({ viewport: { width: 390, height: 844 }, locale: lang ? 'pt-PT' : 'en-GB' }), { page } = v; await countSteps(v.context); await go(page, lang + at); await page.waitForLoadState('networkidle')
+        const a = page.locator('main [data-next]'); assert.equal(await a.count(), 1); const b = await a.boundingBox(); assert.ok(b.y + b.height <= 844 && b.height >= 44, `${lang}${at}: ${Math.round(b.y + b.height)}, ${Math.round(b.height)} high`)
+        await page.evaluate(() => document.querySelector('main [data-next]').addEventListener('click', e => e.preventDefault(), { once: true })); await a.click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'no band, no kind, no page')
+        await a.click(); await page.waitForURL(u => new URL(u).pathname.replace(/^\/pt/, '') === to, { timeout: WAIT }); await page.waitForFunction(l => document.documentElement.lang.startsWith(l), lang ? 'pt' : 'en', { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
+    }
+})
+
 test('read in Portuguese in an English browser (?lang=pt), the next step leads to the Portuguese page where there is one', async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
     await page.goto(`${(await link({ template: 'card', words: false })).replace('/secret/#', '/secret/?lang=pt#')}`); await on(page, 'read-next'); await page.waitForFunction(() => /^pt/.test(document.documentElement.lang), null, { timeout: WAIT })

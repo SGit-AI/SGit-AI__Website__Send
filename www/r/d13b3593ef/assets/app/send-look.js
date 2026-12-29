@@ -4,7 +4,7 @@ import { pictureType, mediaType, textOf, kindOf, ends, plainName, MOST_PIXELS } 
 import { square } from './gallery.js'
 
 let styles = null
-export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/d15dcb96f6/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
+export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/d13b3593ef/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
 
 const START = 64 * 1024, LINES = 12, LETTERS = 700, TILES = 4, LOOKED = 60, PATIENCE = 5000
 const start = async file => new Uint8Array(await file.slice(0, START).arrayBuffer())

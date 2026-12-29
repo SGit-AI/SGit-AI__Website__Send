@@ -13,7 +13,7 @@ const b64 = x => Buffer.from(x).toString('base64')
 let png, sealed
 
 before(async () => {
-    await M.start(); const v = await M.visitor(P), { page } = v; await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); await page.fill('#start-text', SECRET)
+    await M.start(); const v = await M.visitor(P), { page } = v; await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); await page.fill('#start-text', SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: M.WAIT }); await M.oldWords(page)          // an older picture, with six words: it must keep opening (#522 e)
     await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: M.WAIT }); png = (await M.saved(page, () => page.click('#live-save'))).body
     sealed = await page.evaluate(async b => { const { inPicture } = await import('/assets/app/picture.js'), got = await inPicture(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })); return 's.' + btoa(String.fromCharCode(...got.bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }, b64(png)); await v.context.close()
 })

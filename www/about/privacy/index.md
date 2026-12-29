@@ -38,7 +38,7 @@ The notes also say when one of these seven steps happened, and nothing about wha
 
 - **One of our pictures was read**, or **a picture could not be read**, when you give a picture to be opened on the home page, the send page or the open page. Only that: not what kind of picture it was, what was in it, or whether you then opened it. A photo that you only send as a file is not counted. The secret pages, which can send nothing, do not count it.
 
-- **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
+- **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Since v0.2.46 also the one button at the top of Prices and of the page for when something goes wrong. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
 
 ## What is not in the notes
 

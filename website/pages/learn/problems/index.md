@@ -7,6 +7,10 @@ description: What you see when a link, a picture, a passphrase or a file does no
 
 Find what you see. Each answer says why it happens and what to do. Sometimes nothing can be done, and then we say that.
 
+**Did you get a picture from Send?** It opens in your browser, with no account.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/open/" data-next>Open it here</a></p>
+
 **You got something**
 
 - [I only got the home page, or a piece of a link or of encrypted text](#full-link)
@@ -361,3 +365,5 @@ If the page shows no link after you pressed "Encrypt and send", there is nothing
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.
+
+<script type="module" src="/assets/next-step.js"></script>
