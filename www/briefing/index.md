@@ -2,7 +2,7 @@
 
 > Somebody sent you a picture with several files in it: slides, text and pictures, signed. Look at them here, in your browser. Free, with no account.
 
-*Source: <https://send.sgit.ai/briefing/> · send.sgit.ai v0.2.53 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/briefing/> · send.sgit.ai v0.2.54 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

@@ -98,6 +98,7 @@ async function memory(account) {
 /** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
 async function fit(file) {
+    if (file.type === 'image/png' && file.size > E.LIMITS.image && await (await import('../secret/photo-data.mjs')).carries(file)) throw new Error('This picture has files in it and is larger than 3 MB, the most that a message takes. Made smaller, it would lose them. Send it on the page Send.')
     if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) { const r = await (await import('../secret/photo-data.mjs')).strip(file).catch(() => null), clean = r?.carries ? file : r && !r.unchanged ? r.removed?.length ? r.blob : file : null; if (clean) return { type: file.type, bytes: new Uint8Array(await clean.arrayBuffer()) } }
     const map = await createImageBitmap(file).catch(() => { throw new Error('This is not a picture that this browser can read.') }), c = document.createElement('canvas')
     for (const longest of [4000, 2600, 1600]) {

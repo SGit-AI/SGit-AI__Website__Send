@@ -38,12 +38,12 @@ The picture says "For one person"? Then it opens with [your key](/keys/), in the
 
 1. Go to [Send](/send/) and choose your file
 2. Under **How to send it**, choose the first way, **In a picture.** You need no account, and no server has the file: the picture itself holds all of it. Up to 20 MB
-3. Press **Make the picture**
-4. **In a picture:** press **Save the picture**. In your chat, attach the saved picture as a **File** or a **Document**, not as a photo. A chat that makes a photo of it loses the file
+3. Under **More choices**, check who can open it. The first option lets anyone with the picture open the file. Choose two pictures for two different chats, or one person to use their public key
+4. Press **Make the picture**
+5. **In a picture:** press **Save the picture**. In your chat, attach the saved picture as a **File** or a **Document**, not as a photo. A chat that makes a photo of it loses the file
+6. If you chose two pictures, press **Save the key picture**. Send this second picture in the other chat. Anyone with both can open the file
 
-The other person drops the picture on [Open](/open/), with no account.
-
-Under **More choices** you say who can open it: whoever has the picture, or one person with their key.
+The other person goes to [Open](/open/) and chooses the saved picture. For two pictures, they need both. For one person, they need the browser with their key.
 
 There are two other ways, and for them you copy the picture into any chat, also as a photo:
 
