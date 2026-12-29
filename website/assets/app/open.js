@@ -113,7 +113,7 @@ function toSecretPage(words) {
     if (navigator.onLine) { status(el.prog, words); location.href = '/secret/'; return }
     const f = document.getElementById('secret-frame')
     if (!f?.dataset.ready) return status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
-    el.box.replaceChildren(); status(el.prog, ''); f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })          // what was opened in sight, as on /secret/ after a change of page
+    el.box.replaceChildren(); status(el.prog, ''); given.hidden = true; given.width = given.height = 0; f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })          // what was opened in sight, as on /secret/ after a change of page
 }
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
@@ -284,7 +284,7 @@ async function secret(sealed, noun, current) {
     let text = got.text
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The secret' })
     let open = false
-    const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret' }
+    const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret'; if (given.width) given.hidden = !on }          // the drawing is the secret too: Hide takes it away with the text
     forget = () => { forget = () => {}; text = ''; shown.textContent = ''; showGiven(); el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
     show(true)
     const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))

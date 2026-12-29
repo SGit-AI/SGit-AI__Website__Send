@@ -28,7 +28,7 @@ export async function read(text) {
     if (s?.v !== V) throw new SetupError(Number.isInteger(s?.v) && s.v > V ? 'newer' : 'damaged')
     if (!HOSTS.includes(s.endpoint)) throw new SetupError('host')
     if (!/^[a-z0-9]{8,32}$/.test(s.vault ?? '') || !/^[A-Za-z0-9_-]{16,200}$/.test(s.token ?? '') || !Number.isFinite(s.made)) throw new SetupError('damaged')
-    const to = s.to ?? {}, label = String(to.label ?? '').slice(0, 80)
+    const to = s.to ?? {}, label = String(to.label ?? '').replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cs}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 80)          // a name that the maker of the picture gave: no control or direction marks, one line
     const encSpki = der(to.encrypt), signSpki = der(to.sign)
     const encryptKey = await crypto.subtle.importKey('spki', encSpki, RSA, true, ['encrypt']).catch(() => { throw new SetupError('key') })
     const signKey = await crypto.subtle.importKey('spki', signSpki, P256, true, ['verify']).catch(() => { throw new SetupError('key') })

@@ -29,10 +29,8 @@ async function signer(account, make = false) {
 const keptOf = account => { try { return JSON.parse(account.storage.getItem(U.KEY)) } catch { return null } }
 
 async function offer(setup) {
-    const says = h('p', { class: 'progress', role: 'status', id: 'fb-says' }), who = setup.to.label || 'the team of Send'
-    box.replaceChildren(h('h2', {}, 'Set up feedback on this device?'),
-        h('p', {}, 'What you write goes to ', h('strong', {}, who), ', encrypted. Nobody else can read it, and we cannot either.'),
-        h('p', { class: 'row-actions' }, button('Set it up', async () => {
+    const says = h('p', { class: 'progress', role: 'status', id: 'fb-says' }), was = current() && keptOf(current()), change = !!was && was.to?.fingerprint !== setup.to.fingerprint
+    const yes = button(change ? 'Change it' : 'Set it up', async () => {
             try {
                 let account = current()
                 if (account && !account.keys) return status(says, 'A persona of this tab cannot keep the key of this device. Start a persona that stays, in the User area, and give the picture again.', 'error')
@@ -41,9 +39,13 @@ async function offer(setup) {
                 if (fresh) return location.reload()          // the modules of this page asked who one is before there was an identity: its keys are found from the next load on
                 write(account)
             } catch (e) { status(says, e.message, 'error') }
-        }, '', { id: 'fb-yes' }), ' ', button('No', () => { box.replaceChildren(h('p', {}, 'Nothing was kept.')) }, 'secondary', { id: 'fb-no' })), says,
-        h('details', { class: 'under' }, h('summary', {}, 'About this'), h('p', {}, current() ? 'It is kept in a persona of this browser.' : 'This starts a persona of this browser, with one press, and keeps it there.'),
-            h('p', {}, `The key of ${who}: `, h('code', { id: 'fb-key' }, setup.to.fingerprint))))
+        }, change ? 'secondary' : '', { id: 'fb-yes' }), no = button('No', () => { box.replaceChildren(h('p', {}, change ? 'Nothing was changed.' : 'Nothing was kept.')) }, change ? '' : 'secondary', { id: 'fb-no' })
+    box.replaceChildren(h('h2', {}, change ? `Change it to ${setup.to.label || 'a reader with no name'}?` : 'Set up feedback on this device?'),
+        change ? h('p', { id: 'fb-was' }, 'What you write now goes to ', h('strong', {}, was.to?.label || 'a reader with no name'), ', with the key ', h('code', {}, String(was.to?.fingerprint ?? '')), '.') : '',
+        h('p', { id: 'fb-to' }, 'What you write goes to whoever made this picture. ', setup.to.label ? ['They call themselves ', h('strong', {}, setup.to.label), '. '] : 'They give no name. ', 'We cannot check that. It is encrypted for their key alone: ', h('code', { id: 'fb-key' }, setup.to.fingerprint), '.'),
+        h('p', { class: 'row-actions' }, ...change ? [no, ' ', yes] : [yes, ' ', no]), says,
+        h('details', { class: 'under' }, h('summary', {}, 'About this'), h('p', {}, current() ? 'It is kept in a persona of this browser.' : 'This starts a persona of this browser, with one press, and keeps it there.')))
+    ;(change ? no : yes).focus?.()
 }
 
 const KEPT = 'send.sgit.ai.feedback-kept', MOST_SENT = 100, MOST = 5
@@ -78,7 +80,7 @@ const STATE = { sending: 'Sending\u2026', failed: 'Not sent. It is still here', 
 async function write(account) {
     const kept = keptOf(account), me = kept && await signer(account)
     if (!kept || !me) return box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.'))
-    const setup = await U.read(U.text({ ...kept, bundle: { ...kept.to } })), who = setup.to.label || 'the team of Send', device = await E.signerOf(me.publicKey), mem = await memory(account)
+    const setup = await U.read(U.text({ ...kept, bundle: { ...kept.to } })), who = setup.to.label || 'A reader with no name', device = await E.signerOf(me.publicKey), mem = await memory(account)
     const text = h('textarea', { id: 'fb-text', rows: '3', maxlength: String(E.LIMITS.text), placeholder: 'Write, or paste a picture', 'aria-label': 'Your message' }), says = h('p', { class: 'progress', role: 'status', id: 'fb-says' })
     const log = h('div', { id: 'fb-log', class: 'fb-log', role: 'log', 'aria-label': `What you wrote to ${who}`, tabindex: '0' }), whole = new Map(), shown = new Map()          // whole: the pictures of what is not sent yet, in this page only; shown: which details are open
     text.value = mem.has.draft; let soon = 0

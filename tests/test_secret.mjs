@@ -550,6 +550,15 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await a.page.click('#lock-it'); await on(a.page, 'make'); assert.ok(await a.page.isChecked('#lock')); await save(a.page); assert.ok(await a.page.isVisible('#say'))
         await clean(b, 'tulip-ladder-42', 's.E')
     })
+    test('Hide takes the drawing away too: a screenshot after Hide opens nothing, on this page and on /open/', { skip: AWAY && 'once is enough' }, async () => {
+        const a = await visitor(); const { png } = await makePicture(a.page, { off: true })
+        const nothing = async shot => { const c = await visitor(); await c.page.goto(base); await on(c.page, 'open'); await choose(c.page, shot); await c.page.waitForTimeout(2500); assert.ok(await c.page.isHidden('#read'), 'the screenshot opened the secret'); assert.ok(!(await body(c.page)).includes('tulip-ladder-42')); await c.context.close() }
+        const b = await visitor({ viewport: { width: 1280, height: 800 } }); await b.page.goto(base); await choose(b.page, png); await on(b.page, 'read'); await b.page.click('#hide'); assert.equal(await b.page.textContent('#read-text'), 'Hidden')
+        await nothing(await b.page.screenshot()); await b.page.click('#hide'); assert.ok(await b.page.isVisible('#given'), 'Show brings it back')
+        const o = await visitor({ viewport: { width: 1280, height: 800 } }); await o.context.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('no room') } })          // no note can be left: /open/ shows it itself
+        await o.page.goto(home + 'open/'); await o.page.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: png }); await o.page.waitForSelector('#reveal', { timeout: WAIT }); await o.page.click('#reveal'); assert.equal(await o.page.textContent('#secret-text'), 'Hidden')
+        await nothing(await o.page.screenshot()); for (const v of [a, b, o]) await v.context.close()
+    })
     test('a secret that holds HTML is shown as text, and gets no link', async () => {
         const v = await visitor(), { page } = v, text = '<img src=x onerror="document.title=1"><a href="https://example.com">Go to Google</a> https://example.com <script>1</script>'
         const { link, words } = await makeLink(page, { text, gmail: true })

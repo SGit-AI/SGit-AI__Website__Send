@@ -124,7 +124,7 @@ function clearMine() {
 /** The picture that somebody gave stands where the examples are: while it is read, when it is opened, and also when it is not one of ours. */
 let reading = false                                      // the first step is about that picture, and not about the next one
 function showGiven() {
-    const on = $('given').width > 0 && (['ask', 'read', 'ended', 'unknown', 'person'].includes(now) || now === 'open' && reading)
+    const on = $('given').width > 0 && (['ask', 'read', 'ended', 'unknown', 'person'].includes(now) || now === 'open' && reading) && !(now === 'read' && held.shown === false)          // Hide takes the drawing away too: it is the secret as well
     show($('given'), on); if (on) box.dataset.given = 'yes'; else delete box.dataset.given
 }
 /** Lets go of all that somebody received. keep: but not of the picture, because the next step is about it. */
@@ -471,8 +471,15 @@ async function openNow(options) {
     if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
     { const named = String(got?.template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, ''); if (['access-key', 'file', 'key'].includes(named)) error = { code: named === 'access-key' ? 'ECARD' : 'EFILECARD' } }          // a key is never shown as a message, whatever mark its name ends in (security, #522 b)
     if (error) return refuse(error, noun)
-    if (got.template === 'feedback' && got.text.startsWith('feedback.') && leaveNote(got.text, 'feedback')) { location.href = '/feedback/'; return }          // the picture that sets feedback up: /feedback/ asks first (Issues__Send #228)
+    if (got.template === 'feedback' && got.text.startsWith('feedback.')) return toFeedback(got.text, options)          // the picture that sets feedback up: a press here, and /feedback/ asks again (Issues__Send #228)
+    show($('copy-secret'), true); show($('hide'), true); show($('to-feedback-row'), false)
     go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun)          // a pair: it says both pictures
+}
+/** A picture that sets feedback up goes on to /feedback/ only with a press: it comes from whoever made it, and this page cannot tell who that is. Its text is never shown: it holds a token. */
+function toFeedback(text, options) {
+    go('read', options); held.text = ''; say('read-label', 'This picture sets up feedback'); say('read-text', 'What you write there goes to whoever made this picture, and this page cannot tell who that is. Go on only if you know them.')
+    show($('copy-secret'), false); show($('hide'), false); show($('to-feedback-row'), true)
+    $('to-feedback').onclick = () => { if (leaveNote(text, 'feedback')) location.href = '/feedback/'; else say('read-status', 'This browser keeps no note for the next page, so it cannot go on.') }
 }
 function drawAsk() {
     const { noun, opens, endsAt } = held, locked = opens === 'passphrase'
@@ -518,7 +525,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
     say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too.`)
     say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${untilWords(endsAt, when)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
 }
-function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
+function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on; showGiven() }
 
 // ---------- what the buttons do ----------
 $('make-form').addEventListener('submit', e => { e.preventDefault(); feed(true) })
