@@ -54,6 +54,7 @@ def read(x):
     with open(path, 'rb') as f: data = f.read()
     if data[:3] in (b'\x89PN', b'\xff\xd8\xff', b'RIF', b'GIF'): return sort(*mark(strip(path)))
     x = data.decode()
+    if '"send.sgit.ai identity"' in x: raise Known('This is the file of a persona, and whoever has it is that persona. send.mjs opens with it.')
   pem = re.search(r'-----BEGIN (PUBLIC|PRIVATE) KEY-----.*?-----END \1 KEY-----', x.replace('\\n', '\n'), re.S)
   if pem: return ('public', ser.load_pem_public_key(pem[0].encode())) if pem[1] == 'PUBLIC' else ('private', ser.load_pem_private_key(pem[0].encode(), None))
   for run in (r'[\w-]{30,}', r'[\w\s-]{30,}'):  # in one piece, and then broken over lines
@@ -62,11 +63,15 @@ def read(x):
       except ValueError: pass
   raise ValueError('There is no whole key and no whole message in this. Ask for it again, as a file or as text.')
 
-def mark(b):  # what a picture holds: a key starts with its mark, a message does not
-  if b.startswith(b'letter.'): raise ValueError('This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json')
+class Known(ValueError): pass  # whole, and no key or message
+HALF = 'This is one of two halves, and it is whole. The other picture is needed too: send.sgit.ai/open/ and send.mjs open both.'
+OTHERS = {'part.': HALF, 'key.': HALF, 'letter.': 'This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json', 'file.': 'This picture opens a file that somebody sent. send.sgit.ai/open/ takes it.',
+  'card.': 'This is a key card: a public key, with a name that its owner chose. send.mjs makes a secret for it.', 'answer.': 'This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.', 'access.': 'This is an access key, encrypted. send.sgit.ai/open/ takes it.'}
+def mark(b):  # a message starts with no mark
+  for m, says in OTHERS.items():
+    if b.startswith(m.encode()): raise Known(says)
   for m in ('to', 'private'):
     if b.startswith(m.encode() + b'.'): return m, b[len(m) + 1:]
-  if b.startswith(b'file.'): raise ValueError('This picture opens a file that somebody sent, and is not a message. send.sgit.ai/open/ takes it.')
   return 's', b
 
 def sort(m, b):
@@ -101,7 +106,7 @@ def open_message(m, key=None, passphrase=None):  # the text, and whether a signa
     if len(rest) < 2 or name == 'signed': raise ValueError('damaged or incomplete')  # cut, or signed twice
     text = rest[0]
   if name.startswith('access-key'): raise ValueError('This is an access key, not a message.')
-  if name == 'key': raise ValueError('This is the key of a file, and the file is on a server.')
+  if re.fullmatch(r'(key|file)(-\w{4})?', name): raise ValueError('This is the key of a file, not a message. It is not printed.')
   return text, signed
 
 def lock(public, text):
@@ -211,7 +216,8 @@ def strip(file):
           small = im.resize((columns * 3, rows * 3), Image.Resampling.BOX, (left, top, right, bottom)).load()
           got = cells([small[c * 3 + 1, r * 3 + 1] for c in range(8, columns - 8) for r in range(rows)])
           if got: return got
-  raise ValueError('No drawing and no strip could be read in this picture. Ask for the picture as a file, larger, or for the text. A large key on a ticket is an access key: send.sgit.ai/settings/ takes it.')
+  if [v & 63 for v in im.crop((0, H - 1, 2, H)).tobytes()][:5] == [20, 52, 29, 6, 20]: raise Known('This picture carries a file. send.sgit.ai/open/ opens it.')  # SGFP
+  raise ValueError('No drawing and no strip could be read in this picture. It can be whole: send.sgit.ai/open/ and send.mjs (send.sgit.ai/agents/send/) read more kinds, as a key on a ticket. If they cannot, ask for it as a file, larger.')
 
 def far(c, p):  # lightness counts most: JPEG keeps it sharp
   r, g, b = c[0] - p[0], c[1] - p[1], c[2] - p[2]; l = .299 * r + .587 * g + .114 * b; return 3 * l * l + .32 * (b - l) ** 2 + .51 * (r - l) ** 2
@@ -293,7 +299,11 @@ def run(text, name='', dashes='', *command):
 
 def main(do, thing, more='', *rest):
   if do not in ('who', 'open', 'lock', 'run') or (rest and do != 'run'): raise TypeError
-  kind, it = read(thing); path = file(more)
+  try: kind, it = read(thing)
+  except Known as e:
+    if do != 'who': raise
+    return str(e)
+  path = file(more)
   if do == 'who':
     if kind != 'message': return f'A {kind} key, {fingerprint(it)}.'
     opens, _, whose = label(it); return 'A message ' + ['that whoever has it can open.', 'that opens with a passphrase.', f'for the key {whose}.'][opens - 1]
@@ -302,6 +312,7 @@ def main(do, thing, more='', *rest):
     return lock(it, text_of(path or more))
   if do in ('open', 'run') and kind == 'message':
     try: which, key = read(more)
+    except Known: raise
     except ValueError: which, key = '', None
     if which not in ('', 'private'): raise ValueError(f'That is a {which} key. A message opens with a private key.')
     text, signed = open_message(it, key) if key else open_message(it, passphrase=text_of(path) if path else more)

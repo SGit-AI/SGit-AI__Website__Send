@@ -13,6 +13,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { stop } from './stop.mjs'
 import { launch } from './chromium.mjs'
+import { CLOSED as SHUT } from './page-kinds.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 if (!existsSync(path.join(WWW, 'secret/done/index.html'))) stop('www/ is not built; run python3 tools/build.py')
@@ -143,8 +144,8 @@ for (const [why, init] of [
     await context.close()
 })
 
-test('the closed pages (secrets, contacts, tools, the five use cases) load no counter and keep their policy shut', async () => {
-    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/']) {
+test('the closed pages (secrets, contacts, tools, and the use cases with a secret) load no counter and keep their policy shut', async () => {
+    for (const where of SHUT.map(p => `/${p}/`)) {
         const { page, context } = await visitor()
         await page.goto(SITE + where)
         await page.waitForLoadState('load')
@@ -182,7 +183,7 @@ test('a note never holds a key, an id, a query or anything after # in the addres
     }
 })
 
-const CLOSED = { '/secret/': 'secret', '/secret/share/': 'secret-share', '/contacts/': 'contacts', '/tools/': 'tools', '/tools/password/': 'tools-password', '/use-cases/for-one-person/': 'use-cases-for-one-person', '/use-cases/send-a-password/': 'use-cases-send-a-password', '/use-cases/wifi-for-a-guest/': 'use-cases-wifi-for-a-guest' }
+const CLOSED = Object.fromEntries(SHUT.map(p => [`/${p}/`, p.replaceAll('/', '-')]))
 const counting = page => page.waitForFunction(() => document.querySelector('iframe[src^="/count/"]'), null, { timeout: 5000 }).then(() => page.frames().find(f => /\/count\//.test(f.url())))
 
 test('a closed page keeps connect-src shut, and a sealed frame sends only the view of its own address', async () => {

@@ -134,5 +134,25 @@
    "drawing": "Balloon",
    "picture": 64148
   }
+ ],
+ "closed": [
+  {
+   "id": "for-one",
+   "title": "For somebody else",
+   "says": "Encrypted for one person. We threw their key away, so nobody can open it: not you, and not we.",
+   "picture": 100876
+  },
+  {
+   "id": "ended",
+   "title": "It has ended",
+   "says": "The sender chose a last day, and it is over. Ask them for a new one.",
+   "picture": 61546
+  },
+  {
+   "id": "small",
+   "title": "Too small",
+   "says": "A chat may show only a small copy. Open it large there, and save that one.",
+   "picture": 4614
+  }
  ]
 }

@@ -322,8 +322,28 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'tools/uuid', 'tools/photo-data', 'tools/cards', 'use-cases/send-a-password', 'use-cases/wifi-for-a-guest', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'use-cases/brief-a-board', 'learn/security/bounty', 'learn/security/found'):
-            if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
+        self.kinds()
+
+    def kinds(self):
+        """website/data/page-kinds.json names every page with a policy: none without its line, and none that lost its policy (Issues__Send #535)."""
+        pages = json.loads((ROOT / 'website' / 'data' / 'page-kinds.json').read_text(encoding='utf-8'))['pages']; has = lambda f: 'http-equiv="Content-Security-Policy"' in f.read_text(encoding='utf-8')
+        for f in sorted(WWW.rglob('index.html')):
+            page = f.parent.relative_to(WWW).as_posix().strip('.')
+            if page.split('/')[0] in ('r', 'pt') or page.startswith('designs/') or page in pages or not has(f): continue
+            self.fail(f'/{page}/ has a policy and no line in website/data/page-kinds.json. Say there what it may do, such as  "{page}": {{"talks": []}}')
+        for page, may in pages.items():
+            for f in (WWW / page / 'index.html', WWW / 'pt' / page / 'index.html'):
+                if f.parent.parts[len(WWW.parts):][:1] == ('pt',) and not f.exists(): continue          # not every page is there in Portuguese
+                if not f.exists() or not has(f): self.fail(f'/{f.parent.relative_to(WWW)}/: no policy, and website/data/page-kinds.json says that it has one')
+            closed = f'/{page}/'.startswith(sitekit.Site.QUIET) and page != 'secret/done'
+            if closed != bool(may.get('closed')) or closed and may['talks']: self.fail(f'/{page}/ is closed in one of these two and not in the other: website/data/page-kinds.json, and QUIET in tools/sitekit.py')
+            hosts = sitekit.Site.HOSTS; unknown = set(may['talks']) - set(hosts) - {'server'}
+            if unknown: self.fail(f'website/data/page-kinds.json: "{page}" talks to {", ".join(sorted(unknown))}, and sitekit.py HOSTS has no such name'); continue
+            if not (WWW / page / 'index.html').exists(): continue
+            text = html.unescape(versions.plain((WWW / page / 'index.html').read_text(encoding='utf-8'))); found = re.search(r'data-connect="([^"]*)"' if 'server' in may['talks'] else r'connect-src ([^;"]*)', text)
+            got, want = set(found[1].split()) if found else set(), {hosts[h] for h in may['talks'] if h in hosts} | (set() if closed else {hosts['notes']})
+            if got != want: self.fail(f'/{page}/ may reach {" ".join(sorted(got)) or "nothing"}, and website/data/page-kinds.json says {" ".join(sorted(want)) or "nothing"}')
+            if set(may) - {'talks', 'closed', 'picture', 'media'}: self.fail(f'website/data/page-kinds.json: a word that nobody reads, at "{page}"')
 
     def speed(self):
         """Every module that a page needs is named in its head, and no other one (tools/modules.py), after the import map with the hashes and with its own hash.

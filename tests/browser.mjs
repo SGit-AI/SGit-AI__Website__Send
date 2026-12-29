@@ -28,7 +28,8 @@ const patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
 
 export let api, origin, browser
 /** When www/ was built. On one's own machine an old www/, or one that is built again while the tests run, makes failures that are none (Issues__Send #535). A checkout at GitHub is one moment. */
-const built = () => statSync(path.join(WWW, 'version.json')).mtimeMs
+const built = () => { try { return statSync(path.join(WWW, 'version.json')).mtimeMs } catch { return 0 } }
+const AGAIN = 'www/ was built again while these tests ran, so what failed may be no fault. Run them again'
 const newest = d => readdirSync(d, { withFileTypes: true, recursive: true }).reduce((n, f) => f.isFile() && !/__pycache__/.test(f.parentPath) ? Math.max(n, statSync(path.join(f.parentPath, f.name)).mtimeMs) : n, 0)
 let from = 0
 let server
@@ -39,8 +40,9 @@ export async function start({ asIs = false, hear } = {}) {
     server = http.createServer(async (q, r) => { if (hear) { let body = ''; for await (const c of q) body += c; hear(q, body) } const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     browser = await launch()
+    setInterval(() => { if (built() !== from) { console.error(AGAIN); process.exit(1) } }, 1000).unref()          // at once, and not after a wait of a minute for something that is gone (#535)
 }
-export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error('www/ was built again while these tests ran, so what failed may be no fault. Run them again') }
+export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error(AGAIN) }
 
 /** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
  *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. watch: when a wait fails and the page does not answer, say where its code stands (the debugger is on, so not for a test of speed). lost: requests get lost on purpose, and what the console says of them is no fault. */

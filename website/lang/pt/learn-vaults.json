@@ -49,7 +49,6 @@
  "read only: whoever has this can read everything in the vault, every version too": "só ler: quem a tiver consegue ler tudo o que está no cofre, e também todas as versões",
  "sgit, on a laptop": "O sgit, num portátil",
  "sgit.ai's credentials page": "A página do sgit.ai sobre credenciais",
- "sgit.ai's key management page": "a página do sgit.ai sobre a gestão de chaves",
  "the same; they expire with the transfer": "o mesmo; acabam com o envio",
  "what the server checks before accepting a push": "o que o servidor verifica antes de aceitar uma mudança",
  "yes, with people who may read all of it: this is what a share link carries": "sim, com pessoas que podem ler tudo: é isto que leva um link para partilhar"

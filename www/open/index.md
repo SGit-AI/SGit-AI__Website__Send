@@ -2,7 +2,7 @@
 
 > Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -33,13 +33,15 @@ Open
 
 Nothing to open? [Make a card and send it](/tools/cards/)
 
+The words printed on a picture can be wrong. What this page says comes from what is inside it.
+
 [Send them something back](/send/)
 
 Open it
 
 Open something else
 
- It opens in your browser. We cannot read it.
+ It opens in your browser. We cannot read it. Open our pictures only at https://send.sgit.ai/
 
 Did you get only the address of a page? Look for a picture in the same chat. [When something goes wrong](/learn/problems/)
 

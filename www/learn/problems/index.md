@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -61,7 +61,7 @@ We cannot find the missing part for you. We do not have it.
 
 **You see** one of these:
 
-- "This is not one of our pictures: we found no secret in it."
+- "We found no secret in this picture. A part of it may be missing, or it is not one of ours."
 - "There may be a code in this picture, but we could not read it."
 - "This picture is very small, so we could not read it."
 - "There is no secret in this picture that we can find."

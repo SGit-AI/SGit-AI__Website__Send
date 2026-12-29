@@ -18,6 +18,7 @@ import { TYPES, page as localPage } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
 import { stop } from './stop.mjs'
 import { launch } from './chromium.mjs'
+import { KINDS, PAGES } from './page-kinds.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', FAR = 'https://stranger.example'
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
@@ -25,8 +26,7 @@ const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_A
 if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
-const TALK = ['', 'send', 'open', 'keys', 'settings', 'vaults'],      // the home page has the box that sends (#385)
-      ALL = [...TALK, 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', ...['send-a-password', 'wifi-for-a-guest', 'for-one-person', 'ask-for-a-secret', 'between-agents'].map(c => 'use-cases/' + c), 'learn/security/bounty', 'learn/security/found'], CORS = { 'access-control-allow-origin': '*' }
+const ALL = PAGES, TALK = ALL.filter(p => KINDS[p].talks.includes('server')), CORS = { 'access-control-allow-origin': '*' }
 let api, local, here, browser
 
 /** change: a file of the API by its path, and what to do with its text. html: what to do with a page. */
@@ -77,7 +77,7 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
     test('each page talks only to the hosts it needs, and only to the server that this browser is set to', async () => {
         const drive = 'https://www.googleapis.com/x', out = 'https://oauth2.googleapis.com/x', files = 'https://made-up.s3.eu-west-2.amazonaws.com/x', other = 'https://my-server.example/x', machine = 'http://localhost:8787/x'
         const allowed = async (v, p) => { await v.page.goto(`${SITE}/${p}/`); return v.page.evaluate(async all => { const yes = []; for (const u of all) { window.violations = []; await fetch(u).catch(() => {}); await new Promise(ok => setTimeout(ok, 60)); if (!window.violations.length) yes.push(u) } return yes }, [SERVER + '/x', drive, out, files, other, machine]) }
-        const v = await visitor(); for (const [p, want] of Object.entries({ send: [SERVER + '/x', drive, out, files], open: [SERVER + '/x', drive, files], vaults: [SERVER + '/x', files], keys: [SERVER + '/x'], settings: [SERVER + '/x'], secret: [], admin: [], contacts: [], 'test-agents': [], 'use-cases/send-a-password': [], 'use-cases/wifi-for-a-guest': [], 'use-cases/for-one-person': [], 'use-cases/ask-for-a-secret': [], 'use-cases/between-agents': [] })) assert.deepEqual(await allowed(v, p), want, p)
+        const v = await visitor(); for (const [p, want] of ALL.map(p => [p, [['server', SERVER + '/x'], ['drive', drive], ['drive-sign-out', out], ['vault-files', files]].filter(([word]) => KINDS[p].talks.includes(word)).map(([, to]) => to)])) assert.deepEqual(await allowed(v, p), want, p)
         const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
     })
     test('the one script that stands in a page is our own files, and the policy names its hash and opens nothing else', async () => {
@@ -98,7 +98,7 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         }
     })
     test('only /open/, and the home page and /send/ for the file that somebody sends (issue 418), can show a picture, a movie or a sound from an address inside the browser (issues 393 and 399), and only as that; the pages where a secret becomes a picture show that picture, and nothing else (issue 406)', async () => {
-        for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; const own = ['', 'send', 'secret', 'secret/share', 'use-cases/send-a-password', 'use-cases/wifi-for-a-guest', 'use-cases/for-one-person', 'use-cases/between-agents', 'keys', 'tools/password', 'tools/passphrase', 'tools/photo-data'].includes(p), file = ['', 'send', 'open'].includes(p)          // the picture that they made themselves (issue 406)
+        for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; const own = !!KINDS[p].picture, file = !!KINDS[p].media          // the picture that they made themselves (issue 406)
             assert.equal(/img-src ([^;]*);/.exec(rule)[1], p === 'open' || own ? "'self' blob:" : "'self'", p); assert.equal(/media-src ([^;]*);/.exec(rule)?.[1], file ? 'blob:' : undefined, p); assert.equal(rule.split('blob:').length, file ? 3 : own ? 2 : 1, p) }
         const v = await visitor(), { page } = v; await page.goto(SITE + '/open/'); assert.deepEqual(await page.evaluate(async () => {
             const url = (text, type) => URL.createObjectURL(new Blob([text], { type })), out = {}

@@ -103,6 +103,14 @@ describe('test agents', { concurrency: 3 }, () => {
         for (const [i, g] of got.entries()) { assert.ok(g.ok, `the site: ${name(i)}`); assert.match(await python('who', await file(Buffer.from(g.file, 'base64'), 'x.jpg')), /^A message for the key/, `the program: ${name(i)}`) }
         clean(v)
     })
+    test('what is whole and no message is called by its name, and never damaged: a half, a key card, an answer, a letter, a file, an access key, the file of a persona (713)', async () => {
+        const set = path.join(ROOT, 'website/static/agents/read/pictures'), { pictures } = JSON.parse(await readFile(path.join(set, 'answers.json'), 'utf8')), persona = await file(`This file is a Send identity\n\n${JSON.stringify({ format: 'send.sgit.ai identity', keys: [{ encrypt: { private: 'q'.repeat(300) } }] }, null, 2)}\n`, 'persona.txt')
+        const NAMES = { half: /^This is one of two halves, and it is whole\. The other picture is needed too: /, card: /^This is a key card: /, answer: /^This is an answer with a key\. /, letter: /^This is a letter\. letter\.py /, file: /^This picture opens a file /, 'file-picture': /^This picture carries a file\. /, 'access-key': /^This is an access key, encrypted\. / }, seen = new Set()
+        for (const p of pictures.filter(p => NAMES[p.is])) { const f = await file(await readFile(path.join(set, p.picture + '.png')), p.picture + '.png'); for (const program of [python, node]) { const who = await program('who', f), open = await program('open', f, lamp.privateKey); if (/^It did not work\. No drawing/.test(who)) { assert.equal(p.is, 'access-key', 'only the key on a ticket is no drawing that they know'); assert.match(who, /It can be whole: send\.sgit\.ai\/open\/ and send\.mjs/); continue } assert.match(who, NAMES[p.is], p.picture); assert.equal(open, `It did not work. ${who}\n`); assert.doesNotMatch(who + open, /damaged|again/); seen.add(p.is) } }
+        assert.deepEqual([...seen].sort(), ['answer', 'card', 'file', 'file-picture', 'half', 'letter']); const one = await answer(await sealed({ opens: 'person', to: await publicOf(lamp) }))
+        for (const program of [python, node]) { const says = await program('who', persona); assert.match(says, /^This is the file of a persona, and whoever has it is that persona\./); assert.equal(await program('open', one, persona), `It did not work. ${says}\n`, 'given as the key, it is not taken for words'); assert.ok(!says.includes('qqqq')) }
+        const bad = await secret.seal({ text: TEXT, opens: 'open', endsAt: null }); bad[60] ^= 1; for (const program of [python, node]) assert.match(await program('who', await answer(secret.toText(bad))), /There is no whole key and no whole message/, 'what is not whole is still said')
+    })
     test('two pictures that were hard to read: both programs find the drawing at once, and do not take a mark of the message for a corner', async () => {
         // Kept from 840 random ones, 800 pixels and JPEG 0.5. In the balloon the right guess of drawing and size stood at place 106: agent.py ran out of its 9 seconds on a busy machine, and a deploy stopped. In the alpine more than 24 marks of the message look like larger corners than the real ones: it was never read.
         // The guesses are counted and not the seconds, so that no machine decides.
@@ -112,6 +120,13 @@ describe('test agents', { concurrency: 3 }, () => {
             assert.ok(guesses <= 3 && bytes > 1500, `${name}: ${guesses} guesses, ${bytes} bytes`); assert.equal(await opened(python, f, crumb.privateKey), 'w'.repeat(1500))
             const png = await page.evaluate(async b => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))])), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png').split(',')[1] }, jpg.toString('base64'))
             assert.equal(await opened(node, await file(Buffer.from(png, 'base64'), name + '.png'), crumb.privateKey), 'w'.repeat(1500))
+        }
+    })
+    test('the key of a file is never printed, also when its name ends in the four letters of two pictures (security, #522 b)', async () => {
+        const to = await publicOf(lamp), bare = 'Ab3_' + 'kQ9z'.repeat(9) + 'xY0', lines = `1\nhttps://send.example\n${bare}`
+        for (const [text, template] of [[bare, 'key'], [bare, 'key-abcd'], [lines, 'file'], [lines, 'file-wx23']]) {
+            const sealed = await answer(secret.toText(await secret.seal({ text, template, opens: 'person', to, endsAt: null })))
+            for (const program of [python, node]) { const out = await program('open', sealed, lamp.privateKey); assert.match(out, /the key of a file, not a message/, template); assert.ok(!out.includes(bare), `${template}: the 43 characters are not printed`) }
         }
     })
     test('a secret with a signature inside: both programs show the message alone, and say that nobody checked the signature; a signed access key is still refused', async () => {

@@ -38,10 +38,10 @@ PRODUCTS.board = { wide: true, front: FREE + 'pictures: own\n', css: '<link rel=
 <section id="b-table" aria-label="The people at the table"></section>
 <section class="b-panel" id="b-desk" aria-labelledby="b-desk-title"><h2 id="b-desk-title">Your desk</h2><div id="b-tray"></div></section>
 <p class="b-note">Thistlewood Retail, its people and the event of level 4 are invented. The figures come from <a href="https://newsroom.sgit.ai/articles/inside-the-thistlewood-twin.html">the Thistlewood twin</a>, a model of that company.</p></div>` };
-/** A file, both ways: in a picture, and in the person's own Google Drive. So this page can reach the servers that /send/ can, and no other of the use cases can. size: which way for which size, said before the choice. */
+/** A file, both ways: in a picture, and in the person's own Google Drive. So this page can reach the servers that /send/ can, and no other of the use cases can. size: which way for which size, said before the choice. who: who can open it first, 'open' unless the job says otherwise; with 'person' the job has decided it, and the field for their key comes right after the file. */
 PRODUCTS.file = { front: 'policy: [server, vault-files, drive, drive-sign-out, drive-photo]\npictures: blob\n', script: '/assets/app/send.js', html: (g, id) => `<h2>${esc(g.box)}</h2>
 <ul class="u-size">${g.sizes.map(([b, t]) => `<li><b>${esc(b)}</b> ${esc(t)}</li>`).join('')}</ul>
-<div class="job" data-who="open" data-decided="file">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
+<div class="job" data-who="${esc(g.who ?? 'open')}" data-decided="file${g.who === 'person' ? ' who' : ''}">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,
   'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
@@ -97,6 +97,8 @@ ${groups.map((g) => `<div class="u-group"><h2 id="for-${g.id}">${esc(g.title)}</
 }
 
 const want = { 'website/pages/use-cases/index.html': index() }, wrong = [], check = process.argv.includes('--check');
+for (const c of cases) if (!/^[a-z0-9-]+$/.test(c.id)) throw new Error(`the id of a use case is an address, so only a-z, 0-9 and -: ${c.id}`);
+for (const c of cases) if (c.page?.who && !['open', 'passphrase', 'person', 'pair'].includes(c.page.who)) throw new Error(`${c.id}: "who" is open, passphrase, person or pair, and not ${c.page.who}. A wrong word would leave the file open to whoever has it`);
 for (const c of cases) {
   for (const id of c.entry) if (!['shipped', 'trial'].includes(status[id])) wrong.push(`website/data/use-cases.json: ${c.id} needs ${id}, and features.json says ${status[id]}`);
   if (c.page) want[`website/pages/use-cases/${c.id}/index.html`] = page(c);

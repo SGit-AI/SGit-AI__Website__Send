@@ -3,7 +3,8 @@
 import { $, $$, h, askFirst, button, copy, fileDrop, forFriend } from './ui.js'
 import { recipientFrom } from './lock.js'
 import { easy } from '../secret/given.mjs'
-import { inPicture, isPicture, unread } from './picture.js'
+import { inPicture, isPicture } from './picture.js'
+import { unread } from './picture-wrong.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
 
 const ASK = page => `Please open ${page} and make your key there. Then send me the picture with the public key that the page shows you. With it I can send you something that only you can open.`

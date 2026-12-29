@@ -12,6 +12,9 @@ The picture carries two things, and nothing else:
    - the 43 characters of the file's key, for whoever has it. Then **the picture is the key**: anyone who has the picture can
      open the file, and the page must say so in those words;
    - a sealed key `s.…`, opened by a passphrase or by one person's key.
+   - since v0.2.44 (Issues__Send #522): the data half `s.…` of two pictures, whose bytes begin with `part.` and four letters
+     (pair.mjs, inner empty). The key is sealed as a secret of the open kind named `key-<letters>`; its key half is a picture
+     of its own, and only the two together give the 43 characters.
 
    The default is a passphrase of six words that the page makes; one person's key is the other choice. "Whoever has it" stays
    possible, and the card then says: "Anyone who has this picture can open the file, for ever. It cannot be ended or taken back."

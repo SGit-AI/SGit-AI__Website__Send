@@ -11,9 +11,9 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT, origin, start, end, api, send, visitor, go, toSend, choice, look, says, saved } from './browser.mjs'
 
-import { MESSAGES } from '../tools/examples/files.mjs'
+import { MESSAGES, CLOSED } from '../tools/examples/files.mjs'
 
-const { examples, messages } = JSON.parse(await readFile(path.join(ROOT, 'website/data/examples.json'), 'utf8')), NOTES = Buffer.from('# Six days\n\nBring a **warm** jacket.\n')
+const { examples, messages, closed } = JSON.parse(await readFile(path.join(ROOT, 'website/data/examples.json'), 'utf8')), NOTES = Buffer.from('# Six days\n\nBring a **warm** jacket.\n')
 const files = Object.fromEntries(examples.map(e => [e.id, Buffer.from('made up: ' + e.id)])), sum = b => createHash('sha256').update(b).digest('hex'); let key
 async function inPicture() {
     const { context, page } = await visitor(); await toSend(page); await page.setInputFiles('#file', { name: 'notes.md', mimeType: 'text/markdown', buffer: NOTES }); await page.check('input[name=via][value=picture]'); await choice(page, 'input[name=who][value=open]')
@@ -31,7 +31,7 @@ after(end)
 /** A visitor whose /open/ knows the vault of this test. wrong: the name of an example whose picture is not the one on the list. */
 async function one({ wrong, ...options } = {}) {
     const v = await visitor(options), sums = Object.fromEntries(Object.entries(files).map(([id, b]) => [id, id === wrong ? '0'.repeat(64) : sum(b)]))
-    await v.context.route('**/assets/app/example-list.js', r => r.fulfill({ contentType: 'text/javascript', body: `export const KEY = ${JSON.stringify(key)}, SUMS = ${JSON.stringify(sums)}, MESSAGES = ${JSON.stringify(messages.map(m => m.id))}` })); v.sums = sums; return v
+    await v.context.route('**/assets/app/example-list.js', r => r.fulfill({ contentType: 'text/javascript', body: `export const KEY = ${JSON.stringify(key)}, SUMS = ${JSON.stringify(sums)}, MESSAGES = ${JSON.stringify(messages.map(m => m.id))}, CLOSED = ${JSON.stringify(closed.map(m => m.id))}` })); v.sums = sums; return v
 }
 const list = async v => { await go(v.page, '/examples/'); await v.page.waitForLoadState('networkidle'); await v.page.evaluate(([k, s]) => Object.assign(document.querySelector('#media').dataset, { key: k, sums: s }), [key, JSON.stringify(Object.fromEntries(Object.entries(v.sums).map(([id, s]) => [`/${id}.png`, s])))]) }
 
@@ -41,7 +41,7 @@ const read = async (page, want) => { await page.waitForURL('**/secret/', { timeo
 
 test('every example is there once, with what is inside it and its ways, and nothing is asked of a server before a press', async () => {
     const v = await one(), { page } = v; await list(v)
-    assert.deepEqual(await page.locator('.m-one').evaluateAll(a => a.map(x => x.id)), [...examples, ...messages].map(e => 'x-' + e.id)); assert.deepEqual(messages.map(m => m.id), MESSAGES.map(m => m.id))
+    assert.deepEqual(await page.locator('.m-one').evaluateAll(a => a.map(x => x.id)), [...examples, ...messages, ...closed].map(e => 'x-' + e.id)); assert.deepEqual(messages.map(m => m.id), MESSAGES.map(m => m.id))
     for (const e of [...examples, ...messages]) { const at = page.locator('#x-' + e.id); assert.ok((await at.innerText()).includes(e.file ?? e.says), e.id); for (const a of ['.h-btn', '.x-art']) assert.equal(await at.locator(a).getAttribute('href'), `/open/?example=${e.id}`) }
     assert.deepEqual(v.sent.filter(s => s.includes(api.base)), []); assert.deepEqual(v.faults, [])
     for (const [title, href] of [['Use cases', '/use-cases/'], ['Examples', '/examples/']]) assert.equal(await page.locator(`nav.site a.nl[href="${href}"]`).innerText(), title)
@@ -59,6 +59,13 @@ for (const m of MESSAGES) test(`a message, ${m.id}: pressed, dragged and saved, 
     await list(v); const got = await saved(page, () => page.locator(`#x-${m.id} .m-get`).click()); assert.equal(got.name, `send-${m.id}.webp`)
     await go(page, '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: got.name, mimeType: 'image/webp', buffer: got.body }); await read(page, m.secret)
     assert.deepEqual(v.sent.filter(s => s.includes(api.base)), [], 'no server has a part in it'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('three that do not open: each says why, and what to do, on a phone and on a computer (#722)', async () => {
+    assert.deepEqual(closed.map(c => c.id), CLOSED.map(c => c.id))
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) { const v = await one({ viewport }), { page } = v
+        for (const c of CLOSED) { await list(v); await page.locator(`#x-${c.id}`).getByRole('link', { name: /^Try to open it/ }).click(); await page.waitForFunction(() => /not in this browser|ended on|very small/.test(document.querySelector('#open-box').innerText + document.querySelector('#progress').innerText), null, { timeout: WAIT })
+            const said = [await page.innerText('#progress'), ...await page.locator('#open-box p').allInnerTexts()]; assert.ok(said.some(t => c.why.test(t)), `${c.id}: ${said.join(' | ')}`); assert.equal(await page.locator('#secret-text, #save-file').count(), 0, 'nothing is opened'); assert.equal(new URL(page.url()).pathname, '/open/') }
+        assert.deepEqual(v.sent.filter(s => s.includes(api.base)), [], 'no server has a part in it'); assert.deepEqual(v.faults, []); await v.context.close() }
 })
 test('the small picture of a file opens the whole one: dragged to Open, to the page for secrets and to the home page, and also when it was saved', async () => {
     const v = await one(), { page } = v, there = async () => { await page.waitForSelector('#save-file', { timeout: WAIT }); assert.match(await page.locator('#got').innerText(), /notes\.md/) }

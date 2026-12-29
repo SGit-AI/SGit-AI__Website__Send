@@ -222,3 +222,5 @@ __marimo__/
 
 # The trial copy (tools/twin.py)
 /www-twin/
+# A build that is not in place yet (tools/build.py)
+/.www-*/

@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.44",
+      "date": "2026-12-28",
+      "kind": "feature",
+      "title": "A file inside a picture in two pictures, two more use cases, and true words when a picture does not open",
+      "notes": "A file inside a picture can go as two pictures too: the big one with the file, and a small one with its key, for two different chats (issue 522). Two more use cases: send a file that only one person can open, and send the result of a security test (issue 303). When a picture does not open, the page says why: cut off, too small, ended or for somebody else, and three examples show it (issue 722). /open/ says that the words printed on a picture can be wrong, and that our pictures are opened only at https://send.sgit.ai/. The program for the command line makes and opens with a persona, signs, checks who signed, and reads a JPEG (issue 713). The programs for agents name every kind of picture. The page for agents says how to make our pictures, and in Portuguese there is a page for agents too (issues 683 and 581). One list of the pages with a policy, for every check (issue 535)."
+    },
+    {
       "version": "v0.2.43",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A file in two pictures, several files on one page, and a clearer way to swap keys",

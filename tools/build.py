@@ -23,7 +23,22 @@ def differences(a, b):
     return out
 
 
+def alone():
+    """One build at a time in this checkout: the next one waits, because it reads the frozen code and the kept release from the www/ of the one before."""
+    try: import fcntl
+    except ImportError: return None          # Windows: nobody waits there
+    held = open(__file__); fcntl.flock(held, fcntl.LOCK_EX); return held          # let go when the program ends
+
+
+def in_place(new):
+    """Puts the whole new www/ where the old one was. Until then the old one stands there, whole: whoever tests or serves it meanwhile never sees
+    half of one, and a build that fails leaves it as it was (Issues__Send #535). Both are on one disk, so each is only a change of name."""
+    if WWW.exists(): WWW.rename(new.parent / 'old')
+    new.rename(WWW)
+
+
 if __name__ == '__main__':
+    held = alone()
     if '--check' in sys.argv:
         tmp = Path(tempfile.mkdtemp())
         Site().build(tmp / 'www')
@@ -35,5 +50,8 @@ if __name__ == '__main__':
             print('\n'.join(diffs)); sys.exit('www/ is not what tools/build.py writes: run python3 tools/build.py and commit')
         print('www/ is what the build writes')
     else:
-        pages = Site().build()
+        work = Path(tempfile.mkdtemp(prefix='.www-', dir=ROOT))          # beside www/, on the same disk
+        try:
+            pages = Site().build(work / 'www'); in_place(work / 'www')
+        finally: shutil.rmtree(work, ignore_errors=True)
         print(f'built {len(pages)} pages into www/')

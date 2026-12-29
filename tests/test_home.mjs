@@ -11,6 +11,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { start, end, visitor as someone, saved, look, countSteps, pin, origin, ROOT, WWW, WAIT } from './browser.mjs'
 import { parts } from './stop.mjs'
+import { WIDE } from './page-kinds.mjs'
 
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
 const site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
@@ -137,8 +138,8 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await page.click('#start-text'); await page.evaluate(() => navigator.clipboard.writeText('s.' + 'A'.repeat(60))); await page.keyboard.press('ControlOrMeta+V'); await page.waitForSelector('#open-it', { timeout: WAIT }); assert.equal(await page.inputValue('#secret-text'), '')
     })
     test('a picture that is not ours: it says so, and both ways on are there', async () => {
-        const v = await open(), { page } = v, f = { name: 'holiday.png', mimeType: 'image/png', buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64') }
-        await drop(page, '#got', f); await answered(page); assert.match(await page.innerText('#got-picture'), /not one of our pictures[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#got-picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)
+        const v = await open(), { page } = v, f = { name: 'holiday.png', mimeType: 'image/png', buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 600; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64') }
+        await drop(page, '#got', f); await answered(page); assert.match(await page.innerText('#got-picture'), /We found no secret in this picture[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#got-picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)
     })
     test('the six cards are real examples: each opens with a press, and one that is dragged on this page or saved opens too', async () => {
         const v = await open(), { page } = v, cards = await page.locator('.h-cards .h-card').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('img').getAttribute('src')])); assert.equal(cards.length, 6)
@@ -348,7 +349,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
 
 // Issue 284. Large text is set in two ways: on the page, as in the inspector, and as the setting of the browser, which a page has to respect.
 describe('size: twice the text, and everything still fits', { concurrency: 3, skip: skip('size') }, () => {
-    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/secret/share/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/', '/use-cases/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/for-one-person/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    const ROUTES = WIDE, twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     const LETTERS = ['', '"DejaVu Sans"'], top = page => page.evaluate(() => document.querySelector('.sg-header').getBoundingClientRect().height)
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`no page is wider than the screen, normal and double text, ${colorScheme}, ${width} px`, async () => {
         const { page } = await visitor({ colorScheme, viewport: { width, height: width === 390 ? 844 : 800 } }), bad = []

@@ -2,7 +2,7 @@
  * who can open it, where to open it, and how to pass it on. Never the name of the file. It carries nothing: all eight bits of its
  * dots are drawing, so its letters are sharp. Drawn on a canvas (or an OffscreenCanvas), and given back as rgb for makePixels.
  *
- *   card = pictureCard({ width: sizeFor(bytes).width, look: 'paper', size: '5 MB', opens: 'open' | 'passphrase' | 'person' }) -> { width, height, rgb } */
+ *   card = pictureCard({ width: sizeFor(bytes).width, look: 'paper', size: '5 MB', opens: 'open' | 'passphrase' | 'person' | 'pair' }) -> { width, height, rgb } */
 import { drawLogo } from './drawn/engine.mjs'
 import { CARDS } from './file-picture-art.mjs'
 import { cardHeight } from './file-picture.mjs'
@@ -11,7 +11,7 @@ import { cardHeight } from './file-picture.mjs'
 export function pictureWords({ size, opens }) {
     return {
         title: `A file for you, ${size}`,
-        who: opens === 'person' ? 'It is encrypted for one person. Only their key opens it.' : opens === 'passphrase' ? 'It is encrypted. It asks for six words. The sender has them.' : 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back.',
+        who: opens === 'pair' ? 'It is encrypted. Its key is a second picture, sent another way.' : opens === 'person' ? 'It is encrypted for one person. Only their key opens it.' : opens === 'passphrase' ? 'It is encrypted. It asks for six words. The sender has them.' : 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back.',
         how: 'Open this picture at send.sgit.ai',
         pass: 'Send it as a file, not as a photo.',
     }
