@@ -14,7 +14,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Brief corrections](/about/corrections/index.md): Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
 - [What needs a human](/about/needs/index.md): The steps only the project lead can take for this site to be live and for the proposed rows to move, in order, with what each unblocks.
 - [Participant disclosure](/about/participant/index.md): Who publishes this site, what they are building, and why that matters when reading its claims.
-- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views and seven steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 - [Reality, what exists](/about/reality/index.md): The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 - [The team](/about/team/index.md): Who builds send.sgit.ai. One person decides, AI agents on several accounts do the work, and each of them has a name, a task and rules.
 - [Admin](/admin/index.md): What waits for Dinis, and how Send is today: on one screen.
@@ -639,7 +639,7 @@ Content is CC BY 4.0, code Apache-2.0. Source: [SGit-AI__Website__Send](https://
 
 # What this site counts
 
-> send.sgit.ai counts page views and seven steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
 *Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -665,11 +665,9 @@ The first time that a page sends a note, it draws a random number and keeps it i
 
 - **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
-## Seven steps
+## Six steps
 
-The notes also say when one of these seven steps happened, and nothing about what was in it:
-
-- **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB), through our server or into your own Google Drive, and not which of the two.
+The notes also say when one of these six steps happened, and nothing about what was in it:
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
@@ -678,6 +676,14 @@ The notes also say when one of these seven steps happened, and nothing about wha
 - **One of our pictures was read**, or **a picture could not be read**, when you give a picture to be opened on the home page, the send page or the open page. Only that: not what kind of picture it was, what was in it, or whether you then opened it. A photo that you only send as a file is not counted. The secret pages, which can send nothing, do not count it.
 
 - **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Since v0.2.46 also the one button at the top of Prices, of the page for when something goes wrong, of each short answer, and of the page about what a letter proves. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
+
+## Four counts about the files you send
+
+When something you send has gone, four more notes count it, each on its own. None carries the random number of this browser or the number of the page; each has a random number of its own, and each leaves at its own moment, one to eight seconds later. So they cannot be put back together, and none can be joined to your visit.
+
+- **A file was sent**: one note for each file, at most 15 for one send. **The size** of what was sent, all together, as a step that doubles: under 1 MB, 1 MB, 2 MB, 4 MB and so on, up to 1 GB and more. Never the size itself. **The type**, as one word: image, video, audio, pdf, text, doc, sheet, slides, archive, code or other. Your browser works it out from the file, and only the word leaves: never the name, nor its ending. **How it went**: through our server at once or in parts, into your own Google Drive, in a picture, or several files together.
+
+We keep these four only as counts for each hour, never as notes, and never next to a visitor number. A public page shows any count under 5 as "fewer than 5"; our private vault keeps the exact small counts. Until 29 December 2026 a file that was sent was one step of the notes, with its size in one of five bands; those stay as they were.
 
 ## What is not in the notes
 
@@ -2790,11 +2796,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-<<<<<<< HEAD
-1f7667c70f74b45973159045b8bf9fe1b2e0dba8
-=======
-a4c53e8778102afe6d63c524fbe66a31a045bf33
->>>>>>> a17095419 (Issues__Send #853 step 1: the page side of the four file events, ready for sg-obs's alone())
+42cc7bde6a8b297a70dbf060cb99611f752cafc6
 1d9d16dba0e2e2ced683e5485ebe67e598785e27
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f

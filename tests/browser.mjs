@@ -196,4 +196,10 @@ export async function countSteps(context) {
     const real = await readFile(path.join(CODE, 'obs/count.js'), 'utf8')
     const body = real.replace(/export function count\(step, band\) \{[\s\S]*?\n\}/, 'export function count(step, band) { (window.__steps ||= []).push(band === undefined ? [step] : [step, band]); return true }')
     await context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body }))
+    // the four file counts of #853 (app/files-count.js): the same list, at once and in their order, instead of SGObs.alone() at random moments
+    const files = (await readFile(path.join(CODE, 'app/files-count.js'), 'utf8')).replace('return alone() ? window.SGObs.alone(name, value) : false', 'return (window.__steps ||= []).push(value === undefined ? [name] : [name, value]), true').replace(/export const alone = \(\) => \{[^\n]*\}/, 'export const alone = () => true').replace('setTimeout(() => apart(name, value), WAIT.least + Math.random() * WAIT.spread)', 'apart(name, value)')
+    if (!files.includes('export const alone = () => true') || files.includes('setTimeout(() => apart')) throw new Error('tests/browser.mjs: files-count.js has changed, and countSteps no longer fits it')
+    await context.route('**/assets/app/files-count.js', r => r.fulfill({ contentType: 'text/javascript', body: files }))
 }
+/** The steps once there are n of them: the four file counts come after the send, with their code. */
+export const stepsNow = async (page, n) => { await page.waitForFunction(n => (window.__steps?.length ?? 0) >= n, n, { timeout: WAIT }); return page.evaluate(() => window.__steps) }

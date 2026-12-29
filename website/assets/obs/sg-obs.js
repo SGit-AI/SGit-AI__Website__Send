@@ -1,3 +1,13 @@
+/* sg-obs v1.6.3: as v1.6.2, with SGObs.alone(name, value) for counts that must not be joined to a visit (Issues__Send #853,
+ * files sent as a KPI: Dinis Cruz, 29 Dec 2026; four separate events, decided by cl-1.security.semgrep; asked by cl-1.send.dev).
+ *
+ * Change from v1.6.2 (cl-1.observability@dinis): alone() checks name and value and counts against the same caps as event(),
+ * but its note has a fresh random page-load id of its own, no visitor id, no country, no email or account (whatever the
+ * identity choice) and an empty referrer. It keeps path, screen, ver, via and agent, so scripted visits stay apart.
+ * Spreading the sends in time is the page's part. event() is unchanged.
+ *
+ * v1.6.2's header follows.
+ *
 /* sg-obs v1.6.2: as v1.6.1, keeping keyboard focus on Pause and Resume (Issues__Send #648, found by cg-1.send.design,
  * 28 Dec 2026: after Enter or Space on Pause or Resume, focus fell to the page body).
  *
@@ -54,7 +64,7 @@
  */
 (function () {
   'use strict'
-  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.2' }
+  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.3' }
   window.SGObs = api
   try {
     var el = document.getElementById('sg-obs-config')
@@ -219,6 +229,19 @@
       if (events >= ecap) return false
       events++
       var ev = common('event'); ev.name = name; if (value != null) ev.value = value
+      return send(ev)
+    }
+
+    api.alone = function (name, value) {                     // v1.6.3: a note that joins to nothing else of this visit
+      if (typeof name !== 'string' || !/^[a-z][a-z0-9_.-]{0,39}$/.test(name)) return false
+      if (value != null && (typeof value !== 'string' || !/^[a-z0-9_.-]{1,24}$/.test(value))) return false
+      if (events >= ecap) return false
+      events++
+      var ev = { v: 1, type: 'event', site: c.site, host: String(location.host).slice(0, 100), path: path, pv: hex(4), ref: '', screen: w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop' }
+      if (c.version) ev.ver = String(c.version).slice(0, 20)
+      if (via) ev.via = via
+      if (agent) ev.agent = agent
+      ev.name = name; if (value != null) ev.value = value
       return send(ev)
     }
 

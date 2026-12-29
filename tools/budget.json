@@ -3,8 +3,8 @@
  "with_account": "Issues__Send #507, step 2: somebody with an account of just this browser also loads assets/app/accounts.mjs before the page works. kb is what a visitor without an account pays, and stays as it was; with_account is a limit of its own for the same page with an account: the kb of the page as it was plus 2.5, rounded up (cl-1.send.conductor, 26 Dec 2026).",
  "pages": {
   "/": { "requests": 17, "kb": 190 },
-  "/send/": { "requests": 50, "kb": 110, "with_account": 113 },
-  "/open/": { "requests": 50, "kb": 110, "with_account": 114 , "after": {"requests": 52, "kb": 195}},
+  "/send/": { "requests": 50, "kb": 110, "with_account": 114 },
+  "/open/": { "requests": 50, "kb": 111, "with_account": 114 , "after": {"requests": 52, "kb": 195}},
   "/secret/": { "requests": 52, "kb": 250 },
   "/secret/share/": { "requests": 50, "kb": 125, "with_account": 128 }
  }
