@@ -1,0 +1,21 @@
+---
+title: Timeline
+description: Write down every request and every press on this site, in this browser only, and see them on one line of time. For whoever builds Send.
+look: product
+index: no
+policy: []
+head: <link rel="stylesheet" href="/assets/recorder/timeline.css">
+---
+<div class="h-wrap h-admin">
+<div class="h-admin__top"><h1>Timeline</h1>
+<p class="h-lead">Switch it on, use Send as always, and come back here: every request, every press, and how long each one took.</p>
+<p class="h-btns"><button class="h-btn" id="rec-switch" type="button" aria-pressed="false">Start recording</button> <button class="h-btn h-btn--two" id="rec-save" type="button">Save as a file</button> <button class="h-btn h-btn--two" id="rec-copy" type="button">Copy as text</button> <button class="h-btn h-btn--two" id="rec-clear" type="button">Delete it all</button></p>
+<p id="rec-says" class="progress" role="status"></p>
+<p>Once it is on, it stays on for every page of Send in this browser: when you reload, go to another page, open a new tab or close the browser. A red sign at the bottom left of each page says so. <strong>Stop recording</strong> ends it.</p>
+<p>It is kept in this browser and sent nowhere. Your texts, names, files, keys and what you type are never in it, so you can give the file to an agent. A request shows its address, its size and its times, and not what was in it.</p></div>
+<section id="rec-waits" class="rec-part" hidden><h2>Where you waited longest</h2><ol class="rec-longest"></ol></section>
+<section id="rec-pages" class="rec-part" hidden><h2>One page after another</h2><label for="rec-page">Page</label> <select id="rec-page"></select>
+<fieldset class="rec-kinds"><legend>Show</legend><label><input type="checkbox" value="ask" checked> Requests</label> <label><input type="checkbox" value="do" checked> What you did</label> <label><input type="checkbox" value="see" checked> What changed</label> <label><input type="checkbox" value="bad" checked> Errors and waits</label></fieldset>
+<p id="rec-about"></p><div id="rec-line"></div></section>
+</div>
+<script type="module" src="/assets/recorder/timeline.js"></script>

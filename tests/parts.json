@@ -148,6 +148,7 @@
   {"file": "feedback", "part": "all", "seconds": 2, "about": "one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)"},
   {"file": "letters_page", "part": "all", "seconds": 49, "about": "/learn/letters/: 17 pictures out of a vault, their words, the PDF in parts and a real card (Issues__Send #571)"},
   {"file": "try_example", "part": "all", "seconds": 73, "about": "no file at hand: three made-up examples in the box that sends, sent whole and opened again (Issues__Send #605)"},
+  {"file": "timeline", "part": "all", "seconds": 25, "about": "the recorder of /admin/timeline/: off for everybody, every request and press when on, and nothing private in it; and the menu of the persona with no request after the press (Issues__Send #655)"},
   {"file": "letters", "part": "all", "seconds": 20, "about": "a card that says itself where its marks are (#555)"}
  ]
 }

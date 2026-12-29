@@ -12,6 +12,7 @@
   "admin/numbers": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/requests": {"talks": []},
   "admin/status": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
+  "admin/timeline": {"talks": []},
   "contacts": {"talks": [], "closed": true},
   "examples": {"talks": ["server", "vault-files"], "why": "its large files are in a public vault", "picture": true, "media": true},
   "feedback": {"talks": ["feedback"], "why": "writes to the lane for feedback, and to nothing else", "picture": true},
