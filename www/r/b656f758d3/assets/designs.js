@@ -41,7 +41,11 @@
         var a = e.target.closest && e.target.closest('[data-designs]')
         if (!a || !plain(e) || e.button) return
         e.preventDefault()
+<<<<<<<< HEAD:www/r/b656f758d3/assets/designs.js
         import('/r/b656f758d3/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+========
+        import('/r/2f5836fed7/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+>>>>>>>> a17095419 (Issues__Send #853 step 1: the page side of the four file events, ready for sg-obs's alone()):www/r/2f5836fed7/assets/designs.js
     })
     document.addEventListener('keydown', function (e) {                             // a button hears the space bar, a link does not
         var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')

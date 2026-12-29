@@ -41,7 +41,11 @@ const one = make('div', { class: 'one', hidden: true },
     said, stage)
 const dialog = make('dialog', { 'aria-labelledby': 'title' }, make('div', { class: 'top' }, heading, button('Close', () => dialog.close())), all, one)
 const root = make('div', { id: 'designs-popup' }).attachShadow({ mode: 'open' })
+<<<<<<<< HEAD:www/r/b656f758d3/assets/designs/popup.js
 const css = make('link', { rel: 'stylesheet', href: '/r/b656f758d3/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
+========
+const css = make('link', { rel: 'stylesheet', href: '/r/2f5836fed7/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
+>>>>>>>> a17095419 (Issues__Send #853 step 1: the page side of the four file events, ready for sg-obs's alone()):www/r/2f5836fed7/assets/designs/popup.js
 root.append(css, dialog)
 
 export async function open(from, which) {

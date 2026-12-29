@@ -5,7 +5,11 @@ let styles = null
 const EVERY = 100, SURE = 1500          // ms: how often it is drawn, and when a guess of the time is worth saying
 
 export function progressBar({ label, stop = 'Stop', onStop } = {}) {
+<<<<<<<< HEAD:www/r/b656f758d3/assets/app/progress.js
     styles ??= document.head.appendChild(h('link', { rel: 'stylesheet', href: '/r/b656f758d3/assets/progress.css' }))
+========
+    styles ??= document.head.appendChild(h('link', { rel: 'stylesheet', href: '/r/2f5836fed7/assets/progress.css' }))
+>>>>>>>> a17095419 (Issues__Send #853 step 1: the page side of the four file events, ready for sg-obs's alone()):www/r/2f5836fed7/assets/app/progress.js
     const fill = h('span', {}), bar = h('div', { class: 'pg-bar pg-open', role: 'progressbar', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill), far = h('span', { class: 'pg-far' }), left = h('span', { class: 'pg-left' })
     const halt = onStop && button(stop, onStop, 'secondary', { class: 'btn secondary pg-stop' }), el = h('div', { class: 'pg' }, bar, h('p', { class: 'pg-says muted' }, far, left), ...halt ? [halt] : [])
     const began = performance.now(), stage = document.querySelector('.o-top'); let said = -EVERY

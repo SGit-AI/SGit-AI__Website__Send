@@ -5,7 +5,11 @@ const FRAME = '/feedback/', here = '?on=' + encodeURIComponent(location.pathname
 if (location.pathname !== FRAME && window.top === window && !document.getElementById('fb-button')) {
     const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, can = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)
     const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
+<<<<<<<< HEAD:www/r/b656f758d3/assets/feedback/button.mjs
     await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/b656f758d3/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
+========
+    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/2f5836fed7/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
+>>>>>>>> a17095419 (Issues__Send #853 step 1: the page side of the four file events, ready for sg-obs's alone()):www/r/2f5836fed7/assets/feedback/button.mjs
     const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, textContent: 'Messages' }); document.body.append(open)
     if (can) {
         let pane, frame

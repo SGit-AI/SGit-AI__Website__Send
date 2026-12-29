@@ -56,7 +56,11 @@ export async function keyOf(send, joined) {
 
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
+<<<<<<<< HEAD:www/r/b656f758d3/assets/app/picture-file-look.js
 const looks = () => styles ??= Promise.all(['/r/b656f758d3/assets/viewers.css', '/r/b656f758d3/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+========
+const looks = () => styles ??= Promise.all(['/r/2f5836fed7/assets/viewers.css', '/r/2f5836fed7/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+>>>>>>>> a17095419 (Issues__Send #853 step 1: the page side of the four file events, ready for sg-obs's alone()):www/r/2f5836fed7/assets/app/picture-file-look.js
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
     if (!await mayBe(file) || !current()) return false
     const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)

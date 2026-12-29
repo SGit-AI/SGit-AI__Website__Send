@@ -4,7 +4,6 @@ import { $, h, bytesLabel, button as makeButton, status } from './ui.js'
 import { orStop } from './wire.js'
 import { lockFile, lockedHow } from './lock.js'
 import * as google from './google.js'
-import { count as tally, sizeBand } from '../obs/count.js'
 
 export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     const radio = $('input[name=where][value=google]')
@@ -74,7 +73,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         view.last()          // from here on it is sent, and "Take it back" is the way
         const address = `g.${fileId}`, label = how => `${file.name}${lockedHow(how)} (in your Google Drive)`
         const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart ?? ""}`, where: 'google-drive', fileId, ...previewId && { previewId }, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
-        tally('file.sent', sizeBand(file.size))      // as the two other ways: one step and its size band, nothing about Google or the account (issue 385)
+        import('./files-count.js').then(m => m.countSent({ files: [file], bytes: file.size, way: 'drive' })).catch(() => {})      // number, size step, type and way, apart (Issues__Send #853); nothing about the account
         status(el.prog, `Saved: ${bytesLabel(locked.payload.length)}, encrypted, in your own Google Drive. We never had it.`, 'ok')
         return { address, place: 'google', until: 'It works until the sender takes it back', note: 'It works until you take it back. This way has no end date and no limit on downloads.', locked, entry, label, back: takeBack({ file, name, fileId, entry, previewId }) }
     }

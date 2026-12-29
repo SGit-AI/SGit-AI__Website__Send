@@ -15,7 +15,7 @@ import { googleWay } from './send-google.js'
 import { myKeys } from './keystore.js'
 import { earn, lockedSecret } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
-import { count as tally, sizeBand } from '../obs/count.js'
+import { count as tally } from '../obs/count.js'
 
 const send = await loadApi()
 const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
@@ -406,7 +406,7 @@ el.form.addEventListener('submit', async e => {
         if (secret) { if (await makeSecret(how, gone) === false) return }
         else {
             view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : handCode()          // most often it is here already: fileStage()
-            if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading) }
+            if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading); counted853({ files: bundle ? bundle.items.map(i => i.file) : [file], bytes: file.size, way: 'picture', kind: bundle ? 'archive' : undefined }) }
             else if (where === 'vault') await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })), view)
             else { const sent = await (where === 'google' ? google.send(file, how, view) : sendTransfer(file, how, view)); await handOverFile(file, how, sent, await next) }
         }
@@ -553,6 +553,7 @@ async function makeSecret(how, gone) {
     showIt(heading)
 }
 
+const counted853 = what => import('./files-count.js').then(m => m.countSent(what)).catch(() => {})
 async function sendTransfer(file, how, view) {
     const free = freeKey(cfg), at = { endpoint: cfg.endpoint, accessToken: free ? free.key : cfg.token }, api = new send.SendTransfers(at), { signal } = view
     const chosen = Number(el.expires.value), days = free ? Math.min(chosen || free.days, free.days) : chosen, expiresAt = days ? Date.now() + days * 86400e3 : 0
@@ -571,7 +572,7 @@ async function sendTransfer(file, how, view) {
         throw Object.assign(new Error(gone ? 'Stopped. Nothing was sent.' : `Stopped, but we could not remove the encrypted file from ${new URL(cfg.endpoint).host}. Nobody has a link to it${days ? ', and it ends by itself' : ''}.`), { why: 'stopped' })
     }
     if (free) { el.free.className = 'sg-note'; el.free.textContent = freeLine }          // there are some again
-    tally('file.sent', sizeBand(file.size))
+    counted853({ files: bundle ? bundle.items.map(i => i.file) : [file], bytes: file.size, way: 'direct', kind: bundle ? 'archive' : undefined })
     status(el.prog, `Sent: ${bytesLabel(all)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
     const label = how => file.name + lockedHow(how), entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${id}/${locked.keyPart ?? ""}`, transferId: id, link: send.link.transferLink({ openUrl: openUrl(), transferId: id }), deleteSecret, endpoint: cfg.endpoint, size: file.size, ends: expiresAt, most: Number($('#downloads').value) })
     return { address: id, place: 'send', until: untilLine(expiresAt || null).replace(/^Our page opens it/, 'It works'), note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', locked, entry, label,
@@ -604,7 +605,7 @@ async function sendVault(picked, view) {
     const w = await writeAll(send, vault, picked, { signal, done: view.bytes })
     left(); view.step('complete'); view.last()          // from here on it is one step that nobody can stop halfway
     const p = await send.vault.publish(vault)
-    tally('file.sent', sizeBand(picked.reduce((n, { file }) => n + file.size, 0)))
+    counted853({ files: picked.map(p => p.file), bytes: picked.reduce((n, { file }) => n + file.size, 0), way: 'several' })
     status(el.prog, `Committed ${w.added} new and ${w.updated} updated file(s) to "${label}"${p.merged ? ', merged with what another device had published' : ''}.`, 'ok')
     const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
     showResult({ link, title: `"${label}" has the file(s)`, note: 'This link carries the read key: anyone with it can read every file and every version, and nobody can change anything. The vault key stays in your keys.',
