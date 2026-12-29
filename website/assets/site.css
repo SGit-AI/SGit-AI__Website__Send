@@ -598,7 +598,8 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 
 /* the picture that is sent, while somebody types a secret (406) */
 .live { margin: var(--sg-sp-3) auto; max-width: 100%; position: relative; width: min(250px, 32svh); }
-.live.hidden, #send-form:not([data-stage="secret"]) .live { display: none; }
+.live.hidden, #send-form:not([data-stage="secret"]) .live, #send-form:has(#for-whom:not(.hidden)) .live { display: none; }          /* no picture for everybody while the page asks about it (#844) */
+#for-whom, #kept-text { margin-top: 12px; }
 .live img { aspect-ratio: 4 / 5; background: var(--sg-stage); border-radius: 4.5% / 3.6%; box-shadow: var(--sg-lift); display: block; height: auto; transition: opacity .15s; width: 100%; }
 .live img[data-state="ready"] { cursor: grab; }
 .live img:not([data-state="ready"], [data-state="example"]) { opacity: .45; }

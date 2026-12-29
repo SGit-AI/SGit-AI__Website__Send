@@ -16,7 +16,7 @@ Once it is on, it stays on for every page of Send in this browser: when you relo
 
 **Never on the closed pages:** [/secret/](/secret/), [Contacts](/contacts/), the tools and some use cases. They promise that nothing watches there, so there it does not run and shows no sign. The page before shows only that you went there.
 
-It is kept in this browser for a week at most, and sent nowhere. Your texts, names, files, keys and what you type are never in it, so you can give the file to an agent. A request shows its address, its size and its times, and not what was in it.
+What is written down stays in this browser until you delete it, or for 7 days, and is sent nowhere. Your texts, names, files, keys and what you type are never in it, so you can give the file to an agent. Look at it before you hand it to anybody. A request shows its address, its size and its times, and not what was in it.
 
 ## Where you waited longest
 
