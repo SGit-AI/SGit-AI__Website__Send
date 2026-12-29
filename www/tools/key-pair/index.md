@@ -2,7 +2,7 @@
 
 > Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
 
-*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.2.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -66,6 +66,10 @@ Save the backup first.
 Send does not use keys for signing. This pair works with programs that read PEM files, such as openssl.
 
 Make another key pair
+
+## Which key do I send to someone?
+
+Choose “Copy the public key”. Keep the private key to yourself.
 
 ## How it is made
 

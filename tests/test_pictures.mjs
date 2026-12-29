@@ -41,8 +41,8 @@ async function fill(page, opens, text = TEXT) {
 /** Makes a secret on /send/: { text, png, words }. */
 async function make(v, opens, text) {
     const { page } = v; await toSend(page); const words = await fill(page, opens, text), locked = await lockedText(page), png = await saved(page, () => page.click('#save-picture')); assert.equal(png.name, 'send-secret.png')
-    const days = Number(await page.inputValue('#secret-days')), long = page.locator('#result .how-long'); await long.locator('summary').click(); assert.ok(await long.locator('p').isVisible())
-    assert.equal(await long.locator('p').innerText(), days ? `Our page opens it until ${lastDay(Date.now() + days * 864e5)}. Nobody can take it back. This page kept no copy.` : 'It has no end date. Nobody can take it back. This page kept no copy.', 'the page names the day of the picture (#749 item 2)')
+    const days = Number(await page.inputValue('#secret-days')), long = page.locator('#result .how-long'); assert.ok(await long.locator('p').isVisible())
+    assert.equal(await long.locator('p').innerText(), days ? `Our page opens it until ${lastDay(Date.now() + days * 864e5)}, and may open it up to two days longer. Nobody can take it back. This page kept no copy.` : 'It has no end date. Nobody can take it back. This page kept no copy.', 'the page names the day of the picture (#749 item 2)')
     return { text: locked, png: png.body, words }
 }
 const sealed = async (opens, more = {}) => secret.toText(await secret.seal({ text: TEXT, opens, passphrase: opens === 'passphrase' ? WORDS : undefined, to: opens === 'person' ? me.publicKey : undefined, endsAt: null, ...more }))
@@ -61,8 +61,9 @@ async function noLink(page, text, name) {
 }
 /** Presses each button of the result, and looks again after each. */
 async function pressAll(page, box, text, name) {
+    await page.evaluate(() => { for (const e of document.querySelectorAll('.give-steps .step-in')) e.style.display = 'block' })          // where it is narrow only the next step stands open (#839): here every button is pressed
     for (const d of await page.locator(`${box} details:visible`).all()) await d.evaluate(x => { x.open = true })
-    const labels = (await page.locator(`${box} button:visible`).allInnerTexts()).filter(t => !/Send another|Next|Done|Switch|told|made-up|other words|you got/.test(t)); assert.ok(labels.length >= 4, `${name}: ${labels}`)
+    const labels = (await page.locator(`${box} button:visible:not(.step-title)`).allInnerTexts()).filter(t => !/Send another|Next|Done|Switch|told|made-up|other words|you got/.test(t)); assert.ok(labels.length >= 4, `${name}: ${labels}`)
     assert.ok(labels.some(l => /Copy the picture/.test(l)) && labels.some(l => /Save the picture/.test(l)) && labels.some(l => /Copy the (locked|encrypted) text/.test(l)), `${name}: ${labels}`)
     for (const l of await page.locator(`${box} :is(button, a):visible`).allInnerTexts()) assert.doesNotMatch(l, /\blink\b|new tab|QR/i, `${name}: ${l}`)
     assert.equal(await page.locator(`${box} .qr, ${box} svg:not(.side h3 svg)`).count(), 0, name + ': no QR code')
@@ -123,12 +124,12 @@ describe('a secret goes as a picture', { concurrency: 1, skip: skip('ways') }, (
         for (const f of ['agent.py', 'agent.mjs']) assert.doesNotMatch(await readFile(path.join(ROOT, 'website/static/test-agents', f), 'utf8'), /#s\./)
     })
     test('the picture can be dragged, and shared on a phone: the picture itself, and no address with it', async () => {
-        const v = await visitor(), { page } = v; await toSend(page); await fill(page, 'person'); await lockedText(page); assert.ok(await page.isHidden('#share-picture').catch(() => true)); assert.match(await page.innerText('#result-main'), /drag the picture into the chat/)
+        const v = await visitor(), { page } = v; await toSend(page); await fill(page, 'person'); await lockedText(page); assert.ok(await page.isHidden('#share-picture').catch(() => true)); assert.match(await page.innerText('#step-1'), /drag the picture into the chat/)
         const drag = (p, s) => p.evaluate(s => { const d = new DataTransfer(), e = new DragEvent('dragstart', { dataTransfer: d, bubbles: true, cancelable: true }); document.querySelector(s).dispatchEvent(e); return [e.defaultPrevented, [...d.files].map(f => [f.name, f.type, f.size > 5000]), [...d.types].filter(t => t !== 'Files').map(t => d.getData(t)).join()] }, s)
         const [stopped, files, rest] = await drag(page, '#secret-picture'); assert.ok(!stopped); assert.deepEqual(files, [['send-secret.png', 'image/png', true]]); assert.match(rest, /^image\/png:send-secret\.png:blob:/)
         const b = await visitor(); await go(b.page, '/secret/share/'); await on(b.page, 'make'); assert.equal((await drag(b.page, '#card'))[0], true, 'nothing to drag yet'); await b.page.fill('#secret', TEXT); await ready(b.page); assert.deepEqual((await drag(b.page, '#card'))[1], [['send-picture.png', 'image/png', true]])
         const phone = await visitor({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }), p = phone.page; await phone.context.addInitScript(() => { navigator.canShare = () => true; navigator.share = async x => { window.shared = { files: x.files.map(f => f.type), rest: Object.keys(x).filter(k => k !== 'files') } } })
-        await toSend(p); await fill(p, 'open'); await lockedText(p); await p.click('#share-picture'); await says(p, '#picture-says', /Picture shared/); assert.deepEqual(await p.evaluate(() => window.shared), { files: ['image/png'], rest: [] }); assert.doesNotMatch(await p.innerText('#result-main'), /drag the picture/)
+        await toSend(p); await fill(p, 'open'); await lockedText(p); await p.click('#share-picture'); await says(p, '#picture-says', /Picture shared/); assert.deepEqual(await p.evaluate(() => window.shared), { files: ['image/png'], rest: [] }); assert.doesNotMatch(await p.innerText('#result'), /drag the picture/)
     })
     test('a browser that changes pictures gives no picture and still no link: the encrypted text, which opens', async () => {
         const v = await visitor(), { page } = v; await v.context.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...a) { const got = f.apply(this, a); got.data.fill(90, got.data.length >> 2, got.data.length >> 1); return got } })

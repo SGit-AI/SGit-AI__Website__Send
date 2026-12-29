@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,6 +26,8 @@ Share a secret
       Drop or paste anything here
       Choose a file Paste or a folder
       A file, several files or a folder.
+
+The text that you typed is still here. Put it back
 
 or type a secret
 
@@ -53,9 +55,7 @@ Sign in with Google Disconnect
 
 To send a file you need an access key.
 
-I have a key
-Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
- Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
+[I have a key](/settings/) Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes
@@ -77,6 +77,8 @@ The passphrase
 Hide Make other words
 
 Tell it to them another way, on a call or in person. **Not in the same chat as the picture.**
+
+**To: ** Change
 
 Your contacts
 

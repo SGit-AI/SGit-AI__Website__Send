@@ -4,15 +4,19 @@ description: Your access key, which SG/Send server this browser talks to, and wh
 policy: [server]
 ---
 <h1>Settings</h1>
-<form id="settings-form" class="sg-form">
-  <label for="token">Your access key</label>
+<form id="settings-form" class="sg-form settings">
+  <section id="access-now" class="access-now hidden" aria-labelledby="access-title"><h2 id="access-title">You have an access key</h2><p id="access-which"></p>
+  <p class="row-actions"><button type="button" class="btn secondary" id="access-check">Check that it works</button> <button type="button" class="btn secondary" id="access-other">Use another</button> <button type="button" class="btn secondary" id="access-remove">Remove it</button> <a href="/send/">Send a file</a></p></section>
+  <div id="token-part" class="sg-form"><label for="token">Your access key</label>
   <input id="token" type="password" autocomplete="off" aria-describedby="token-help">
-  <p id="token-help" class="muted">{{free:You need one to send more than a free file, and for vaults. You need none to open a file.||You need one to send a file through our server, and none to open one or to send through your own Google Drive.}} It is for the server <code id="token-host">send.sgraph.ai</code> and goes only there, in a request header and never in a URL. This browser keeps it in <a href="/keys/">your keys</a>. You have none? <a href="/use/pricing/#get-a-key">Request a key by email</a>. We make each one by hand.</p>
-  <p class="row-actions"><button class="btn" type="submit" disabled>Save and check</button></p>
+  <p id="token-help" class="muted">{{free:You need one to send more than a free file, and for vaults.||You need one to send a file through our server.}} It goes only to <code id="token-host">send.sgraph.ai</code>. <a href="/use/pricing/#get-a-key">How to get a key</a></p>
+  <p class="row-actions"><button class="btn" type="submit" disabled>Save and check</button> <span id="access-choose"></span></p>
+  <input type="file" id="access-file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="The picture with your access key" hidden>
+  </div>
   <p id="progress" class="progress" role="status"></p>
-  <div class="give-picture" id="access-choose"><p><strong>You got your access key as a picture?</strong> Choose it here<span class="on-computer">, drop it anywhere on this page, or paste it</span>. We ask before this browser keeps it.</p><input type="file" id="access-file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="The picture with your access key" hidden></div>
   <div id="access" class="result hidden"></div>
   <p class="muted">You look after access keys? <a href="/keys/access-card/">Give somebody one as a picture</a>.</p>
+  <details class="settings-more"><summary>What an access key is, and who sees it</summary><p>It lets this browser put encrypted files on our server. You need none to open a file, or to send one in a picture or through your own Google Drive. It goes in a request header and never in a URL, and this browser keeps it in <a href="/keys/">your keys</a>. We make each one by hand. A picture with an access key can also be dropped anywhere on this page, or pasted.</p></details>
   <div id="server-part" class="sg-form">
   <h2 id="server">The server</h2>
   <label for="endpoint">The server that keeps the encrypted files</label>

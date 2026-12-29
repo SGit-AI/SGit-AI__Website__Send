@@ -24,6 +24,7 @@
     </label>
     <input type="file" id="folder" webkitdirectory multiple aria-label="Choose a folder" tabindex="-1" hidden>
     <p id="paste-says" class="field-says" role="status"></p>
+    <p id="kept-text" class="sg-note hidden" role="status"><span>The text that you typed is still here.</span> <button type="button" class="btn secondary" id="kept-back">Put it back</button></p>
     <div id="or-type" class="or-type"><label for="start-text">or type a secret</label>
       <textarea id="start-text" rows="1" placeholder="or type a secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no"></textarea></div>
     <!-- made-up files, for somebody who has none at hand (issue 605): ../assets/app/try-example.js -->
@@ -36,8 +37,9 @@
       <label><input type="radio" name="via" value="picture"><span><b>In a picture</b> <small>no account, up to 20 MB: send it as a file</small></span></label>
       <label id="via-google"><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, up to 100 MB</small></span></label>
       <label id="via-transfer"><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
-      <p id="have-key" class="have-key-line"><a href="/settings/" target="_blank" rel="noopener">I have an access key</a></p>
+      <p id="have-key" class="have-key-line"><a href="/settings/" data-key-here aria-controls="key-here">I have an access key</a></p>
     </fieldset>
+    <div id="key-here" class="card key-here hidden"></div>
     <div id="google-options" class="card hidden">
         <p id="google-me" class="hidden">It goes to the Drive of <b id="google-mail" translate="no"></b></p>
         <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Disconnect</button></p>
@@ -45,7 +47,7 @@
       </div>
     <div id="token-notice" class="sg-warn hidden">
       <p>{{free:For a vault, or on another server, you need an access key of your own.||To send a file you need an access key.}}</p>
-      <div class="row-actions"><details class="have-key"><summary class="btn secondary">I have a key</summary><p>Put it in <a href="/settings/">Settings</a>. Did you get it as a picture? Choose it here, as you chose the file.</p></details> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></div>
+      <div class="row-actions"><a class="btn secondary" href="/settings/" data-key-here aria-controls="key-here">I have a key</a> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></div>
     </div>
     <p id="many-note" class="muted hidden" role="status"></p>
     <div id="picture" role="status"></div>
@@ -72,6 +74,7 @@
       <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
     </div>
     <div id="who-open" class="hidden"></div>
+    <div id="for-whom" class="sg-warn hidden" role="alert" tabindex="-1"></div>
 <!-- part: who -->
   </fieldset>
     <div id="secret-options" class="hidden">

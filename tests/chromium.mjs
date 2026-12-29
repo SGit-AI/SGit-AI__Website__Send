@@ -1,12 +1,12 @@
 /* chromium.mjs: finds Playwright, and starts Chromium. One place for every test (Issues__Send #535). Playwright is here for the project or for the whole machine; Chromium is the one of
- * Playwright, or the one at CHROMIUM_PATH. When one of the two is missing it says SKIP and fails: stop.mjs. */
+ * Playwright, or the one at CHROMIUM_PATH. ONLY_CHROMIUM=<a path> takes that one and no other: run.mjs --in, to test in two versions. When one of the two is missing it says SKIP and fails: stop.mjs. */
 import { execSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import path from 'node:path'
 import { stop } from './stop.mjs'
 
 export const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const begin = () => chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+const begin = () => process.env.ONLY_CHROMIUM ? chromium.launch({ executablePath: process.env.ONLY_CHROMIUM }).catch(e => stop(`ONLY_CHROMIUM does not start: ${String(e.message).split('\n')[0]}`)) : chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
 export const launch = async () => { const b = await begin(); if (process.env.TALKS && !/test_policy/.test(process.argv[1])) listen(b); return b }
 
 /** TALKS=<a new file>: what each page asks another server for, while the tests run, one line each: the page, how, and the host, never more of an address. tools/talks.mjs reads it (Issues__Send #535). Not for test_policy: it asks every page for every host, on purpose. The server and the Google of the tests stand on this machine, and are told apart by their paths. */

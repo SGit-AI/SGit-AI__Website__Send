@@ -8,6 +8,9 @@
  *
  *   lost(file)     a smaller copy, or a photo that a chat made of one: the file in it is gone, and only the card on top is still there to be
  *                  seen. It is asked when nothing was read in a picture, and only decides which sentence stands there: LOST
+ *   slowLine(...)  the page for secrets is not here yet, and our host took more than 2 s for an answer. A slow line and no line look the same, so it
+ *                  waits up to a minute for whichever comes first, our host (true) or the hidden frame of that page (over), and says so.
+ *                  false: it said that it took too long (#749)
  * The key part goes into no address and no storage; the name inside the file is a stranger's text (open-file.js). */
 const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10], WIDE = [1000, 4096], MOST_BYTES = 12000000 * 4 + 1048576
 
@@ -87,4 +90,16 @@ export async function inBox({ send, file, current, box: under, place, open, hold
     place.replaceChildren(title, words, prog, box)
     show({ send, got, alone: true, card: { send, el: { box, prog }, head: (t, w) => { title.textContent = t; words.textContent = w; words.hidden = !w; return title }, current, pressed: true } }).catch(e => { if (current()) prog.textContent = e.message })
     return true
+}
+
+export async function slowLine({ status, line, answers, getReady, over }) {
+    const until = Date.now() + 60000; let host = false, asked = false
+    status(line, 'Your connection is slow. The page that shows this is on its way…'); line.classList.add('going'); getReady(true)
+    while (!host && !over() && navigator.onLine && Date.now() < until) {
+        if (!asked) { asked = true; answers(60000).then(yes => { host = yes; asked = false }) }          // one question at a time, and a refused one again after a second
+        await new Promise(ok => setTimeout(ok, 1000))
+    }
+    line.classList.remove('going'); if (host || over()) return host
+    if (!navigator.onLine) return          // open.js says what to do with no connection
+    status(line, 'This takes too long on your connection. The picture is not at fault: open it again in a while.', 'error'); return false
 }

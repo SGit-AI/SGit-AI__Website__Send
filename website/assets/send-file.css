@@ -111,13 +111,56 @@
 }
 @media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
 @media (max-width: 759px) { .swap-here .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
-/* on a phone the buttons stand above the large picture, so that nobody has to look for the next step (issue 448) */
-@media (max-width: 600px) {
-    #result .hand-out:has(#file-live) { display: flex; flex-direction: column; gap: 0; }
-    #result #result-main { display: contents; }
-    #result #result-main > * { margin: 0 0 var(--sg-sp-3); order: 3; }
-    #result #result-main > :nth-child(-n + 2) { order: 1; }
-    #result .hand-out > .as-picture { margin: 0 0 var(--sg-sp-3); order: 2; }
+/* after a file was sent: three steps, and below them who can open it and the file itself (Issues__Send #839) */
+#result:has(.give-steps) { container: after / inline-size; }
+main:has(> #result:not(.hidden) > .give-steps) > :is(.sg-lead, #result ~ :not(.badge-line)) { display: none; }          /* on /send/: only what comes next */
+main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted); font-size: 1rem; font-weight: 600; margin: 0 0 var(--sg-sp-2); }
+#result .sent-top h2 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 6px; }
+#result .sent-top h2:focus { outline: none; }
+.give-steps { display: grid; gap: var(--sg-sp-3); grid-template-columns: minmax(0, 1fr); list-style: none; margin: var(--sg-sp-4) 0; padding: 0; }
+#result .give-steps > li { background: var(--sg-bg); border: 2px solid var(--sg-border); border-radius: 16px; margin: 0; min-width: 0; padding: var(--sg-sp-3); }
+#result .give-steps > li.now { border-color: var(--sg-accent); box-shadow: 0 0 0 3px var(--sg-accent-subtle); }
+#result .give-steps h3 { border: 0; font-size: 1.1rem; line-height: 1.3; margin: 0; padding: 0; }
+.give-steps .step-title { align-items: center; background: none; border: 0; border-radius: 8px; color: inherit; cursor: pointer; display: flex; font: inherit; gap: 10px; min-height: 44px; padding: 0; text-align: start; width: 100%; }
+.give-steps .step-title i { background: var(--sg-bg-secondary); border: 2px solid var(--sg-control-border); border-radius: 50%; box-sizing: border-box; color: var(--sg-text-heading); display: grid; flex: none; font-size: 1rem; font-style: normal; height: 34px; place-items: center; width: 34px; }
+.give-steps :is(.now, .done) .step-title i { background: var(--sg-accent); border-color: var(--sg-accent); color: var(--sg-on-accent); }
+.give-steps .step-word { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+.give-steps .step-in { margin-top: var(--sg-sp-3); }
+#result .step-in > * { margin: 0 0 var(--sg-sp-3); }
+#result .step-in > :last-child { margin-bottom: 0; }
+#result .step-in > #file-live, #result .step-in > .file-picture { margin-left: auto; margin-right: auto; max-height: none; max-width: 100%; width: min(230px, 40svh); }
+.step-chat, .step-page { background: var(--sg-bg-secondary); border: 1px solid var(--sg-border); border-radius: 14px; box-sizing: border-box; }
+.step-chat { display: flex; justify-content: flex-end; padding: 14px; }
+.step-chat .bubble { background: var(--sg-accent-subtle); border: 1px solid var(--sg-border); border-radius: 14px 14px 4px 14px; padding: 8px; }
+.step-chat img { aspect-ratio: 4 / 5; border-radius: 6px; display: block; height: auto; object-fit: cover; width: 104px; }
+.step-chat small { color: var(--sg-text); display: block; font-size: .85rem; margin-top: 6px; overflow-wrap: anywhere; }
+.step-page { align-items: center; display: flex; flex-direction: column; gap: 12px; overflow: hidden; padding-bottom: 14px; }
+.step-page .bar { align-self: stretch; background: var(--sg-bg); border-bottom: 1px solid var(--sg-border); font-size: .85rem; overflow-wrap: anywhere; padding: 7px 12px; }
+.step-page .look { width: 84%; }
+.step-page .look-in, .step-page .look-in > :is(img, canvas) { max-height: 170px; min-height: 0; }
+.step-page b { font-size: .95rem; overflow-wrap: anywhere; padding: 0 12px; text-align: center; }
+#result .give-steps .row-actions .btn { flex: 1 1 auto; }
+.give-steps li:not(.now) .btn:not(.secondary) { background: transparent; border: 1px solid var(--sg-control-border); color: var(--sg-accent); }
+.give-steps li:not(.now) #i-sent-it { display: none; }
+#result .after-two { display: grid; gap: var(--sg-sp-3); grid-template-columns: minmax(0, 1fr); margin-top: var(--sg-sp-4); }
+#result .after-box :is(fieldset, .art-picker) { min-width: 0; }
+#result .art-picker canvas { border: 0; border-radius: 4px; display: block; height: auto; margin-bottom: 6px; max-width: none; width: 100%; }
+#result .step-in > .as-picture { margin-left: auto; margin-right: auto; width: min(230px, 40svh); }
+#result .after-box { background: var(--sg-bg-secondary); border: 1px solid var(--sg-border); border-radius: 16px; min-width: 0; padding: var(--sg-sp-3); }
+#result .after-box h3 { border: 0; font-size: 1.1rem; margin: 0 0 var(--sg-sp-3); padding: 0; }
+#result .after-box dl { display: grid; gap: 4px 16px; grid-template-columns: auto 1fr; margin: 0 0 var(--sg-sp-3); }
+#result .after-box dt { color: var(--sg-text-muted); }
+#result .after-box dd { font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+#result .after-box :is(video, audio) { border-radius: 12px; display: block; margin: 0 0 var(--sg-sp-3); max-height: 60svh; width: 100%; }
+@container after (min-width: 760px) { .give-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } #result .after-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container after (max-width: 759.98px) {
+    .give-steps li:not(.now) .step-in { display: none; }
+    #result .sent-top { align-items: flex-start; }
+    #result .sent-top .look { width: 64px; }
+    #result .sent-top .look-in { min-height: 48px; }
+    .give-steps .step-in { display: flex; flex-direction: column; }
+    .step-in > :is(#file-live, .file-picture, .as-picture) { order: 1; }          /* the button comes before the large picture, so that it is on the first screen (issue 448) */
+    .step-in > .row-actions ~ :is(p.muted, #give-who, .sg-warn, .sg-note, details) { order: 2; }
 }
 /* the hidden data of a photo, taken off before it goes (issue 450, send-look.js) */
 #photo-data { color: var(--sg-text-muted); font-size: var(--sg-fs-small); margin: 0 0 var(--sg-sp-2); }
@@ -161,3 +204,8 @@
 #swap-only-key .row-actions { margin-top: var(--sg-sp-3); }
 .letter-write-box textarea { box-sizing: border-box; font-family: inherit; font-size: 1rem; width: 100%; }          /* a letter, and not code */
 .letter-write-box label[for="letter-write"] { display: block; margin-bottom: 8px; }          /* the ring of the box lay over it */
+/* the access key, given where it is needed (Issues__Send #838) */
+#send-form .key-here { display: grid; gap: 10px; margin: 0 0 14px; max-width: 34rem; } #send-form .key-here.hidden { display: none; }
+#send-form .key-here :is(p, label) { margin: 0; } #send-form .key-here .progress:empty { display: none; }
+.key-works { color: var(--sg-text); } .key-works::before { color: var(--sg-accent); content: "\2713"; font-weight: 800; margin-right: 8px; }
+#send-form[data-stage]:is([data-stage="start"], [data-stage="open"], [data-stage="secret"]) .key-here { display: none; }

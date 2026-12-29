@@ -1,7 +1,8 @@
 /* settings.js: the access key first, because most people come for that. Then which SG/Send server this browser talks to, and which copy of the API the
  * pages load. All of it stays in this browser. */
 import { loadApi, settings, setEndpoint, setToken, canBeKey, keyWorks, freeKey, ENDPOINTS, PINNED, API_BASE_KEY } from './api.js'
-import { $, h, button, status, failed } from './ui.js'
+import { $, h, button, status, failed, sure } from './ui.js'
+import { tail } from './access-take.js'
 import { look, isPicture, about, ask } from './picture.js'
 import { takeNote } from '../secret/pass-on.mjs'
 
@@ -36,7 +37,8 @@ el.form.addEventListener('submit', e => {
     try { address = new URL(endpoint) } catch (err) { status(at, 'That is not the address of a server. Nothing was saved.', 'error'); return }
     if (address.protocol !== 'https:' && !(address.protocol === 'http:' && local(endpoint) && local(location.href))) { status(at, 'The address of a server has to start with https://. Nothing was saved.', 'error'); return }
     if (wanted && !code?.accept(wanted)) { status(at, 'The live site runs only the released code. A copy on your own machine works when that machine serves this page too. Nothing was saved.', 'error'); if (low) el.apiBase.focus(); return }
-    const token = el.token.value.trim()
+    const typed = el.token.value.trim(), token = typed || (endpoint === cfg.endpoint ? cfg.token : '')          // "Remove it" takes a key away, and an empty field does not
+    if (!low && !typed && cfg.token) { status(at, 'Paste your access key first.', 'error'); el.token.focus(); return }
     if (token && !canBeKey(token)) { status(at, 'This access key has a letter, a space or a sign that cannot be right. A key has only letters from a to z, large or small, digits, - and _. Copy the whole key again. Nothing was saved.', 'error'); if (!low) el.token.focus(); return }
     setEndpoint(endpoint)
     setToken(send, endpoint, token)
@@ -47,22 +49,32 @@ for (const b of el.form.querySelectorAll('[type=submit]')) b.disabled = false   
 // Only after a press: that loads the page again. Somebody's link to #check asks the server nothing.
 if (location.hash === '#check') { history.replaceState(null, '', location.pathname); if (performance.getEntriesByType('navigation')[0]?.type === 'reload') check(cfg.endpoint) }
 
-async function check(endpoint) {
+/** What one has, first and in one look (Issues__Send #838): a key, which one, for which server. The field comes only for another one. */
+function have() {
+    const key = settings(send).token; $('#access-now').classList.toggle('hidden', !key); $('#token-part').classList.toggle('hidden', !!key)
+    if (key) $('#access-which').replaceChildren('It ends in ', h('strong', { class: 'mono', translate: 'no' }, tail(key)), ', and it goes only to ', h('strong', { translate: 'no' }, new URL(cfg.endpoint).host), '.')
+}
+have()
+$('#access-check').addEventListener('click', () => check(cfg.endpoint, ''))
+$('#access-other').addEventListener('click', () => { $('#token-part').classList.remove('hidden'); $('#access-now').classList.add('hidden'); el.token.value = ''; status(el.prog, ''); el.token.focus() })
+$('#access-remove').addEventListener('click', () => { if (!sure('Remove this access key from this browser?\nIf you have no copy of it, you need a new one.')) return; setToken(send, cfg.endpoint, ''); cfg.token = el.token.value = ''; have(); status(el.prog, 'The access key is not in this browser any more.'); el.token.focus() })
+
+async function check(endpoint, saved = 'Saved. ') {
     const host = new URL(endpoint).host, api = new send.SendTransfers({ endpoint, accessToken: cfg.token })
     status(el.prog, 'Checking the server…')
     el.prog.scrollIntoView({ block: 'nearest' })
     try {
         await api.health()
         if (!cfg.token) return status(el.prog, `Saved. ${host} answers. You have no access key: ${freeKey(cfg) ? 'you can open links, and send a free file while there are some' : 'you can open links, but not send files'}.`, 'ok')
-        if (await keyWorks(api)) return status(el.prog, `Saved. ${host} answers, and this access key works. It is kept in your keys and sent only to this host, in a header.`, 'ok')
-        failed(el.prog, { code: 'EAUTH' }, `Saved, but ${host} does not accept this access key. Copy the whole key again. If it is right, it can have ended.`)
-    } catch (err) { failed(el.prog, err, cfg.token ? `Saved, but we could not ask ${host} about this access key, so we do not know if it works. Try again later.` : `Saved, but ${host} did not answer. Try again later.`) }
+        if (await keyWorks(api)) return status(el.prog, saved ? `Saved. ${host} answers, and this access key works.` : `${host} answers, and this access key works.`, 'ok')
+        failed(el.prog, { code: 'EAUTH' }, saved ? `Saved, but ${host} does not accept this access key. Copy the whole key again. If it is right, it can have ended.` : `${host} does not accept this access key. Copy the whole key again. If it is right, it can have ended.`)
+    } catch (err) { failed(el.prog, err, cfg.token ? !saved ? `We could not ask ${host} about this access key, so we do not know if it works. Try again later.` : `Saved, but we could not ask ${host} about this access key, so we do not know if it works. Try again later.` : `Saved, but ${host} did not answer. Try again later.`) }
 }
 
 // ---------- an access key as a picture (issue 343): chosen, dropped anywhere or pasted here, or passed on by /secret/ ----------
 const access = $('#access'), chosen = $('#access-file')
 let latest = 0
-const take = async sealed => { const mine = ++latest; (await import('./access-take.js')).takeAccess({ send, box: access, sealed, current: () => mine === latest, kept: () => { cfg.token = settings(send).token; if ((el.sel.value === 'custom' ? el.custom.value.trim() : el.sel.value) === cfg.endpoint) el.token.value = cfg.token } }).catch(e => failed(el.prog, e)) }
+const take = async sealed => { const mine = ++latest; (await import('./access-take.js')).takeAccess({ send, box: access, sealed, current: () => mine === latest, kept: () => { cfg.token = settings(send).token; if ((el.sel.value === 'custom' ? el.custom.value.trim() : el.sel.value) === cfg.endpoint) el.token.value = cfg.token; have() } }).catch(e => failed(el.prog, e)) }
 async function picture(files) {
     const mine = ++latest, tell = text => { if (mine === latest) status(el.prog, text, 'error') }
     access.classList.add('hidden'); access.replaceChildren(); chosen.value = ''
@@ -75,7 +87,7 @@ async function picture(files) {
     if (found.kind === 'access-key') return take(found.sealed)
     const [text, go] = about(found); access.classList.remove('hidden'); ask(access, text, [go])
 }
-$('#access-choose').append(button('Choose the picture', () => chosen.click(), 'secondary', { id: 'access-button' }))
+$('#access-choose').append(button('Choose its picture', () => chosen.click(), 'secondary', { id: 'access-button' }))
 chosen.addEventListener('change', () => { if (chosen.files.length) picture([...chosen.files]) })
 const withFiles = data => [...data?.types ?? []].includes('Files')
 document.addEventListener('dragover', e => { if (withFiles(e.dataTransfer)) e.preventDefault() })

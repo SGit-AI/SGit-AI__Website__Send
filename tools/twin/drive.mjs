@@ -121,7 +121,7 @@ export function drive({ storage = globalThis.localStorage, limit = 3 * 1024 * 10
     }
     const match = /^\/drive\/files\/([\w-]{20,80})(\/permissions(?:\/anyoneWithLink)?)?$/.exec(pathname)
     const media = method === 'GET' && match && !match[2] && searchParams.get('alt') === 'media'
-    const size = method === 'GET' && match && !match[2] && searchParams.get('fields') === 'size'
+    const size = method === 'GET' && match && !match[2] && searchParams.get('fields') === 'size,properties'
     if (!media && !size && !signedIn) return problem(401, 'authError')
     if (pathname === '/upload/files' && searchParams.get('uploadType') === 'resumable') {
       if (searchParams.has('upload_id')) return chunk(searchParams.get('upload_id'), req)
@@ -139,7 +139,7 @@ export function drive({ storage = globalThis.localStorage, limit = 3 * 1024 * 10
     const body = req.body ? await req.json().catch(() => null) : null
     const files = read(), file = files[id]
     if (!file) return missing()
-    if (size) return file.shared ? Response.json({ size: String(file.size) }) : missing()
+    if (size) return file.shared ? Response.json({ size: String(file.size), ...file.properties && { properties: file.properties } }) : missing()
     if (!sub && method === 'DELETE') {
       delete files[id]
       return save(files, empty())
@@ -162,6 +162,12 @@ export function drive({ storage = globalThis.localStorage, limit = 3 * 1024 * 10
     if (sub === '/permissions/anyoneWithLink' && method === 'DELETE' && file.shared) {
       file.shared = false
       return save(files, empty())
+    }
+    // Where the preview of a large file is (Issues__Send #840).
+    const preview = body?.properties?.preview
+    if (!sub && method === 'PATCH' && typeof preview === 'string' && /^[\w-]{20,80}$/.test(preview)) {
+      file.properties = { preview }
+      return save(files, Response.json({ id }))
     }
     if (!sub && method === 'PATCH' && body?.trashed === true) {
       file.trashed = true

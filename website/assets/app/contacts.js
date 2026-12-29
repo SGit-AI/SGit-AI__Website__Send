@@ -232,13 +232,18 @@ async function addTeam(event, both = '') {
 }
 
 // ---------- the list ----------
+let drawing = 0          // only the latest drawing writes: an older one that ends later would put back an older list
+/** The count and the list change together, once every row is ready: never "(1)" over "Nobody yet." (Issues__Send #844). */
 async function draw() {
-    let all
-    try { all = await allContacts() } catch (e) { drawReady([]); return el.people.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
+    const mine = ++drawing
+    let all, rows
+    try { all = await allContacts() } catch (e) { if (mine !== drawing) return; drawReady([]); return el.people.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
+    rows = all.length ? await Promise.all(all.map(c => person(c, all))) : [h('p', { class: 'muted' }, 'Nobody yet.')]
+    if (mine !== drawing) return
     el.count.textContent = all.length ? `(${all.length})` : ''
     $('#export').disabled = !all.length
     drawReady(all); drawTeam(all)
-    el.people.replaceChildren(...(all.length ? await Promise.all(all.map(c => person(c, all))) : [h('p', { class: 'muted' }, 'Nobody yet.')]))
+    el.people.replaceChildren(...rows)
 }
 
 /** For a contact with a key card, the number for both keys together: the same that they see after a swap or a letter (key-card.mjs pairCompare). Or null. */

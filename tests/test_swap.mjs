@@ -132,6 +132,19 @@ describe('two browsers side by side: three messages, two drags', () => {
         assert.equal(Buffer.compare(await saved(b, '#save-file'), bytes), 0)
         assert.deepEqual(ana.faults, []); assert.deepEqual(ben.faults, [])
     })
+    test('his whole way (Issues__Send #844): Ana chooses Ben, writes, turns to everybody and back, starts again, and the text that Ben opens is hers and only his', async () => {
+        const { page } = ana, TEXT = 'A made-up note for Ben: the door code is 4071.'
+        await page.goto(origin + '/contacts/'); await page.click(`button[aria-label="Send to ${benName}"]`, { timeout: WAIT }); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
+        assert.equal(await page.innerText('#to-name'), benName); for (const s of ['#their-key', '#their-picture-button']) assert.ok(await page.isHidden(s), s)
+        await page.fill('#start-text', TEXT); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
+        await page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })
+        await page.waitForSelector('#for-whom:not(.hidden)', { timeout: WAIT }); assert.match(await page.innerText('#for-whom'), new RegExp(`This was for ${benName} only`)); assert.equal(await page.inputValue('#secret-text'), TEXT)
+        await page.click('#keep-for'); await page.click('#start-again'); await page.click('#kept-back'); assert.equal(await page.inputValue('#secret-text'), TEXT); assert.ok(await page.isChecked('input[name=who][value=person]'))
+        await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); assert.match(await page.innerText('#result'), /Only the owner of the key/)
+        const png = await saved(page, '#save-picture'), b = ben.page
+        await b.goto(origin + '/open/'); await b.setInputFiles('#open-picture', { name: 'send-secret.png', mimeType: 'image/png', buffer: png }); await b.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await b.innerText('#secret-text'), TEXT)
+        assert.deepEqual(ana.faults, []); assert.deepEqual(ben.faults, [])
+    })
     test('a record that does not fit is refused: another file, another name (files with no record open as before: test_lock and test_open)', async () => {
         const record = await ana.page.evaluate(async name => {
             const { loadApi } = await import('/assets/app/api.js'), send = await loadApi(), { contacts } = await import('/assets/app/keystore.js'), m = await import('/assets/app/signed.js')

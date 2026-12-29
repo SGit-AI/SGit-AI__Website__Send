@@ -31,6 +31,8 @@ async function add(page, text, name, compared = false) {
 }
 const added = async (page, ...a) => { await add(page, ...a); await says(page, '#list-says', a[2] ? /Noted/ : /in your contacts now/) }
 const card = print => `[data-contact="${print}"]`
+/** A chosen contact closes the question (Issues__Send #844): "Change" brings the box for a key back. */
+const unchoose = async page => { if (await page.isVisible('#to-change')) await page.click('#to-change') }
 /** What the browser really keeps. */
 const kept = page => page.evaluate(async () => {
     const db = await new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys'); r.onsuccess = () => ok(r.result); r.onerror = no })
@@ -117,6 +119,44 @@ describe('contacts', { concurrency: 3 }, () => {
         await open(v); assert.deepEqual(await kept(page), []); const everywhere = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.documentElement.outerHTML + location.href)
         for (const h of [maren.short.slice(8, 60), crumb.privateKey.slice(8, 60), maren.privatePem.slice(40, 90)]) for (const where of [everywhere, v.sent.join(), v.said.join()]) assert.ok(!where.includes(h)); clean(v)
     })
+    test('after Save the count and the list change together: never "(1)" over "Nobody yet." (Issues__Send #844, fault 2)', async () => {
+        const v = await visitor(), { page } = v
+        await v.context.addInitScript(() => { window.__both = 0; addEventListener('DOMContentLoaded', () => new MutationObserver(() => { if (/\(\d+\)/.test(document.querySelector('#count')?.textContent ?? '') && /Nobody yet/.test(document.querySelector('#people')?.textContent ?? '')) window.__both++ }).observe(document.body, { childList: true, subtree: true, characterData: true })) })
+        await open(v); await says(page, '#people', /Nobody yet/); await added(page, maren.text, NAME); await page.waitForSelector(card(maren.print), { timeout: WAIT })
+        assert.equal(await page.evaluate(() => window.__both), 0, 'a moment with the count of one and the list of none'); clean(v)
+    })
+    test('a chosen contact closes the question; a message typed into the box for a key, or before Start again, is never lost; and from them to everybody there is a question that names them (Issues__Send #844)', async () => {
+        const v = await visitor(), { page } = v, TEXT = 'Hello Maren, the made-up code is 4071.'; await open(v); await added(page, maren.text, NAME)
+        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
+        assert.equal(await page.innerText('#to-name'), NAME); for (const s of ['#their-key', '#their-picture-button', '#contact', '#ask-text']) assert.ok(await page.isHidden(s), `no box for a key while a contact is chosen: ${s}`)
+        await page.click('#to-change'); await page.waitForSelector('#their-key', { state: 'visible' }); assert.ok(await page.isHidden('#to-chosen'))
+        await unchoose(page); await page.fill('#their-key', TEXT); await page.waitForSelector('#move-message', { timeout: WAIT }); await page.click('#move-message')
+        assert.equal(await page.inputValue('#secret-text'), TEXT, 'the message typed into the box for a key goes to the message'); assert.equal(await page.inputValue('#their-key'), '')
+        await unchoose(page); await page.fill('#their-key', TEXT + ' Again.'); await page.selectOption('#contact', maren.print); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
+        assert.equal(await page.inputValue('#secret-text'), TEXT + '\n' + TEXT + ' Again.', 'choosing the contact after it keeps that text too')
+        const typed = await page.inputValue('#secret-text')
+        await choice(page, 'input[name=who][value=open]'); await page.waitForSelector('#for-whom:not(.hidden)', { timeout: WAIT })
+        assert.match(await page.innerText('#for-whom'), new RegExp(`This was for ${NAME} only`)); assert.equal(await page.inputValue('#secret-text'), typed)
+        assert.ok(await page.isHidden('#live'), 'no picture for everybody stands there to be dragged away while the question stands')
+        await page.click('#go'); assert.ok(await page.isHidden('#result'), 'nothing is made while the question stands'); await page.click('#keep-for'); await page.waitForSelector('#live', { state: 'visible', timeout: WAIT }); await choice(page, 'input[name=who][value=open]'); await page.waitForSelector('#for-whom:not(.hidden)', { timeout: WAIT })
+        await page.click('#keep-for'); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.equal(await page.innerText('#to-name'), NAME)
+        await page.click('#start-again'); await page.waitForSelector('#kept-text:not(.hidden)', { timeout: WAIT }); await page.click('#kept-back')
+        assert.equal(await page.inputValue('#secret-text'), typed, 'after Start again the text comes back'); assert.ok(await page.isChecked('input[name=who][value=person]'))
+        await choice(page, 'input[name=who][value=open]'); await page.click('#for-anybody'); assert.ok(await page.isChecked('input[name=who][value=open]')); assert.ok(await page.isHidden('#for-whom')); assert.equal(await page.inputValue('#secret-text'), typed)
+        clean(v)
+    })
+    test('a private key in the box for a key is never moved to the message, also as JSON with spaces, when a contact is chosen at once (Issues__Send #844, security)', async () => {
+        const v = await visitor(), { page } = v; await open(v); await added(page, maren.text, NAME)
+        await page.click(card(maren.print) + ' button:text("Send to them")'); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT }); await page.click('#to-change')
+        const jwk = '{ "kty" : "RSA", "n" : "made up", "e" : "AQAB", "d" : "made up too" }', escaped = JSON.stringify(jwk)
+        for (const text of [jwk, escaped, maren.short + ' and some words']) {
+            await page.evaluate(([text, print]) => { const box = document.querySelector('#their-key'), pick = document.querySelector('#contact'); box.value = text; box.dispatchEvent(new Event('input', { bubbles: true })); pick.value = print; pick.dispatchEvent(new Event('change', { bubbles: true })) }, [text, maren.print])
+            await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
+            assert.ok(!(await page.inputValue('#secret-text')).includes('kty') && !(await page.inputValue('#secret-text')).includes('private'), 'nothing of it in the message'); assert.equal(await page.inputValue('#their-key'), '')
+            await page.click('#to-change')
+        }
+        clean(v)
+    })
     test('another key for a name that is there is a warning: nothing changes until the person says so', async () => {
         const v = await visitor({ accept: false }), { page } = v; await open(v); v.accept = true; await added(page, maren.text, NAME, true); v.accept = false
         await add(page, second.text, NAME.toUpperCase()); const text = await says(page, '#new-says', /You have another key for Maren Tulipfield already/); for (const w of [maren.print, second.print, /We changed nothing/, /somebody else wants to read what you send/]) assert.match(text, new RegExp(w))
@@ -136,7 +176,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.click('#new-says button:text("Keep both")'); await says(page, '#count', /\(2\)/); for (const [a, b] of [[maren, second], [second, maren]]) assert.match(await page.innerText(card(a.print) + ' .alike'), new RegExp(`This one is ${a.print}[\\s\\S]*${b.print}`)); assert.ok((await kept(page)).find(c => c.fingerprint === maren.print).compared, 'the first one is as it was')
         await add(page, third.text, 'Ana Lopez'); await says(page, '#new-says', /You have another key for Ana Lopez already/); await page.click('#new-says button:text("Keep both")'); await says(page, '#count', /\(3\)/); assert.deepEqual(await names(), ['Ana Lopez', 'Ana Lopez', '\u0410na Lopez'], 'two real people with one name')
         await toSend(page); await choice(page, 'input[name=who][value=person]'); await page.waitForSelector('#contact-row:not(.hidden)'); const shown = await page.locator('#contact option').allInnerTexts(); for (const k of [maren, second, third]) assert.ok(shown.some(t => t.includes(k.print))); await page.selectOption('#contact', second.print); await says(page, '#their-key-says', /Look twice: you have more than one contact with a name like this/)
-        const fourth = await key(); await page.fill('#their-key', fourth.text); await says(page, '#their-key-says', new RegExp(fourth.print)); await page.fill('#keep-name', 'An\u0430 Lopez'); await page.click('#keep-button'); await says(page, '#keep-says', /looks like Ana Lopez[\s\S]*We did not keep it/); await page.click('#keep-says button:text("Keep both")'); await says(page, '#their-key-says', /Look twice/); assert.equal((await kept(page)).length, 4); clean(v)
+        const fourth = await key(); await unchoose(page); await page.fill('#their-key', fourth.text); await says(page, '#their-key-says', new RegExp(fourth.print)); await page.fill('#keep-name', 'An\u0430 Lopez'); await page.click('#keep-button'); await says(page, '#keep-says', /looks like Ana Lopez[\s\S]*We did not keep it/); await page.click('#keep-says button:text("Keep both")'); await says(page, '#their-key-says', /Look twice/); assert.equal((await kept(page)).length, 4); clean(v)
     })
     test('names that need joiners, emoji and marks keep them, and other names give no warning', async () => {
         const v = await visitor(), { page } = v; await open(v); const names = ['\u0645\u06cc\u200c\u0646\u0627', '\u0dc1\u0dca\u200d\u0dbb\u0dd3', '\ud83d\udc69\u200d\ud83d\udc67 Ana', '\u{1f3f4}\u{e0067}\u{e0062}\u{e0073}\u{e0063}\u{e0074}\u{e007f}', '\u845b\u{e0100}\u57ce', 'Jos\u00e9']
@@ -183,14 +223,14 @@ describe('contacts', { concurrency: 3 }, () => {
     })
     test('the send page offers the contacts first, says for whom it is encrypted before and after, and when it was not compared', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await choice(page, 'input[name=who][value=person]'); assert.ok(await page.isHidden('#contact-row')); assert.match(await page.innerText('#no-contacts'), /no contacts yet/)
-        await page.fill('#their-key', maren.text); await says(page, '#their-key-says', /Ask the person to read theirs/); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
+        await unchoose(page); await page.fill('#their-key', maren.text); await says(page, '#their-key-says', /Ask the person to read theirs/); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
         await page.click('#keep-button'); await says(page, '#keep-says', /Type a name first/); await page.fill('#keep-name', NAME); await page.keyboard.press('Enter'); await says(page, '#their-key-says', new RegExp(`${maren.print} of ${NAME}\\. ?You have not compared this key with them yet`)); assert.ok(await page.isHidden('#keep-them')); assert.match((await page.innerText('#their-key-says')).replace(/\s+/g, ' '), new RegExp(`yet\\. Compare this: ${maren.compare} Ask the person`)); assert.equal(await page.inputValue('#contact'), maren.print); assert.ok(await page.isHidden('#result'), 'Enter keeps the contact and does not send')
         await lockSecret(page, 'made up'); assert.match(await page.innerText('#result'), new RegExp(`not compared this key with them yet[\\s\\S]*Only the owner of the key ${maren.print} \\(${NAME}\\) can open it`))
-        await another(page); await page.fill('#their-key', second.text); await says(page, '#their-key-says', new RegExp(second.print)); assert.equal(await page.inputValue('#contact'), ''); await page.fill('#keep-name', NAME); await page.click('#keep-button'); await says(page, '#keep-says', /another key for Maren Tulipfield already[\s\S]*We did not keep it/)
-        await page.fill('#their-key', maren.pem); await says(page, '#their-key-says', new RegExp(`of ${NAME}`))                     // a pasted key of a contact is known
+        await another(page); await unchoose(page); await page.fill('#their-key', second.text); await says(page, '#their-key-says', new RegExp(second.print)); assert.equal(await page.inputValue('#contact'), ''); await page.fill('#keep-name', NAME); await page.click('#keep-button'); await says(page, '#keep-says', /another key for Maren Tulipfield already[\s\S]*We did not keep it/)
+        await unchoose(page); await page.fill('#their-key', maren.pem); await says(page, '#their-key-says', new RegExp(`of ${NAME}`))                     // a pasted key of a contact is known
         await open(v); await page.click('button:text("We compared it")'); await says(page, '.person', /Yes, on/); await page.click('.person button:text("Send to them")'); await says(page, '#their-key-says', new RegExp(`of ${NAME}[\\s\\S]*You compared it with them`)); assert.equal(page.url(), origin + '/send/', 'nothing about them is in the address'); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
         const link = await lockSecret(page, 'made up'); assert.ok(!(await page.innerText('#result')).includes('not compared')); assert.equal((await send.secret.open(send.secret.fromText(link), { privateKey: maren.privateKey })).text, 'made up')
-        await another(page); assert.deepEqual(await page.locator('#contact option').allInnerTexts(), ['Choose somebody', NAME]); await page.selectOption('#contact', ''); await asSecret(page); await page.fill('#secret-text', 'x'); await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their public key first/)
+        await another(page); await unchoose(page); assert.deepEqual(await page.locator('#contact option').allInnerTexts(), ['Choose somebody', NAME]); await page.selectOption('#contact', ''); await asSecret(page); await page.fill('#secret-text', 'x'); await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their public key first/)
         await page.reload(); await page.waitForFunction(() => document.querySelector('#ask-text').value, null, { timeout: WAIT }); assert.ok(await page.isChecked('input[name=who][value=open]'), 'only once'); clean(v)
     })
     test('no name and no key of a contact is in any request, in the address, in storage as text or in the console; and /contacts/ can make no request at all', async () => {
@@ -339,7 +379,7 @@ describe('contacts', { concurrency: 3 }, () => {
         const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), { page } = v, shot = n => look(page, `contacts-${colorScheme}-${width}-${n}`)
         await open(v); await shot('1-empty'); await added(page, maren.text, NAME); await page.fill('#key-text', lamp.publicKey); await page.waitForSelector('#new-name', { timeout: WAIT }); await shot('2-agent'); await page.click('#keep'); await says(page, '#count', /\(2\)/)
         await add(page, second.text, NAME); await says(page, '#new-says', /another key/); await shot('3-changed'); await page.fill('#key-text', maren.short); await says(page, '#add-says', /private key/); await page.click(card(maren.print) + ' button:text("Rename")'); await shot('4-private-and-rename')
-        await toSend(page); await choice(page, 'input[name=who][value=person]'); await page.selectOption('#contact', maren.print); await says(page, '#their-key-says', /not compared/); await shot('5-send'); await page.fill('#their-key', second.text); await says(page, '#their-key-says', new RegExp(second.print)); await shot('6-keep'); await page.selectOption('#contact', lamp.fingerprint); await says(page, '#their-key-says', /Everybody can read this/); await shot('7-agent')
+        await toSend(page); await choice(page, 'input[name=who][value=person]'); await page.selectOption('#contact', maren.print); await says(page, '#their-key-says', /not compared/); await shot('5-send'); await unchoose(page); await page.fill('#their-key', second.text); await says(page, '#their-key-says', new RegExp(second.print)); await shot('6-keep'); await page.selectOption('#contact', lamp.fingerprint); await says(page, '#their-key-says', /Everybody can read this/); await shot('7-agent')
         await lockSecret(page, 'made up'); await shot('8-agent-result'); clean(v)
     })
 })

@@ -117,7 +117,7 @@ test('with a link the page is one card; one press shows the picture; nothing is 
     for (const [end, bytes] of Object.entries(all)) {
         const { link, key } = await store(bytes, end === 'png' ? 'boat.png' : 'no ending'), from = v.sent.length; let saves = 0; const count = () => { saves++ }; page.on('download', count)
         await go(page, link); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), [], end + ': no request before the press'); assert.equal(await title(page), 'Somebody sent you a file')
-        assert.deepEqual(await page.locator('main :is(button, input, a, summary, table):visible').evaluateAll(all => all.map(x => x.textContent)), ['Open it']); assert.equal(await page.locator('h1:visible').count(), 1)
+        assert.deepEqual(await page.locator('main :is(button, input, a, summary, table):visible').evaluateAll(all => all.map(x => x.textContent)), ['Download']); assert.equal(await page.locator('h1:visible').count(), 1)
         await page.click('#get'); await page.waitForSelector('img.file-picture', { timeout: WAIT }); assert.ok(await page.$eval('img.file-picture', i => i.naturalWidth > 0 && i.src.startsWith('blob:')))
         assert.match(await page.innerText('#got'), new RegExp(`${{ png: 'PNG', jpg: 'JPEG', webp: 'WebP', gif: 'GIF' }[end]} picture`)); assert.equal(await page.evaluate(() => document.activeElement.id), 'link-title'); assert.equal(await page.getAttribute('#progress', 'role'), 'status'); assert.match(await page.innerText('#progress'), /^It is open/)
         await page.waitForTimeout(300); assert.equal(saves, 0, 'nothing is saved before Save'); page.off('download', count)
@@ -327,6 +327,17 @@ test('a secret with a passphrase goes to /secret/ itself when our host answers, 
     const b = await visitor(), { page } = b; await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT })
     await b.context.route('**/*', r => r.abort()); await page.setInputFiles('#open-picture', lake); await page.waitForSelector('#secret-frame.shown', { timeout: WAIT })
     await page.frameLocator('#secret-frame').locator('#phrase').waitFor({ timeout: WAIT }); assert.ok(page.url().endsWith('/open/')); await b.context.close()
+})
+test('online on a slow line: a picture that anybody may open waits for the page that shows it, says so, and is shown; nobody who is online is told to come back online', async () => {
+    for (const quiet of [0, 4500]) {          // given at once, and when the readers of a picture are there already and the frame is on its way
+        const v = await visitor(), { page } = v, said = []; await page.exposeFunction('heard', x => { said.push(x) })
+        await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle')
+        await v.context.route('**/*', async r => { await new Promise(ok => setTimeout(ok, 2600)); await r.fallback().catch(() => {}) })          // each new answer comes after more than the 2 s that the page gives our host
+        await page.evaluate(() => { const p = document.querySelector('#progress'); new MutationObserver(() => window.heard(p.innerText)).observe(p, { childList: true, subtree: true, characterData: true }) }); await page.waitForTimeout(quiet)
+        await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg'))
+        await Promise.race([page.waitForURL('**/secret/', { timeout: 60000 }), page.waitForSelector('#secret-frame.shown', { timeout: 60000 })]); const there = page.url().endsWith('/secret/') ? page : page.frameLocator('#secret-frame')
+        await there.locator('#read-text').waitFor({ timeout: 60000 }); assert.equal(said.some(x => /once you are online|did not come/.test(x)), false, said.join(' | ')); assert.ok(said.some(x => /Your connection is slow/.test(x)), said.join(' | ')); await v.context.close()
+    }
 })
 test('with no connection before the page has what it needs, it says so, and does not blame the picture', async () => {
     const v = await visitor(), { page } = v; await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle'); assert.equal(await page.locator('html[data-readers]').count(), 0, 'the readers are not here yet'); await v.context.setOffline(true)          // the page works; what reads a picture comes 3 s later

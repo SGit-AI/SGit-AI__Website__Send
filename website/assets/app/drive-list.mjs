@@ -8,7 +8,7 @@
  *       missing     what this identity sent to a Drive and is not in this one: deleted, or in another account. Google does not say which */
 import { nameOf, google as inDrive } from './sent-list.mjs'
 
-export const MARK = 'send-file', IDENTITY = 'send-identity', NAMED = /^Send, encrypted file, \d{4}-\d\d-\d\d$/
+export const MARK = 'send-file', IDENTITY = 'send-identity', PREVIEW = 'send-preview', NAMED = /^Send, encrypted file, \d{4}-\d\d-\d\d$/
 const WHOLE = /^[\w-]{43}$/          // a key that needs nothing beside it
 const newest = (a, b) => a < b ? 1 : a > b ? -1 : 0
 
@@ -17,6 +17,7 @@ export function join(files, entries) {
     for (const file of files) {
         const kind = file.appProperties?.kind, entry = known.get(file.id) ?? null
         if (kind === IDENTITY) identities++
+        else if (kind === PREVIEW) continue          // the preview of a large file goes with it, and is no file of its own (#840)
         else if (entry || kind === MARK) ours.push({ file, entry, sure: true })
         else if (!kind && NAMED.test(file.name)) ours.push({ file, entry: null, sure: false })          // from before the mark: its name is a sign, and no proof
         else others.push(file)

@@ -5,6 +5,8 @@
  *   node tests/run.mjs secret:back --where /secret/       only on this page, for a part that runs on two. Never with --group (cg-1.send.design, Issues__Send #535)
  *   node tests/run.mjs --go-on               shows all that fails. Without it the first failure ends the run
  *   node tests/run.mjs --at-once 2           several at the same time. A busy machine gives time-outs that are no faults
+ *   node tests/run.mjs google --in usual,/path/to/chrome     each part once in each of these browsers. `usual` is the one that the tests take by themselves. Two versions can differ: 153 remembers for ever that an
+ *                                            import() failed, and 158 asks again. The first line of a run says the version, and when it is not the one of GitHub (`chromium` in parts.json)
  *   node tests/run.mjs --group 3/10          what machine 3 of 10 runs: ci.yml. Every part is in exactly one group
  *   node tests/run.mjs --list                only says what would run;  --pip  says what it needs from Python
  *   node tests/run.mjs --install <folder>    puts there what each part needs from Python, apart for each set; run again with TOOLS=<folder>. A part then finds
@@ -17,7 +19,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } 
 import path from 'node:path'
 
 const HERE = import.meta.dirname, end = why => { console.error(`::error::${why}`); process.exit(1) }
-const { parts: all, apart } = JSON.parse(readFileSync(path.join(HERE, 'parts.json'), 'utf8'))
+const { parts: all, apart, chromium: AT_GITHUB } = JSON.parse(readFileSync(path.join(HERE, 'parts.json'), 'utf8'))
 const name = p => [p.file, p.part, p.where].filter(Boolean).join(', ')
 
 /** The folder with the Python tools of a part, below TOOLS. A part that names none gets one that does not exist, so that a test never changes with the parts beside it. */
@@ -71,6 +73,7 @@ function chosen(args) {
         else if (a === '--pip') o.pip = true
         else if (a === '--where') { o.where = args[++i]; if (!o.where?.startsWith('/')) end('--where needs a page like /secret/') }
         else if (a === '--install') { o.install = args[++i]; if (!o.install || o.install.startsWith('-')) end('--install needs a folder') }
+        else if (a === '--in') { o.in = (args[++i] ?? '').split(',').filter(Boolean); if (!o.in.length || o.in.some(b => b !== 'usual' && !existsSync(b))) end('--in needs browsers with a comma between them: usual, or the path of one') }
         else if (a === '--at-once') { o.atOnce = Number(args[++i]); if (!(o.atOnce >= 1)) end('--at-once needs a number') }
         else if (a === '--group') { const m = /^(\d+)\/(\d+)$/.exec(args[++i] ?? ''); if (!m || +m[1] < 1 || +m[1] > +m[2]) end('--group needs a number like 3/10'); o.parts = groups(+m[2])[m[1] - 1] }
         else if (a.startsWith('-')) end(`${a} is not known`)
@@ -82,9 +85,14 @@ function chosen(args) {
     return { ...o, parts }
 }
 const running = new Set()
+/** The version of a browser, '' when there is none: asked in a process of its own, as each part starts it. */
+function versionOf(browser) {
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', `const { launch } = await import(${JSON.stringify(new URL('chromium.mjs', import.meta.url).href)}); const b = await launch(); process.stdout.write('VERSION ' + b.version()); await b.close()`], { encoding: 'utf8', timeout: 60000, env: { ...process.env, ...browser !== 'usual' && { ONLY_CHROMIUM: browser } } })
+    return /VERSION ([\d.]+)/.exec(r.stdout ?? '')?.[1] ?? ''
+}
 function run(p) {
     return new Promise(ok => {
-        const began = Date.now(), env = { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '' }; let out = ''
+        const began = Date.now(), env = { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '', ...p.browser && p.browser !== 'usual' && { ONLY_CHROMIUM: p.browser } }; let out = ''
         const child = spawn(process.execPath, ['--test', '--test-reporter=tap', path.join('tests', `test_${p.file}.mjs`)], { cwd: path.join(HERE, '..'), env, detached: true })
         const stop = () => { try { process.kill(-child.pid, 'SIGKILL') } catch { /* it has ended */ } }, limit = Math.max(180, 5 * p.seconds), clock = setTimeout(() => { late = true; stop() }, limit * 1000); let late = false
         running.add(stop); child.stdout.on('data', d => { out += d }); child.stderr.on('data', d => { out += d })
@@ -92,13 +100,13 @@ function run(p) {
             clearTimeout(clock); running.delete(stop)
             const count = w => Number(out.match(new RegExp(`^# ${w} (\\d+)`, 'm'))?.[1] ?? 0), skip = out.match(/^(?:# )?SKIP.*/m)?.[0]
             const why = late ? `it was stopped after ${limit} seconds, and ${p.seconds} are usual: something hangs` : skip ? `it skipped: ${skip}` : code !== 0 ? (out.match(/^ *not ok \d+ - .*/m)?.[0].trim() ?? `it ended with ${code}`) : count('pass') < 1 ? 'no test ran' : ''
-            ok({ name: name(p), again: again(p), why, out, pass: count('pass'), seconds: Math.round((Date.now() - began) / 1000) })
+            ok({ name: `${name(p)}${p.version ? `, Chromium ${p.version}` : ''}`, again: `${again(p)}${p.browser ? ` --in ${p.browser}` : ''}`, why, out, pass: count('pass'), seconds: Math.round((Date.now() - began) / 1000) })
         })
     })
 }
 
 complete()
-const { parts, list, pip, goOn, atOnce, install: folder } = chosen(process.argv.slice(2))
+let { parts, list, pip, goOn, atOnce, install: folder, in: browsers } = chosen(process.argv.slice(2))
 if (pip) console.log([...new Set(parts.flatMap(p => p.pip ?? []))].join(' '))
 else if (folder) install(parts, folder)
 else if (list) for (const p of parts) console.log(name(p))
@@ -106,6 +114,9 @@ else await runAll()
 
 async function runAll() {
     if (process.env.TOOLS) for (const p of parts) if (p.pip?.length && !existsSync(path.join(toolsOf(p, process.env.TOOLS), 'installed'))) end(`${name(p)} needs ${p.pip.join(' ')}: first node tests/run.mjs --install ${process.env.TOOLS}`)
+    const versions = (browsers ?? ['usual']).map(b => [b, versionOf(b)]); for (const [b, v] of versions) console.log(!v ? `No Chromium was found${b === 'usual' ? '' : ` at ${b}`}` : `Chromium ${v}${v === AT_GITHUB ? ', as at GitHub' : `, and GitHub tests with ${AT_GITHUB}: a test can end in another way there`}`)
+    if (process.env.GITHUB_ACTIONS && versions[0][1] && versions[0][1] !== AT_GITHUB) console.log(`::warning::GitHub tests with Chromium ${versions[0][1]} now: write it at "chromium" in tests/parts.json`)
+    if (browsers) { if (versions.some(([, v]) => !v)) end('one of the browsers of --in does not start'); parts = parts.flatMap(p => versions.map(([browser, version]) => ({ ...p, browser, version }))) }
     const todo = [...parts], done = []; let stopped = false
     for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { for (const stop of running) stop(); process.exit(1) })
     await Promise.all(Array.from({ length: atOnce }, async (_, lane) => {

@@ -6,9 +6,14 @@
  "Bread and cheese": "Pão e queijo",
  "Happy birthday!": "Parabéns!",
  "No file at hand? Try an example:": "Não tens um ficheiro à mão? Experimenta com um exemplo:",
+ "Put it back": "Recuperar",
  "Short text": "Texto curto",
  "Something to drink": "Alguma coisa para beber",
+ "The text that you typed is still here.": "O texto que escreveste continua aqui.",
  "This is an example, and not a file of yours. Everything in it is made up.": "Isto é um exemplo, e não um ficheiro teu. Tudo o que tem é inventado.",
  "This is an example. Everything in it is made up.": "Isto é um exemplo. Tudo o que tem é inventado.",
- "We meet on Saturday at noon, by the old boat house.": "Encontramo-nos no sábado ao meio-dia, junto à velha casa dos barcos."
+ "This was for {} only.": "Isto era só para {}.",
+ "To:": "Para:",
+ "We meet on Saturday at noon, by the old boat house.": "Encontramo-nos no sábado ao meio-dia, junto à velha casa dos barcos.",
+ "With this choice, whoever gets the picture can open it, and not only {}.": "Com esta escolha, quem receber a imagem consegue abri-la, e não só {}."
 }

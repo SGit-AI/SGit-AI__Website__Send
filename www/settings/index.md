@@ -2,21 +2,26 @@
 
 > Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 
-*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.2.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Settings
 
+## You have an access key
+
+Check that it works Use another Remove it [Send a file](/send/)
+
 Your access key
 
-You need one to send a file through our server, and none to open one or to send through your own Google Drive. It is for the server send.sgraph.ai and goes only there, in a request header and never in a URL. This browser keeps it in [your keys](/keys/). You have none? [Request a key by email](/use/pricing/#get-a-key). We make each one by hand.
+You need one to send a file through our server. It goes only to send.sgraph.ai. [How to get a key](/use/pricing/#get-a-key)
 
 Save and check
 
-**You got your access key as a picture?** Choose it here, drop it anywhere on this page, or paste it. We ask before this browser keeps it.
-
 You look after access keys? [Give somebody one as a picture](/keys/access-card/).
+
+  What an access key is, and who sees it
+It lets this browser put encrypted files on our server. You need none to open a file, or to send one in a picture or through your own Google Drive. It goes in a request header and never in a URL, and this browser keeps it in [your keys](/keys/). We make each one by hand. A picture with an access key can also be dropped anywhere on this page, or pasted.
 
 ## The server
 

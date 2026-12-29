@@ -122,7 +122,9 @@ const OFFLINE = 'Google could not be reached. Check your connection and try agai
 
 /** What to say of a bad answer, and trying again after a 5xx: google-help.js, loaded only then (issue 473). */
 const help = () => import('./google-help.js').catch(() => fail('offline', OFFLINE))
-async function refusal(r) { if (r.status === 401) { if (kept) store.drop(kept); forget() } return new GoogleError(...await (await help()).refusal(r)) }
+/** mine: the request is one of this sign-in. Only then does a 401 end it here: a visitor's request, with the public key alone, never ends anybody's. The pieces of an upload count as mine
+ * too. They carry no token, because their address is enough, so that is the cautious side: at worst the person signs in again. */
+async function refusal(r, mine = false) { if (mine && r.status === 401) { if (kept) store.drop(kept); forget() } return new GoogleError(...await (await help()).refusal(r)) }
 const twice = async (ask, how) => { const r = await ask(); return how && r.status > 499 ? (await help()).again(r, ask, how) : r }
 
 async function call(url, { headers = {}, again, ...init } = {}) {
@@ -132,7 +134,7 @@ async function call(url, { headers = {}, again, ...init } = {}) {
     let r
     try { r = await twice(() => fetch(url, { ...init, credentials: 'omit', headers: { ...headers, Authorization: 'Bearer ' + t } }), again) }
     catch (e) { if (e.why) throw e; fail(e.name === 'AbortError' ? 'stopped' : 'offline', e.name === 'AbortError' ? STOPPED : OFFLINE) }
-    if (!r.ok) throw await refusal(r)
+    if (!r.ok) throw await refusal(r, true)
     return r
 }
 const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -203,15 +205,15 @@ export async function photoOf(address) {
 export const driveName = (now = new Date()) => `Send, encrypted file, ${now.toISOString().slice(0, 10)}`
 
 /** What says that Send made a file, for a list of the files of one Drive (#657). Only this app reads it. A label, and never a reason to trust or to open a file. */
-const MARK = { kind: 'send-file', v: '1' }
+const MARK = { kind: 'send-file', v: '1' }, PREVIEW = { kind: 'send-preview', v: '1' }
 
 /** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there.
  *  onProgress(n, all, lost): n is what this browser has given to the network, and after each piece what Google says it has. */
-export async function put(bytes, { onProgress = () => {}, signal } = {}) {
+export async function put(bytes, { onProgress = () => {}, signal, preview = false } = {}) {
     const total = bytes.length
     if (total > MAX_BYTES + ROOM) fail('large', 'This way takes files of up to 100 MB for now.')
-    const name = driveName(), { wire } = await import('./wire.js')          // not with the page: opening needs none of it
-    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream', appProperties: MARK }), signal, again: { signal, wait: () => onProgress(0, total, 'google') } })          // a start that arrived twice makes no file: only its bytes do
+    const name = preview ? driveName().replace('encrypted file', 'encrypted preview') : driveName(), { wire } = await import('./wire.js')          // not with the page: opening needs none of it
+    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream', appProperties: preview ? PREVIEW : MARK }), signal, again: { signal, wait: () => onProgress(0, total, 'google') } })          // a start that arrived twice makes no file: only its bytes do
     const session = start.headers.get('Location') || ''       // it works with no token, so it is treated like one
     if (!session.startsWith(new URL(GOOGLE.upload).origin + '/')) fail('refused', 'Google did not say where to send the file. Try again.')
     let at = 0, asking = false, failures = 0, last = false          // last: the end of the file was on its way at least once, so the file can be there
@@ -244,7 +246,7 @@ export async function put(bytes, { onProgress = () => {}, signal } = {}) {
             onProgress(at, total, true)
             if (failures < TRIES) await pause(Math.min(500 * 2 ** (failures - 1), 15000), signal)
         } else if (r.status === 404 || r.status === 410) fail('refused', 'Google dropped this upload before it was finished. Send the file again.')
-        else throw await refusal(r)
+        else throw await refusal(r, true)
         if (failures >= TRIES) fail('offline', 'The connection was lost, and it did not come back in time. The file was not sent. Try again.')
     }
 }
@@ -283,6 +285,9 @@ export async function share(fileId, wait) {
     }
 }
 
+/** A large file says where its preview is (preview.mjs, #840). It stands in the open part of its properties, because whoever opens it has no sign-in: an address, and nothing else. */
+export const pointToPreview = (fileId, previewId) => call(`${file(fileId)}?fields=id`, asJson('PATCH', { properties: { preview: previewId } }))
+
 /** Take back: first stop the sharing, because a shared file in the bin can still be fetched, then put it in the bin. */
 export async function remove(fileId) {
     let permissions
@@ -295,17 +300,18 @@ export async function remove(fileId) {
 
 // --- the other person's side: no account, no token --------------------------------------------------------------------
 
-/** Is a shared file still there, and how large is it? { size }. The same public key, and no token or cookie. */
+/** Is a shared file still there, how large is it, and where is its preview? { size, preview }: preview is null when there is none, or when Google does not say. The same public key, and no token or cookie. */
 export async function about(fileId) {
-    let r; try { r = await fetch(`${file(fileId)}?fields=size&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }) } catch (e) { fail('offline', OFFLINE) }
+    let r; try { r = await fetch(`${file(fileId)}?fields=size,properties&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }) } catch (e) { fail('offline', OFFLINE) }
     if (!r.ok) throw await refusal(r)
-    return { size: Number((await r.json()).size) || 0 }
+    const f = await r.json(), p = f.properties?.preview; return { size: Number(f.size) || 0, preview: isFileId(p) ? p : null }
 }
+const HALTED = 'Stopped. Nothing of it was kept.'
 /** The locked bytes of a shared file. Only this site's public key goes with the request, never a token or a cookie. */
-export async function get(fileId, { onProgress = () => {}, wait } = {}) {
+export async function get(fileId, { onProgress = () => {}, wait, signal, most = MAX_BYTES + ROOM } = {}) {
     if (!configured()) fail('off', 'This link leads to a file in somebody\'s Google Drive. Send cannot open those yet.')
     let r
-    try { r = await twice(() => fetch(`${file(fileId)}?alt=media&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }), { wait }) } catch (e) { fail('offline', OFFLINE) }
+    try { r = await twice(() => fetch(`${file(fileId)}?alt=media&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store', signal }), { wait }) } catch (e) { if (signal?.aborted) fail('stopped', HALTED); fail('offline', OFFLINE) }
     if (!r.ok) throw await refusal(r)
     if (/^text\/html/.test(r.headers.get('Content-Type') || '')) fail('marked', 'Google sent a warning page in place of the file. Ask the sender to send it another way.')
     const parts = [], reader = r.body.getReader()
@@ -313,10 +319,10 @@ export async function get(fileId, { onProgress = () => {}, wait } = {}) {
     try {
         for (let p; !(p = await reader.read()).done;) {
             parts.push(p.value); n += p.value.length
-            if (n > MAX_BYTES + ROOM) { reader.cancel(); fail('large', 'This file is over 100 MB, which is more than this page opens.') }
+            if (n > most) { reader.cancel(); fail('large', 'This file is over 100 MB, which is more than this page opens.') }
             onProgress(n)
         }
-    } catch (e) { if (e instanceof GoogleError) throw e; fail('offline', 'The connection was lost before the whole file arrived. Try again.') }
+    } catch (e) { if (e instanceof GoogleError) throw e; if (signal?.aborted) fail('stopped', HALTED); fail('offline', 'The connection was lost before the whole file arrived. Try again.') }
     const out = new Uint8Array(n)
     let at = 0
     for (const p of parts) { out.set(p, at); at += p.length }
