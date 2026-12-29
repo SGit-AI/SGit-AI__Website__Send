@@ -2,7 +2,7 @@
 
 > A proposal for the home page of Send. The words arrive as marks, and turn into words for the right person.
 
-*Source: <https://send.sgit.ai/designs/9/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/9/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -40,9 +40,9 @@ Send the link, or show the code. That is what opens it.
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way.
+Type a password, and get a picture. Send it in any chat.
 
-The drawing itself holds the encrypted secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 [Put a password in a picture](/secret/)
 
 Both are real, with a made-up message for a test agent. Everybody can open them.
@@ -85,7 +85,7 @@ Marks that mean nothing to it.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 No cookies, no advertising. This site is on GitHub, which sees your internet address, as every host does. [The code is open](https://github.com/SGit-AI/SGit-AI__Website__Send), and [one public list](/about/reality/) has every feature, with its status.
 
@@ -94,7 +94,7 @@ No cookies, no advertising. This site is on GitHub, which sees your internet add
 A
 ### You hand over logins
 
-Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
+Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.
 
 [More for people who hand over logins](/for/handing-over-logins/)
 

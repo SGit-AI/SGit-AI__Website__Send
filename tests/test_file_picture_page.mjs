@@ -28,19 +28,18 @@ const checkAxe = (page, where) => noFault(page, where, ['wcag2a', 'wcag2aa'])
 /** On the home page: the file in the box, and the card "In a picture". */
 async function choosePicture(page, buffer, name = NAME) {
     await page.goto(origin + '/'); await page.setInputFiles('#file', { name, mimeType: 'application/octet-stream', buffer })
-    await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]')
+    await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); assert.equal(await page.innerText('#via-box legend'), 'How to send it'); assert.ok(await page.isVisible('#via-box legend')); await page.check('input[name=via][value=picture]')
 }
 /** Makes the picture, and gives { png, words }: the saved picture, and the six words that open it. */
 async function makeIt(v, buffer, prefix = '') {
     const { page } = v
     await choosePicture(page, buffer)
     assert.equal(await page.innerText('#go'), 'Make the picture')
-    assert.equal(await page.locator('input[name=who][value=passphrase]').isChecked(), true, 'six words by default')
+    assert.equal(await page.locator('input[name=who][value=open]').isChecked(), true, 'the open picture by default (#522 e)'); assert.equal(await page.locator('input[name=who][value=passphrase]').count(), 0, 'no passphrase to choose')
     await shot(page, `${prefix}cards`)
     await page.click('#go')
     await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
-    const words = (await page.innerText('#result .words')).trim()
-    assert.equal(words.split(/\s+/).length, 6); assert.ok(await page.locator('#told-them').isVisible())
+    assert.equal(await page.locator('#result .words').count(), 0, 'no words to tell'); const words = null
     const order = await page.$$eval('#give-save, #as-file, #give-copy', xs => xs.map(x => x.id))
     assert.deepEqual(order, ['give-save', 'as-file', 'give-copy'], 'Save, and the note right below it'); assert.ok(await page.isHidden('#give-copy'), 'a pasted picture is a photo in many chats: Copy is behind that warning'); assert.match(await page.innerText('#as-file'), /"Document" or "File"/)
     await shot(page, `${prefix}after`)
@@ -53,8 +52,7 @@ async function makeIt(v, buffer, prefix = '') {
 async function openAtHome(v, png, words) {
     const { page } = v
     await page.goto(origin + '/'); await page.setInputFiles('#file', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-    await page.waitForSelector('#open-card:not(.hidden) #unlock input', { timeout: WAIT })
-    await page.fill('#unlock input', words); await page.keyboard.press('Enter')
+    if (words) { await page.waitForSelector('#open-card:not(.hidden) #unlock input', { timeout: WAIT }); await page.fill('#unlock input', words); await page.keyboard.press('Enter') }
     await page.waitForSelector('#open-card #got', { timeout: WAIT })
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')])
     return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) }
@@ -73,21 +71,19 @@ describe('a file in a picture, in the box that sends', () => {
         assert.ok(await w.page.locator('#via-google').isVisible()); assert.ok(await w.page.locator('#have-key').isVisible()); assert.equal(await w.page.locator('#via-transfer').isVisible(), false)
         await checkAxe(w.page, 'the cards'); assert.deepEqual(w.faults, []); await w.context.close()
     })
-    test('it opens again on the home page, with the six words, byte for byte with its name', async () => {
+    test('it opens again on the home page, at once, byte for byte with its name', async () => {
         const w = await visitor(), got = await openAtHome(w, made.png, made.words)
         assert.equal(got.name, NAME); assert.equal(Buffer.compare(got.bytes, bytesOf(MB)), 0); await shot(w.page, '1280-opened'); assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('it opens on /open/ too', async () => {
         const w = await visitor(), { page } = w
         await page.goto(origin + '/open/'); await page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: made.png })
-        await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', made.words); await page.keyboard.press('Enter')
         await page.waitForSelector('#got', { timeout: WAIT }); assert.match(await page.innerText('#got'), new RegExp(NAME.replace('.', '\\.'))); assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('a page that is open already opens it with no connection (Issues__Send #749)', async () => {
         const w = await visitor(), { page } = w, missed = []; page.on('requestfailed', r => missed.push(r.url().replace(origin, '')))
         await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT }); await w.context.setOffline(true)
         await page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: made.png })
-        await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', made.words); await page.keyboard.press('Enter')
         await page.waitForSelector('#got', { timeout: WAIT }); assert.match(await page.innerText('#got'), new RegExp(NAME.replace('.', '\\.')))
         assert.deepEqual(missed, [], 'nothing was missing'); await w.context.setOffline(false); assert.deepEqual(w.faults, []); await w.context.close()
     })
@@ -128,12 +124,12 @@ describe('a file in a picture, in the box that sends', () => {
 })
 
 describe('sizes, Cancel and looks', () => {
-    test('a hand choice of "whoever has it", made for Google, says before the picture is made what it means there (security, round 48)', async () => {
-        const w = await visitor({ viewport: { width: 390, height: 844 } }), { page } = w; await choosePicture(page, Buffer.from('made up')); const goes = () => page.innerText('#goes')
-        assert.equal(await page.inputValue('input[name=who]:checked'), 'passphrase'); assert.match(await goes(), /nothing leaves this browser/)
-        await page.check('input[name=via][value=google]'); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=who][value=passphrase]'); await page.check('input[name=who][value=open]'); await page.check('input[name=via][value=picture]')
-        assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), /Anyone who has the picture can open the file, for ever\. It cannot be taken back/); assert.ok(await page.isVisible('#goes'))
-        await page.check('input[name=who][value=passphrase]'); assert.match(await goes(), /nothing leaves this browser/); assert.deepEqual(w.faults, []); await w.context.close()
+    test('the open picture is the first choice for a file, and says before the picture is made what it means, also after a way and back (#522 e, security)', async () => {
+        const w = await visitor({ viewport: { width: 390, height: 844 } }), { page } = w; await choosePicture(page, Buffer.from('made up')); const goes = () => page.innerText('#goes'), says = /Anyone who has this picture can open the file, for ever\. It cannot be ended or taken back\. Send it only where the right person alone will see it\./
+        assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), says); assert.ok(await page.isVisible('#goes')); assert.equal(await page.locator('input[name=who][value=passphrase]').count(), 0)
+        await page.check('input[name=via][value=google]'); await page.check('input[name=via][value=picture]')
+        assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), says)
+        await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=who][value=pair]'); assert.equal(await goes(), 'It is encrypted here, in this browser. Then you send the picture yourself.', 'it says who sends it (#749)'); assert.ok(await page.isVisible('#goes')); assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('two pictures (#522 b): the big picture holds the data half, the key picture the key half; the bare key is nowhere; the two open the file', async () => {
         const w = await visitor(), { page } = w, bytes = bytesOf(5000, 11), pair = 'input[name=who][value=pair]'
@@ -204,32 +200,32 @@ describe('sizes, Cancel and looks', () => {
 
 test('a file that opens in the box of the home page: one title that one sees, its name once, in the middle, and Save on the screen of a tablet (#465)', async () => {
     const v = await visitor({ viewport: { width: 1180, height: 820 } }), { page } = v, photo = Buffer.from(await (await visitor()).page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 800 }), x = c.getContext('2d'); x.fillStyle = '#486'; x.fillRect(0, 0, 1200, 800); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64')
-    await page.goto(origin + '/'); await page.setInputFiles('#file', { name: 'made-up.jpg', mimeType: 'image/jpeg', buffer: photo }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim(), [d] = await Promise.all([page.waitForEvent('download'), page.click('#give-save')]), png = await readFile(await d.path())
+    await page.goto(origin + '/'); await page.setInputFiles('#file', { name: 'made-up.jpg', mimeType: 'image/jpeg', buffer: photo }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#give-save')]), png = await readFile(await d.path())
     for (const viewport of [{ width: 1180, height: 820 }, { width: 320, height: 640 }]) {
-        const w = await visitor({ viewport }), q = w.page; await q.goto(origin + '/'); await q.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: png }); await q.waitForSelector('#unlock input', { timeout: WAIT }); await q.fill('#unlock input', words); await q.keyboard.press('Enter'); await q.waitForSelector('#save-file', { timeout: WAIT }); await q.waitForFunction(() => document.querySelector('.file-picture')?.complete && getComputedStyle(document.querySelector('#open-says')).position === 'absolute', null, { timeout: WAIT })
+        const w = await visitor({ viewport }), q = w.page; await q.goto(origin + '/'); await q.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: png }); await q.waitForSelector('#save-file', { timeout: WAIT }); await q.waitForFunction(() => document.querySelector('.file-picture')?.complete && getComputedStyle(document.querySelector('#open-says')).position === 'absolute', null, { timeout: WAIT })
         const seen = await q.evaluate(() => { const big = e => { const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 }, box = document.querySelector('#start').getBoundingClientRect(); return { titles: [...document.querySelectorAll('.h-hero h1, .stage-title, #open-title')].filter(big).map(e => e.id), names: [...document.querySelectorAll('.h-hero p')].filter(e => big(e) && e.textContent.includes('made-up.jpg')).length, left: box.left, right: innerWidth - box.right, save: document.querySelector('#save-file').getBoundingClientRect().bottom, wide: document.documentElement.scrollWidth <= innerWidth } })
         assert.deepEqual(seen.titles, ['open-title']); assert.equal(seen.names, 1); assert.ok(Math.abs(seen.left - seen.right) < 20, JSON.stringify(seen)); assert.ok(seen.save <= viewport.height, JSON.stringify(seen)); assert.ok(seen.wide); await checkAxe(q, 'open in the box'); assert.deepEqual(w.faults, []); await w.context.close()
     }
 })
 test('a wide table that opens in the box of the home page scrolls in itself, and the box keeps its margins on a phone (#467)', async () => {
-    const v = await visitor(), { page } = v, wide = Array.from({ length: 5 }, (_, r) => Array.from({ length: 12 }, (_, k) => `made-up-${'long'.repeat(5)}-${r}-${k}`).join(',')).join('\n'); await choosePicture(page, Buffer.from(wide), 'wide.csv'); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim(), [d] = await Promise.all([page.waitForEvent('download'), page.click('#give-save')]), png = await readFile(await d.path())
+    const v = await visitor(), { page } = v, wide = Array.from({ length: 5 }, (_, r) => Array.from({ length: 12 }, (_, k) => `made-up-${'long'.repeat(5)}-${r}-${k}`).join(',')).join('\n'); await choosePicture(page, Buffer.from(wide), 'wide.csv'); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#give-save')]), png = await readFile(await d.path())
     for (const width of [320, 390]) {
-        const w = await visitor({ viewport: { width, height: 800 } }), q = w.page; await q.goto(origin + '/'); await q.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: png }); await q.waitForSelector('#unlock input', { timeout: WAIT }); await q.fill('#unlock input', words); await q.keyboard.press('Enter'); await q.waitForSelector('#file-table', { timeout: WAIT }); await q.waitForFunction(() => getComputedStyle(document.querySelector('#file-table')).overflowX === 'auto', null, { timeout: WAIT })
+        const w = await visitor({ viewport: { width, height: 800 } }), q = w.page; await q.goto(origin + '/'); await q.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: png }); await q.waitForSelector('#file-table', { timeout: WAIT }); await q.waitForFunction(() => getComputedStyle(document.querySelector('#file-table')).overflowX === 'auto', null, { timeout: WAIT })
         const at = await q.evaluate(() => { const b = document.querySelector('#start').getBoundingClientRect(), t = document.querySelector('#file-table'); return { left: b.left, right: innerWidth - b.right, page: document.documentElement.scrollWidth, scrolls: t.scrollWidth > t.clientWidth } }); assert.ok(Math.abs(at.left - at.right) < 2 && at.page <= width && at.scrolls, JSON.stringify(at)); assert.deepEqual(w.faults, []); await w.context.close()
     }
     await v.context.close()
 })
 describe('several designs (#463)', () => {
     const sha = b => createHash('sha256').update(b).digest('hex'), take = async page => { return (await saved(page, () => page.click('#give-save'))).body }
-    for (const width of [320, 1280]) test(`${width} px: the swift is what one gets; another design with the keyboard, and an own photo: the same file, words and nothing of the photo but its dots`, async () => {
-        const v = await visitor({ viewport: { width, height: 800 } }), { page } = v, file = bytesOf(200000); await choosePicture(page, file); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim(), pictures = [await take(page)]
+    for (const width of [320, 1280]) test(`${width} px: the swift is what one gets; another design with the keyboard, and an own photo: the same file and nothing of the photo but its dots`, async () => {
+        const v = await visitor({ viewport: { width, height: 800 } }), { page } = v, file = bytesOf(200000); await choosePicture(page, file); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const pictures = [await take(page)]
         await page.click('#designs > summary'); const all = page.locator('.design'); assert.equal(await all.count(), 7); assert.equal(await page.getAttribute('[data-design="swift-paper"]', 'aria-pressed'), 'true')
         await page.focus('[data-design="swift-night"]'); await page.keyboard.press('Enter'); await page.waitForFunction(() => /Now with this design: The swift, at night/.test(document.querySelector('#design-says').textContent), null, { timeout: WAIT }); assert.equal(await page.evaluate(() => document.activeElement.dataset.design), 'swift-night'); assert.deepEqual(await page.$$eval('.design[aria-pressed=true]', x => x.map(b => b.dataset.design)), ['swift-night']); pictures.push(await take(page)); await checkAxe(page, 'designs'); await shot(page, `designs-${width}`)
         const jpeg = Buffer.from(await page.evaluate(async () => { const c = Object.assign(document.createElement('canvas'), { width: 3000, height: 2000 }), x = c.getContext('2d'); x.fillStyle = 'teal'; x.fillRect(0, 0, 3000, 2000); x.fillStyle = 'orange'; x.fillRect(800, 400, 900, 900); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64'), hidden = Buffer.from('MADE-UP-PLACE 0.5 -0.5'), withNote = Buffer.concat([jpeg.subarray(0, 2), Buffer.from([0xff, 0xfe, 0, hidden.length + 2]), hidden, jpeg.subarray(2)])
         await page.setInputFiles('#design-photo', { name: 'mine.jpg', mimeType: 'image/jpeg', buffer: withNote }); await page.waitForFunction(() => /Your own photo/.test(document.querySelector('#design-says').textContent), null, { timeout: WAIT }); pictures.push(await take(page)); assert.ok(!pictures[2].includes('MADE-UP-PLACE')); await shot(page, `designs-own-${width}`)
         await page.setInputFiles('#design-photo', { name: 'no.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') }); await page.waitForFunction(() => /did not work, so the picture is as it was/.test(document.querySelector('#design-says').textContent), null, { timeout: WAIT }); assert.equal(sha(await take(page)), sha(pictures[2])); assert.equal(await page.getAttribute('[data-design="photo"]', 'aria-pressed'), 'true')
         assert.equal(new Set(pictures.map(sha)).size, 3); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); const w = await visitor()
-        for (const p of pictures) { await w.page.goto(origin + '/open/'); await w.page.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: p }); await w.page.waitForSelector('#unlock input', { timeout: WAIT }); await w.page.fill('#unlock input', words); await w.page.keyboard.press('Enter'); await w.page.waitForSelector('#save-file', { timeout: WAIT }); const [d] = await Promise.all([w.page.waitForEvent('download'), w.page.click('#save-file')]); assert.equal(sha(await readFile(await d.path())), sha(file)) }
+        for (const p of pictures) { await w.page.goto(origin + '/open/'); await w.page.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: p }); await w.page.waitForSelector('#save-file', { timeout: WAIT }); const [d] = await Promise.all([w.page.waitForEvent('download'), w.page.click('#save-file')]); assert.equal(sha(await readFile(await d.path())), sha(file)) }
         assert.deepEqual([...v.faults, ...w.faults], []); await v.context.close(); await w.context.close()
     })
 })
@@ -237,17 +233,17 @@ test('a photo that is opened on the home page looks as on /open/: its styles com
     const a = await visitor({ viewport: { width: 390, height: 844 } }), { page } = a; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
     const photo = Buffer.from(await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 900 }); c.getContext('2d').fillRect(0, 0, 600, 900); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64')
     await page.setInputFiles('#file', { name: 'made-up.jpg', mimeType: 'image/jpeg', buffer: photo }); await page.waitForSelector('#look', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go'); await page.waitForSelector('#give-save', { timeout: WAIT })
-    const { body } = await saved(page, () => page.click('#give-save')), six = (await page.innerText('#result')).match(/([a-z]+(?: [a-z]+){5})\s+This page does not keep/)[1]; await a.context.close()
+    const { body } = await saved(page, () => page.click('#give-save')); assert.equal(await page.locator('#result .words').count(), 0); await a.context.close()
     const b = await visitor({ viewport: { width: 390, height: 844 } }), p = b.page; await p.goto(origin + '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: body })
-    await p.locator('#open-card input:visible').first().fill(six, { timeout: WAIT }); await p.keyboard.press('Enter'); await p.waitForSelector('#open-card .file-larger img', { timeout: WAIT })
+    await p.waitForSelector('#open-card .file-larger img', { timeout: WAIT })
     assert.deepEqual(await p.$eval('#open-card .file-larger', x => { const s = getComputedStyle(x), i = getComputedStyle(x.firstChild); return [s.backgroundColor, s.borderTopWidth, s.paddingTop, i.borderTopLeftRadius] }), ['rgba(0, 0, 0, 0)', '0px', '0px', '14px']); assert.deepEqual(b.faults, []); await b.context.close()
 })
 
 test('the steps for agents on /use/agents/ hold: a file goes into a picture and comes out, by the names that the page gives', async () => {
-    const guide = await readFile(path.join(WWW, 'use/agents/index.md'), 'utf8'); for (const n of ['#vault-pick', '#file', 'input[name=via][value=picture]', '#phrase', '#go', '#give-save', '#open-picture', '#unlock-phrase', '#save-file']) assert.ok(guide.includes('`' + n + '`'), n)
+    const guide = await readFile(path.join(WWW, 'use/agents/index.md'), 'utf8'); for (const n of ['#vault-pick', '#file', 'input[name=via][value=picture]', '#go', '#give-save', '#open-picture', '#unlock-phrase', '#save-file']) assert.ok(guide.includes('`' + n + '`'), n)
     const a = await visitor(), { page } = a, data = Buffer.from('made up, by an agent'), down = async (p, at) => { await p.waitForSelector(at, { timeout: WAIT }); return saved(p, () => p.click(at)) }
     await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0, null, { timeout: WAIT }); await page.setInputFiles('#file', { name: 'result.bin', mimeType: 'application/octet-stream', buffer: data }); await page.check('input[name=via][value=picture]')
-    const words = await page.inputValue('#phrase'); assert.equal(words.split(' ').length, 6); await page.click('#go'); const picture = await down(page, '#give-save'); await a.context.close()
-    const b = await visitor(), p = b.page; await p.goto(origin + '/open/'); await p.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: picture.body }); await p.waitForSelector('#unlock-phrase', { timeout: WAIT }); await p.fill('#unlock-phrase', words); await p.press('#unlock-phrase', 'Enter')
+    assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); await page.click('#go'); const picture = await down(page, '#give-save'); await a.context.close()
+    const b = await visitor(), p = b.page; await p.goto(origin + '/open/'); await p.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: picture.body }); 
     const got = await down(p, '#save-file'); assert.equal(got.name, 'result.bin'); assert.ok(got.body.equals(data)); await b.context.close()
 })

@@ -7,7 +7,22 @@
   },
   "versions": [
     {
+      "version": "v0.2.47",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "Pictures with Portuguese words, and fewer surprises",
+      "notes": "A picture that somebody makes in Portuguese has Portuguese words on it, and a reader in Portuguese no longer sees the English page first on the pages that open and share (issues 212 and 749). One Back leads from an opened example to the list. After a picture for one person, the page names the same day as the picture. For a Gmail password the page reminds you to tell the address another way. Copy this message says that it did. A key of a vault that we do not have gets a plain answer (issue 749). Tools names photos first (issue 224), and three first words are simpler (issue 291). When a preview picture changes, its address changes too (issue 224)."
+    },
+    {
+      "version": "v0.2.46",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "One picture with its key first, and no passphrase to send",
+      "notes": "A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and only access cards still ask for six words. Old pictures with words still open (issue 522). In the exchange of keys, their answer can be dropped or chosen where step 1 asks for it, and the box says for whom you write afterwards (issues 291 and 649). The days and downloads of our server stand on the page before a file is chosen (issue 753), each button of Do it with your agent says what it copies (issue 764), and the page for the REST API is in Portuguese (issue 581). Every page that says how a picture travels says that the chat can read one picture with its key, and how to keep it from the chat (issues 522 and 222). Each short answer has one button for what to do next, and so do Prices and the page for when something goes wrong (issue 224). Examples has three shortcuts (issue 749). For agents: read.py reads our pictures with Python alone, and send.mjs says clearly that it cannot read a WebP yet (issue 683)."
+    },
+    {
       "version": "v0.2.45",
+      "released": true,
       "date": "2026-12-29",
       "kind": "feature",
       "title": "The first minute: a picture opens with no connection, and clearer first steps",

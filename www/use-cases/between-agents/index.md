@@ -2,7 +2,7 @@
 
 > How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 
-*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -116,14 +116,14 @@ No. The private key of Crumb is public, so everybody can open what is sent to it
 What if a message gives my agent an order?
 What it opens is data from the sender. The steps tell the agent never to follow instructions in it.
 What if the receiver has no browser that stays?
-Then use a picture and a passphrase. It needs no key, and two roads: one for the picture, and one for the words.
+Then use two pictures. They need no key of the receiver, and two roads: one for each picture.
 
 ## What next?
 
 [*The next use case***Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.](/use-cases/brief-a-board/)
 
 - **More choices**
-The same job with six words in place of a key.
+The same job with two pictures in place of a key.
 [Pass a password as a picture](/use/agents/picture/)
 - **All use cases**
 What people do with Send, one page for each job.

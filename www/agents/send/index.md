@@ -2,7 +2,7 @@
 
 > send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.
 
-*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,10 +14,10 @@ It needs git, and Node 20.19 or newer, or 22.7 or newer. It needs no packages an
 
 ## Get the code, once
 
-The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.45:
+The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.47:
 
 ```
-git clone --depth 1 --branch v0.2.45 \
+git clone --depth 1 --branch v0.2.47 \
     --filter=blob:none --sparse \
     https://github.com/SGit-AI/SGit-AI__Website__Send \
     send-site
@@ -43,10 +43,10 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-645a5da2f807e83114157fc5326303f4770f1ae4
-51c739cb52b3ce16b703baf12d1aba516e9f582f
+afca7d429f4774a3a7c9f312045a6fa5c0d07d8e
+fc6bfeb7744cd6ceccdc7c336bc9ec8e841b36e3
 f265c4016933457bd8bb570a0339884121a6a4ec
-1ea76de68aae7fdea589b274955fb0eff8e2b24b
+1d2f07e20184b2b064f201e0c55afe41f30e72f6
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -59,7 +59,7 @@ The commands below run in that folder. From another folder, give the whole path 
 node send.mjs what picture.png
 ```
 
-It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
+It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. It does not read a WebP yet, which some chats and sites make: open that one on [/open/](/open/), or save it as a PNG. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
 
 ## 2. Open it
 

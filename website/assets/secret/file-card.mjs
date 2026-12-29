@@ -9,7 +9,7 @@
  * The four letters are 16 bits of SHA-256: enough to say "this is the key of another file" before anything is asked for, and too few to find the address again, also for the
  * short id of a transfer, where some thousand million ids fit the same four letters. So the picture of way B alone opens nothing.
  * The name of the file and a look at it are never on the picture: its size is, and where it is. */
-import { drawing } from './drawn/engine.mjs'
+import { drawing, own } from './drawn/engine.mjs'
 import { DRAWINGS } from './drawn/index.mjs'
 import { FILE, withMark } from './carry.mjs'
 
@@ -41,21 +41,23 @@ export const toCard = sealed => withMark(FILE, sealed)
 
 /** All that the card says, in the order in which it is read. size: in words. place: 'google' or 'send'. until: a line of text. part: it is the picture of way B. */
 export function cardWords({ opens, print = '', name = '', size, place, until, part }) {
-    const person = opens === 'person', words = opens === 'passphrase', at = `Encrypted, ${place === 'google' ? 'in the Google Drive of the sender' : 'at Send'}`
+    const person = opens === 'person', words = opens === 'passphrase', at = place === 'google' ? 'Encrypted, in the Google Drive of the sender.' : 'Encrypted, at Send.'
     return {
         title: part ? `The key to a file, ${size}` : `A file for you, ${size}`,
         who: name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : part ? 'It opens the file for whoever also has the link.' : 'Whoever has this picture can open the file.',
         alarm: !!name || opens === 'open',
         how: part ? 'Click the link that you got. Then drop this picture there.' : 'Open this picture at send.sgit.ai',
-        note: part ? 'The link has to start with https://send.sgit.ai/' : person ? `Encrypted for the key ${print}` : `${at}.`, mono: person && !part,          // with the slash: a link to send.sgit.ai.example.com is not ours (#722)
-        until: `${part && person ? `Encrypted for the key ${print}. ` : person || part ? `${at}. ` : ''}${until.replace(/\.$/, '')}. Beta.`,
+        note: part ? 'The link has to start with https://send.sgit.ai/' : person ? `Encrypted for the key ${print}` : at, mono: person && !part,          // with the slash: a link to send.sgit.ai.example.com is not ours (#722)
+        until: `${part && person ? `Encrypted for the key ${print}. ` : person || part ? `${at} ` : ''}${until.replace(/\.$/, '')}. Beta.`,
     }
 }
+/** The words as they stand on the picture, in the language of the page. */
+const said = what => own({ says: DRAWINGS[what.artwork?.drawing ?? 0].says, ...cardWords(what) })
 /** The same for somebody who cannot see it, with the drawing. */
 export function cardAlt(what) {
-    const { title, who, how, note, until } = cardWords(what), { alt, says } = DRAWINGS[what.artwork?.drawing ?? 0]
+    const { title, who, how, note, until, says } = said(what), { alt } = DRAWINGS[what.artwork?.drawing ?? 0]
     return `The picture to send: a card with a drawing, ${alt}. It says: ${title}. ${who} ${says.join(' ')} ${how.replace(/\.?$/, '.')} ${what.artwork?.address ? 'The QR code holds only the address of that page. ' : ''}${note.replace(/\.?$/, '.')} ${until}`
 }
-export const fileDrawing = (canvas, what) => drawing(canvas, { bytes: what.bytes, words: cardWords(what), drawing: what.artwork?.drawing, mood: what.artwork?.mood, address: what.artwork?.address && 'open' })
+export const fileDrawing = (canvas, what) => drawing(canvas, { bytes: what.bytes, words: said(what), drawing: what.artwork?.drawing, mood: what.artwork?.mood, address: what.artwork?.address && 'open' })
 /** What live.mjs needs to make this card. more: the words of cardWords, and name, the name of the saved picture. id: all of it, so that the card is made again when one of these changes. */
 export const cardFor = ({ name, ...more }) => ({ id: JSON.stringify(more), name, until: more.until, mark: toCard, drawing: (canvas, all) => fileDrawing(canvas, { ...all, ...more }), alt: all => cardAlt({ ...all, ...more }) })

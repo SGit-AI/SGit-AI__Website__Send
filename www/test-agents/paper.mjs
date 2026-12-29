@@ -76,7 +76,7 @@ export function writePng({ width, height, data }) {
 }
 /** { width, height, data } of a PNG with 8 bits, not interlaced: what a browser, a chat or a screenshot writes. See-through parts become white. */
 export function readPng(b) {
-  if (b.toString('latin1', 1, 4) !== 'PNG') throw new Error('This program reads PNG and JPEG pictures. Save it as one of those first.'); let at = 8, head = null, table = null, clear = null; const parts = [];
+  if (isWebp(b)) throw new Error(WEBP); if (b.toString('latin1', 1, 4) !== 'PNG') throw new Error('This program reads PNG and JPEG pictures. Save it as one of those first.'); let at = 8, head = null, table = null, clear = null; const parts = [];
   while (at + 8 <= b.length) { const n = b.readUInt32BE(at), name = b.toString('latin1', at + 4, at + 8), d = b.subarray(at + 8, at + 8 + n); if (name === 'IHDR') head = { w: d.readUInt32BE(0), h: d.readUInt32BE(4), bits: d[8], type: d[9], lace: d[12] }; if (name === 'PLTE') table = d; if (name === 'tRNS') clear = d; if (name === 'IDAT') parts.push(d); if (name === 'IEND') break; at += n + 12; }
   const many = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[head?.type]; if (!many || head.bits !== 8 || head.lace) throw new Error('This kind of PNG is not read here. Save it again as a usual PNG.'); const { w, h, type } = head; if (!w || !h || w * h > 40e6) throw new Error('This picture is too large.');
   const line = w * many, raw = inflateSync(Buffer.concat(parts), { maxOutputLength: (line + 1) * h }); if (raw.length < (line + 1) * h) throw new Error('This picture is cut off.'); const out = new Uint8ClampedArray(w * h * 4); let up = new Uint8Array(line);
@@ -87,6 +87,9 @@ export function readPng(b) {
 /** The size that a JPEG says it has, from its frame header, before anything is unpacked. */
 function jpegSize(b) { for (let at = 2; at + 9 < b.length;) { if (b[at] !== 255) return null; const m = b[at + 1]; if (m === 255) { at++; continue; } if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { h: b.readUInt16BE(at + 5), w: b.readUInt16BE(at + 7) }; if (m === 0xda) return null; at += 2 + b.readUInt16BE(at + 2); } return null; }
 export const isJpeg = (b) => b[0] === 255 && b[1] === 216;
+export const isWebp = (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP';
+/** Said by both programs, with the two ways out. */
+export const WEBP = 'This picture is a WebP, and this program reads only PNG and JPEG. Open it on send.sgit.ai/open/, or save it as a PNG and give me that one.';
 /** { width, height, data } of a PNG or a JPEG. The decoder is jpeg-js 0.4.4, in vendor/, with the limits of cl-1.send.skill that security read: 16 million pixels, 512 MB. */
 export function readPicture(b) {
   if (!isJpeg(b)) return readPng(b); const s = jpegSize(b); if (!s || !s.w || !s.h) throw new Error('This picture is damaged.'); if (s.w * s.h > 16e6 || Math.max(s.w, s.h) > 16384) throw new Error('This picture is too large.');

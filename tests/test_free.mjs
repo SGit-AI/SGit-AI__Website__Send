@@ -17,7 +17,7 @@ import { ROOT, WAIT, start, end, api, browser, says, look, openAndSave, choice, 
 import { TYPES } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
 /** Through Send: its card when there is a key, and else "More choices", where the place is chosen (Issues__Send #280: with no key, Send is no card). */
-const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.click('#more summary'); await page.check('input[name=where][value=transfer]') }
+const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.locator('#more > summary').press('Enter'); await page.check('input[name=where][value=transfer]') }
 
 const SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', HOST = 'https://api.send.sgit.ai', KEY = 'made-up-free-key', MB = 1024 * 1024
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases'), CORS = { 'access-control-allow-origin': '*' }

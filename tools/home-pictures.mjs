@@ -2,8 +2,8 @@
  *
  *   node tools/home-pictures.mjs
  *
- * They are real: SEALED below is a made-up secret, locked by the released API with the words that stand beside the picture, "maple river candle orbit velvet stone". Whoever
- * saves the first picture and gives it to /secret/ can open it: tests/test_home.mjs does. The three with a brand say the same with a made-up name and colours.
+ * They are real: SEALED below is a made-up secret, locked by the released API for whoever has the picture: nothing asks for words since v0.2.46 (Issues__Send #522). Whoever
+ * saves the first picture and gives it to /open/ can read it: tests/test_secret.mjs does. The three with a brand say the same with a made-up name and colours.
  * Run it again after a change of the drawings, and then node tools/preview.mjs. */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { execSync } from 'node:child_process'
@@ -11,10 +11,10 @@ import path from 'node:path'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), OUT = path.join(ROOT, 'website/assets/home'), SITE = 'http://pictures.example'
 /** "Hello Maren, The door code is 4071. See you on Friday." It has no end date. */
-const SEALED = 's.EgAAAACC5QiGyQeEUr7QoU9RoVds8PZqlMg-u92QTtgMDdFim5OorXLnFlSVno2uPGaePsFTCxW1-rVScU5grLY09y2p7tL9POR_u1FZehi5KSuftf72IEN-T6O2AztnnS06qarINWtgPg'
-const brand = (id, name, mood) => ({ file: `brand-${id}`, wide: 400, drawing: 'monarch', mood, words: { title: 'A secret for you', who: 'It asks for the words. The sender has them.', how: `Choose this picture at ${id}.example/secret/`, note: 'Not sure who sent you this? Call them first.', until: 'It has no end date.', brand: name, site: `${id}.example` } })
+const SEALED = 's.EQAAAADsEww1QblhrS9QzjRrhH-X6eGEZ_69_GtW0ISNjRjGU7RmQ0Q-sKl5XOq3m9EV3lQDeYU6V4CU28ToNh2x60jZHyWJgB8dE6fSrA-5J7K2SHqYUPQv2hAEPXMj73rvhHV7lxQzaHo0AokZTO_ox59Dy_g5wyY'
+const brand = (id, name, mood) => ({ file: `brand-${id}`, wide: 400, drawing: 'monarch', mood, words: { title: 'A secret for you', who: 'Whoever has this can read it.', how: `Choose this picture at ${id}.example/secret/`, note: 'Not sure who sent you this? Call them first.', until: 'It has no end date.', brand: name, site: `${id}.example` } })
 const PICTURES = [
-    ...['saturn', 'monarch', 'liftoff'].map(d => ({ file: d, to: 'tools/preview', wide: 720, drawing: d, mood: 0, opens: 'open' })),       // for tools/preview.mjs
+    ...['saturn', 'monarch', 'liftoff'].map(d => ({ file: d, to: 'tools/preview', wide: 720, drawing: d, mood: 0 })),       // for tools/preview.mjs
     { file: 'saturn', wide: 720, drawing: 'saturn', mood: 0 }, { file: 'monarch', wide: 520, drawing: 'monarch', mood: 0 },
     brand('marram', 'Marram', { name: 'Marram', night: true, ground: '#4A1836', colours: ['#260A1C', '#B8416A', '#FF9E6B', '#FFF0E4'], strong: '#FF9E6B', alarm: '#FF9E6B' }),
     brand('yours', 'Your name', { name: 'Yours', night: false, colours: ['#0A1F33', '#1B7F7C', '#F6A623', '#FFFBEC'], strong: '#0B6A66', alarm: '#9A2B12' }),
@@ -26,7 +26,7 @@ const page = await browser.newPage()
 await page.route(`${SITE}/**`, async r => { const f = new URL(r.request().url()).pathname; return f === '/' ? r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }) : r.fulfill({ contentType: 'text/javascript', body: await readFile(path.join(ROOT, 'website', f)) }) })
 await page.goto(SITE + '/'); await mkdir(OUT, { recursive: true })
 for (const { file, to, wide, ...what } of PICTURES) {
-    const got = await page.evaluate(async ({ drawing, mood, words, wide, sealed, opens = 'passphrase' }) => {
+    const got = await page.evaluate(async ({ drawing, mood, words, wide, sealed, opens = 'open' }) => {
         const [{ drawCard }, { ALL }, { cardWords }] = await Promise.all([import('/assets/secret/drawn/engine.mjs'), import('/assets/secret/drawn/index.mjs'), import('/assets/secret/message-card.mjs')])
         const d = ALL.find(x => x.id === drawing), own = typeof mood === 'object', bytes = Uint8Array.from(atob(sealed.slice(2).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
         const card = document.createElement('canvas'), small = document.createElement('canvas'); drawCard(card, { bytes, words: words ?? cardWords({ opens, until: 'It has no end date' }), drawing: own ? { ...d, moods: [mood] } : d, mood: own ? 0 : mood })

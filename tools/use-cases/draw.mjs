@@ -9,6 +9,8 @@ const paper = (x, y, w, h, small, big) => `<rect x="${x}" y="${y}" width="${w}" 
 /** The picture, small: the ring in it is the locked secret. */
 const box = (x, y) => card(x + 14, y - 12, -4, .6, BRANDS.send, 'A secret for you');
 const cross = (x, y) => `<path d="M${x - 11} ${y - 11}l22 22m0-22l-22 22" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`;
+/** The picture goes to one person. */
+const sent = (l) => step(l, `${card(44, 26, -5, .74, BRANDS.send, 'A secret for you')}${arrow(182, 116, 34)}${person(288, 182, P, 2.4)}`);
 /** The label of a drawing of ours: "a field ..." */
 const says3 = (list, ...draw) => draw.map((d, i) => d(`A drawing: ${list[i]}.`));
 const only = (what, i) => (s) => OLD[what](Array(6).fill(s))[i];
@@ -26,7 +28,7 @@ const photo = (x, y, rot, k = 1, i = 0) => `<g transform="translate(${x} ${y}) r
 /** A page to read: a heading, lines, and two points of a list. */
 const leaf = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect width="112" height="140" rx="9" fill="${P}"/><path d="M16 26h58" stroke="${N}" stroke-width="9" stroke-linecap="round"/><g stroke="#9DB4BE" stroke-width="6" stroke-linecap="round"><path d="M16 48h80M16 62h70M36 86h56M36 102h44M16 122h66"/></g><circle cx="20" cy="86" r="5" fill="${A}"/><circle cx="20" cy="102" r="5" fill="${A}"/></g>`;
 export const STEPS = {
-  'send-a-password': (s) => says3(s, only('logins-words', 0), only('logins-words', 2), only('logins-words', 3)),
+  'send-a-password': (s) => says3(s, only('logins-words', 0), sent, only('logins-words', 3)),
   'for-one-person': (s) => says3(s,
     (l) => step(l, `${person(74, 178, G, 2.3)}${person(290, 178, P, 2.3)}${open(152, 84, 1.3)}${arrow(150, 178, 56)}`),
     (l) => step(l, `${paper(26, 72, 128, 78, 'Your secret', 'Door 2580')}${arrow(168, 112, 28)}${box(226, 62)}${lock(300, 112, 1.05)}`),
@@ -69,7 +71,7 @@ export const STEPS = {
     (l) => step(l, `${person(56, 184, G, 2.1)}${person(304, 184, P, 2.1)}${says(104, 36, 152, 64, ['03391 87606', '30155 98723'], 16)}`)),
   'wifi-for-a-guest': (s) => says3(s,          // the network Harbour-Guest and its password are made up
     (l) => step(l, `${wifi(86, 136)}${paper(158, 62, 172, 82, 'Harbour-Guest', 'Seagull-Tea-7')}`),
-    only('logins-words', 2),
+    sent,
     (l) => step(l, `${box(24, 70)}${arrow(112, 120, 30)}<rect x="154" y="20" width="128" height="200" rx="18" fill="${N}" stroke="${P}" stroke-width="4"/><rect x="164" y="40" width="108" height="148" rx="6" fill="${P}"/>${wifi(218, 96, .42)}<text x="174" y="128" font-size="11" fill="#4B5468">Harbour-Guest</text><text x="174" y="148" font-size="12" font-weight="800" fill="${N}">Seagull-Tea-7</text><rect x="174" y="158" width="50" height="20" rx="6" fill="${G}"/><text x="182" y="173" font-size="12" font-weight="800" fill="${N}">Copy</text>${person(314, 182, G, 2)}`)),
   'between-agents': (s) => says3(s,
     (l) => step(l, `${bot(290, 128, A, 1.15)}${bot(70, 128, G, 1.15)}${open(154, 58, 1.2)}<path d="M208 142h-54m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),

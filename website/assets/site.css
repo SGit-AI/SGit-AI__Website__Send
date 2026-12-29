@@ -152,6 +152,9 @@ textarea { font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); min-
 .btn, .h-btn, .drop-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .btn:hover { background: var(--sg-accent-hover); color: var(--sg-on-accent); }          /* a link that is a button: without the colour, a:hover makes its words the colour of the button */
 .btn:disabled { opacity: 0.5; cursor: default; }
+html[data-lang-waits] body { opacity: 0; }          /* until its own language is there: lang-first.js. It is not taken away, so what gets the focus can have it */
+#next-step { align-items: center; display: inline-flex; min-height: 46px; text-decoration: none; }          /* the one next step on a page that people reach from a search: next-step.js */
+p:has(> #next-step) { margin: var(--sg-sp-3) 0; }
 .btn.secondary { background: none; color: var(--sg-text); border-color: var(--sg-border); }
 .btn.secondary:hover { background: var(--sg-bg-surface); color: var(--sg-text); }
 .btn.danger { background: none; border-color: var(--sg-danger); color: var(--sg-danger); }

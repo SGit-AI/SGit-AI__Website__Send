@@ -10,7 +10,7 @@ const muted = (...text) => h('span', { class: 'muted' }, ...text)
 const send = await loadApi()
 const cfg = settings(send)
 const el = { list: $('#vault-list'), prog: $('#progress'), box: $('#vault-box'), create: $('#create-form'), token: $('#token-notice') }
-if (!cfg.token) el.token.classList.remove('hidden')
+if (!cfg.token) { el.token.classList.remove('hidden'); $('#create').setAttribute('aria-describedby', 'token-notice') }          // said before Create, and read with it (a usability round: Create was pressed with no key, and only the error said why)
 
 render()
 

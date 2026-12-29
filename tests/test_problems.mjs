@@ -12,7 +12,7 @@ import path from 'node:path'
 import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, asSecret, asFile, takePicture, intoVault } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 /** Through Send: its card when there is a key, and else "More choices", where the place is chosen (Issues__Send #280: with no key, Send is no card). */
-const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.click('#more summary'); await page.check('input[name=where][value=transfer]') }
+const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.locator('#more > summary').press('Enter'); await page.check('input[name=where][value=transfer]') }
 
 const BYTES = new TextEncoder().encode('a made-up plan'), PHRASE = 'maple otter lemon ridge cobalt wind', small = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from(BYTES) }
 const FREE = !!JSON.parse(await readFile(path.join(WWW, '../website/data/free.json'), 'utf8')).key      // the words differ while the site has a free access key, see test_free.mjs
@@ -132,7 +132,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
     test('an access key that is missing or wrong, and a file that is too large', async () => {
         const v = await visitor(), { page } = v, wrong = 'The access key is missing or wrong. Put the right one in Settings. EAUTH', off = async words => { assert.ok(await page.isDisabled('#go')); await told(page, '#goes', words, 'access-key', false); assert.equal(await page.getAttribute('#goes a', 'href'), '/settings/'); assert.equal(await page.getAttribute('#go', 'aria-describedby'), 'goes') }
         await toSend(page); await told(page, '#token-notice', FREE ? 'For a vault, or on another server, you need an access key of your own' : 'To send a file you need an access key', 'access-key', false) ; await off('To send a file you need an access key.'); await page.setInputFiles('#file', small); await viaSend(page); await off('To send a file you need an access key.')      // one sentence (#385)
-        await asSecret(page); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^We get nothing and keep nothing\. The chat or e-mail service that carries the picture keeps it encrypted/) ; await asFile(page); await page.setInputFiles('#file', small); await viaSend(page)      // a secret has six words unless chosen otherwise; Start again clears the file (#385)
+        await asSecret(page); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^Anyone who gets this picture can read it, also after \d+ \w+ \d{4}, when our pages stop opening it\. Send it only where the right person alone will see it\.$/) ; await asFile(page); await page.setInputFiles('#file', small); await viaSend(page)      // a secret is for whoever has the picture unless chosen otherwise (#522 e); Start again clears the file (#385)
         // The key is put in, in another tab: the file is still here, and the button works.
         const other = await v.context.newPage(); await setKey(other, api.token); await other.close(); await page.waitForSelector('#go:enabled'); assert.match(await page.innerText('#picked'), /plan\.txt/)
         await setKey(page, 'not-the-right-one'); await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')
@@ -185,6 +185,25 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         assert.ok(v.sent.every(r => !r.split(' ')[1].includes(api.token) && !r.split(' ')[1].includes(bad)), 'in no address')
         assert.match(await setKey(page, ''), /You have no access key: you can open links, but not send files/); await offline(v); assert.match(await setKey(page, ''), /^Saved, but .* did not answer/)
     })
+    test('a vault key whose vault is not there: plain words in sight, the code after them, small, and no words of the library (a usability round on /vaults/)', async () => {
+        const v = await visitor(), { page } = v, made = ['0f'.repeat(32), 'nosuchvault1'].join(':')          // a made-up read key: the shape of one, for a vault that nobody made
+        const words = 'We could not open this vault. The key may have a mistake in it, or the vault is not on this server. Ask the person who sent it to check the key and send it again.'
+        await go(page, '/open/#' + made); await page.click('#get', { timeout: WAIT }); await told(page, '#progress', `${words} ENOVAULT`, 'key')
+        assert.ok(await page.isVisible('#progress'), 'in sight'); assert.equal(await page.innerText('#progress small.code'), 'ENOVAULT'); assert.doesNotMatch(await page.innerText('main'), /HEAD ref|Vault not found/)
+        const plain = await page.evaluate(async () => (await import('/assets/app/ui.js')).errorText(new Error('Vault not found: HEAD ref missing'))); assert.equal(plain, `${words} ENOVAULT`)
+        await v.context.close()
+    })
+    test('/vaults/ with no access key says so before Create, in sight, and Create with no key still says the sentence before its code (a usability round on /vaults/)', async () => {
+        const note = 'Making a vault needs an access key, and none is set in this browser. How to get one. You have one? Put it in Settings. Opening a read key needs none.'
+        const v = await visitor(), { page } = v; await go(page, '/vaults/'); await page.waitForSelector('#vault-list li')
+        assert.ok(await page.isVisible('#token-notice'), 'in sight'); assert.equal(plain(await page.innerText('#token-notice')).trim(), note)
+        assert.ok(await page.evaluate(() => { const n = document.querySelector('#token-notice'), c = document.querySelector('#create'); return n.closest('#create-form') === c.form && !!(n.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) }), 'in the form, before Create')
+        assert.deepEqual(await page.locator('#token-notice a').evaluateAll(a => a.map(x => x.getAttribute('href'))), ['/use/pricing/#get-a-key', '/settings/']); assert.equal(await page.getAttribute('#create', 'aria-describedby'), 'token-notice')
+        await page.fill('#new-name', 'Made up'); await page.click('#create'); await told(page, '#progress', 'The access key is missing or wrong. Put the right one in Settings. EAUTH', 'access-key')
+        assert.equal(await page.innerText('#progress small.code'), 'EAUTH'); assert.ok(!(await page.evaluate(() => document.querySelector('#progress').firstChild.textContent)).includes('EAUTH'), 'the code is not in the sentence')
+        const k = await visitor({ token: true }); await go(k.page, '/vaults/'); await k.page.waitForSelector('#vault-list li'); assert.ok(await k.page.isHidden('#token-notice'), 'with a key, nothing is said'); assert.equal(await k.page.getAttribute('#create', 'aria-describedby'), null)
+        await v.context.close(); await k.context.close()
+    })
     test('Send says of a vault what is true, no page says "endpoint", and the sentence comes before its code (issue 293)', async () => {
         const { page } = await visitor({ token: true }); await toSend(page); await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await intoVault(page); assert.equal(await page.innerText('#goes'), 'It goes into a vault. That has no end date, and our pages cannot delete one yet.')
         await go(page, '/vaults/'); assert.match(await page.innerText('main'), /has no end date. Our pages cannot delete one yet/); assert.equal(await page.getByRole('button', { name: /delete/i }).count(), 0)
@@ -226,3 +245,25 @@ test('Letter help separates a damaged picture from a missing key on a phone', as
         await page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT })
     } finally { await v.context.close() }
 })
+
+for (const [prefix, locale] of [['', 'en-GB'], ['/pt', 'pt-PT']]) {
+    test('picture help names the file chooser, ' + locale, async () => {
+        const { context, page } = await visitor({ locale, viewport: { width: 820, height: 1180 } })
+        try {
+            await go(page, prefix + '/learn/problems/#picture')
+            const step = page.locator('#picture ~ ol').first().locator('li').nth(1)
+            const advice = await step.innerText()
+            await step.locator('a').click()
+            await page.waitForLoadState('networkidle')
+            assert.equal(new URL(page.url()).pathname, '/open/')
+            assert.equal((await page.locator('html').getAttribute('lang')).split('-')[0], locale.split('-')[0])
+            const label = await page.locator('#choose-picture').innerText()
+            assert.ok(label && advice.includes(label), advice)
+            const [chooser] = await Promise.all([
+                page.waitForEvent('filechooser', { timeout: WAIT }),
+                page.getByText(label, { exact: true }).click()
+            ])
+            assert.equal(await chooser.element().getAttribute('id'), 'open-picture')
+        } finally { await context.close() }
+    })
+}

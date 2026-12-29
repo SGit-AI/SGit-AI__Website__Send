@@ -7,6 +7,8 @@ description: Send them as a document: then the file arrives as it is, up to 2 GB
 
 **Send them as a document.** As a photo it loses quality: "media files are usually compressed when shared", says WhatsApp. As a document the file itself goes, up to 2 GB.
 
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Send one or more photos</a></p>
+
 ## The steps
 
 1. Open the chat, and press the sign for attaching something
@@ -34,3 +36,5 @@ Up to 20 MB go in one picture, with no account: **attach that picture as a docum
 - WhatsApp Help Center: [How to send media, contacts, or location](https://faq.whatsapp.com/453914586839706/), for Android, iPhone and the computer
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

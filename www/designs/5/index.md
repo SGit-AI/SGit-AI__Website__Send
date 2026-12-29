@@ -2,7 +2,7 @@
 
 > A password, encrypted in your browser and carried inside a picture. Turn through the drawings, make one, or drop the one you got. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -29,7 +29,7 @@ send.sgit.ai
 
 **A secret for you***Open it at send.sgit.ai*
 
-Type a password. Choose a drawing. Send the picture in any chat, and say the passphrase another way.
+Type a password. Choose a drawing. Send the picture in any chat.
 
 [Share a secret](/secret/share/)
 
@@ -74,10 +74,10 @@ It becomes the coloured strip under the drawing.
 
 -
 
-Another way:the passphrase
+Another way:its key picture
 ### You send the picture
 
-We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. The passphrase goes another way.
+We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 ## A file works too
 

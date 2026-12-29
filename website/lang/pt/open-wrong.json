@@ -74,6 +74,7 @@
  "Type the words that you wrote down when you made the backup.": "Escreve as palavras que anotaste quando fizeste a cópia.",
  "Use the new one": "Usar a nova",
  "We could not ask the server if this key works, so we did not keep it yet.": "Não conseguimos perguntar ao servidor se esta chave funciona, por isso ainda não a guardámos.",
+ "We could not open this vault. The key may have a mistake in it, or the vault is not on this server. Ask the person who sent it to check the key and send it again.": "Não conseguimos abrir este cofre. A chave pode ter um erro, ou o cofre não está neste servidor. Pede a quem a enviou que verifique a chave e a envie outra vez.",
  "We did not take this access key": "Não aceitámos esta chave de acesso",
  "We got no answer from the server, but from something in front of it. Try again in a minute.": "Quem respondeu não foi o servidor, foi alguma coisa à frente dele. Tenta outra vez daqui a um minuto.",
  "Whoever gave it to you can see how much was sent with it, and can end it at any time. What you send stays encrypted for them.": "Quem ta deu vê quanto foi enviado com ela, e pode terminá-la quando quiser. O que envias continua encriptado para essa pessoa.",

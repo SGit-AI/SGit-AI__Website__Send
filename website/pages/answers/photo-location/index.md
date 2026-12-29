@@ -9,6 +9,8 @@ description: On an iPhone, press Options while you share, and switch Location of
 
 **On any phone or computer:** [this page](/tools/photo-data/) shows what a photo says about itself, and takes it off in your browser. The photo is not sent to anybody, and not one dot of the picture changes.
 
+<p class="row-actions"><a class="btn" id="next-step" href="/tools/photo-data/" data-next>Take it out of a photo now</a></p>
+
 ## Why a photo has it
 
 A phone writes into each photo where it was taken, if the camera may know the place. Apple says it plainly: the people that you share with "may be able to access the location metadata and learn where it was taken". A photo from your kitchen says where you live.
@@ -37,3 +39,5 @@ It is taken off by itself, before the photo is encrypted: from JPEG, PNG and Web
 - Apple, Personal Safety User Guide, September 2026: [Manage location metadata in Photos](https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web)
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

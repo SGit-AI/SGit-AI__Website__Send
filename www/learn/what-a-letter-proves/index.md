@@ -2,13 +2,15 @@
 
 > What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 
-*Source: <https://send.sgit.ai/learn/what-a-letter-proves/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/what-a-letter-proves/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # What a letter is, and what it proves
 
 A letter is a short message, up to 800 bytes, written in your browser for one person's key. It travels as a picture through your chat. It is made and opened in the browser: nothing of it is sent to us. The site counts only that a picture was read, by name, as [What this site counts](/about/privacy/) says.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/write-to-each-other/" data-next>Write a letter</a></p>
 
 ## What is on the picture
 
@@ -46,3 +48,5 @@ When you make a key, you can keep it, or take it for one exchange. A key for one
 [The letters are the message](/learn/letters/) is another thing: a card whose large letters carry an encrypted message in their small squares. A letter, on this page, is the envelope that is written for one key and signed.
 
 Something did not work? See [I cannot open a letter](/learn/problems/letter/).
+
+<script type="module" src="/assets/next-step.js"></script>

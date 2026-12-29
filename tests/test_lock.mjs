@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { oldLink } from './old-link.mjs'
-import { start, end, visitor, send, api, origin, WAIT, choice, asSecret, toSend, go, openAndSave as openIt, look as lookAt } from './browser.mjs'
+import { start, end, visitor, send, api, origin, WAIT, choice, oldWords, asSecret, toSend, go, openAndSave as openIt, look as lookAt } from './browser.mjs'
 
 const NAME = 'plan-for-maren.bin', TEXT = 'tulip-ladder-42 <b>&\nsecond line', BYTES = Buffer.from(Uint8Array.from({ length: 5000 }, (_, i) => i * 7 % 251)), PHRASE = 'Maple otter lemon ridge cobalt wind'
 const file = { name: NAME, mimeType: 'application/octet-stream', buffer: BYTES }
@@ -92,9 +92,9 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.match(await page.innerText('#token-notice'), /you need an access key[\s\S]*Share a secret instead/); assert.ok(await page.isVisible('#try-google')); await page.click('#try-secret'); assert.ok(await page.isVisible('#secret-text'))      // one sentence, then what works now (#385)
         assert.ok(!await page.isVisible('#token-notice')); assert.ok(!await page.isVisible('#where-box')); assert.ok(await page.isEnabled('#go'))
     })
-    test('the six words are on this page only: the browser asks before they are gone, until the person says that they told them; a link that carries its key asks nothing', async () => {
+    test('the six words (of a page before #522 e) are on this page only: the browser asks before they are gone, until the person says that they told them; a link that carries its key asks nothing', async () => {
         const v = await visitor({ accept: false, viewport: { width: 390, height: 844 } }), { page } = v; let asked = 0; page.on('dialog', d => { if (d.type() === 'beforeunload') asked++ })
-        await page.goto(origin + '/404.html'); await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await page.click('#go', { timeout: WAIT }); await page.waitForSelector('#told-them', { timeout: WAIT })
+        await page.goto(origin + '/404.html'); await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await oldWords(page); await page.click('#go', { timeout: WAIT }); await page.waitForSelector('#told-them', { timeout: WAIT })          // the words of the pages before v0.2.46 (#522 e)
         const words = await page.innerText('.words'); await page.goBack({ timeout: 3000 }).catch(() => {}); assert.equal(asked, 1); assert.equal(await page.innerText('.words'), words, 'who says no still has them')
         await page.click('#told-them'); await says(page, '#result', /You can close this page/); assert.equal(await page.locator('#told-them').count(), 0); await page.goBack(); await page.waitForURL('**/404.html'); assert.equal(asked, 1); await v.context.close()
     })
@@ -187,6 +187,8 @@ describe('who can open it', { concurrency: 4 }, () => {
         await asSecret(page); await page.fill('#secret-text', 'x'); await page.click('#go'); await page.waitForTimeout(200); assert.ok(!await page.isVisible('#result'))
         await give('hello'); await page.fill('#their-key', ''); await page.click('#go'); assert.match(await says(page, '#their-key-says'), /Give this page the picture with their public key first/)
         await page.click('#who-person summary'); await page.click('#ask-copy'); assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/keys\/ and make your key there/)
+        await page.waitForFunction(() => document.querySelector('#ask-copied').textContent === 'Copied. Paste it in a chat or an e-mail to them.'); assert.ok(await page.isVisible('#ask-copied'))
+        await page.evaluate(() => { getSelection().removeAllRanges(); navigator.clipboard.writeText = () => Promise.reject(new Error('no')) }); await page.click('#ask-copy'); await page.waitForFunction(() => /^Not copied: .* The message is selected: copy it\.$/.test(document.querySelector('#ask-copied').textContent)); assert.equal(await page.evaluate(() => { const t = document.querySelector('#ask-text'); return document.activeElement === t && t.selectionEnd - t.selectionStart === t.value.length }), true, 'all of it is selected')
         await quiet(v, null, mine.short.slice(8, 200), mine.pem.slice(40, 90))
     })
     test('an old link to receive still opens the send page with them in it; damaged or private, it says so', async () => {

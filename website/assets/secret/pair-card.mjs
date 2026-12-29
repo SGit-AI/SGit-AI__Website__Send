@@ -9,7 +9,7 @@ import { DRAWINGS } from './drawn/index.mjs'
 
 const BOTH = 'Open both pictures at send.sgit.ai/open/'
 /** The lines of the drawing about where its marks are, said of the key: "The ring is the key." */
-const ofKey = drawing => { const [first, ...rest] = DRAWINGS[drawing ?? 0].says; return [first.replace(/ is the (message|data)\./, ' is the key.'), ...rest] }
+const ofKey = drawing => { const [first, ...rest] = DRAWINGS[drawing ?? 0].says; return [first.replace(/ (is|are) the (message|data)\./, ' $1 the key.'), ...rest] }
 export function halfWords({ kind, mark, drawing }) {
     if (kind === 'part') return { title: 'Encrypted data', who: `It needs its key: a second picture, pair ${mark}. The two go by two different ways.`, alarm: false, how: BOTH }
     if (kind === 'key') return { title: 'The key', who: `It opens the picture of pair ${mark}, and nothing else. Send it another way than the data.`, alarm: false, how: BOTH, says: ofKey(drawing) }

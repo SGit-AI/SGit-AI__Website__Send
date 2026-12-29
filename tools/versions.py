@@ -67,9 +67,26 @@ def lean(text, rel, css=False):
     return head + '\n' + '\n'.join(out)
 
 
-def rewrite(text, rid):
-    """Every address of code, outside the scripts that stand in a page (those are the page itself, and the policy has their hash)."""
-    return ''.join(part if i % 2 else REF.sub(lambda m: f'/r/{rid}/assets/{m[1]}', part) for i, part in enumerate(INLINE.split(text)))
+def preview_urls(out, cfg):
+    """A new address when the picture changes, even on a build with the same code."""
+    urls = {}
+    for pic in [cfg['preview'], *cfg.get('previews', [])]:
+        address = cfg['host'] + pic['image']
+        data = (out / pic['image'].lstrip('/')).read_bytes()
+        urls[address] = address + '?v=' + hashlib.sha256(data).hexdigest()[:16]
+    return urls
+
+
+PREVIEW = re.compile(r'(<meta (?:property="og:image"|name="twitter:image") content=")([^"]+)(">)')
+
+
+def rewrite(text, rid, previews=None):
+    """Version code and optional preview links, leaving inline scripts as they are."""
+    def links(part):
+        if previews:
+            part = PREVIEW.sub(lambda m: m[1] + previews.get(m[2], m[2]) + m[3], part)
+        return REF.sub(lambda m: f'/r/{rid}/assets/{m[1]}', part)
+    return ''.join(part if i % 2 else links(part) for i, part in enumerate(INLINE.split(text)))
 
 
 def plain(text):

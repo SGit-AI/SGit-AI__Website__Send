@@ -7,6 +7,8 @@ description: On its way, yes: WhatsApp encrypts it from end to end. But the pass
 
 **On its way, yes. What stays behind is the trouble.** Only the people in the chat can read a message, and "not even WhatsApp" can, it says. But the password then stands in the chat, on both sides, for as long as somebody does not delete it.
 
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/for-one-person/" data-next>Send it to one person only</a></p>
+
 ## Where it stays
 
 - **In both phones.** Whoever gets hold of one of them, and into it, can search the chat for "password"
@@ -35,3 +37,5 @@ Free, with no account, for you or for them. The password is encrypted in your br
 - WhatsApp Help Center: [About end-to-end encryption](https://faq.whatsapp.com/820124435853543/) and [About end-to-end encrypted backup](https://faq.whatsapp.com/490592613091019/)
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

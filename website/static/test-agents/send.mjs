@@ -85,7 +85,7 @@ const UNREAD = { ENONE: ['none', 'Nothing of Send was found in this picture. If 
     EDAMAGED: ['damaged', 'There is a message of Send in this picture, and it cannot be read: it is covered, cut or changed. Ask for it again, as a file.'], ENEWER: ['newer', 'This was made by a newer page than this program. Get the newest checkout of the site.'], ESLOW: ['none', 'It took too long to look for a message in this picture. Give it as a file, as it was made.'], EFOREIGN: ['none', 'This picture has a code in it that is not from Send.'] }
 const INNER = { 'file.': 'file', 'access.': 'access-key' }, print = b => `sha256:${Buffer.from(b).toString('hex')}`
 async function look(site, data) {
-    const jpeg = site.paper.isJpeg(data); if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG' && data.includes('"send.sgit.ai identity"')) return { kind: 'persona' }; if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG') no('none', 'This is not a PNG or a JPEG picture.')
+    if (site.paper.isWebp(data)) no('webp', site.paper.WEBP); const jpeg = site.paper.isJpeg(data); if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG' && data.includes('"send.sgit.ai identity"')) return { kind: 'persona' }; if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG') no('none', 'This is not a PNG or a JPEG picture.')
     const { paper, kinds, filePicture } = site
     let big = null; try { big = await filePicture.readPicture(new Uint8Array(data)) } catch (e) { if (e?.code === 'changed') no('damaged', filePicture.SAY.changed) }          // every other picture is no file picture, and goes on
     if (big) return { kind: 'file-picture', ...big, ...halfIn(site, big.keyPart) }

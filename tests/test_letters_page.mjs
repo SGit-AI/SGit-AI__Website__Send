@@ -100,7 +100,7 @@ test('the card at the end is real: pressed, saved and chosen, it opens', async (
     await go(page, '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: got.name, mimeType: 'image/webp', buffer: got.body }); await read(); assert.deepEqual(v.sent.filter(s => s.includes(api.base)), []); assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('one finds the page from Open and from How it works, and a link to it shows its own picture', async () => {
-    for (const f of ['open', 'learn']) assert.match(await readFile(path.join(ROOT, 'www', f, 'index.html'), 'utf8'), /<main[\s\S]*href="\/learn\/letters\/"/); assert.match(await readFile(path.join(ROOT, 'www/learn/letters/index.html'), 'utf8'), /og:image" content="[^"]*preview-letters\.jpg"/)
+    for (const f of ['open', 'learn']) assert.match(await readFile(path.join(ROOT, 'www', f, 'index.html'), 'utf8'), /<main[\s\S]*href="\/learn\/letters\/"/); assert.match(await readFile(path.join(ROOT, 'www/learn/letters/index.html'), 'utf8'), /og:image" content="[^"]*preview-letters\.jpg\?v=[0-9a-f]{16}"/)
 })
 test('the check of the list stops what does not fit', () => {
     const wrong = change => execFileSync('python3', ['-c', `import sys; sys.path.insert(0, 'tools'); import letters_page as x\nd = x.load()\n${change}\nprint('\\n'.join(x.problems(d)))`], { cwd: ROOT }).toString().trim()

@@ -2,13 +2,15 @@
 
 > On its way, yes: WhatsApp encrypts it from end to end. But the password stays in both phones and maybe in a backup. What to check, and what to do instead.
 
-*Source: <https://send.sgit.ai/answers/password-on-whatsapp/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/password-on-whatsapp/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Is it safe to send a password on WhatsApp?
 
 **On its way, yes. What stays behind is the trouble.** Only the people in the chat can read a message, and "not even WhatsApp" can, it says. But the password then stands in the chat, on both sides, for as long as somebody does not delete it.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/for-one-person/" data-next>Send it to one person only</a></p>
 
 ## Where it stays
 
@@ -38,3 +40,5 @@ Free, with no account, for you or for them. The password is encrypted in your br
 - WhatsApp Help Center: [About end-to-end encryption](https://faq.whatsapp.com/820124435853543/) and [About end-to-end encrypted backup](https://faq.whatsapp.com/490592613091019/)
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

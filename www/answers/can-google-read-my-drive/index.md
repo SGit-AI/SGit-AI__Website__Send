@@ -2,13 +2,15 @@
 
 > Yes, it can. Google encrypts your files, and it can open them. What Google says about when it does, and how to keep a file in Drive that it cannot read.
 
-*Source: <https://send.sgit.ai/answers/can-google-read-my-drive/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/can-google-read-my-drive/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Can Google read my files in Google Drive?
 
 **Yes, it can.** Your files are encrypted on their way and on Google's computers. That keeps out a thief. It does not keep out Google.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Encrypt a file for your Drive</a></p>
 
 ## When does it do that?
 
@@ -39,3 +41,5 @@ So its programs look, and its people may under these conditions. Whoever gets in
 - [Google's Terms of Service](https://policies.google.com/terms?hl=en-US), the part about the licence that you give
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

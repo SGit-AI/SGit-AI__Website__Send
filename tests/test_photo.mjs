@@ -154,13 +154,13 @@ describe('one kind at a time, and changes (#451, second slice)', { skip: skip('m
 describe('the pages: a photo goes without its hidden data, unless the person says otherwise', { skip: skip('pages') }, () => {
     before(start); after(end)
     const choose = async (page, files) => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', files) }
-    /** Makes the picture of the file, opens it in another browser with its six words, and gives the bytes that come out. */
+    /** Makes the picture of the file, opens it in another browser with nothing more (the open picture, #522 e), and gives the bytes that come out. */
     async function through(page, name) {
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
         const o = await visitor(); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter'); await o.page.waitForSelector('#got', { timeout: WAIT })
+        await o.page.waitForSelector('#got', { timeout: WAIT })
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file')]); const out = { name: s.suggestedFilename(), bytes: await readFile(await s.path()) }; await o.context.close(); return out
     }
     test('by default: the line says what came off, "What was in it?" lists it, and what arrives has no place, the same dots, and the same orientation', async () => {
@@ -317,20 +317,20 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
 
 describe('who opens a photo that says where it was taken sees one quiet line, on /open/, on the home page and in a zip (#450, v0.1.65)', { skip: skip('open') }, () => {
     before(start); after(end)
-    /** Sends a file as a picture with six words, as it is when asIs, and gives the picture and the words. */
+    /** Sends a file as a picture for whoever has it, as it is when asIs, and gives the picture. */
     async function send(file, asIs) {
         const v = await visitor(), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', file)
         if (asIs) { await page.click('#photo-data summary', { timeout: WAIT }); await page.click('#photo-as-is') }
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path()); await v.context.close()
-        return { words, picture: { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png } }
+        return { picture: { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png } }
     }
     /** Opens what was sent on /open/ or in the box of the home page. */
-    async function open(at, { words, picture }) {
+    async function open(at, { picture }) {
         const v = await visitor({ acceptDownloads: true }), { page } = v; await page.goto(origin + at)
         if (at === '/') { await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#send-form #file', picture) } else await page.setInputFiles('#open-picture', picture)
-        await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', words); await page.keyboard.press('Enter'); await page.waitForSelector('#save-file', { timeout: WAIT }); return v
+        await page.waitForSelector('#save-file', { timeout: WAIT }); return v
     }
     const saved = async (page, at) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click(at)]); return { name: d.suggestedFilename(), bytes: await readFile(await d.path()) } }
     test('/open/ and the home page: the line, what is in it, and "Save it without this" gives a copy that Pillow finds clean, with every dot the same; "Save the file" still gives it as it came', { timeout: 200000 }, async () => {
@@ -461,10 +461,10 @@ describe('HEIC on the pages: Send, a zip, the photo tool and "Save it without th
     test('Send: what arrives is the cleaned HEIC that the module makes, and pillow-heif finds no place in it and every picture the same', async () => {
         const v = await visitor(), { page } = v; await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-grid.heic') }); await page.waitForSelector('#photo-data summary', { timeout: WAIT })
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
         const o = await visitor({ acceptDownloads: true }); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter')
+        
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file', { timeout: WAIT })]), got = await readFile(await s.path())
         assert.equal(Buffer.compare(got, Buffer.from(await (await heic(new Blob([await file('heic-grid.heic')]))).blob.arrayBuffer())), 0, 'the cleaned one, as the module makes it')
         const k = await heifCheck('heic-grid.heic', got); assert.ok(k.opens && k.samePictures); assert.deepEqual([k.exifLeft, k.outside, k.pictureBytes], [{ gps: 0, make: null, time: null }, [], []])
@@ -473,10 +473,10 @@ describe('HEIC on the pages: Send, a zip, the photo tool and "Save it without th
     test('Open: a HEIC sent as it is gets the line, and "Save it without this" gives the cleaned one that pillow-heif finds clean', async () => {
         const v = await visitor(), { page } = v; await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') })
         await page.click('#photo-data summary', { timeout: WAIT }); await page.click('#photo-as-is'); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path()); await v.context.close()
         const o = await visitor({ acceptDownloads: true }); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter'); await o.page.waitForSelector('#photo-said', { timeout: WAIT })
+        await o.page.waitForSelector('#photo-said', { timeout: WAIT })
         assert.match(await o.page.innerText('#photo-said p'), /^This photo says where it was taken\./)
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-without')]), got = await readFile(await s.path()); assert.equal(s.suggestedFilename(), 'IMG_0001.HEIC')
         const k = await heifCheck('heic-simple.heic', got); assert.ok(k.opens && k.samePictures); assert.deepEqual([k.exifLeft, k.xmpLeft, k.outside], [{ gps: 0, make: null, time: null }, false, []]); assert.deepEqual(o.faults, []); await o.context.close()
@@ -525,10 +525,10 @@ describe('HEIC as a JPEG where the browser can show it (#461): the decode is rep
     const choose = async (page, files, how) => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await pretend(page, how); await page.setInputFiles('#file', files) }
     async function through(page) {
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
         const o = await visitor({ acceptDownloads: true }); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter')
+        
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file', { timeout: WAIT })]); const got = { name: s.suggestedFilename(), bytes: await readFile(await s.path()) }; await o.context.close(); return got
     }
     const pillow = async bytes => { const to = path.join(made, `got-${Math.random().toString(36).slice(2)}.jpg`); await writeFile(to, bytes); return JSON.parse(execFileSync('python3', ['-c', 'import sys,json; from PIL import Image; i=Image.open(sys.argv[1]); print(json.dumps({"format": i.format, "size": i.size, "exif": len(i.info.get("exif", b"")), "xmp": bool(i.info.get("xmp")), "keys": sorted(k for k in i.info if k not in ("jfif", "jfif_version", "jfif_unit", "jfif_density", "dpi", "progressive", "progression", "icc_profile"))}))', to]).toString()) }

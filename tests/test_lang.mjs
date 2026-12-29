@@ -1,7 +1,7 @@
 /* test_lang.mjs: /open/ and /secret/ in another language (Issues__Send #554): who opens a card with a phone in Portuguese sees no English word on the way, what the sender wrote is never touched,
  * nobody else loads a byte of it, and a sentence that changes in English is found here.
  *
- *   node --test tests/test_lang.mjs          PART=way, list or looks runs one part. See browser.mjs for what it needs */
+ *   node --test tests/test_lang.mjs          PART=way, picture, list or looks runs one part. See browser.mjs for what it needs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
@@ -18,7 +18,7 @@ import { parts } from './stop.mjs'
 const named = async (page, name) => { await page.waitForSelector('#swap-make, #swap-picture img, #swap-inside', { timeout: WAIT }); if (await page.isVisible('#swap-make')) { if (name) await page.fill('#swap-first-name', name); await page.click('#swap-make') } }
 
 before(start); after(end)
-const { skip } = parts('way', 'list', 'looks')
+const { skip } = parts('way', 'picture', 'list', 'looks')
 const PT = { locale: 'pt-PT', viewport: { width: 390, height: 844 } }, card = MESSAGES.find(m => m.id === 'alpine'), example = async id => ({ name: 'imagem.webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, `website/assets/examples/${id}.webp`)) })
 /** A file in a picture, made on the page that sends, with its key in it. */
 async function pictureOf(name, mimeType, buffer) { const v = await visitor(), a = v.page; await toSend(a); await a.setInputFiles('#file', { name, mimeType, buffer }); await a.check('input[name=via][value=picture]'); await choice(a, 'input[name=who][value=open]'); await a.click('#go'); await a.waitForSelector('#give-save', { timeout: WAIT }); const { body } = await saved(a, () => a.click('#give-save')); await v.context.close(); return { name: 'imagem.png', mimeType: 'image/png', buffer: body } }
@@ -35,7 +35,7 @@ test('a picture that is not ours, and one that asks for words: said in Portugues
     for (const [size, said] of [[600, 'We found no secret in this picture. A part of it may be missing, or it is not one of ours.'], [400, 'This picture is very small, so we could not read it.']]) {
         const other = Buffer.from(await page.evaluate(size => { const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').fillRect(90, 90, 99, 99); return c.toDataURL().split(',')[1] }, size), 'base64'); await page.setInputFiles('#open-picture', { name: 'gato.png', mimeType: 'image/png', buffer: other })
         await page.waitForFunction(w => document.querySelector('#progress').textContent.startsWith(w), pt(said + ' Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.'), { timeout: WAIT }); assert.deepEqual(await english(page), []) }
-    await go(page, '/secret/'); await page.setInputFiles('#file', { name: 'monarch.webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, 'website/assets/home/monarch.webp')) }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); assert.deepEqual(await english(page), []); await v.context.close()
+    await go(page, '/secret/'); await page.setInputFiles('#file', { name: 'monarch.webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, 'tests/old-pictures/home-monarch-six-words.webp')) }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); assert.deepEqual(await english(page), []); await v.context.close()
 })
 test('in the browser of another app, and what this page sent: in Portuguese too (#430)', { skip: skip('way') }, async () => {
     const safari = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148', app = 'Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0 Mobile Safari/537.36'
@@ -60,10 +60,10 @@ test('a zip: our words are in Portuguese, and the names of its files and folders
     await page.click('#zip-other'); await page.waitForSelector('#zip-pictures:not([hidden]) .zip-tile', { timeout: WAIT }); assert.deepEqual((await page.locator('.zip-card-name').allTextContents()).sort(), ['Copy', 'Done', 'Open.txt']); assert.deepEqual(await english(page, ...theirs), [], 'the gallery')
     await page.locator('.zip-tile', { hasText: 'Open.txt' }).click(); await page.waitForSelector('#zip-one:not([hidden]) #zip-save', { timeout: WAIT }); assert.equal(await page.innerText('#zip-name'), 'Send/Open.txt'); assert.deepEqual(await english(page, ...theirs), [], 'one file of it'); assert.deepEqual(v.faults, []); await v.context.close()
 })
-test('who sends a secret, by the way through /secret/: every screen is in Portuguese, and the secret and the words are not touched', { skip: skip('way') }, async () => {
+test('who sends a secret, by the way through /secret/: every screen is in Portuguese, and the secret is not touched', { skip: skip('way') }, async () => {
     const v = await visitor(PT), { page } = v; await go(page, '/secret/'); await english(page); await page.click('#doors a[href="/secret/share/"]'); await page.waitForSelector('#secret', { state: 'visible', timeout: WAIT }); const names = ['Gmail', 'Saturn', 'Monarch', 'Alpine', 'Liftoff', 'Blossom', 'Double helix', 'Balloon', 'Daylight', 'Aurora']
-    await page.fill('#secret', 'Done'); await page.waitForSelector('#card[data-state=ready]', { state: 'attached', timeout: WAIT }); assert.deepEqual(await english(page, ...names), []); await page.click('#more-choices summary'); assert.deepEqual(await english(page, ...names), [], 'more choices'); const words = await page.inputValue('#words')
-    await saved(page, () => page.click('#save-picture')); await page.waitForSelector('#say:not([hidden])', { timeout: WAIT }); assert.equal((await page.innerText('#say-words')).trim(), words); assert.deepEqual(await english(page, words), [], 'the words to say'); await page.locator('#say button', { hasText: pt('I have told them') }).click(); await page.waitForTimeout(400); assert.deepEqual(await english(page), [], 'the end'); assert.deepEqual(v.faults, []); await v.context.close()
+    await page.fill('#secret', 'Done'); await page.waitForSelector('#card[data-state=ready]', { state: 'attached', timeout: WAIT }); assert.deepEqual(await english(page, ...names), []); await page.click('#more-choices summary'); assert.deepEqual(await english(page, ...names), [], 'more choices'); assert.ok(await page.isVisible('#lock-off')); assert.deepEqual(await english(page, ...names), [], 'the sentence before the picture goes (#522 e)')
+    await saved(page, () => page.click('#save-picture')); await page.waitForSelector('#send:not([hidden])', { timeout: WAIT }); assert.deepEqual(await english(page), [], 'no words to say'); await page.click('#open-done'); await page.waitForTimeout(400); assert.deepEqual(await english(page), [], 'the end'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 /** What a page says when one half of a pair is there: the sentence up to its number. */
 const HALVES = Object.keys(WORDS).filter(en => /\(pair \{\}\)$/.test(en)).map(en => WORDS[en].split('{}')[0])
@@ -76,6 +76,45 @@ test('a secret in two pictures: made, given one after the other on /open/ and on
         await give(then); await p.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await p.textContent('#read-text'), 'Done'); assert.deepEqual(await english(p, 'Done'), [], at + ' when it is open'); assert.deepEqual(w.faults, []); await w.context.close()
     }
     assert.deepEqual(v.faults, []); await v.context.close()
+})
+/** Every word that a page paints on a canvas from now on. */
+const painted = page => page.context().addInitScript(() => { globalThis.painted = new Set(); const paint = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { painted.add(t); return paint.call(this, t, ...a) } })
+const OWN = /^(0[01]|1[01]|Example|SGit|Send| |send\.sgit\.ai)$/, onIt = async page => (await page.evaluate(() => [...painted])).filter(t => t && !OWN.test(t))
+test('the picture that somebody makes on a page in Portuguese has Portuguese words on it, and so has its text for who cannot see it (#581)', { skip: skip('picture') }, async () => {
+    const v = await visitor(PT), { page } = v; await painted(page); await go(page, '/secret/share/'); await english(page)
+    await page.waitForFunction(w => document.querySelector('#card').alt.includes(w), pt('Open this picture at send.sgit.ai/open/'), { timeout: WAIT }); await page.evaluate(() => painted.clear())          // the example too, also when it was made before the words came
+    await page.fill('#secret', 'Done'); await page.waitForSelector('#card[data-state=ready]', { state: 'attached', timeout: WAIT })
+    const words = await onIt(page), alt = await page.getAttribute('#card', 'alt'); assert.ok(words.includes(pt('Open this picture at send.sgit.ai/open/')), words.join(' | ')); assert.ok(alt.includes(pt('Open this picture at send.sgit.ai/open/')), alt)
+    for (const t of words) assert.doesNotMatch(t, /\b(the|this|picture|opens|until|sender|you|with|message)\b/i, t); assert.doesNotMatch(alt, /\b(the|this|picture|opens|until|sender|with)\b/i)
+    assert.deepEqual(v.faults, []); await v.context.close()
+    /* what stands under an opened secret, with each way to open it, and with an end or without: a visitor met this one in English */
+    const o = await visitor(PT); await go(o.page, '/secret/'); await english(o.page); const none = await o.page.evaluate(() => ['picture', 'link', 'text'].flatMap(n => ['', ' until 3 January 2027,'].flatMap(u => ['also has the passphrase', 'has it'].map(w => `Save it where you keep passwords. Our page opens this ${n}${u} for anyone who ${w}.`))).filter(t => !globalThis.sgWords(t))); assert.deepEqual(none, []); await o.context.close()
+    /* all that the other cards can say, in the list of a page that sends */
+    const w = await visitor(PT), p = w.page; await go(p, '/send/'); await english(p)
+    const said = await p.evaluate(async () => {
+        const [m, f, k, h, x, u, { own }, { DRAWINGS }, c] = await Promise.all(['message-card', 'file-card', 'file-picture-card', 'pair-card', 'key-card-paper', 'papers', 'drawn/engine', 'drawn/index', 'carry'].map(n => import(`/assets/secret/${n}.mjs`))), out = [], until = c.untilLine(Date.now() + 7 * 864e5)
+        const texts = w => { for (const [k, t] of Object.entries(own(w))) if (typeof t === 'string' && t) out.push([k, t]); else if (Array.isArray(t)) t.forEach(x => out.push([k, x])) }
+        for (const opens of ['person', 'passphrase', 'open']) { for (const line of [until, 'It has no end date', c.untilLine(Date.now() + 1000)]) { texts(m.cardWords({ opens, print: 'sha256:0123456789abcdef', until: line })); for (const place of ['google', 'send']) for (const part of [true, false]) texts(f.cardWords({ opens, print: 'sha256:0123456789abcdef', size: '5 MB', place, until: line, part })) }; out.push(['picture', k.pictureAlt({ size: '5 MB', opens })]) }
+        DRAWINGS.forEach((d, drawing) => { texts({ says: d.says }); for (const kind of ['part', 'key', 'whole']) texts(h.halfWords({ kind, mark: 'abcd', drawing })) }); out.push(['card', x.cardAlt({ name: 'Q' })], ['answer', x.cardAlt({ answer: true })], ['public', u.cardAlt({ print: 'sha256:0123456789abcdef' })]); return out
+    })
+    assert.ok(said.length > 150, `${said.length}`); const left = [...new Set(said.filter(([k]) => !['picture', 'card', 'answer', 'public'].includes(k)).map(([, t]) => t).filter(t => /\b(the|this|that|it|its|opens|until|sender|you|with|message|key|file|words|person|encrypted|from|start)\b/i.test(t)))]
+    const key = await p.evaluate(async () => { const { halfWords } = await import('/assets/secret/pair-card.mjs'), { DRAWINGS } = await import('/assets/secret/drawn/index.mjs'); return DRAWINGS.map((d, drawing) => halfWords({ kind: 'key', mark: 'abcd', drawing }).says[0]) }); for (const t of key) assert.match(t, / (is|are) the key\./, 'the half with the key says that it is the key')
+    assert.deepEqual(left, []); for (const [k, t] of said) if (['picture', 'card', 'answer', 'public'].includes(k)) assert.match(t, /send\.sgit\.ai/)
+    await w.context.close()
+})
+test('who reads Portuguese never sees the English page first, on /open/, /secret/ and /secret/share/; and when its words do not come, the page is there all the same (#749, item 8)', { skip: skip('picture') }, async () => {
+    /* what a person could read, at each frame from the first one: the heading, when it can be seen */
+    const watch = c => c.addInitScript(() => { globalThis.frames_ = []; const look = () => { const h = document.querySelector('h1'); if (h && getComputedStyle(document.body).opacity !== '0') { const t = h.textContent.trim(); if (frames_.at(-1) !== t) frames_.push(t) }; requestAnimationFrame(look) }; requestAnimationFrame(look) })
+    for (const at of ['/open/', '/secret/', '/secret/share/']) for (const slow of [0, 400]) {
+        const v = await visitor(PT), { page } = v; await watch(v.context); if (slow) await v.context.route('**/assets/lang/pt/*.mjs', async r => { await new Promise(ok => setTimeout(ok, slow)); await r.continue() })
+        await go(page, at); await english(page); await page.waitForFunction(() => frames_.length); const seen = await page.evaluate(() => frames_); for (const t of seen) assert.ok(Object.values(WORDS).includes(t), `${at}, ${slow} ms: "${t}"`); assert.equal(await page.getAttribute('html', 'data-lang-waits'), null); assert.deepEqual(v.faults, []); await v.context.close()
+        const e = await visitor(); await e.context.addInitScript(() => { globalThis.waited = false; new MutationObserver(() => { if (document.documentElement.hasAttribute('data-lang-waits')) waited = true }).observe(document, { subtree: true, attributes: true }) }); await go(e.page, at); assert.equal(await e.page.evaluate(() => waited || document.documentElement.hasAttribute('data-lang-waits')), false, 'in English nothing waits'); await e.context.close()
+    }
+    const v = await visitor(PT), { page } = v; await v.context.route('**/assets/lang/pt/*.mjs', r => r.abort()); await go(page, '/open/'); await page.waitForFunction(() => getComputedStyle(document.body).opacity === '1', null, { timeout: 4000 }); assert.equal(await page.innerText('h1'), 'Open what you got'); await v.context.close()
+})
+test('a page in English paints the same English words as before, and the card of the card creator keeps the title that a person wrote', { skip: skip('picture') }, async () => {
+    const v = await visitor(), { page } = v; await painted(page); await go(page, '/secret/share/'); await page.fill('#secret', 'Done'); await page.waitForSelector('#card[data-state=ready]', { state: 'attached', timeout: WAIT }); assert.ok((await onIt(page)).includes('Open this picture at send.sgit.ai/open/')); await v.context.close()
+    const w = await visitor(PT), p = w.page; await painted(p); await go(p, '/pt/tools/cards/'); await p.fill('#title', 'Keys'); await p.waitForFunction(() => painted.has('Keys'), null, { timeout: WAIT }); assert.ok((await onIt(p)).includes('Keys')); await w.context.close()
 })
 test('a text that is made to keep the patterns busy costs nothing, in a secret and anywhere else on the page (security, round 181)', { skip: skip('way') }, async () => {
     const v = await visitor(PT), { page } = v; await go(page, '/secret/'); await english(page)
@@ -158,7 +197,7 @@ test('a page with an address of its own: whole without JavaScript too, its links
 test('a link that the code of a Portuguese page makes leads to the Portuguese page, also in a browser in English, and so does the message that asks a friend for a key (Issues__Send #291)', { skip: skip('way') }, async () => {
     const EN = { ...PT, locale: 'en-GB' }, ready = page => page.waitForFunction(() => document.documentElement.lang === 'pt-PT' && globalThis.sgWords, null, { timeout: WAIT }).then(() => page.waitForTimeout(400))
     const v = await visitor(EN), { page } = v; await go(page, '/pt/use-cases/for-one-person/'); await ready(page)
-    const asks = await page.inputValue('#ask-text'); assert.ok(asks.includes(`${origin}/pt/keys/`) && !asks.includes(`${origin}/keys/`), asks)
+    await page.waitForFunction(() => document.querySelector('#ask-text')?.value, null, { timeout: WAIT }); const asks = await page.inputValue('#ask-text'); assert.ok(asks.includes(`${origin}/pt/keys/`) && !asks.includes(`${origin}/keys/`), asks)
     assert.equal(await page.getAttribute('#secret-text', 'placeholder'), pt('Type or paste a password'))
     await go(page, '/pt/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0, null, { timeout: WAIT }); await ready(page); assert.equal((await page.textContent('#vault-pick option[value=new]')).trim(), pt('a new vault'))
     await go(page, '/pt/keys/'); await ready(page); await page.click('#make-key'); await page.waitForSelector('#get-theirs a', { timeout: WAIT }); assert.equal(await page.getAttribute('#get-theirs a', 'href'), '/pt/contacts/')
@@ -175,10 +214,10 @@ test('from the Portuguese examples to the message: "open it here", saved, and wh
     const v = await visitor(PT), { page } = v; await go(page, '/pt/examples/'); await page.locator('#x-alpine .h-btn').click(); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.deepEqual(await english(page, card.secret), [])
     await v.context.route(/amazonaws|sgraph/, r => r.abort()); await go(page, '/pt/examples/'); await page.waitForLoadState('networkidle'); await page.locator('#x-notes button').click(); await page.waitForFunction(w => document.querySelector('#x-notes .m-says').textContent.startsWith(w), pt('It did not come: {}. Press again.', '\u0000').split('\u0000')[0], { timeout: WAIT }); await v.context.close()
 })
-test('the tools in Portuguese: what they say while one uses them, and the words that open an earlier picture stay in view', { skip: skip('way') }, async () => {
-    const v = await visitor({ ...PT, clipboard: true }), { page } = v, none = async what => assert.deepEqual(await english(page, ...await page.locator('#tool-words b, #tool-card-did b').allTextContents()), [], what), text = s => page.innerText(s)
-    await go(page, '/pt/tools/password/'); await page.click('#as-picture', { timeout: WAIT }); await page.waitForSelector('#tool-card[data-state=ready]', { timeout: WAIT }); await none('a picture'); const words = await text('#tool-words b'); await saved(page, () => page.click('#save-tool-card'))
-    for (let i = 0; i < 2; i++) await page.click('#another'); assert.equal(await text('#tool-card-did'), `${pt('The picture that you took opens with:')} ${words}`); assert.equal(await page.getAttribute('#tool-card-did b', 'translate'), 'no', 'and the words are closed to translation (security round 262)'); await none('a picture was taken'); await page.click('#tool-change'); await page.click('#as-file'); await page.click('.t-plain summary'); await page.check('#tool-who input[value=person]'); await page.waitForFunction(() => document.querySelector('#tool-person-says').textContent, null, { timeout: WAIT }); await none('a file, for one person')
+test('the tools in Portuguese: what they say while one uses them, and the sentence beside the picture (#522 e)', { skip: skip('way') }, async () => {
+    const v = await visitor({ ...PT, clipboard: true }), { page } = v, none = async what => assert.deepEqual(await english(page), [], what)
+    await go(page, '/pt/tools/password/'); await page.click('#as-picture', { timeout: WAIT }); await page.waitForSelector('#tool-card[data-state=ready]', { timeout: WAIT }); await none('a picture'); await saved(page, () => page.click('#save-tool-card'))
+    for (let i = 0; i < 2; i++) await page.click('#another'); await none('a picture was taken'); await page.click('#tool-change'); await page.click('#as-file'); await page.click('.t-plain summary'); await none('a file'); await page.check('#tool-who input[value=person]'); await page.waitForFunction(() => document.querySelector('#tool-person-says').textContent, null, { timeout: WAIT }); await none('a file, for one person')
     await go(page, '/pt/tools/read-a-key/'); await page.fill('#one-text', 'made up', { timeout: WAIT }); await page.waitForSelector('#one-says .t-msg', { timeout: WAIT }); await none('not a key'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('the card maker and the photo tool in Portuguese: a card is in the language of its page, and what they say later is in the list', { skip: skip('way') }, async () => {
