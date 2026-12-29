@@ -48,3 +48,8 @@
 .fb-in-drawer #feedback { border: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; max-width: none; min-height: 100vh; }
 .fb-in-drawer #feedback.fb-chat { align-content: stretch; grid-template-rows: auto minmax(9rem, 1fr) auto auto; height: 100vh; }
 .fb-in-drawer .fb-log { max-height: none; }
+#feedback .fb-see { background: none; border: 0; border-radius: 10px; cursor: zoom-in; min-height: 0; padding: 0; }
+.fb-large { background: var(--sg-bg); border: 0; border-radius: 14px; box-sizing: border-box; color: var(--sg-text); max-height: calc(100dvh - 16px); max-width: calc(100vw - 16px); overflow: auto; padding: 14px; }
+.fb-large::backdrop { background: rgb(8 16 30 / .7); }
+.fb-large img { display: block; height: auto; margin: 10px 0; max-width: 100%; }
+#feedback .fb-large .row-actions { justify-content: flex-end; margin: 0; }
