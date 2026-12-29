@@ -28,6 +28,7 @@ Both are from [How Drive protects your privacy](https://support.google.com/drive
 ## What you should know too
 
 - **Google can open the files that you put there yourself.** The ones that you send with Send are encrypted with a key that Google does not have. [Can Google read my files in Google Drive?](/answers/can-google-read-my-drive/)
+- **A persona that you keep in Drive is not encrypted.** Its file has the keys in it. Google can read it, and so can every site that shares this sign-in. A persona in this browser alone does not have that risk. [More about this risk](/learn/security/#persona-in-drive)
 - **Google sees that there is a file,** how large it is and when it was made. When somebody opens your link, Google sees the visit: the time, and the internet address
 - **Some other sites of ours share this sign-in.** Each of them can see the files that the others made in your Drive. [Which sites, and what each side sees](/learn/security/#google-drive)
 - **Whoever gets into your Google account** gets to your Drive. What you sent stays encrypted there, but they can delete it

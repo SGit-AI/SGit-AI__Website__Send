@@ -33,7 +33,7 @@ describe('Your Send: accounts of just this browser', () => {
     })
     test('an empty browser: two ways in; three ends to choose; one press makes the persona with a made-up name; kept under its own names; nothing is sent', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Keep it in this browser/)
-        assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Keep it in this browser', 'Keep it in my Google Drive']); assert.equal(await page.locator('#google').isDisabled(), true)
+        assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Keep it in this browser', 'Keep it in my Google Drive']); await page.waitForSelector('a#from-drive'); assert.equal(await page.getAttribute('#from-drive', 'href'), '/login/drive/'); assert.equal(await page.locator('#google').count(), 0, 'for everybody since v0.2.53')
         assert.deepEqual(await page.locator('input[name=ends]').evaluateAll(l => l.map(i => [i.value, i.checked])), [['never', true], ['day', false], ['tab', false]])
         assert.match(await page.textContent('#ends-says'), /only what was made in the persona goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
         assert.equal(await page.innerText('#leaves-says'), 'Your key is kept in this browser in a form that can be copied out, so that your persona can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.')          // security's words, where an identity is made (605)
@@ -41,7 +41,7 @@ describe('Your Send: accounts of just this browser', () => {
         const risks = await page.innerText('#what-can-go-wrong'); for (const r of [/bad browser extension/, /delete it if others use this browser/, /Google can read it/, /loses it, for good/, /nothing can switch it off/]) assert.match(risks, r)
         await look(page, 'login-ways-390'); await page.click('#start'); await says(page, '#progress', /Your persona is ready/)
         assert.equal(await page.evaluate(() => document.activeElement.id), 'mine'); assert.match(await page.innerText('#line'), /^In this browser, until you remove it\. Made on /)
-        assert.equal(await page.getAttribute('#send-first', 'href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['People', 'Sent', 'Keys', 'Where this is kept'])
+        assert.equal(await page.getAttribute('#send-first', 'href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['People', 'Sent', 'Keys', 'Where this is kept', 'Google Drive'])
         const [a] = await accounts(page); assert.equal(a.ends, 'never'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), a.id)
         assert.match(a.name, /^\S+ \S+$/, 'a made-up name'); assert.equal(await page.innerText('#mine'), a.name); assert.equal(await page.inputValue('#identity-name'), a.name)          // #605
         assert.equal(await page.innerText('#sign-out-says'), 'Signing out keeps this persona in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this persona.'); assert.doesNotMatch(await page.innerText('#login'), /eight words|recovery code|passkey/i)
