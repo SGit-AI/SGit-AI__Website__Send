@@ -49,8 +49,8 @@ test('a send: one file.sent for each file (at most a fixed number), and one size
     } finally { Object.assign(WAIT, was); delete globalThis.SGObs }
 })
 
-test('with an sg-obs that has no alone() yet, as before: one step and its band, and nothing for a picture', () => {
+test('with an sg-obs that has no alone(), nothing at all: never a file step through event(), which carries the visitor number', () => {
     const got = []; globalThis.SGObs = { event: (n, v) => { got.push([n, v]); return true } }
-    countSent({ files: [file('a.pdf')], bytes: 5 * MB, way: 'direct' }); assert.equal(countSent({ files: [file('b.png')], bytes: 10, way: 'picture' }), false)
-    assert.deepEqual(got, [['file.sent', '1mb-10mb']]); delete globalThis.SGObs
+    assert.equal(countSent({ files: [file('a.pdf')], bytes: 5 * MB, way: 'direct' }), false); assert.equal(countSent({ files: [file('b.png')], bytes: 10, way: 'picture' }), false)
+    assert.deepEqual(got, []); delete globalThis.SGObs
 })

@@ -1,0 +1,293 @@
+/* feedback/page.mjs, with its comments: website/assets/feedback/page.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
+import { drawer } from './framed.mjs'          // first: in a frame of another site nothing after it runs
+import { loadApi } from '../app/api.js'
+import { $, h, button, copy, status } from '../app/ui.js'
+import { current, start } from '../app/accounts.mjs'
+import { myKeys } from '../app/keystore.js'
+import { firstKey } from '../app/mykey.js'
+import { takeNote } from '../secret/pass-on.mjs'
+import { given, filesIn, mayHold, fromData } from '../secret/given.mjs'
+import * as U from './setup.mjs'
+import * as E from './envelope.mjs'
+import * as A from './answers.mjs'
+import { asksForm, briefCard, saidWords } from './asks.mjs'
+
+const tell = what => window.parent.postMessage(what, location.origin)
+if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
+const fetched = window.fetch.bind(window), READ = `${U.HOSTS[0]}/api/vault/read/${A.VAULT}/`; window.fetch = (at, how) => String(at?.url ?? at).startsWith(READ) ? fetched(at, { ...how, redirect: 'error' }) : fetched(at, how)
+const box = $('#feedback'), send = await loadApi(), at = new URLSearchParams(location.search).get('on') ?? '/'
+const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
+const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
+const DB = 'feedback', FIRST = 'send.sgit.ai.feedback-sent'
+
+function db(name) { return new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(DB); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }) }
+const ask = req => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error) })
+async function answerKeys(account) {
+    const d = await db(account.keys + '.feedback'), at = mode => d.transaction(DB, mode).objectStore(DB)
+    try { let k = await ask(at('readonly').get('answers-keys')); if (!k) { k = await A.makeKeys(); await ask(at('readwrite').add(k, 'answers-keys')).catch(async () => { k = await ask(at('readonly').get('answers-keys')) }) } return k } finally { d.close() }
+}
+async function signer(account, make = false) {
+    const d = await db(account.keys + '.feedback')
+    try {
+        let k = await ask(d.transaction(DB).objectStore(DB).get('signer'))
+        if (!k && make) { k = await E.makeSigner(); await ask(d.transaction(DB, 'readwrite').objectStore(DB).put(k, 'signer')) }
+        return k ?? null
+    } finally { d.close() }
+}
+async function pictureStore(account) {
+    const run = async (mode, f) => { const d = await db(account.keys + '.feedback'); try { return await ask(f(d.transaction(DB, mode).objectStore(DB))) } finally { d.close() } }
+    let key = await run('readonly', s => s.get('pictures-key')); if (!key) { key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); await run('readwrite', s => s.put(key, 'pictures-key')) }
+    const bound = name => new TextEncoder().encode(`send.sgit.ai feedback picture ${name}`)
+    return {
+        async put(name, { type, bytes }) { const iv = crypto.getRandomValues(new Uint8Array(12)); const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: bound(`${name} ${type}`) }, key, bytes); await run('readwrite', s => s.put({ type, iv, data }, 'pic ' + name)) },
+        async get(name) { const r = await run('readonly', s => s.get('pic ' + name)); return r ? { type: r.type, bytes: new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.iv, additionalData: bound(`${name} ${r.type}`) }, key, r.data)) } : null },
+        drop: name => run('readwrite', s => s.delete(IDBKeyRange.bound('pic ' + name, 'pic ' + name + '\uffff'))),
+    }
+}
+const keptOf = account => { try { return JSON.parse(account.storage.getItem(U.KEY)) } catch { return null } }
+
+async function offer(setup) {
+    const says = h('p', { class: 'progress', role: 'status', id: 'fb-says' }), was = current() && keptOf(current()), change = !!was && was.to?.fingerprint !== setup.to.fingerprint
+    const yes = button(change ? 'Change it' : 'Set it up', async () => {
+            try {
+                let account = current()
+                if (account && !account.keys) return status(says, 'A persona of this tab cannot keep the key of this device. Start a persona that stays, in the User area, and give the picture again.', 'error')
+                const fresh = !account; if (fresh) { start('never', { name: (await import('../app/made-up-name.mjs')).madeUpName() }); account = current() }          // with a made-up name, as in the user area
+                await signer(account, true); account.storage.setItem(U.KEY, U.kept(setup)); localStorage.setItem(U.ON, '1')
+                if (fresh) return location.reload()          // the modules of this page asked who one is before there was an identity: its keys are found from the next load on
+                write(account)
+            } catch (e) { status(says, e.message, 'error') }
+        }, change ? 'secondary' : '', { id: 'fb-yes' }), no = button('No', () => { box.replaceChildren(h('p', {}, change ? 'Nothing was changed.' : 'Nothing was kept.')) }, change ? '' : 'secondary', { id: 'fb-no' })
+    box.replaceChildren(h('h2', {}, change ? `Change it to ${setup.to.label || 'a reader with no name'}?` : 'Set up feedback on this device?'),
+        change ? h('p', { id: 'fb-was' }, 'What you write now goes to ', h('strong', {}, was.to?.label || 'a reader with no name'), ', with the key ', h('code', {}, String(was.to?.fingerprint ?? '')), '.') : '',
+        h('p', { id: 'fb-to' }, 'What you write goes to whoever made this picture. ', setup.to.label ? ['They call themselves ', h('strong', {}, setup.to.label), '. '] : 'They give no name. ', 'We cannot check that. It is encrypted for their key alone: ', h('code', { id: 'fb-key' }, setup.to.fingerprint), '.'),
+        h('p', { class: 'row-actions' }, ...change ? [no, ' ', yes] : [yes, ' ', no]), says,
+        h('details', { class: 'under' }, h('summary', {}, 'About this'), h('p', {}, current() ? 'It is kept in a persona of this browser.' : 'This starts a persona of this browser, with one press, and keeps it there.')))
+    ;(change ? no : yes).focus?.()
+}
+
+const KEPT = 'send.sgit.ai.feedback-kept', MOST_SENT = 100, MOST = 5
+let memoryChanged = () => {}
+async function memory(account) {
+    const key = (await myKeys.list())[0] ?? await firstKey(send), { publicKey } = await send.keys.readPublicKey(key.publicText), raw = account.storage.getItem(KEPT)
+    let has = { sent: [], draft: '' }, lost = false, last = Promise.resolve()
+    if (raw) try { has = { ...has, ...JSON.parse((await send.secret.open(send.secret.fromText(raw), { privateKey: key.privateKey })).text) } } catch { lost = true }          // the key was deleted, and a new one made
+    const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(has); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))) } catch (e) { console.warn('not kept', e.code ?? e.name) } }) }
+    addEventListener('storage', async e => {
+        if (!e.newValue || !(e.key === KEPT || e.key?.endsWith(`${account.id}/${KEPT}`))) return
+        try { const new_ = JSON.parse((await send.secret.open(send.secret.fromText(e.newValue), { privateKey: key.privateKey })).text), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]
+            if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers })          // and the answers that it got
+            has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
+    })
+    return { has, save, lost }
+}
+const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
+async function fit(file) {
+    if (file.type === 'image/png' && file.size > E.LIMITS.image && await (await import('../secret/photo-data.mjs')).carries(file)) throw new Error('This picture has files in it and is larger than 3 MB, the most that a message takes. Made smaller, it would lose them. Send it on the page Send.')
+    if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) { const r = await (await import('../secret/photo-data.mjs')).strip(file).catch(() => null), clean = r?.carries ? file : r && !r.unchanged ? r.removed?.length ? r.blob : file : null; if (clean) return { type: file.type, bytes: new Uint8Array(await clean.arrayBuffer()) } }
+    const map = await createImageBitmap(file).catch(() => { throw new Error('This is not a picture that this browser can read.') }), c = document.createElement('canvas')
+    for (const longest of [4000, 2600, 1600]) {
+        const k = Math.min(1, longest / Math.max(map.width, map.height)); c.width = Math.round(map.width * k); c.height = Math.round(map.height * k); c.getContext('2d').drawImage(map, 0, 0, c.width, c.height)
+        const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .88)); if (b && b.size <= E.LIMITS.image) { map.close(); return { type: b.type, bytes: new Uint8Array(await b.arrayBuffer()) } }
+    }
+    throw new Error('This picture is too large, also when we make it smaller.')
+}
+
+async function small(image) {
+    const map = await createImageBitmap(new Blob([image.bytes], { type: image.type })), k = Math.min(1, 240 / Math.max(map.width, map.height)), c = document.createElement('canvas')
+    c.width = Math.max(1, Math.round(map.width * k)); c.height = Math.max(1, Math.round(map.height * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(map, 0, 0, c.width, c.height); map.close(); return c.toDataURL('image/jpeg', .6)
+}
+
+const made = { log: [], next: [] }
+const fresh = where => { for (const u of made[where]) URL.revokeObjectURL(u); made[where] = [] }
+function shownFrom(where, text) { const u = URL.createObjectURL(fromData(text) ?? new Blob()); made[where].push(u); return u }
+
+const STATE = { sending: 'Sending\u2026', failed: 'Not sent. It is still here', server: 'On the server' }, ANSWERED = { read: 'Read', working: 'Working on it', needs: 'Needs you', done: 'Done', no: 'Not planned' }, ISSUES = 'https://github.com/SovereignWebsite/Issues__Send/issues/', EVERY = 20_000
+async function write(account) {
+    const kept = keptOf(account), me = kept && await signer(account)
+    if (!kept || !me) return box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.'))
+    const setup = await U.read(U.text({ ...kept, bundle: { ...kept.to } })), who = setup.to.label || 'A reader with no name', device = await E.signerOf(me.publicKey), mem = await memory(account), store = await pictureStore(account).catch(() => null)          // with no store everything works as before, but a picture is only small
+    const text = h('textarea', { id: 'fb-text', rows: '3', maxlength: String(E.LIMITS.text), placeholder: 'Write, or paste a picture', 'aria-label': 'Your message' }), says = h('p', { class: 'progress', role: 'status', id: 'fb-says' })
+    const log = h('div', { id: 'fb-log', class: 'fb-log', role: 'log', 'aria-label': `What you wrote to ${who}`, tabindex: '0' }), whole = new Map(), shown = new Map()          // whole: the pictures of what is not sent yet, in this page only; shown: which details are open
+    text.value = mem.has.draft; let soon = 0
+    const pagesNow = () => { const p = mem.has.pages ?? []; return p.includes(on) ? p : [...p, on].slice(-8) }, aboutNow = h('span', { class: 'muted', id: 'fb-on' }), about = () => { aboutNow.textContent = `About ${pagesNow().join(', ')}` }
+    const draft = () => { clearTimeout(soon); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
+    text.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(draft, 300) }); addEventListener('visibilitychange', () => { if (document.hidden && text.value !== mem.has.draft) draft() })
+    text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click() } })
+    for (const m of mem.has.sent) if (m.state === 'sending') { m.state = 'failed'; m.why = 'The page was closed while it was on its way.' }
+
+    let pictures = []; for (const p of mem.has.next ?? []) { const image = await store?.get(`next-${p.name}`).catch(() => null); if (image) pictures.push({ ...p, image }) }
+    const keepNext = () => mem.save({ next: pictures.map(({ name, thumb }) => ({ name, thumb })), pages: text.value || pictures.length ? pagesNow() : [] }), thumbs = h('ul', { class: 'fb-pictures', id: 'fb-pictures', 'aria-label': 'Your pictures' })
+    const input = h('input', { type: 'file', id: 'fb-picture', accept: 'image/*', multiple: true, class: 'fb-file', tabindex: '-1', 'aria-label': 'Add pictures' })
+    const drawPictures = () => { fresh('next'); thumbs.replaceChildren(...pictures.map((p, i) => h('li', {}, seen(shownFrom('next', p.thumb), `Picture ${i + 1}`, () => p.image), button('Remove', () => { pictures = pictures.filter(x => x !== p); keepNext(); store?.drop(`next-${p.name}`); drawPictures(); add.focus() }, 'secondary', { 'aria-label': `Remove picture ${i + 1}` })))) }
+    let taking = Promise.resolve(), waiting = 0
+    const wait = () => { let li = thumbs.querySelector('.fb-adding'); if (!waiting) return li?.remove(); if (!li) thumbs.append(li = h('li', { class: 'fb-adding', role: 'status' })); li.textContent = waiting === 1 ? 'Adding your picture\u2026' : `Adding ${waiting} pictures\u2026` }
+    const take = files => { if (!files.length) return taking; waiting += files.length; status(says, ''); wait(); return taking = taking.then(() => takeNow(files)).catch(() => {}) }
+    async function takeNow(files) {
+        for (const f of files) {
+            try {
+                if (pictures.length >= MOST) { status(says, `${MOST} pictures go with one message. Send this one, and then write the next.`, 'error'); continue }
+                const image = await fit(f), p = { image, thumb: await small(image), name: newId().slice(0, 12) }, last = pictures.at(-1)?.image
+                if (last && last.bytes.length === image.bytes.length && last.bytes.every((b, i) => b === image.bytes[i])) { status(says, 'This picture is there already.'); continue }
+                pictures.push(p); if (store) await store.put(`next-${p.name}`, image).catch(() => {})
+            } catch (e) { status(says, e.message, 'error') } finally { waiting--; drawPictures(); wait() }
+        }
+        keepNext()
+    }
+    input.addEventListener('change', () => { const files = [...input.files]; input.value = ''; take(files) })
+    const add = button('Add a picture', () => input.click(), 'secondary', { id: 'fb-add' })
+    const paste = navigator.clipboard?.read && button('Paste', async () => { paste.disabled = true; status(says, 'Reading what you copied\u2026'); try { const got = await (await import('../app/clip.js')).copied(); got.files.length ? await take(got.files) : got.text ? (text.setRangeText(got.text, text.selectionStart, text.selectionEnd, 'end'), draft(), status(says, ''), text.focus()) : status(says, 'There is nothing to paste.', 'error') } catch { status(says, 'This browser did not let the page read what you copied. Click into the box, and press Ctrl or Cmd and V.', 'error') } finally { paste.disabled = false } }, 'secondary', { id: 'fb-paste' })
+    const over = on => box.classList.toggle('fb-over', on)
+    document.addEventListener('paste', e => { const g = given(e.clipboardData); if (!g.files.length && !g.images.length) return; e.preventDefault(); filesIn(g).then(take) })
+    document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, e.target === text)) { e.preventDefault(); over(true) } }); document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false) })
+    document.addEventListener('drop', e => { over(false); const g = given(e.dataTransfer); if (g.files.length || g.images.length) { e.preventDefault(); filesIn(g).then(take) } else if (e.target !== text) e.preventDefault() })
+
+    const seen = (src, alt, get) => h('button', { type: 'button', class: 'fb-see', 'aria-label': `${alt}. Show it large`, onclick: async e => { const at = e.currentTarget; large(src, alt, await Promise.resolve(get()).catch(() => null), at) } }, h('img', { src, alt: '' }))
+    function large(src, alt, image, back) {
+        const url = image && URL.createObjectURL(new Blob([image.bytes], { type: image.type })), says = h('p', { class: 'muted' }), img = h('img', { src: url || src, alt, onload: () => { says.textContent = image ? `${img.naturalWidth} × ${img.naturalHeight} pixels, ${Math.ceil(image.bytes.length / 1024)} KB, ${image.type.replace('image/', '').toUpperCase()}` : 'Only this small copy is kept in this browser.' } })
+        const d = h('dialog', { class: 'fb-large', 'aria-label': alt }, h('p', { class: 'row-actions' }, document.fullscreenEnabled && url ? button('Full screen', () => img.requestFullscreen().catch(() => {}), 'secondary') : '', button('Close', () => d.close(), '', { autofocus: true })), img, says)
+        d.addEventListener('close', () => { d.remove(); if (url) URL.revokeObjectURL(url); if (back.isConnected) back.focus() }); d.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation() }); d.addEventListener('click', e => { if (e.target === d) d.close() }); box.append(d); d.showModal()
+    }
+
+    const time = at => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), day = at => new Date(at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+    function details(m) {
+        const deep = shown.get(m.id) === 'all', pick = (words, value) => h('button', { type: 'button', class: 'fb-pick', 'aria-pressed': String(shown.get(m.id) === value), onclick: () => { shown.set(m.id, value); draw(m.id) } }, words)
+        return h('div', { class: 'fb-details' }, h('ol', { class: 'fb-steps' }, (m.steps ?? []).map(([words, at, more, bad]) => h('li', { class: bad ? 'failed' : at ? 'done' : 'going' }, words, at ? h('span', { class: 'muted' }, ' ' + time(at)) : '', deep && more ? h('code', {}, more) : '')), m.state !== 'server' ? '' : answersTo(m).length ? answersTo(m).map(a => h('li', { class: 'done' }, ANSWERED[a.state], h('span', { class: 'muted' }, ' ' + time(a.at)))) : h('li', { class: 'waits' }, 'Not known yet whether it was read')),
+            h('p', { class: 'row-actions' }, pick('Steps', 'steps'), pick('Everything', 'all')))
+    }
+    function bubble(m) {
+        const copyIt = button('Copy the words', () => copy(m.text, copyIt), 'fb-link'), open = shown.has(m.id)
+        return h('article', { class: 'fb-message', 'data-id': m.id, 'data-state': m.state }, h('div', { class: 'fb-bubble' }, h('p', { class: 'fb-on' }, `About ${(m.pages ?? [m.on]).join(', ')}`), h('p', { class: 'fb-words' }, m.text), m.thumbs?.length ? h('div', { class: 'fb-thumbs' }, m.thumbs.map((t, i) => seen(shownFrom('log', t), `Picture ${i + 1} that you sent`, () => store?.get(`${m.id}-${i}`) ?? null))) : ''),
+            h('p', { class: 'fb-state' }, h('span', {}, time(m.at)), h('strong', { 'data-answer': m.state === 'server' ? answersTo(m).at(-1)?.state : false }, m.state === 'server' && answersTo(m).length ? ANSWERED[answersTo(m).at(-1).state] : STATE[m.state]), m.state === 'failed' ? button('Send again', () => post(m), 'fb-link fb-again') : '',
+                h('button', { type: 'button', class: 'fb-link', 'aria-expanded': String(open), onclick: () => { open ? shown.delete(m.id) : shown.set(m.id, 'steps'); draw(m.id) } }, open ? 'Hide details' : 'Details')),
+            m.state === 'failed' && m.why ? h('p', { class: 'fb-why' }, m.why) : '',
+            open ? [details(m), h('p', { class: 'fb-state' }, copyIt, m.state === 'sending' ? '' : button('Forget it here', () => { whole.delete(m.id); store?.drop(m.id); mem.save({ sent: mem.has.sent.filter(x => x !== m) }); draw() }, 'fb-link'))] : '')
+    }
+    function draw(stay) {
+        const y = log.scrollTop, at = log.contains(document.activeElement) && document.activeElement.closest('.fb-asks') ? document.activeElement : null, list = [...mem.has.sent, ...(mem.has.answers ?? []).filter(a => a.text || a.tasks || a.ask || a.pictures || a.brief || a.asks)].sort((a, b) => a.at - b.at); let last = ''; fresh('log')
+        log.replaceChildren(...!list.length ? [h('p', { class: 'fb-empty muted' }, mem.lost ? 'What you wrote before was encrypted with a key that is no longer here.' : `Tell ${who} what you saw. It is encrypted for them alone, and you keep it here, encrypted with your key.`)]
+            : list.flatMap(m => { const d = day(m.at), new_ = d !== last; last = d; return [new_ && h('p', { class: 'fb-day muted' }, d), m.n ? reply(m) : bubble(m)].filter(Boolean) }))
+        log.scrollTop = stay || at ? y : log.scrollHeight; if (at?.isConnected) at.focus({ preventScroll: true })          // whoever is writing an answer stays there
+        if (stay) log.querySelector(`[data-id="${stay}"] [aria-expanded]`)?.focus({ preventScroll: true })
+    }
+
+    async function part(m, words, image) {
+        const step = (words, more) => { const s = [words, 0, more]; m.steps.push(s); draw(m.id); return s }, done = (s, more) => { s[1] = Date.now(); if (more) s[2] = more; draw(m.id) }
+        const r = E.record({ on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: words, image, ...m.sent ? {} : { id: m.id, now: m.at, answers: mem.has.read ? null : await answerKeys(account).then(k => A.publicText(k.publicKey), () => null), choice: m.choice ?? null, reply: m.reply ? A.cleanReply(m.reply) : null } }), first = !account.storage.getItem(FIRST)
+        const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
+        const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
+        done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
+        const there = step('Bringing it to the server', `POST ${setup.endpoint}, the feedback lane. The server cannot read it`)
+        const res = await fetch(`${setup.endpoint}/api/vault/append/write/${setup.vault}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ append_token: setup.token, payload }) }).catch(() => { throw new Error('The server did not answer. Try again in a moment.') })
+        if (!res.ok || !(await res.json().catch(() => ({}))).ok) throw new Error(res.status === 404 ? 'The server did not take it: this device may need a new picture.' : `The server did not take it (${res.status}). Try again in a moment.`)
+        there[0] = 'The server has it'; done(there); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1
+    }
+    async function post(m) {
+        const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})
+        try {
+            if (!m.sent) await part(m, m.reply ? `Answers to ${m.reply.n}.` : m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : m.pages?.length > 1 ? `${m.text}\n\nPages: ${m.pages.join(' ')}` : m.text, images[0] ?? null)
+            for (; m.sent < images.length;) await part(m, `Picture ${m.sent + 1} of ${images.length}, for the message ${m.id}.`, images[m.sent])
+            if ((m.thumbs?.length ?? 0) > (m.went ?? 0)) m.steps.push(['Not all of the pictures went along: they were only in the page that was closed', Date.now(), '', true])
+            m.state = 'server'; whole.delete(m.id)
+        } catch (e) { m.state = 'failed'; m.why = `${e.message}${m.sent ? ' The words are there, and not all of the pictures.' : ''}`; const s = m.steps.at(-1); if (s && !s[1]) { s[1] = Date.now(); s[3] = true } }
+        await mem.save({}); draw(shown.has(m.id) ? m.id : undefined)
+    }
+    const answersTo = m => (mem.has.answers ?? []).filter(a => a.re.includes(m.id))
+    function reply(a) {
+        const picked = mem.has.picked?.[a.ask?.id], tasks = a.tasks?.length ? h('ul', { class: 'fb-tasks' }, a.tasks.map(t => h('li', { 'data-state': t.state }, h('span', {}, t.text), ' ', h('small', {}, ANSWERED[t.state], t.issue ? [', ', h('a', { href: ISSUES + t.issue, target: '_blank', rel: 'noopener noreferrer' }, `#${t.issue}`)] : '', t.version ? `, ${t.version}` : '')))) : ''
+        return h('article', { class: 'fb-message fb-answer', 'data-n': String(a.n) }, h('div', { class: 'fb-bubble' }, a.text ? h('p', { class: 'fb-words' }, a.text) : '', tasks,
+            a.pictures?.length ? h('div', { class: 'fb-thumbs' }, a.pictures.map((p, i) => p.thumb ? seen(shownFrom('log', p.thumb), p.alt || `Picture ${i + 1} from ${who}`, () => store?.get(`answer-${a.n}-${i}`) ?? null) : h('p', { class: 'muted' }, 'A picture that did not come.'))) : '',
+            a.ask ? h('fieldset', { class: 'fb-ask' }, h('legend', {}, a.ask.text), picked !== undefined ? h('p', {}, 'You chose: ', h('strong', {}, a.ask.choices[picked]), '.') : h('p', { class: 'row-actions' }, a.ask.choices.map((c, i) => button(c, () => choose(a, i), i ? 'secondary' : '')))) : '',
+            a.brief ? briefCard(a.brief, a.brief.thumb && seen(shownFrom('log', a.brief.thumb), `Debrief ${a.brief.number}`, () => original(a)), () => original(a), at => view(a, at)) : '', a.asks || a.brief ? form(a) : ''),
+            h('p', { class: 'fb-state' }, h('span', {}, time(a.at)), h('strong', { 'data-answer': a.state }, ANSWERED[a.state])))
+    }
+    async function original({ n, brief }, v) {
+        const had = await store?.get(`answer-${n}-brief`).catch(() => null); if (had) return had
+        if (!v) { await send.vault.ready(); v = await send.vault.openReadOnly(send.vault.client({ endpoint: setup.endpoint }), mem.has.read) }
+        const got = await A.openBrief(brief, new Uint8Array(await send.vault.readFile(v, A.PICTURES, brief.name + '.bin'))); if (!store) return got
+        await store.put(`answer-${n}-brief`, got).catch(() => {}); for (const old of (mem.has.answers ?? []).filter(a => a.brief && a.n !== n).slice(0, -4)) store.drop(`answer-${old.n}-brief`)
+        return got
+    }
+    async function sendReply(a, reply) {
+        const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: saidWords(a, reply), reply, thumbs: [], sent: 0, state: 'sending', steps: [] }, { [a.n]: _, ...saying } = mem.has.saying ?? {}
+        await mem.save({ sent: [m, ...mem.has.sent], saying, said: { ...mem.has.said, [a.n]: reply.picks.length || reply.notes.length ? 'You answered.' : 'You said that you have seen it.' } }); text.focus(); post(m)
+    }
+    const views = new Map()
+    async function view(a, back) {
+        const had = views.get(a.n); if (had) return had.showModal()
+        const { bytes } = await original(a), place = h('div', { class: 'fb-view-in' }), wrong = h('p', { class: 'progress error', role: 'status' }), d = h('dialog', { class: 'fb-view', 'aria-label': `Debrief ${a.brief.number}: ${a.brief.title}` }, h('p', { class: 'row-actions' }, h('strong', {}, `Debrief ${a.brief.number}`), button('Close', () => d.close(), 'secondary')), wrong, place)
+        const onReply = mem.has.said?.[a.n] ? null : async r => {
+            if (mem.has.said?.[a.n]) return d.close(); const reply = { n: a.n, sum: a.brief.sum, seen: true, picks: [...(forms.get(a.n)?.picks() ?? []), ...r.picks], notes: r.notes }          // with what was answered in the conversation already
+            try { A.cleanReply(reply) } catch { return status(wrong, 'This is too much for one message. Make it a little shorter.', 'error') }
+            views.delete(a.n); d.close(); d.remove(); await sendReply(a, reply)
+        }
+        d.addEventListener('close', () => { if (back.isConnected) back.focus() }); d.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation() }); box.append(d); d.showModal(); views.set(a.n, d)
+        try { (await (await import('../briefing/in-frame.mjs')).inFrame(place, new Blob([bytes]), { onReply })).focus() } catch (e) { views.delete(a.n); d.close(); d.remove(); throw e }
+    }
+    const forms = new Map()
+    function form(a) {
+        const said = mem.has.said?.[a.n]; if (said) { forms.delete(a.n); return h('p', { class: 'fb-said' }, said) }
+        if (!forms.has(a.n)) forms.set(a.n, asksForm({ answer: a, kept: mem.has.saying?.[a.n], keep: picks => mem.save({ saying: { ...mem.has.saying, [a.n]: picks } }), go: reply => sendReply(a, reply) }))
+        return forms.get(a.n)
+    }
+    async function choose(a, pick) {
+        const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: `My choice: ${a.ask.choices[pick]}`, choice: { ask: a.ask.id, pick }, thumbs: [], sent: 0, state: 'sending', steps: [] }
+        await mem.save({ sent: [m, ...mem.has.sent], picked: { ...mem.has.picked, [a.ask.id]: pick } }); text.focus(); post(m)
+    }
+    const way = h('section', { class: 'fb-way', id: 'fb-way', 'aria-label': 'Answers' }), waySays = h('p', { class: 'progress', role: 'status', id: 'fb-way-says' })
+    const gift = h('input', { type: 'file', id: 'fb-gift', accept: 'image/*', class: 'fb-file', tabindex: '-1', 'aria-label': 'The picture for answers', onchange: () => { const f = gift.files[0]; gift.value = ''; if (f) takeGift(f) } })
+    async function takeGift(file) {
+        status(waySays, 'Looking at the picture\u2026')
+        try {
+            const { inPicture } = await import('../app/picture.js'), found = await inPicture(file).catch(() => { throw new Error('This is not the picture for answers.') }); if (found.kind !== 'secret') throw new Error('This is not the picture for answers.')
+            const opened = await send.secret.open(found.bytes, { privateKey: (await answerKeys(account)).privateKey }).catch(() => { throw new Error('This picture is for another browser. Ask for a new one here.') })
+            await mem.save({ read: A.readGift(opened.text, setup.to.fingerprint) }); status(waySays, ''); drawWay(); check(true)
+        } catch (e) { status(waySays, e.message, 'error') }
+    }
+    const clock = at => new Date(at).toDateString() === new Date().toDateString() ? time(at) : `${day(at)}, ${time(at)}`
+    function drawWay() {
+        const has = mem.has, asked = has.sent.some(m => m.wantsAnswers), looked = has.looked
+        if (has.read) return way.replaceChildren(h('p', {}, looked ? [`${who} looked at `, h('strong', {}, clock(looked.at)), looked.next > Date.now() ? `, and looks again at about ${clock(looked.next)}.` : '.'] : 'Answers come here.'), button('Refresh', () => check(true), 'fb-link', { id: 'fb-refresh' }), waySays)
+        way.replaceChildren(h('p', {}, asked ? `You asked ${who} for answers. They give you a picture that opens only in this browser. Paste it or choose it here.` : `Answers can come here too. Ask ${who}, and you get a picture that opens only in this browser.`),
+            h('p', { class: 'row-actions' }, asked ? '' : button('Ask for answers', async () => { const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: 'Please send your answers here.', wantsAnswers: true, thumbs: [], sent: 0, state: 'sending', steps: [] }; await mem.save({ sent: [m, ...mem.has.sent] }); drawWay(); post(m) }, '', { id: 'fb-ask-answers' }),
+                navigator.clipboard?.read ? button('Paste the picture', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files[0] ? takeGift(got.files[0]) : status(waySays, 'There is no picture to paste.', 'error') } catch { status(waySays, 'This browser did not let the page read what you copied. Choose the picture.', 'error') } }, 'secondary', { id: 'fb-paste-gift' }) : '', button('Choose the picture', () => gift.click(), 'secondary', { id: 'fb-choose-gift' })), gift, waySays)
+    }
+    let checking = false
+    async function check(byHand) {
+        if (!mem.has.read || checking || !byHand && (document.hidden || !innerWidth)) return
+        checking = true; if (byHand) status(waySays, 'Looking for answers\u2026')
+        try {
+            await send.vault.ready(); const v = await send.vault.openReadOnly(send.vault.client({ endpoint: setup.endpoint }), mem.has.read), last = mem.has.last ?? 0, files = (await send.vault.listFolder(v, A.FOLDER)).map(f => /^(\d{8})\.txt$/.exec(f.name)).filter(Boolean).map(f => [Number(f[1]), f[0]]).filter(([n]) => n > 0).sort((a, b) => a[0] - b[0])
+            if (last && (files.at(-1)?.[0] ?? 0) < last) throw new Error('The server gave an older list of answers than before. What you have stays.')
+            const keys = files.at(-1)?.[0] > last ? await answerKeys(account) : null, known = new Set(mem.has.sent.map(m => m.id)); let wrong = 0, fresh_ = 0
+            for (const [n, name] of files.filter(([n]) => n > last).slice(-100)) {
+                let a; try { a = await A.open({ send, payload: await send.vault.readText(v, A.FOLDER, name), keys, signKey: setup.to.signKey, device }); if (a.n !== n) throw new Error('its number') } catch { wrong++; continue }
+                const re = a.re.filter(id => known.has(id)), more = { last: n, looked: { at: a.at, next: a.next } }
+                if (a.re.length && !re.length) { await mem.save(more); continue }          // about messages that are not here any more
+                const pictures = a.pictures && await Promise.all(a.pictures.map(async (p, i) => { try { const image = await A.openPicture(p, new Uint8Array(await send.vault.readFile(v, A.PICTURES, p.name + '.bin'))); await store?.put(`answer-${n}-${i}`, image); return { alt: p.alt, thumb: await small(image) } } catch { return { alt: p.alt } } }))
+                await mem.save({ ...more, answers: [...(mem.has.answers ?? []), { n, at: a.at, re, state: a.state, text: a.text, tasks: a.tasks, ask: a.ask, asks: a.asks, brief: a.brief && { ...a.brief, thumb: await original(a, v).then(small).catch(() => null) }, pictures }].slice(-200) }); fresh_++
+            }
+            if (fresh_) draw(); drawWay(); status(waySays, wrong ? 'Something in the vault did not come from the one you write to, so it is not shown.' : byHand && !fresh_ ? 'Nothing new.' : '', wrong ? 'error' : '')
+        } catch (e) { if (byHand) status(waySays, /older list/.test(e.message) ? e.message : 'No answer from the server. Try again in a moment.', 'error') } finally { checking = false }
+    }
+
+    const go = button('Send', async () => {
+        await taking; const words = text.value.trim() || (pictures.length ? 'A picture.' : ''); if (!words) { status(says, 'Write something, or add a picture.', 'error'); return text.focus() }
+        const m = { id: newId(), at: Date.now(), on, pages: pagesNow(), to: setup.to.fingerprint, text: words, thumbs: pictures.map(p => p.thumb), sent: 0, state: 'sending', steps: [] }
+        whole.set(m.id, pictures.map(p => p.image)); if (store) for (const [i, p] of pictures.entries()) { await store.put(`${m.id}-${i}`, p.image).catch(() => {}); store.drop(`next-${p.name}`) }
+        for (const old of mem.has.sent.slice(MOST_SENT - 1)) store?.drop(old.id)
+        pictures = []; drawPictures(); text.value = ''; clearTimeout(soon); status(says, ''); await mem.save({ sent: [m, ...mem.has.sent], draft: '', next: [], pages: [] }); about(); text.focus(); post(m)
+    }, '', { id: 'fb-send' })
+    box.classList.add('fb-chat')
+    box.replaceChildren(h('header', { class: 'fb-who' }, h('span', { class: 'fb-face', 'aria-hidden': 'true' }, who[0].toUpperCase()), h('h2', {}, who), drawer ? '' : h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), way, log,
+        h('div', { class: 'fb-write' }, thumbs, text, input, h('p', { class: 'row-actions' }, go, add, paste || '', aboutNow), h('p', { class: 'muted', id: 'fb-hint' }, 'The place, the time and the phone in a photo do not go along.'), says),
+        h('details', { class: 'under', id: 'fb-about' }, h('summary', {}, 'What goes along, and who reads it'), h('p', {}, 'Your words and pictures, the pages that stand under the box, the version of the site, and the size of your window.'),
+            h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.')))
+    memoryChanged = () => { draw(); drawWay() }; about(); drawPictures(); drawWay(); draw()
+    check(true); setInterval(check, EVERY); addEventListener('visibilitychange', () => { if (!document.hidden) check() })
+}
+
+const note = drawer ? null : takeNote(['feedback'])          // the drawer shares the notes of this tab with the page beside it: one that is there is for that page
+if (note) { try { offer(await U.read(note.sealed)) } catch (e) { box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong' }, e.message)) } }
+else { const account = current(); if (account) await write(account); else box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.')) }
+if (drawer) tell('fb-ready')
