@@ -274,13 +274,14 @@ for (const [lang, options] of [['English', {}], ['Portuguese', { locale: 'pt-PT'
 
 // ---------- with no connection (Issues__Send #749): a page that is open already reads a secret, shown in its hidden frame of the page for secrets ----------
 const old = async name => ({ name, mimeType: 'image/jpeg', buffer: await readFile(new URL(`./old-pictures/${name}`, import.meta.url)) })
-test('with no connection, a secret opens in the frame of the page for secrets, which asked nothing before it was shown; the text is never on /open/ itself', async () => {
-    const v = await visitor(), { page } = v, early = []
+test('with no connection, a secret opens in the frame of the page for secrets, which asked nothing before it was shown; the text is never on /open/ itself, and it is in sight on a phone', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, early = []
     page.on('request', r => { if (r.frame()?.name() !== '' || r.frame() !== page.mainFrame()) early.push(r.url().replace(origin, '')) })
     await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT }); assert.match(await page.innerText('#offline-ready'), /with no connection too/)
     assert.ok(early.every(u => u.startsWith('/')), `the hidden frame asks only our own host: ${early.filter(u => !u.startsWith('/')).join(' ')}`); assert.ok(!early.some(u => u.includes('/count/')), 'it counts nothing')
     await v.context.setOffline(true); await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg'))
     await page.waitForSelector('#secret-frame.shown', { timeout: WAIT }); const inside = page.frameLocator('#secret-frame')
+    await inside.locator('#read-text').waitFor({ timeout: WAIT }); const [box, text] = [await page.locator('#secret-frame').boundingBox(), await inside.locator('#read-text').boundingBox()]; assert.ok(box.y <= 100 && text.y + 20 < page.viewportSize().height, `what was opened is in sight: frame at ${box.y}, text at ${text.y}`)
     await inside.locator('#read-text').waitFor({ timeout: WAIT }); assert.match(await inside.locator('#read-text').inputValue().catch(() => inside.locator('#read-text').innerText()), /An old picture, made up/)
     assert.doesNotMatch(await page.locator('main').evaluate(m => [...m.childNodes].filter(n => n.id !== 'secret-frame').map(n => n.textContent).join(' ')), /An old picture, made up/, 'not on /open/ itself')
     assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note is gone from the tab')

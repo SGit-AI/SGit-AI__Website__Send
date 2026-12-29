@@ -111,7 +111,7 @@ function toSecretPage(words) {
     if (navigator.onLine) { status(el.prog, words); location.href = '/secret/'; return }
     const f = document.getElementById('secret-frame')
     if (!f?.dataset.ready) return status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
-    el.box.replaceChildren(); status(el.prog, ''); f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.focus()
+    el.box.replaceChildren(); status(el.prog, ''); f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })          // what was opened in sight, as on /secret/ after a change of page
 }
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
