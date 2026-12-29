@@ -2,7 +2,7 @@
 
 > A home page that asks one question at a time. Share a secret, open something you got, or send a file, in one or two taps.
 
-*Source: <https://send.sgit.ai/designs/2/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/2/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -22,7 +22,7 @@ Share a secret
 
 You type it, and your browser encrypts it. It becomes a picture. You send that in any chat.
 
-[**Whoever has the picture and a passphrase** *Say the words another way.*](/secret/share/)
+[**Whoever has both pictures** *Send them in two different chats.*](/secret/share/)
 [**One person, with their key** *You encrypt it for them.*](/use-cases/for-one-person/)
 
 Open something I got
@@ -57,7 +57,7 @@ Is it safe?
 
 ## Only the outside.
 
-We seeThe size, the time, how often it was fetched, and a scrambled form of your internet address. The kind of file, if you choose to say it.We do not seeWhat is in the file, its name, the key, or who you sent the link to.
+We seeThe size, the time, how often it was fetched, and a scrambled form of your internet address. A file type that is the same for every file.We do not seeWhat is in the file, its name, the key, or who you sent the link to.
 
 [**Who can open it?**](#who)
 [**Read all about security**](/learn/security/)
@@ -93,7 +93,7 @@ How does it work? 3 of 3
 
 ## You hand over the key.
 
-For a file, send the link or show the code. For a secret, send the picture in any chat, and say the passphrase another way.
+For a file, send the link or show the code. For a secret, send the picture in any chat.
 
 [**Share a secret**](#share)
 [**Read the long answer**](/learn/)

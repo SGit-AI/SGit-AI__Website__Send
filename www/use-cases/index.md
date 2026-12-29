@@ -2,7 +2,7 @@
 
 > What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 
-*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,15 +12,15 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 ## Send a password or a secret
 
-- [**Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.*Free*](/use-cases/send-a-password/)
+- [**Send a password to somebody**It goes as a picture, in any chat. Whoever has the picture can read it.*Free*](/use-cases/send-a-password/)
 
-- [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.*Free*](/use-cases/for-one-person/)
+- [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, and only they can open it.*Free*](/use-cases/for-one-person/)
 
 - [**Write to each other**Short letters as pictures, in any chat. Only the other person can read them. Compare a number once, and you know whose letters they are.*Free*](/use-cases/write-to-each-other/)
 
 - [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
-- [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
+- [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 
@@ -34,7 +34,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a file that only one person can open**You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.*Free*](/use-cases/file-for-one-person/)
 
-- [**Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.*Free*](/use-cases/security-report/)
+- [**Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.*Free*](/use-cases/security-report/)
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 

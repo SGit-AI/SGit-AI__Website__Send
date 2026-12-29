@@ -203,7 +203,7 @@ def html_to_md(fragment):
 
 # --- the script in the head ------------------------------------------------------------------------------------------
 
-STARTS = 'assets/policy.js', 'assets/boot.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js', 'assets/persona-paint.js'          # what runs before the first paint, in this order. policy.js is always the first
+STARTS = 'assets/policy.js', 'assets/boot.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js', 'assets/lang-first.js', 'assets/persona-paint.js'          # what runs before the first paint, in this order. policy.js is always the first
 
 def start_code(website, files):
     """The text of these files as one script, without the lines that are only a comment. The files stay the source, and what somebody reads."""
@@ -661,8 +661,9 @@ class Site:
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         wide = '\n<script src="/assets/wide.js" defer></script>' if re.search(r'<(table|pre)[ >]', body_html) and not page['url'].startswith(('/open/', '/secret/')) else ''          # a table or some code that is wider than the screen, with the keyboard. On those two what they have fits, and tests/test_pages.mjs says when it does not
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
+        langs = ' '.join(lang.languages(self.root)) if 'data-lang lang=' in body_html else ''; own_words = f' data-langs="{langs}"' if langs else ''          # it changes its language by itself: lang-first.js
         page_html = f'''<!doctype html>
-<html lang="en-GB"{' class="product"' if product or admin else f' class="d d{design}"' if design else ''}>
+<html lang="en-GB"{own_words}{' class="product"' if product or admin else f' class="d d{design}"' if design else ''}>
 <head>
 <meta charset="utf-8">
 {policy or f'<script type="importmap">{self.import_map()}</script>' + chr(10)}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -676,12 +677,12 @@ class Site:
 <link rel="manifest" href="/assets/app.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{html.escape(c['name'])}">
-<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:title" content="{html.escape(page['title'])}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc, page['url'])}
 {self.designs_script(page)}<script src="/assets/theme.js"></script>
-<script src="/assets/persona-paint.js"></script>
+{'<script src="/assets/lang-first.js"></script>' + chr(10) if langs else ''}<script src="/assets/persona-paint.js"></script>
 {lang.others(page['url'], self.root)}
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
@@ -809,14 +810,15 @@ class Site:
                 (out / rel).parent.mkdir(parents=True, exist_ok=True)
                 (out / rel).write_text(data, encoding='utf-8')
         self.rid = rid = versions.place(out, old)                   # one version of the code for each page (tools/versions.py)
+        previews = versions.preview_urls(out, self.cfg)
         static = self.root / 'website' / 'static'
         if static.exists():
             shutil.copytree(static, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
-            for f in static.rglob('*.html'): (out / f.relative_to(static)).write_text(versions.rewrite(f.read_text(encoding='utf-8'), rid), encoding='utf-8')
+            for f in static.rglob('*.html'): (out / f.relative_to(static)).write_text(versions.rewrite(f.read_text(encoding='utf-8'), rid, previews), encoding='utf-8')
         full = []
         for page, body, headings in rendered:
             (out / page['out']).parent.mkdir(parents=True, exist_ok=True)
-            (out / page['out']).write_text(versions.rewrite(self.chrome(page, body, headings), rid), encoding='utf-8')
+            (out / page['out']).write_text(versions.rewrite(self.chrome(page, body, headings), rid, previews), encoding='utf-8')
             twin = self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
             full.append(twin)

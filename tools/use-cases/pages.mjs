@@ -38,9 +38,21 @@ PRODUCTS.board = { wide: true, front: FREE + 'pictures: own\n', css: '<link rel=
 <section id="b-table" aria-label="The people at the table"></section>
 <section class="b-panel" id="b-desk" aria-labelledby="b-desk-title"><h2 id="b-desk-title">Your desk</h2><div id="b-tray"></div></section>
 <p class="b-note">Thistlewood Retail, its people and the event of level 4 are invented. The figures come from <a href="https://newsroom.sgit.ai/articles/inside-the-thistlewood-twin.html">the Thistlewood twin</a>, a model of that company.</p></div>` };
+// Use the form's values in a compact summary, before a file is chosen (#753).
+const form = rd('website', 'parts', 'send.html');
+function presets(id, title, zero) {
+  const select = form.match(new RegExp('<select id="' + id + '"[^>]*>([^]*?)</select>'))?.[1] ?? '';
+  const options = [...select.matchAll(/<option value="(\d+)"[^>]*>([^<]+)<\/option>/g)];
+  if (!options.length || options.length !== select.split('<option').length - 1) throw new Error('Check the choices for ' + id);
+  const values = options.map(m => m[1]).sort((a, b) => Number(a === '0') - Number(b === '0'));
+  return `<br><b>${title}</b> ` + values.map((value, i) =>
+    `<span data-${id}="${value}">${i ? ' · ' : ''}<span>${value === '0' ? zero : value}</span></span>`).join('');
+}
+const limits = presets('expires', 'Days:', 'no end date') + presets('downloads', 'Downloads:', 'unlimited');
+
 /** A file, both ways: in a picture, and in the person's own Google Drive. So this page can reach the servers that /send/ can, and no other of the use cases can. size: which way for which size, said before the choice. who: who can open it first, 'open' unless the job says otherwise; with 'person' the job has decided it, and the field for their key comes right after the file. */
 PRODUCTS.file = { front: 'policy: [server, vault-files, drive, drive-sign-out, drive-photo]\npictures: blob\n', script: '/assets/app/send.js', html: (g, id) => `<h2>${esc(g.box)}</h2>
-<ul class="u-size">${g.sizes.map(([b, t]) => `<li><b>${esc(b)}</b> ${esc(t)}</li>`).join('')}</ul>
+<ul class="u-size">${g.sizes.map(([b, t, extra]) => `<li><b>${esc(b)}</b> ${esc(t)}${extra === 'presets' ? limits : ''}</li>`).join('')}</ul>
 <div class="job" data-who="${esc(g.who ?? 'open')}" data-decided="file${g.who === 'person' ? ' who' : ''}">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,
@@ -58,9 +70,9 @@ const EXTRA = {
 /** picture: 'file' for a file, 'card' for the one of /secret/, 'message' for the one of /send/, 'lock' for a public key, and answer: { picture, message } from the other person. */
 const PIC = { envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], file: [filePicture, 'A drawing: the picture, with the words A file for you.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
-const chat = ({ picture: kind, message, call, answer }) => {
+const chat = ({ picture: kind, message, other, answer }) => {
   const say = (t) => esc(t).replace(/https:\/\/send\.sgit\.ai(\/[\w\/-]+)/g, (u, p) => `<a href="${p}">${u}</a>`).replace(/\n/g, '<br>');          // an address with a page in an example is a link (#601); the bare address stays text, so that no page sends a person to the home page
-  return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${call ? `<p class="g-call"><b>On a call</b>"${esc(call)}"</p>` : ''}</div>`;
+  return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${other ? `<p class="g-call"><b>In another chat</b>"${esc(other)}"</p>` : ''}</div>`;
 };
 
 /** A page with a "when" (issue 362) keeps that sentence near the top and gives its lead to its steps, so that the field of the product stays in the first screen of a phone (issue 620). */
@@ -98,7 +110,7 @@ ${groups.map((g) => `<div class="u-group"><h2 id="for-${g.id}">${esc(g.title)}</
 
 const want = { 'website/pages/use-cases/index.html': index() }, wrong = [], check = process.argv.includes('--check');
 for (const c of cases) if (!/^[a-z0-9-]+$/.test(c.id)) throw new Error(`the id of a use case is an address, so only a-z, 0-9 and -: ${c.id}`);
-for (const c of cases) if (c.page?.who && !['open', 'passphrase', 'person', 'pair'].includes(c.page.who)) throw new Error(`${c.id}: "who" is open, passphrase, person or pair, and not ${c.page.who}. A wrong word would leave the file open to whoever has it`);
+for (const c of cases) if (c.page?.who && !['open', 'person', 'pair'].includes(c.page.who)) throw new Error(`${c.id}: "who" is open, person or pair, and not ${c.page.who}. A wrong word would leave the file open to whoever has it`);
 for (const c of cases) {
   for (const id of c.entry) if (!['shipped', 'trial'].includes(status[id])) wrong.push(`website/data/use-cases.json: ${c.id} needs ${id}, and features.json says ${status[id]}`);
   if (c.page) want[`website/pages/use-cases/${c.id}/index.html`] = page(c);

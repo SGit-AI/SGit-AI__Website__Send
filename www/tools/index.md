@@ -1,14 +1,16 @@
-# Free tools: make a password, a passphrase or a key pair
+# Free tools for photos, passwords and keys
 
-> A password generator, a passphrase generator, a tool that makes a public and a private key, and one that reads a key and its fingerprint. Free, in your browser, with no ads, no tracking and no account.
+> Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.
 
-*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Small tools for passwords and keys
+# Tools for photos, passwords and keys
 
 What do you want to do?
+
+- [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
 
 - [**Make a password** A long, random one, as you need it](/tools/password/)
 
@@ -19,8 +21,6 @@ What do you want to do?
 - [**Read a key** What is it, what is its fingerprint, and are these two the same?](/tools/read-a-key/)
 
 - [**Make a UUID** One, or 1,000. A name for a thing, not a secret](/tools/uuid/)
-
-- [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
 
 - [**Make a card** For a birthday, the new year or a thank-you, with your message inside the drawing](/tools/cards/)
 

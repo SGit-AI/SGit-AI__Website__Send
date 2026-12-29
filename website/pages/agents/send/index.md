@@ -56,7 +56,7 @@ The commands below run in that folder. From another folder, give the whole path 
 node send.mjs what picture.png
 ```
 
-It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
+It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG or a WebP as a chat makes it. Of WebP it reads the kind with loss, which is the usual one, and says so when it is another. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
 
 ## 2. Open it
 

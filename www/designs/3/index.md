@@ -2,7 +2,7 @@
 
 > The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of the designs that you can choose from.
 
-*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -33,7 +33,7 @@ Choose a picture
 
 ### 1 Secrets
 
-Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The drawing itself holds the encrypted secret. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+Type a password, and get a picture. Send the picture in any chat. The drawing itself holds the encrypted secret. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 [Share a secret](/secret/share/) Free, with no access key.
 
@@ -80,7 +80,7 @@ A postman sees the outside of an envelope. So do we. Here is what we can see, an
 - The size, as a postman feels the weight.
 - The time, and how often it was fetched.
 - A scrambled form of your internet address.
-- The kind of file, if you choose to say it.
+- A file type that is the same for every file.
 
 #### The inside: we cannot see this
 

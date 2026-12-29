@@ -2,7 +2,7 @@
 
 > What you can hand to an AI agent on Send today, and what to say to it. It sends you a password that only you can open, reads a picture for you, or writes letters with you.
 
-*Source: <https://send.sgit.ai/use/with-your-agent/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/with-your-agent/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -30,7 +30,7 @@ Then drop the picture that you get on [Open](/open/), in the browser where your 
 
 Your agent can read what whoever has the picture can read. What is for your key alone, you open yourself.
 
-**What your agent reads, the company that runs it may see too.** For a real secret, open the picture yourself.
+**What your agent reads, the company that runs it may see too.** For a real secret, [open the picture yourself](/open/).
 
 ## You write letters to each other {#letters}
 

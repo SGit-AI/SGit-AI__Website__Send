@@ -6,7 +6,9 @@
  *   node --test tests/test_next.mjs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, send, api, origin, go, countSteps, WAIT } from './browser.mjs'
+import { readdir } from 'node:fs/promises'
+import path from 'node:path'
+import { ROOT, start, end, visitor, send, api, origin, go, countSteps, WAIT } from './browser.mjs'
 import { pt } from './lang.mjs'
 
 const { seal, toText } = send.secret, PHRASE = 'maple otter lemon ridge cobalt wind', DAY = 86400000
@@ -59,6 +61,19 @@ test('/open/: a press of the next step is counted as next.pressed and nothing mo
     await go(page, '/open/'); await running(page); await page.evaluate(() => { document.querySelector('#no-picture').addEventListener('click', e => e.preventDefault()) }); await page.locator('#no-picture').click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'one step, with no band and no kind')
     await go(page, await link({ template: 'card', words: false })); await on(page, 'read-next'); await page.evaluate(() => { document.querySelector('#read-next-link').addEventListener('click', e => e.preventDefault()) }); await page.locator('#read-next-link').click(); assert.equal(await page.evaluate(() => window.__steps ?? null), null, '/secret/ counts nothing')
     assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+/** Each of them has the one next step that does the job of its question. A new short answer without one is found below. */
+const FROM_A_SEARCH = [['/learn/problems/', '/open/'], ['/use/pricing/', '/send/'], ['/answers/can-google-read-my-drive/', '/send/'], ['/answers/password-on-whatsapp/', '/use-cases/for-one-person/'], ['/answers/photo-location/', '/tools/photo-data/'],
+    ['/answers/photos-without-losing-quality/', '/use-cases/send-pictures/'], ['/answers/send-an-api-key/', '/use-cases/for-one-person/'], ['/learn/what-a-letter-proves/', '/use-cases/write-to-each-other/']]
+test('every short answer has its next step', async () => { for (const d of (await readdir(path.join(ROOT, 'website/pages/answers'), { withFileTypes: true })).filter(d => d.isDirectory())) assert.ok(FROM_A_SEARCH.some(([at]) => at === `/answers/${d.name}/`), d.name) })
+test('the pages where many come in from a search: one button, right under the answer, on the first screen of a phone, in the same language, and a press is counted and nothing more', async () => {
+    for (const lang of ['', '/pt']) for (const [at, to] of FROM_A_SEARCH) {
+        const v = await visitor({ viewport: { width: 390, height: 844 }, locale: lang ? 'pt-PT' : 'en-GB' }), { page } = v; await countSteps(v.context); await go(page, lang + at); await page.waitForLoadState('networkidle')
+        const a = page.locator('main [data-next]'); assert.equal(await a.count(), 1); const b = await a.boundingBox(); assert.ok(b.y + b.height <= 844 && b.height >= 44, `${lang}${at}: ${Math.round(b.y + b.height)}, ${Math.round(b.height)} high`)
+        await page.evaluate(() => document.querySelector('main [data-next]').addEventListener('click', e => e.preventDefault(), { once: true })); await a.click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'no band, no kind, no page')
+        await a.click(); await page.waitForURL(u => new URL(u).pathname.replace(/^\/pt/, '') === to, { timeout: WAIT }); await page.waitForFunction(l => document.documentElement.lang.startsWith(l), lang ? 'pt' : 'en', { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
+    }
 })
 
 test('read in Portuguese in an English browser (?lang=pt), the next step leads to the Portuguese page where there is one', async () => {

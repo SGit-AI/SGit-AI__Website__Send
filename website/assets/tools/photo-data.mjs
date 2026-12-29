@@ -7,9 +7,20 @@ import { $, h, say, saveAs, leaving } from './common.mjs'
 const MOST = 50, urls = [], theirs = text => h('span', { translate: 'no' }, text)          // what the photo says is its own text, and no translation changes it (#581)
 /** Several sentences in one place, each a text of its own. */
 const tell = (el, ...sentences) => el.replaceChildren(...sentences.filter(Boolean).flatMap((s, i) => i ? [' ', s] : [s]))
-let shown = [], round = 0
+let shown = [], batch = [], round = 0
+const zipButtons = [$('clean-all'), $('clean-end')]
 
-function clear() { round++; for (const u of urls) URL.revokeObjectURL(u); urls.length = 0; shown = []; $('list').replaceChildren(); $('all-row').hidden = true; say($('says'), '') }
+function showBatch(files, notice = '') {
+    batch = files
+    $('all-says').textContent = $('end-says').textContent = notice
+    for (const button of zipButtons) {
+        button.disabled = false
+        button.textContent = files.length > 1 ? `Save all ${files.length} cleaned photos as a ZIP` : button.textContent
+        button.parentElement.hidden = files.length < 2
+    }
+}
+
+function clear() { round++; for (const u of urls) URL.revokeObjectURL(u); urls.length = 0; shown = []; $('list').replaceChildren(); showBatch([]); say($('says'), '') }
 
 async function take(files) {
     const mine = ++round, many = files.length, picked = [...files].slice(0, MOST); clear(); round = mine
@@ -23,8 +34,20 @@ async function take(files) {
         if (!said(d) && data.WHOLE.includes(d.kind) && !d.why) { const c = await data.strip(file).catch(() => undefined); d.other = !!c?.removed?.length; if (d.kind !== 'heic') one.clean = c; if (mine !== round) return }          // what this page cannot read is told all the same
         shown.push(one); $('list').append(card(one, data))
     }
-    $('all-row').hidden = shown.filter(s => data.WHOLE.includes(s.d.kind)).length < 2
-    say($('says'), many > MOST ? `The first ${MOST} are shown.` : ''); $('all-says').textContent = many > MOST ? `The first ${MOST} of ${many.toLocaleString('en-GB')} photos. Choose the others after these.` : ''          // counted before the field is emptied (#455)
+    // Count the copies we can actually save. A supported file can still be unreadable.
+    const copies = [], candidates = shown.filter(s => data.WHOLE.includes(s.d.kind))
+    if (candidates.length > 1) {
+        const { leftBehind } = await import('../app/zip.js')
+        for (const s of candidates) {
+            if (mine !== round) return
+            const r = s.clean ??= await cleaned(s.file, s.d, data).catch(() => undefined)
+            const path = r?.name ?? s.file.name
+            if (r?.blob && !r.unchanged && !leftBehind(path)) copies.push({ path, file: r.blob })
+        }
+    }
+    if (mine !== round) return
+    showBatch(copies, many > MOST ? `The first ${MOST} of ${many.toLocaleString('en-GB')} photos. Choose the others after these.` : '')
+    say($('says'), many > MOST ? `The first ${MOST} are shown.` : '')
 }
 
 const join = parts => parts.filter(Boolean).join(', ')
@@ -44,7 +67,7 @@ function card(one, data) {
     if (d.rows?.length || d.xmp || d.notes?.length) box.append(everything(d))
     const did = h('p', { class: 't-says', role: 'status' })
     if (data.WHOLE.includes(d.kind) && said(d)) {
-        const go = h('button', { type: 'button', class: 'btn' }, 'Remove it all and save'), send = one.send = h('button', { type: 'button', class: 'btn secondary' }, CLEAN)
+        const go = h('button', { type: 'button', class: 'btn' }, 'Save this cleaned photo'), send = one.send = h('button', { type: 'button', class: 'btn secondary' }, CLEAN)
         const busy = async (button, work) => { button.disabled = true; try { await work() } catch { did.textContent = 'That did not work in this browser. Nothing was saved.' } finally { button.disabled = false } }
         go.addEventListener('click', () => busy(go, async () => {
             const r = one.clean ??= await cleaned(file, d, data)
@@ -140,20 +163,21 @@ function everything(d) {
 }
 
 async function all() {
-    $('clean-all').disabled = true
+    if (batch.length < 2 || zipButtons.some(b => b.disabled)) return
+    const mine = round, files = batch, skipped = shown.length - files.length
+    for (const button of zipButtons) button.disabled = true
     try {
-        const data = await import('../secret/photo-data.mjs'), files = []; let skipped = 0
-        for (const s of shown) { if (!data.WHOLE.includes(s.d.kind)) { skipped++; continue } const r = s.clean ??= await cleaned(s.file, s.d, data); if (r.unchanged) { skipped++; continue } files.push({ path: r.name ?? s.file.name, file: r.blob }) }
         const { writeZip } = await import('../app/zip.js'), zip = await writeZip(files)
+        if (mine !== round) return
         saveAs(zip, 'photos-without-their-data.zip', 'application/zip')
         say($('says'), skipped ? `Saved ${files.length} photos in one zip. ${skipped} could not be cleaned, and are not in it.` : `Saved ${files.length} photos in one zip.`)
-    } catch { say($('says'), 'The zip could not be made. Save each photo on its own.') }
-    finally { $('clean-all').disabled = false }
+    } catch { if (mine === round) say($('says'), 'The zip could not be made. Save each photo on its own.') }
+    finally { if (mine === round) for (const button of zipButtons) button.disabled = false }
 }
 
 $('choose').addEventListener('click', () => $('photos').click())
 $('photos').addEventListener('change', () => { take($('photos').files); $('photos').value = '' })
-$('clean-all').addEventListener('click', all)
+for (const button of zipButtons) button.addEventListener('click', all)
 const drop = $('drop')
 for (const t of ['dragenter', 'dragover']) addEventListener(t, e => { e.preventDefault(); drop.classList.add('t-over') })
 addEventListener('dragleave', () => drop.classList.remove('t-over'))

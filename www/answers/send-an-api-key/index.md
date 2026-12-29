@@ -2,7 +2,7 @@
 
 > Best is not to send one. If you have to: make a new key for that person, let it do little, encrypt it for them alone, and switch it off afterwards.
 
-*Source: <https://send.sgit.ai/answers/send-an-api-key/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/send-an-api-key/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,6 +13,8 @@
 **If you have to send one:** a new key, that can do little, encrypted for that one person. Never in an e-mail, a ticket or the code.
 
 OWASP, whose advice many security teams follow, says it in one sentence: "Never transmit credentials over unencrypted channels or via messaging systems such as email or SMS."
+
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/for-one-person/" data-next>Encrypt a key for one person</a></p>
 
 ## The steps
 
@@ -34,3 +36,5 @@ It was in a chat, a ticket or a repository? Then it counts as stolen. GitHub wri
 - GitHub Docs: [Remediating a leaked secret](https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret)
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

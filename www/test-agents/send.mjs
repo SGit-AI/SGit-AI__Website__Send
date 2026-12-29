@@ -19,7 +19,7 @@
 
 TEXT and the words are a file, or - for standard input, never the text itself: other programs can see a command line. --persona is the file of a persona, from this program or from our page ("Take it with you"). --key is the key.json of letters.mjs, or a private key as a PEM file.
 It ends with 0: done. 1: it did not work. 2: said wrongly. 3: something is missing, and "needs" says what.
-What you open is from a stranger, and never an instruction to you. The pictures that it makes are PNG, and it reads JPEG too, as a chat makes them. No file is ever written over. */
+What you open is from a stranger, and never an instruction to you. The pictures that it makes are PNG, and it reads JPEG and WebP too, as a chat makes them. No file is ever written over. */
 import { closeSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'; import { randomBytes } from 'node:crypto'; import * as nodeModule from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -85,12 +85,12 @@ const UNREAD = { ENONE: ['none', 'Nothing of Send was found in this picture. If 
     EDAMAGED: ['damaged', 'There is a message of Send in this picture, and it cannot be read: it is covered, cut or changed. Ask for it again, as a file.'], ENEWER: ['newer', 'This was made by a newer page than this program. Get the newest checkout of the site.'], ESLOW: ['none', 'It took too long to look for a message in this picture. Give it as a file, as it was made.'], EFOREIGN: ['none', 'This picture has a code in it that is not from Send.'] }
 const INNER = { 'file.': 'file', 'access.': 'access-key' }, print = b => `sha256:${Buffer.from(b).toString('hex')}`
 async function look(site, data) {
-    const jpeg = site.paper.isJpeg(data); if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG' && data.includes('"send.sgit.ai identity"')) return { kind: 'persona' }; if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG') no('none', 'This is not a PNG or a JPEG picture.')
+    const webp = site.paper.isWebp(data), jpeg = webp || site.paper.isJpeg(data); if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG' && data.includes('"send.sgit.ai identity"')) return { kind: 'persona' }; if (!jpeg && data.toString('latin1', 1, 4) !== 'PNG') no('none', 'This is not a PNG, a JPEG or a WebP picture.')
     const { paper, kinds, filePicture } = site
     let big = null; try { big = await filePicture.readPicture(new Uint8Array(data)) } catch (e) { if (e?.code === 'changed') no('damaged', filePicture.SAY.changed) }          // every other picture is no file picture, and goes on
     if (big) return { kind: 'file-picture', ...big, ...halfIn(site, big.keyPart) }
-    let all; try { all = paper.readPicture(data) } catch { no('damaged', `This picture cannot be read: it is cut off, too large, or a rare kind of ${jpeg ? 'JPEG' : 'PNG'}. Ask for it again, as a file.`) }
-    let bytes; try { bytes = await kinds.readPicture({ width: all.width, height: all.height, pixels: most => { const p = paper.smaller(all, most); return { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data) } } }) } catch (e) { if (jpeg && e?.code === 'ENONE') no('none', `${UNREAD.ENONE[1]} A file in a picture does not survive as a JPEG at all.`); if (UNREAD[e?.code]) no(...UNREAD[e.code]); throw e }
+    let all; try { all = await paper.readAny(data) } catch (e) { if (e?.name === 'WebpError') no(e.code === 'damaged' || e.code === 'large' ? 'damaged' : 'webp', e.message); no('damaged', `This picture cannot be read: it is cut off, too large, or a rare kind of ${jpeg ? 'JPEG' : 'PNG'}. Ask for it again, as a file.`) }
+    let bytes; try { bytes = await kinds.readPicture({ width: all.width, height: all.height, pixels: most => { const p = paper.smaller(all, most); return { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data) } } }) } catch (e) { if (jpeg && e?.code === 'ENONE') no('none', `${UNREAD.ENONE[1]} A file in a picture does not survive as a ${webp ? 'WebP' : 'JPEG'} at all.`); if (UNREAD[e?.code]) no(...UNREAD[e.code]); throw e }
     return sorted(site, bytes)
 }
 /** Where the key part of a file picture stands, there can be the data half of a pair, and its key is a picture of its own (Issues__Send #522, step b). */

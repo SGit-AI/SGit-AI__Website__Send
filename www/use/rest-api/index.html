@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/36fb6c9404/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/57041cb7e4/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Use the REST API, send.sgit.ai</title>
 <meta name="description" content="Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.">
@@ -14,10 +14,10 @@
 <link rel="manifest" href="/assets/app.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="send.sgit.ai">
-<meta property="og:title" content="Use the REST API, send.sgit.ai">
+<meta property="og:title" content="Use the REST API">
 <meta property="og:description" content="Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.">
 <meta property="og:url" content="https://send.sgit.ai/use/rest-api/">
-<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg?v=af28955f8fc40306">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,19 +25,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Use the REST API, send.sgit.ai">
 <meta name="twitter:description" content="Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.">
-<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=af28955f8fc40306">
 <meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/r/36fb6c9404/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/36fb6c9404/assets/theme.js"></script>
-<script src="/r/36fb6c9404/assets/persona-paint.js"></script>
+<script src="/r/57041cb7e4/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/57041cb7e4/assets/theme.js"></script>
+<script src="/r/57041cb7e4/assets/persona-paint.js"></script>
+<link rel="alternate" hreflang="en" href="https://send.sgit.ai/use/rest-api/">
+<link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/use/rest-api/">
+<script src="/r/57041cb7e4/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/36fb6c9404/assets/themes.css">
-<link rel="stylesheet" href="/r/36fb6c9404/assets/site.css">
-<script src="/r/36fb6c9404/assets/nav.js" defer></script>
-<script src="/r/36fb6c9404/assets/obs/config.js" defer></script>
-<script src="/r/36fb6c9404/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/57041cb7e4/assets/themes.css">
+<link rel="stylesheet" href="/r/57041cb7e4/assets/site.css">
+<script src="/r/57041cb7e4/assets/nav.js" defer></script>
+<script src="/r/57041cb7e4/assets/obs/config.js" defer></script>
+<script src="/r/57041cb7e4/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/36fb6c9404/assets/wide.js" defer></script>
+<script src="/r/57041cb7e4/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/use/rest-api/">
@@ -46,7 +49,7 @@
 <nav class="site" aria-label="Site">
 <div class="row">
 <div class="sg-logo"><a class="brand" href="/" aria-label="SGit Send, home"><svg aria-hidden="true" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg></a><span class="sg-logo__site">send.sgit.ai</span></div>
-<a class="sg-badge ver" href="/versions/" data-version="v0.2.45" title="released 2026-12-29">v0.2.45 <b>beta</b></a>
+<a class="sg-badge ver" href="/versions/" data-version="v0.2.47" title="released 2026-12-29">v0.2.47 <b>beta</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items"><div class="ni ni-has"><a class="nl" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">Send a file or a secret</a><a class="sl" href="/open/">Open what you got</a><a class="sl" href="/secret/share/">A secret as a picture</a><a class="sl" href="/vaults/">Vaults</a><a class="sl" href="/settings/">Settings</a></div></div><div class="ni"><a class="nl" href="/use-cases/">Use cases</a></div><div class="ni"><a class="nl" href="/examples/">Examples</a></div><div class="ni ni-has"><a class="nl" href="/keys/">Keys<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/sent/">What you sent</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/test-agents/">Test agents, to try it</a></div></div><div class="ni"><a class="nl" href="/tools/">Tools</a></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/start/">Your first five minutes</a><a class="sl" href="/learn/">How it works</a><a class="sl" href="/learn/letters/">The letters are the message</a><a class="sl" href="/learn/security/">Security</a><a class="sl" href="/#help">Questions people ask first</a><a class="sl" href="/learn/vaults-and-keys/">Vaults and keys</a><a class="sl" href="/learn/qr-codes/">QR codes and friendly tokens</a><a class="sl" href="/learn/from-sgraph/">From send.sgraph.ai to here</a><a class="sl" href="/storyboards/">The storyboards</a><a class="sl" href="/storyboards/send-a-file/">Start here: Send a file. Keep the key.</a><a class="sl" href="/storyboards/all/">Every panel on one page</a><a class="sl" href="/storyboards/model-sheet/">The cast and the model sheet</a><a class="sl" href="/for/">Who it is for</a><a class="sl" href="/for/handing-over-logins/">Freelancers, small web agencies, and the person who does IT for everybody else</a><a class="sl" href="/for/ai-agents/">You run one agent or several, and they make files that somebody needs</a></div></div><div class="ni"><a class="nl" href="/use/pricing/">Prices</a></div><div class="ni ni-has"><a class="nl here" href="/use/">Build<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Examples of code</a><a class="sl here" href="/use/rest-api/">The REST API</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/use/agents/">For agents</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">About<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">About this site</a><a class="sl" href="/articles/">Articles</a><a class="sl" href="/about/brief/">The brief, in full</a><a class="sl" href="/about/corrections/">Brief corrections</a><a class="sl" href="/about/reality/">Reality: what exists</a><a class="sl" href="/versions/">Version history</a><a class="sl" href="/about/team/">The team</a><a class="sl" href="/policy/">How our agents are governed</a><a class="sl" href="/about/needs/">What needs a human</a><a class="sl" href="/about/participant/">Participant disclosure</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><a class="sl ni-designs" href="/designs/" data-designs>All designs</a><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
 <a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Open source: star us on GitHub"><span>Star</span></a>
@@ -68,16 +71,16 @@
 export SEND_ACCESS_KEY=local-dev-token</code></pre>
 <p>Open the picture on your own copy of our pages, and not on send.sgit.ai: that one cannot see your machine.</p>
 <h2 id="python">Python</h2>
-<p>Save <a href="/use/rest-api/send_file.py">send_file.py</a>. Then:</p>
+<p>Save a copy of <a href="/use/rest-api/send_file.py">send_file.py</a>. Then:</p>
 <pre><code class="language-bash">pip install cryptography segno
 python3 send_file.py send report.pdf</code></pre>
 <p>It asks for your access key and for a passphrase, and shows neither.</p>
-<p>You get <code>report.pdf.png</code>, a picture with a QR code. <strong>Send that picture as a file.</strong> Whoever gets it drops it on <a href="/open/">send.sgit.ai/open</a>, and has the report.</p>
+<p>You get <code>report.pdf.png</code>, a picture with a QR code. <strong>Send that picture as a file.</strong> Whoever gets it drops it on <a href="/open/">send.sgit.ai/open/</a>, and has the report.</p>
 <p><strong>Without a passphrase, whoever has the picture can open the file.</strong> <a href="/tools/passphrase/">Six words that nobody can guess</a> are a good one. Tell them to the person another way, for example on a call.</p>
 <p><strong>Nobody is there to answer?</strong> Then let your secret store put the access key in the environment variable <code>SEND_ACCESS_KEY</code>, and the passphrase in <code>SEND_WORDS</code>. Without <code>SEND_WORDS</code> the picture has no passphrase.</p>
 <p>There is also <code>report.pdf.private.json</code>, with the key of the file. It is for you: never send it. With it, <code>python3 send_file.py open report.pdf</code> checks what the server has, and <code>python3 send_file.py delete report.pdf</code> takes the file back.</p>
 <h2 id="javascript">JavaScript</h2>
-<p>Save <a href="/use/rest-api/send-file.mjs">send-file.mjs</a>. You need Node 22 or newer, and no packages.</p>
+<p>Save a copy of <a href="/use/rest-api/send-file.mjs">send-file.mjs</a>. You need Node 22 or newer, and no packages.</p>
 <pre><code class="language-bash">node send-file.mjs report.pdf</code></pre>
 <p>The first time, it gets the released code of our own page, v0.1.3, and keeps it in a folder beside it. Each time it checks every file of that code before it runs any of it. It asks the same two questions, and you get the same picture. For a web page there is <a href="/use/#page">a shorter example</a>.</p>
 <h2 id="curl">curl</h2>
@@ -102,7 +105,7 @@ python3 send_file.py picture report.pdf $ID</code></pre>
 <h2 id="addresses">Each address</h2>
 <p>They begin with <code>https://send.sgraph.ai/api/transfers/</code>, except the last one.</p>
 <table><thead><tr><th>Address</th><th>What it does</th><th>Access key</th><th>Errors</th></tr></thead><tbody><tr><td>POST <strong>create</strong></td><td>Start a transfer, and get its id</td><td>yes</td><td>401, 409</td></tr><tr><td>POST <strong>upload/{id}</strong></td><td>Send the encrypted bytes</td><td>yes</td><td>401, 404, 413</td></tr><tr><td>POST <strong>complete/{id}</strong></td><td>Say that it is all there</td><td>yes</td><td>401, 404</td></tr><tr><td>GET <strong>info/{id}</strong></td><td>Is it still there, and how often was it opened?</td><td>no</td><td>404</td></tr><tr><td>GET <strong>download/{id}</strong></td><td>Get the encrypted bytes</td><td>no</td><td>404, 410</td></tr><tr><td>GET <strong>download-base64/{id}</strong></td><td>The same bytes, as text in JSON</td><td>no</td><td>404, 410</td></tr><tr><td>DELETE <strong>delete/{id}</strong></td><td>Take it back</td><td>yes</td><td>401, 403, 404</td></tr><tr><td>GET <strong>/api/info/health</strong></td><td>Does the server answer?</td><td>no</td><td>none</td></tr></tbody></table>
-<p>What <code>create</code> takes:</p>
+<p>Fields for <code>create</code>:</p>
 <table><thead><tr><th>Field</th><th>What it is</th></tr></thead><tbody><tr><td><strong>file_size_bytes</strong></td><td>The size of the file before it was encrypted.</td></tr><tr><td><strong>content_type_hint</strong></td><td>Everybody can read it. Send application/octet-stream, and say nothing about the file.</td></tr><tr><td><strong>expires_at</strong></td><td>When it ends, in milliseconds since 1970, UTC. 0 is never.</td></tr><tr><td><strong>max_downloads</strong></td><td>How often it can be downloaded. 0 is no limit. A retry counts too.</td></tr><tr><td><strong>delete_auth_hash</strong></td><td>SHA-256, as 64 small hex digits, of a delete secret that you make. Without it you cannot take the file back.</td></tr><tr><td><strong>transfer_id</strong></td><td>An id of your own, 8 to 32 letters and digits. Leave it out, and the server makes one.</td></tr></tbody></table>
 <p><strong>The same for a program or an agent:</strong> <a href="/use/rest-api/openapi.json">openapi.json</a>. It has each address, field, example and error of this page. The server has <a href="https://send.sgraph.ai/api/docs">a page of its own</a>, which lists more addresses and explains none of them yet.</p>
 <h2 id="limits">Limits</h2>
@@ -129,7 +132,7 @@ python3 send_file.py picture report.pdf $ID</code></pre>
 </div>
 <p class="counts">This site counts page views and seven steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p>
 <p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is release v0.1.3 of the Send API from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, served from here byte for byte and checked by your browser against <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">its manifest</a>; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
-<p><a href="/use/rest-api/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that encrypts and decrypts) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
+<p><a href="/pt/use/rest-api/?lang=pt" lang="pt" hreflang="pt" data-other>Português</a> · <a href="/use/rest-api/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that encrypts and decrypts) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
 </div></footer>
 </body>
 </html>

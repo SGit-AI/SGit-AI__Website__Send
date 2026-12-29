@@ -17,7 +17,7 @@ import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
-import { whatIs, untilWords } from './carry.mjs'
+import { whatIs, untilWords, lastDay } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
 import { given, filesIn, fromData, mayHold, easy, onlyAddress, ADDRESS_SAYS } from './given.mjs'
 
@@ -102,6 +102,7 @@ function enterStep() {
     if (now === 'make') { $('secret').value = mine.text ?? ''; $('words').value = mine.typed ?? ''; drawCount(); drawWords(); drawWays(); drawNow(); drawCard(live.state()) }
     if (now === 'say') { say('say-words', mine.made.words); say('say-status', mine.took) }
     if (now === 'send') say('took', mine.took)
+    for (const id of ['say-tell', 'send-tell']) { say(id, mine.tell || ''); show($(id), !!mine.tell) }          // the Gmail address, for one (#749, item 6)
     if (now === 'done') say('done-kept', mine.kept)
     if (now === 'pair') drawPair()
     if (now === 'ask') drawAsk()
@@ -182,7 +183,7 @@ const SAYS = { example: 'An example, until you type', making: 'Making it', ready
 function drawCard(state, more) {
     if (now !== 'make' || !SAYS[state]) return
     const card = live.now()
-    say('card-says', SAYS[state]); say('make-error', state === 'error' ? failure(more) : '')
+    say('card-says', SAYS[state === 'making' && more === 'example' ? more : state]); say('make-error', state === 'error' ? failure(more) : '')
     $('message').value = !card ? '' : forFriend(card.words
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
         : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`)
@@ -195,7 +196,7 @@ function drawKind() { const drawn = kindNow().shape === 'drawn'; show($('art-pic
 function drawNow() {
     const kind = kindNow()
     say('choices-now', [template().name, document.querySelector('input[name=days]:checked').parentElement.textContent.trim(), ...kind.shape === 'drawn' ? [] : [NAMES[kind.id] ?? kind.name]].join(', '))
-    feed(true)
+    drawLock(); feed(true)          // the sentence carries the day that was chosen
 }
 function drawTemplate() {
     say('secret-label', !template().id && job.field || template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
@@ -211,7 +212,7 @@ function drawLock() {
     const on = $('lock').checked
     say('lock-state', on ? 'ON' : 'OFF'); show($('lock-on'), on)
     $('lock-off').replaceChildren(); show($('lock-off'), !on)
-    if (!on) { const b = document.createElement('strong'); b.textContent = 'Anyone who has the picture can read this.'; $('lock-off').append(b, ` ${WHOLE}`) }
+    if (!on) $('lock-off').textContent = `Anyone who gets this picture can read it, also after ${lastDay(Date.now() + Number(document.querySelector('input[name=days]:checked').value) * 864e5)}, when our pages stop opening it. Send it only where the right person alone will see it.`          // security's words, before the picture is made (Issues__Send #522 e)
 }
 function drawWords() {
     const own = tidy($('words').value)
@@ -231,7 +232,7 @@ function start(options) {
     for (const input of document.querySelectorAll('input[name=template]')) input.checked = input.value === '0'
     for (const input of document.querySelectorAll('input[name=days]')) input.checked = input.value === '7'
     for (const input of document.querySelectorAll('input[name=kind]')) input.checked = input.value === KINDS[0].id
-    $('more-choices').open = false; $('lock').checked = true
+    $('more-choices').open = false; $('lock').checked = false          // no words are made for sending (Issues__Send #522 e); the code for them stays for the pictures already out
     now = null; mine = { text: '', suggested: randomWords(WORD_COUNT).join(' ') }; mine.typed = mine.suggested
     drawKind(); drawTemplate(); drawLock(); go('make', options)
 }
@@ -258,7 +259,7 @@ function hold(card) {
     if (card.words) addEventListener('beforeunload', warn); else removeEventListener('beforeunload', warn)
 }
 /** And on to what comes next: the words to say, or the end. */
-function took(card, line) { hold(card); mine.took = line; if (now === 'make') go(card.words ? 'say' : 'send') }
+function took(card, line) { hold(card); mine.took = line; mine.tell = template().tell; if (now === 'make') go(card.words ? 'say' : 'send') }
 const PASTE = 'Paste it in the chat.'
 let asked = false                                         // one press at a time
 /** what(card): a promise for the picture goes in, so that a browser which only allows this during a press sees it start at once. */
@@ -445,7 +446,7 @@ function refuse(e, noun) {
 }
 /** Reads the label and asks for what it needs. Nothing is opened here. input: the bytes from a picture, or a block of text, or an old link: nobody can make a new one (issue 299).
  *  noun: what it came from, when /open/ passed it on as text. */
-function receive(input, noun = typeof input !== 'string' ? 'picture' : /#\s*s\./.test(input) ? 'link' : 'text') {
+function receive(input, noun = typeof input !== 'string' ? 'picture' : /#\s*s\./.test(input) ? 'link' : 'text', options) {
     let sealed, label
     try {
         sealed = typeof input !== 'string' ? input : find(input); label = inspect(sealed)
@@ -459,7 +460,7 @@ function receive(input, noun = typeof input !== 'string' ? 'picture' : /#\s*s\./
         return go('person')
     }
     held = { sealed, noun, opens: label.opens, endsAt: label.endsAt }
-    if (label.opens === 'open') return openNow()
+    if (label.opens === 'open') return openNow(options)
     go('ask')
 }
 /** With no passphrase there is nothing to ask: whoever has it can read it, so it is there at once (Dinis, 24 December 2026). Hide takes it off the screen. */
@@ -575,7 +576,6 @@ for (const half of ['part', 'key']) { on(`copy-${half}`, () => copyHalf(half)); 
 on('back-pair', () => back())
 on('pair-done', () => { const m = mine.pair?.mark; clear(); mine.kept = `This page kept nothing. The two pictures${m ? ` of pair ${m}` : ''} may still be on this device, and in the chats and mails that you sent them by.`; go('done', { instead: true }) })
 for (const id of ['back-link', 'back-open']) on(id, () => back())
-on('lock-it', () => back(() => { delete mine.made; $('lock').checked = true; drawLock(); drawWords(); feed(true) }))
 for (const [id, kept] of [
     ['told', 'This page kept nothing, and the words are gone from it. If you copied or saved the picture, it may still be on this device. Without the words it does not open.'],
     ['open-done', `This page kept nothing. ${WHOLE} On a shared computer, delete the file, copy some other text now, and sign out of your chat.`],
@@ -611,8 +611,8 @@ if (window.top !== window.self && !inOpen) show($('framed'), true)
 else {
     if (inOpen) addEventListener('message', e => {
         if (e.origin !== location.origin || e.source !== window.parent || e.data !== SIGNAL) return
-        const n = takeNote([...FROM, AGAIN]); if (n?.sealed) { pairMark = n.mark ?? null; receive(n.sealed, n.noun); showNote(n.picture) }
-    }), document.documentElement.dataset.waits = '1'          // its code is here, and it listens: only then does /open/ say that it is ready
+        const n = takeNote([...FROM, AGAIN]); if (n?.sealed) { pairMark = n.mark ?? null; receive(n.sealed, n.noun, { instead: window.frameElement?.hasAttribute('data-auto-example') }); showNote(n.picture) }
+    }), document.documentElement.dataset.waits = '1', document.documentElement.dataset.inOpen = '1'          // inOpen: secret.css hides its own bar and footer, which /open/ shows already          // its code is here, and it listens: only then does /open/ say that it is ready
     if (!note || location.hash.length > 1) arrive({ focus: false })
     else if (note.noun === AGAIN) { openStart({ focus: false }); say('notice', ONCE_MORE) }
     else { pairMark = note.mark ?? null; receive(note.sealed, note.noun); showNote(note.picture) }          // a secret joined from a pair on /open/ is checked here (#522, security round 174)

@@ -2,7 +2,7 @@
 
 > On an iPhone, press Options while you share, and switch Location off. On any phone or computer, a free page takes it off in your browser. The steps for both.
 
-*Source: <https://send.sgit.ai/answers/photo-location/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/photo-location/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -11,6 +11,8 @@
 **On an iPhone or iPad, while you share it:** press **Options** at the top, and switch **Location** off. The page then says "Location Not Included". Your own photo keeps it.
 
 **On any phone or computer:** [this page](/tools/photo-data/) shows what a photo says about itself, and takes it off in your browser. The photo is not sent to anybody, and not one dot of the picture changes.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/tools/photo-data/" data-next>Take it out of a photo now</a></p>
 
 ## Why a photo has it
 
@@ -40,3 +42,5 @@ It is taken off by itself, before the photo is encrypted: from JPEG, PNG and Web
 - Apple, Personal Safety User Guide, September 2026: [Manage location metadata in Photos](https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web)
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

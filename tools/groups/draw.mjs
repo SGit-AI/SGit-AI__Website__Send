@@ -19,7 +19,7 @@ let uid = 0;
 const svg = (w, h, label, body, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
 const dusk = (h = 240) => `<rect width="360" height="${h}" fill="url(#dusk)"/><circle cx="262" cy="${h - 70}" r="22" fill="#FFD98C"/><path fill="#5E9C93" d="M0 ${h - 64}C45 ${h - 90} 90 ${h - 86} 126 ${h - 70}s101 22 146 2 70-14 88-4V${h}H0z"/><path fill="#134454" d="M0 ${h - 44}c67-22 124-6 180-4s124-16 180 0V${h}H0z"/>`;
 /** A small copy, 160 x 200, of the picture that Send makes of a secret (assets/secret/drawn/, issue 336): the ring of marks is the locked data. Here the marks are invented. */
-export function sealed(title = 'A secret for you', who = 'It asks for the words.', how = 'send.sgit.ai/open/') {
+export function sealed(title = 'A secret for you', who = 'Whoever has this can read it.', how = 'send.sgit.ai/open/') {
   const { colours: C } = saturn.moods[0], r = rnd(41), by = {}, d = (v) => +(v / 10).toFixed(1);
   for (const { n, at } of rowsOf(saturn.patches, 96)) for (let j = 0; j < n; j++) { const v = Math.floor(r() * 4); if (v) (by[C[v]] ||= []).push(`M${[[.06, .07], [.94, .07], [.94, .93], [.06, .93]].map(([a, s]) => at(j + a, s).map(d).join(' ')).join('L')}z`); }
   const ring = (rx, k, fill) => `<ellipse cx="80" cy="100" rx="${rx}" ry="${(rx * .66).toFixed(1)}" transform="rotate(-18.300 80 100)" fill="${fill}"${k}/>`;

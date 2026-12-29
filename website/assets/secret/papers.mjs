@@ -6,7 +6,7 @@
  *   secret     upright, a title and a drawing that is the message. That one is in message-card.mjs
  *
  * tools/agents.mjs draws these two for /test-agents/, and /keys/ draws in the browser of the person. */
-import { drawCard } from './drawn/engine.mjs'
+import { drawCard, own } from './drawn/engine.mjs'
 import { KEY_DRAWING } from './drawn/index.mjs'
 import { drawStrip } from './strip.mjs'
 
@@ -39,14 +39,14 @@ function paper(canvas, [width, height], ground) {
 }
 
 /** What the card of a public key says. name: whose it is, or '' for "a public key". test: it is the key of a test agent. */
-const publicWords = ({ name, print, test }) => ({
-    title: name ? `Public key of ${name}` : 'A public key', who: test ? 'A test agent. Everybody can open what is sent to it.' : 'Give this to anybody. It encrypts something for its owner.', alarm: test,
-    how: 'Choose this picture at send.sgit.ai/contacts/', note: print, mono: true, until: test ? 'Give this to anybody. It encrypts, and it opens nothing. Made-up content only.' : 'It opens nothing. The other half, the private key, is not in this picture.',
-})
+const publicWords = ({ name, print, test }) => ({ title: name ? `Public key of ${name}` : own({ it: 'A public key' }).it, mono: true, alarm: test, note: print, ...own({
+    says: KEY_DRAWING.says, who: test ? 'A test agent. Everybody can open what is sent to it.' : 'Give this to anybody. It encrypts something for its owner.',
+    how: 'Choose this picture at send.sgit.ai/contacts/', until: test ? 'Give this to anybody. It encrypts, and it opens nothing. Made-up content only.' : 'It opens nothing. The other half, the private key, is not in this picture.',
+}) })
 /** The body of the lock is the key itself: drawn/lock.mjs. */
 export const drawPublic = (canvas, { bytes, name = '', print, test = false }) => drawCard(canvas, { bytes, drawing: KEY_DRAWING, words: publicWords({ name, print, test }) })
 /** The same for somebody who cannot see it. */
-export const cardAlt = ({ name = '', print, test = false }) => { const w = publicWords({ name, print, test }); return `The picture of a public key: a light card with a drawing, ${KEY_DRAWING.alt}. It says: ${w.title}. ${w.who} ${KEY_DRAWING.says.join(' ')} ${w.how}. ${print}. ${w.until}` }
+export const cardAlt = ({ name = '', print, test = false }) => { const w = publicWords({ name, print, test }); return `The picture of a public key: a light card with a drawing, ${KEY_DRAWING.alt}. It says: ${w.title}. ${w.who} ${w.says.join(' ')} ${w.how}. ${print}. ${w.until}` }
 
 export function drawPrivate(canvas, { bytes, name, print }) {
     const [W, H] = SIDE, { ctx, line } = paper(canvas, SIDE, WARN)

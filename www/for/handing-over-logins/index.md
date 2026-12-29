@@ -2,7 +2,7 @@
 
 > Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -63,7 +63,7 @@ Monday, 21 December
 Nothing stands here that is not on [the list of what exists](/about/reality/).
 
 - **A secret inside a picture**
-Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 [See it: A secret inside a picture](/secret/)
 
 - **Two halves**

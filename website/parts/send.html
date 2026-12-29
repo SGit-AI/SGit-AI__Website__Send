@@ -32,7 +32,7 @@
     <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
     <p id="example-note" class="sg-note hidden" tabindex="-1">This is an example, and not a file of yours. Everything in it is made up.</p>
     <div id="several" class="several hidden"></div>
-    <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
+    <fieldset id="via-box" class="cards hidden"><legend>How to send it</legend>
       <label><input type="radio" name="via" value="picture"><span><b>In a picture</b> <small>no account, up to 20 MB: send it as a file</small></span></label>
       <label id="via-google"><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, up to 100 MB</small></span></label>
       <label id="via-transfer"><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
@@ -69,7 +69,6 @@
     <div class="tiles">
       <label><input type="radio" name="who" value="open" checked><span><span>Whoever has the picture</span> <small>the simplest way. Phones often keep pictures from a chat in the gallery and its backup</small></span></label>
       <label><input type="radio" name="who" value="pair"><span><span>Two pictures, for two different chats</span> <small>one with the file, one with its key. In one chat, two pictures protect no more than one</small></span></label>
-      <label><input type="radio" name="who" value="passphrase"><span><span>Whoever has the picture and a passphrase</span> <small>you tell them the words another way</small></span></label>
       <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
     </div>
     <div id="who-open" class="hidden"></div>
@@ -102,6 +101,7 @@
         <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
       </div>
       <p class="muted">The Send server is <span id="endpoint-label">set</span>. You can change it in <a href="/settings/">Settings</a>.</p>
+      <p id="endpoint-why" class="muted hidden">It is the address of SG/Send, the service that this site grew from, and both use its server. <a href="/learn/from-sgraph/" target="_blank" rel="noopener">Where this site comes from</a></p>
     </div>
   </details>
 

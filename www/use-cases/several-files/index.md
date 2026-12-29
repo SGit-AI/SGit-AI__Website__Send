@@ -2,7 +2,7 @@
 
 > Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
 
-*Source: <https://send.sgit.ai/use-cases/several-files/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/several-files/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -78,7 +78,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
+[*The next use case***Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
 
 - **More choices**
 See how a folder opens before sending your own.

@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -37,7 +37,7 @@ Change
 
 This is an example, and not a file of yours. Everything in it is made up.
 
-    How it goes
+    How to send it
 
 **In a picture** no account, up to 20 MB: send it as a file
 
@@ -69,8 +69,6 @@ It becomes a picture, and your browser makes it. The picture has room for 1,500 
 Whoever has the picture the simplest way. Phones often keep pictures from a chat in the gallery and its backup
 
 Two pictures, for two different chats one with the file, one with its key. In one chat, two pictures protect no more than one
-
-Whoever has the picture and a passphrase you tell them the words another way
 
 One person, with their key nobody else can open it, not even you
 
@@ -132,6 +130,8 @@ Name for the new vault
 
 The Send server is set. You can change it in [Settings](/settings/).
 
+It is the address of SG/Send, the service that this site grew from, and both use its server. [Where this site comes from](/learn/from-sgraph/)
+
 Encrypt and send Share the picture Save the picture
 
 Cancel
@@ -147,12 +147,12 @@ For one file of up to 100 MB. Anyone with its address can fetch the encrypted fi
 
 Encrypted in your browser, before it leaves your device. [Open source](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
-**Did somebody send you something?**
-A picture from Send? Choose it here, or drop it on this page.
+**Somebody sent you a picture from Send?**
+It opens what they sent you. Choose it here, or drop it on this page.
 
 [Open what I got](/open/)Paste pictureChoose a picture
 
-The words, on a call:**maple river candle orbit velvet stone**
+In your chat:**Here is the door code for Friday**
 
 -
 
@@ -168,7 +168,7 @@ send.sgit.ai
 
 **Cat.jpg**17.0 KB
 
-**How it goes**
+**How to send it**
 In a picture
 
 Make the picture
@@ -197,7 +197,7 @@ At send.sgit.ai/open/, choose the PNG. When Cat.jpg appears, choose **Save the f
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
 [Put a password in a picture](/secret/share/)[Make a card with a message](/tools/cards/)
 
@@ -231,7 +231,7 @@ No account and nothing to install, for you or for them. A browser is enough.
 
 - ### For one person only
 
-Swap keys once, and from then on only that person can open what you send. [See how](/use-cases/for-one-person/)
+Swap keys once, and then you can send that person things that only they can open. [See how](/use-cases/for-one-person/)
 
 - ### For your agents too
 
@@ -269,7 +269,7 @@ See you on Friday.
 
 - The size, the time, and how often it was fetched
 - A scrambled form of your internet address
-- The kind of file, if you choose to say it
+- A file type that is the same for every file
 
 - **No cookies, no advertising**This site is on GitHub, which sees your internet address, as every host does.
 - **The code is open**[Read it on GitHub](https://github.com/SGit-AI/SGit-AI__Website__Send), or give it to somebody you trust.
@@ -277,7 +277,7 @@ See you on Friday.
 
 ## Who is it for?
 
-- **You hand over logins**Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.[Put a login in a picture](/secret/share/)[More for people who hand over logins](/for/handing-over-logins/)
+- **You hand over logins**Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.[Put a login in a picture](/secret/share/)[More for people who hand over logins](/for/handing-over-logins/)
 
 - **You work with AI agents**Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.[Read the page for agents](/use/agents/)[More for people who work with agents](/for/ai-agents/)
 
@@ -317,13 +317,13 @@ More answers are on the page [How it works](/learn/).
 Does the other person need an account?
 No. They drop the picture on this page, or open the link. Opening is free.
 Can you read what I send?
-No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, so send it to the right person. Or add a passphrase, or send a link in one chat and the picture with the key in another.
+No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, and often the chat service can too, so send it to the right person. To keep it from the chat, send two pictures in two different chats, or encrypt it for one person with their key.
 How large can a file be?
 Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive. Through our server, under 4 MB. Several files or a folder go as one zip.
 Can I use it for confidential files today?
 You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the picture. Can you find it for me?
-No, because we never had the key. If you sent the file, look under Keys in the same browser.
+No, because we never had the key. Did you send the file for whoever has the picture? Then Keys in the same browser can make the picture again.
 
 ## Send your first one
 

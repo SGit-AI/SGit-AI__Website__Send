@@ -96,8 +96,10 @@ for (const ev of ['dragenter', 'pointerdown']) addEventListener(ev, () => { impo
  *  asks to save data: the readers of a picture, then the page for secrets in a hidden frame, which shows a secret with no connection (it can talk to nobody;
  *  security, 29 Dec). Not part of the first load: tools/budget.json gives /open/ a limit "after" of its own. The viewers and photo tools stay lazy. */
 const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
-;(window.requestIdleCallback ?? setTimeout)(() => setTimeout(() => {
-    if (navigator.connection?.saveData) return
+const NO_CONNECTION = 'There is no connection, and this page has not got what it needs to read a picture yet. The picture is not at fault: open it again once you are online.'
+function getReady() {
+    if (navigator.connection?.saveData || document.documentElement.dataset.ready) return
+    document.getElementById('secret-frame')?.remove()
     Promise.all([import('./picture-file-look.js'), import('../secret/kinds/index.mjs'), import('../secret/picture.mjs'), import('../secret/carry.mjs'), import('../secret/pair.mjs'), import('../secret/pair-hold.mjs'), import('../secret/file-picture.mjs'), import('./file-key.js'), import('./viewers.js'), import('./photo-said.js'), import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')])          // asked about every file that opens; the viewers that viewers.js loads stay lazy
         .then(([, K]) => K.allHere()).then(() => { document.documentElement.dataset.readers = '1'; return new Promise(ok => {
             const f = h('iframe', { id: 'secret-frame', src: '/secret/', title: 'Our page for secrets', hidden: '' })
@@ -106,15 +108,32 @@ const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
             f.addEventListener('load', look, { once: true })
             document.querySelector('main').append(f)
         }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, "Ready: this page opens a picture with no connection too, unless it is for one person's key.")) }).catch(() => {})
-}, 3000))
-/** Online, the page for secrets is loaded. With no connection the hidden frame of it shows the secret, which it takes from the note of this tab; the text is
- *  never shown on this page itself. When the frame is not there, the note waits, and the person is told to open the picture again once online. */
-function toSecretPage(words) {
-    if (navigator.onLine) { status(el.prog, words); location.href = '/secret/'; return }
-    const f = document.getElementById('secret-frame')
-    if (!f?.dataset.ready) return status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
-    el.box.replaceChildren(); status(el.prog, ''); given.hidden = true; given.width = given.height = 0; f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })          // what was opened in sight, as on /secret/ after a change of page
 }
+;(window.requestIdleCallback ?? setTimeout)(() => setTimeout(getReady, 3000))
+addEventListener('online', () => setTimeout(getReady, 1000))          // a cut that ends: what did not come then comes now (cl-1.send.dev-ops)
+/** Where a secret that needs no key of this browser is shown: never on this page itself (Issues__Send #749, security 29 Dec). A secret that opens with nothing is
+ *  shown in the hidden frame of the page for secrets as soon as that is there, online too: one way, and no change of page that a weak connection can break.
+ *  A secret with a passphrase goes to /secret/ itself, so that the words are typed under a page that can talk to nobody; only when our host does not answer
+ *  within 2 s (a small picture of ours, which needs no other policy) does it take the frame. With neither, the note waits and the person is told to open it again. */
+async function toSecretPage(words, opens, fromExample) {
+    const f = document.getElementById('secret-frame'), ready = !!f?.dataset.ready
+    if (ready && opens === 'open') return inFrame(f, fromExample)
+    if (navigator.onLine && await answers()) {
+        status(el.prog, words)
+        // Open is only a stop on the way from Examples. Back should return to the list.
+        if (fromExample) location.replace('/secret/')
+        else location.href = '/secret/'
+        return
+    }
+    if (ready) return inFrame(f, fromExample)
+    status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
+}
+function inFrame(f, fromExample) {
+    // The frame shares this tab's Back list. Only the automatic example replaces its first step.
+    f.toggleAttribute('data-auto-example', !!fromExample)
+    el.box.replaceChildren(); status(el.prog, ''); given.hidden = true; given.width = given.height = 0; f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })
+}
+function answers() { return new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(false), 2000); i.onload = () => { clearTimeout(t); ok(true) }; i.onerror = () => { clearTimeout(t); ok(false) }; i.src = `/assets/icon.svg?${Date.now()}` }) }          // a declaration, so that a note read before this line runs can use it; does our host answer now? navigator.onLine can say yes with no connection
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
 document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })
@@ -133,11 +152,11 @@ if (navigator.clipboard?.read) pastePicture.hidden = false
 pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })).catch(() => status(el.prog, 'That did not load. Press again.', 'error')) })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here
-else if (/^\?ex/.test(location.search)) { const mine = round; import('./example.js').then(m => m.example({ send, endpoint: cfg.endpoint, line: el.prog, open: f => mine === round && picture(f) })) }
+else if (/^\?ex/.test(location.search)) { const mine = round; import('./example.js').then(m => m.example({ send, endpoint: cfg.endpoint, line: el.prog, open: f => mine === round && picture(f, { fromExample: true }) })) }
 else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
 delete form.dataset.pressed
 
-async function picture(files) {
+async function picture(files, { fromExample = false } = {}) {
     const want = wanted, tell = (text, help) => { el.prog.classList.remove('going'); status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
     let mine = round
     const clean = () => { mine = ++round; missing(''); forget(); about1(false); nextBack(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
@@ -155,7 +174,7 @@ async function picture(files) {
         if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: fileCard(() => mine === round) }).catch(e => { if (mine === round) failed(el.prog, e) }) }
     }
     let found
-    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST, 'as-photo'); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST, 'as-photo'); if (!document.documentElement.dataset.readers && (!navigator.onLine || /module|fetch/i.test(e?.message ?? ''))) return mine === round && tell(NO_CONNECTION, 'picture'); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     tally('secret.read')          // read, before any last button: only the step's name (#574)
     if (mine !== round) return
     status(el.prog, ''); el.prog.classList.remove('going')
@@ -166,7 +185,7 @@ async function picture(files) {
     if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
-    run(send.secret.toText(found.bytes), 'picture')
+    run(send.secret.toText(found.bytes), fromExample ? 'example' : 'picture')
 }
 
 /** The next thing to do is the other picture of a pair: one large button for it, and paste and drop still work (the conductor, 26 Dec). */
@@ -188,7 +207,7 @@ async function pairHere(bytes, file, want) {
     const { sealed, inner, mark } = r.joined
     if (!inner) {
         if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')
-        return toSecretPage('This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there')
+        return toSecretPage('This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there', 'open')          // the halves of a pair are of the open kind
     }
     try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
     const text = send.secret.toText(sealed)
@@ -198,7 +217,7 @@ async function pairHere(bytes, file, want) {
 
 /** A key card, or the answer to one, swapped on this page. "Write to" goes to the box that sends, with the key in a note of this tab, never in an address. */
 async function letterHere(found) {
-    const mine = ++round, place = h('div', { id: 'letter-place' }); forget(); about1(true); head('A letter for you', '')
+    const mine = ++round, place = h('div', { id: 'letter-place' }); forget(); about1(true); head('A letter', '')
     el.box.replaceChildren(place); status(el.prog, 'Opening the letter, in this browser…'); el.prog.classList.add('going')
     try { const m = await import('./letter-read.js'); if (mine === round) await m.letterGiven({ send, bytes: found.letter, place }) } catch (e) { if (mine === round) failed(el.prog, e) }
     finally { el.prog.classList.remove('going'); if (mine === round && !el.prog.classList.contains('error')) status(el.prog, '') }
@@ -236,7 +255,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
         if (fits) { record = half.record ?? null; half = null; showGiven(file); return run(`#${address}/${key}`, 'file', as) }
     }
     half = null; el.form.classList.remove('o-half'); if (alone) wanted = address
-    if (noun !== 'picture' && noun !== 'file') showGiven()
+    if (noun !== 'picture' && noun !== 'example' && noun !== 'file') showGiven()
     about1(!!google || LINKS.includes(parsed.kind) || (parsed.kind === 'secret' && noun === 'link'))
     el.form.classList.toggle('o-text', noun === 'text')
     el.box.replaceChildren(); newBadges()
@@ -251,7 +270,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
         history.replaceState(null, '', location.pathname); el.manual.value = ''
         return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'That was a private key. It is only for its owner, and it is not a link to open. We took it out of the address and kept nothing.'))
     }
-    if (parsed.kind === 'secret') return secret(parsed.sealed, noun, current).catch(err => { if (current()) el.box.replaceChildren(); fail(err) })
+    if (parsed.kind === 'secret') return secret(parsed.sealed, noun, current).catch(err => { if (current()) { el.box.replaceChildren(); el.form.classList.remove('o-text') } fail(err) })          // a piece of a text: the picture can still be chosen, as it may come next (Issues__Send #211)
     try {
         if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, card, auto)
         else if (now) { head('Somebody sent you files', ''); await vault(parsed, current) }
@@ -266,11 +285,12 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
 }
 
 /** A secret: shown at once, because whoever gave the picture wants to read it (Dinis, 24 December 2026). Hide takes it off the screen, and nothing of it is kept. One that needs no key goes on to the page that can talk to nobody. */
-async function secret(sealed, noun, current) {
+async function secret(sealed, source, current) {
+    const noun = source === 'example' ? 'picture' : source          // the reader still gets a picture
     const place = h('div', { id: 'unlock' }), { opens, ended } = send.secret.inspect(send.secret.fromText(sealed)), person = opens === 'person'
     if (!person && !ended && leaveNote(sealed, noun, noun === 'picture' && small(given))) {
         history.replaceState(null, '', location.pathname)       // an old link is not in the history either
-        return toSecretPage('It opens on our page for secrets, which can talk to nobody. Going there…')
+        return toSecretPage('It opens on our page for secrets, which can talk to nobody. Going there…', opens, source === 'example')
     }
     head('Somebody sent you a secret', '')
     if (!ended) el.box.replaceChildren(h('h2', { class: 'o-given-only' }, 'Somebody sent you a secret'), h('p', {}, person ? 'It is encrypted for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)

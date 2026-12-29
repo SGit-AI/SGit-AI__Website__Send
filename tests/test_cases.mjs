@@ -12,8 +12,9 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps, ready, takePicture } from './browser.mjs'
+import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps, ready, takePicture, oldLock } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+import { pt } from './lang.mjs'
 import { parts } from './stop.mjs'
 
 if (!existsSync(path.join(WWW, 'use-cases/index.html'))) stop('www/ is not built; run python3 tools/build.py')
@@ -42,11 +43,11 @@ before(start, { timeout: WAIT }); after(end)
 describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }, () => {
     for (const off of [false, true]) test(`send a password, ${off ? 'without' : 'with'} the passphrase: a picture is made on the page, opens on /secret/ and here, and nothing is sent or kept`, async () => {
         const a = await visitor(), { page } = a, b = await visitor(); await go(page, at('send-a-password')); await on(page, 'make')
-        assert.equal(await page.title(), 'Send a password securely, to a client or anybody else, send.sgit.ai'); assert.equal(await page.innerText('#secret-label'), 'The password'); assert.ok(await page.isChecked('#lock'))
+        assert.equal(await page.title(), 'Send a password securely, to a client or anybody else, send.sgit.ai'); assert.equal(await page.innerText('#secret-label'), 'The password'); assert.equal(await page.isChecked('#lock'), false, 'no words unless an old page (#522 e)')
         for (const decided of ['#template-box', '#days-box', '#art-picker', '.kind']) assert.ok(await page.isHidden(decided), decided + ' is decided')
-        await page.fill('#secret', PASSWORD); const words = await page.inputValue('#words'); assert.equal(words.split(' ').length, 6); if (off) await page.uncheck('#lock')
+        await page.fill('#secret', PASSWORD); await oldLock(page); const words = await page.inputValue('#words'); assert.equal(words.split(' ').length, 6); if (off) await oldLock(page, false)
         await ready(page); assert.ok((await page.inputValue('#message')).startsWith(cases[0].page.chat.message.split('\n')[0]), 'the page shows the message that the product writes')
-        if (!off) assert.equal(await page.inputValue('#message'), cases[0].page.chat.message)
+        if (off) assert.equal(await page.inputValue('#message'), cases[0].page.chat.message)
         const { body: png, name } = await takePicture(page); assert.equal(name, 'send-picture.png'); assert.equal(await page.evaluate(() => document.activeElement.textContent), off ? 'There are no words to say' : 'Now say these words to them'); assert.ok(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight }), 'the next step is in sight')
         if (off) assert.ok(await page.isVisible('#send-open')); else { assert.equal(await page.innerText('#say-words'), words); await page.click('#told'); await page.click('#again'); await on(page, 'make'); assert.notEqual(await page.inputValue('#words'), words) }
         for (const to of ['/secret/', at('send-a-password')]) {
@@ -111,19 +112,35 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             c = await open(); p = await c.newPage(); await p.goto(`${origin}/open/#${sealed}`); await p.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await p.innerText('#secret-text'), PASSWORD); await c.close()
         } finally { await rm(folder, { recursive: true, force: true }) }
     })
-    test('a report with six words, and a file for one key: made as a picture on the page of the job, and opened by the other person, byte for byte (issue 303)', async () => {
+    test('server choices match the form before a file is chosen, in both languages (issue 753)', async () => {
+        const { page } = await visitor()
+        for (const id of ['security-report', 'file-for-one-person']) for (const prefix of ['', '/pt']) {
+            await go(page, prefix + at(id))
+            await page.waitForLoadState('networkidle')
+            const row = page.locator('.u-size li').filter({ hasText: '4 MB' })
+            assert.equal(await row.count(), 1)
+            for (const name of ['expires', 'downloads']) {
+                const options = await page.locator(`#${name} option:enabled`).evaluateAll(list => list.map(o => o.value).sort())
+                assert.ok(options.length)
+                const labels = await row.locator(`[data-${name}]:visible > span`).allTextContents()
+                const words = name === 'expires' ? 'no end date' : 'unlimited', zero = prefix ? pt(words) : words
+                assert.deepEqual(labels.map(t => t === zero ? '0' : t).sort(), options)
+            }
+        }
+    })
+    test('a report in two pictures (#522 e), and a file for one key: made as a picture on the page of the job, and opened by the other person, byte for byte (issue 303)', async () => {
         const report = Buffer.from('%PDF-1.4 a made-up report for Ferncombe'), other = await visitor(), theirs = await makeKey(other), shown = (page, at) => page.locator(at).evaluate(e => e.checkVisibility())
         for (const [id, forOne] of [['security-report', false], ['file-for-one-person', true]]) {
             const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, at(id)); await page.waitForLoadState('networkidle')
-            assert.equal(await page.inputValue('input[name=who]:checked'), forOne ? 'person' : 'passphrase')
+            assert.equal(await page.inputValue('input[name=who]:checked'), forOne ? 'person' : 'pair')
             for (const early of ['#token-notice', '#go-row', '#where-box']) assert.equal(await shown(page, early), false, `${id}: ${early} comes with the file`)
             // the field for their key stands right after the box for the file, and not under choices that the page has made
             if (forOne) { for (const made of ['#who-box .tiles', '#more > summary']) assert.equal(await shown(page, made), false, made); const y = at => page.locator(at).evaluate(e => e.getBoundingClientRect()); assert.ok((await y('#who-person')).top - (await y('#drop')).bottom < 60) }
             await page.setInputFiles('#file', { name: 'ferncombe-test-report.pdf', mimeType: 'application/pdf', buffer: report }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]')
             if (forOne) { await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their public key first/); await page.setInputFiles('#their-picture', picture(theirs.lock)); await says(page, '#their-key-says', /sha256:/) }
-            await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const words = forOne ? '' : (await page.innerText('#result .words')).trim(), png = await saved(page, () => page.click('#give-save')); if (!forOne) assert.equal(words.split(/\s+/).length, 6)
+            await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); assert.equal(await page.locator('#result .words').count(), 0, 'no words'); const png = await saved(page, () => page.click('#give-save')), key = forOne ? null : await saved(page, () => page.click('#save-pair-key', { timeout: WAIT }))
             const o = forOne ? other : await visitor(); await toOpen(o.page); await o.page.setInputFiles('#open-picture', picture(png.body))
-            if (!forOne) { await o.page.fill('#unlock input', words, { timeout: WAIT }); await o.page.keyboard.press('Enter') }
+            if (!forOne) { await o.page.waitForSelector('#pair-next', { timeout: WAIT }); await o.page.setInputFiles('#open-picture', picture(key.body)) }
             const got = await saved(o.page, () => o.page.click('#save-file', { timeout: WAIT })); assert.equal(got.name, 'ferncombe-test-report.pdf'); assert.ok(got.body.equals(report)); assert.ok(v.sent.every(x => /^GET /.test(x) && !/ferncombe/i.test(x)), 'nothing left the page'); assert.ok(!(await page.evaluate(() => JSON.stringify({ ...localStorage }))).includes('ferncombe')); assert.deepEqual(v.faults, []); assert.deepEqual(o.faults, [])
         }
     })
@@ -163,7 +180,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const [part, home, ...others] of [['secret', 'secret', 'send-a-password', 'wifi-for-a-guest'], ['send', 'send', 'for-one-person', 'between-agents'], ['who', 'keys/access-card', 'for-one-person', 'between-agents'], ['key', 'keys', 'ask-for-a-secret']]) {
             const text = execFileSync('python3', ['-c', 'import sys, free; from pathlib import Path; print(free.words(Path(sys.argv[1]).read_text(encoding="utf-8"), free.read(Path("."))))', `website/parts/${part}.html`], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PYTHONPATH: 'tools' } }).trim(); for (const piece of text.split('<!-- part: who -->')) { assert.ok((await html(home)).includes(piece), home); for (const o of others) assert.ok((await html('use-cases/' + o)).includes(down(piece)), o) }
         }
-        const policy = t => /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(t)[1]; assert.equal(policy(await html('use-cases/send-a-password')), policy(await html('secret'))); for (const p of PAGES) if (cases.find(c => c.id === p).page.product === 'file') { const rule = async f => policy(await html(f)).replace(/ 'sha256-[^']+'/g, ''); assert.equal(await rule('use-cases/' + p), await rule('send'), p + ' can ask whom /send/ can, and no other') } else assert.ok(!policy(await html('use-cases/' + p)).includes('connect-src'), p + ' can ask nobody')
+        const policy = t => /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(t)[1]; { const rule = async f => policy(await html(f)).replace(/ 'sha256-[^']+'/g, ''); assert.equal(await rule('use-cases/send-a-password'), await rule('secret'), 'the same but for the hashes: /secret/ changes its language by itself, and has one more start script') } for (const p of PAGES) if (cases.find(c => c.id === p).page.product === 'file') { const rule = async f => policy(await html(f)).replace(/ 'sha256-[^']+'/g, ''); assert.equal(await rule('use-cases/' + p), await rule('send'), p + ' can ask whom /send/ can, and no other') } else assert.ok(!policy(await html('use-cases/' + p)).includes('connect-src'), p + ' can ask nobody')
         for (const f of PAGES) { const ids = [...(await html('use-cases/' + f)).matchAll(/\sid="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], f + ': an id stands twice') }
     })
     test('/use-cases/ lists what works, each page leads to the next, the menu and the foot lead there, and no word promises what is not there', async () => {
@@ -192,14 +209,14 @@ describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
         }
         await go(page, '/pt/use-cases/'); await page.waitForFunction(() => document.documentElement.lang === 'pt-PT', null, { timeout: WAIT }); await twice('pt-index')          // the Portuguese cards too, with their longer words (Issues__Send #621)
         await page.evaluate(() => { document.querySelector('.u-cards b').textContent += ' Inconstitucionalissimamentemadeupword' }); await twice('pt-index-long'); await page.evaluate(() => { document.documentElement.style.fontSize = '' })          // and a long made-up word, so that the test stays useful when the words change
-        await go(page, at('send-a-password')); await on(page, 'make'); await shot('password'); await twice('password'); await page.fill('#secret', PASSWORD); await ready(page); for (const d of ['#message-box', '#block-box']) await page.click(d + ' summary'); await shot('password-ready'); await twice('password-ready'); await takePicture(page); await shot('password-say'); await twice('password-say'); await page.click('#told')
+        await go(page, at('send-a-password')); await on(page, 'make'); await shot('password'); await twice('password'); await page.fill('#secret', PASSWORD); await ready(page); for (const d of ['#message-box', '#block-box']) await page.click(d + ' summary'); await shot('password-ready'); await twice('password-ready'); await takePicture(page); await shot('password-send'); await twice('password-send'); await page.click('#open-done')          // no words to say (#522 e)
         await go(page, at('for-one-person') + '#' + crumb.publicKey); await page.waitForSelector('#their-print', { timeout: WAIT }); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await shot('person'); await twice('person'); await page.fill('#secret-text', PASSWORD); await result(page); await shot('person-result'); await twice('person-result')
         await go(page, at('ask-for-a-secret')); await page.waitForSelector('#make-key', { timeout: WAIT }); await shot('ask'); await twice('ask'); await page.click('#make-key'); await page.click('#backup-offer summary', { timeout: WAIT }); await shot('ask-backup'); await twice('ask-backup'); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#ask-message', { timeout: WAIT }); await shot('ask-message'); await twice('ask-message')
         await go(page, at('between-agents')); await page.waitForSelector('#their-print', { timeout: WAIT }); await shot('agents'); await twice('agents'); await result(page); await page.click('#open-as'); await says(page, '#agent-text', /made-up/); await shot('agents-opened'); await twice('agents-opened'); assert.deepEqual(v.faults, [])
     })
-    test('with the keyboard alone, and with less motion: a password from the first field to the words', async () => {
+    test('with the keyboard alone, and with less motion: a password from the first field to the end', async () => {
         const { page } = await visitor({ reducedMotion: 'reduce' }), to = async id => { for (let i = 0; i < 60; i++) { if (await page.evaluate(x => document.activeElement.id === x, id)) return; await page.keyboard.press('Tab') } assert.fail('no way to #' + id) }
-        await go(page, at('send-a-password')); await on(page, 'make'); await to('secret'); await page.keyboard.type(PASSWORD); await to('copy-picture'); await page.keyboard.press('Enter'); await on(page, 'say'); await to('told'); await page.keyboard.press('Enter'); await on(page, 'done')
+        await go(page, at('send-a-password')); await on(page, 'make'); await to('secret'); await page.keyboard.type(PASSWORD); await to('copy-picture'); await page.keyboard.press('Enter'); await on(page, 'send'); await to('open-done'); await page.keyboard.press('Enter'); await on(page, 'done')
         assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
     })
 })

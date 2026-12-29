@@ -2,17 +2,19 @@
 
 > Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Prices
 
 - **Opening is free.** You need no account and no access key.
-- **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/). You need no access key.
-- **Sending a file inside a picture is free,** up to 20 MB: no account, no server. [Send a file](/send/).
+- **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
+- **Sending a file inside a picture is free,** up to 20 MB: no account, no server.
 - **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
 - **Sending a file under 4 MB through our server needs an access key.**
+
+<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Send something now, free</a></p>
 
 ## How to get an access key {#get-a-key}
 
@@ -45,3 +47,5 @@ These are ideas from [our brief](/about/brief/#memo-02) for a usage-based model.
 | **Vault hosting** | a vault above a size or an age carries a cost, paid by its owner, with the read key free to everyone who holds it |
 | **Organisations** | an access key per team with its own servers or its own bucket, under their own keys |
 | **A reading meter for shared content** | the newsroom's [SG Meter](https://api.newsroom.sgit.ai) pattern applied to a vault page: pay by how far you read, in the browser |
+
+<script type="module" src="/assets/next-step.js"></script>

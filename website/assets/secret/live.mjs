@@ -52,10 +52,10 @@ const opensOf = what => what.person !== undefined ? 'person' : what.words === nu
 export const problem = (what, limit = LIMIT) => !what?.text.trim() ? 'example' : size(what.text) > limit ? 'long' : what.person === null ? 'person' : !what.person && what.words !== null && !tidy(what.words) ? 'words' : !what.person && what.words !== null && what.weak ? 'easy' : null
 
 /** Draws the card, with these bytes in it. Gives what it says for somebody who cannot see it, or null when goOn() said no. */
-async function draw(canvas, bytes, endsAt, { template: { title }, kind, artwork, person, as, ...what }, goOn) {
+async function draw(canvas, bytes, endsAt, { template: { id, title }, kind, artwork, person, as, ...what }, goOn) {
     const opens = opensOf({ person, ...what }), until = as?.until ?? untilLine(endsAt)
     if (kind.shape !== 'drawn') { await drawCard(canvas, { title, address: PAGE, until, locked: opens === 'passphrase', bytes, kind }); return `The picture to send: ${title}. ${until}. It says how to open it, and has a ${NAMES[kind.id] ?? kind.name} and no drawing.` }
-    const all = { bytes, opens, title: person !== undefined ? undefined : title, until, artwork, print: person?.print ?? '(not chosen yet)', name: person?.name }
+    const all = { bytes, opens, title: person !== undefined ? undefined : title, until, artwork, print: person?.print ?? '(not chosen yet)', name: person?.name, theirs: id === 'card' }
     return await softly((as?.drawing ?? messageDrawing)(canvas, all), goOn) && (as?.alt ?? cardAlt)(all)
 }
 /** Makes one card. goOn: is it still wanted? When not, the answer is null. It is read back first, the way the recipient will, so that we never give a picture that does not open. */
@@ -121,7 +121,7 @@ async function example(what, goOn) {
 export function keepCard({ image, changed = () => {}, taken = () => {}, pause = PAUSE, gap = 0, still = false, limit = LIMIT, name = 'send-picture.png' }) {
     let what = null, key = '', turn = 0, job = null, card = null, timer, last = -Infinity, state = '', url = '', shown = '', drawn = false, real = false          // real: a message stands in the image, and not an example
     const cover = Object.assign(document.createElement('canvas'), { className: 'live-cover' }); cover.setAttribute('aria-hidden', 'true')
-    const same = w => JSON.stringify([w.text, w.words, w.days, w.template.id, w.template.title, w.kind.id, w.artwork, w.person === null ? 0 : w.person?.print, w.as?.id])
+    const same = w => JSON.stringify([w.text, w.words, w.days, w.template.id, w.template.title, w.kind.id, w.artwork, w.person === null ? 0 : w.person?.print, w.as?.id, !!globalThis.sgWords])
     function tell(now, more) { state = now; image.dataset.state = now; changed(now, more) }
     async function put(blob, alt, message) {
         if (url) URL.revokeObjectURL(url)
@@ -165,13 +165,13 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
 
     image.addEventListener('contextmenu', e => { if (state === 'making') e.preventDefault(); else if (state === 'ready') taken(card, 'menu') })
     dragOut(image, () => state === 'ready' ? card.file : null, { more: () => card, done: () => { if (card) taken(card, 'drag') } })
-    return {
+    const keep = {
         state: () => state,
         set(next, { soon = false } = {}) {
             const now = same(next); if (now === key) return
             key = now; drop(); what = { ...next }
             if (!next.text.trim()) cover.remove()          // the message was taken away, so its copy goes at once too (security, on #666)
-            const why = problem(what, limit); if (why) { if (state !== why) tell('making'); return void show(why, soon) }
+            const why = problem(what, limit); if (why) { if (state !== why) tell('making', why); return void show(why, soon) }
             tell('making'); later(wait(soon))
         },
         async ready() {
@@ -188,4 +188,6 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
         uncover() { cover.remove(); cover.width = 0 },
         clear() { drop(); what = null; key = shown = ''; if (url) URL.revokeObjectURL(url); url = ''; real = false; cover.remove(); cover.width = 0; image.removeAttribute('src'); image.alt = ''; state = ''; delete image.dataset.state },
     }
+    document.addEventListener('sg-words', () => { if (what) keep.set(what, { soon: true }) })          // the language of the page came after the first picture (Issues__Send #581)
+    return keep
 }

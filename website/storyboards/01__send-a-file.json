@@ -237,7 +237,7 @@
    "setting": "none",
    "caption": "What the server is",
    "evidence": {
-    "quote": "The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key.",
+    "quote": "The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never stores a raw key: it keeps hashes, and compares the access key that comes with each upload.",
     "source": "learn/security/index.md"
    },
    "cast": [

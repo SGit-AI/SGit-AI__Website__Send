@@ -2,7 +2,7 @@
 
 > A free tool that shows the hidden data of a photo, the place where it was taken, the time and the phone, and removes it, in your browser. JPEG, PNG and WebP, one photo or several. Nothing is uploaded, no map is loaded, no ads.
 
-*Source: <https://send.sgit.ai/tools/photo-data/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/photo-data/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -16,7 +16,9 @@ Choose photos
 
 Or drop them here, or paste one. JPEG, PNG, WebP and HEIC can be cleaned. Movies are read, not cleaned yet.
 
-Remove it from all, and save them as one zip
+Save the cleaned photos as a ZIP
+
+Save the cleaned photos as a ZIP
 
 ## Send a photo without it
 

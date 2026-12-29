@@ -53,11 +53,43 @@ test('what is dragged from the page is the picture, and not the link around it',
     for (const [id, file] of [['photo', 'send-example-photo'], ['monarch', 'monarch']]) { await page.locator(`#x-${id} .x-art img`).scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.dragAndDrop(`#x-${id} .x-art img`, '#here'); assert.ok((await page.evaluate(() => window.got)).includes(`/assets/examples/${file}.webp"`), id) }
     await v.context.close()
 })
+for (const [url, locale, width] of [['/examples/#messages', 'en-GB', 390], ['/pt/examples/#messages', 'pt-PT', 1280]]) {
+    test('one Back from an example when the reader frame is ready first, ' + locale, async () => {
+        const { page, context } = await one({ locale, viewport: { width, height: 844 } })
+        let release
+        const hold = new Promise(resolve => { release = resolve })
+        try {
+            await go(page, url)
+            await page.waitForLoadState('networkidle')
+            const listURL = page.url()
+            await page.route('**/assets/examples/blossom.webp', async route => {
+                if (new URL(page.url()).pathname === '/open/') await hold
+                await route.continue()
+            })
+            await Promise.all([
+                page.locator('#x-blossom .x-art').press('Enter'),
+                page.waitForSelector('html[data-ready="pictures"]', { timeout: WAIT }).then(() => release())
+            ])
+            const read = page.frameLocator('#secret-frame').locator('#read-text')
+            await read.waitFor({ state: 'visible', timeout: WAIT })
+            assert.equal(await read.textContent(), MESSAGES.find(m => m.id === 'blossom').secret)
+            await page.evaluate(() => history.back())
+            await page.waitForURL(listURL, { timeout: WAIT })
+            assert.equal(page.url(), listURL)
+        } finally { release(); await context.close() }
+    })
+}
 for (const m of MESSAGES) test(`a message, ${m.id}: pressed, dragged and saved, it is read`, async () => {
-    const v = await one(), { page } = v; await list(v); await page.locator(`#x-${m.id} .x-art`).click(); await read(page, m.secret)
+    const v = await one(), { page } = v; await list(v)
+    const listURL = page.url()
+    await page.locator(`#x-${m.id} .x-art`).click(); await read(page, m.secret)
+    await page.goBack({ timeout: WAIT })
+    assert.equal(page.url(), listURL, 'one Back returns to Examples')
     for (const at of ['/open/', '/secret/']) { await go(page, at); await page.waitForLoadState('networkidle'); await drop(page, `/assets/examples/${m.id}.webp`); await read(page, m.secret) }
     await list(v); const got = await saved(page, () => page.locator(`#x-${m.id} .m-get`).click()); assert.equal(got.name, `send-${m.id}.webp`)
     await go(page, '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: got.name, mimeType: 'image/webp', buffer: got.body }); await read(page, m.secret)
+    await page.goBack({ timeout: WAIT })
+    assert.equal(new URL(page.url()).pathname, '/open/', 'Back keeps Open when the visitor chose a picture there')
     assert.deepEqual(v.sent.filter(s => s.includes(api.base)), [], 'no server has a part in it'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('three that do not open: each says why, and what to do, on a phone and on a computer (#722)', async () => {
@@ -78,6 +110,7 @@ test('the small picture of a file opens the whole one: dragged to Open, to the p
 test('"Open it here" opens it as if it had been chosen: the file is shown and saved, and the address is clean', async () => {
     const v = await one(), { page } = v; await list(v); await page.locator('#x-notes').getByRole('link', { name: /^Open it here/ }).click(); await page.waitForSelector('#save-file', { timeout: WAIT })
     await page.getByRole('heading', { name: 'Six days' }).waitFor({ timeout: WAIT }); const got = await saved(page, () => page.click('#save-file')); assert.equal(got.name, 'notes.md'); assert.deepEqual(got.body, NOTES)
+    assert.equal(await page.locator('.o-panel a[href="/send/"]:visible').count(), 1, 'one way to send after opening a file')
     assert.equal(new URL(page.url()).search, ''); assert.deepEqual(v.sent.filter(s => /^(POST|PUT|DELETE)/.test(s) && s.includes(api.base)), []); assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('"Download" saves the same picture', async () => {
@@ -107,3 +140,24 @@ test('the small picture of a file, saved from the page and chosen, dropped or gi
     const small = await readFile(path.join(ROOT, 'website/assets/examples/send-example-contract.webp')), picture = { name: 'send-example-contract.webp', mimeType: 'image/webp', buffer: small }
     for (const early of [false, true]) { const v = await visitor(), { page } = v; if (early) await page.goto(origin + '/secret/', { waitUntil: 'commit' }); else { await go(page, '/secret/'); await page.waitForLoadState('networkidle') } await page.waitForSelector('#file', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', picture); await page.waitForURL('**/open/?example=contract', { timeout: WAIT }); await v.context.close() }
 })
+
+for (const [url, locale] of [['/examples/', 'en-GB'], ['/pt/examples/', 'pt-PT']]) {
+    test('examples: three shortcuts on the first phone screen, ' + locale, async () => {
+        const { page, context } = await visitor({ locale, viewport: { width: 320, height: 640 } })
+        try {
+            for (const id of ['files', 'messages', 'closed']) {
+                await go(page, url)
+                await page.evaluate(() => document.fonts.ready)
+                const jump = page.locator(`.x-top a[href="#${id}"]`)
+                assert.equal(await jump.count(), 1, id)
+                const box = await jump.boundingBox()
+                assert.ok(box.y >= 0 && box.y + box.height <= 640 && box.x >= 0 && box.x + box.width <= 320, id)
+                await jump.click()
+                await page.waitForFunction(id => {
+                    const h = document.querySelector('#' + id + ' h2'), b = h.getBoundingClientRect()
+                    return b.top >= 0 && b.bottom <= innerHeight && h.contains(document.elementFromPoint(b.left + 5, b.top + 5))
+                }, id, { timeout: 4000 })
+            }
+        } finally { await context.close() }
+    })
+}

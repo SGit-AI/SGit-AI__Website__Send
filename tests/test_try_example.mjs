@@ -29,9 +29,9 @@ for (const at of ['/send/', '/']) for (const id of Object.keys(NAMES)) test(`${a
 
 for (const id of Object.keys(NAMES)) test(`the example "${id}" is sent whole in a picture, and /open/ gives the same bytes back`, async () => {
     const v = await visitor({ server: false }), { page } = v; await toSend(page); await press(page, id); await there(page, id); const bytes = await made(page, id)
-    assert.ok(await page.isChecked('input[name=via][value=picture]'), 'an example asks for no account'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
-    const png = await saved(page, () => page.click('#give-save')); await toOpen(page); await page.setInputFiles('#open-picture', picture(png.body, png.name)); await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', words)
-    const got = await openAndSave(page, () => page.keyboard.press('Enter')); assert.equal(got.name, NAMES[id]); assert.ok(bytes.length > 100 && Buffer.compare(got.body, bytes) === 0, 'the same bytes'); near(v); assert.deepEqual(v.faults, []); await v.context.close()
+    assert.ok(await page.isChecked('input[name=via][value=picture]'), 'an example asks for no account'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); assert.match(await page.innerText('#result'), /Anyone who has this picture can open the file, for ever\./, 'its key is in it: there are no words to say (#522 e)'); assert.equal(await page.locator('#result .words').count(), 0)
+    const png = await saved(page, () => page.click('#give-save')); await toOpen(page)          // the picture as it is saved opens at once, and nothing is asked
+    const got = await openAndSave(page, () => page.setInputFiles('#open-picture', picture(png.body, png.name))); assert.equal(await page.locator('#unlock input').count(), 0); assert.equal(got.name, NAMES[id]); assert.ok(bytes.length > 100 && Buffer.compare(got.body, bytes) === 0, 'the same bytes'); near(v); assert.deepEqual(v.faults, []); await v.context.close()
 })
 
 test('a file of the person takes the place of the example, an example that comes late does not take the place of a file, and "Start again" brings the three back', async () => {

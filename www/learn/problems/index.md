@@ -2,13 +2,17 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # When something goes wrong
 
 Find what you see. Each answer says why it happens and what to do. Sometimes nothing can be done, and then we say that.
+
+**Did you get a picture from Send?** It opens in your browser, with no account.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/open/" data-next>Open it here</a></p>
 
 **You got something**
 
@@ -73,7 +77,7 @@ We cannot find the missing part for you. We do not have it.
 **What to do:**
 
 1. Open the picture large in the chat, and save it from there.
-2. Choose the saved picture on [Open](/open/).
+2. [Go to the page that opens pictures.](/open/) Press "Choose a picture or a file" and select the saved picture.
 3. If that does not help, ask the sender to send it again. As a file is best, if the chat can do that.
 
 A picture that was cut cannot be repaired. The missing part is not in it.
@@ -148,10 +152,13 @@ On our page for files you see it after you press "Open it". The word in capital 
 - "This picture is the key of another file. Look for the one that belongs to this link."
 - "This link has no key in it. Paste the key that you got apart from it. EKEY"
 - "This key does not open the file. EDECRYPT"
+- "We could not open this vault. The key may have a mistake in it, or the vault is not on this server. Ask the person who sent it to check the key and send it again. ENOVAULT"
 
 **Why:** the sender gave you the link in one place, and the key in another: as a picture, or as text. Or the end of the link was lost, and the key was in it.
 
 **What to do:** look in your other chats and in your e-mail for a picture that says "The key to a file". Save it, and drop it on the page of the link. Or look for 43 letters and digits, and copy all of them into the box under "I got the key as text". If there is neither, ask the sender.
+
+For a vault, ask the person who sent the key to check it and send it again: the whole key, with the part after the colon.
 
 Without the key nobody can open the file. We do not have it.
 
@@ -214,7 +221,7 @@ You need no access key to send a file of up to 20 MB inside a picture, or one of
 
 **What to do:**
 
-- Up to 20 MB: go back to your file. Under "How it goes" choose "In a picture", and then press "Make the picture".
+- Up to 20 MB: go back to your file. Under "How to send it" choose "In a picture", and then press "Make the picture".
 - Up to 100 MB: send it through your own Google Drive. Inside another app Google does not let you sign in. So first open Send in your browser: look for three dots, an arrow or a compass in the corner of the app's window, and choose "Open in browser". Then choose the file again there.
 - Over 100 MB: make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files and folders go together, as one zip.
 - With an access key, files that are each under 4 MB can also go into a vault one by one, under "More choices".
@@ -350,3 +357,5 @@ If the page shows no link after you pressed "Encrypt and send", there is nothing
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.
+
+<script type="module" src="/assets/next-step.js"></script>

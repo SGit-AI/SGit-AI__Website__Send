@@ -154,13 +154,13 @@ describe('one kind at a time, and changes (#451, second slice)', { skip: skip('m
 describe('the pages: a photo goes without its hidden data, unless the person says otherwise', { skip: skip('pages') }, () => {
     before(start); after(end)
     const choose = async (page, files) => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', files) }
-    /** Makes the picture of the file, opens it in another browser with its six words, and gives the bytes that come out. */
+    /** Makes the picture of the file, opens it in another browser with nothing more (the open picture, #522 e), and gives the bytes that come out. */
     async function through(page, name) {
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
         const o = await visitor(); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter'); await o.page.waitForSelector('#got', { timeout: WAIT })
+        await o.page.waitForSelector('#got', { timeout: WAIT })
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file')]); const out = { name: s.suggestedFilename(), bytes: await readFile(await s.path()) }; await o.context.close(); return out
     }
     test('by default: the line says what came off, "What was in it?" lists it, and what arrives has no place, the same dots, and the same orientation', async () => {
@@ -229,17 +229,18 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         assert.match(text, /The place: 0\.50000, -0\.50000, to within about 31 metres, 13 metres high\./); assert.match(text, /When: 24 December 2026, 10:11\n/); assert.match(text, /The phone or camera: MadeUpPhone MU Phone 15/); assert.match(text, /Numbers of its own: This photo 0123456789abcdef/)
         assert.match(await page.innerText('.t-map'), /Show it on a map/); await page.click('.t-map summary'); assert.match(await page.innerText('.t-map'), /OpenStreetMap gets to know this place/)
         await page.click('.t-everything summary'); assert.match(await page.innerText('.t-table'), /GPSLatitude[^]*0, 30, 0/)
-        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove it all and save' }).click()]); const got = await readFile(await d.path())
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Save this cleaned photo' }).click()]); const got = await readFile(await d.path())
         assert.equal(d.suggestedFilename(), 'IMG_0001.jpg'); await page.waitForFunction(() => /^Saved, as a copy with nothing of this left in it/.test(document.querySelector('.t-photo [role=status]').textContent), null, { timeout: WAIT })
         const c = await check('iphone.jpg', got); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots[0])
         assert.deepEqual(v.sent.slice(before).filter(r => !ours(r)), [], 'nothing left the page: no map, no address, no photo'); assert.ok(!v.sent.some(r => /openstreetmap|^(POST|PUT)/i.test(r)))
         assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused', 'the policy refuses every connection')
         await axe(page, 'photo-data-one'); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
-    test('several photos, at 320 px: each card, and "Remove it from all" saves one zip in which Pillow finds every photo clean', async () => {
+    test('several photos, at 320 px: each card, and the batch button saves one zip in which Pillow finds every photo clean', async () => {
         const v = await open({ viewport: { width: 320, height: 700 } }), { page } = v
         await give(page, ['a.jpg', 'android.jpg'], ['b.png', 'photo.png', 'image/png'], ['c.webp', 'photo.webp', 'image/webp']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 3, null, { timeout: WAIT })
-        assert.ok(await page.isVisible('#clean-all')); await axe(page, 'photo-data-several-320')
+        await page.waitForSelector('#clean-all', { timeout: WAIT })
+        assert.equal(await page.innerText('#clean-all'), 'Save all 3 cleaned photos as a ZIP');  await axe(page, 'photo-data-several-320')
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#clean-all')]); const zipped = path.join(folder, 'tool.zip'); await writeFile(zipped, await readFile(await d.path()))
         assert.equal(d.suggestedFilename(), 'photos-without-their-data.zip')
         for (const [inside, original] of [['a.jpg', 'android.jpg'], ['b.png', 'photo.png'], ['c.webp', 'photo.webp']]) {
@@ -291,11 +292,48 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         const v = await open(), { page } = v
         await give(page, ['a.jpg', 'people.jpg'], ['b.jpg', 'xmp-place.jpg'], ['c.jpg', 'other-data.jpg'], ['d.jpg', 'plain.jpg']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 4, null, { timeout: WAIT })
         const cards = await page.$$eval('.t-photo', cs => cs.map(c => c.innerText)); assert.match(cards[0], /People in it: Another Invented, Made Up Person/); assert.match(cards[1], /The place: 0\.50000, -0\.50000[^]*The place, in words: 1 Invented Street, Madeupton/); assert.match(cards[2], /Something else: there is other data in it/); assert.match(cards[3], /Nothing in it says/)
-        assert.deepEqual(await page.$$eval('.t-photo', cs => cs.map(c => [...c.querySelectorAll('button')].filter(b => b.textContent === 'Remove it all and save').length)), [1, 1, 1, 0]); await axe(page, 'photo-data-other')
+        assert.deepEqual(await page.$$eval('.t-photo', cs => cs.map(c => [...c.querySelectorAll('button')].filter(b => b.textContent === 'Save this cleaned photo').length)), [1, 1, 1, 0]); await axe(page, 'photo-data-other')
         for (const [i, name] of ['people.jpg', 'xmp-place.jpg', 'other-data.jpg'].entries()) {
-            const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.locator('.t-photo').nth(i).getByRole('button', { name: 'Remove it all and save' }).click()]), c = await check(name, await readFile(await d.path())); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots[0]) }
+            const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.locator('.t-photo').nth(i).getByRole('button', { name: 'Save this cleaned photo' }).click()]), c = await check(name, await readFile(await d.path())); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots[0]) }
         assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
+    for (const pt of [false, true]) for (const width of [390, 1920]) {
+        test(`ZIP first and last, only the copies that go in it (#810), ${pt ? 'pt' : 'en'} at ${width}`, async () => {
+            const v = await open({ viewport: { width, height: width === 390 ? 844 : 1080 } }), { page } = v
+            try {
+                if (pt) await page.goto(origin + '/pt/tools/photo-data/?lang=pt')
+                await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT })
+                const downloads = []
+                page.on('download', d => downloads.push(d))
+                const a = ['a.webp', 'photo.webp', 'image/webp'], b = ['b.png', 'photo.png', 'image/png'], c = ['c.jpg', 'android.jpg']
+                const words = pt ? JSON.parse(await readFile(path.join(ROOT, 'website/lang/pt/tools-photo-says.json'), 'utf8')) : {}, said = en => { if (pt) assert.ok(words[en], `"${en}" is not in the list`); return words[en] ?? en }          // no word of a translation stands in a test
+                const label = n => said('Save all {} cleaned photos as a ZIP').replace('{}', n)
+                const buttons = async n => {
+                    await page.waitForFunction(text => ['clean-all', 'clean-end'].every(id => {
+                        const b = document.getElementById(id)
+                        return b.offsetWidth && b.innerText === text
+                    }), label(n), { timeout: WAIT })
+                    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                }
+                const save = async (id, names) => {
+                    const [d] = await Promise.all([page.waitForEvent('download'), page.press(id, 'Enter')])
+                    const entries = execFileSync('python3', ['-c', 'import sys,json,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps(z.namelist()))', await d.path()])
+                    assert.deepEqual(JSON.parse(entries), names)
+                }
+                await give(page, a, b, c); await buttons(3)
+                await page.focus('#choose'); await page.keyboard.press('Tab')
+                assert.equal(await page.evaluate(() => document.activeElement.id), 'clean-all')
+                assert.ok(await page.evaluate(() => document.querySelector('#list').nextElementSibling.contains(document.getElementById('clean-end'))))
+                await save('#clean-all', ['a.webp', 'b.png', 'c.jpg'])
+                await give(page, a, ['cut.jpg', 'cut.jpg'], c, ['movie.mov', 'movie-place.mov', 'video/quicktime'], ['._extra.jpg', 'android.jpg'])
+                await buttons(2); await save('#clean-end', ['a.webp', 'c.jpg'])
+                await give(page, c)
+                await page.getByRole('button', { name: said('Save this cleaned photo') }).waitFor()
+                assert.equal(await page.locator('#clean-all:visible, #clean-end:visible').count(), 0)
+                assert.equal(downloads.length, 2)
+            } finally { await v.context.close() }
+        })
+    }
     test('51 photos: 50 are shown, and beside the button stands that one is left out, also after saving; a smaller choice takes the words away (#455)', async () => {
         const v = await open({ viewport: { width: 320, height: 568 } }), { page } = v, b = Buffer.from(await photo('photo.png')), some = n => Array.from({ length: n }, (_, i) => ({ name: `made-up-${i + 1}.png`, mimeType: 'image/png', buffer: b }))
         await page.setInputFiles('#photos', some(51)); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 50 && !document.querySelector('#all-row').hidden, null, { timeout: WAIT }); assert.equal(await page.innerText('#all-says'), 'The first 50 of 51 photos. Choose the others after these.')
@@ -307,9 +345,9 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         await give(page, ['IMG_0002.heic', 'heic-place.heic', 'image/heic'], ['MOV_0001.mov', 'movie-place.mov', 'video/quicktime'], ['drawing.jpg', 'plain.jpg'], ['cut.jpg', 'cut.jpg']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 4, null, { timeout: WAIT })
         const cards = await page.$$eval('.t-photo', cs => cs.map(c => c.innerText))
         assert.match(cards[0], /The place: 0\.50000, -0\.50000/); assert.doesNotMatch(cards[0], /not cleaned yet/); assert.match(cards[1], /The place: 0\.50000, -0\.50000[^]*This kind can be read here, but not cleaned yet/); assert.match(cards[2], /Nothing in it says where, when or who/)
-        assert.equal(await page.locator('.t-photo').nth(1).getByRole('button', { name: 'Remove it all and save' }).count(), 0, 'no button for a kind that is not cleaned')
-        await page.locator('.t-photo').nth(0).getByRole('button', { name: 'Remove it all and save' }).click(); await page.waitForFunction(() => /could not read this photo safely[^]*Nothing of it was saved/.test(document.querySelectorAll('.t-photo')[0].querySelector('[role=status]').textContent), null, { timeout: WAIT })          // a HEIC is cleaned now: this made-up one is not a real HEIC, so it is not changed, and says why
-        await page.locator('.t-photo').nth(3).getByRole('button', { name: 'Remove it all and save' }).click(); await page.waitForFunction(() => /not changed/.test(document.querySelectorAll('.t-photo')[3].querySelector('[role=status]').textContent), null, { timeout: WAIT })
+        assert.equal(await page.locator('.t-photo').nth(1).getByRole('button', { name: 'Save this cleaned photo' }).count(), 0, 'no button for a kind that is not cleaned')
+        await page.locator('.t-photo').nth(0).getByRole('button', { name: 'Save this cleaned photo' }).click(); await page.waitForFunction(() => /could not read this photo safely[^]*Nothing of it was saved/.test(document.querySelectorAll('.t-photo')[0].querySelector('[role=status]').textContent), null, { timeout: WAIT })          // a HEIC is cleaned now: this made-up one is not a real HEIC, so it is not changed, and says why
+        await page.locator('.t-photo').nth(3).getByRole('button', { name: 'Save this cleaned photo' }).click(); await page.waitForFunction(() => /not changed/.test(document.querySelectorAll('.t-photo')[3].querySelector('[role=status]').textContent), null, { timeout: WAIT })
         assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
 })
@@ -317,20 +355,20 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
 
 describe('who opens a photo that says where it was taken sees one quiet line, on /open/, on the home page and in a zip (#450, v0.1.65)', { skip: skip('open') }, () => {
     before(start); after(end)
-    /** Sends a file as a picture with six words, as it is when asIs, and gives the picture and the words. */
+    /** Sends a file as a picture for whoever has it, as it is when asIs, and gives the picture. */
     async function send(file, asIs) {
         const v = await visitor(), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', file)
         if (asIs) { await page.click('#photo-data summary', { timeout: WAIT }); await page.click('#photo-as-is') }
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path()); await v.context.close()
-        return { words, picture: { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png } }
+        return { picture: { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png } }
     }
     /** Opens what was sent on /open/ or in the box of the home page. */
-    async function open(at, { words, picture }) {
+    async function open(at, { picture }) {
         const v = await visitor({ acceptDownloads: true }), { page } = v; await page.goto(origin + at)
         if (at === '/') { await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#send-form #file', picture) } else await page.setInputFiles('#open-picture', picture)
-        await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', words); await page.keyboard.press('Enter'); await page.waitForSelector('#save-file', { timeout: WAIT }); return v
+        await page.waitForSelector('#save-file', { timeout: WAIT }); return v
     }
     const saved = async (page, at) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click(at)]); return { name: d.suggestedFilename(), bytes: await readFile(await d.path()) } }
     test('/open/ and the home page: the line, what is in it, and "Save it without this" gives a copy that Pillow finds clean, with every dot the same; "Save the file" still gives it as it came', { timeout: 200000 }, async () => {
@@ -461,10 +499,10 @@ describe('HEIC on the pages: Send, a zip, the photo tool and "Save it without th
     test('Send: what arrives is the cleaned HEIC that the module makes, and pillow-heif finds no place in it and every picture the same', async () => {
         const v = await visitor(), { page } = v; await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-grid.heic') }); await page.waitForSelector('#photo-data summary', { timeout: WAIT })
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
         const o = await visitor({ acceptDownloads: true }); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter')
+        
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file', { timeout: WAIT })]), got = await readFile(await s.path())
         assert.equal(Buffer.compare(got, Buffer.from(await (await heic(new Blob([await file('heic-grid.heic')]))).blob.arrayBuffer())), 0, 'the cleaned one, as the module makes it')
         const k = await heifCheck('heic-grid.heic', got); assert.ok(k.opens && k.samePictures); assert.deepEqual([k.exifLeft, k.outside, k.pictureBytes], [{ gps: 0, make: null, time: null }, [], []])
@@ -473,10 +511,10 @@ describe('HEIC on the pages: Send, a zip, the photo tool and "Save it without th
     test('Open: a HEIC sent as it is gets the line, and "Save it without this" gives the cleaned one that pillow-heif finds clean', async () => {
         const v = await visitor(), { page } = v; await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') })
         await page.click('#photo-data summary', { timeout: WAIT }); await page.click('#photo-as-is'); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path()); await v.context.close()
         const o = await visitor({ acceptDownloads: true }); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter'); await o.page.waitForSelector('#photo-said', { timeout: WAIT })
+        await o.page.waitForSelector('#photo-said', { timeout: WAIT })
         assert.match(await o.page.innerText('#photo-said p'), /^This photo says where it was taken\./)
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-without')]), got = await readFile(await s.path()); assert.equal(s.suggestedFilename(), 'IMG_0001.HEIC')
         const k = await heifCheck('heic-simple.heic', got); assert.ok(k.opens && k.samePictures); assert.deepEqual([k.exifLeft, k.xmpLeft, k.outside], [{ gps: 0, make: null, time: null }, false, []]); assert.deepEqual(o.faults, []); await o.context.close()
@@ -496,14 +534,14 @@ describe('HEIC on the pages: Send, a zip, the photo tool and "Save it without th
         const v = await visitor(), { page } = v; await choose(page, [{ name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])
         await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^Place, time and phone removed from one photo in it\./); assert.deepEqual(v.faults, []); await v.context.close()
     })
-    test('the photo tool: "Remove it all and save" gives the cleaned HEIC, with no "one kind at a time" for it; an odd one says why and saves nothing', async () => {
+    test('the photo tool: "Save this cleaned photo" gives the cleaned HEIC, with no "one kind at a time" for it; an odd one says why and saves nothing', async () => {
         const v = await visitor({ acceptDownloads: true }), { page } = v; await page.goto(origin + '/tools/photo-data/'); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT })
         await page.setInputFiles('#photos', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-thumb.heic') }); await page.waitForSelector('.t-photo', { timeout: WAIT })
         assert.equal(await page.locator('.t-photo .t-kinds, .t-photo .t-change').count(), 0, 'only written over: no kind at a time')
-        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove it all and save' }).click()]), got = await readFile(await d.path())
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Save this cleaned photo' }).click()]), got = await readFile(await d.path())
         assert.deepEqual((await heifCheck('heic-thumb.heic', got)).exifLeft, { gps: 0, make: null, time: null }); await page.waitForFunction(() => /small preview stays/.test(document.querySelector('.t-photo [role=status]')?.textContent ?? ''), null, { timeout: WAIT })
         await page.setInputFiles('#photos', { name: 'odd.HEIC', mimeType: 'image/heic', buffer: await file('heic-bad-udes.heic') }); await page.waitForSelector('.t-photo', { timeout: WAIT })
-        const button = page.getByRole('button', { name: 'Remove it all and save' }); if (await button.count()) { await button.click(); await page.waitForFunction(() => /cannot read, so it goes as it is\. Nothing of it was saved/.test(document.querySelector('.t-photo [role=status]')?.textContent ?? ''), null, { timeout: WAIT }) }
+        const button = page.getByRole('button', { name: 'Save this cleaned photo' }); if (await button.count()) { await button.click(); await page.waitForFunction(() => /cannot read, so it goes as it is\. Nothing of it was saved/.test(document.querySelector('.t-photo [role=status]')?.textContent ?? ''), null, { timeout: WAIT }) }
         assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
 })
@@ -525,10 +563,10 @@ describe('HEIC as a JPEG where the browser can show it (#461): the decode is rep
     const choose = async (page, files, how) => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await pretend(page, how); await page.setInputFiles('#file', files) }
     async function through(page) {
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
-        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
         const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
         const o = await visitor({ acceptDownloads: true }); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
-        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter')
+        
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file', { timeout: WAIT })]); const got = { name: s.suggestedFilename(), bytes: await readFile(await s.path()) }; await o.context.close(); return got
     }
     const pillow = async bytes => { const to = path.join(made, `got-${Math.random().toString(36).slice(2)}.jpg`); await writeFile(to, bytes); return JSON.parse(execFileSync('python3', ['-c', 'import sys,json; from PIL import Image; i=Image.open(sys.argv[1]); print(json.dumps({"format": i.format, "size": i.size, "exif": len(i.info.get("exif", b"")), "xmp": bool(i.info.get("xmp")), "keys": sorted(k for k in i.info if k not in ("jfif", "jfif_version", "jfif_unit", "jfif_density", "dpi", "progressive", "progression", "icc_profile"))}))', to]).toString()) }
@@ -560,10 +598,10 @@ describe('HEIC as a JPEG where the browser can show it (#461): the decode is rep
         }
         assert.deepEqual(v.faults, []); await v.context.close()
     })
-    test('the photo tool: "Remove it all and save" gives a JPEG of the same size with nothing in it, and says so', async () => {
+    test('the photo tool: "Save this cleaned photo" gives a JPEG of the same size with nothing in it, and says so', async () => {
         const v = await visitor({ acceptDownloads: true }), { page } = v; await page.goto(origin + '/tools/photo-data/'); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await pretend(page)
         await page.setInputFiles('#photos', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }); await page.waitForSelector('.t-photo', { timeout: WAIT })
-        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove it all and save' }).click()]); assert.equal(d.suggestedFilename(), 'IMG_0001.jpg')
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Save this cleaned photo' }).click()]); assert.equal(d.suggestedFilename(), 'IMG_0001.jpg')
         const p = await pillow(await readFile(await d.path())); assert.deepEqual([p.format, p.size, p.exif, p.xmp], ['JPEG', [64, 48], 0, false])
         await page.waitForFunction(() => /Made into a JPEG/.test(document.querySelector('.t-photo [role=status]')?.textContent ?? ''), null, { timeout: WAIT }); assert.doesNotMatch(await page.innerText('.t-photo [role=status]'), /Not one dot/, 'a JPEG is drawn again: that is not said'); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
