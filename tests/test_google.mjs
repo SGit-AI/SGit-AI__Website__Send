@@ -287,9 +287,13 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
                 assert.match(await page.innerText('#result h2'), /^Saved in your Drive\. The picture is not made yet$/); assert.match(await page.innerText('#result'), /nobody knows of it yet[\s\S]*nothing is sent again/); assert.equal(await page.locator('#result a[href*="#"]').count(), 0); assert.equal(await page.locator('#old-link').evaluate(d => d.open), false)
                 bad = 0; await page.click('#picture-again'); await page.waitForSelector('#file-card', { timeout: 20000 })
             }
-            await page.waitForFunction(() => /^Ready/.test(document.querySelector('#file-card-says')?.textContent), null, { timeout: 20000 }); assert.equal(g.files.size, 1, 'one file in Drive'); const [f] = g.files.values(); assert.equal(await page.getAttribute('#in-drive a', 'href'), `https://drive.google.com/file/d/${f.id}/view`); assert.match(await page.innerText('#in-drive'), /Google cannot show what is in it/)
+            await page.waitForFunction(() => /^Ready/.test(document.querySelector('#file-card-says')?.textContent), null, { timeout: 20000, polling: 100 }).catch(async e => { e.message += `\n  asked ${asked} times; the page has: ${await page.evaluate(() => JSON.stringify([document.querySelector('#result h2')?.textContent, document.querySelector('#file-card-says')?.textContent, document.querySelector('#file-card')?.dataset.state, document.visibilityState]))}`; throw e }); assert.equal(g.files.size, 1, 'one file in Drive'); const [f] = g.files.values(); assert.equal(await page.getAttribute('#in-drive a', 'href'), `https://drive.google.com/file/d/${f.id}/view`); assert.match(await page.innerText('#in-drive'), /Google cannot show what is in it/)
             await v.context.close()
         }
+    })
+    test('the picture is ready also when the browser never says that it has drawn it: what was read back is good, and nobody waits for ever', async () => {
+        const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), v = await visitor(g), { page } = v; await v.context.addInitScript(() => { const was = HTMLImageElement.prototype.decode; HTMLImageElement.prototype.decode = function () { return this.id === 'file-card' ? new Promise(() => {}) : was.call(this) } })
+        await ready(v, file); await signIn(v); await page.click('#go'); await says(page, '#file-card-says', /^Ready\. This picture opens your file\.$/); assert.ok(await page.isEnabled('#give-copy, #give-save')); assert.equal(await page.locator('.live-cover').count(), 0); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('opening goes wrong: a removed file, a busy Google, a marked file, our own key refused, a damaged link', async () => {
         const g = await pretendGoogle(), { page, faults } = await visitor(g), id = '1' + 'a'.repeat(32), go = async hash => { await page.goto('about:blank'); await page.goto(`${origin}/open/#${hash}`) }
