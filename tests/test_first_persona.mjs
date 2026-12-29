@@ -6,7 +6,7 @@
  * test (localStorage send.sgit.ai.first.test), as first-persona.mjs asks. One test leaves that out, and gets nothing. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, go, lockSecret, WAIT } from './browser.mjs'
+import { start, end, visitor, go, lockSecret, look, noFault, WAIT } from './browser.mjs'
 
 const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
 const offered = page => page.waitForSelector('#first-line', { timeout: WAIT })
@@ -27,6 +27,14 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.ok(!v.sent.some(r => r.includes(name) || r.includes('BEGIN PUBLIC KEY')), 'nothing of it in any request')
         await page.click('#first-close'); assert.equal(await page.locator('#first-line').count(), 0)
         assert.deepEqual(v.faults, [])
+    })
+
+    test('the line moves nothing and hides no button of the page: below the bar, on a phone at the lower edge; its two buttons are large enough, axe', async () => {
+        for (const [width, height] of [[1280, 800], [390, 844], [320, 568]]) for (const colorScheme of ['light', 'dark']) {
+            const v = await visitor({ viewport: { width, height }, colorScheme }); await asTest(v); const { page } = v; await page.addInitScript(() => { window.moved = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) window.moved += e.value }).observe({ type: 'layout-shift', buffered: true }) }); await go(page, '/'); await offered(page); await page.waitForTimeout(200)
+            const r = await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), l = b('#first-line'), h = b('.sg-header'), m = b('main'); return { below: Math.abs(l.top - h.bottom) < 3, foot: Math.abs(l.bottom - innerHeight) < 2, main: Math.round(m.top - h.bottom), wide: document.documentElement.scrollWidth <= innerWidth, small: ['#first-change', '#first-close'].filter(s => b(s).height < 44 || b(s).width < 44), high: l.height / innerHeight, moved: window.moved } })
+            assert.ok(width > 760 ? r.below : r.foot, JSON.stringify(r)); assert.ok(r.main <= 1 && r.wide && r.high < .3 && r.moved < .02, JSON.stringify(r)); assert.deepEqual(r.small, []); await noFault(page, `first-line-${width}-${colorScheme}`); await look(page, `first-line-${width}-${colorScheme}`); await v.context.close()
+        }
     })
 
     test('sending is the first act: the persona that was shown is kept, with its key and card, and the bar names it', async () => {
