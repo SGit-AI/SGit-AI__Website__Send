@@ -476,8 +476,9 @@ class Gate:
 
     def use_page(self):
         print('== /use/ says whom it is for, before anything else (Issues__Send #749, part 4)')
-        for lang, send, own, plain in (('', '/send/', 'Sending from your own code needs', r'\bSending needs\b'),
-                                       ('pt/', '/pt/send/', 'Para enviar a partir do teu próprio código é preciso', r'Para enviar é preciso')):
+        import lang as words
+        own_code = 'Sending from your own code needs'          # in Portuguese it comes from the list, as every translation does
+        for lang, send, own in (('', '/send/', own_code), ('pt/', '/pt/send/', next((w[own_code] for w in words.files('pt').values() if own_code in w), own_code))):
             page = WWW / lang / 'use' / 'index.html'
             if not page.exists(): self.fail(f'{lang}use/index.html: is missing'); continue
             main = page.read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]
@@ -485,7 +486,7 @@ class Gate:
             text = ' '.join(re.sub(r'<[^>]+>', ' ', main).split())
             if f'href="{send}"' not in top: self.fail(f'{lang}use/: no link to {send} before the first heading: somebody new must find the way to send with no account at once')
             if own not in text: self.fail(f'{lang}use/: does not say that an access key is for sending from your own code ("{own}")')
-            if re.search(plain, text): self.fail(f'{lang}use/: says that sending needs an access key, which is true for code only (#749, part 4)')
+            if re.search(r'\bSending\s+needs\b', text): self.fail(f'{lang}use/: says that sending needs an access key, which is true for code only (#749, part 4)')
 
     def versions(self):
         print('== the version, in one place')

@@ -12,7 +12,7 @@ This page is for programmers. **Not a developer?** [Send a file or a secret from
 
 Everything here talks to the same server with the same formats, so a file sent one way opens every other way, including on [the open page](/open/).
 
-Sending from your own code needs [an access key](/use/pricing/#get-a-key). Sending from this site needs none. In the code, the access key is called `accessToken`, and its header `x-sgraph-access-token`.
+Sending from your own code needs [an access key](/use/pricing/#get-a-key). Sending from this site needs none. The code still calls it a token: `accessToken`, and its header is `x-sgraph-access-token`.
 
 ## From a page {#page}
 
