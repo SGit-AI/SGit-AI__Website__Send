@@ -529,11 +529,31 @@ async function makeSecret(how, gone) {
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
     message.value = forFriend(`I sent you a secret as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`); text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
-    const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, out)
+    let given = () => {}          // the steps go on, once they are there
+    const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, by => { out(); given(by) })
+    const long = !endsAt ? 'It has no end date.' : endsAt - Date.now() <= 90000000 ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, your time.` : `Our page opens it until ${lastDay(endsAt)}, and may open it up to two days longer.`
     const sides = name && (await import('./as-agent.js')).demoSecret(send, print, sealed, made)              // for a test agent only
     if (sides) card.redrawn = sides.draw
     const asText = [h('label', { for: 'locked-text' }, 'The encrypted text'), text, row(copyButton(sealed, 'Copy the encrypted text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
     asText[2].firstChild.addEventListener('click', out)
+    // ---------- the picture is made: three steps, as after a file (#839). Without their code the page below is there, whole, and with no steps ----------
+    const S = made.canvas && await Promise.all([import('./after-steps.js'), import('./send-look.js').then(m => m.styled())]).then(([m]) => m, () => null)
+    if (S) {
+        const chat = S.inChat(), show = () => { const u = URL.createObjectURL(made.file); chat.img.onload = chat.img.onerror = () => URL.revokeObjectURL(u); chat.img.src = u }, sentOne = S.sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, 'This page does not learn when they open it. Ask them, in the chat.')
+        const steps = S.giveSteps((n, by) => {
+            heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 1 ? 'One thing left: give them the picture' : by === 'copy' ? 'Now paste it in your chat' : 'Now send it in your chat'
+            sentOne.classList.toggle('hidden', n === 3); turn.classList.toggle('hidden', n !== 3)
+        })
+        given = by => { if (steps.now === 1) steps.to(by === 'share' ? 3 : 2, by) }
+        const drawings = otherDrawings(made, card, says, ways[0]), redrawn = card.redrawn; card.redrawn = (...x) => { show(); steps.to(1); return redrawn?.(...x) }
+        steps.fill(1, ways[0].querySelector('.btn').textContent, h('div', { class: 'as-picture' }, made.canvas), ...ways, says)
+        steps.fill(2, 'Paste it in your chat with them', chat.node, h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })), sentOne)
+        steps.fill(3, 'They open it', S.theirPage(null, 'Your secret'), h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)), turn)
+        el.result.replaceChildren(h('div', { class: 'sent-top' }, h('div', {}, heading, h('p', { id: 'sent-name' }, 'Your secret is encrypted, and in this picture. This page kept no copy.'))), whoLine(how, 'picture'), steps.node, againRow(), sides ? sides.box : '',
+            h('div', { class: 'after-two' }, h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Change how it goes'), drawings, h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText)),
+                h('section', { class: 'after-box how-long' }, h('h3', {}, 'How long it works'), h('p', {}, long, ' Nobody can take it back. This page kept no copy.'))))
+        show(); steps.to(went?.ok ? gone.way === 'share' ? 3 : 2 : 1, gone?.way); taken = !!went?.ok; askFirst(heading, () => taken); return showIt(heading)
+    }
     const words = opens === 'passphrase', line = whoLine(how, made.wrong ? 'text' : 'picture', { under: !made.wrong })           // the picture first, and then the words
     el.result.replaceChildren(made.canvas ? says : '', heading, line,
         made.wrong ? h('div', { class: 'as-text' }, h('p', { class: 'sg-warn', id: 'no-picture' }, made.wrong.code === 'EPICTURE' ? made.wrong.message : 'The picture could not be made in this browser.', ' Send this text, or try another browser.'), asText) : '',
@@ -542,7 +562,7 @@ async function makeSecret(how, gone) {
                 made.canvas && ways,
                 h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)),
                 h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })),
-                h('details', { class: 'how-long' }, h('summary', {}, 'How long it works'), h('p', { class: 'muted' }, !endsAt ? 'It has no end date.' : endsAt - Date.now() <= 90000000 ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, your time.` : `Our page opens it until ${lastDay(endsAt)}, and may open it up to two days longer.`, ' Nobody can take it back. This page kept no copy.')))),
+                h('details', { class: 'how-long' }, h('summary', {}, 'How long it works'), h('p', { class: 'muted' }, long, ' Nobody can take it back. This page kept no copy.')))),
         sides ? sides.box : '',
         made.wrong ? '' : h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText),
         againRow())

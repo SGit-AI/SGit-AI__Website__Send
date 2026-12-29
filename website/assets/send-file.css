@@ -117,7 +117,7 @@ main:has(> #result:not(.hidden) > .give-steps) > :is(.sg-lead, #result ~ *) { di
 main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted); font-size: 1rem; font-weight: 600; margin: 0 0 var(--sg-sp-2); }
 #result .sent-top h2 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 6px; }
 #result .sent-top h2:focus { outline: none; }
-.give-steps { display: grid; gap: var(--sg-sp-3); list-style: none; margin: var(--sg-sp-4) 0; padding: 0; }
+.give-steps { display: grid; gap: var(--sg-sp-3); grid-template-columns: minmax(0, 1fr); list-style: none; margin: var(--sg-sp-4) 0; padding: 0; }
 #result .give-steps > li { background: var(--sg-bg); border: 2px solid var(--sg-border); border-radius: 16px; margin: 0; min-width: 0; padding: var(--sg-sp-3); }
 #result .give-steps > li.now { border-color: var(--sg-accent); box-shadow: 0 0 0 3px var(--sg-accent-subtle); }
 #result .give-steps h3 { border: 0; font-size: 1.1rem; line-height: 1.3; margin: 0; padding: 0; }
@@ -142,21 +142,24 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
 #result .give-steps .row-actions .btn { flex: 1 1 auto; }
 .give-steps li:not(.now) .btn:not(.secondary) { background: transparent; border: 1px solid var(--sg-control-border); color: var(--sg-accent); }
 .give-steps li:not(.now) #i-sent-it { display: none; }
-#result .after-two { display: grid; gap: var(--sg-sp-3); margin-top: var(--sg-sp-4); }
+#result .after-two { display: grid; gap: var(--sg-sp-3); grid-template-columns: minmax(0, 1fr); margin-top: var(--sg-sp-4); }
+#result .after-box :is(fieldset, .art-picker) { min-width: 0; }
+#result .art-picker canvas { border: 0; border-radius: 4px; display: block; height: auto; margin-bottom: 6px; max-width: none; width: 100%; }
+#result .step-in > .as-picture { margin-left: auto; margin-right: auto; width: min(230px, 40svh); }
 #result .after-box { background: var(--sg-bg-secondary); border: 1px solid var(--sg-border); border-radius: 16px; min-width: 0; padding: var(--sg-sp-3); }
 #result .after-box h3 { border: 0; font-size: 1.1rem; margin: 0 0 var(--sg-sp-3); padding: 0; }
 #result .after-box dl { display: grid; gap: 4px 16px; grid-template-columns: auto 1fr; margin: 0 0 var(--sg-sp-3); }
 #result .after-box dt { color: var(--sg-text-muted); }
 #result .after-box dd { font-weight: 600; margin: 0; overflow-wrap: anywhere; }
 #result .after-box :is(video, audio) { border-radius: 12px; display: block; margin: 0 0 var(--sg-sp-3); max-height: 60svh; width: 100%; }
-@container after (min-width: 760px) { .give-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } #result .after-two { grid-template-columns: 1fr 1fr; } }
+@container after (min-width: 760px) { .give-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } #result .after-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container after (max-width: 759.98px) {
     .give-steps li:not(.now) .step-in { display: none; }
     #result .sent-top { align-items: flex-start; }
     #result .sent-top .look { width: 64px; }
     #result .sent-top .look-in { min-height: 48px; }
     .give-steps .step-in { display: flex; flex-direction: column; }
-    .step-in > :is(#file-live, .file-picture) { order: 1; }          /* the button comes before the large picture, so that it is on the first screen (issue 448) */
+    .step-in > :is(#file-live, .file-picture, .as-picture) { order: 1; }          /* the button comes before the large picture, so that it is on the first screen (issue 448) */
     .step-in > .row-actions ~ :is(p.muted, #give-who, .sg-warn, .sg-note, details) { order: 2; }
 }
 /* the hidden data of a photo, taken off before it goes (issue 450, send-look.js) */

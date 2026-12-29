@@ -33,12 +33,12 @@ export function handOut(made, says, ids = {}, out = () => {}) {
     made.drag = () => dragOut(made.canvas, () => made.file, { more: () => made.bytes && (made.block || made.open) ? made : null, done: out }); made.drag()
     return [row(
         share && button('Share the picture', async () => {
-            try { await navigator.share({ files: [made.file] }); out(); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
+            try { await navigator.share({ files: [made.file] }); out('share'); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
         }, '', { id: ids.share }),
         can && button('Copy the picture', async () => {
-            try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.file })]); out(); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
+            try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.file })]); out('copy'); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
         }, share ? 'secondary' : '', { id: ids.copy }),
-        button('Save the picture', () => { saveAs(made.file, made.file.name, 'image/png'); out(); status(says, 'Picture saved. Send it as a file, if the chat can do that.', 'ok') }, share || can ? 'secondary' : '', { id: ids.save })),
+        button('Save the picture', () => { saveAs(made.file, made.file.name, 'image/png'); out('save'); status(says, 'Picture saved. Send it as a file, if the chat can do that.', 'ok') }, share || can ? 'secondary' : '', { id: ids.save })),
         matchMedia('(hover: hover) and (pointer: fine)').matches && h('p', { class: 'muted' }, 'Or drag the picture into the chat.')]      // only with a mouse (issue 385)
 }
 
