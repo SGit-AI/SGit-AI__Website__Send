@@ -5,7 +5,7 @@
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
-    document.addEventListener('touchstart', e => import('/r/a0ff727761/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
+    document.addEventListener('touchstart', e => import('/r/cdf7f55198/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
     var groups = [].slice.call(nav.querySelectorAll('.ni-has')), you = nav.querySelector('.ni-you')
     function set(group, open) {
         group.classList.toggle('open', open)
@@ -57,10 +57,10 @@
 }())
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
     document.documentElement.dataset.inside = 'yes'
-    import('/r/a0ff727761/assets/app/inside.js')
+    import('/r/cdf7f55198/assets/app/inside.js')
 }
-try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/a0ff727761/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
-function record() { try { if (!document.querySelector('script[data-count]') && localStorage.getItem('send.sgit.ai.recorder')) import('/r/a0ff727761/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
+try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/cdf7f55198/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
+function record() { try { if (!document.querySelector('script[data-count]') && localStorage.getItem('send.sgit.ai.recorder')) import('/r/cdf7f55198/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
 record(); addEventListener('storage', record)
 try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
@@ -76,10 +76,10 @@ try {
     if (idNow) sendBar(idNow.name || '')
     idLink.addEventListener('click', function (e) {
         if (!idMenu() || e.ctrlKey || e.metaKey || e.shiftKey) return
-        e.preventDefault(); import('/r/a0ff727761/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
+        e.preventDefault(); import('/r/cdf7f55198/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
     })
     var idWarm = function () {
-        if (idMenu()) '/r/a0ff727761/assets/persona.css /r/a0ff727761/assets/app/persona-switch.mjs /r/a0ff727761/assets/app/accounts.mjs /r/a0ff727761/assets/app/persona-menu.mjs /r/a0ff727761/assets/app/ui.js /r/a0ff727761/assets/app/persona-look.mjs /r/a0ff727761/assets/app/icons.mjs /r/a0ff727761/assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
+        if (idMenu()) '/r/cdf7f55198/assets/persona.css /r/cdf7f55198/assets/app/persona-switch.mjs /r/cdf7f55198/assets/app/accounts.mjs /r/cdf7f55198/assets/app/persona-menu.mjs /r/cdf7f55198/assets/app/ui.js /r/cdf7f55198/assets/app/persona-look.mjs /r/cdf7f55198/assets/app/icons.mjs /r/cdf7f55198/assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
             var l = document.createElement('link'); l.rel = i ? 'modulepreload' : 'preload'; if (!i) l.as = 'style'; l.href = f; document.head.append(l)
         })
     }
