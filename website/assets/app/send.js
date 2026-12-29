@@ -222,7 +222,7 @@ function draw() {
     if (vault.checked && (!open || free)) transfer.checked = true
     vault.disabled = !open || !!free
     $('#vault-why').textContent = free ? 'A vault needs an access key of your own.' : vaultWhy
-    google.show({ on: google.radio.checked && !secret, one: true })
+    google.show({ on: google.radio.checked && !secret, one: true, size: files[0]?.size ?? 0 })
     const drive = google.radio.checked
     // Tried on the real server: a vault takes no larger file than a link does. So a larger one is stopped here, and nobody waits for nothing.
     const over = !!large, inVault = bundle && vault.checked, tell = over || inVault, wrong = over, zip = bundle && !inVault

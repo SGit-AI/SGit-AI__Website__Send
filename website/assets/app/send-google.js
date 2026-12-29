@@ -48,8 +48,13 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     button.addEventListener('click', () => signIn().catch(() => {}))
     out.addEventListener('click', leave)
 
-    /** on: this place is chosen. one: there is one file, or none yet. */
-    function show({ on, one }) {
+    /** What the preview of a large file is, and the way to send without it (#840, security). */
+    const LARGE = 8 * 1024 * 1024, wants = h('input', { type: 'checkbox', id: 'with-preview', checked: true, 'aria-describedby': 'preview-says' })          // LARGE: as FROM in preview.mjs, which does not load with the page
+    const offer = h('div', { id: 'preview-offer', class: 'hidden' }, h('p', {}, h('label', {}, wants, ' With a small preview')), h('p', { id: 'preview-says', class: 'muted' }, 'They see a small picture of it, its name, its size and its length before they download it. The preview is encrypted like the file, and Google cannot read it.'))
+    box.append(offer)
+    /** on: this place is chosen. one: there is one file, or none yet. size: of that file. */
+    function show({ on, one, size = 0 }) {
+        offer.classList.toggle('hidden', size < LARGE)
         radio.disabled = !one || !google.canSend()
         box.classList.toggle('hidden', !on)
         if (on) draw()
@@ -86,11 +91,11 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     async function beside(file, keyString) {
         let id = null
         try {
-            const P = await import('./preview.mjs'); if (file.size < P.FROM || !keyString) return null
+            const P = await import('./preview.mjs'); if (file.size < P.FROM || !keyString || !wants.checked) return null
             id = (await google.put(await P.lock(send, await P.make(file), keyString), { preview: true })).fileId; await google.share(id); return id
-        } catch { if (id) google.remove(id).catch(() => {}); return null }
+        } catch { if (id) google.undo(id, '').catch(() => {}); return null }
     }
-    const SOON = 8000, dropLater = ahead => { ahead.then(id => id && google.remove(id)).catch(() => {}) }          // when the large file is not sent after all
+    const SOON = 8000, dropLater = ahead => { ahead.then(id => id && google.undo(id, '')).catch(() => {}) }          // when the large file is not sent after all: for good, as the file itself, so that "Nothing was saved in your Drive" is so
     /** The large file says where its preview is. When it does not come soon after the file, the file goes without it. */
     async function pointed(fileId, ahead) {
         const id = await Promise.race([ahead, new Promise(ok => setTimeout(ok, SOON, undefined))])
