@@ -201,9 +201,7 @@ Sign in with Google Disconnect
 
 To send a file you need an access key.
 
-I have a key
-Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
- Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
+[I have a key](/settings/) Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes
@@ -2729,7 +2727,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-2f0d381f45c853c5dac574503c3513bdc1aac6f4
+b26dc73f079e65b3c5a267bed82ad8f3da4cb500
 fc6bfeb7744cd6ceccdc7c336bc9ec8e841b36e3
 f265c4016933457bd8bb570a0339884121a6a4ec
 1d2f07e20184b2b064f201e0c55afe41f30e72f6
@@ -7583,9 +7581,7 @@ Sign in with Google Disconnect
 
 To send a file you need an access key.
 
-I have a key
-Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
- Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
+[I have a key](/settings/) Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes
@@ -7751,15 +7747,20 @@ Whoever uses this browser can see this list, and can open the files. The keys ar
 
 # Settings
 
+## You have an access key
+
+Check that it works Use another Remove it [Send a file](/send/)
+
 Your access key
 
-You need one to send a file through our server, and none to open one or to send through your own Google Drive. It is for the server send.sgraph.ai and goes only there, in a request header and never in a URL. This browser keeps it in [your keys](/keys/). You have none? [Request a key by email](/use/pricing/#get-a-key). We make each one by hand.
+You need one to send a file through our server. It goes only to send.sgraph.ai. [How to get a key](/use/pricing/#get-a-key)
 
 Save and check
 
-**You got your access key as a picture?** Choose it here, drop it anywhere on this page, or paste it. We ask before this browser keeps it.
-
 You look after access keys? [Give somebody one as a picture](/keys/access-card/).
+
+  What an access key is, and who sees it
+It lets this browser put encrypted files on our server. You need none to open a file, or to send one in a picture or through your own Google Drive. It goes in a request header and never in a URL, and this browser keeps it in [your keys](/keys/). We make each one by hand. A picture with an access key can also be dropped anywhere on this page, or pasted.
 
 ## The server
 

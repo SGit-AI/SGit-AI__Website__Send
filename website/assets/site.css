@@ -672,3 +672,11 @@ html.fb-open .fb-button { display: none; }
 .quiet-line:hover { color: var(--sg-text); }
 .person .calls { margin: 0 0 var(--sg-sp-2); }
 .person h3 { margin-bottom: var(--sg-sp-2); overflow-wrap: anywhere; }
+/* Settings: what one has, in one look (Issues__Send #838) */
+.settings { max-width: 46rem; }
+.access-now { background: var(--sg-accent-subtle); border: 1px solid var(--sg-accent); border-radius: 16px; padding: 18px 20px; }
+.access-now.hidden { display: none; }
+.access-now h2 { border: 0; font-size: 1.25rem; margin: 0 0 6px; padding: 0; } .access-now h2::before { color: var(--sg-accent); content: "\2713"; margin-right: 10px; }
+.access-now p:last-child { margin-bottom: 0; }
+.settings #progress.ok { background: var(--sg-accent-subtle); border-radius: 10px; color: var(--sg-text-heading); font-weight: 600; padding: 10px 14px; }
+.settings-more summary { cursor: pointer; min-height: 32px; }
