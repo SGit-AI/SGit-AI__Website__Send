@@ -76,3 +76,17 @@
 #feedback .fb-ask { border: 0; border-top: 1px solid var(--sg-border); margin: 10px 0 0; padding: 10px 0 0; }
 #feedback .fb-ask legend { color: var(--sg-text-heading); float: left; font-weight: 650; margin-bottom: 8px; padding: 0; width: 100%; }
 #feedback .fb-ask > p { clear: both; }
+/* a debrief, and several questions with one button (issue 857) */
+#feedback .fb-brief { align-items: flex-start; border: 1px solid var(--sg-border); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding: 12px; }
+#feedback .fb-brief .fb-see { flex: 0 1 11rem; }
+#feedback .fb-brief .fb-see img { border: 1px solid var(--sg-border); border-radius: 8px; display: block; height: auto; width: 100%; }
+#feedback .fb-brief > div { flex: 1 1 12rem; min-width: 0; }
+#feedback .fb-brief :is(h3, p) { margin: 0 0 8px; overflow-wrap: anywhere; }
+#feedback .fb-brief-says:empty { display: none; }
+#feedback .fb-asks textarea { min-height: 3.2rem; width: 100%; box-sizing: border-box; }
+#feedback .fb-asks .btn[aria-pressed=true] { background: var(--sg-accent); border-color: var(--sg-accent); color: var(--sg-on-accent); }
+#feedback .fb-asks .btn[aria-pressed=true]::before { content: "\2713\00A0"; }
+#feedback .fb-asks-end { border-top: 1px solid var(--sg-border); margin-top: 12px; padding-top: 10px; }
+#feedback .fb-asks-end p { margin: 0 0 8px; }
+#feedback .fb-send-asks[aria-disabled=true] { opacity: .6; }
+#feedback .fb-said { border-top: 1px solid var(--sg-border); font-weight: 650; margin: 10px 0 0; padding-top: 10px; }

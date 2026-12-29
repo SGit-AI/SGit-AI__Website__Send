@@ -13,6 +13,7 @@ import { given, filesIn, mayHold, fromData } from '../secret/given.mjs'
 import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
 import * as A from './answers.mjs'
+import { asksForm, briefCard, saidWords } from './asks.mjs'
 
 const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
@@ -88,7 +89,9 @@ async function memory(account) {
     /** Messages can be open in two tabs: what the other one wrote is taken over, or a draft here would put an old list back over it. The draft here stays. */
     addEventListener('storage', async e => {
         if (!e.newValue || !(e.key === KEPT || e.key?.endsWith(`${account.id}/${KEPT}`))) return
-        try { const new_ = JSON.parse((await send.secret.open(send.secret.fromText(e.newValue), { privateKey: key.privateKey })).text), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]; memoryChanged() } catch { /* of another key */ }
+        try { const new_ = JSON.parse((await send.secret.open(send.secret.fromText(e.newValue), { privateKey: key.privateKey })).text), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]
+            if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers })          // and the answers that it got
+            has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
     })
     return { has, save, lost }
 }
@@ -189,17 +192,17 @@ async function write(account) {
     }
     /** stay: the message whose details were pressed, so that nothing moves; without it, the newest is in sight. */
     function draw(stay) {
-        const y = log.scrollTop, list = [...mem.has.sent, ...(mem.has.answers ?? []).filter(a => a.text || a.tasks || a.ask || a.pictures)].sort((a, b) => a.at - b.at); let last = ''; fresh('log')
+        const y = log.scrollTop, at = log.contains(document.activeElement) && document.activeElement.closest('.fb-asks') ? document.activeElement : null, list = [...mem.has.sent, ...(mem.has.answers ?? []).filter(a => a.text || a.tasks || a.ask || a.pictures || a.brief || a.asks)].sort((a, b) => a.at - b.at); let last = ''; fresh('log')
         log.replaceChildren(...!list.length ? [h('p', { class: 'fb-empty muted' }, mem.lost ? 'What you wrote before was encrypted with a key that is no longer here.' : `Tell ${who} what you saw. It is encrypted for them alone, and you keep it here, encrypted with your key.`)]
             : list.flatMap(m => { const d = day(m.at), new_ = d !== last; last = d; return [new_ && h('p', { class: 'fb-day muted' }, d), m.n ? reply(m) : bubble(m)].filter(Boolean) }))
-        log.scrollTop = stay ? y : log.scrollHeight
+        log.scrollTop = stay || at ? y : log.scrollHeight; if (at?.isConnected) at.focus({ preventScroll: true })          // whoever is writing an answer stays there
         if (stay) log.querySelector(`[data-id="${stay}"] [aria-expanded]`)?.focus({ preventScroll: true })
     }
 
     // ---------- on its way ----------
     async function part(m, words, image) {
         const step = (words, more) => { const s = [words, 0, more]; m.steps.push(s); draw(m.id); return s }, done = (s, more) => { s[1] = Date.now(); if (more) s[2] = more; draw(m.id) }
-        const r = E.record({ on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: words, image, ...m.sent ? {} : { id: m.id, now: m.at, answers: mem.has.read ? null : await answerKeys(account).then(k => A.publicText(k.publicKey), () => null), choice: m.choice ?? null } }), first = !account.storage.getItem(FIRST)
+        const r = E.record({ on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: words, image, ...m.sent ? {} : { id: m.id, now: m.at, answers: mem.has.read ? null : await answerKeys(account).then(k => A.publicText(k.publicKey), () => null), choice: m.choice ?? null, reply: m.reply ? A.cleanReply(m.reply) : null } }), first = !account.storage.getItem(FIRST)
         const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
         const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
         done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
@@ -211,7 +214,7 @@ async function write(account) {
     async function post(m) {
         const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})
         try {
-            if (!m.sent) await part(m, m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : m.pages?.length > 1 ? `${m.text}\n\nPages: ${m.pages.join(' ')}` : m.text, images[0] ?? null)
+            if (!m.sent) await part(m, m.reply ? `Answers to ${m.reply.n}.` : m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : m.pages?.length > 1 ? `${m.text}\n\nPages: ${m.pages.join(' ')}` : m.text, images[0] ?? null)
             for (; m.sent < images.length;) await part(m, `Picture ${m.sent + 1} of ${images.length}, for the message ${m.id}.`, images[m.sent])
             if ((m.thumbs?.length ?? 0) > (m.went ?? 0)) m.steps.push(['Not all of the pictures went along: they were only in the page that was closed', Date.now(), '', true])
             m.state = 'server'; whole.delete(m.id)
@@ -225,8 +228,27 @@ async function write(account) {
         const picked = mem.has.picked?.[a.ask?.id], tasks = a.tasks?.length ? h('ul', { class: 'fb-tasks' }, a.tasks.map(t => h('li', { 'data-state': t.state }, h('span', {}, t.text), ' ', h('small', {}, ANSWERED[t.state], t.issue ? [', ', h('a', { href: ISSUES + t.issue, target: '_blank', rel: 'noopener noreferrer' }, `#${t.issue}`)] : '', t.version ? `, ${t.version}` : '')))) : ''
         return h('article', { class: 'fb-message fb-answer', 'data-n': String(a.n) }, h('div', { class: 'fb-bubble' }, a.text ? h('p', { class: 'fb-words' }, a.text) : '', tasks,
             a.pictures?.length ? h('div', { class: 'fb-thumbs' }, a.pictures.map((p, i) => p.thumb ? seen(shownFrom('log', p.thumb), p.alt || `Picture ${i + 1} from ${who}`, () => store?.get(`answer-${a.n}-${i}`) ?? null) : h('p', { class: 'muted' }, 'A picture that did not come.'))) : '',
-            a.ask ? h('fieldset', { class: 'fb-ask' }, h('legend', {}, a.ask.text), picked !== undefined ? h('p', {}, 'You chose: ', h('strong', {}, a.ask.choices[picked]), '.') : h('p', { class: 'row-actions' }, a.ask.choices.map((c, i) => button(c, () => choose(a, i), i ? 'secondary' : '')))) : ''),
+            a.ask ? h('fieldset', { class: 'fb-ask' }, h('legend', {}, a.ask.text), picked !== undefined ? h('p', {}, 'You chose: ', h('strong', {}, a.ask.choices[picked]), '.') : h('p', { class: 'row-actions' }, a.ask.choices.map((c, i) => button(c, () => choose(a, i), i ? 'secondary' : '')))) : '',
+            a.brief ? briefCard(a.brief, a.brief.thumb && seen(shownFrom('log', a.brief.thumb), `Debrief ${a.brief.number}`, () => original(a)), () => original(a)) : '', a.asks || a.brief ? form(a) : ''),
             h('p', { class: 'fb-state' }, h('span', {}, time(a.at)), h('strong', { 'data-answer': a.state }, ANSWERED[a.state])))
+    }
+    /** The debrief as it came, byte for byte: from this browser, or once more from the vault. The five newest stay here. */
+    async function original({ n, brief }, v) {
+        const had = await store?.get(`answer-${n}-brief`).catch(() => null); if (had) return had
+        if (!v) { await send.vault.ready(); v = await send.vault.openReadOnly(send.vault.client({ endpoint: setup.endpoint }), mem.has.read) }
+        const got = await A.openBrief(brief, new Uint8Array(await send.vault.readFile(v, A.PICTURES, brief.name + '.bin'))); if (!store) return got
+        await store.put(`answer-${n}-brief`, got).catch(() => {}); for (const old of (mem.has.answers ?? []).filter(a => a.brief && a.n !== n).slice(0, -4)) store.drop(`answer-${old.n}-brief`)
+        return got
+    }
+    /** The questions of one answer. The same boxes stay while the conversation is drawn again, so that no word is lost and the cursor stays; what is written is kept until it is sent. */
+    const forms = new Map()
+    function form(a) {
+        const said = mem.has.said?.[a.n]; if (said) { forms.delete(a.n); return h('p', { class: 'fb-said' }, said) }
+        if (!forms.has(a.n)) forms.set(a.n, asksForm({ answer: a, kept: mem.has.saying?.[a.n], keep: picks => mem.save({ saying: { ...mem.has.saying, [a.n]: picks } }), go: async reply => {
+            const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: saidWords(a, reply), reply, thumbs: [], sent: 0, state: 'sending', steps: [] }, { [a.n]: _, ...saying } = mem.has.saying ?? {}
+            await mem.save({ sent: [m, ...mem.has.sent], saying, said: { ...mem.has.said, [a.n]: reply.picks.length || reply.notes.length ? 'You answered.' : 'You said that you have seen it.' } }); text.focus(); post(m)
+        } }))
+        return forms.get(a.n)
     }
     async function choose(a, pick) {
         const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: `My choice: ${a.ask.choices[pick]}`, choice: { ask: a.ask.id, pick }, thumbs: [], sent: 0, state: 'sending', steps: [] }
@@ -265,7 +287,7 @@ async function write(account) {
                 const re = a.re.filter(id => known.has(id)), more = { last: n, looked: { at: a.at, next: a.next } }
                 if (a.re.length && !re.length) { await mem.save(more); continue }          // about messages that are not here any more
                 const pictures = a.pictures && await Promise.all(a.pictures.map(async (p, i) => { try { const image = await A.openPicture(p, new Uint8Array(await send.vault.readFile(v, A.PICTURES, p.name + '.bin'))); await store?.put(`answer-${n}-${i}`, image); return { alt: p.alt, thumb: await small(image) } } catch { return { alt: p.alt } } }))
-                await mem.save({ ...more, answers: [...(mem.has.answers ?? []), { n, at: a.at, re, state: a.state, text: a.text, tasks: a.tasks, ask: a.ask, pictures }].slice(-200) }); fresh_++
+                await mem.save({ ...more, answers: [...(mem.has.answers ?? []), { n, at: a.at, re, state: a.state, text: a.text, tasks: a.tasks, ask: a.ask, asks: a.asks, brief: a.brief && { ...a.brief, thumb: await original(a, v).then(small).catch(() => null) }, pictures }].slice(-200) }); fresh_++
             }
             if (fresh_) draw(); drawWay(); status(waySays, wrong ? 'Something in the vault did not come from the one you write to, so it is not shown.' : byHand && !fresh_ ? 'Nothing new.' : '', wrong ? 'error' : '')
         } catch (e) { if (byHand) status(waySays, /older list/.test(e.message) ? e.message : 'No answer from the server. Try again in a moment.', 'error') } finally { checking = false }

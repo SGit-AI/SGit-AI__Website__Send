@@ -36,12 +36,12 @@ export const SAY = {
 export const signerOf = async publicKey => `sha256:${hex((await sha256(join(SPKI_P256, new Uint8Array(await subtle().exportKey('raw', publicKey))))).subarray(0, 8))}`
 
 /** on: the address of the page (path only); version: of the site; w, h: the window; image: { type, bytes } or null. answers: the public key of this device for answers (answers.mjs), as text;
- *  choice: { ask, pick }, the answer to a question: its id, and the number of the button. */
-export function record({ on, version, w, h, text, image = null, answers = null, choice = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
+ *  choice: { ask, pick }, the answer to a question: its id, and the number of the button. reply: the answers to a debrief or to several questions (cleanReply in answers.mjs). */
+export function record({ on, version, w, h, text, image = null, answers = null, choice = null, reply = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
     if (typeof text !== 'string' || !text.trim() || text.length > LIMITS.text) throw new TypeError('text: 1 to 20,000 letters')
     if (typeof on !== 'string' || !on.startsWith('/') || /[?#]/.test(on) || on.length > 300) throw new TypeError('on: the path of a page, without ? or #')
     if (image && (!IMAGES.includes(image.type) || !(image.bytes instanceof Uint8Array) || image.bytes.length > LIMITS.image)) throw new TypeError('image: png, jpeg or webp, up to 3 MB')
-    return { v: V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}) }
+    return { v: V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(reply ? { reply } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}) }
 }
 
 /** signer: { privateKey, publicKey } of this device's P-256 key. to: { encryptKey } (RSA-OAEP, from the picture). card: this device's key card,

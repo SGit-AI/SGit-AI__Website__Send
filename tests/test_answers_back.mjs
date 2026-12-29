@@ -20,7 +20,7 @@ before(async () => {
 })
 after(async () => { if (folder) await rm(folder, { recursive: true, force: true }); await M.end() })
 /** What the agent's folder has goes into the vault, as sgit does it. */
-const put = async () => { const files = []; for (const f of ['/answers', '/pictures']) for (const name of await readdir(folder + f).catch(() => [])) files.push({ folder: f, name, data: new Uint8Array(await readFile(path.join(folder, f, name))) }); await send.vault.writeFiles(vault.vault, files); await send.vault.publish(vault.vault).catch(() => {}) }
+const put = async (into = vault, from = folder) => { const files = []; for (const f of ['/answers', '/pictures']) for (const name of await readdir(from + f).catch(() => [])) files.push({ folder: f, name, data: new Uint8Array(await readFile(path.join(from, f, name))) }); await send.vault.writeFiles(into.vault, files); await send.vault.publish(into.vault).catch(() => {}) }
 
 describe('one answer', () => {
     const body = async (more = {}) => ({ v: 1, n: 1, at: Date.now(), to: await E.signerOf(device.publicKey), re: ['a'.repeat(32)], state: 'done', text: 'Made-up marmalade', ...more }), seal = async (b, k = sign.privateKey, to = keys.publicKey) => A.seal({ send, body: b, privateKey: k, to })
@@ -67,4 +67,51 @@ test('from a message to its answer: asked for with one press, the picture opens 
     // a redirect leads out of the one address, so it is refused; what is there stays, also after a reload, and nothing of it is readable in the storage
     lead = true; await page.click('#fb-refresh'); await M.says(page, '#fb-way-says', /No answer from the server/); assert.ok(!v.sent?.some(s => s.includes('/elsewhere'))); await page.reload(); await page.waitForSelector('.fb-answer', { timeout: WAIT }); assert.equal(await page.locator('.fb-answer').count(), 2); assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })), new RegExp(`Done now|${hex}`))
     for (const width of [390, 320]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width)) } await M.look(page, 'answers-320'); await v.context.close()
+})
+
+describe('a debrief, and several questions with one button (#857)', () => {
+    const sum = 'c'.repeat(64), brief = { by: 'Made-up Agent', number: 3, title: 'Jam', name: 'a'.repeat(32), key: 'k'.repeat(43), sum, size: 9 }, asks = [{ id: 'q1', text: 'Which jam?', choices: ['Plum', 'Fig'], own: true }, { id: 'q2', text: 'Why?', choices: [], own: true }]
+    const body = more => ({ v: 1, n: 1, at: 1, to: 'sha256:' + 'a'.repeat(16), re: [], state: 'needs', text: '', ...more }), no = f => assert.throws(f, E.EnvelopeError)
+    test('an answer holds them in one form, and what does not fit is refused whole', () => {
+        A.clean(body({ brief, asks }))
+        for (const more of [{ size: 3_000_001 }, { size: 0 }, { number: 0 }, { by: '' }, { name: '../x' }, { sum: 'x' }, { link: 'https://elsewhere.example' }]) no(() => A.clean(body({ brief: { ...brief, ...more } })))
+        for (const q of [[], Array.from({ length: 13 }, (_, i) => ({ ...asks[1], id: `q${i}` })), [asks[0], asks[0]], [{ ...asks[1], own: false }], [{ ...asks[0], own: 'yes' }], [{ ...asks[0], id: 'a b' }], [{ ...asks[0], html: '<b>' }]]) no(() => A.clean(body({ asks: q })))
+    })
+    test('a reply: only the fixed form, each question once, and nothing empty', () => {
+        const good = { n: 1, sum, seen: true, picks: [{ id: 'q1', pick: 1, text: 'Ripe' }], notes: [{ on: 'since/2', asks: [0, 1], text: 'Which?' }] }; assert.equal(A.cleanReply(good), good); A.cleanReply({ n: 1, picks: [{ id: 'q1', pick: 0 }], notes: [] }); A.cleanReply({ n: 1, sum, seen: true, picks: [], notes: [] })
+        for (const more of [{ n: 0 }, { sum: 'x' }, { sum: undefined }, { seen: false }, { agreed: true }, { picks: [{ id: 'q1' }] }, { picks: [{ id: 'q1', pick: 6 }] }, { picks: [{ id: 'q1', pick: '1' }] }, { picks: [{ id: 'q1', pick: 0 }, { id: 'q1', pick: 1 }] }, { picks: [{ id: 'q1', text: ' ' }] }, { picks: [{ id: 'q1', text: 'x'.repeat(2001) }] }, { notes: [{ on: 'x', asks: [] }] }, { notes: [{ on: 'x', asks: [2] }] }, { notes: [{ on: 'x', asks: [0, 0] }] }, { notes: Array.from({ length: 41 }, (_, i) => ({ on: `x${i}`, asks: [0] })) }, { notes: Array.from({ length: 11 }, (_, i) => ({ on: `x${i}`, asks: [], text: 'x'.repeat(1990) })) }]) no(() => A.cleanReply({ ...good, ...more }))
+        no(() => A.cleanReply({ n: 1, picks: [], notes: [] })); no(() => A.cleanReply(null))
+    })
+    test('the one who reads gets the words of what was asked, and a reply that does not fit stops', () => {
+        const sent = { n: 1, to: 'me', asks, brief: { by: 'Made-up Agent', number: 3, title: 'Jam', sum } }, m = (more = {}, signer = 'me') => ({ signer, record: { reply: { n: 1, sum, seen: true, picks: [{ id: 'q1', pick: 1 }, { id: 'q2', text: 'So' }], notes: [{ on: 'since/2', asks: [1] }], ...more } } })
+        assert.deepEqual(W.said(m(), sent), { n: 1, debrief: '3 of Made-up Agent', seen: true, picks: [{ question: 'Which jam?', choice: 'Fig' }, { question: 'Why?', words: 'So' }], notes: [{ on: 'since/2', asks: ['Tell me more'] }] })
+        for (const x of [m({ n: 2 }), m({}, 'another'), m({ sum: 'd'.repeat(64) }), m({ picks: [{ id: 'q9', pick: 0 }] }), m({ picks: [{ id: 'q1', pick: 2 }] }), m({ picks: [{ id: 'q2', pick: 0 }] }), m({ picks: [{ id: '__proto__', pick: 0 }] })]) assert.throws(() => W.said(x, sent), /does not fit/)
+    })
+})
+
+test('a debrief in the conversation: the original comes back byte for byte, the questions stay as they were left, and one press sends all of it', async () => {
+    const v = await visitor({ viewport: { width: 1280, height: 900 } }), { page } = v, posted = [], sentTo = async n => { for (let i = 0; i < 150 && posted.length < n; i++) await new Promise(ok => setTimeout(ok, 100)); assert.equal(posted.length, n) }
+    const own = await send.vault.createVault(send.vault.client({ endpoint: M.api.base, accessToken: M.api.token }), { name: 'made up, too' }), at = await mkdtemp(path.join(tmpdir(), 'debrief-')), kept = path.join(at, 'sent')
+    const hex = own.readKey.match(/[0-9a-f]{64}/)[0], C = globalThis.SGVaultCrypto ?? globalThis.window?.SGVaultCrypto, ref = async id => (await C.deriveReadOnlyCreds(id, hex)).refFileId, [mine, theirs] = await Promise.all([ref(A.VAULT), ref(own.vaultId)])
+    await v.context.route(LANE, async r => { posted.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
+    await v.context.route(u => u.href.startsWith(READ), async r => { const got = await fetch(`${M.api.base}/api/vault/read/${own.vaultId}/${r.request().url().slice(READ.length).replace(mine, theirs)}`); await r.fulfill({ status: got.status, contentType: got.headers.get('content-type') ?? 'application/octet-stream', headers: { 'access-control-allow-origin': '*' }, body: Buffer.from(await got.arrayBuffer()) }) })
+    const signers = new Map(), message = async i => { const how = { send, payload: posted[i].payload, privateKey: reader.privateKey, me: reader.publicKey, signers }; try { return await E.open(how) } catch (e) { if (e.code !== 'unknown') throw e; signers.set(e.signer, await crypto.subtle.importKey('spki', e.card, EC, true, ['verify'])); return E.open(how) } }
+    const shown = () => put(own, at)
+    await go(page, '/secret/'); await page.locator('input[type=file]').first().setInputFiles({ name: 'setup.png', mimeType: 'image/png', buffer: picture }); await page.click('#to-feedback', { timeout: WAIT }); await page.click('#fb-yes', { timeout: WAIT }); await page.click('#fb-ask-answers', { timeout: WAIT }); await sentTo(1)
+    const first = await message(0), png = Buffer.concat([Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; c.getContext('2d').fillRect(0, 0, 300, 200); return c.toDataURL().split(',')[1] }), 'base64'), Buffer.from('and more after the picture, made up')]); await writeFile(path.join(at, 'd.png'), png)
+    const answer = body => W.answer({ send, message: first, privateKey: sign.privateKey, vault: at, sent: kept, body }), asks = [{ text: 'Which jam?', choices: ['Plum', '<b>Fig</b>'] }, { text: 'What else?', own: true }]
+    await answer({ re: [], state: 'needs', text: 'A debrief, made up.', asks, brief: { file: path.join(at, 'd.png'), by: 'Made-up Agent', number: 3, title: 'Jam & <i>more</i>' } }); await shown()
+    await page.setInputFiles('#fb-gift', { name: 'answers.png', mimeType: 'image/png', buffer: await W.gift({ message: first, read: `${hex}:${A.VAULT}`, by: bundle.fingerprint }) }); await page.waitForSelector('.fb-brief img', { timeout: WAIT })
+    assert.match(await page.innerText('.fb-brief'), /Debrief 3, by Made-up Agent\s+Jam & <i>more<\/i>/); assert.equal(await page.innerText('.fb-send-asks'), 'I have seen it')
+    const [down] = await Promise.all([page.waitForEvent('download'), page.click('.fb-brief .btn')]); assert.equal(down.suggestedFilename(), 'debrief-3.png'); assert.ok(png.equals(await readFile(await down.path())), 'the same bytes')
+    // chosen, written, and the conversation drawn again while the cursor is in the box: nothing moves
+    await page.click('.fb-asks .btn >> text=Fig'); await page.fill('.fb-asks textarea', 'Honey'); assert.equal(await page.innerText('.fb-send-asks'), 'Send my 2 answers'); await page.waitForTimeout(500)
+    await answer({ re: [first.record.id], state: 'done', text: 'Another one.' }); await shown(); await page.evaluate(() => document.querySelector('#fb-refresh').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await page.waitForFunction(() => document.querySelectorAll('.fb-answer').length === 2, null, { timeout: WAIT })
+    assert.equal(await page.evaluate(() => document.activeElement.value), 'Honey'); await page.reload(); await page.waitForSelector('.fb-asks textarea', { timeout: WAIT }); assert.equal(await page.inputValue('.fb-asks textarea'), 'Honey'); assert.equal(await page.innerText('.fb-send-asks'), 'Send my 2 answers'); assert.equal(posted.length, 1, 'nothing goes before the press')
+    await M.look(page, 'debrief-1280'); for (const width of [390, 320]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width)) } await page.locator('.fb-brief').scrollIntoViewIfNeeded(); await M.look(page, 'debrief-320')
+    const other = await v.context.newPage(); await other.goto(page.url()); await other.waitForSelector('.fb-asks', { timeout: WAIT })
+    await page.click('.fb-send-asks'); await sentTo(2); const m = await message(1), sent = JSON.parse(await readFile(path.join(kept, '1.json'), 'utf8')); assert.equal(m.record.text, 'Answers to 1.'); assert.doesNotMatch(JSON.stringify(m.record), /Fig|jam/i)
+    assert.deepEqual(W.said(m, sent), { n: 1, debrief: '3 of Made-up Agent', seen: true, picks: [{ question: 'Which jam?', choice: '<b>Fig</b>' }, { question: 'What else?', words: 'Honey' }], notes: [] })
+    for (const p of [page, other]) { await p.waitForFunction(() => document.querySelector('.fb-said')?.textContent === 'You answered.' && !document.querySelector('.fb-asks'), null, { timeout: WAIT }); assert.match(await p.innerText('#fb-log'), /I have seen debrief 3\.\s+1\. Which jam\?: <b>Fig<\/b>\s+2\. What else\?: Honey/) }
+    await v.context.close(); await rm(at, { recursive: true, force: true })
 })
