@@ -37,7 +37,7 @@ let server
 export async function start({ asIs = false, hear } = {}) {
     from = built(); if (!process.env.CI && newest(path.join(ROOT, 'website')) > from + 2000) stop('website/ is newer than www/. Build first: python3 tools/build.py')
     api = await startServer()
-    server = http.createServer(async (q, r) => { if (hear) { let body = ''; for await (const c of q) body += c; hear(q, body) } const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
+    server = http.createServer(async (q, r) => { if (hear) { let body = ''; for await (const c of q) body += c; hear(q, body) } const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain', 'access-control-allow-origin': '*' }); r.end(p?.body) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     browser = await launch()
     setInterval(() => { if (built() !== from) { console.error(AGAIN); process.exit(1) } }, 1000).unref()          // at once, and not after a wait of a minute for something that is gone (#535)
@@ -61,7 +61,8 @@ export async function visitor({ token = false, accept = true, clipboard = false,
     })
     await patientDrawings(context); await emptyPage(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
-    if (server) await context.addInitScript(([base, token]) => {
+    if (server) await context.addInitScript(([base, token]) => { if (self.origin === 'null') return          // a sandboxed frame has no storage (#857)
+       
         if (location.protocol !== 'http:' || localStorage.getItem('send.sgit.ai.endpoint')) return
         localStorage.setItem('send.sgit.ai.endpoint', base)
         if (token) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
@@ -198,4 +199,10 @@ export async function countSteps(context) {
     const real = await readFile(path.join(CODE, 'obs/count.js'), 'utf8')
     const body = real.replace(/export function count\(step, band\) \{[\s\S]*?\n\}/, 'export function count(step, band) { (window.__steps ||= []).push(band === undefined ? [step] : [step, band]); return true }')
     await context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body }))
+    // the four file counts of #853 (app/files-count.js): the same list, at once and in their order, instead of SGObs.alone() at random moments
+    const files = (await readFile(path.join(CODE, 'app/files-count.js'), 'utf8')).replace('return alone() ? window.SGObs.alone(name, value) : false', 'return (window.__steps ||= []).push(value === undefined ? [name] : [name, value]), true').replace(/export const alone = \(\) => \{[^\n]*\}/, 'export const alone = () => true').replace('setTimeout(() => apart(name, value), WAIT.least + Math.random() * WAIT.spread)', 'apart(name, value)')
+    if (!files.includes('export const alone = () => true') || files.includes('setTimeout(() => apart')) throw new Error('tests/browser.mjs: files-count.js has changed, and countSteps no longer fits it')
+    await context.route('**/assets/app/files-count.js', r => r.fulfill({ contentType: 'text/javascript', body: files }))
 }
+/** The steps once there are n of them: the four file counts come after the send, with their code. */
+export const stepsNow = async (page, n) => { await page.waitForFunction(n => (window.__steps?.length ?? 0) >= n, n, { timeout: WAIT }); return page.evaluate(() => window.__steps) }

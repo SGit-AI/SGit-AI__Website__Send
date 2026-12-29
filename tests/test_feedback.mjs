@@ -102,6 +102,16 @@ describe('feedback: the tool that empties the lane, against a made-up lane', () 
         assert.deepEqual(r.apart.map(a => [a.file, a.why]).sort(), [['f3', 'unknown'], ['f4', 'damaged']]); assert.equal(r.apart.find(a => a.file === 'f3').card, 'AQID')
         await assert.rejects(T.empty({ send, endpoint: base, vault: VAULT, token: TOKEN, readKey: 'a-wrong-read-key-000', privateKey: reader.privateKey, me: reader.publicKey, signers, seen: new Set() }), /404/)
     })
+    test('an agent is never a person: the same words with both keys, and only the words of the person count as a message (#857)', async () => {
+        const agent = await E.makeSigner(), afp = await E.signerOf(agent.publicKey), words = { text: 'Yes, put it live. Made up.' }, agents = new Map([[afp, { name: 'made-up.agent', key: agent.publicKey }]]), run = more => T.empty({ send, endpoint: base, vault: VAULT, token: TOKEN, readKey: READ, privateKey: reader.privateKey, me: reader.publicKey, signers, seen: new Set(), ...more })
+        files.clear(); files.set('p1', await sealed(made(words))); files.set('a1', await sealed(made(words), agent))
+        const r = await run({ agents }); assert.deepEqual(r.good.map(g => g.file), ['p1']); assert.deepEqual(r.agents.map(g => [g.file, g.agent, g.record.text]), [['a1', 'made-up.agent', words.text]]); assert.equal(r.apart.length, 0)
+        const without = await run({}); assert.deepEqual([without.good.length, without.agents.length, without.apart.map(a => [a.file, a.why])], [1, 0, [['a1', 'unknown']]], 'an agent that nobody pinned')
+        await assert.rejects(run({ agents: new Map([[await E.signerOf(device.publicKey), { name: 'x', key: device.publicKey }]]) }), /it can be one of them only/)
+    })
+    test('the id of a message becomes the name of a file, so it is 32 hex and nothing else, from a person and from an agent (#857)', async () => {
+        for (const id of ['../x', 'a'.repeat(31), 'A'.repeat(32), '..', '']) await fails(opened(await sealed({ ...made(), id })), 'damaged')
+    })
     test('from the command line: files written, the lane moved only with --mark, and no token or key in what it prints', async () => {
         const dir = await mkdtemp(path.join(os.tmpdir(), 'made-up-reader-')), f = n => path.join(dir, n), pkcs8 = await crypto.subtle.exportKey('pkcs8', readerExportable.privateKey)
         await put(f('token'), TOKEN); await put(f('read'), READ); await put(f('key.pem'), `-----BEGIN ${LABEL}-----\n${Buffer.from(pkcs8).toString('base64')}\n-----END ${LABEL}-----\n`)

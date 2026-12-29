@@ -5,7 +5,7 @@
 A row of website/data/features.json that names v0.2.50 or a later version has a field `counted`. It is one of these:
   "file.sent"                  a step of website/assets/obs/count.js; several with a comma between them
   "no: the page is closed"     nothing is counted, and why, in one sentence
-A step is in STEPS of count.js, and /about/privacy/ says it: a line of its list has data-step with the name. So nothing is counted that the page does not say, and it says nothing that is not counted.
+A step is in STEPS of count.js (or APART of app/files-count.js, the four file counts of #853), and /about/privacy/ says it: a line of its list has data-step with the name. So nothing is counted that the page does not say, and it says nothing that is not counted.
 """
 import json
 import re
@@ -15,10 +15,12 @@ from pathlib import Path
 ROOT, FROM = Path(__file__).resolve().parent.parent, (0, 2, 50)
 
 
-def steps(code):
-    """The names in STEPS of count.js."""
+def steps(code, files=''):
+    """The names in STEPS of count.js, and those of APART in app/files-count.js: the four file counts that go on their own (Issues__Send #853)."""
     found = re.search(r'^export const STEPS = \[([^\]]*)\]', code, re.M)
-    return re.findall(r"'([\w.-]+)'", found[1]) if found else []
+    apart = re.search(r'^export const APART = \{([^}]*)\}', files, re.M)
+    names = re.findall(r"'([\w.-]+)'", found[1]) if found else []
+    return names + [n for n in (re.findall(r"'([\w.-]+)'\s*:", apart[1]) if apart else []) if n not in names]
 
 
 def named(page):
@@ -26,9 +28,9 @@ def named(page):
     return [s for line in re.findall(r'<li data-step="([^"]*)"', page) for s in line.split()]
 
 
-def wrong(features, code, page):
-    known, said = steps(code), named(page)
-    if not known: yield 'website/assets/obs/count.js: no list of STEPS was found'
+def wrong(features, code, page, files=''):
+    known, said = steps(code, files), named(page)
+    if not steps(code): yield 'website/assets/obs/count.js: no list of STEPS was found'
     for s in known:
         if said.count(s) != 1: yield f'/about/privacy/ has to say the step {s} once: <li data-step="{s}">. It counts, and the page has it {said.count(s)} times'
     for s in sorted(set(said) - set(known)): yield f'/about/privacy/ says the step {s}, and website/assets/obs/count.js does not count it'
@@ -48,7 +50,7 @@ def wrong(features, code, page):
 
 def main(args):
     read = lambda p: (ROOT / p).read_text(encoding='utf-8')
-    return list(wrong(json.loads(Path(args[0]).read_text(encoding='utf-8') if args else read('website/data/features.json')), read('website/assets/obs/count.js'), read('website/pages/about/privacy/index.html')))
+    return list(wrong(json.loads(Path(args[0]).read_text(encoding='utf-8') if args else read('website/data/features.json')), read('website/assets/obs/count.js'), read('website/pages/about/privacy/index.html'), read('website/assets/app/files-count.js')))
 
 
 if __name__ == '__main__':

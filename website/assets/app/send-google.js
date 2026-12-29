@@ -6,7 +6,6 @@ import { $, h, bytesLabel, button as makeButton, status } from './ui.js'
 import { orStop } from './wire.js'
 import { lockFile, lockedHow } from './lock.js'
 import * as google from './google.js'
-import { count as tally, sizeBand } from '../obs/count.js'
 
 /** again(...what): shows this in place of the result, with the box for the next file under it. */
 export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
@@ -83,7 +82,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         const address = `g.${fileId}`, label = how => `${file.name}${lockedHow(how)} (in your Google Drive)`
         // The keyring has the address and the key as it was handed over: hand-over.js changes both when the person chooses another way.
         const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart ?? ""}`, where: 'google-drive', fileId, ...previewId && { previewId }, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
-        tally('file.sent', sizeBand(file.size))      // as the two other ways: one step and its size band, nothing about Google or the account (issue 385)
+        import('./files-count.js').then(m => m.countSent({ files: [file], bytes: file.size, way: 'drive' })).catch(() => {})      // number, size step, type and way, apart (Issues__Send #853); nothing about the account
         status(el.prog, `Saved: ${bytesLabel(locked.payload.length)}, encrypted, in your own Google Drive. We never had it.`, 'ok')
         return { address, place: 'google', until: 'It works until the sender takes it back', note: 'It works until you take it back. This way has no end date and no limit on downloads.', locked, entry, label, back: takeBack({ file, name, fileId, entry, previewId }) }
     }
