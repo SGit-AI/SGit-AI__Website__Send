@@ -4,6 +4,7 @@
  *
  * Nothing leaves the browser on this page. An account keeps its things under its own names (accounts.mjs); what this browser kept before
  * accounts stays where it is until the person brings it in. Send keeps no list of accounts. */
+import { googleButton, driveLogo } from './google-button.js'
 import { h, button, status, saveAs, sure } from './ui.js'
 import { icon } from './icons.mjs'
 import { tidyLook, freeColour, letters } from './persona-look.mjs'
@@ -41,10 +42,11 @@ function ways(said = '') {
                 button('Start', start, 'big', { id: 'start' }),
                 h('details', { id: 'how-long' }, h('summary', {}, 'How long it stays'), choice, h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the persona goes. What this browser kept before stays as it is. The key of a closed tab goes after 14 days: to delete it at once, sign out.')),
                 h('p', { class: 'muted', id: 'leaves-says' }, LEAVES)),
-            h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, h('span', { class: 'login-icon' }, icon('drive')), TO_DRIVE),
+            h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, h('span', { class: 'login-icon' }, driveLogo()), TO_DRIVE),
                 h('p', {}, personasInDrive() ? 'On every device where you sign in. Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.' : 'On every device where you sign in. Google can read it, and so can whoever gets into your Google account.'),
-                button('Not ready yet', () => {}, 'secondary', { id: 'google', disabled: true }),
-                h('p', { class: 'muted', id: 'google-says' }, 'It comes next.'), h('ul', { id: 'drive-files' }))),
+                button('In a trial', () => {}, 'secondary', { id: 'google', disabled: true }),
+                h('p', { class: 'muted', id: 'google-says' }, 'We are trying it out first. It opens for everybody after that. Sending a file with your Google Drive works today.'),
+                h('p', {}, h('a', { href: `${HERE_LANG}/learn/google-drive/`, id: 'why-google' }, 'Why Google Drive?')), h('ul', { id: 'drive-files' }))),
         h('div', { class: 'login-foot' },
             h('details', { id: 'from-file' }, h('summary', {}, 'I have one, as a file'),
                 h('p', {}, 'The file of a persona, saved with Take it with you, here or in another browser. It comes in as a new persona of this browser.'),
@@ -54,7 +56,7 @@ function ways(said = '') {
             h('p', {}, h('a', { href: at('/send/'), id: 'only-send' }, 'I only want to send something'))),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
-    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/drive/`, id: 'from-drive' }, 'Start one, or bring one in')); if (go) box.querySelector('#google-says')?.remove() }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
+    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(googleButton('Continue with Google', null, { href: `${HERE_LANG}/login/drive/`, id: 'from-drive' })); if (go) box.querySelector('#google-says')?.remove() }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
 }
 
 /** What this browser kept before accounts, outside of any account: the list of what was sent, and the contacts (read without opening a store

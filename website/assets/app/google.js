@@ -13,7 +13,7 @@ const FILE_ID  = /^[A-Za-z0-9_-]{20,80}$/
 
 /** `why` is a short word for the code; the message is for the person. */
 export class GoogleError extends Error { constructor(why, message) { super(message); this.name = 'GoogleError'; this.why = why } }
-const fail = (why, message) => { throw new GoogleError(why, message) }
+export const fail = (why, message) => { throw new GoogleError(why, message) }
 
 export const configured = () => !!(GOOGLE.clientId && GOOGLE.apiKey)
 
@@ -122,12 +122,11 @@ const OFFLINE = 'Google could not be reached. Check your connection and try agai
 
 /** What to say of a bad answer, and trying again after a 5xx: google-help.js, loaded only then (issue 473). */
 const help = () => import('./google-help.js').catch(() => fail('offline', OFFLINE))
-/** mine: the request is one of this sign-in. Only then does a 401 end it here: a visitor's request, with the public key alone, never ends anybody's. The pieces of an upload count as mine
- * too. They carry no token, because their address is enough, so that is the cautious side: at worst the person signs in again. */
+/** mine: only a request of this sign-in ends it with a 401, never a visitor's with the public key. A piece of an upload counts as mine, though it carries no token: at worst one signs in again. */
 async function refusal(r, mine = false) { if (mine && r.status === 401) { if (kept) store.drop(kept); forget() } return new GoogleError(...await (await help()).refusal(r)) }
 const twice = async (ask, how) => { const r = await ask(); return how && r.status > 499 ? (await help()).again(r, ask, how) : r }
 
-async function call(url, { headers = {}, again, ...init } = {}) {
+export async function call(url, { headers = {}, again, ...init } = {}) {
     await ready
     const t = live()
     if (!t) fail('signed-out', 'Your sign-in with Google has ended. Sign in again.')
@@ -137,42 +136,10 @@ async function call(url, { headers = {}, again, ...init } = {}) {
     if (!r.ok) throw await refusal(r, true)
     return r
 }
-const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file in Google Drive.'); return `${GOOGLE.drive}/files/${id}` }
+export const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+export const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file in Google Drive.'); return `${GOOGLE.drive}/files/${id}` }
 
 // --- the sender's side -----------------------------------------------------------------------------------------------
-
-// --- an identity kept in Drive (#605 piece E): one text file, piece F's, with appProperties { kind, v, id } and nothing else in them (security) ----
-
-const IDENTITY = 'send-identity'
-/** The identity files of Send in this Drive: { id, name, createdTime }. */
-export async function identityFiles() {
-    const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: `appProperties has { key='kind' and value='${IDENTITY}' } and trashed = false`, fields: 'files(id,name,createdTime)', pageSize: '100' }))
-    return ((await r.json()).files ?? []).filter(f => isFileId(f.id))
-}
-/** Its text and the revision that was read. A file that is not an identity of Send is refused before its bytes are fetched. */
-export async function readIdentity(fileId) {
-    const meta = await (await call(file(fileId) + '?fields=headRevisionId,appProperties')).json()
-    if (meta.appProperties?.kind !== IDENTITY) fail('kind', 'This file in your Drive is not a persona of Send.')
-    return { text: await (await call(file(fileId) + '?alt=media')).text(), revision: meta.headRevisionId }
-}
-const content = async (fileId, text) => (await (await call(`${GOOGLE.upload}/files/${file(fileId).split('/files/')[1]}?uploadType=media&fields=headRevisionId`, { method: 'PATCH', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: text })).json()).headRevisionId
-/** A new identity file: its name holds no secret and no fingerprint (piece F's rule). Gives { fileId, revision }. */
-export async function createIdentity(text, { name }) {
-    const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-    const made = await (await call(`${GOOGLE.drive}/files?fields=id`, asJson('POST', { name, mimeType: 'text/plain', appProperties: { kind: IDENTITY, v: '1', id } }))).json()
-    if (!isFileId(made.id)) fail('id', 'Google did not give the file an id.')
-    try { return { fileId: made.id, revision: await content(made.id, text) } }
-    catch (e) { await call(file(made.id), { method: 'DELETE' }).catch(() => {}); throw e }          // no empty identity file stays behind, which no sync could ever write over (security round 250)
-}
-/** Deletes an identity file for good, not into the bin: what is in the bin can still be read (#605 piece E). Gone already is fine. */
-export async function deleteIdentity(fileId) { try { await call(file(fileId), { method: 'DELETE' }) } catch (e) { if (e.why !== 'gone') throw e } }
-/** Writes only if the file is still at the revision that was read: else GoogleError 'changed', and the caller reads and merges again. Gives the new revision. */
-export async function writeIdentity(fileId, text, revision) {
-    const now = (await (await call(file(fileId) + '?fields=headRevisionId')).json()).headRevisionId
-    if (now !== revision) fail('changed', 'Your persona in Google Drive was changed on another device in the meantime.')
-    return content(fileId, text)
-}
 
 /** Every file in this Drive that was made with this sign-in, the newest first, all pages of it: { id, name, size, createdTime, shared, appProperties }. drive.file shows only those, and also those of
  *  other sites of ours that share the sign-in: which are of Send is for drive-list.mjs to say (#657). */
@@ -285,7 +252,7 @@ export async function share(fileId, wait) {
     }
 }
 
-/** A large file says where its preview is (preview.mjs, #840). It stands in the open part of its properties, because whoever opens it has no sign-in: an address, and nothing else. */
+/** Where the preview of a large file is (preview.mjs, #840), in the open part of its properties: whoever opens it has no sign-in. */
 export const pointToPreview = (fileId, previewId) => call(`${file(fileId)}?fields=id`, asJson('PATCH', { properties: { preview: previewId } }))
 
 /** Take back: first stop the sharing, because a shared file in the bin can still be fetched, then put it in the bin. */
@@ -300,7 +267,7 @@ export async function remove(fileId) {
 
 // --- the other person's side: no account, no token --------------------------------------------------------------------
 
-/** Is a shared file still there, how large is it, and where is its preview? { size, preview }: preview is null when there is none, or when Google does not say. The same public key, and no token or cookie. */
+/** Is a shared file still there? { size, preview }: where its preview is, or null. The same public key, and no token or cookie. */
 export async function about(fileId) {
     let r; try { r = await fetch(`${file(fileId)}?fields=size,properties&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }) } catch (e) { fail('offline', OFFLINE) }
     if (!r.ok) throw await refusal(r)
