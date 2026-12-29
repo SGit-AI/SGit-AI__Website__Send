@@ -6,6 +6,8 @@
       <p id="phrase-how">Tell it to them another way, on a call or in person. <strong>Not in the same chat as the picture.</strong></p>
     </div>
     <div id="who-person" class="under hidden">
+      <p id="to-chosen" class="to-chosen hidden"><strong>To: <span id="to-name"></span></strong> <button type="button" class="btn secondary" id="to-change">Change</button></p>
+      <div id="key-ways">
       <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
         <select id="contact" aria-describedby="their-key-says"></select></div>
       <p id="their-lock-label" class="as-label">The picture with their public key</p>
@@ -15,10 +17,12 @@
       </div>
       <label for="their-key">Or their key as text</label>
       <textarea id="their-key" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
+      </div>
       <div id="their-key-says" class="field-says" role="status"></div>
       <div id="keep-them" class="hidden"><label for="keep-name">Keep them as a contact, with this name</label>
         <div class="row-actions"><input id="keep-name" type="text" class="short" maxlength="60" autocomplete="off" aria-describedby="keep-says"> <button type="button" class="btn secondary" id="keep-button">Keep them</button></div>
         <div id="keep-says" class="field-says" role="alert"></div></div>
+      <div id="key-ways-more">
       <p id="no-contacts" class="muted">You have no contacts yet. There are <a href="/contacts/#ready">agents that you can add now</a>, and test agents to try it with nothing real. Your contacts stay in this browser.</p>
       <details>
         <summary>Ask them for their key</summary>
@@ -28,4 +32,5 @@
         <p class="muted" id="ask-copied" role="status"></p>
         <p>A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.</p>
       </details>
+      </div>
     </div>

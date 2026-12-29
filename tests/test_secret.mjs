@@ -1116,7 +1116,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
         }, dots)
         assert.equal(new Set(made.map(m => m[0])).size, 13); made.push(['our own card, damaged', 'image/png', (await change(a.page, png, { also: 'hole' })).toString('base64')])
         for (const [name, type, b64] of made) {
-            const bytes = Buffer.from(b64, 'base64'); await choose(page, bytes, 'holiday', type); await silent(page, name + ' at once', bytes.length); await looked(page); await silent(page, `${name}, ${type}`, bytes.length); assert.match((await listed(page)).join(), /holiday [\d.]+ (KB|MB)/)
+            const bytes = Buffer.from(b64, 'base64'); await choose(page, bytes, 'holiday', type); assert.match(await said(page), /^(Looking at the picture first: is it one that somebody sent you\?|Did somebody send you this picture\? Open it)$/, name + ' at once'); assert.equal((await listed(page)).length, 1, name + ' at once'); await looked(page); await page.waitForSelector('#send-form:not([data-looking])', { timeout: WAIT }); await silent(page, `${name}, ${type}`, bytes.length); assert.match((await listed(page)).join(), /holiday [\d.]+ (KB|MB)/)
         }
         await quiet(v, png)
     })
@@ -1138,7 +1138,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
         for (const [name, hang, want] of [['private', false, /PRIVATE key/], ['public', true, /access key|EAUTH|server/]]) {
             const v = await start(), { page } = v; let let_go; const held = new Promise(ok => { let_go = ok }); await v.context.route('**/assets/secret/kinds/index.mjs', async r => { await held; return r.fallback() }); await v.context.route('https://send.sgraph.ai/**', r => r.abort())      // nothing goes to the real server
             await choose(page, await readFile(path.join(WWW, `test-agents/crumb/${name}-key.png`))); assert.ok(await page.isEnabled('#go')); const before = v.sent.length; if (!hang) await page.evaluate(() => { const f = window.setTimeout; window.setTimeout = (g, ms, ...a) => f(g, ms === 3000 ? 6e5 : ms, ...a) })      // a busy machine is slower
-            await page.click('#go'); if (!hang) await page.getByText('Looking at the picture first').waitFor(); assert.ok(!v.sent.slice(before).some(s => /POST|PUT/.test(s)))
+            assert.ok(!await page.isVisible('#go'), 'nothing to send while it looks (#839)'); await page.click('#it-is-mine'); await page.click('#go'); if (!hang) await page.locator('#progress', { hasText: 'Looking at the picture first' }).waitFor(); assert.ok(!v.sent.slice(before).some(s => /POST|PUT/.test(s)))
             if (!hang) let_go()
             if (hang) { await page.waitForFunction(() => document.querySelector('#progress').className.includes('error'), null, { timeout: WAIT }); assert.match(await page.innerText('#progress'), want); let_go() } else { await answered(page); assert.match(await said(page), want); assert.deepEqual(await listed(page), []); assert.equal(await page.innerText('#progress'), '') }
             await v.context.close()

@@ -1,7 +1,7 @@
 /* test_file.mjs: sending a file, from the moment it is chosen to the other side (issue 418): it is seen before, while and after it goes, a bar says the truth, Cancel leaves nothing behind,
  * and it is handed over as one picture, or as a link and a picture with the key. Against a pretend Google and the server in memory. Every file and name is made up.
  *   PART=look, going, ways, open, strangers or looks    AXE and SHOTS as in browser.mjs */
-import test, { after, before } from 'node:test'
+import test, { after, before, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -25,7 +25,7 @@ const google = o => pretend(o, { origin, cleanup })
 async function person(g, options) {
     const v = await visitor(options); if (g) await v.context.addInitScript(s => { try { localStorage.setItem('send.sgit.ai.google-test', s) } catch { /* the page of the pretend Google */ } }, JSON.stringify(g.settings)); return v
 }
-const card = page => page.waitForSelector('#file-card[data-state=ready]', { timeout: WAIT })
+const card = page => page.waitForSelector('#file-card[data-state=ready]', { state: 'attached', timeout: WAIT })          // on a phone only the step that is next stands open (#839)
 /** A page with one file chosen, through Google and signed in, or through Send. */
 async function chosen(v, file, { by = 'google' } = {}) {
     const { page } = v; await toSend(page)
@@ -33,7 +33,7 @@ async function chosen(v, file, { by = 'google' } = {}) {
     await page.setInputFiles('#file', file); await page.waitForSelector('#go:enabled'); if (by === 'google') assert.ok(await page.isChecked('input[name=via][value=google]'))
 }
 async function sent(v, file, options) { await chosen(v, file, options); await v.page.click('#go'); await card(v.page) }
-const take = page => saved(page, () => page.click('#give-save'))
+const take = async page => { if (!await page.isVisible('#give-save')) await page.locator('.give-steps li', { has: page.locator('#give-save') }).locator('.step-title').click(); return saved(page, () => page.click('#give-save')) }
 const way = async (page, value) => { await page.check(`input[name=hand][value=${value}]`); await card(page) }
 const address = page => page.textContent('#address-link')
 const ring = page => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.find(e => e.kind === 'send-transfer'))
@@ -46,6 +46,29 @@ async function chat(png) {
 const opened = async (page, bytes, name) => { await page.waitForSelector('#save-file', { timeout: WAIT }); const d = await saved(page, () => page.click('#save-file')); assert.equal(d.name, name); assert.ok(d.body.equals(bytes), 'byte for byte') }
 /** What the pictures of the page say about themselves, as somebody hears it. */
 const alt = page => page.getAttribute('#file-card', 'alt')
+
+if (part('look')) describe('after sending: three steps, and one of them is next (#839)', { concurrency: 1 }, () => {
+    const now = page => page.$eval('.give-steps', e => [...e.children].map(l => l.className)), title = page => page.innerText('#result h2'), current = page => page.$$eval('.give-steps [aria-current=step]', l => l.map(e => e.id))
+    test('on a computer: copy, send, they open it; the heading says what is left; a new choice starts again; below stand the file and where it is', async () => {
+        const g = await google(), v = await person(g, { viewport: { width: 1280, height: 900 } }), { page } = v; await sent(v, photo)
+        assert.deepEqual(await page.$$eval('.give-steps h3', e => e.map(x => x.innerText.replace(/^Step\s+\S\s*/, ''))), ['Copy the picture', 'Paste it in your chat with them', 'They open it']); assert.equal(await title(page), 'One thing left: give them the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.deepEqual(await current(page), ['step-1'])
+        assert.match(await page.innerText('#sent-name'), /^harbour-at-dusk\.jpg is encrypted, and in your Google Drive\. Nobody knows of it yet\.$/); assert.equal(await page.locator('#result .btn:visible', { hasText: /^Copy the picture$/ }).count(), 1, 'one button to copy it'); assert.ok(!await page.isVisible('#i-sent-it')); assert.ok(!await page.isVisible('main > h2'), 'nothing else of the page'); assert.equal(await page.$eval('main > .badge-line', e => getComputedStyle(e).display === 'none'), false, 'but the line of a new badge')
+        await page.click('#give-copy'); await says(page, '#give-says', /Picture copied/); assert.equal(await title(page), 'Now paste it in your chat'); assert.deepEqual(await now(page), ['done', 'now', '']); assert.ok(await page.isVisible('#give-copy'), 'once more, if one wants'); assert.ok(await page.$eval('.step-chat img', i => i.naturalWidth > 0))
+        await page.click('#i-sent-it'); assert.equal(await title(page), 'Done. Now it is their turn'); assert.deepEqual(await now(page), ['done', 'done', 'now']); assert.match(await page.innerText('#their-turn'), /does not learn when they open it/); assert.ok(!await page.isVisible('#give-intro')); assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('#result h2')))
+        await way(page, 'two'); assert.equal(await title(page), 'One thing left: give them the link and the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.ok(await page.isVisible('#step-1 #address-link')); assert.ok(await page.isVisible('#step-2 #give-copy')); await page.click('#copy-link'); await page.waitForSelector('#step-2.now', { timeout: WAIT })
+        assert.match(await page.innerText('#your-file'), /Your Google Drive, encrypted[\s\S]*See the encrypted file in my Google Drive[\s\S]*Take it back/); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('on a phone only the next step stands open, a press opens another; a film can be watched from this page; nothing of it is asked of a server', async () => {
+        const g = await google(), v = await person(g, { viewport: { width: 390, height: 844 } }), { page } = v; await sent(v, { name: 'made-up.mp4', mimeType: 'video/mp4', buffer: randomBytes(4000) })
+        assert.ok(await page.isVisible('#give-save')); assert.ok(!await page.isVisible('.step-chat')); await take(page); assert.equal(await title(page), 'Now send it in your chat'); assert.ok(!await page.isVisible('#give-save')); assert.ok(await page.isVisible('#i-sent-it'))
+        await page.focus('#step-1 .step-title'); await page.keyboard.press('Enter'); assert.ok(await page.isVisible('#give-save')); let asked = 0; page.on('request', r => { if (!/^(blob|data):/.test(r.url())) asked++ }); await page.click('#play-it'); assert.match(await page.getAttribute('#your-file video', 'src'), /^blob:/); assert.equal(asked, 0); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await v.context.close()
+    })
+    test('while the page looks at a picture, nothing is offered to send; then it is, or the picture opens; one may go on at once', async () => {
+        const v = await visitor({ token: true }), { page } = v; let free, held = new Promise(ok => { free = ok }); await toSend(page); await page.route('**/assets/app/picture-file-look.js', async r => { await held; await r.continue() })
+        await page.setInputFiles('#file', photo); await page.waitForSelector('#looking-at', { timeout: WAIT }); for (const id of ['#go', '#via-box', '#more']) assert.ok(!await page.isVisible(id), id); await page.waitForSelector('#it-is-mine', { timeout: WAIT }); await page.click('#it-is-mine'); assert.ok(await page.isVisible('#go')); assert.ok(!await page.isVisible('#looking-at')); assert.match(await page.innerText('#picture'), /Did somebody send you this picture/)
+        await page.click('#drop, #change-file').catch(() => {}); await page.setInputFiles('#file', photo); await page.waitForSelector('#looking-at', { timeout: WAIT }); free(); await page.waitForSelector('#go:enabled', { timeout: WAIT }); assert.ok(!await page.isVisible('#looking-at')); await v.context.close()
+    })
+})
 
 test('two pictures for two chats (#522 step two): the file card holds the data half only, the key picture the key; nothing on the page holds both; the keyring keeps the data half; one alone opens nothing; the two open the file', async () => {
     const v = await person(null, { token: true }), { page } = v, bytes = randomBytes(3000)

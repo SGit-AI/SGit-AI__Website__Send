@@ -29,7 +29,6 @@
  "Read a key: its kind, its size and its fingerprint, send.sgit.ai": "Ler uma chave: o tipo, o tamanho e a impressão digital, send.sgit.ai",
  "Reading": "A ler",
  "Send can encrypt something for this key": "O Send consegue encriptar uma coisa para esta chave",
- "Size": "Tamanho",
  "That is a PRIVATE key.": "Essa é uma chave PRIVADA.",
  "The same key": "A mesma chave",
  "The same key: these are its two halves": "A mesma chave: são as duas metades dela",

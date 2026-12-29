@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -283,6 +283,9 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 | A page that says how to tell us about a weakness, `/.well-known/security.txt` by RFC 9116, and a list of who found what, only of what is repaired. Thanks and a name on the list, and no money. The gate fails 30 days before security.txt ends | shipped | v0.1.23 | `/learn/security/bounty/`, `/learn/security/found/`, `website/data/findings.json`, `tools/bounty.py`, `tests/test_bounty.mjs`; no report from outside has gone the whole way yet |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
+| After sending, since v0.2.50: three steps, for a file and for a secret: take the picture, give it to them, done; the code of the picture is asked for again when it does not come | shipped | v0.2.50 | `assets/app/hand-over.js`, `assets/app/send.js`, `tests/test_file.mjs`, `tests/test_home.mjs`, `tests/test_google.mjs` (Issues__Send #839) |
+| Before the download, since v0.2.50: a link to a file in Google Drive shows its name, its size and an encrypted preview, then a bar with Stop | shipped | v0.2.50 | `tests/test_google.mjs` (Issues__Send #840) |
+| A text for one person, since v0.2.50: kept when one starts again, and never sent to everybody without a question that names the person | shipped | v0.2.50 | `tests/test_swap.mjs`, `tests/test_contacts.mjs` (Issues__Send #844) |
 | Messages, since v0.2.41: a conversation with the team, on a page of its own and beside every page, for a device that is set up for it | trial | v0.2.41 | `website/assets/feedback/`, `tests/test_feedback_page.mjs` (Issues__Send #654) |
 
 ### Counting
@@ -295,4 +298,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 52 shipped, 95 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 55 shipped, 95 trial.

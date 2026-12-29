@@ -47,6 +47,7 @@ from pathlib import Path
 
 import free
 import versions
+import counted
 import keyscan
 import modules
 import sitekit
@@ -359,6 +360,9 @@ class Gate:
             if len(named) != len(set(named)): self.fail(f'{rel}: names a module twice')
             if ''.join(re.findall(r'<link rel="modulepreload".*\n', text)) != modules.links(text, read): self.fail(f'{rel}: a line for a module is not as tools/modules.py writes it, with the hash of the pinned release')
             if any(a.startswith(base) for a in named) and 'type="importmap"' not in text[:text.index('rel="modulepreload"')]: self.fail(f'{rel}: names the API before its hashes, or without them')
+        text = read('send/index.html'); at = re.search(r'href="(/r/[0-9a-f]{10}/assets/)app/send\.js"', text)[1]          # what send.js asks for before it imports the page after the sending
+        want = sorted(a[len(at):] for a in set(modules.needed(f'<script type="module" src="{at}app/hand-over.js">', read)) - set(modules.needed(text, read))); told = re.search(r"^const MAKING = '([^']*)'", read(at.lstrip('/') + 'app/send.js'), re.M)[1].split()
+        if told != want: self.fail(f"send.js: MAKING has to be '{' '.join(want)}'")
         for address, most in budget.items():
             text = (WWW / address.strip('/') / 'index.html').read_text(encoding='utf-8')
             files = set(modules.needed(text, read)) | set(re.findall(r'<script[^>]* src="([^"]+)"', text)) | set(re.findall(r'<link rel="stylesheet" href="([^"]+)"', text)) | {m[1] for m in re.finditer(r'<img (?![^>]*loading="lazy")[^>]*src="([^"]+)"', text)}
@@ -527,6 +531,11 @@ class Gate:
             for e in re.findall(r'`(/?[\w.-]+/[\w./-]*)`', f.get('evidence', '')):
                 if e != 'send/send-secret.js' and not any((ROOT / x).exists() for x in ((e, f'website/{e}') if e[0] != '/' else (f'www{e}',))): self.fail(f"website/data/features.json: \"{f['feature'][:60]}\" names {e}, and it is not there")
 
+    def counted(self):
+        """A new feature says what is counted of it, or why nothing is, and /about/privacy/ says each step that counts: tools/counted.py (Issues__Send #855)."""
+        print('== every feature from v0.2.50 on says what is counted, and the page about it says each step')
+        for wrong in counted.main([]): self.fail(wrong)
+
     def groups(self):
         print('== who it is for: each live page is what the data says, and shows what works by features.json and nothing else')
         G = json.loads((ROOT / 'website' / 'data' / 'groups.json').read_text(encoding='utf-8'))
@@ -606,7 +615,7 @@ class Gate:
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
         self.run_step('python3 tools/persona.py', [sys.executable, 'tools/persona.py'])          # "persona", and not "identity" (Issues__Send #665)
-        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.use_page(); self.versions()
+        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.counted(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.use_page(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

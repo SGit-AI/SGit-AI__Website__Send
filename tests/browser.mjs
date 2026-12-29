@@ -142,7 +142,9 @@ export async function lockSecret(page, text) {
 }
 /** Presses the button, waits for the picture and gives the locked text beside it. */
 export async function lockedText(page) {
-    await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); assert.equal(await page.locator('#no-picture').count(), 0); return page.inputValue('#locked-text')
+    await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); assert.equal(await page.locator('#no-picture').count(), 0)
+    if (await page.locator('#step-1').count() && !await page.isVisible('#save-picture')) await page.click('#step-1 .step-title')          // where it is narrow only the next step stands open (#839), and what follows wants the picture
+    return page.inputValue('#locked-text')
 }
 /** Gives text or a picture to a page in the way of a person. how: 'paste' or 'drop', anywhere on the page. what: a string, or { buffer, mimeType }. */
 export async function give(page, how, what, at = 'h1') {

@@ -2,7 +2,7 @@
 
 > Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -37,7 +37,7 @@ The words printed on a picture can be wrong. What this page says comes from what
 
 [Send them something back](/send/)
 
-Open it
+Download
 
 Open something else
 
@@ -76,13 +76,13 @@ a picture: a large key on a ticketan access key for sending files, encryptedthis
 
 `#s.`…a secret, inside a linkit opens until its end date. Our pages make no such links any more: a secret goes in a picture
 
-`#abc123def456/`43 charactersa transfer with its keyafter you press Open it, it is opened here and shown. The name was encrypted too
+`#abc123def456/`43 charactersa transfer with its keyafter you press Download, it is opened here and shown. The name was encrypted too
 
 `#abc123def456/s.`…a transfer whose key is encrypted, with a passphrase or for one personthis page asks for the passphrase, or uses your key from [Keys](/keys/), and only then gets the file
 
 `#abc123def456`a transfer, link onlythis page asks for the picture with the key, or for the key as text
 
-`#g.`…a file in the sender's own Google Driveyour browser gets it from Google after you press Open it, or as soon as you give this page the picture of the file. Google sees a visit from your internet address, and not the name of the file or the key
+`#g.`…a file in the sender's own Google Driveyour browser asks Google for its size and its preview at once, and gets the file after you press Download, or as soon as you give this page the picture of the file. Google sees a visit from your internet address, and not the name of the file or the key
 
 `#river-cloud-3847`a friendly tokenthe transfer id and the key are both derived from the token, here
 

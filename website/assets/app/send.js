@@ -70,7 +70,7 @@ let over = null                   // a file was sent, and is handed over now: ha
 const whoBox = $('#who-box'), whoHome = whoBox.previousElementSibling
 let signer = null, awake = false          // signs a secret for a contact with a key card: signed.js. awake: the picture's code is here
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
-const who = whoCanOpen({ send, onChange: () => { draw(); over?.feed(true) }, onEdit: () => { if (what() === 'secret') draw(); over?.feed() } }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
+const who = whoCanOpen({ send, onChange: () => { remember(); draw(); over?.feed(true) }, onEdit: () => { remember(); if (what() === 'secret') draw(); over?.feed() }, onText: t => giveBack(t) }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
 
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host; $('#endpoint-why')?.classList.toggle('hidden', new URL(cfg.endpoint).host !== 'send.sgraph.ai')          // why another address (#212): only for the server that the site says it of, /learn/from-sgraph/
 
@@ -118,7 +118,7 @@ async function takeAny(picked, entries = []) {
 }
 /** The box is about files now, and what was there before is gone. */
 function begun1() {
-    latest++; looking = null; maker?.abort(); maker = null; bundle = null; access.classList.add('hidden'); access.replaceChildren(); el.picture.replaceChildren(); el.input.value = ''
+    latest++; looking = null; lookOver(); maker?.abort(); maker = null; bundle = null; access.classList.add('hidden'); access.replaceChildren(); el.picture.replaceChildren(); el.input.value = ''
     list([]); fileStage()
 }
 /** What was chosen, to look at: in the box, while it goes, and small after it. A folder shows its first pictures. When this does not load, its name and size are there all the same. */
@@ -131,24 +131,29 @@ async function showLook() {
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
 }
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
-function fileStage() { if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
+function fileStage() { handCode(); if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
 /** On a short screen the box comes to the top, once, when the look of the file is there and its styles with it, so that the ways and the main button are seen together (issue 426). Never again after that: somebody may read. */
 let seen = true
-function inView() { if (seen) return; seen = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
+function inView() { if (seen || el.form.dataset.looking) return; seen = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
 
 const OURS = 'This is one of our pictures, with a secret in it. Did somebody send it to you? Then give it once more to the page that opens it: this page does not pass it on.'
 let latest = 0             // a slow look at an earlier picture says nothing once something else was chosen
 let looking = null         // the look that goes on now. It gives true when it found one of ours, and asked
 /** The file is there at once. A photo is looked at beside that, and nothing is said unless one of our own pictures was read. */
 function take(picked) {
-    const before = files; latest++; looking = null; access.classList.add('hidden'); access.replaceChildren()
+    const before = files; latest++; looking = null; lookOver(); access.classList.add('hidden'); access.replaceChildren()
     maker?.abort(); maker = null; bundle = null; several.className = 'several hidden'; several.replaceChildren()
     list(picked); if (picked.length) fileStage()
     const one = picked.length === 1 && isPicture(picked[0])
-    if (one) el.picture.replaceChildren(h('p', { class: 'muted' }, 'Did somebody send you this picture? ', h('a', { href: '/open/' }, 'Open it')))
-    else el.picture.replaceChildren()
-    if (one) looking = lookAt(picked[0], latest, before)
+    if (!one) return el.picture.replaceChildren()
+    const mine = latest, mineSays = h('p', { class: 'muted' }, 'Did somebody send you this picture? ', h('a', { href: '/open/' }, 'Open it'))
+    // Nothing is offered to send before the page knows that it is not a picture that somebody sent to this person. On a slow line that took 12 seconds, and the form stood there as if nothing went on (#749)
+    const plain = () => { if (el.picture.contains(wait)) el.picture.replaceChildren(mineSays); lookOver(); inView() }, wait = h('div', { id: 'looking-at' }, h('p', {}, 'Looking at the picture first: is it one that somebody sent you?'), h('progress', { 'aria-label': 'Looking at the picture' }))
+    el.form.dataset.looking = 'yes'; el.picture.replaceChildren(wait); lookTimer = setTimeout(() => wait.append(button('It is mine, I want to send it', () => { plain(); el.go.focus() }, 'secondary', { id: 'it-is-mine' })), 2500)
+    looking = lookAt(picked[0], latest, before); looking.then(() => { if (mine === latest) plain() }, () => { if (mine === latest) plain() })
 }
+let lookTimer = 0
+function lookOver() { clearTimeout(lookTimer); delete el.form.dataset.looking }
 async function lookAt(file, mine, before) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the name of the file is on the screen
     if (await import('./picture-file-look.js').then(m => m.inBox({ send, file, current: () => mine === latest, box: el.picture, place: openCard, open: () => { el.input.value = ''; list([]); toStage('open') }, hold: () => toStage('open'), back: () => toStage('file') }), () => 0)) return !(looking = null)
@@ -222,7 +227,7 @@ function draw() {
     if (vault.checked && (!open || free)) transfer.checked = true
     vault.disabled = !open || !!free
     $('#vault-why').textContent = free ? 'A vault needs an access key of your own.' : vaultWhy
-    google.show({ on: google.radio.checked && !secret, one: true })
+    google.show({ on: google.radio.checked && !secret, one: true, size: files[0]?.size ?? 0 })
     const drive = google.radio.checked
     // Tried on the real server: a vault takes no larger file than a link does. So a larger one is stopped here, and nobody waits for nothing.
     const over = !!large, inVault = bundle && vault.checked, tell = over || inVault, wrong = over, zip = bundle && !inVault
@@ -293,8 +298,40 @@ pasteButton.addEventListener('click', async e => {
         if (got.length) takeAny(got); else if (text.trim()) fromStart(text); else status(pasteSays, 'There is nothing to paste yet. Copy a file, a picture or a text first.')
     } catch { status(pasteSays, 'This browser did not let the page read what you copied. In the box below, press Ctrl and V, or Command and V on a Mac. On a phone, hold your finger there and choose Paste.', 'error'); startText.focus() }
 })
-/** Start again: everything goes, and only the box is there. */
+// ---------- a text is never lost, and never goes from one person to everybody without a question (Issues__Send #844) ----------
+let kept = ''               // the text that was typed before Start again, on this page only
+let meant = null            // the person that this text was for: { name, print }, until the person says otherwise
+let anybody = false         // they said yes: whoever has the picture may open it
+const keptLine = $('#kept-text'), forWhom = $('#for-whom')
+function keep(t) { kept = t; keptLine.classList.toggle('hidden', !t) }
+/** A text comes back to the message: after Start again, or from the box for a key. Added to what is there, never in its place. */
+function giveBack(t) {
+    if (!t.trim()) return
+    if (files.length && what() === 'file') return keep(kept ? kept + '\n' + t : t)          // a file is chosen: the text waits beside it, and is not sent with it unasked
+    const r = $('input[name=what][value=secret]'); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change')) }
+    el.secret.value = el.secret.value.trim() ? el.secret.value.replace(/\s*$/, '\n') + t : t; count(); draw(); toStage('secret'); el.secret.focus()
+}
+$('#kept-back').addEventListener('click', () => { const t = kept; keep(''); giveBack(t) })
+/** Whom the text is for now: the person, when one is chosen. Changing the person changes it; going to everybody asks first. */
+function remember() {
+    const to = who.opens() === 'person' && who.how()?.to
+    if (to?.fingerprint) { meant = { name: to.label || to.fingerprint, print: to.fingerprint }; anybody = false; forWhom.classList.add('hidden') }
+}
+const somethingToSend = () => !!el.secret.value.trim() || files.length > 0 || !!kept
+/** The question, with the person's name. Gives true when nothing needs asking. */
+function askFirstForWhom() {
+    if (!meant || anybody || who.opens() === 'person' || !somethingToSend()) return true
+    const name = meant.name, back = () => { forWhom.classList.add('hidden'); who.start('person'); draw() }
+    forWhom.replaceChildren(h('p', {}, h('strong', {}, `This was for ${name} only.`), ` With this choice, whoever gets the picture can open it, and not only ${name}.`),
+        row(button(`Keep it for ${name}`, back, '', { id: 'keep-for' }), button('Whoever has the picture', () => { anybody = true; meant = null; forWhom.classList.add('hidden'); draw() }, 'secondary', { id: 'for-anybody' })))
+    forWhom.classList.remove('hidden'); more.open = true; forWhom.focus()
+    return false
+}
+$$('input[name=who]').forEach(r => r.addEventListener('change', () => { if (r.checked && r.value !== 'person') askFirstForWhom() }))
+
+/** Start again: everything goes, and only the box is there. A text that was typed and not sent waits beside the box (Issues__Send #844). */
 function begin() {
+    if (el.secret.value.trim() && el.result.classList.contains('hidden')) keep(kept ? kept + '\n' + el.secret.value : el.secret.value)
     counted = false; writing = null; whoBack(); maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
     newBadges(); bundle = null; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
     el.secret.value = ''; startText.value = ''; count(); access.classList.add('hidden'); access.replaceChildren(); el.result.classList.add('hidden'); el.result.replaceChildren(); el.form.classList.remove('hidden'); status(el.prog, '')
@@ -399,6 +436,7 @@ el.form.addEventListener('submit', async e => {
     e.preventDefault()
     const to = way ?? (canCopy ? 'copy' : 'save'); way = null
     if (busy || el.go.disabled || !secretFits()) return
+    if (!askFirstForWhom()) return                                                          // from one person to everybody: never without a question that names them (Issues__Send #844)
     const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
     busy = true; begun = usedFree = false; draw(); newBadges(); let view = null
@@ -417,7 +455,7 @@ el.form.addEventListener('submit', async e => {
         const secret = what() === 'secret'
         if (secret) { if (await makeSecret(how, gone) === false) return }
         else {
-            view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : import('./hand-over.js').catch(() => null)          // it comes while the file goes
+            view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : handCode()          // most often it is here already: fileStage()
             if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading) }
             else if (where === 'vault') await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })), view)
             else { const sent = await (where === 'google' ? google.send(file, how, view) : sendTransfer(file, how, view)); await handOverFile(file, how, sent, await next) }
@@ -453,15 +491,39 @@ function watch() {
         end() { over = true; cancel.removeEventListener('click', pressed); delete el.form.dataset.sending; el.prog.removeAttribute('aria-live'); if (stageNow() === 'file') $('#stage-title').textContent = titleOf('file') },
     }
 }
-/** The page after a file was sent. Without its code, on a connection that broke just now, the link from before is there, because the file is sent already. */
+/** The code of the page after the sending, hand-over.js and all that makes the picture. It is asked for when a file is chosen, before the line is full of the file, and again when it did not come: null after the last time. */
+const MAKING = 'app/after-steps.js app/as-agent.js app/file-look.js app/gallery.js app/hand-over.js app/send-look.js secret/api.mjs secret/card.mjs secret/drawn/access.mjs secret/drawn/address.mjs secret/drawn/alpine.mjs secret/drawn/balloon.mjs secret/drawn/blossom.mjs secret/drawn/coded.mjs secret/drawn/engine.mjs secret/drawn/helix.mjs secret/drawn/index.mjs secret/drawn/liftoff.mjs secret/drawn/lock.mjs secret/drawn/marks.mjs secret/drawn/monarch.mjs secret/drawn/png.mjs secret/drawn/saturn.mjs secret/drawn/softly.mjs secret/file-card.mjs secret/kinds/drawn.mjs secret/kinds/index.mjs secret/kinds/qr.mjs secret/kinds/strip.mjs secret/live.mjs secret/message-card.mjs secret/picture.mjs secret/strip.mjs'.split(' ')          // hand-over.js and what it needs beyond this page: tools/check.py compares it with the import lines
+/** Asks for one file, and says if it came. Not with import(): some browsers never ask again for a module that failed once on a page (Chromium 153), so none is imported before all of them came.
+ *  prefetch puts it where import() finds it. Where a browser has none (Safari), preload asks under an address of its own each time, because a failed one is remembered too. */
+const here = new Set(), can = rel => !!document.createElement('link').relList?.supports?.(rel), AHEAD = can('prefetch') ? 'prefetch' : can('preload') ? 'preload' : null, LATE = 15000; let asks = 0
+const bring = file => here.has(file) || new Promise(ok => {
+    const l = h('link', { rel: AHEAD, as: 'script', crossorigin: '' }), end = came => { clearTimeout(late); if (came) here.add(file); l.remove(); ok(came) }, late = setTimeout(end, LATE, false)
+    l.onload = () => end(true); l.onerror = () => end(false); l.href = new URL(`../${file}`, import.meta.url).href + (AHEAD === 'preload' ? `?ask=${++asks}` : ''); document.head.append(l)
+})
+let handing = null
+const handCode = () => handing ??= (async () => {
+    for (const wait of [0, 1000, 3000]) {
+        if (wait) await new Promise(ok => setTimeout(ok, wait))
+        if (AHEAD && !navigator.connection?.saveData && (await Promise.all(MAKING.map(bring))).includes(false)) continue          // who saves data gets no prefetch from the browser
+        try { return await import('./hand-over.js') } catch { /* once more */ }
+    }
+    handing = null; return null
+})()
+/** The page after a file was sent. The file is saved already, so when the picture cannot be made now, the person presses once more: nothing is sent again. The link with the key in it is only behind a line (issue 299). */
 async function handOverFile(file, how, sent, code) {
     const node = looked?.file === file ? looked.node : null
     try {
         over = await code.handOver({ send, cfg, who, whoBox, file, look: node, how, sent, box: el.result, again: againRow() })
         showIt(over.heading)
     } catch {
-        whoBack(); const key = sent.locked.keyPart, google = sent.address.startsWith('g.') && await import('./google.js'), link = google ? google.googleLink({ openUrl: openUrl(), fileId: sent.address.slice(2), key }) : send.link.transferLink({ openUrl: openUrl(), transferId: sent.address, key })
-        showResult({ link, how, title: `${file.name} is sent`, note: `The picture could not be made, so this is a link with the key in it. ${sent.note}`, extra: sent.back })
+        whoBack(); const key = sent.locked.keyPart, google = sent.address.startsWith('g.') && await import('./google.js').catch(() => null), link = google ? google.googleLink({ openUrl: openUrl(), fileId: sent.address.slice(2), key }) : sent.address.startsWith('g.') ? `${openUrl()}#${sent.address}/${key}` : send.link.transferLink({ openUrl: openUrl(), transferId: sent.address, key })
+        const heading = h('h2', { tabindex: '-1' }, `${sent.address.startsWith('g.') ? 'Saved in your Drive' : 'Saved on the server'}. The picture is not made yet`), says = h('p', { class: 'progress', role: 'status', id: 'picture-again-says' })
+        const again = button('Make the picture', async () => { again.disabled = true; status(says, 'Making the picture…'); const more = await handCode(); if (!more) { again.disabled = false; return status(says, 'It did not come. Check your connection, and press once more. Your file is safe.', 'error') } handOverFile(file, how, sent, more) }, 'big', { id: 'picture-again' })
+        el.result.replaceChildren(heading, h('p', {}, h('strong', {}, file.name), ' ', h('span', { class: 'muted' }, bytesLabel(file.size))),
+            h('p', {}, 'Your file is saved, encrypted, and nobody knows of it yet. A part of this page did not arrive, so there is no picture to give away. Press here: nothing is sent again.'), h('p', { class: 'row-actions' }, again), says,
+            h('details', { class: 'more', id: 'old-link' }, h('summary', {}, 'One link with everything in it'), h('p', { class: 'muted' }, 'The key stands in the address, after the #. So it stays in the history of every browser that opens it, and in the chat. The picture is the better way.'), h('p', { class: 'row-actions' }, copyButton(link, 'Copy link', 'secondary'))),
+            sent.back ? h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), sent.back) : '', againRow())
+        showIt(heading)
     }
 }
 /** "Who can open it?" and the look at the file go back into the form. The bare key leaves the memory of the page. */
@@ -507,16 +569,36 @@ async function makeSecret(how, gone) {
     if (went?.ok) out()
     status(el.prog, '')
 
-    const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is encrypted. Send it as text' : opens === 'passphrase' ? 'Now say these words to them' : opens === 'open' ? 'There are no words to say' : 'Now send it to them')
+    const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is encrypted. Send it as text' : opens === 'passphrase' ? 'Now say these words to them' : 'Now send it to them')
     if (kept) status(says, went?.ok ? { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.', drag: 'You dragged the picture out of this page.' }[gone.way] : gone.way === 'copy' ? 'Not copied. Press Copy once more, or save the picture.' : gone.way === 'share' ? 'The picture is ready now. Press Share once more.' : 'Not saved. Press Save once more.', went?.ok ? 'ok' : 'error')
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
     message.value = forFriend(`I sent you a secret as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`); text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
-    const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, out)
+    let given = () => {}          // the steps go on, once they are there
+    const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, by => { out(); given(by) })
+    const long = !endsAt ? 'It has no end date.' : endsAt - Date.now() <= 90000000 ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, your time.` : `Our page opens it until ${lastDay(endsAt)}, and may open it up to two days longer.`
     const sides = name && (await import('./as-agent.js')).demoSecret(send, print, sealed, made)              // for a test agent only
     if (sides) card.redrawn = sides.draw
     const asText = [h('label', { for: 'locked-text' }, 'The encrypted text'), text, row(copyButton(sealed, 'Copy the encrypted text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
     asText[2].firstChild.addEventListener('click', out)
+    // ---------- the picture is made: three steps, as after a file (#839). Without their code the page below is there, whole, and with no steps ----------
+    const S = made.canvas && await Promise.all([import('./after-steps.js'), import('./send-look.js').then(m => m.styled())]).then(([m]) => m, () => null)
+    if (S) {
+        const chat = S.inChat(), show = () => { const u = URL.createObjectURL(made.file); chat.img.onload = chat.img.onerror = () => URL.revokeObjectURL(u); chat.img.src = u }, sentOne = S.sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, 'This page does not learn when they open it. Ask them, in the chat.')
+        const steps = S.giveSteps((n, by) => {
+            heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 1 ? 'One thing left: give them the picture' : by === 'copy' ? 'Now paste it in your chat' : 'Now send it in your chat'
+            sentOne.classList.toggle('hidden', n === 3); turn.classList.toggle('hidden', n !== 3)
+        })
+        given = by => { if (steps.now === 1) steps.to(by === 'share' ? 3 : 2, by) }
+        const drawings = otherDrawings(made, card, says, ways[0]), redrawn = card.redrawn; card.redrawn = (...x) => { show(); steps.to(1); return redrawn?.(...x) }
+        steps.fill(1, ways[0].querySelector('.btn').textContent, h('div', { class: 'as-picture' }, made.canvas), ...ways, says)
+        steps.fill(2, 'Paste it in your chat with them', chat.node, h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })), sentOne)
+        steps.fill(3, 'They open it', S.theirPage(null, 'Your secret'), h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)), turn)
+        el.result.replaceChildren(h('div', { class: 'sent-top' }, h('div', {}, heading, h('p', { id: 'sent-name' }, 'Your secret is encrypted, and in this picture. This page kept no copy.'))), whoLine(how, 'picture'), steps.node, againRow(), sides ? sides.box : '',
+            h('div', { class: 'after-two' }, h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Change how it goes'), drawings, h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText)),
+                h('section', { class: 'after-box how-long' }, h('h3', {}, 'How long it works'), h('p', {}, long, ' Nobody can take it back. This page kept no copy.'))))
+        show(); steps.to(went?.ok ? gone.way === 'share' ? 3 : 2 : 1, gone?.way); taken = !!went?.ok; askFirst(heading, () => taken); return showIt(heading)
+    }
     const words = opens === 'passphrase', line = whoLine(how, made.wrong ? 'text' : 'picture', { under: !made.wrong })           // the picture first, and then the words
     el.result.replaceChildren(made.canvas ? says : '', heading, line,
         made.wrong ? h('div', { class: 'as-text' }, h('p', { class: 'sg-warn', id: 'no-picture' }, made.wrong.code === 'EPICTURE' ? made.wrong.message : 'The picture could not be made in this browser.', ' Send this text, or try another browser.'), asText) : '',
@@ -525,7 +607,7 @@ async function makeSecret(how, gone) {
                 made.canvas && ways,
                 h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)),
                 h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })),
-                h('details', { class: 'how-long' }, h('summary', {}, 'How long it works'), h('p', { class: 'muted' }, !endsAt ? 'It has no end date.' : endsAt - Date.now() <= 90000000 ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, your time.` : `Our page opens it until ${lastDay(endsAt)}, and may open it up to two days longer.`, ' Nobody can take it back. This page kept no copy.')))),
+                h('details', { class: 'how-long' }, h('summary', {}, 'How long it works'), h('p', { class: 'muted' }, long, ' Nobody can take it back. This page kept no copy.')))),
         sides ? sides.box : '',
         made.wrong ? '' : h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText),
         againRow())
@@ -640,7 +722,7 @@ addEventListener('storage', keyAgain); addEventListener('pageshow', keyAgain)
 /** "I have an access key": given here, and the file stays (Issues__Send #838). With Ctrl or Cmd it is the link to Settings. */
 for (const a of $$('[data-key-here]')) a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault()
     import('./access-box.js').then(m => m.accessBox({ send, place: $('#key-here'), kept: () => { keyAgain(); viaChosen = true; transfer.checked = true; draw(); el.go.focus() } })).catch(() => { location.href = a.href }) })
-addEventListener('pageshow', e => { if (e.persisted) feed(true) }); addEventListener('pagehide', e => { live?.clear(); el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren(); if (!e.persisted) { looked?.close?.(); over?.close() } })       // the picture and the text go too
+addEventListener('pageshow', e => { if (e.persisted) feed(true) }); addEventListener('pagehide', e => { live?.clear(); el.secret.value = ''; keep(''); if ($('#locked-text')) el.result.replaceChildren(); if (!e.persisted) { looked?.close?.(); over?.close() } })       // the picture and the text go too
 const fill = () => { if (job.text) el.secret.value = job.text; count() }
 if (job.what) $(`input[name=what][value=${job.what}]`).checked = true
 fill()

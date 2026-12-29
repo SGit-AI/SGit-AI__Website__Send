@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.50",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "Three steps after sending, and a text for one person is never lost",
+      "notes": "After a file or a secret is sent, the page leads through three steps: take the picture, give it to them, done (issue 839). If the picture does not come at once, it is asked for again, in every browser, and nothing is sent twice. A link to a file in Google Drive shows its name, its size and a preview before the download, then a bar with Stop; the sender can leave the preview out (issue 840). A text that was typed for one person is kept when one starts again, and never goes to everybody without a question that names the person (issue 844). A chosen person stands as one line with Change, and Contacts counts its rows right. On a slow connection /open/ waits and says so, instead of asking somebody who is online to go online (issue 749). For whoever builds Send: every new feature says what it counts, and the build stops without it (issue 855)."
+    },
+    {
       "version": "v0.2.49",
       "date": "2026-12-29",
       "kind": "feature",

@@ -6,7 +6,6 @@ import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { testAgent } from './people.js'
 import { parseGoogleLink } from './google.js'
-import { openGoogle } from './open-google.js'
 import { openFile } from './open-file.js'
 import { isPicture, inPicture, ask, about } from './picture.js'
 import { unread } from './picture-wrong.js'
@@ -97,43 +96,39 @@ for (const ev of ['dragenter', 'pointerdown']) addEventListener(ev, () => { impo
  *  security, 29 Dec). Not part of the first load: tools/budget.json gives /open/ a limit "after" of its own. The viewers and photo tools stay lazy. */
 const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
 const NO_CONNECTION = 'There is no connection, and this page has not got what it needs to read a picture yet. The picture is not at fault: open it again once you are online.'
-function getReady() {
-    if (navigator.connection?.saveData || document.documentElement.dataset.ready) return
-    document.getElementById('secret-frame')?.remove()
+let getting = false
+function getReady(asked) {
+    if (navigator.connection?.saveData && !asked || document.documentElement.dataset.ready || getting || asked && document.getElementById('secret-frame')) return
+    getting = true; document.getElementById('secret-frame')?.remove()
     Promise.all([import('./picture-file-look.js'), import('../secret/kinds/index.mjs'), import('../secret/picture.mjs'), import('../secret/carry.mjs'), import('../secret/pair.mjs'), import('../secret/pair-hold.mjs'), import('../secret/file-picture.mjs'), import('./file-key.js'), import('./viewers.js'), import('./photo-said.js'), import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')])          // asked about every file that opens; the viewers that viewers.js loads stay lazy
         .then(([, K]) => K.allHere()).then(() => { document.documentElement.dataset.readers = '1'; return new Promise(ok => {
             const f = h('iframe', { id: 'secret-frame', src: '/secret/', title: 'Our page for secrets', hidden: '' })
             const until = Date.now() + 60000, look = () => { let page = null; try { page = f.contentDocument } catch { /* an error page */ }          // the page itself counts as ready when its code runs, for the page can come and its code not; never a page of the browser that says it could not load
                 if (page?.documentElement.dataset.waits) { f.dataset.ready = '1'; ok() } else if (!page?.getElementById('read') || !page.getElementById('broken')?.hidden || Date.now() > until) f.remove(); else setTimeout(look, 100) }
             f.addEventListener('load', look, { once: true })
-            document.querySelector('main').append(f)
-        }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, "Ready: this page opens a picture with no connection too, unless it is for one person's key.")) }).catch(() => {})
+            document.querySelector('main').append(f); getting = false
+        }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, "Ready: this page opens a picture with no connection too, unless it is for one person's key.")) }).catch(() => { getting = false })
 }
-;(window.requestIdleCallback ?? setTimeout)(() => setTimeout(getReady, 3000))
-addEventListener('online', () => setTimeout(getReady, 1000))          // a cut that ends: what did not come then comes now (cl-1.send.dev-ops)
+;(window.requestIdleCallback ?? setTimeout)(() => setTimeout(() => getReady(), 3000))
+addEventListener('online', () => setTimeout(() => { getting = false; getReady() }, 1000))          // a cut that ends: what did not come then comes now (cl-1.send.dev-ops)
 /** Where a secret that needs no key of this browser is shown: never on this page itself (Issues__Send #749, security 29 Dec). A secret that opens with nothing is
  *  shown in the hidden frame of the page for secrets as soon as that is there, online too: one way, and no change of page that a weak connection can break.
  *  A secret with a passphrase goes to /secret/ itself, so that the words are typed under a page that can talk to nobody; only when our host does not answer
- *  within 2 s (a small picture of ours, which needs no other policy) does it take the frame. With neither, the note waits and the person is told to open it again. */
+ *  within 2 s does it take the frame. With neither, slowLine() waits for whichever comes first. */
 async function toSecretPage(words, opens, fromExample) {
-    const f = document.getElementById('secret-frame'), ready = !!f?.dataset.ready
-    if (ready && opens === 'open') return inFrame(f, fromExample)
-    if (navigator.onLine && await answers()) {
-        status(el.prog, words)
-        // Open is only a stop on the way from Examples. Back should return to the list.
-        if (fromExample) location.replace('/secret/')
-        else location.href = '/secret/'
-        return
-    }
-    if (ready) return inFrame(f, fromExample)
-    status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
+    const mine = round, frame = () => document.querySelector('#secret-frame[data-ready]'); let host
+    if (navigator.onLine && (!frame() || opens !== 'open')) host = await answers() || frame() || await import('./picture-file-look.js').then(m => m.slowLine({ status, line: el.prog, answers, getReady, over: () => frame() || mine !== round })).catch(() => {})
+    if (mine !== round) return
+    if (host === true) { status(el.prog, words); if (fromExample) location.replace('/secret/'); else location.href = '/secret/' }
+    else if (frame()) inFrame(frame(), fromExample)
+    else if (host !== false) status(el.prog, 'Open this picture again once you are online: our page for secrets, which can talk to nobody, has not come yet.', 'error')
 }
 function inFrame(f, fromExample) {
     // The frame shares this tab's Back list. Only the automatic example replaces its first step.
     f.toggleAttribute('data-auto-example', !!fromExample)
     el.box.replaceChildren(); status(el.prog, ''); given.hidden = true; given.width = given.height = 0; f.hidden = false; f.classList.add('shown'); f.contentWindow.postMessage(SECRET_SIGNAL, location.origin); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })
 }
-function answers() { return new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(false), 2000); i.onload = () => { clearTimeout(t); ok(true) }; i.onerror = () => { clearTimeout(t); ok(false) }; i.src = `/assets/icon.svg?${Date.now()}` }) }          // a declaration, so that a note read before this line runs can use it; does our host answer now? navigator.onLine can say yes with no connection
+function answers(within = 2000) { return new Promise(ok => { const i = new Image(); setTimeout(ok, within, false); i.onload = () => ok(true); i.onerror = () => ok(false); i.src = `/assets/icon.svg?${Date.now()}` }) }          // a declaration, so that a note read before this line runs can use it; does our host answer now? navigator.onLine can say yes with no connection
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
 document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })
@@ -260,9 +255,10 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     el.form.classList.toggle('o-text', noun === 'text')
     el.box.replaceChildren(); newBadges()
     status(el.prog, '')
-    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null }; record = null
-    if (google) return openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
-        broken: () => about1(false), opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.fileId === google.fileId, current) } }).catch(cannot)
+    const own = async fits => (await import('./open-mine.js')).mine(cfg.ring.list({ kind: send.KEYRING_KINDS.TRANSFER }).find(e => fits(e) && !e.revoked))          // loaded when a file is open
+    const card = { send, el, head, current, own, mine: () => own(e => parsed.kind === 'transfer' && e.transferId === parsed.transferId), keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null }; record = null
+    if (google) return import('./open-google.js').then(m => current() && m.openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
+        broken: () => about1(false), opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.fileId === google.fileId, current) } })).catch(cannot)          // its code comes with such a link only: /open/ stays light (tools/budget.json)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))

@@ -38,7 +38,7 @@
  "a transfer, link only": "um envio, só com o link",
  "a vault key": "a chave de um cofre",
  "a vault's read key": "a chave de leitura de um cofre",
- "after you press Open it, it is opened here and shown. The name was encrypted too": "depois de carregares em Abrir, abre aqui e mostra-se. O nome também estava encriptado",
+ "after you press Download, it is opened here and shown. The name was encrypted too": "depois de carregares em Descarregar, abre-se e mostra-se aqui. O nome também estava encriptado",
  "choose it, drop it anywhere on this page or paste it. Encrypted for you alone, it opens here, with your key from": "escolhe-a, larga-a em qualquer sítio desta página ou cola-a. Se está encriptada só para ti, abre aqui, com a tua chave de",
  "it opens until its end date. Our pages make no such links any more: a secret goes in a picture": "abre até à data em que acaba. As nossas páginas já não fazem links destes: um segredo vai numa imagem",
  "open the link, and drop the picture there": "abre o link, e larga lá a imagem",
@@ -55,6 +55,6 @@
  "this page asks for the picture with the key, or for the key as text": "esta página pede a imagem com a chave, ou a chave em texto",
  "this page asks for the words or uses your key, and then asks if this browser should keep the access key": "esta página pede as palavras ou usa a tua chave, e depois pergunta se este navegador deve guardar a chave de acesso",
  "to any server.": "a nenhum servidor.",
- "your browser gets it from Google after you press Open it, or as soon as you give this page the picture of the file. Google sees a visit from your internet address, and not the name of the file or the key": "o teu navegador vai buscá-lo ao Google depois de carregares em Abrir, ou logo que dás a esta página a imagem do ficheiro. O Google vê uma visita do teu endereço de internet, e não vê o nome do ficheiro nem a chave",
+ "your browser asks Google for its size and its preview at once, and gets the file after you press Download, or as soon as you give this page the picture of the file. Google sees a visit from your internet address, and not the name of the file or the key": "o teu navegador pede logo à Google o tamanho e a pré-visualização, e vai buscar o ficheiro depois de carregares em Descarregar, ou logo que dês a esta página a imagem do ficheiro. A Google vê uma visita do teu endereço de internet, e não o nome do ficheiro nem a chave",
  "your browser gets the file from the server or from the sender's Google Drive, and shows it beside the picture. If it can be opened only a few times, this page asks first": "o teu navegador vai buscar o ficheiro ao servidor ou ao Google Drive de quem enviou, e mostra-o ao lado da imagem. Se só se pode abrir algumas vezes, esta página pergunta primeiro"
 }

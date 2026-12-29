@@ -1,6 +1,7 @@
 {
  "about": "Every part of the tests in Chromium, and the only list of them. tests/run.mjs runs it, here and at GitHub, and fails when a test file or a part that a suite declares is missing. seconds: measured at GitHub with two parts at a time, the middle of the runs 52103426064, 52104779888 and 52105593795, used only to share the parts between the machines. pip: what a part needs from Python. where: the page, when it is not the usual one.",
  "apart": {"app": "a job of its own in ci.yml", "storyboards": "the same job as app: it needs the checkout of the storyboard kit"},
+ "chromium": "153.0.8010.12",
  "parts": [
   {"file": "secret", "part": "drawings", "seconds": 29},
   {"file": "secret", "part": "pages", "seconds": 38},
@@ -151,6 +152,7 @@
   {"file": "try_example", "part": "all", "seconds": 73, "about": "no file at hand: three made-up examples in the box that sends, sent whole and opened again (Issues__Send #605)"},
   {"file": "timeline", "part": "all", "seconds": 25, "about": "the recorder of /admin/timeline/: off for everybody, every request and press when on, and nothing private in it; and the menu of the persona with no request after the press (Issues__Send #655)"},
   {"file": "stored", "part": "all", "seconds": 26, "about": "no stored picture and no stored text has an end that is still to come, so that no test runs out in the middle of a release (Issues__Send #534)"},
+  {"file": "counted", "part": "all", "seconds": 1, "about": "a new feature that does not say what is counted stops the gate, and so does a step that the page about the counting does not say (Issues__Send #855)"},
   {"file": "letters", "part": "all", "seconds": 20, "about": "a card that says itself where its marks are (#555)"}
  ]
 }

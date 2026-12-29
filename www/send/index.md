@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,6 +26,8 @@ Share a secret
       Drop or paste anything here
       Choose a file Paste or a folder
       A file, several files or a folder.
+
+The text that you typed is still here. Put it back
 
 or type a secret
 
@@ -75,6 +77,8 @@ The passphrase
 Hide Make other words
 
 Tell it to them another way, on a call or in person. **Not in the same chat as the picture.**
+
+**To: ** Change
 
 Your contacts
 
