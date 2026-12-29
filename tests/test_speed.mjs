@@ -129,18 +129,18 @@ test('/open/ with a link: the button is there with the page, one press is kept a
     const link = await store()
     for (const pressed of [true, false]) {
         const gate = until(), v = await slow(() => gate.wait), { page } = v; page.goto(link).catch(() => {}); await painted(page); const was = await page.locator('#get-early').boundingBox()
-        if (pressed) { await page.tap('#get-early'); await waits(page); assert.equal(await page.innerText('#get-early'), 'Opening') } else await page.focus('#get-early')
+        if (pressed) { await page.tap('#get-early'); await waits(page); assert.equal(await page.innerText('#get-early'), 'Downloading') } else await page.focus('#get-early')
         await page.waitForTimeout(300); assert.deepEqual(talked(v), []); gate.go()
         if (pressed) { await page.waitForSelector('#save-file', { timeout: WAIT }); assert.equal(await page.innerText('#file-text'), 'made-up words'); assert.equal(talked(v).filter(u => u.includes('/download/')).length, 1) }
         else { await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(talked(v), []); assert.equal(await page.evaluate(() => document.activeElement.id), 'get', 'the keyboard stays on the button'); const is = await page.locator('#get').boundingBox(); assert.ok(Math.abs(is.y - was.y) < 2 && Math.abs(is.height - was.height) < 2, `the button does not jump: ${JSON.stringify([was, is])}`) }
         assert.equal(await page.locator('#get-early').count(), 0); assert.deepEqual(v.faults, []); await v.context.close()
     }
 })
-test('/open/ with a link: an early press is for that link and no other, it does not go to Google, and when the code does not arrive the page says so', async () => {
+test('/open/ with a link: an early press is for that link and no other, it fetches no file from Google, which is asked for its size alone (#840), and when the code does not arrive the page says so', async () => {
     const link = await store(), key = link.split('/').at(-1)
     for (const [to, then] of [[`${SITE}/open/#g.1${'A'.repeat(32)}/${key}`], [link, link.replace(/#\w+/, '#abcabcabcabc')]]) {
-        const gate = until(), v = await slow(() => gate.wait), { page } = v; page.goto(to).catch(() => {}); await painted(page); await page.tap('#get-early'); if (then) await page.evaluate(h => { location.hash = h }, new URL(then).hash)
-        gate.go(); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(400); assert.deepEqual(v.asked.filter(u => u.startsWith(SERVER) || u.includes('google')&& !u.startsWith(SITE)), []); await v.context.close()
+        const gate = until(), v = await slow(() => gate.wait), { page } = v; await v.context.route('https://www.googleapis.com/**', r => r.fulfill({ status: 404, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' })); page.goto(to).catch(() => {}); await painted(page); await page.tap('#get-early'); if (then) await page.evaluate(h => { location.hash = h }, new URL(then).hash)
+        gate.go(); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(400); const out = v.asked.filter(u => u.startsWith(SERVER) || u.includes('google')&& !u.startsWith(SITE)); assert.ok(out.every(u => !then && /\/files\/1A{32}\?fields=size,properties&key=/.test(u)), out.join(' ')); assert.ok(out.length <= 1, 'asked once'); await v.context.close()
     }
     const v = await slow(() => 'gone'), { page } = v; await page.goto(link); await page.waitForFunction(() => /did not arrive, so nothing was opened/.test(document.querySelector('#progress').innerText), null, { timeout: WAIT }); assert.equal(await page.locator('#get-early').count(), 0); await v.context.close()
 })
