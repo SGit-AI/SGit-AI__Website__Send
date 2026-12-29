@@ -22,18 +22,18 @@ test('the device: the memory the browser tells first, then a touch screen with n
 test('sending: only more than 100 MB is refused; a phone above 40 MB and anyone above 50 MB is warned, and goes on', () => {
     assert.deepEqual(beforeSending(10 * MB, phone), { refuse: null, warn: null })
     assert.deepEqual(beforeSending(PHONE_SENDS, phone), { refuse: null, warn: null })
-    assert.match(beforeSending(PHONE_SENDS + 1, phone).warn, /^This file is 41 MB\. A phone may run out of memory to send more than 40 MB\. You can try, or send it from a computer\.$/)
+    assert.match(beforeSending(PHONE_SENDS + 1, phone).warn, /^This file is 41 MB, a lot for a phone\. It may stop halfway\. You can try, or send it from a computer\.$/)
     assert.equal(beforeSending(45 * MB, computer).warn, null, 'a computer sends 45 MB with no word')
-    assert.match(beforeSending(60 * MB, computer).warn, /^On a phone it may not open/, 'a file from a computer may be opened on a phone')
-    assert.match(beforeSending(60 * MB, phone).warn, /send it from a computer\. On a phone it may not open/)
+    assert.match(beforeSending(60 * MB, computer).warn, /^It may be too large to open on a phone\./, 'a file from a computer may be opened on a phone')
+    assert.match(beforeSending(60 * MB, phone).warn, /send it from a computer\. It may be too large to open on a phone\./)
     assert.equal(beforeSending(MOST, computer).refuse, null)
-    assert.equal(beforeSending(MOST + 1, computer).refuse, 'This file is 101 MB. Send takes files of up to 100 MB for now.')
+    assert.equal(beforeSending(MOST + 1, computer).refuse, 'This file is 101 MB. Send takes files up to 100 MB for now.')
     assert.ok(beforeSending(MOST + 1, phone).refuse)
 })
 
 test('opening: a phone is told before more than 50 MB loads; a computer is not', () => {
     assert.equal(beforeOpening(PHONE_OPENS, phone), null)
-    assert.equal(beforeOpening(80 * MB, phone), 'This file is 80 MB. A phone may run out of memory to open more than 50 MB. You can try, or open this link on a computer.')
+    assert.equal(beforeOpening(80 * MB, phone), 'This file is 80 MB, a lot for a phone. It may stop halfway. You can try, or open it on a computer.')
     assert.equal(beforeOpening(80 * MB, computer), null)
 })
 
@@ -41,7 +41,7 @@ test('running out of memory is recognised, and the words give the way out', () =
     assert.ok(outOfMemory(new RangeError('Array buffer allocation failed')))
     assert.ok(outOfMemory({ name: 'Error', message: 'Out of memory' }))
     assert.ok(!outOfMemory(new Error('the storage answered 503')))
-    assert.match(memorySays(true), /send it from a computer\.$/); assert.match(memorySays(false), /open this link on a computer\.$/)
+    assert.equal(memorySays(), 'This browser has too little memory for a file this large. Close other tabs and try again, or use a computer.')
 })
 
 test('sizes as a person says them', () => {
