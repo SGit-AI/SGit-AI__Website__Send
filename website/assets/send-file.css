@@ -212,3 +212,5 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
 #send-form .key-here :is(p, label) { margin: 0; } #send-form .key-here .progress:empty { display: none; }
 .key-works { color: var(--sg-text); } .key-works::before { color: var(--sg-accent); content: "\2713"; font-weight: 800; margin-right: 8px; }
 #send-form[data-stage]:is([data-stage="start"], [data-stage="open"], [data-stage="secret"]) .key-here { display: none; }
+/* Another picture in the place of a file: what is not offered keeps its room, or the form falls together and grows again under the hand (Issues__Send #749). Here and not in site.css: only a file that was there before asks for it. */
+#send-form[data-looking=again]:not([data-sending]) :is(#via-box, #key-here, #google-options, #token-notice, #many-note, #more, #go-row, #google-what) { visibility: hidden; }
