@@ -152,7 +152,7 @@ def open_message(m, key=None, passphrase=None):  # the text, and whether a signa
     if len(rest) < 2 or name == 'signed': raise ValueError('damaged or incomplete')  # cut, or signed twice
     text = rest[0]
   if name.startswith('access-key'): raise ValueError('This is an access key, not a message.')
-  if name == 'key': raise ValueError('This is the key of a file, and the file is on a server.')
+  if re.fullmatch(r'(key|file)(-\w{4})?', name): raise ValueError('This is the key of a file, not a message. It is not printed.')
   return text, signed
 
 def lock(public, text):

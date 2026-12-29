@@ -31,15 +31,32 @@ export async function lost(file) {
     return false
 }
 
-export async function show({ send, got, card }) {
+export async function show({ send, got, card, joined = null, alone = false }) {
+    let keyPart = got.keyPart
+    const half = joined ? null : dataHalf(send, keyPart)
+    if (half) {          // the big picture of two (#522 b): its key part is the data half. It waits in this page's memory for the key picture, or opens with it
+        const [P, hold] = await Promise.all([import('../secret/pair.mjs'), import('../secret/pair-hold.mjs')])
+        if (alone) throw new Error(`${P.SAY.half} Open both at send.sgit.ai/open/.`)
+        const r = hold.give({ ...P.which(half), picture: got })
+        if (r.waiting) return card.wait(r)
+        joined = r.joined
+    }
+    if (joined) keyPart = await keyOf(send, joined)
     const { openFile } = await import('./open-file.js')
-    return openFile({ keep: () => {}, opened: () => {}, ...card, unsigned: true, keyPart: got.keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
+    return openFile({ keep: () => {}, opened: () => {}, ...card, unsigned: true, keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
         get: async key => ({ ...await send.openFile(got.payload, key), size: got.payload.length }) })
+}
+
+const dataHalf = (send, keyPart) => { if (!keyPart?.startsWith('s.')) return null; try { const b = send.secret.fromText(keyPart); return String.fromCharCode(...b.subarray(0, 5)) === 'part.' ? b : null } catch { return null } }
+export async function keyOf(send, joined) {
+    const P = await import('../secret/pair.mjs'), opened = await send.secret.open(joined.sealed)
+    if (joined.inner || P.checked(opened, joined.mark) !== 'key' || !/^[A-Za-z0-9_-]{43}$/.test(opened.text)) throw new P.PairError('kind')
+    return opened.text
 }
 
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
-const looks = () => styles ??= Promise.all(['/r/cedca95571/assets/viewers.css', '/r/cedca95571/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+const looks = () => styles ??= Promise.all(['/r/d3cf3bda5e/assets/viewers.css', '/r/d3cf3bda5e/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
     if (!await mayBe(file) || !current()) return false
     const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)
@@ -50,6 +67,6 @@ export async function inBox({ send, file, current, box: under, place, open, hold
     await looks(); if (!current()) return false
     open(); under.replaceChildren(); place.classList.remove('hidden'); const h = (tag, more) => Object.assign(document.createElement(tag), more), title = h('h2', { tabIndex: -1, id: 'open-title' }), words = h('p', { id: 'open-words' }), box = h('div', { id: 'open-file' }), prog = h('p', { className: 'progress', role: 'status', id: 'open-says' })
     place.replaceChildren(title, words, prog, box)
-    show({ send, got, card: { send, el: { box, prog }, head: (t, w) => { title.textContent = t; words.textContent = w; words.hidden = !w; return title }, current, pressed: true } }).catch(e => { if (current()) prog.textContent = e.message })
+    show({ send, got, alone: true, card: { send, el: { box, prog }, head: (t, w) => { title.textContent = t; words.textContent = w; words.hidden = !w; return title }, current, pressed: true } }).catch(e => { if (current()) prog.textContent = e.message })
     return true
 }

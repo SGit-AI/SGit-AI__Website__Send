@@ -122,6 +122,13 @@ describe('test agents', { concurrency: 3 }, () => {
             assert.equal(await opened(node, await file(Buffer.from(png, 'base64'), name + '.png'), crumb.privateKey), 'w'.repeat(1500))
         }
     })
+    test('the key of a file is never printed, also when its name ends in the four letters of two pictures (security, #522 b)', async () => {
+        const to = await publicOf(lamp), bare = 'Ab3_' + 'kQ9z'.repeat(9) + 'xY0', lines = `1\nhttps://send.example\n${bare}`
+        for (const [text, template] of [[bare, 'key'], [bare, 'key-abcd'], [lines, 'file'], [lines, 'file-wx23']]) {
+            const sealed = await answer(secret.toText(await secret.seal({ text, template, opens: 'person', to, endsAt: null })))
+            for (const program of [python, node]) { const out = await program('open', sealed, lamp.privateKey); assert.match(out, /the key of a file, not a message/, template); assert.ok(!out.includes(bare), `${template}: the 43 characters are not printed`) }
+        }
+    })
     test('a secret with a signature inside: both programs show the message alone, and say that nobody checked the signature; a signed access key is still refused', async () => {
         const NOTE = 'A signature came with this message. This program did not check it, so it does not say who sent it.', text = 'Signed inside, and made up.', v = await visitor(), { page } = v; await page.goto(origin + '/404.html'); const jpg = await readFile(path.join(ROOT, 'tests/small-pictures/signed.jpg'))          // p21 of cl-1.send.skill
         const png = await page.evaluate(async b => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))])), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png').split(',')[1] }, jpg.toString('base64'))

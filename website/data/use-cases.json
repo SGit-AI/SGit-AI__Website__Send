@@ -526,7 +526,7 @@
    "text": "You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.",
    "page": {
     "title": "Send a file that only one person can open, with their public key",
-    "description": "Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key.",
+    "description": "Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.",
     "h1": "Send a file that only one person can open",
     "lead": "Your browser encrypts the file with their public key. Only they can open it, and there are no words to tell them.",
     "free": "Free in a picture or in your own Google Drive. Through our server you need an access key.",
@@ -573,7 +573,7 @@
    "text": "A report for your client, with six words or for one person. Our server never gets its name or its key.",
    "page": {
     "title": "Send a security test report that only your client can open",
-    "description": "Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key. They open it with six words or with their own key.",
+    "description": "Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with six words or with their own key.",
     "h1": "Send the result of a security test",
     "lead": "Your browser encrypts the report before it leaves your computer. Your client opens it with six words that you tell them, or with their own key.",
     "free": "Free in a picture or in your own Google Drive. Through our server you need an access key.",

@@ -1,8 +1,23 @@
 /* chromium.mjs: finds Playwright, and starts Chromium. One place for every test (Issues__Send #535). Playwright is here for the project or for the whole machine; Chromium is the one of
  * Playwright, or the one at CHROMIUM_PATH. When one of the two is missing it says SKIP and fails: stop.mjs. */
 import { execSync } from 'node:child_process'
+import { appendFileSync } from 'node:fs'
 import path from 'node:path'
 import { stop } from './stop.mjs'
 
 export const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-export const launch = () => chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+const begin = () => chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+export const launch = async () => { const b = await begin(); if (process.env.TALKS) listen(b); return b }
+
+/** TALKS=<a new file>: what each page asks another server for, while the tests run, one line each: the page, how, and the host, never more of an address. tools/talks.mjs reads it (Issues__Send #535). */
+function listen(b) {
+    const was = b.newContext.bind(b), seen = new Set()
+    b.newContext = async (...a) => {
+        const c = await was(...a); c.on('request', r => {
+            let at, to; try { at = new URL(r.frame().url()); to = new URL(r.url()) } catch { return }          // a worker and a page that is gone have no frame
+            if (!/^http/.test(at.protocol) || !/^http/.test(to.protocol) || at.origin === to.origin || r.isNavigationRequest()) return
+            const line = `${at.pathname}\t${r.method()}\t${to.host.replace(/^127\.0\.0\.1:\d+$/, 'server')}${/\/append\/write\//.test(to.pathname) ? to.pathname : ''}\t${r.resourceType()}\n`; if (!seen.has(line)) { seen.add(line); appendFileSync(process.env.TALKS, line) }
+        }); return c
+    }
+    b.newPage = async o => { const c = await b.newContext(o), p = await c.newPage(); p.on('close', () => c.close().catch(() => {})); return p }
+}
