@@ -48,6 +48,7 @@ export function say(code, words, part = x => x, links = {}) {
 /** '/keys/' as a page in this language has it: '/pt/keys/' for a page with an address of its own in it, '/open/?lang=pt' for one that changes by itself, and as it is for any other.
  * The same rule as link() in tools/lang.py. Only a path of ours, with one / at its start. */
 export function ours(short, { whole = [], pages = [] } = {}) {
+    if (!/^[a-z]{2}$/.test(short)) return href => href          // it stands at the start of an address, so it is two letters or nothing (security, 29 December 2026)
     return href => {
         const m = /^(\/(?!\/)[^?#]*)(\?[^#]*)?(#.*)?$/.exec(href); if (!m) return href
         const [, path, query = '', hash = ''] = m

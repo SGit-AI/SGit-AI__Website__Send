@@ -37,6 +37,7 @@ export function say(code, words, part = x => x, links = {}) {
 }
 
 export function ours(short, { whole = [], pages = [] } = {}) {
+    if (!/^[a-z]{2}$/.test(short)) return href => href          // it stands at the start of an address, so it is two letters or nothing (security, 29 December 2026)
     return href => {
         const m = /^(\/(?!\/)[^?#]*)(\?[^#]*)?(#.*)?$/.exec(href); if (!m) return href
         const [, path, query = '', hash = ''] = m

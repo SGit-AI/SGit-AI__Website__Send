@@ -41,3 +41,9 @@ test('the menu of the site is left as it is', () => {
     const t = page('pt/learn/security'), head = t.slice(0, t.indexOf('<main'))
     assert.doesNotMatch(head, /<\/a> <span class="en-only">\(em inglês\)<\/span>/)
 })
+test('a link of ours in another language: only a page on the list, and never another host, whatever the language says it is called (Issues__Send #291, security)', async () => {
+    const { ours } = await import('../website/assets/lang/say.mjs'), list = { whole: ['/', '/keys/'], pages: ['/open/'] }, pt = ours('pt', list)
+    assert.deepEqual(['/', '/keys/', '/keys/?backup#x', '/open/', '/open/?a=1#k', '/open/?lang=en'].map(pt), ['/pt/', '/pt/keys/', '/pt/keys/?backup#x', '/open/?lang=pt', '/open/?a=1&lang=pt#k', '/open/?lang=en'])
+    for (const as_is of ['//keys/', '/\\keys/', '/keys', '/admin/', 'https://example.com/keys/', 'javascript:x', '#key', '?x', '']) assert.equal(pt(as_is), as_is)
+    for (const strange of ['/', '//', '/e', 'p', 'PT', 'pt/', '..', '%2', '\\\\', '', undefined, null]) for (const href of ['/', '/keys/', '/open/']) assert.equal(ours(strange, list)(href), href, `${strange} ${href}`)
+})
