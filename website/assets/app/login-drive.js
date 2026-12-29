@@ -3,6 +3,7 @@
  * Behind personasInDrive() of google-config.js: a trial. What passes between this page and /login/ goes by this browser's own stores of the
  * identity (identity-store.mjs, accounts.mjs), never by an address; this page never writes an identity to a file. */
 import { h, button, status, sure } from './ui.js'
+import { googleButton } from './google-button.js'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { current, start, end, setDrive, RING, REMOVED } from './accounts.mjs'
 import { TO_DRIVE, db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
@@ -13,7 +14,7 @@ const DRIVE_RISK = 'The file has your keys in it, and it is not encrypted. Googl
 const risk = () => h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK, ' ', h('a', { href: '/login/drive/trial/' }, 'Which sites, and how to end this trial'))
 const driveOn = async () => personasInDrive()
 async function driveTools() {
-    const [google, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')])
+    const [base, own, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./google-identity.mjs'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')]), google = { ...base, ...own }
     await google.ready          // a sign-in that this browser kept: then no window opens (#658)
     if (!google.isSignedIn()) await google.signIn({})
     return { google, F, D, send: await loadApi() }
@@ -109,7 +110,9 @@ async function draw({ said = '' } = {}) {
     const part = account && account.ends !== 'tab' ? await drivePart(account) : null
     box.replaceChildren(
         part || h('section', { id: 'from-drive-part' }, h('h2', {}, TO_DRIVE), risk(),
-            h('p', { class: 'row-actions' }, button('Start a new persona', startInDrive, '', { id: 'start-drive' }), button('Look for one in my Google Drive', fromDrive, 'secondary', { id: 'from-drive' })), h('ul', { id: 'drive-files' })),
+            h('h3', {}, 'Start a new persona there'), h('p', {}, googleButton('Continue with Google', startInDrive, { id: 'start-drive' })),
+            h('h3', {}, 'I have one there already'), h('p', {}, googleButton('Sign in with Google', fromDrive, { id: 'from-drive' })), h('ul', { id: 'drive-files' }),
+            h('p', {}, h('a', { href: `${HERE_LANG}/learn/google-drive/`, id: 'why-google' }, 'Why Google Drive?'))),
         part && account.drive ? h('p', { class: 'row-actions' }, button('Delete it here and in Google Drive', () => bothGone(account, t => status(box.querySelector('#drive-says'), t, 'error')), 'danger', { id: 'delete-both' })) : '',
         part ? '' : says, h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
     const line = box.querySelector('#drive-says'); if (Array.isArray(said)) { status(line, '', 'ok'); tellParts(line, said) } else if (said) status(line, said, 'ok')
