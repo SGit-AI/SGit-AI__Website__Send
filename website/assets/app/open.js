@@ -96,8 +96,10 @@ for (const ev of ['dragenter', 'pointerdown']) addEventListener(ev, () => { impo
  *  asks to save data: the readers of a picture, then the page for secrets in a hidden frame, which shows a secret with no connection (it can talk to nobody;
  *  security, 29 Dec). Not part of the first load: tools/budget.json gives /open/ a limit "after" of its own. The viewers and photo tools stay lazy. */
 const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
-;(window.requestIdleCallback ?? setTimeout)(() => setTimeout(() => {
-    if (navigator.connection?.saveData) return
+const NO_CONNECTION = 'There is no connection, and this page has not got what it needs to read a picture yet. The picture is not at fault: open it again once you are online.'
+function getReady() {
+    if (navigator.connection?.saveData || document.documentElement.dataset.ready) return
+    document.getElementById('secret-frame')?.remove()
     Promise.all([import('./picture-file-look.js'), import('../secret/kinds/index.mjs'), import('../secret/picture.mjs'), import('../secret/carry.mjs'), import('../secret/pair.mjs'), import('../secret/pair-hold.mjs'), import('../secret/file-picture.mjs'), import('./file-key.js'), import('./viewers.js'), import('./photo-said.js'), import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')])          // asked about every file that opens; the viewers that viewers.js loads stay lazy
         .then(([, K]) => K.allHere()).then(() => { document.documentElement.dataset.readers = '1'; return new Promise(ok => {
             const f = h('iframe', { id: 'secret-frame', src: '/secret/', title: 'Our page for secrets', hidden: '' })
@@ -106,7 +108,9 @@ const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
             f.addEventListener('load', look, { once: true })
             document.querySelector('main').append(f)
         }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, "Ready: this page opens a picture with no connection too, unless it is for one person's key.")) }).catch(() => {})
-}, 3000))
+}
+;(window.requestIdleCallback ?? setTimeout)(() => setTimeout(getReady, 3000))
+addEventListener('online', () => setTimeout(getReady, 1000))          // a cut that ends: what did not come then comes now (cl-1.send.dev-ops)
 /** Where a secret that needs no key of this browser is shown: never on this page itself (Issues__Send #749, security 29 Dec). A secret that opens with nothing is
  *  shown in the hidden frame of the page for secrets as soon as that is there, online too: one way, and no change of page that a weak connection can break.
  *  A secret with a passphrase goes to /secret/ itself, so that the words are typed under a page that can talk to nobody; only when our host does not answer
@@ -160,7 +164,7 @@ async function picture(files) {
         if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: fileCard(() => mine === round) }).catch(e => { if (mine === round) failed(el.prog, e) }) }
     }
     let found
-    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST, 'as-photo'); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST, 'as-photo'); if (!document.documentElement.dataset.readers && (!navigator.onLine || /module|fetch/i.test(e?.message ?? ''))) return mine === round && tell(NO_CONNECTION, 'picture'); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     tally('secret.read')          // read, before any last button: only the step's name (#574)
     if (mine !== round) return
     status(el.prog, ''); el.prog.classList.remove('going')

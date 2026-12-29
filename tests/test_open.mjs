@@ -281,7 +281,7 @@ test('with no connection, a secret opens in the frame of the page for secrets, w
     assert.ok(early.every(u => u.startsWith('/')), `the hidden frame asks only our own host: ${early.filter(u => !u.startsWith('/')).join(' ')}`); assert.ok(!early.some(u => u.includes('/count/')), 'it counts nothing')
     await v.context.setOffline(true); await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg'))
     await page.waitForSelector('#secret-frame.shown', { timeout: WAIT }); const inside = page.frameLocator('#secret-frame')
-    await inside.locator('#read-text').waitFor({ timeout: WAIT }); const [box, text] = [await page.locator('#secret-frame').boundingBox(), await inside.locator('#read-text').boundingBox()]; assert.ok(box.y <= 100 && text.y + 20 < page.viewportSize().height, `what was opened is in sight: frame at ${box.y}, text at ${text.y}`)
+    await inside.locator('#read-text').waitFor({ timeout: WAIT }); assert.equal(await inside.locator('.sg-header').isVisible(), false, 'one bar of the site, not two'); const [box, text] = [await page.locator('#secret-frame').boundingBox(), await inside.locator('#read-text').boundingBox()]; assert.ok(box.y <= 100 && text.y + 20 < page.viewportSize().height, `what was opened is in sight: frame at ${box.y}, text at ${text.y}`)
     await inside.locator('#read-text').waitFor({ timeout: WAIT }); assert.match(await inside.locator('#read-text').inputValue().catch(() => inside.locator('#read-text').innerText()), /An old picture, made up/)
     assert.doesNotMatch(await page.locator('main').evaluate(m => [...m.childNodes].filter(n => n.id !== 'secret-frame').map(n => n.textContent).join(' ')), /An old picture, made up/, 'not on /open/ itself')
     assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note is gone from the tab')
@@ -327,4 +327,10 @@ test('a secret with a passphrase goes to /secret/ itself when our host answers, 
     const b = await visitor(), { page } = b; await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT })
     await b.context.route('**/*', r => r.abort()); await page.setInputFiles('#open-picture', lake); await page.waitForSelector('#secret-frame.shown', { timeout: WAIT })
     await page.frameLocator('#secret-frame').locator('#phrase').waitFor({ timeout: WAIT }); assert.ok(page.url().endsWith('/open/')); await b.context.close()
+})
+test('with no connection before the page has what it needs, it says so, and does not blame the picture', async () => {
+    const v = await visitor(), { page } = v; await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle'); assert.equal(await page.locator('html[data-readers]').count(), 0, 'the readers are not here yet'); await v.context.setOffline(true)          // the page works; what reads a picture comes 3 s later
+    await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg'))
+    await page.waitForFunction(() => /There is no connection, and this page has not got what it needs/.test(document.body.innerText), null, { timeout: WAIT }); assert.doesNotMatch(await page.innerText('main'), /Is it the right one/)
+    await v.context.setOffline(false); await v.context.close()
 })

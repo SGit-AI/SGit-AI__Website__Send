@@ -77,6 +77,7 @@
  "The text in the file": "O texto do ficheiro",
  "The words stay in this browser.": "As palavras ficam neste navegador.",
  "The words that open it": "As palavras que a abrem",
+ "There is no connection, and this page has not got what it needs to read a picture yet. The picture is not at fault: open it again once you are online.": "Não há ligação, e esta página ainda não tem o que precisa para ler uma imagem. A culpa não é da imagem: abre-a outra vez quando tiveres ligação.",
  "There is no example with that name. They are all on the page Examples.": "Não há nenhum exemplo com esse nome. Estão todos na página Exemplos.",
  "They are encrypted. They open in your browser.": "Estão encriptados. Abrem no teu navegador.",
  "They are open: {}.": "Estão abertos: {}.",
