@@ -29,6 +29,6 @@ export function accessBox({ send, place, kept = () => {} }) {
         status(says, ''); (await import('./access-take.js')).takeAccess({ send, box: picture, sealed: found.sealed, current: () => mine === round, kept: done, ways: () => '' }).catch(e => failed(says, e))
     })
     place.replaceChildren(h('label', { for: field.id }, 'Your access key'), field, row(go, button('Choose its picture', () => file.click(), 'secondary', { id: 'key-here-choose' })), file, says, picture,
-        h('p', { class: 'muted', id: 'key-here-note' }, `It goes only to ${host}, when you send. `, document.querySelector('#token-notice a[href*="get-a-key"]')?.cloneNode(true) ?? ''))
+        h('p', { class: 'muted', id: 'key-here-note' }, `The key goes only to ${host}. `, document.querySelector('#token-notice a[href*="get-a-key"]')?.cloneNode(true) ?? ''))
     place.classList.remove('hidden'); field.focus()
 }
