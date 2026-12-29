@@ -77,6 +77,7 @@ function all(files) {
     }
     return [h('h2', {}, files.size === 1 ? 'One file inside' : `${files.size} files inside`), h('p', { class: 'muted' }, 'Text and pictures can be read here. Anything else is only saved: open it as carefully as a file from a mail.'), h('ul', { class: 'b-files' }, [...files].map(([name, bytes]) => {
         const says = str(name, 200), can = pictureType(bytes) || TEXT.test(name)
-        return h('li', {}, h('span', { class: 'b-name', translate: 'no' }, says), h('span', { class: 'muted' }, bytesLabel(bytes.length)), can && h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Look at ${says}`, onclick: () => see(name, bytes) }, 'Look'), h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Save it: ${says}`, onclick: () => saveAs(bytes, name.split('/').at(-1)) }, 'Save it'))
+        // saved under the name that stands here, and no other: a hidden sign could make it look like another kind of file (cl-1.security.semgrep)
+        return h('li', {}, h('span', { class: 'b-name', translate: 'no' }, says), h('span', { class: 'muted' }, bytesLabel(bytes.length)), can && h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Look at ${says}`, onclick: () => see(name, bytes) }, 'Look'), h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Save it: ${says}`, onclick: () => saveAs(bytes, says.split('/').at(-1).trim() || 'file') }, 'Save it'))
     })), here]
 }
