@@ -34,7 +34,7 @@ Both are from [How Drive protects your privacy](https://support.google.com/drive
 
 ## Protect your Google account
 
-- **Switch on 2-Step Verification.** Google: "you can add an extra layer of security to your account in case your password is stolen." [How to do it](https://support.google.com/accounts/answer/185839)
+- **Switch on 2-Step Verification.** Google calls it "an extra layer of security", in case somebody steals your password. [How to do it](https://support.google.com/accounts/answer/185839)
 - **See which apps have access,** and take it away: [the linked apps of your Google account](https://myaccount.google.com/linkedapps). Taking it away there ends it for Send, and for our other sites that share this sign-in
 - **On a computer that others use,** sign out of Google too, when you are done
 
