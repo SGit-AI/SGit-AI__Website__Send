@@ -116,17 +116,23 @@ async function write(account) {
     const keepNext = () => mem.save({ next: pictures.map(({ name, thumb }) => ({ name, thumb })), pages: text.value || pictures.length ? pagesNow() : [] }), thumbs = h('ul', { class: 'fb-pictures', id: 'fb-pictures', 'aria-label': 'Your pictures' })
     const input = h('input', { type: 'file', id: 'fb-picture', accept: 'image/*', multiple: true, class: 'fb-file', tabindex: '-1', 'aria-label': 'Add pictures' })
     const drawPictures = () => { fresh('next'); thumbs.replaceChildren(...pictures.map((p, i) => h('li', {}, seen(shownFrom('next', p.thumb), `Picture ${i + 1}`, () => p.image), button('Remove', () => { pictures = pictures.filter(x => x !== p); keepNext(); store?.drop(`next-${p.name}`); drawPictures(); add.focus() }, 'secondary', { 'aria-label': `Remove picture ${i + 1}` })))) }
-    async function take(files) {
-        status(says, '')
+    let taking = Promise.resolve(), waiting = 0
+    const wait = () => { let li = thumbs.querySelector('.fb-adding'); if (!waiting) return li?.remove(); if (!li) thumbs.append(li = h('li', { class: 'fb-adding', role: 'status' })); li.textContent = waiting === 1 ? 'Adding your picture\u2026' : `Adding ${waiting} pictures\u2026` }
+    const take = files => { if (!files.length) return taking; waiting += files.length; status(says, ''); wait(); return taking = taking.then(() => takeNow(files)).catch(() => {}) }
+    async function takeNow(files) {
         for (const f of files) {
-            if (pictures.length >= MOST) { status(says, `${MOST} pictures go with one message. Send this one, and then write the next.`, 'error'); break }
-            try { const image = await fit(f); const p = { image, thumb: await small(image), name: newId().slice(0, 12) }; pictures.push(p); if (store) await store.put(`next-${p.name}`, image).catch(() => {}) } catch (e) { status(says, e.message, 'error') }
+            try {
+                if (pictures.length >= MOST) { status(says, `${MOST} pictures go with one message. Send this one, and then write the next.`, 'error'); continue }
+                const image = await fit(f), p = { image, thumb: await small(image), name: newId().slice(0, 12) }, last = pictures.at(-1)?.image
+                if (last && last.bytes.length === image.bytes.length && last.bytes.every((b, i) => b === image.bytes[i])) { status(says, 'This picture is there already.'); continue }
+                pictures.push(p); if (store) await store.put(`next-${p.name}`, image).catch(() => {})
+            } catch (e) { status(says, e.message, 'error') } finally { waiting--; drawPictures(); wait() }
         }
-        drawPictures(); keepNext()
+        keepNext()
     }
     input.addEventListener('change', () => { const files = [...input.files]; input.value = ''; take(files) })
     const add = button('Add a picture', () => input.click(), 'secondary', { id: 'fb-add' })
-    const paste = navigator.clipboard?.read && button('Paste', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files.length ? take(got.files) : got.text ? (text.setRangeText(got.text, text.selectionStart, text.selectionEnd, 'end'), draft(), text.focus()) : status(says, 'There is nothing to paste.', 'error') } catch { status(says, 'This browser did not let the page read what you copied. Click into the box, and press Ctrl or Cmd and V.', 'error') } }, 'secondary', { id: 'fb-paste' })
+    const paste = navigator.clipboard?.read && button('Paste', async () => { paste.disabled = true; status(says, 'Reading what you copied\u2026'); try { const got = await (await import('../app/clip.js')).copied(); got.files.length ? await take(got.files) : got.text ? (text.setRangeText(got.text, text.selectionStart, text.selectionEnd, 'end'), draft(), status(says, ''), text.focus()) : status(says, 'There is nothing to paste.', 'error') } catch { status(says, 'This browser did not let the page read what you copied. Click into the box, and press Ctrl or Cmd and V.', 'error') } finally { paste.disabled = false } }, 'secondary', { id: 'fb-paste' })
     const over = on => box.classList.toggle('fb-over', on)
     document.addEventListener('paste', e => { const g = given(e.clipboardData); if (!g.files.length && !g.images.length) return; e.preventDefault(); filesIn(g).then(take) })
     document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, e.target === text)) { e.preventDefault(); over(true) } }); document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false) })
@@ -232,7 +238,7 @@ async function write(account) {
     }
 
     const go = button('Send', async () => {
-        const words = text.value.trim() || (pictures.length ? 'A picture.' : ''); if (!words) { status(says, 'Write something, or add a picture.', 'error'); return text.focus() }
+        await taking; const words = text.value.trim() || (pictures.length ? 'A picture.' : ''); if (!words) { status(says, 'Write something, or add a picture.', 'error'); return text.focus() }
         const m = { id: newId(), at: Date.now(), on, pages: pagesNow(), to: setup.to.fingerprint, text: words, thumbs: pictures.map(p => p.thumb), sent: 0, state: 'sending', steps: [] }
         whole.set(m.id, pictures.map(p => p.image)); if (store) for (const [i, p] of pictures.entries()) { await store.put(`${m.id}-${i}`, p.image).catch(() => {}); store.drop(`next-${p.name}`) }
         for (const old of mem.has.sent.slice(MOST_SENT - 1)) store?.drop(old.id)
