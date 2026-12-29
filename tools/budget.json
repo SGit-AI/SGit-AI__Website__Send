@@ -4,7 +4,7 @@
  "pages": {
   "/": { "requests": 17, "kb": 191 },
   "/send/": { "requests": 50, "kb": 110, "with_account": 113 },
-  "/open/": { "requests": 50, "kb": 110, "with_account": 113 },
+  "/open/": { "requests": 50, "kb": 110, "with_account": 113 , "after": {"requests": 52, "kb": 195}},
   "/secret/": { "requests": 52, "kb": 250 },
   "/secret/share/": { "requests": 50, "kb": 125, "with_account": 128 }
  }

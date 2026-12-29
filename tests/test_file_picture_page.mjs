@@ -83,6 +83,14 @@ describe('a file in a picture, in the box that sends', () => {
         await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', made.words); await page.keyboard.press('Enter')
         await page.waitForSelector('#got', { timeout: WAIT }); assert.match(await page.innerText('#got'), new RegExp(NAME.replace('.', '\\.'))); assert.deepEqual(w.faults, []); await w.context.close()
     })
+    test('a page that is open already opens it with no connection (Issues__Send #749)', async () => {
+        const w = await visitor(), { page } = w, missed = []; page.on('requestfailed', r => missed.push(r.url().replace(origin, '')))
+        await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT }); await w.context.setOffline(true)
+        await page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: made.png })
+        await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', made.words); await page.keyboard.press('Enter')
+        await page.waitForSelector('#got', { timeout: WAIT }); assert.match(await page.innerText('#got'), new RegExp(NAME.replace('.', '\\.')))
+        assert.deepEqual(missed, [], 'nothing was missing'); await w.context.setOffline(false); assert.deepEqual(w.faults, []); await w.context.close()
+    })
     test('given to /secret/, it is told for what it is, and sent to /open/ (Issues__Send #749)', async () => {
         const w = await visitor(), { page } = w
         await page.goto(origin + '/secret/'); await page.setInputFiles('#file', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: made.png })

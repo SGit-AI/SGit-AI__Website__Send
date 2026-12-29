@@ -271,3 +271,37 @@ for (const [lang, options] of [['English', {}], ['Portuguese', { locale: 'pt-PT'
     await toOpen(page); await page.setInputFiles('#open-picture', { name: 'key.png', mimeType: 'image/png', buffer: await agentFile('crumb/public-key.png') }); await page.waitForFunction(() => document.querySelector('#open-box').children.length && !document.querySelector('#given').hidden, null, { timeout: WAIT }); assert.equal(await seen(page), true); assert.match(await page.innerText('#print-note'), LINE)
     await page.click('#another'); assert.equal(await seen(page), false); assert.deepEqual(v.faults, [])
 })
+
+// ---------- with no connection (Issues__Send #749): a page that is open already reads a secret, shown in its hidden frame of the page for secrets ----------
+const old = async name => ({ name, mimeType: 'image/jpeg', buffer: await readFile(new URL(`./old-pictures/${name}`, import.meta.url)) })
+test('with no connection, a secret opens in the frame of the page for secrets, which asked nothing before it was shown; the text is never on /open/ itself', async () => {
+    const v = await visitor(), { page } = v, early = []
+    page.on('request', r => { if (r.frame()?.name() !== '' || r.frame() !== page.mainFrame()) early.push(r.url().replace(origin, '')) })
+    await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT }); assert.match(await page.innerText('#offline-ready'), /with no connection too/)
+    assert.ok(early.every(u => u.startsWith('/')), `the hidden frame asks only our own host: ${early.filter(u => !u.startsWith('/')).join(' ')}`); assert.ok(!early.some(u => u.includes('/count/')), 'it counts nothing')
+    await v.context.setOffline(true); await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg'))
+    await page.waitForSelector('#secret-frame.shown', { timeout: WAIT }); const inside = page.frameLocator('#secret-frame')
+    await inside.locator('#read-text').waitFor({ timeout: WAIT }); assert.match(await inside.locator('#read-text').inputValue().catch(() => inside.locator('#read-text').innerText()), /An old picture, made up/)
+    assert.doesNotMatch(await page.locator('main').evaluate(m => [...m.childNodes].filter(n => n.id !== 'secret-frame').map(n => n.textContent).join(' ')), /An old picture, made up/, 'not on /open/ itself')
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note is gone from the tab')
+    await v.context.setOffline(false); await v.context.close()
+})
+test('with no connection and no frame yet, the note waits and the person is told to open it again once online', async () => {
+    const v = await visitor(), { page } = v; await v.context.route('**/secret/', r => r.abort())          // the frame never comes
+    await page.goto(origin + '/open/'); await page.waitForSelector('html[data-readers]', { timeout: WAIT }); await page.waitForTimeout(500); assert.equal(await page.$('#offline-ready'), null, 'it does not say that it is ready'); await v.context.setOffline(true)
+    await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg'))
+    await page.waitForFunction(() => /Open this picture again once you are online/.test(document.querySelector('#progress')?.innerText ?? ''), null, { timeout: WAIT })
+    assert.doesNotMatch(await page.innerText('main'), /An old picture, made up/); assert.notEqual(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note waits in the tab')
+    await v.context.setOffline(false); await v.context.close()
+})
+test('the frame of the page for secrets acts on one signal from its parent only: a message with data, or from another origin, does nothing, and framed by another site it refuses', async () => {
+    const v = await visitor(), { page } = v; await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT })
+    await page.evaluate(() => sessionStorage.setItem('send.sgit.ai.pass-on', JSON.stringify({ sealed: 's.made-up', noun: 'text', at: Date.now() })))
+    const frame = page.frames().find(f => f.url().endsWith('/secret/')); assert.ok(frame, 'the hidden frame is there')
+    await page.evaluate(() => { const f = document.getElementById('secret-frame').contentWindow; f.postMessage({ take: 'send.sgit.ai/take-the-note' }, location.origin); f.postMessage('send.sgit.ai/take-the-note ', location.origin); f.postMessage('take', location.origin) })
+    await page.waitForTimeout(500); assert.notEqual(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'nothing was taken')
+    const other = await v.context.newPage(); await other.setContent(`<iframe src="${origin}/secret/" style="width:600px;height:400px"></iframe>`); const f2 = other.frames()[1]; await f2.waitForLoadState('load')
+    assert.ok(await f2.isVisible('#framed'), 'framed by another site, it refuses'); await other.evaluate(() => document.querySelector('iframe').contentWindow.postMessage('send.sgit.ai/take-the-note', '*'))
+    await other.waitForTimeout(300); assert.equal(await f2.evaluate(() => document.querySelector('#read:not([hidden])')), null)
+    await v.context.close()
+})

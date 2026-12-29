@@ -537,9 +537,14 @@ async function showNote(address) {
 }
 say('limit', `Up to ${LIMIT} bytes, so that the picture stays easy to read. A plain letter takes 1. A letter like é, or an emoji, takes more.`)
 history.replaceState(null, ''); history.scrollRestoration = 'manual'       // a reload starts clean
-const note = takeNote([...FROM, AGAIN])                 // from another page of ours, and gone from the storage now, whatever happens next
-if (window.top !== window.self) show($('framed'), true)
+const SIGNAL = 'send.sgit.ai/take-the-note', inOpen = (() => { try { return window.parent !== window && window.parent === window.top && window.parent.location.origin === location.origin && /^\/(pt\/)?open\/$/.test(window.parent.location.pathname) } catch { return false } })()
+const note = inOpen ? null : takeNote([...FROM, AGAIN])                 // from another page of ours, and gone from the storage now, whatever happens next
+if (window.top !== window.self && !inOpen) show($('framed'), true)
 else {
+    if (inOpen) addEventListener('message', e => {
+        if (e.origin !== location.origin || e.source !== window.parent || e.data !== SIGNAL) return
+        const n = takeNote([...FROM, AGAIN]); if (n?.sealed) { pairMark = n.mark ?? null; receive(n.sealed, n.noun); showNote(n.picture) }
+    })
     if (!note || location.hash.length > 1) arrive({ focus: false })
     else if (note.noun === AGAIN) { openStart({ focus: false }); say('notice', ONCE_MORE) }
     else { pairMark = note.mark ?? null; receive(note.sealed, note.noun); showNote(note.picture) }          // a secret joined from a pair on /open/ is checked here (#522, security round 174)
