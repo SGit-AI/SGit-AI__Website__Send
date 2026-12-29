@@ -31,3 +31,10 @@ test('the four file counts of #853 are steps too: the page says each once, and a
     assert.match(wrong([], CODE, PAGE.replace('data-step="file.sent file.size file.type file.way"', 'data-step="file.sent file.type file.way"'))[0], /has to say the step file\.size once/)
     assert.match(wrong([], CODE, PAGE, FILES.replace("'file.way': WAYS", "'file.way': WAYS, 'file.name': WAYS"))[0], /has to say the step file\.name once/)
 })
+
+test('the page names each size step, type and way that app/files-count.js can send, as written, and no other (#853; the drain keeps the same lists)', () => {
+    const list = name => [...FILES.match(new RegExp(`export const ${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'([\w.-]+)'/g)].map(m => m[1])
+    const line = PAGE.match(/<li data-step="file\.sent file\.size file\.type file\.way">([\s\S]*?)<\/li>/)[1], said = [...line.matchAll(/<code>([\w.-]+)<\/code>/g)].map(m => m[1])
+    assert.deepEqual(said, [...list('SIZES'), ...list('TYPES'), ...list('WAYS')])
+    assert.equal(list('SIZES').length, 12); assert.equal(list('TYPES').length, 11); assert.equal(list('WAYS').length, 5)
+})
