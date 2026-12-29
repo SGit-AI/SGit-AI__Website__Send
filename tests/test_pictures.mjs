@@ -154,6 +154,8 @@ describe('it opens, however it is given', { concurrency: 3, skip: skip('ways') }
             await openText(page, text); await opened(page, opens, words); await openText(page, wrapped); await opened(page, opens, words)
             for (const typed of [text, wrapped, `  ${text}  `]) { await toOpen(page); await page.fill('#manual', typed.replace(/\n/g, ' ')); await page.click('#open-it'); await opened(page, opens, words); if (opens === 'person') assert.equal(await page.inputValue('#manual'), '') }
             await openText(page, text.slice(0, -7)); await says(page, '#progress', /This secret is damaged or incomplete\. Copy all of it again/); assert.equal(await page.innerText('#open-box'), '')
+            await toOpen(page); await page.fill('#manual', text.slice(0, -7)); await page.click('#open-it'); await says(page, '#progress', /This secret is damaged or incomplete/)
+            assert.ok(await page.isVisible('#choose-picture'), 'after a piece of a text, the picture can still be chosen: the sender may send the picture next (Issues__Send #211)')
         }
         await go(page, '/secret/'); await on(page, 'open'); await give(page, 'paste', await sealed('person'), '#open'); await on(page, 'person'); assert.equal(await page.getAttribute('#person-link', 'href'), '/open/'); assert.match(await page.innerText('#person-next'), /Paste the text once more there/)
         // Other text on /open/ is no secret: a link to a file with a locked key stays a link, and a paste of anything else does nothing.

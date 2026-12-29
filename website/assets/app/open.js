@@ -260,7 +260,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
         history.replaceState(null, '', location.pathname); el.manual.value = ''
         return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'That was a private key. It is only for its owner, and it is not a link to open. We took it out of the address and kept nothing.'))
     }
-    if (parsed.kind === 'secret') return secret(parsed.sealed, noun, current).catch(err => { if (current()) el.box.replaceChildren(); fail(err) })
+    if (parsed.kind === 'secret') return secret(parsed.sealed, noun, current).catch(err => { if (current()) { el.box.replaceChildren(); el.form.classList.remove('o-text') } fail(err) })          // a piece of a text: the picture can still be chosen, as it may come next (Issues__Send #211)
     try {
         if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, card, auto)
         else if (now) { head('Somebody sent you files', ''); await vault(parsed, current) }

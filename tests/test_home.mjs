@@ -29,6 +29,13 @@ async function foot(f) {
 }
 /** The home page, when its code runs. */
 async function open(options) { const v = await visitor(options); await v.page.goto(origin + '/'); await v.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); return v }
+/** In sight where a person looks (#212): shown, not see-through, of a size, on the screen after a scroll, and what is at its middle is itself, not something that lies over it. */
+async function inSight(page, at) {
+    const e = page.locator(at).first(); await e.scrollIntoViewIfNeeded(); assert.ok(await e.isVisible(), at + ' is shown')
+    const seen = await e.evaluate(n => { const b = n.getBoundingClientRect(), top = document.elementFromPoint(b.left + Math.min(b.width / 2, 20), b.top + b.height / 2), dim = []; for (let x = n; x; x = x.parentElement) dim.push(+getComputedStyle(x).opacity)
+        return { shown: n.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }), big: b.width > 20 && b.height > 8, onScreen: b.top >= -1 && b.bottom <= innerHeight + 1 && b.left >= -1 && b.right <= innerWidth + 1, own: !!top && (n === top || n.contains(top) || top.contains(n)), clear: dim.every(o => o > 0.5) } })
+    assert.deepEqual(seen, { shown: true, big: true, onScreen: true, own: true, clear: true }, at)
+}
 const answered = (page, at = '#got-picture') => page.waitForSelector(`${at} button`, { timeout: WAIT })      // #got-picture: the box "Did somebody send you something?"; #picture: the box that sends (#385)
 const drop = (page, at, ...files) => page.evaluate(([at, files]) => {
     const data = new DataTransfer(); for (const f of files) data.items.add(new File([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], f.name, { type: f.type }))
@@ -181,6 +188,22 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('the steps fill their row, three of them on the home page and four on the pages for groups', async () => {
         const { page } = await visitor({ viewport: { width: 1280, height: 800 } }); for (const [p, n] of [['/', 3], ['/for/ai-agents/', 4]]) { await page.goto(origin + p); const [count, gap, rows] = await page.evaluate(() => { const l = document.querySelector('.h-steps'), all = [...l.children]; return [all.length, l.getBoundingClientRect().right - all.at(-1).getBoundingClientRect().right, new Set(all.map(x => x.getBoundingClientRect().top)).size] }); assert.deepEqual([count, rows], [n, 1], p); assert.ok(Math.abs(gap) < 2, `${p} ${gap}`) }
+    })
+    test('the box under the top is for a picture from Send, so who was only sent the link to Send is not pulled in: in sight, with its button; and the one answer about the reviews is in sight too (#212)', async () => {
+        for (const options of [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, { viewport: { width: 1280, height: 800 } }]) {
+            const { page, context } = await open(options); assert.equal(await page.innerText('#got b'), 'Somebody sent you a picture from Send?'); await inSight(page, '#got b')
+            assert.match(await page.innerText('#got p'), /^It opens what they sent you\. (Choose it here|Copy it in the chat, and paste it here)(, or drop it on this page)?\.$/); await inSight(page, '#got p')
+            const button = page.locator('#got').getByRole('link', { name: 'Open what I got' }); assert.equal(await button.getAttribute('href'), '/open/'); await inSight(page, '#got a'); await inSight(page, '#choose')
+            const faq = page.locator('#help details').filter({ has: page.locator('summary', { hasText: 'Can I use it for confidential files today?' }) }); assert.equal(await faq.count(), 1); await faq.locator('summary').click()
+            assert.match(await faq.locator('p').innerText(), /You decide what you send\.[^]*several security reviews by AI agents, with more than one model/); await inSight(page, '#help details[open] p'); await context.close()
+        }
+    })
+    for (const at of ['/', '/send/']) test(`${at}: under "Where the encrypted file is kept", send.sgraph.ai says in sight what it is, from the words of the site (#212)`, async () => {
+        const { page, context } = await visitor({ viewport: { width: 1280, height: 800 } }); await page.goto(origin + at); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT })
+        await page.setInputFiles('#file', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]')
+        if (!await page.locator('#more').evaluate(d => d.open)) await page.click('#more > summary'); await inSight(page, '#where-box legend')
+        assert.equal(await page.innerText('#endpoint-label'), 'send.sgraph.ai'); assert.equal(await page.innerText('#endpoint-why'), 'It is the address of SG/Send, the service that this site grew from, and both use its server. Where this site comes from')
+        await inSight(page, '#endpoint-why'); assert.equal(await page.locator('#endpoint-why a').getAttribute('href'), '/learn/from-sgraph/'); await context.close()
     })
     test('Prices answers first: on the first screen of a phone, what is free and how to get an access key; the plans stand last, and only the Starter Pack has a price (issues 278, 82)', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 } }); for (const width of [320, 390]) for (const letters of ['', 'letter-spacing: .045em', 'font-family: "DejaVu Sans"']) {

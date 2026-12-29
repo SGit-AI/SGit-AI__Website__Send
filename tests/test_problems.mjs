@@ -226,3 +226,25 @@ test('Letter help separates a damaged picture from a missing key on a phone', as
         await page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT })
     } finally { await v.context.close() }
 })
+
+for (const [prefix, locale] of [['', 'en-GB'], ['/pt', 'pt-PT']]) {
+    test('picture help names the file chooser, ' + locale, async () => {
+        const { context, page } = await visitor({ locale, viewport: { width: 820, height: 1180 } })
+        try {
+            await go(page, prefix + '/learn/problems/#picture')
+            const step = page.locator('#picture ~ ol').first().locator('li').nth(1)
+            const advice = await step.innerText()
+            await step.locator('a').click()
+            await page.waitForLoadState('networkidle')
+            assert.equal(new URL(page.url()).pathname, '/open/')
+            assert.equal((await page.locator('html').getAttribute('lang')).split('-')[0], locale.split('-')[0])
+            const label = await page.locator('#choose-picture').innerText()
+            assert.ok(label && advice.includes(label), advice)
+            const [chooser] = await Promise.all([
+                page.waitForEvent('filechooser', { timeout: WAIT }),
+                page.getByText(label, { exact: true }).click()
+            ])
+            assert.equal(await chooser.element().getAttribute('id'), 'open-picture')
+        } finally { await context.close() }
+    })
+}

@@ -75,7 +75,7 @@ We cannot find the missing part for you. We do not have it.
 **What to do:**
 
 1. Open the picture large in the chat, and save it from there.
-2. Choose the saved picture on [Open](/open/).
+2. [Go to the page that opens pictures.](/open/) Press "Choose a picture or a file" and select the saved picture.
 3. If that does not help, ask the sender to send it again. As a file is best, if the chat can do that.
 
 A picture that was cut cannot be repaired. The missing part is not in it.

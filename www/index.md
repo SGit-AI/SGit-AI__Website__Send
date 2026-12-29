@@ -130,6 +130,8 @@ Name for the new vault
 
 The Send server is set. You can change it in [Settings](/settings/).
 
+It is the address of SG/Send, the service that this site grew from, and both use its server. [Where this site comes from](/learn/from-sgraph/)
+
 Encrypt and send Share the picture Save the picture
 
 Cancel
@@ -145,8 +147,8 @@ For one file of up to 100 MB. Anyone with its address can fetch the encrypted fi
 
 Encrypted in your browser, before it leaves your device. [Open source](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
-**Did somebody send you something?**
-A picture from Send? Choose it here, or drop it on this page.
+**Somebody sent you a picture from Send?**
+It opens what they sent you. Choose it here, or drop it on this page.
 
 [Open what I got](/open/)Paste pictureChoose a picture
 

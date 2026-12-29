@@ -130,6 +130,8 @@ Name for the new vault
 
 The Send server is set. You can change it in [Settings](/settings/).
 
+It is the address of SG/Send, the service that this site grew from, and both use its server. [Where this site comes from](/learn/from-sgraph/)
+
 Encrypt and send Share the picture Save the picture
 
 Cancel

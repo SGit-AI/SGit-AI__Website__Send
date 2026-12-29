@@ -72,7 +72,7 @@ let signer = null, awake = false          // signs a secret for a contact with a
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
 const who = whoCanOpen({ send, onChange: () => { draw(); over?.feed(true) }, onEdit: () => { if (what() === 'secret') draw(); over?.feed() } }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
 
-$('#endpoint-label').textContent = new URL(cfg.endpoint).host
+$('#endpoint-label').textContent = new URL(cfg.endpoint).host; $('#endpoint-why')?.classList.toggle('hidden', new URL(cfg.endpoint).host !== 'send.sgraph.ai')          // why another address (#212): only for the server that the site says it of, /learn/from-sgraph/
 
 // vaults this browser holds, for the "into a vault" option
 const vaults = cfg.ring.list({ kind: send.KEYRING_KINDS.VAULT_KEY })
