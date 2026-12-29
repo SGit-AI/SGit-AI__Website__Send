@@ -122,7 +122,8 @@ const OFFLINE = 'Google could not be reached. Check your connection and try agai
 
 /** What to say of a bad answer, and trying again after a 5xx: google-help.js, loaded only then (issue 473). */
 const help = () => import('./google-help.js').catch(() => fail('offline', OFFLINE))
-async function refusal(r) { if (r.status === 401) { if (kept) store.drop(kept); forget() } return new GoogleError(...await (await help()).refusal(r)) }
+/** mine: the request went with this sign-in. Only then does a 401 mean that it has ended: a visitor's request, with the public key alone, never ends anybody's sign-in. */
+async function refusal(r, mine = false) { if (mine && r.status === 401) { if (kept) store.drop(kept); forget() } return new GoogleError(...await (await help()).refusal(r)) }
 const twice = async (ask, how) => { const r = await ask(); return how && r.status > 499 ? (await help()).again(r, ask, how) : r }
 
 async function call(url, { headers = {}, again, ...init } = {}) {
@@ -132,7 +133,7 @@ async function call(url, { headers = {}, again, ...init } = {}) {
     let r
     try { r = await twice(() => fetch(url, { ...init, credentials: 'omit', headers: { ...headers, Authorization: 'Bearer ' + t } }), again) }
     catch (e) { if (e.why) throw e; fail(e.name === 'AbortError' ? 'stopped' : 'offline', e.name === 'AbortError' ? STOPPED : OFFLINE) }
-    if (!r.ok) throw await refusal(r)
+    if (!r.ok) throw await refusal(r, true)
     return r
 }
 const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -244,7 +245,7 @@ export async function put(bytes, { onProgress = () => {}, signal, preview = fals
             onProgress(at, total, true)
             if (failures < TRIES) await pause(Math.min(500 * 2 ** (failures - 1), 15000), signal)
         } else if (r.status === 404 || r.status === 410) fail('refused', 'Google dropped this upload before it was finished. Send the file again.')
-        else throw await refusal(r)
+        else throw await refusal(r, true)
         if (failures >= TRIES) fail('offline', 'The connection was lost, and it did not come back in time. The file was not sent. Try again.')
     }
 }
