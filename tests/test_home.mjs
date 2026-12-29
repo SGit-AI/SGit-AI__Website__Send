@@ -83,6 +83,9 @@ describe('home: what you give to the home page, and where it sends you', { concu
         }
         assert.equal(await page.evaluate(async () => { const { flash } = await import('/assets/app/ui.js'), b = document.createElement('button'); b.textContent = 'Its own'; flash(b, 'Copied'); await new Promise(ok => setTimeout(ok, 300)); flash(b, 'Copied'); await new Promise(ok => setTimeout(ok, 1700)); return b.textContent }), 'Its own'); await v.context.close()
     })
+    test('where the drawing stands below the box, the box is as wide as "Did somebody send you something?", with no empty strip at its right (from a recording of Dinis)', async () => {
+        const { page } = await visitor(); for (const p of ['/', '/pt/']) { await page.goto(origin + p); for (const width of [390, 640, 700, 768, 826, 899]) { await page.setViewportSize({ width, height: 900 }); const [a, b] = await page.evaluate(() => ['.h-hero__w > .h-box', '#got'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)] })); assert.deepEqual(a, b, `${p} ${width}`) } }
+    })
     test('while somebody types a secret the picture stands still, and its copy goes at once when the box is emptied or the page starts again (issue 666)', async () => {
         const v = await visitor({ viewport: { width: 1280, height: 800 } }), { page } = v, state = s => page.waitForSelector(`#live-card[data-state=${s}]`, { timeout: WAIT }), covers = () => page.locator('.live-cover').count()
         await page.goto(origin + '/'); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT })
@@ -187,7 +190,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, a folder or a password, encrypted')      // one box (#385)
-        assert.match(await page.innerText('#start'), /needs JavaScript, because it encrypts in your browser/); assert.equal(await page.locator('#got').getByRole('link', { name: 'Open what I got' }).getAttribute('href'), '/open/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
+        assert.match(await page.innerText('#start'), /needs JavaScript, because it encrypts in your browser/); assert.equal(await page.locator('#got').getByRole('link', { name: 'Open what I got' }).getAttribute('href'), '/open/'); assert.ok(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Prices' }).isVisible()); assert.ok(await page.locator('footer').getByRole('link', { name: 'Admin' }).isVisible())
     })
     test('the first screen asks for no access key: it is asked for after a file, and only for the way that needs it (#385)', async () => {
         const { page } = await visitor(); await page.goto(origin + '/'); assert.equal(await page.innerText('#stage-title'), 'Start here'); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
@@ -255,7 +258,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         const { page } = await visitor(); await page.goto(origin + '/admin/links/'); const links = admin.sections.flatMap(s => s.links); assert.ok(links.length >= 16)
         assert.deepEqual(await page.locator('main .h-links a').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('b').textContent])), links.map(l => [l.href, l.title]))
         assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex'); const map = await readFile(path.join(WWW, 'sitemap.xml'), 'utf8'); assert.ok(!map.includes('/admin/')); assert.ok(map.includes('https://send.sgit.ai/send/'))
-        await page.goto(origin + '/'); assert.equal(await page.locator('meta[name=robots]').count(), 0); assert.equal(await page.locator('footer').getByRole('link', { name: 'Admin' }).getAttribute('href'), '/admin/'); await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).click(); assert.equal(page.url(), origin + '/admin/')
+        await page.goto(origin + '/'); assert.equal(await page.locator('meta[name=robots]').count(), 0); assert.equal(await page.locator('footer').getByRole('link', { name: 'Admin' }).getAttribute('href'), '/admin/'); await page.locator('footer').getByRole('link', { name: 'Admin' }).click(); assert.equal(page.url(), origin + '/admin/')
     })
     test('/admin/join/: the prompt is readable, the button copies the raw markdown exactly, and the raw file is the same', async () => {
         const raw = await readFile(path.join(WWW, 'admin/join/prompt.md'), 'utf8'), { page } = await visitor(); await page.goto(origin + '/admin/join/')
@@ -303,7 +306,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         const { page } = await visitor(); for (const p of ['/', '/secret/', '/use/agents/', '/use/agents/picture/']) for (const width of [320, 360, 390, 820, 1000, 1159, 1160, 1200, 1280]) {
             const wide = async () => { if (width < 1160) { await page.evaluate(() => { document.body.style.letterSpacing = '.045em' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row with wide letters too`) } else { await page.evaluate(() => { document.body.style.fontFamily = '"DejaVu Sans"' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row in a wide font too`) } }
             await page.setViewportSize({ width, height: 800 }); await page.goto(origin + p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${p} ${width}`); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: the top is one row`); await wide()
-            assert.equal(await page.isVisible('.nav-toggle'), width < 1160); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }).isVisible(), width >= 1160)
+            assert.equal(await page.isVisible('.nav-toggle'), width < 1160); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Prices' }).isVisible(), width >= 1160)
         }
     })
     test('with text at 150 and 200 percent on a phone, the menu button is on the screen, and the menu opens', async () => {
@@ -312,12 +315,12 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
             await page.click('.nav-toggle'); assert.ok(await page.isVisible('.nav-items')); assert.ok(await page.evaluate(() => document.querySelector('.sg-header').scrollWidth <= innerWidth), `${p} ${size}`)
         }
     })
-    for (const width of [320, 390, 1280]) for (const colorScheme of ['light', 'dark']) test(`the logo stands in the top: one link with the name, the address in sight below it, and beside the version, ${width} px, ${colorScheme} (issue 348)`, async () => {
+    for (const width of [320, 390, 1280]) for (const colorScheme of ['light', 'dark']) test(`the logo stands in the top: one link with the name, the address in sight below it, and the version beside the address, ${width} px, ${colorScheme} (issue 348)`, async () => {
         const { page } = await visitor({ colorScheme, viewport: { width, height: 800 } })
         for (const p of ['/', '/learn/', '/secret/share/']) {
             await page.goto(origin + p); const top = page.locator('nav.site .row'); assert.equal(await top.getByRole('link', { name: 'SGit Send, home', exact: true }).count(), 1); assert.equal(await top.locator('a[href="/"]').count(), 1); assert.equal(await top.locator('.sg-logo__site').innerText(), 'send.sgit.ai')
             const [logo, site, ver, head] = await page.evaluate(() => ['.sg-logo svg', '.sg-logo__site', '.ver', '.sg-header'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height } }))
-            assert.ok(logo.right <= ver.left && site.right <= ver.left && logo.bottom <= site.top && site.bottom < head.bottom && site.height >= 12 && head.height <= 65, JSON.stringify([p, logo, site, ver, head]))
+            assert.ok(site.right <= ver.left && logo.bottom <= Math.min(site.top, ver.top) && Math.abs((site.top + site.bottom) - (ver.top + ver.bottom)) <= 3 && Math.max(site.bottom, ver.bottom) < head.bottom && site.height >= 12 && head.height <= 65, JSON.stringify([p, logo, site, ver, head]))
         }
         await page.locator('.sg-logo__site').click({ force: true }); await page.waitForURL(origin + '/')           // the link lies over the address too
     })
@@ -326,19 +329,38 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         assert.equal(all.length, 10); for (const d of all) assert.ok(engine.includes(`'${d}'`), d); assert.deepEqual(of(await read('assets/icon.svg')), all.slice(0, 2))
         for (const { src } of JSON.parse(await read('assets/app.webmanifest')).icons) assert.ok((await read(src.slice(1))).length, src)
     })
+    test('the version with its number, and each language with one press, stand at the top of every page at every width, with a long name too (issue 676)', async () => {
+        const v = await visitor(), { page } = v; await page.goto(origin + '/learn/')
+        for (const name of [null, 'Maren on Laptop 1, with a long name']) { if (name) await page.evaluate(async n => (await import('/assets/app/accounts.mjs')).start('never', { name: n }), name)
+            for (const [p, lang] of [['/learn/', 'en'], ['/pt/learn/', 'pt'], ['/secret/share/?lang=en', 'en'], ['/secret/share/?lang=pt', 'pt'], ['/admin/', 'en']]) { await page.goto(origin + p); await page.waitForFunction(l => document.documentElement.lang.startsWith(l) && document.querySelector('.sg-lang [aria-current]')?.lang === l, lang, { timeout: WAIT })
+                for (const width of [320, 390, 560, 640, 800, 1024, 1180, 1280, 1440]) for (const css of ['', 'font-family: "DejaVu Sans"']) {
+                    await page.setViewportSize({ width, height: 800 }); await page.evaluate(c => { document.body.style.cssText = c }, css); const at = `${p} ${width} ${css} ${name}`
+                    assert.equal(await page.innerText('.ver'), `${version} beta`, at); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 71, at + ': one line'); const seen = await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, ...['.ver', '.sg-lang', 'nav.site .sign'].map(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.left >= 0 && r.right <= innerWidth && r.height > 10 && e.contains(t) }), parseFloat(getComputedStyle(document.querySelector('.ver')).fontSize) >= 10.5])
+                    assert.deepEqual(seen, [true, true, true, true, true], at); assert.equal(await page.isVisible(`.sg-lang a[lang=${lang === 'en' ? 'pt' : 'en'}]`), true, at + ': the other language'); if (width >= 390) assert.equal(await page.locator('.sg-lang a:visible').count(), 2, at + ': both')
+                } } }
+        await page.evaluate(() => { document.body.style.cssText = '' }); await page.setViewportSize({ width: 390, height: 800 })
+        for (const [from, press, to, lang] of [['/keys/', 'pt', '/pt/keys/', 'pt'], ['/pt/keys/', 'en', '/keys/', 'en'], ['/secret/share/?lang=en', 'pt', '/secret/share/', 'pt'], ['/secret/share/?lang=pt', 'en', '/secret/share/', 'en'], ['/admin/', 'pt', '/pt/', 'pt']]) { await page.goto(origin + from); await page.waitForFunction(() => document.readyState === 'complete'); await page.locator(`.sg-lang a[lang=${press}]`).click(); await page.waitForURL(u => u.pathname === to, { timeout: WAIT }); await page.waitForFunction(l => document.documentElement.lang.startsWith(l), lang, { timeout: WAIT }) }
+        assert.deepEqual(v.faults, [])
+    })
+    test('six entries at the top, and every page that the menu had until v0.2.46 is still in the bar, in the foot, or on the page that one of them opens (issue 676)', async () => {
+        const HAD = ['/send/', '/open/', '/secret/share/', '/vaults/', '/settings/', '/use-cases/', '/examples/', '/keys/', '/sent/', '/contacts/', '/test-agents/', '/tools/', '/learn/start/', '/learn/', '/learn/letters/', '/learn/security/', '/#help', '/learn/vaults-and-keys/', '/learn/qr-codes/', '/learn/from-sgraph/', '/storyboards/', '/storyboards/send-a-file/', '/storyboards/all/', '/storyboards/model-sheet/', '/for/', '/for/handing-over-logins/', '/for/ai-agents/', '/use/pricing/', '/use/', '/use/rest-api/', '/use/embed/', '/use/agents/', '/about/', '/articles/', '/about/brief/', '/about/corrections/', '/about/reality/', '/versions/', '/about/team/', '/policy/', '/about/needs/', '/about/participant/', '/admin/', '/designs/', 'https://github.com/SGit-AI/SGit-AI__Website__Send']
+        const { page } = await visitor(), links = at => page.locator(at).evaluateAll(a => a.map(x => x.getAttribute('href'))); await page.goto(origin + '/learn/security/'); assert.deepEqual(await page.locator('.nav-items > .ni > .nl').allInnerTexts().then(a => a.map(x => x.replace(/\W+$/, ''))), ['Send', 'Open', 'Ideas', 'Skills', 'How it works', 'Prices'])
+        const near = new Set([...await links('nav.site a'), ...await links('footer a')]); let gone = HAD.filter(h => !near.has(h)); for (const p of ['/about/', '/for/', '/storyboards/']) { assert.ok(near.has(p), p); await page.goto(origin + p); const has = await links('main a'); gone = gone.filter(h => !has.includes(h)) }
+        assert.deepEqual(gone, [])
+    })
     test('the menu and the foot lead straight to sharing a secret', async () => {
         const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/share/"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/share/"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
     })
-    test('the menu of a phone: Admin is there without scrolling, a group opens and closes, Escape closes it', async () => {
+    test('the menu of a phone: all of it is there without scrolling, a group opens and closes, Escape closes it; Admin is in the foot', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/send/'); await page.tap('.nav-toggle'); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'true')
-        const link = page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }), box = await link.boundingBox(); assert.ok(box.y + box.height < 844)
+        const link = page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Prices' }), box = await link.boundingBox(); assert.ok(box.y + box.height < 844)
         const group = page.locator('.nl', { hasText: 'Send' }); assert.ok(await page.isHidden('.sub a[href="/vaults/"]')); await group.tap(); assert.equal(await group.getAttribute('aria-expanded'), 'true'); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); await check(page, 'menu-390'); await group.tap(); assert.ok(await page.isHidden('.sub a[href="/vaults/"]'))
-        await page.keyboard.press('Escape'); assert.ok(await link.isHidden()); await page.tap('.nav-toggle'); await link.tap(); await page.waitForURL('**/admin/')
+        await page.keyboard.press('Escape'); assert.ok(await link.isHidden()); await page.locator('footer a[href="/admin/"]').tap(); await page.waitForURL('**/admin/')
     })
     /** Where the focus is, and whether something lies over it. */
     const focus = page => page.evaluate(() => {
         const a = document.activeElement, r = a.getBoundingClientRect(), top = [[.5, .5], [.1, .15], [.9, .85]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))
-        return { what: a.textContent.trim().slice(0, 30), inMenu: !!a.closest('.nav-items'), open: document.querySelector('nav.site').classList.contains('open'), seen: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && top.every(t => t && (a.contains(t) || t.contains(a) && t === a.parentNode)), subs: [...document.querySelectorAll('nav.site .sub')].filter(s => s.offsetParent).length }
+        return { what: a.textContent.trim().slice(0, 30), inMenu: !!a.closest('.nav-items'), inBar: !!a.closest('nav.site'), open: document.querySelector('nav.site').classList.contains('open'), seen: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && top.every(t => t && (a.contains(t) || t.contains(a) && t === a.parentNode)), subs: [...document.querySelectorAll('nav.site .sub')].filter(s => s.offsetParent).length }
     })
     for (const width of [320, 390]) for (const colorScheme of ['light', 'dark']) test(`the menu closes when the keyboard leaves it, and what has the focus is in sight, ${width} px, ${colorScheme} (issue 273)`, async () => {
         const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), press = k => page.keyboard.press(k)
@@ -365,15 +387,15 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
     })
     test('with text twice as large the menu closes in the same way, and a press in the page closes it without a jump', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
-        await page.focus('.ni-theme .nl').catch(() => {}); await page.focus('.nav-toggle'); await page.keyboard.press('Enter'); await page.focus('.ni-theme .nl'); await page.keyboard.press('Tab'); const f = await focus(page); assert.ok(!f.open && !f.inMenu && f.seen, JSON.stringify(f))
+        await page.focus('.nav-toggle'); await page.keyboard.press('Enter'); await page.locator('.nav-items .ni:last-child .nl').focus(); await page.keyboard.press('Tab'); const f = await focus(page); assert.ok(!f.open && !f.inMenu && f.seen, JSON.stringify(f))
         await page.reload(); await page.evaluate(() => scrollTo(0, 300)); await page.click('.nav-toggle'); const y = await page.evaluate(() => scrollY); await page.mouse.click(5, 820); assert.ok(!(await focus(page)).open); assert.equal(await page.evaluate(() => scrollY), y)
     })
     for (const width of [1160, 1280]) test(`on a computer, ${width} px: Escape closes a sub-menu and stays at its title, and no sub-menu lies over what has the focus (issue 273)`, async () => {
-        const { page } = await visitor({ viewport: { width, height: 800 } }), press = k => page.keyboard.press(k), last = page.locator('.ni-theme .nl'); await page.goto(origin + '/')
+        const { page } = await visitor({ viewport: { width, height: 800 } }), press = k => page.keyboard.press(k), last = page.locator('nav.site .sign'); await page.goto(origin + '/')
         await page.locator('.nl', { hasText: 'Send' }).focus(); await press('Tab'); let f = await focus(page); assert.ok(f.subs === 1 && f.seen, JSON.stringify(f)); await press('Escape'); f = await focus(page); assert.ok(f.subs === 0 && f.what.startsWith('Send') && f.seen, JSON.stringify(f))
-        for (let i = 0; i < 3; i++) await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Keys') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
+        for (let i = 0; i < 2; i++) await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Ideas') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
         // the mouse rests on a title while the keyboard goes on
-        await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); for (let i = 0; i < 6 && (f = await focus(page)).inMenu; i++) await press('Tab'); assert.ok(!f.inMenu && f.subs === 0 && f.seen, JSON.stringify(f))
+        await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); f = await focus(page); assert.ok(f.subs === 1 && f.seen, 'only its own: ' + JSON.stringify(f)); for (let i = 0; i < 12 && (f = await focus(page)).inBar; i++) await press('Tab'); assert.ok(!f.inBar && f.subs === 0 && f.seen, JSON.stringify(f))
         await page.mouse.move(5, 700); await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await press('Escape'); assert.equal((await focus(page)).subs, 0)
         const t = (await visitor({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true })).page; await t.goto(origin + '/'); await t.locator('.nl', { hasText: 'Send' }).tap(); assert.equal((await focus(t)).subs, 1); await t.focus('#got a'); f = await focus(t); assert.ok(f.subs === 0 && f.seen, 'after a finger: ' + JSON.stringify(f))
         // after a finger the browser tells of a mouse at the same place, and now and then only when the focus has moved on
@@ -417,12 +439,13 @@ describe('size: twice the text, and everything still fits', { concurrency: 3, sk
             await context.close() }
         assert.equal(looked, 72); assert.deepEqual(bad, [])
     })
-    test('on a computer with double text the menu button takes over from the row, and the keyboard reaches and opens Admin and Theme', async () => {
+    test('on a computer with double text the menu button takes over from the row, and the keyboard reaches all of it, and Night and Day under User area', async () => {
         for (const [p, theme] of [['/', true], ['/open/', true], ['/secret/', false]]) {
             const { page } = await visitor({ viewport: { width: 1280, height: 800 } }), press = k => page.keyboard.press(k); await page.goto(origin + p); assert.ok(await page.isHidden('.nav-toggle')); await twice(page); await page.waitForSelector('.nav-toggle'); await page.waitForFunction(() => document.querySelector('nav.site .ni-has > .nl').getAttribute('aria-expanded') === 'false', null, { timeout: 5000 }); assert.ok(await page.isHidden('.nav-items'))          // nav.js hears of the new size a frame later, and closes the menu then
             await page.focus('.nav-toggle'); await press('Enter'); const seen = [], here = () => page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { what: a.textContent.trim().replace(/\W+$/, ''), inMenu: !!a.closest('.nav-items'), seen: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (a === t || a.contains(t)) } })
-            for (let i = 0, f; i < 12; i++) { await press('Tab'); f = await here(); if (!f.inMenu) break; assert.ok(f.seen, `${p} ${JSON.stringify(f)}`); seen.push(f.what); if (f.what === 'Theme') { await press('Enter'); await press('Tab'); f = await here(); assert.ok(f.seen && /^Night/.test(f.what), JSON.stringify(f)); await press('Tab'); await press('Enter'); assert.equal(await page.getAttribute('html', 'data-theme'), 'day'); break } }
-            assert.ok(seen.includes('Admin'), String(seen)); assert.equal(seen.includes('Theme'), theme, p)
+            for (let i = 0, f; i < 12; i++) { await press('Tab'); f = await here(); if (!f.inMenu) break; assert.ok(f.seen, `${p} ${JSON.stringify(f)}`); seen.push(f.what) }
+            await page.focus('nav.site .sign'); await press('Enter'); let night = null; for (let i = 0; i < 8; i++) { await press('Tab'); const f = await here(); if (!/^(User area|Your|What|Settings|Night)/.test(f.what)) break; assert.ok(f.seen, `${p} ${JSON.stringify(f)}`); if (/^Night/.test(f.what)) { night = f; await press('Tab'); await press('Enter'); assert.equal(await page.getAttribute('html', 'data-theme'), 'day'); break } }
+            assert.deepEqual(seen, ['Send', 'Open', 'Ideas', 'Skills', 'How it works', 'Prices'], p); assert.equal(!!night, theme, p)
             await page.evaluate(() => { document.documentElement.style.fontSize = '' }); await page.waitForSelector('.nav-toggle', { state: 'hidden' }); assert.ok(await page.isVisible('.nav-items')); await page.waitForFunction(() => !document.querySelector('nav.site.open, nav.site [aria-expanded=true]'), null, { timeout: 5000 })          // the row comes back closed: nav.js hears of the new size a frame later
         }
     })

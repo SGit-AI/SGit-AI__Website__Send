@@ -90,6 +90,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Send a file or a secret, encrypted in your browser](/send/index.md): Choose a file or type a secret, and say who can open it. Whoever has it, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 - [What you sent](/sent/index.md): The files that this browser sent with Send. The day, where each one is, and if it still works. Share a picture again, forget a file here, or stop it for everybody. The list stays in this browser.
 - [Settings](/settings/index.md): Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
+- [Skills](/skills/index.md): Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.
 - [Send, as storyboards](/storyboards/index.md): How send.sgit.ai works, drawn: for everyone, the four things a person does (send a file, say a token aloud, keep files in a vault, keep the keys); under the hood, what the bytes look like, the two kinds of API, how an agent hands a result over, and what can go wrong. Each board links to the page where you can do it for real.
 - [A folder that remembers](/storyboards/a-folder-that-remembers/index.md): Ravi gets a new version every week; Maya puts the files in a vault, shares the read key once, and every version stays. 9 panels.
 - [Every panel](/storyboards/all/index.md): All 69 panels of the 8 storyboards on one page.
