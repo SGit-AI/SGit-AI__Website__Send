@@ -16,7 +16,9 @@ Free in a picture or in your own Google Drive. Through our server you need an ac
 
 - **Up to 20 MB:** in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.
 - **Up to 100 MB:** in your own Google Drive. You sign in with Google.
-- **Under 4 MB:** through our server, with an access key. You choose when it ends, and how often it can be downloaded.
+- **Under 4 MB:** server with access key.
+**Days:** 1 · 7 · 30 · no end date
+**Downloads:** 1 · 5 · unlimited
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

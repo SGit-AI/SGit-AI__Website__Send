@@ -12,6 +12,8 @@
  "Can I see an example first?": "Posso ver primeiro um exemplo?",
  "Can I take it back?": "Posso voltar atrás?",
  "Choose many photos, or a folder. They open as a gallery, on the page.": "Escolhe muitas fotografias, ou uma pasta. Abrem como uma galeria, na página.",
+ "Days:": "Dias:",
+ "Downloads:": "Transferências:",
  "For one person. Only their key opens it.": "Para uma só pessoa. Só a chave dela a abre.",
  "Free in a picture or in your own Google Drive. Through our server you need an access key.": "Grátis numa imagem ou no teu próprio Google Drive. Pelo nosso servidor precisas de uma chave de acesso.",
  "Free. For the Google Drive way you sign in with Google.": "Grátis. Para o caminho do Google Drive, entras com a Google.",
@@ -77,5 +79,6 @@
  "in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.": "numa imagem, sem conta. Anexa-a ao e-mail ou ao chat como ficheiro, e não como fotografia.",
  "in your own Google Drive. You sign in with Google.": "no teu próprio Google Drive. Entras com a Google.",
  "maren": "maren",
- "through our server, with an access key. You choose when it ends, and how often it can be downloaded.": "pelo nosso servidor, com uma chave de acesso. Escolhes quando acaba, e quantas vezes pode ser descarregado."
+ "server with access key.": "servidor com chave de acesso.",
+ "unlimited": "sem limite"
 }

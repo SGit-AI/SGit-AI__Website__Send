@@ -30,7 +30,7 @@ Then drop the picture that you get on [Open](/open/), in the browser where your 
 
 Your agent can read what whoever has the picture can read. What is for your key alone, you open yourself.
 
-**What your agent reads, the company that runs it may see too.** For a real secret, open the picture yourself.
+**What your agent reads, the company that runs it may see too.** For a real secret, [open the picture yourself](/open/).
 
 ## You write letters to each other {#letters}
 

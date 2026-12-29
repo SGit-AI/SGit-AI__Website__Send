@@ -53,3 +53,20 @@ test('/settings/ and /vaults/: a server that does not answer, a wrong key, a rig
 for (const at of ['/send/', '/keys/', '/contacts/', '/sent/', '/settings/', '/vaults/']) for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 640 }]]) test(`${at} looks right: ${name}`, async () => {
     for (const colorScheme of ['light', 'dark']) { const v = await visit(at, { viewport, colorScheme }); await look(v.page, `pt${at.replaceAll('/', '-')}${name}-${colorScheme}`); assert.deepEqual(v.faults, []); await v.context.close() }
 })
+
+test('/keys/: the swap card links to Send in Portuguese', async () => {
+    const v = await visit('/keys/'), { page } = v
+    try {
+        await page.click('#make-key')
+        await page.getByRole('button', { name: pt('Show my card for swapping keys') }).click({ timeout: WAIT })
+        await page.waitForSelector('#save-card', { timeout: WAIT }); await page.waitForFunction(w => document.querySelector('#save-card').innerText === w, pt('Save the card'), { timeout: WAIT })
+        const names = (await page.locator('main button:visible').allInnerTexts()).filter(t => t === pt('Save the picture') || t === pt('Save the card')); assert.deepEqual(names.sort(), [pt('Save the card'), pt('Save the picture')].sort(), 'two pictures, and each button says which (Issues__Send #776)')
+        const link = page.locator('#swap-card-name a')
+        await link.waitFor({ timeout: WAIT })
+        await page.waitForLoadState('networkidle')
+        assert.equal(await link.innerText(), pt('the page that sends'))
+        await link.click()
+        assert.equal(new URL(page.url()).pathname, '/pt/send/')
+        assert.deepEqual(v.faults, [])
+    } finally { await v.context.close() }
+})

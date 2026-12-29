@@ -38,9 +38,21 @@ PRODUCTS.board = { wide: true, front: FREE + 'pictures: own\n', css: '<link rel=
 <section id="b-table" aria-label="The people at the table"></section>
 <section class="b-panel" id="b-desk" aria-labelledby="b-desk-title"><h2 id="b-desk-title">Your desk</h2><div id="b-tray"></div></section>
 <p class="b-note">Thistlewood Retail, its people and the event of level 4 are invented. The figures come from <a href="https://newsroom.sgit.ai/articles/inside-the-thistlewood-twin.html">the Thistlewood twin</a>, a model of that company.</p></div>` };
+// Use the form's values in a compact summary, before a file is chosen (#753).
+const form = rd('website', 'parts', 'send.html');
+function presets(id, title, zero) {
+  const select = form.match(new RegExp('<select id="' + id + '"[^>]*>([^]*?)</select>'))?.[1] ?? '';
+  const options = [...select.matchAll(/<option value="(\d+)"[^>]*>([^<]+)<\/option>/g)];
+  if (!options.length || options.length !== select.split('<option').length - 1) throw new Error('Check the choices for ' + id);
+  const values = options.map(m => m[1]).sort((a, b) => Number(a === '0') - Number(b === '0'));
+  return `<br><b>${title}</b> ` + values.map((value, i) =>
+    `<span data-${id}="${value}">${i ? ' · ' : ''}<span>${value === '0' ? zero : value}</span></span>`).join('');
+}
+const limits = presets('expires', 'Days:', 'no end date') + presets('downloads', 'Downloads:', 'unlimited');
+
 /** A file, both ways: in a picture, and in the person's own Google Drive. So this page can reach the servers that /send/ can, and no other of the use cases can. size: which way for which size, said before the choice. who: who can open it first, 'open' unless the job says otherwise; with 'person' the job has decided it, and the field for their key comes right after the file. */
 PRODUCTS.file = { front: 'policy: [server, vault-files, drive, drive-sign-out, drive-photo]\npictures: blob\n', script: '/assets/app/send.js', html: (g, id) => `<h2>${esc(g.box)}</h2>
-<ul class="u-size">${g.sizes.map(([b, t]) => `<li><b>${esc(b)}</b> ${esc(t)}</li>`).join('')}</ul>
+<ul class="u-size">${g.sizes.map(([b, t, extra]) => `<li><b>${esc(b)}</b> ${esc(t)}${extra === 'presets' ? limits : ''}</li>`).join('')}</ul>
 <div class="job" data-who="${esc(g.who ?? 'open')}" data-decided="file${g.who === 'person' ? ' who' : ''}">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,

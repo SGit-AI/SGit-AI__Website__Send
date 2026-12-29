@@ -207,7 +207,7 @@ async function pairHere(bytes, file, want) {
 
 /** A key card, or the answer to one, swapped on this page. "Write to" goes to the box that sends, with the key in a note of this tab, never in an address. */
 async function letterHere(found) {
-    const mine = ++round, place = h('div', { id: 'letter-place' }); forget(); about1(true); head('A letter for you', '')
+    const mine = ++round, place = h('div', { id: 'letter-place' }); forget(); about1(true); head('A letter', '')
     el.box.replaceChildren(place); status(el.prog, 'Opening the letter, in this browser…'); el.prog.classList.add('going')
     try { const m = await import('./letter-read.js'); if (mine === round) await m.letterGiven({ send, bytes: found.letter, place }) } catch (e) { if (mine === round) failed(el.prog, e) }
     finally { el.prog.classList.remove('going'); if (mine === round && !el.prog.classList.contains('error')) status(el.prog, '') }

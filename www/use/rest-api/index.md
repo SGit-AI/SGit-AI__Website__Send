@@ -29,7 +29,7 @@ Open the picture on your own copy of our pages, and not on send.sgit.ai: that on
 
 ## Python {#python}
 
-Save [send_file.py](/use/rest-api/send_file.py). Then:
+Save a copy of [send_file.py](/use/rest-api/send_file.py). Then:
 
 ```bash
 pip install cryptography segno
@@ -38,7 +38,7 @@ python3 send_file.py send report.pdf
 
 It asks for your access key and for a passphrase, and shows neither.
 
-You get `report.pdf.png`, a picture with a QR code. **Send that picture as a file.** Whoever gets it drops it on [send.sgit.ai/open](/open/), and has the report.
+You get `report.pdf.png`, a picture with a QR code. **Send that picture as a file.** Whoever gets it drops it on [send.sgit.ai/open/](/open/), and has the report.
 
 **Without a passphrase, whoever has the picture can open the file.** [Six words that nobody can guess](/tools/passphrase/) are a good one. Tell them to the person another way, for example on a call.
 
@@ -48,7 +48,7 @@ There is also `report.pdf.private.json`, with the key of the file. It is for you
 
 ## JavaScript {#javascript}
 
-Save [send-file.mjs](/use/rest-api/send-file.mjs). You need Node 22 or newer, and no packages.
+Save a copy of [send-file.mjs](/use/rest-api/send-file.mjs). You need Node 22 or newer, and no packages.
 
 ```bash
 node send-file.mjs report.pdf
@@ -101,7 +101,7 @@ They begin with `https://send.sgraph.ai/api/transfers/`, except the last one.
 | DELETE **delete/{id}** | Take it back | yes | 401, 403, 404 |
 | GET **/api/info/health** | Does the server answer? | no | none |
 
-What `create` takes:
+Fields for `create`:
 
 | Field | What it is |
 |---|---|

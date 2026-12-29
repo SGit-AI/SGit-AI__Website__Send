@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps, ready, takePicture } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+import { pt } from './lang.mjs'
 import { parts } from './stop.mjs'
 
 if (!existsSync(path.join(WWW, 'use-cases/index.html'))) stop('www/ is not built; run python3 tools/build.py')
@@ -110,6 +111,22 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             const { publicKey: to } = await send.keys.readPublicKey(link), sealed = send.secret.toText(await send.secret.seal({ text: PASSWORD, opens: 'person', to, endsAt: null }))
             c = await open(); p = await c.newPage(); await p.goto(`${origin}/open/#${sealed}`); await p.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await p.innerText('#secret-text'), PASSWORD); await c.close()
         } finally { await rm(folder, { recursive: true, force: true }) }
+    })
+    test('server choices match the form before a file is chosen, in both languages (issue 753)', async () => {
+        const { page } = await visitor()
+        for (const id of ['security-report', 'file-for-one-person']) for (const prefix of ['', '/pt']) {
+            await go(page, prefix + at(id))
+            await page.waitForLoadState('networkidle')
+            const row = page.locator('.u-size li').filter({ hasText: '4 MB' })
+            assert.equal(await row.count(), 1)
+            for (const name of ['expires', 'downloads']) {
+                const options = await page.locator(`#${name} option:enabled`).evaluateAll(list => list.map(o => o.value).sort())
+                assert.ok(options.length)
+                const labels = await row.locator(`[data-${name}]:visible > span`).allTextContents()
+                const words = name === 'expires' ? 'no end date' : 'unlimited', zero = prefix ? pt(words) : words
+                assert.deepEqual(labels.map(t => t === zero ? '0' : t).sort(), options)
+            }
+        }
     })
     test('a report in two pictures (#522 e), and a file for one key: made as a picture on the page of the job, and opened by the other person, byte for byte (issue 303)', async () => {
         const report = Buffer.from('%PDF-1.4 a made-up report for Ferncombe'), other = await visitor(), theirs = await makeKey(other), shown = (page, at) => page.locator(at).evaluate(e => e.checkVisibility())

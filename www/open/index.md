@@ -31,7 +31,7 @@ You got a link or a text? Paste it here
 
 Open
 
-Nothing to open? [Make a card and send it](/tools/cards/)
+Nothing to open? [Make a greeting card and send it](/tools/cards/)
 
 The words printed on a picture can be wrong. What this page says comes from what is inside it.
 
