@@ -12,7 +12,7 @@ import path from 'node:path'
 import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, asSecret, asFile, takePicture, intoVault } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 /** Through Send: its card when there is a key, and else "More choices", where the place is chosen (Issues__Send #280: with no key, Send is no card). */
-const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.click('#more summary'); await page.check('input[name=where][value=transfer]') }
+const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.locator('#more > summary').press('Enter'); await page.check('input[name=where][value=transfer]') }
 
 const BYTES = new TextEncoder().encode('a made-up plan'), PHRASE = 'maple otter lemon ridge cobalt wind', small = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from(BYTES) }
 const FREE = !!JSON.parse(await readFile(path.join(WWW, '../website/data/free.json'), 'utf8')).key      // the words differ while the site has a free access key, see test_free.mjs

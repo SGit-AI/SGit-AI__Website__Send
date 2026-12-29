@@ -158,7 +158,8 @@ export const toOpen = async page => { await go(page, '/open/'); await page.waitF
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 export async function choice(page, selector) {
     if (/\[value=passphrase\]/.test(selector)) return oldWords(page)          // made no more, opened still (#522 e)
-    const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary')
+    // With a key, and not with the mouse: a file that was given a moment ago moves the page (616, 627, then 685 pixels from the top), and a button that is pressed at one place and let go at another is not pressed
+    const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.locator('#more > summary').press('Enter')
     await page.check(selector)
 }
 /** No page makes a picture with six words any more (Issues__Send #522 e), but those already sent must keep opening. This puts back, in this one tab, the
