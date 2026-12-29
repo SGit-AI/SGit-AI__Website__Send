@@ -446,3 +446,20 @@ describe('designs: the home pages that do the same', { concurrency: 3, skip: ski
         await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
     })
 })
+describe('no words for sending (Issues__Send #522 e, security condition d)', { skip: skip('home') }, () => {
+    /** A field, a choice or a line that makes, shows or asks for words, standing where a person can see it. */
+    const words = page => page.evaluate(() => {
+        const seen = e => !!e && e.checkVisibility() && e.getBoundingClientRect().width > 0
+        return [...document.querySelectorAll('input[name=who][value=passphrase], #phrase, #words, #lock, #tool-words, #say-words, #result .words, #words-line, [role=switch]')].filter(seen).map(e => e.id || e.name || e.className)
+    })
+    for (const at of ['/', '/send/', '/secret/share/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/security-report/', '/use-cases/several-files/', '/tools/password/', '/tools/passphrase/']) test(`${at}: no page that sends makes, shows or asks for words`, async () => {
+        const { page } = await visitor(); await page.goto(origin + at); await page.waitForLoadState('networkidle'); assert.deepEqual(await words(page), [], 'as it loads')
+        for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); assert.deepEqual(await words(page), [], 'with every choice open')
+        if (await page.locator('#send-form #file').count()) {
+            await page.setInputFiles('#send-form #file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT })
+            for (const way of ['picture', 'google', 'transfer']) if (await page.locator(`input[name=via][value=${way}]`).isVisible()) { await page.check(`input[name=via][value=${way}]`); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); assert.deepEqual(await words(page), [], way) }
+        }
+        if (await page.locator('#as-picture').count()) for (const way of ['picture', 'file']) { if (await page.locator('#tool-change').isVisible()) await page.click('#tool-change'); await page.click('#as-' + way); await page.waitForSelector('#tool-who', { timeout: WAIT }); assert.deepEqual(await words(page), [], way) }
+        if (await page.locator('#secret:visible').count()) { await page.fill('#secret', 'made up'); await page.click('#save-picture'); await page.waitForSelector('#send:not([hidden])', { timeout: WAIT }); assert.deepEqual(await words(page), [], 'after the picture') }
+    })
+})
