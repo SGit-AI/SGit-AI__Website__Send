@@ -6,7 +6,7 @@
  *        the picture that gives the read key to the one browser that wrote this message. No other browser can open it
  *   node tools/answers.mjs answer --message <the same> --key-file <your private signing key, PEM> --body <body.json> --vault <folder>
  *        body: { re: [ids], state, text, tasks?, ask?: { text, choices }, next?, pictures?: [{ file, alt }],
- *                asks?: [{ id?, text, choices, own }], up to 12 questions with one button, brief?: { file, by, number, title }, the picture of a debrief, up to 3 MB }. State: read, working, needs, done or no.
+ *                asks?: [{ id?, text, choices, own }], up to 12 questions with one button, brief?: { file, number, title, by? }, the picture of a debrief, up to 3 MB, which has to open and be signed; by: from our list of signers }. State: read, working, needs, done or no.
  *        --sent <folder>: keeps what was asked there, by its number, so that "said" can read the answer. asks and brief need a page that knows them: check the version of the message first
  *   node tools/answers.mjs said --message <a message with a reply> --sent <folder>
  *        what the person chose and wrote, with the words of the questions. What was not asked, or is about another debrief, stops the tool. Seen is not agreed, and a note is a question */
@@ -20,22 +20,29 @@ const text = async k => (await readFile(need(k), 'utf8')).trim(), hex = () => ra
 /** One answer, written into the folder. message: { signer, record }, as the lane gave it. Gives its number. */
 export async function answer({ send, message, privateKey, body: { pictures = [], ask, asks, brief, ...body }, vault, sent, now = Date.now() }) {
     const at = f => path.join(vault, f); for (const f of [A.FOLDER, A.PICTURES]) await mkdir(at(f), { recursive: true })
-    const n = Math.max(0, ...(await readdir(at(A.FOLDER))).map(f => Number(/^(\d{8})\.txt$/.exec(f)?.[1] ?? 0))) + 1, entries = [], files = []
+    const n = Math.max(0, ...(await readdir(at(A.FOLDER))).map(f => Number(/^(\d{8})\.txt$/.exec(f)?.[1] ?? 0))) + 1, entries = [], files = []; let items
     for (const p of pictures) { const name = hex(), { entry, data } = await A.sealPicture(new Uint8Array(await readFile(p.file)), KINDS[path.extname(p.file).slice(1).toLowerCase()], name, p.alt ?? ''); entries.push(entry); files.push([`${A.PICTURES}/${name}.bin`, data]) }
-    if (brief) { const { file, ...d } = brief, name = hex(), sealed = await A.sealBrief(new Uint8Array(await readFile(file)), name, d); brief = sealed.entry; files.push([`${A.PICTURES}/${name}.bin`, sealed.data]) }
+    if (brief) { const { file, ...d } = brief, name = hex(), bytes = new Uint8Array(await readFile(file)), its = await inside(bytes), sealed = await A.sealBrief(bytes, name, { by: its.signer, ...d }); brief = sealed.entry; items = its.items; files.push([`${A.PICTURES}/${name}.bin`, sealed.data]) }
     if (asks) asks = asks.map((q, i) => ({ id: `q${i + 1}`, choices: [], own: false, ...q }))
+    if (asks && items && (asks.length + items.filter(i => i.choices).length > A.MOST.asks || asks.some(q => items.some(i => i.id === q.id)))) throw new Error('too many questions, or an id that the debrief has too')
     const whole = { v: A.V, n, at: now, to: message.signer, ...body, ...(entries.length ? { pictures: entries } : {}), ...(ask ? { ask: { id: hex(), ...ask } } : {}), ...(asks ? { asks } : {}), ...(brief ? { brief } : {}) }, payload = await A.seal({ send, privateKey, to: await A.publicFrom(message.record.answers), body: whole })
     for (const [f, data] of files) await writeFile(at(f), data)
     await writeFile(at(`${A.FOLDER}/${String(n).padStart(8, '0')}.txt`), payload + '\n')
-    if (sent) { await mkdir(sent, { recursive: true }); await writeFile(path.join(sent, `${n}.json`), JSON.stringify({ n, to: whole.to, text: whole.text, ...(asks ? { asks } : {}), ...(brief ? { brief: { by: brief.by, number: brief.number, title: brief.title, sum: brief.sum } } : {}) }, null, 1) + '\n', { mode: 0o600 }) }          // no key in it
+    if (sent) { await mkdir(sent, { recursive: true }); await writeFile(path.join(sent, `${n}.json`), JSON.stringify({ n, to: whole.to, text: whole.text, ...(asks ? { asks } : {}), ...(brief ? { brief: { by: brief.by, number: brief.number, title: brief.title, sum: brief.sum }, items } : {}) }, null, 1) + '\n', { mode: 0o600 }) }          // no key in it
     return n
+}
+/** A debrief, opened as the page opens it (website/assets/briefing/): who signed it, by our own list, and what can be answered in it: [{ id, text, choices? }], with the ids and the order of view.mjs. */
+export async function inside(bytes) {
+    const at = f => import(path.join(ROOT, 'website/assets/briefing', f)), [{ read }, { signerOf }, { idOf }] = await Promise.all(['read.mjs', 'signers.mjs', 'reply.mjs'].map(at)), { key, files } = await read(bytes), D = files.has('debrief.json') ? JSON.parse(new TextDecoder().decode(files.get('debrief.json'))) : {}
+    const str = (x, most) => (typeof x === 'string' || typeof x === 'number' ? String(x) : '').slice(0, most).trim(), list = (k, most = 40) => (Array.isArray(D[k]) ? D[k] : []).filter(y => y && typeof y === 'object' && !Array.isArray(y)).slice(0, most), of = (k, word) => list(k).map((x, i) => ({ id: `${k}/${i}`, text: str(x[word], 160) }))
+    return { signer: signerOf(key) ?? undefined, items: [...list('needs', 12).map((x, i) => ({ id: idOf(x.id, `needs/${i}`), text: str(x.title, 160), own: true, choices: (Array.isArray(x.options) ? x.options : []).slice(0, 5).map(o => str(o, 60)).filter(Boolean) })), ...of('blockers', 'what'), ...of('work', 'name'), ...of('next', 'what'), ...of('since_last', 'what'), ...(Array.isArray(D.know) ? D.know : []).slice(0, 20).map(k => str(k, 160)).filter(Boolean).map((text, i) => ({ id: `know/${i}`, text }))] }
 }
 /** A reply in words. It has to fit what was asked, of the same person: sent is the file that answer() kept. */
 export function said({ signer, record: { reply } }, sent) {
     const no = why => { throw new Error(`this reply does not fit what was asked: ${why}`) }, r = A.cleanReply(reply)
     if (r.n !== sent.n) no('its number'); if (signer !== sent.to) no('another person was asked'); if (r.sum !== sent.brief?.sum) no('another debrief')
-    const picks = r.picks.map(p => { const q = sent.asks?.find(q => q.id === p.id) ?? no(p.id); if (p.pick !== undefined && p.pick >= q.choices.length) no(p.id); if (p.text !== undefined && !q.own) no(p.id); return { question: q.text, ...(p.pick === undefined ? {} : { choice: q.choices[p.pick] }), ...(p.text ? { words: p.text } : {}) } })
-    return { n: r.n, ...(sent.brief ? { debrief: `${sent.brief.number} of ${sent.brief.by}` } : {}), ...(r.seen ? { seen: true } : {}), picks, notes: r.notes.map(x => ({ on: x.on, asks: x.asks.map(a => ['Give me the link', 'Tell me more'][a]), ...(x.text ? { words: x.text } : {}) })) }
+    const picks = r.picks.map(p => { const q = [...sent.asks ?? [], ...(sent.items ?? []).filter(i => i.choices)].find(q => q.id === p.id) ?? no(p.id); if (p.pick !== undefined && p.pick >= q.choices.length) no(p.id); if (p.text !== undefined && !q.own) no(p.id); return { question: q.text, ...(p.pick === undefined ? {} : { choice: q.choices[p.pick] }), ...(p.text ? { words: p.text } : {}) } })
+    return { n: r.n, ...(sent.brief ? { debrief: `${sent.brief.number} of ${sent.brief.by}` } : {}), ...(r.seen ? { seen: true } : {}), picks, notes: r.notes.map(x => ({ on: sent.items?.find(i => i.id === x.on)?.text ?? no(x.on), asks: x.asks.map(a => ['Give me the link', 'Tell me more'][a]), ...(x.text ? { words: x.text } : {}) })) }
 }
 export async function gift({ message, read, by }) { const { drawSetup } = await import('./feedback.mjs'), t = A.gift({ read, by }); A.readGift(t, by); return drawSetup(t, undefined, message.record.answers) }
 

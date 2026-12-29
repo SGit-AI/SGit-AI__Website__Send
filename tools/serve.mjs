@@ -29,6 +29,6 @@ export async function page(www, url, asIs = false) {
 
 if (process.argv[1] === import.meta.filename) {
     const www = path.resolve(import.meta.dirname, '..', process.argv[3] ?? 'www'), port = Number(process.argv[2]) || 8000
-    http.createServer(async (q, r) => { const p = await page(www, q.url); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body ?? 'not found') })
+    http.createServer(async (q, r) => { const p = await page(www, q.url); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain', 'access-control-allow-origin': '*' }); r.end(p?.body ?? 'not found') })
         .listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/`))
 }

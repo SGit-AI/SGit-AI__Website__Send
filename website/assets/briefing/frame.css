@@ -1,0 +1,7 @@
+/* frame.css: the frame of /briefing/ on /open/ and in the box of the home page. Loaded with the first briefing, so it costs nobody else anything. */
+.briefing-frame { border: 0; border-radius: 14px; display: block; height: calc(100vh - 6rem); min-height: 480px; scroll-margin-top: 5rem; width: 100%; }
+/* the briefing needs the room: the panel takes the whole width, and what is about a single picture steps back */
+.o-link .o-top .u-side:has(.briefing-frame) { max-width: 72rem; }
+.o-link .o-panel:has(.briefing-frame) { padding: clamp(10px, 2vw, 22px); }
+.o-panel:has(.briefing-frame) #link-title { font-size: 1.3rem; }
+.o-panel:has(.briefing-frame) > :is(#print-note, .o-safe, #next-back) { display: none; }

@@ -76,9 +76,34 @@ export async function keyOf(send, joined) {
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
 const looks = () => styles ??= Promise.all(['/assets/viewers.css', '/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+const latin = async (f, n) => new TextDecoder('latin1').decode(await f.slice(-n).arrayBuffer().catch(() => new ArrayBuffer(0)))
+/** Several signed files in one picture (#857): behind it stands the list of a ZIP that names parcel/1.json. Told by the end of the file, with nothing loaded. */
+export const hasBriefing = async f => f?.size > 500 && /PK\x05\x06[^]{18}$/.test(await latin(f, 22)) && (await latin(f, 65536)).includes('parcel/1.json')
+/** On /open/ (#857): true when it was such a picture. It is shown by /briefing/, in a frame that can talk to nobody. Here and not in open.js, so that /open/ weighs no more. */
+export async function onOpen(file, { box, prog }, current, showGiven) {
+    if (!await hasBriefing(file)) return false
+    if (!current()) return true
+    const at = id => document.getElementById(id), title = at('link-title'), words = at('link-words')
+    try {
+        const m = await import('../briefing/in-frame.mjs'); if (!current()) return true
+        showGiven(); prog.textContent = ''; prog.classList.remove('going', 'error'); document.documentElement.classList.add('o-link')
+        title.textContent = 'A picture with several files in it'; words.textContent = 'They are signed, and not encrypted. They are shown on a page that can talk to nobody.'; words.hidden = false
+        const f = await m.inFrame(box, file); if (!current()) return true
+        at('another').hidden = false; import('../obs/count.js').then(m => m.count('secret.read'), () => {}); f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true })
+    } catch (e) { if (current()) { prog.classList.remove('going'); prog.classList.add('error'); prog.textContent = e.message } }
+    return true
+}
+async function briefing({ file, current, under, place, hold, back }) {
+    const [m, { ask }] = await Promise.all([import('../briefing/in-frame.mjs'), import('./picture.js')]); if (!current()) return true
+    hold(); under.replaceChildren(); place.classList.remove('hidden')
+    try { const f = await m.inFrame(place, file); if (!current()) return true; import('../obs/count.js').then(m => m.count('secret.read'), () => {}); f.focus({ preventScroll: true }) } catch (e) { if (!current()) return true; place.replaceChildren(e.message) }
+    ask(under, 'Somebody sent you this picture, or do you want to send it on?', [['Send it on as a file', () => { place.replaceChildren(); place.classList.add('hidden'); under.replaceChildren(); back() }]])
+    return true
+}
 /** For the box that sends (send.js): a picture that was given is a file picture? Then it opens there, by the rules of /open/, and true
  *  comes back. box: for a line under the box. open(): the box is about opening now. hold() and back(): it is about nothing else than the line, and about sending again. place: where the card goes. */
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
+    if (await hasBriefing(file)) return !current() || briefing({ file, current, under, place, hold, back })
     if (!await mayBe(file) || !current()) return false
     const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)
     let got = null

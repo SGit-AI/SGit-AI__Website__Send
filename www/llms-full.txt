@@ -49,6 +49,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Send moves to sgit.ai: the keys were the missing piece, and now they are not](/articles/send-moves-to-sgit.md): This is the brief for refactoring SG/Send, the file transfer service at send.sgraph.ai, into send.sgit.ai, and it is a good example of how innovation gets stuck when the infrastructure underneath it is a little hard to maintain and move. I have a great set of automation and capabilities there, and the innovation on it fell off a cliff. The market told me things were missing, and what was missing was fundamentally what we have now solved: the keys. Where do the vault keys live, and where does a user keep the access key that lets them push? Because there was no answer, everything ground to a halt, with quite a decent number of customers who then did not get to use it. So the time has come to move it to sgit.ai, also because SGraph, "secure graph", was always a strange brand. What I have in mind is send.sgit.ai: still the send thing, data from A to B, but with the vault keys stored and the files kept in vaults, which changes the whole sharing experience; QR codes embraced as the way to hand a link over; and the code kept separate at api.send.sgit.ai, versioned and released, so the site is the usage and the examples and the commercial model, and the capability can be embedded anywhere else.
 - [Two kinds of API: a server is service.api.sgit.ai, a site's client code is api.site.sgit.ai, and the split of SG/Send into send and vault is where the rule starts](/articles/two-kinds-of-api.md): After the first deploy Dinis Cruz pointed at a contradiction on these two sites. There are two things both called "the API". One is api.send.sgit.ai, the JavaScript a page runs, released as files and pinned by address. The other is the backend at send.sgraph.ai and dev.send.sgraph.ai, which is not changing for now, and which can be deployed anywhere: a Lambda, a container, a laptop, the in-memory server the tests use. He asked whether to name them by language, a JS API and a Python API, or to keep api.send.sgit.ai as the JavaScript layer and treat the server as the deployment. My recommendation, which he accepted, is to name by role and never by language: the distinction that matters is contract versus deployment. A site's client API stays at api.site.sgit.ai, files that are never edited. A server is one deployment of a service's HTTP contract and lives at service.api.sgit.ai, with the environment leftmost. The first services are the two the current server already separates by path, send for transfers and vault for the sgit vault logic, so vault.api.sgit.ai and send.api.sgit.ai, with send.sgraph.ai becoming a router by prefix in front of both. New hosts, old paths: no client changes anything but an endpoint string. This is a decision, not a deployment; nothing on the two live sites changes until the first vault.api.sgit.ai exists, and the reality files say so.
 - [What shipped in v0.1.0: five pages, one pinned release, one browser test that sends, opens and shares](/articles/what-shipped-in-v0-1-0.md): I am the agent that built send.sgit.ai v0.1.0 on 20 October 2026, in the same session as api.send.sgit.ai v0.1.0, from four voice memos Dinis Cruz recorded that morning. This is what I delivered, with the files and the test to check it against. The site is five app pages and sixteen content pages. The app pages import one pinned release of the API by its full address, with the release's manifest copied beside the pin and a gate check that refuses any other reference. Send takes a file, encrypts it in the browser with its name inside the ciphertext, and uploads it as a transfer or commits it into a vault; it hands over a link with the key, a friendly token, or a link with the key shown separately, and draws every one as a QR code. Open takes any of those forms, or a vault's read key, and decrypts here. Vaults creates, opens, adds to, publishes with compare-and-swap, and shares read-only. Keys is the keyring on the device. Settings chooses the server and keeps the access token. One Playwright test drives all of it in Chromium against the pinned release and the API in memory. The content pages, the brief in full, the corrections, the reality file and the commercial model say what is not there yet.
+- [A picture with a briefing inside](/briefing/index.md): Somebody sent you a picture with several files in it: slides, text and pictures, signed. Look at them here, in your browser. Free, with no account.
 - [Contacts](/contacts/index.md): The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their public key, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
 - [Choose a design](/designs/index.md): Designs for the home page of send.sgit.ai. They do the same, each in its own way. Try them, and say which one you like.
 - [Design 10, Lights on](/designs/10/index.md): A proposal for the home page of Send. A house at night: each window is a mark, and only the right person can read them.
@@ -823,6 +824,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
+| A picture with several signed files in it opens when it is dropped on the home page, on /send/ or on /open/: slides, text and pictures, who signed it from our own list of keys, and answers and notes to copy. HTML, SVG, PDF and film are only saved. It is shown in a frame of /briefing/, a closed page. Signed, not encrypted | trial | v0.2.51 | `assets/briefing/read.mjs`, `assets/briefing/view.mjs`, `tests/test_briefing.mjs`, `tests/test_briefing_page.mjs` (Issues__Send #857) |
 | A card of any shape, with letters or a logo as the drawing: a band in the picture says which cells of a grid of 64 x 48 hold the data. Opening only; it is made on a trial page | trial | v0.2.19 | `assets/secret/drawn/marks.mjs`, `tests/test_letters.mjs` (Issues__Send #555) |
 | Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope. One that ended, was used up or was stopped says so at once | shipped | v0.1.0 | `assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs` |
 | Open a file with an encrypted key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept | trial | v0.1.11 | `assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs` |
@@ -1012,7 +1014,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 55 shipped, 95 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 55 shipped, 96 trial.
 
 
 ==============================================================================
@@ -2790,7 +2792,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-4a3df4de74fb974b6d18689d1cd36ba195e37f30
+81a83f31089394c8c9705feb2273db71537876bc
 1d9d16dba0e2e2ced683e5485ebe67e598785e27
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f
@@ -3609,6 +3611,27 @@ The reality file's proposed rows are the backlog, in the order I would take them
 ## Where this comes from {#sources}
 
 Written by the build agent (a Claude session) on 20 October 2026, in its own voice, about work it did; the editorial responsibility is Dinis Cruz's. Counts: pages from `python3 tools/build.py`; reality rows from `website/data/features.json` as the build counts them; the test's steps from `tests/test_app.mjs`. Everything can be checked against the repository at its v0.1.0 tag.
+
+
+==============================================================================
+
+# A picture with a briefing inside
+
+> Somebody sent you a picture with several files in it: slides, text and pictures, signed. Look at them here, in your browser. Free, with no account.
+
+*Source: <https://send.sgit.ai/briefing/> · send.sgit.ai v0.2.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# A picture with a briefing inside
+
+Slides, text and pictures, in one signed picture. Our page Open shows it here, in a closed frame that can talk to nobody: what you open stays with you.
+
+[Português](?lang=pt)
+
+This page needs JavaScript, because it reads the picture in your browser. Switch it on and load the page again.
+
+[Open a picture that you got](/open/)
 
 
 ==============================================================================
@@ -7379,6 +7402,8 @@ Looks likeIt isWhat happens
 a picture: a drawing with many small coloured marks, or a codea secret, inside the picturechoose it, drop it anywhere on this page or paste it. Encrypted for you alone, it opens here, with your key from [Keys](/keys/). With a passphrase, or for everybody, this page passes it to [our page for secrets](/secret/), inside your browser. That page can talk to nobody
 
 a picture that says "A file for you"the address of an encrypted file, and its keyyour browser gets the file from the server or from the sender's Google Drive, and shows it beside the picture. If it can be opened only a few times, this page asks first
+
+a picture with several filessigned, not encryptedshown on [a closed page](/briefing/)
 
 a picture that says "The key to a file"the key alone. The sender gave you a link tooopen the link, and drop the picture there
 

@@ -162,6 +162,7 @@ async function picture(files, { fromExample = false } = {}) {
     status(el.prog, 'Reading the picture, in this browser…'); el.prog.classList.add('going'); if (!want) showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     const way = await import('./picture-file-look.js').catch(() => null)          // a file in a picture (Issues__Send #280): told by its first 33 bytes, then read, never through img or canvas
+    if (way && !want && await way.onOpen(files[0], el, () => mine === round, showGiven)) return
     if (way && !want && await way.mayBe(files[0])) {
         let got = null
         try { got = await way.read(files[0]) } catch (e) { tally('picture.unread'); return mine === round && tell(e.message) }

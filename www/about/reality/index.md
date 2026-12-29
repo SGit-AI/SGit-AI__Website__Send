@@ -109,6 +109,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
+| A picture with several signed files in it opens when it is dropped on the home page, on /send/ or on /open/: slides, text and pictures, who signed it from our own list of keys, and answers and notes to copy. HTML, SVG, PDF and film are only saved. It is shown in a frame of /briefing/, a closed page. Signed, not encrypted | trial | v0.2.51 | `assets/briefing/read.mjs`, `assets/briefing/view.mjs`, `tests/test_briefing.mjs`, `tests/test_briefing_page.mjs` (Issues__Send #857) |
 | A card of any shape, with letters or a logo as the drawing: a band in the picture says which cells of a grid of 64 x 48 hold the data. Opening only; it is made on a trial page | trial | v0.2.19 | `assets/secret/drawn/marks.mjs`, `tests/test_letters.mjs` (Issues__Send #555) |
 | Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope. One that ended, was used up or was stopped says so at once | shipped | v0.1.0 | `assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs` |
 | Open a file with an encrypted key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept | trial | v0.1.11 | `assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs` |
@@ -298,4 +299,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 55 shipped, 95 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 55 shipped, 96 trial.

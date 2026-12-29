@@ -229,7 +229,7 @@ async function write(account) {
         return h('article', { class: 'fb-message fb-answer', 'data-n': String(a.n) }, h('div', { class: 'fb-bubble' }, a.text ? h('p', { class: 'fb-words' }, a.text) : '', tasks,
             a.pictures?.length ? h('div', { class: 'fb-thumbs' }, a.pictures.map((p, i) => p.thumb ? seen(shownFrom('log', p.thumb), p.alt || `Picture ${i + 1} from ${who}`, () => store?.get(`answer-${a.n}-${i}`) ?? null) : h('p', { class: 'muted' }, 'A picture that did not come.'))) : '',
             a.ask ? h('fieldset', { class: 'fb-ask' }, h('legend', {}, a.ask.text), picked !== undefined ? h('p', {}, 'You chose: ', h('strong', {}, a.ask.choices[picked]), '.') : h('p', { class: 'row-actions' }, a.ask.choices.map((c, i) => button(c, () => choose(a, i), i ? 'secondary' : '')))) : '',
-            a.brief ? briefCard(a.brief, a.brief.thumb && seen(shownFrom('log', a.brief.thumb), `Debrief ${a.brief.number}`, () => original(a)), () => original(a)) : '', a.asks || a.brief ? form(a) : ''),
+            a.brief ? briefCard(a.brief, a.brief.thumb && seen(shownFrom('log', a.brief.thumb), `Debrief ${a.brief.number}`, () => original(a)), () => original(a), at => view(a, at)) : '', a.asks || a.brief ? form(a) : ''),
             h('p', { class: 'fb-state' }, h('span', {}, time(a.at)), h('strong', { 'data-answer': a.state }, ANSWERED[a.state])))
     }
     /** The debrief as it came, byte for byte: from this browser, or once more from the vault. The five newest stay here. */
@@ -240,14 +240,28 @@ async function write(account) {
         await store.put(`answer-${n}-brief`, got).catch(() => {}); for (const old of (mem.has.answers ?? []).filter(a => a.brief && a.n !== n).slice(0, -4)) store.drop(`answer-${old.n}-brief`)
         return got
     }
+    async function sendReply(a, reply) {
+        const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: saidWords(a, reply), reply, thumbs: [], sent: 0, state: 'sending', steps: [] }, { [a.n]: _, ...saying } = mem.has.saying ?? {}
+        await mem.save({ sent: [m, ...mem.has.sent], saying, said: { ...mem.has.said, [a.n]: reply.picks.length || reply.notes.length ? 'You answered.' : 'You said that you have seen it.' } }); text.focus(); post(m)
+    }
+    /** The debrief, opened: in a frame of /briefing/, which can talk to nobody. What comes out of it is a reply in the fixed form, and nothing else. It stays as it was left until the answer goes. */
+    const views = new Map()
+    async function view(a, back) {
+        const had = views.get(a.n); if (had) return had.showModal()
+        const { bytes } = await original(a), place = h('div', { class: 'fb-view-in' }), wrong = h('p', { class: 'progress error', role: 'status' }), d = h('dialog', { class: 'fb-view', 'aria-label': `Debrief ${a.brief.number}: ${a.brief.title}` }, h('p', { class: 'row-actions' }, h('strong', {}, `Debrief ${a.brief.number}`), button('Close', () => d.close(), 'secondary')), wrong, place)
+        const onReply = mem.has.said?.[a.n] ? null : async r => {
+            if (mem.has.said?.[a.n]) return d.close(); const reply = { n: a.n, sum: a.brief.sum, seen: true, picks: [...(forms.get(a.n)?.picks() ?? []), ...r.picks], notes: r.notes }          // with what was answered in the conversation already
+            try { A.cleanReply(reply) } catch { return status(wrong, 'This is too much for one message. Make it a little shorter.', 'error') }
+            views.delete(a.n); d.close(); d.remove(); await sendReply(a, reply)
+        }
+        d.addEventListener('close', () => { if (back.isConnected) back.focus() }); d.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation() }); box.append(d); d.showModal(); views.set(a.n, d)
+        try { (await (await import('../briefing/in-frame.mjs')).inFrame(place, new Blob([bytes]), { onReply })).focus() } catch (e) { views.delete(a.n); d.close(); d.remove(); throw e }
+    }
     /** The questions of one answer. The same boxes stay while the conversation is drawn again, so that no word is lost and the cursor stays; what is written is kept until it is sent. */
     const forms = new Map()
     function form(a) {
         const said = mem.has.said?.[a.n]; if (said) { forms.delete(a.n); return h('p', { class: 'fb-said' }, said) }
-        if (!forms.has(a.n)) forms.set(a.n, asksForm({ answer: a, kept: mem.has.saying?.[a.n], keep: picks => mem.save({ saying: { ...mem.has.saying, [a.n]: picks } }), go: async reply => {
-            const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: saidWords(a, reply), reply, thumbs: [], sent: 0, state: 'sending', steps: [] }, { [a.n]: _, ...saying } = mem.has.saying ?? {}
-            await mem.save({ sent: [m, ...mem.has.sent], saying, said: { ...mem.has.said, [a.n]: reply.picks.length || reply.notes.length ? 'You answered.' : 'You said that you have seen it.' } }); text.focus(); post(m)
-        } }))
+        if (!forms.has(a.n)) forms.set(a.n, asksForm({ answer: a, kept: mem.has.saying?.[a.n], keep: picks => mem.save({ saying: { ...mem.has.saying, [a.n]: picks } }), go: reply => sendReply(a, reply) }))
         return forms.get(a.n)
     }
     async function choose(a, pick) {

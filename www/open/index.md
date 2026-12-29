@@ -68,6 +68,8 @@ a picture: a drawing with many small coloured marks, or a codea secret, inside t
 
 a picture that says "A file for you"the address of an encrypted file, and its keyyour browser gets the file from the server or from the sender's Google Drive, and shows it beside the picture. If it can be opened only a few times, this page asks first
 
+a picture with several filessigned, not encryptedshown on [a closed page](/briefing/)
+
 a picture that says "The key to a file"the key alone. The sender gave you a link tooopen the link, and drop the picture there
 
 a picture: a large key on a ticketan access key for sending files, encryptedthis page asks for the words or uses your key, and then asks if this browser should keep the access key
