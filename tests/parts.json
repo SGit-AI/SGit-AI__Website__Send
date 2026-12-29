@@ -73,6 +73,8 @@
   {"file": "speed", "part": "speed", "seconds": 62, "about": "a page works soon after it is painted"},
   {"file": "free", "part": "free", "seconds": 33},
   {"file": "contacts", "part": "contacts", "seconds": 54},
+  {"file": "read_py", "part": "answers", "seconds": 120, "about": "read.py, the reader of our pictures with nothing to install, on every test picture (Issues__Send #683)"},
+  {"file": "read_py", "part": "values", "seconds": 60, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "its encryption and its pictures against known values and two packages (Issues__Send #683)"},
   {"file": "agents", "part": "agents", "seconds": 116, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"]},
   {"file": "google", "part": "google", "seconds": 45},
   {"file": "signin", "part": "signin", "seconds": 20, "about": "the sign-in with Google, kept in this browser (Issues__Send #658)"},

@@ -14,6 +14,8 @@
 
 OWASP, whose advice many security teams follow, says it in one sentence: "Never transmit credentials over unencrypted channels or via messaging systems such as email or SMS."
 
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/for-one-person/" data-next>Encrypt a key for one person</a></p>
+
 ## The steps
 
 1. **Make a new key for this person.** Then you can switch it off later, and nothing else stops
@@ -34,3 +36,5 @@ It was in a chat, a ticket or a repository? Then it counts as stolen. GitHub wri
 - GitHub Docs: [Remediating a leaked secret](https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret)
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

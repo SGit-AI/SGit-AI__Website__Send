@@ -43,7 +43,19 @@ A picture with a QR code holds the same bytes as text: `s.` and base64url. **A f
 
 ## 2. Read it now
 
-The two programs of today, [agent.py](https://send.sgit.ai/test-agents/agent.py) and [agent.mjs](https://send.sgit.ai/test-agents/agent.mjs), do this for a secret and a key. For Node there is one program that says what a picture is, opens it and makes one, with nothing to install: [Read and make our pictures with one program](/agents/send/).
+**With Python alone,** and nothing to install: [read.py](/agents/read/read.py), one file for Python 3.8 or newer. It uses no network, says what a picture is, and opens what can be opened:
+
+```
+python3 read.py picture.png                 what is it, and its text when whoever has the picture can open it
+python3 read.py one.png two.png             two halves
+python3 read.py picture.png words.txt       a passphrase, in a text file
+python3 read.py picture.png my.persona      for one person: the file of a persona, or a private key in PEM
+python3 read.py picture.png --save folder   a file inside a picture, saved as received-NAME
+```
+
+It gives the right answer for each of the [test pictures](/agents/read/answers/), as PNG and as JPEG. That takes some seconds for a picture, and up to a minute when there is nothing to read. It reads WebP only where the package pillow is. For a letter and an answer it says whose key opens it, and does not open it. It is only for reading: its encryption is written in the file itself.
+
+Two more programs, [agent.py](https://send.sgit.ai/test-agents/agent.py) (it needs two packages) and [agent.mjs](https://send.sgit.ai/test-agents/agent.mjs), do this for a secret and a key. For Node there is one program that says what a picture is, opens it and makes one, with nothing to install: [Read and make our pictures with one program](/agents/send/).
 
 Never put a private key or a passphrase on a command line, in a chat or in a log.
 
@@ -250,7 +262,7 @@ Take the samples in the order R, G, B, from left to right, row after row. In eac
 
 **The body** begins in the first row under the card: the low 8 - d bits of each sample, put together to k + p bytes. It ends before the last row. What is left over is random. Check the SHA-256 before you go on: it finds damage, and says nothing about who made the picture.
 
-- **The key part** is text: the 43 characters of a key in base64url, for whoever has the picture, or `s.` and a secret in base64url, as in section 4, of kind 18 or 19. The name inside that secret is `key`, and its text is the 43 characters. **Never print the key part,** not in an error either, and not when it is the open kind.
+- **The key part** is text: the 43 characters of a key in base64url, for whoever has the picture, or `s.` and a secret in base64url, as in section 4, of kind 18 or 19. In two pictures it is `s.` and, in base64url, the half with the data (`part.`), and the other picture has the `key.`. The name inside that secret is `key`, and its text is the 43 characters. **Never print the key part,** not in an error either, and not when it is the open kind.
 - **The file part** is AES-GCM with that key, and no additional data. Inside: `SGMETA` and a zero byte, 4 bytes m, m bytes of JSON with the `filename`, and then the file. Check that m fits in what you decrypted before you read the JSON. It can have other fields, now or later: our reader does not refuse them, and you should do nothing with them.
 
 **What the tag says:** the file was not changed since it was encrypted with this key. When the key is in the picture, whoever has the picture can make another one, with another file and a tag that fits. So it says nothing about who made it.

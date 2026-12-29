@@ -10,6 +10,8 @@
 
 A letter is a short message, up to 800 bytes, written in your browser for one person's key. It travels as a picture through your chat. It is made and opened in the browser: nothing of it is sent to us. The site counts only that a picture was read, by name, as [What this site counts](/about/privacy/) says.
 
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/write-to-each-other/" data-next>Write a letter</a></p>
+
 ## What is on the picture
 
 An envelope, and small marks along it. The marks are the encrypted letter. The words printed on the picture, such as "Open it at send.sgit.ai/open/", prove nothing: anybody can print them. The page that opens the letter checks everything again.
@@ -46,3 +48,5 @@ When you make a key, you can keep it, or take it for one exchange. A key for one
 [The letters are the message](/learn/letters/) is another thing: a card whose large letters carry an encrypted message in their small squares. A letter, on this page, is the envelope that is written for one key and signed.
 
 Something did not work? See [I cannot open a letter](/learn/problems/letter/).
+
+<script type="module" src="/assets/next-step.js"></script>

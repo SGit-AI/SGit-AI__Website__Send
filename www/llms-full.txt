@@ -673,7 +673,7 @@ The notes also say when one of these seven steps happened, and nothing about wha
 
 - **One of our pictures was read**, or **a picture could not be read**, when you give a picture to be opened on the home page, the send page or the open page. Only that: not what kind of picture it was, what was in it, or whether you then opened it. A photo that you only send as a file is not counted. The secret pages, which can send nothing, do not count it.
 
-- **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Since v0.2.46 also the one button at the top of Prices and of the page for when something goes wrong. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
+- **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Since v0.2.46 also the one button at the top of Prices, of the page for when something goes wrong, of each short answer, and of the page about what a letter proves. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
 
 ## What is not in the notes
 
@@ -996,7 +996,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| It counts, since v0.1.34: page views and seven steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; since v0.2.29 one of our pictures read, or a picture that could not be read; and since v0.2.39 a press of the next step on /open/, since v0.2.46 on Prices and on the page for when something goes wrong too), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | trial | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
+| It counts, since v0.1.34: page views and seven steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; since v0.2.29 one of our pictures read, or a picture that could not be read; and since v0.2.39 a press of the next step on /open/, since v0.2.46 on Prices, on the page for when something goes wrong, on the short answers and on what a letter proves too), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | trial | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
 | A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once | trial | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages | trial | v0.1.49 | `assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
@@ -2165,7 +2165,19 @@ A picture with a QR code holds the same bytes as text: `s.` and base64url. **A f
 
 ## 2. Read it now
 
-The two programs of today, [agent.py](https://send.sgit.ai/test-agents/agent.py) and [agent.mjs](https://send.sgit.ai/test-agents/agent.mjs), do this for a secret and a key. For Node there is one program that says what a picture is, opens it and makes one, with nothing to install: [Read and make our pictures with one program](/agents/send/).
+**With Python alone,** and nothing to install: [read.py](/agents/read/read.py), one file for Python 3.8 or newer. It uses no network, says what a picture is, and opens what can be opened:
+
+```
+python3 read.py picture.png                 what is it, and its text when whoever has the picture can open it
+python3 read.py one.png two.png             two halves
+python3 read.py picture.png words.txt       a passphrase, in a text file
+python3 read.py picture.png my.persona      for one person: the file of a persona, or a private key in PEM
+python3 read.py picture.png --save folder   a file inside a picture, saved as received-NAME
+```
+
+It gives the right answer for each of the [test pictures](/agents/read/answers/), as PNG and as JPEG. That takes some seconds for a picture, and up to a minute when there is nothing to read. It reads WebP only where the package pillow is. For a letter and an answer it says whose key opens it, and does not open it. It is only for reading: its encryption is written in the file itself.
+
+Two more programs, [agent.py](https://send.sgit.ai/test-agents/agent.py) (it needs two packages) and [agent.mjs](https://send.sgit.ai/test-agents/agent.mjs), do this for a secret and a key. For Node there is one program that says what a picture is, opens it and makes one, with nothing to install: [Read and make our pictures with one program](/agents/send/).
 
 Never put a private key or a passphrase on a command line, in a chat or in a log.
 
@@ -2372,7 +2384,7 @@ Take the samples in the order R, G, B, from left to right, row after row. In eac
 
 **The body** begins in the first row under the card: the low 8 - d bits of each sample, put together to k + p bytes. It ends before the last row. What is left over is random. Check the SHA-256 before you go on: it finds damage, and says nothing about who made the picture.
 
-- **The key part** is text: the 43 characters of a key in base64url, for whoever has the picture, or `s.` and a secret in base64url, as in section 4, of kind 18 or 19. The name inside that secret is `key`, and its text is the 43 characters. **Never print the key part,** not in an error either, and not when it is the open kind.
+- **The key part** is text: the 43 characters of a key in base64url, for whoever has the picture, or `s.` and a secret in base64url, as in section 4, of kind 18 or 19. In two pictures it is `s.` and, in base64url, the half with the data (`part.`), and the other picture has the `key.`. The name inside that secret is `key`, and its text is the 43 characters. **Never print the key part,** not in an error either, and not when it is the open kind.
 - **The file part** is AES-GCM with that key, and no additional data. Inside: `SGMETA` and a zero byte, 4 bytes m, m bytes of JSON with the `filename`, and then the file. Check that m fits in what you decrypted before you read the JSON. It can have other fields, now or later: our reader does not refuse them, and you should do nothing with them.
 
 **What the tag says:** the file was not changed since it was encrypted with this key. When the key is in the picture, whoever has the picture can make another one, with another file and a tag that fits. So it says nothing about who made it.
@@ -2718,7 +2730,7 @@ It has to say exactly these four lines, for `app`, `secret`, `api` and `test-age
 255b06d9b40a4326fe8f45d20145570ab05df23f
 b1996dd9c2167c748c7119184dc2a1b8042d3484
 f265c4016933457bd8bb570a0339884121a6a4ec
-1ea76de68aae7fdea589b274955fb0eff8e2b24b
+1d2f07e20184b2b064f201e0c55afe41f30e72f6
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -2731,7 +2743,7 @@ The commands below run in that folder. From another folder, give the whole path 
 node send.mjs what picture.png
 ```
 
-It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
+It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. It does not read a WebP yet, which some chats and sites make: open that one on [/open/](/open/), or save it as a PNG. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
 
 ## 2. Open it
 
@@ -2884,6 +2896,8 @@ Each page answers the question first, also if you never use Send. What we say ab
 
 **Yes, it can.** Your files are encrypted on their way and on Google's computers. That keeps out a thief. It does not keep out Google.
 
+<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Encrypt a file for your Drive</a></p>
+
 ## When does it do that?
 
 In Google's own words:
@@ -2914,6 +2928,8 @@ So its programs look, and its people may under these conditions. Whoever gets in
 
 [More short answers](/answers/)
 
+<script type="module" src="/assets/next-step.js"></script>
+
 
 ==============================================================================
 
@@ -2928,6 +2944,8 @@ So its programs look, and its people may under these conditions. Whoever gets in
 # Is it safe to send a password on WhatsApp?
 
 **On its way, yes. What stays behind is the trouble.** Only the people in the chat can read a message, and "not even WhatsApp" can, it says. But the password then stands in the chat, on both sides, for as long as somebody does not delete it.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/for-one-person/" data-next>Send it to one person only</a></p>
 
 ## Where it stays
 
@@ -2958,6 +2976,8 @@ Free, with no account, for you or for them. The password is encrypted in your br
 
 [More short answers](/answers/)
 
+<script type="module" src="/assets/next-step.js"></script>
+
 
 ==============================================================================
 
@@ -2974,6 +2994,8 @@ Free, with no account, for you or for them. The password is encrypted in your br
 **On an iPhone or iPad, while you share it:** press **Options** at the top, and switch **Location** off. The page then says "Location Not Included". Your own photo keeps it.
 
 **On any phone or computer:** [this page](/tools/photo-data/) shows what a photo says about itself, and takes it off in your browser. The photo is not sent to anybody, and not one dot of the picture changes.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/tools/photo-data/" data-next>Take it out of a photo now</a></p>
 
 ## Why a photo has it
 
@@ -3004,6 +3026,8 @@ It is taken off by itself, before the photo is encrypted: from JPEG, PNG and Web
 
 [More short answers](/answers/)
 
+<script type="module" src="/assets/next-step.js"></script>
+
 
 ==============================================================================
 
@@ -3018,6 +3042,8 @@ It is taken off by itself, before the photo is encrypted: from JPEG, PNG and Web
 # How do I send photos on WhatsApp without losing quality?
 
 **Send them as a document.** As a photo it loses quality: "media files are usually compressed when shared", says WhatsApp. As a document the file itself goes, up to 2 GB.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Send one or more photos</a></p>
 
 ## The steps
 
@@ -3047,6 +3073,8 @@ Up to 20 MB go in one picture, with no account: **attach that picture as a docum
 
 [More short answers](/answers/)
 
+<script type="module" src="/assets/next-step.js"></script>
+
 
 ==============================================================================
 
@@ -3065,6 +3093,8 @@ Up to 20 MB go in one picture, with no account: **attach that picture as a docum
 **If you have to send one:** a new key, that can do little, encrypted for that one person. Never in an e-mail, a ticket or the code.
 
 OWASP, whose advice many security teams follow, says it in one sentence: "Never transmit credentials over unencrypted channels or via messaging systems such as email or SMS."
+
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/for-one-person/" data-next>Encrypt a key for one person</a></p>
 
 ## The steps
 
@@ -3086,6 +3116,8 @@ It was in a chat, a ticket or a repository? Then it counts as stolen. GitHub wri
 - GitHub Docs: [Remediating a leaked secret](https://docs.github.com/en/code-security/tutorials/remediate-leaked-secrets/remediating-a-leaked-secret)
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>
 
 
 ==============================================================================
@@ -5142,6 +5174,8 @@ A design for issue 347, by account B. Not the page of today.
 
 Send makes a picture, and what you send is encrypted inside it.
 
+[Files](#files) [Passwords and messages](#messages) [When it does not open](#closed)
+
 Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it, except the three at the end. Every name, place and password here is made up.
 
 ## A file, inside a picture
@@ -7130,6 +7164,8 @@ sgit commit "added the report" && sgit push  # then open it here again: the brow
 
 A letter is a short message, up to 800 bytes, written in your browser for one person's key. It travels as a picture through your chat. It is made and opened in the browser: nothing of it is sent to us. The site counts only that a picture was read, by name, as [What this site counts](/about/privacy/) says.
 
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/write-to-each-other/" data-next>Write a letter</a></p>
+
 ## What is on the picture
 
 An envelope, and small marks along it. The marks are the encrypted letter. The words printed on the picture, such as "Open it at send.sgit.ai/open/", prove nothing: anybody can print them. The page that opens the letter checks everything again.
@@ -7166,6 +7202,8 @@ When you make a key, you can keep it, or take it for one exchange. A key for one
 [The letters are the message](/learn/letters/) is another thing: a card whose large letters carry an encrypted message in their small squares. A letter, on this page, is the envelope that is written for one key and signed.
 
 Something did not work? See [I cannot open a letter](/learn/problems/letter/).
+
+<script type="module" src="/assets/next-step.js"></script>
 
 
 ==============================================================================
@@ -11142,7 +11180,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.46** | 2026-12-29 | **One picture with its key first, and no passphrase to send.** A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and nothing asks for six words any more. Old pictures with words still open (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). In the exchange of keys, their answer can be dropped or chosen where step 1 asks for it, and the box says for whom you write afterwards (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). The days and downloads of our server stand on the page before a file is chosen (issue [753](https://sovereignwebsite.github.io/Issues__Send/issues/send-753/)), each button of Do it with your agent says what it copies (issue [764](https://sovereignwebsite.github.io/Issues__Send/issues/send-764/)), and the page for the [REST API](/use/rest-api/) is in Portuguese (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). Every page that says how a picture travels says that the chat can read one picture with its key, and how to keep it from the chat (issues [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/) and [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). | [v0.2.46](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.46), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.46) |
+| **v0.2.46** | 2026-12-29 | **One picture with its key first, and no passphrase to send.** A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and only access cards still ask for six words. Old pictures with words still open (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). In the exchange of keys, their answer can be dropped or chosen where step 1 asks for it, and the box says for whom you write afterwards (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). The days and downloads of our server stand on the page before a file is chosen (issue [753](https://sovereignwebsite.github.io/Issues__Send/issues/send-753/)), each button of Do it with your agent says what it copies (issue [764](https://sovereignwebsite.github.io/Issues__Send/issues/send-764/)), and the page for the [REST API](/use/rest-api/) is in Portuguese (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). Every page that says how a picture travels says that the chat can read one picture with its key, and how to keep it from the chat (issues [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/) and [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). Each short answer has one button for what to do next, and so do [Prices](/use/pricing/) and the page for when something goes wrong (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). Examples has three shortcuts (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). For agents: read.py reads our pictures with Python alone, and send.mjs says clearly that it cannot read a WebP yet (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). | [v0.2.46](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.46), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.46) |
 | **v0.2.45** | 2026-12-29 | **The first minute: a picture opens with no connection, and clearer first steps.** [/open/](/open/) opens a picture with no connection once it has stood open for a moment, as a guest without the Wi-Fi needs it; a secret still opens only on our page that can talk to nobody (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). A picture with a file, given to the page for secrets, is told where it opens. The picture and the page name the same last day. A new page, Do it with your agent, has the words to give to an agent, for each job (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). The page for code says whom it is for and where to send with no account, and the page for when something goes wrong has the faults that people meet most. A letter that is finished comes into sight by itself (issue [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). Portuguese stays Portuguese on the pages for agents and pictures (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). Every page that may talk to a server says why (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | [v0.2.45](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.45), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.44...v0.2.45) |
 | **v0.2.44** | 2026-12-28 | **A file inside a picture in two pictures, two more use cases, and true words when a picture does not open.** A file inside a picture can go as two pictures too: the big one with the file, and a small one with its key, for two different chats (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Two more use cases: send a file that only one person can open, and send the result of a security test (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When a picture does not open, the page says why: cut off, too small, ended or for somebody else, and three examples show it (issue [722](https://sovereignwebsite.github.io/Issues__Send/issues/send-722/)). [/open/](/open/) says that the words printed on a picture can be wrong, and that our pictures are opened only at https://send.sgit.ai/. The program for the command line makes and opens with a persona, signs, checks who signed, and reads a JPEG (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). The programs for agents name every kind of picture. The page for agents says how to make our pictures, and in Portuguese there is a page for agents too (issues [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/) and [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). One list of the pages with a policy, for every check (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | [v0.2.44](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.44), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.43...v0.2.44) |
 | **v0.2.43** | 2026-12-28 | **A file in two pictures, several files on one page, and a clearer way to swap keys.** A file can go as two pictures, one with the file and one with its key, to send in two different chats: neither opens it alone (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Several files at once have a page of their own, with drawings that show each step (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When two people swap keys, one thing to do stands first, there is a way on to the next step, and the number to compare opens by itself with a warning (issues [578](https://sovereignwebsite.github.io/Issues__Send/issues/send-578/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). A letter with no key in this browser leads to the backup (issue [577](https://sovereignwebsite.github.io/Issues__Send/issues/send-577/)). "Make my card" works when it is pressed before the page is ready (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). A page to give a guest the Wi-Fi password (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). A program makes and opens our pictures from a command line, for people and agents, with a page that says how (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). [/open/](/open/) tells an agent where to learn how to read a picture, and that page now has the file picture, the band and two more test pictures (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). | [v0.2.43](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.43), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.42...v0.2.43) |

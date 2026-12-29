@@ -63,6 +63,7 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
 .o-link .o-top:has(.send-one, #files) .o-card h1 { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.8rem); }
 .o-link .o-panel #open-box:has(.send-one) { margin-top: 14px; }
 .o-link .o-panel #open-box:has(.send-one, #files) ~ .progress.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }      /* the card shows it. A screen reader hears it */
+.o-panel:has(#next-back:not([hidden])) .send-one { display: none; }
 .o-panel .send-one { border-top: 1px solid var(--sg-border); margin: 18px 0 0; padding-top: 14px; }
 @media (max-width: 480px) { .o-link .o-top .h-wrap { padding-bottom: 28px; padding-top: 16px; } .o-link .o-panel :is(#save-file, #share-file, #zip-save, #zip-share) { flex: 1 1 8rem; } }
 

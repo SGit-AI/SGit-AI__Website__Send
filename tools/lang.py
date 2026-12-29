@@ -70,7 +70,8 @@ TAGS = re.compile(r'(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]*
 
 def page_in(code, url, text, root=ROOT):
     """The HTML of a page in another language, from the English one that the build made: its texts, its links, and what a search engine reads. The code of the page is the same."""
-    settings, have, host = read(folder(root) / code / 'settings.json'), files(code, root), read(root / 'website/site.json')['host']; turn = translator({en: to for f in of(pages(root)[url], have) for en, to in have[f].items()})
+    site = read(root / 'website/site.json')
+    settings, have, host = read(folder(root) / code / 'settings.json'), files(code, root), site['host']; turn = translator({en: to for f in of(pages(root)[url], have) for en, to in have[f].items()})
     theirs = Texts(theirs_of(root)); at, out, english = [], [], []          # english: an <a> in the main part that leads to a page with no version in this language (Issues__Send #617)
     def said_(s, quote=False):
         t = tidy(html.unescape(s)); to = turn(t) if t else None
@@ -93,7 +94,12 @@ def page_in(code, url, text, root=ROOT):
         a = dict((k, v) for k, v in re.findall(r'([\w:-]+)(?:="([^"]*)")?', piece[len(m[0]):])); skip = bool(at and at[-1][1]) or theirs.leave(tag, a)
         piece = re.sub(r'(\s(?:aria-label|placeholder|alt' + ('' if skip else '|title') + r')=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)          # the label of a box of code is ours, as in say.mjs
         if not skip:
-            if tag == 'meta' and re.search(r'(?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:title|twitter:description|twitter:image:alt)"', piece): piece = re.sub(r'(\scontent=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
+            if tag == 'meta' and a.get('property') == 'og:title':
+                # Some catalogues translate only the full browser title. Remove the suffix after translation.
+                title = html.unescape(said_(re.search(r'<title>(.*?)</title>', text, re.S)[1]))
+                preview = html.escape(title.removesuffix(', ' + site['name']))
+                piece = re.sub(r'content="[^"]*"', lambda _: f'content="{preview}"', piece)
+            elif tag == 'meta' and re.search(r'(?:name|property)="(?:description|og:description|og:image:alt|twitter:title|twitter:description|twitter:image:alt)"', piece): piece = re.sub(r'(\scontent=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
             if tag == 'a':
                 href = re.search(r'\shref="(/[^"?#]*)', piece)
                 if href and href[1].endswith('/') and href[1] not in whole(root) and href[1] not in pages(root) and any(t in ('main', 'footer') for t, _ in at) and settings.get('english_only'):

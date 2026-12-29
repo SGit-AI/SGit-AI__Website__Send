@@ -78,6 +78,7 @@ test('the small picture of a file opens the whole one: dragged to Open, to the p
 test('"Open it here" opens it as if it had been chosen: the file is shown and saved, and the address is clean', async () => {
     const v = await one(), { page } = v; await list(v); await page.locator('#x-notes').getByRole('link', { name: /^Open it here/ }).click(); await page.waitForSelector('#save-file', { timeout: WAIT })
     await page.getByRole('heading', { name: 'Six days' }).waitFor({ timeout: WAIT }); const got = await saved(page, () => page.click('#save-file')); assert.equal(got.name, 'notes.md'); assert.deepEqual(got.body, NOTES)
+    assert.equal(await page.locator('.o-panel a[href="/send/"]:visible').count(), 1, 'one way to send after opening a file')
     assert.equal(new URL(page.url()).search, ''); assert.deepEqual(v.sent.filter(s => /^(POST|PUT|DELETE)/.test(s) && s.includes(api.base)), []); assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('"Download" saves the same picture', async () => {
@@ -107,3 +108,24 @@ test('the small picture of a file, saved from the page and chosen, dropped or gi
     const small = await readFile(path.join(ROOT, 'website/assets/examples/send-example-contract.webp')), picture = { name: 'send-example-contract.webp', mimeType: 'image/webp', buffer: small }
     for (const early of [false, true]) { const v = await visitor(), { page } = v; if (early) await page.goto(origin + '/secret/', { waitUntil: 'commit' }); else { await go(page, '/secret/'); await page.waitForLoadState('networkidle') } await page.waitForSelector('#file', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', picture); await page.waitForURL('**/open/?example=contract', { timeout: WAIT }); await v.context.close() }
 })
+
+for (const [url, locale] of [['/examples/', 'en-GB'], ['/pt/examples/', 'pt-PT']]) {
+    test('examples: three shortcuts on the first phone screen, ' + locale, async () => {
+        const { page, context } = await visitor({ locale, viewport: { width: 320, height: 640 } })
+        try {
+            for (const id of ['files', 'messages', 'closed']) {
+                await go(page, url)
+                await page.evaluate(() => document.fonts.ready)
+                const jump = page.locator(`.x-top a[href="#${id}"]`)
+                assert.equal(await jump.count(), 1, id)
+                const box = await jump.boundingBox()
+                assert.ok(box.y >= 0 && box.y + box.height <= 640 && box.x >= 0 && box.x + box.width <= 320, id)
+                await jump.click()
+                await page.waitForFunction(id => {
+                    const h = document.querySelector('#' + id + ' h2'), b = h.getBoundingClientRect()
+                    return b.top >= 0 && b.bottom <= innerHeight && h.contains(document.elementFromPoint(b.left + 5, b.top + 5))
+                }, id, { timeout: 4000 })
+            }
+        } finally { await context.close() }
+    })
+}

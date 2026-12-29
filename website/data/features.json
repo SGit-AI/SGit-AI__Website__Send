@@ -1215,7 +1215,7 @@
       "title": "Counting",
       "features": [
         {
-          "feature": "It counts, since v0.1.34: page views and seven steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; since v0.2.29 one of our pictures read, or a picture that could not be read; and since v0.2.39 a press of the next step on /open/, since v0.2.46 on Prices and on the page for when something goes wrong too), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
+          "feature": "It counts, since v0.1.34: page views and seven steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; since v0.2.29 one of our pictures read, or a picture that could not be read; and since v0.2.39 a press of the next step on /open/, since v0.2.46 on Prices, on the page for when something goes wrong, on the short answers and on what a letter proves too), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
           "status": "trial",
           "since": "v0.1.34",
           "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)",

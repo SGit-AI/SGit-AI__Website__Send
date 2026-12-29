@@ -676,7 +676,7 @@ class Site:
 <link rel="manifest" href="/assets/app.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{html.escape(c['name'])}">
-<meta property="og:title" content="{html.escape(title)}">
+<meta property="og:title" content="{html.escape(page['title'])}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc, page['url'])}

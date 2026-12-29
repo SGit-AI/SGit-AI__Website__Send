@@ -10,6 +10,8 @@
 
 Send makes a picture, and what you send is encrypted inside it.
 
+[Files](#files) [Passwords and messages](#messages) [When it does not open](#closed)
+
 Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it, except the three at the end. Every name, place and password here is made up.
 
 ## A file, inside a picture

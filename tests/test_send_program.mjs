@@ -13,8 +13,8 @@ import { parts } from './stop.mjs'
 import { start, end, visitor, go, saved, picture, toOpen, lockSecret, agents, send, origin, ROOT, WAIT, oldLock, oldWords } from './browser.mjs'
 
 const PROGRAM = path.join(ROOT, 'website/static/test-agents/send.mjs'), LETTERS = path.join(ROOT, 'website/static/test-agents/letters.mjs'), SET = path.join(ROOT, 'website/static/agents/read/pictures'), { passphrase: PHRASE, pictures: ANSWERS } = JSON.parse(readFileSync(path.join(SET, 'answers.json'), 'utf8'))
-const { run: mine } = parts('read', 'make', 'sign', 'file', 'across'), part = (name, ...rest) => mine(name) && test(...rest)
-const TEXT = 'Made up: the door is 4071. é🙂', lamp = agents.find(a => a.id === 'lamp'), knot = agents.find(a => a.id === 'knot'), dir = mkdtempSync(path.join(tmpdir(), 'send-program-')), at = f => path.join(dir, f), p = n => path.join(SET, `p${String(n).padStart(2, '0')}.png`)
+const { run: mine } = parts('read', 'make', 'sign', 'file', 'across'), part = (name, title, job) => mine(name) && test(title, async () => { fresh(); await job() })
+const TEXT = 'Made up: the door is 4071. é🙂', lamp = agents.find(a => a.id === 'lamp'), knot = agents.find(a => a.id === 'knot'), all_ = mkdtempSync(path.join(tmpdir(), 'send-program-')), at = f => path.join(dir, f), p = n => path.join(SET, `p${String(n).padStart(2, '0')}.png`)
 const keyOf = a => path.join(ROOT, 'website/static/test-agents', a.id, 'public-key.png'), secrets = [TEXT, PHRASE, 'wrong made up words', lamp.privateKey, knot.privateKey]
 /** Runs it. No secret may stand in what it says, in any form; open is the one that may show the text. */
 function run(args, { input, node = [], shows = false, program = PROGRAM } = {}) {
@@ -30,7 +30,9 @@ const refused = async (args, code, exit = 1, whole = false) => {
     const r = await main(args), said = JSON.stringify(r.answer); assert.deepEqual([r.answer.code, r.code], [code, exit], `${args[0]}: ${said}`); assert.ok(r.answer.say); for (const s of secrets) assert.ok(!said.includes(s.slice(8, 40)), 'it said a secret')
     if (whole) { const a = asJson(args), t = run(args); assert.deepEqual([a.code, a.exit, a.say], [code, exit, r.answer.say]); assert.deepEqual([t.out, t.err], ['', a.say + '\n']) } return r.answer
 }
-before(async () => { if (mine('across')) await start(); writeFileSync(at('t.txt'), TEXT + '\n'); writeFileSync(at('words.txt'), PHRASE + '\n'); writeFileSync(at('lamp.key'), lamp.privateKey); writeFileSync(at('knot.key'), knot.privateKey); process.chdir(dir) }, { timeout: WAIT }); after(async () => { if (mine('across')) await end(); rmSync(dir, { recursive: true, force: true }) })
+/** A folder of its own for each test, with the few files that all of them use. The program never writes over a file, so what one test left would stop the next one. */
+let dir = all_; function fresh() { dir = mkdtempSync(path.join(all_, 'test-')); writeFileSync(at('t.txt'), TEXT + '\n'); writeFileSync(at('words.txt'), PHRASE + '\n'); writeFileSync(at('lamp.key'), lamp.privateKey); writeFileSync(at('knot.key'), knot.privateKey); process.chdir(dir) }
+before(async () => { if (mine('across')) await start() }, { timeout: WAIT }); after(async () => { if (mine('across')) await end(); process.chdir(tmpdir()); rmSync(all_, { recursive: true, force: true }) })
 
 part('read', 'what: each picture of /agents/read/ is what the list says, and nothing is opened', async () => {
     for (const a of ANSWERS) for (const kind of a.png_only ? ['.png'] : ['.png', '.jpg']) {          // the JPEG is 800 wide, about as a chat makes it
@@ -60,6 +62,8 @@ part('read', 'what is missing is said with the end 3, and each no with its own c
     writeFileSync(at('bad.txt'), 'wrong made up words'); await refused(['open', p(2), '--words', 'bad.txt'], 'wrong-words', 1, true); assert.match((await refused(['open', p(3), '--key', 'knot.key'], 'wrong-key', 1, true)).say, new RegExp(`${lamp.fingerprint}.*${knot.fingerprint}`)); await refused(['open', p(16)], 'ended'); await refused(['open', p(17)], 'newer')
     await refused(['open', p(1), p(2)], 'not-together'); await refused(['open', p(4), p(1)], 'not-together'); for (const [n, is] of [[8, 'answer'], [9, 'letter'], [11, 'file'], [12, 'access-key']]) { assert.equal((await refused(['open', p(n), '--to', `no${n}`], 'elsewhere')).is, is); assert.ok(!existsSync(at(`no${n}`)), 'nothing kept') } await refused(['open', p(6)], 'elsewhere')
     const photo = readFileSync(p(1).replace('.png', '.jpg')), says = async (name, bytes, code) => { writeFileSync(at(name), bytes); const began = performance.now(), a = await refused(['what', name], code); assert.ok(performance.now() - began < 5000, name); return a.say }
+    // a WebP: a sentence of its own, with both ways out, in both programs. The page opens the same picture
+    { const s = readFileSync(path.join(ROOT, 'tests/webp/p01.webp')); assert.match(await says('chat.webp', s, 'webp'), /is a WebP.*send\.sgit\.ai\/open\/.*save it as a PNG/); await refused(['open', 'chat.webp'], 'webp', 1, true); assert.match(spawnSync('node', [LETTERS, 'who', 'chat.webp'], { cwd: dir, encoding: 'utf8' }).stderr, /^This picture is a WebP/) }
     // a JPEG that is hostile: cut, a size that would take all the memory, a size of nothing, only its first bytes, and an address in it that nobody asks for
     const frame = photo.indexOf(Buffer.from([0xff, 0xc0])); assert.ok(frame > 0); const sized = (h, w) => { const b = Buffer.from(photo); b.writeUInt16BE(h, frame + 5); b.writeUInt16BE(w, frame + 7); return b }
     await says('cut.jpg', photo.subarray(0, 9000), 'damaged'); await says('huge.jpg', sized(65535, 65535), 'damaged'); await says('zero.jpg', sized(0, 0), 'damaged'); await says('two.jpg', photo.subarray(0, 2), 'damaged'); await says('noise.jpg', Buffer.concat([photo.subarray(0, frame + 40), Buffer.alloc(20000, 0x5a)]), 'damaged'); await says('text.png', Buffer.from('no picture'), 'none')
@@ -68,7 +72,7 @@ part('read', 'what is missing is said with the end 3, and each no with its own c
     // Node's own errors repeat what they were given: a broken key file and a broken file of words must not come back in one
     writeFileSync(at('broken.json'), `{"opens": "${lamp.privateKey}`); await refused(['open', p(3), '--key', 'broken.json'], 'usage', 2, true); writeFileSync(at('broken2.json'), JSON.stringify({ opens: lamp.privateKey.replace('.', '') })); await refused(['open', p(3), '--key', 'broken2.json'], 'usage', 2, true)
     writeFileSync(at('broken.txt'), Buffer.concat([Buffer.from(PHRASE), Buffer.from([0xff, 0xfe])])); await refused(['open', p(2), '--words', 'broken.txt'], 'usage', 2, true)
-    await refused(['open', p(1), '--to', 'out.txt'], 'exists'); symlinkSync(at('elsewhere.txt'), at('link.txt')); await refused(['open', p(1), '--to', 'link.txt'], 'exists'); assert.ok(!existsSync(at('elsewhere.txt')), 'never through a link')
+    writeFileSync(at('out.txt'), 'here before'); await refused(['open', p(1), '--to', 'out.txt'], 'exists'); assert.equal(readFileSync(at('out.txt'), 'utf8'), 'here before'); symlinkSync(at('elsewhere.txt'), at('link.txt')); await refused(['open', p(1), '--to', 'link.txt'], 'exists'); assert.ok(!existsSync(at('elsewhere.txt')), 'never through a link')
     for (const bad of [[], ['no'], ['what'], ['open', p(1), '--key'], ['open', p(1), '--nothing', 'x'], ['secret', 't.txt', '--to', 'x.png'], ['secret', 't.txt', '--halves', '--anybody', '--to', 'x'], ['secret', 't.txt', '--anybody'], ['secret', TEXT, '--anybody', '--to', 'x.png'], ['secret', 't.txt', '--anybody', '--to', 'x.png', '--days', '-1'], ['secret', 't.txt', '--anybody', '--to', 'x.png', '--check', lamp.fingerprint], ['secret', 't.txt', '--for', p(1), '--to', 'x.png'], ['constructor', p(1)]]) await refused(bad, 'usage', 2, bad.includes(TEXT))
 })
 
@@ -222,6 +226,7 @@ part('across', 'across: made on the page, and opened by the program', async () =
     await begin(); await page.click('#to-pair'); await page.waitForSelector('#save-key:not([disabled])', { timeout: WAIT }); opened(await keep('page-data.png', '#save-part'), await keep('page-key.png', '#save-key'))
     await begin(); await page.click('#more-choices summary'); await oldLock(page, false); await page.waitForSelector('#card[data-state=ready]', { timeout: WAIT }); opened(await keep('page-any.png', '#save-picture'))
     await go(page, '/test-agents/'); await page.click('text=Send Lamp something made up'); await page.waitForFunction(() => /Lamp/.test(document.querySelector('#to-notice')?.textContent), null, { timeout: WAIT }); await lockSecret(page, TEXT); opened(await keep('page-lamp.png', '#save-picture'), '--key', 'lamp.key')
+    await toOpen(page); await page.setInputFiles('#open-picture', { name: 'chat.webp', mimeType: 'image/webp', buffer: readFileSync(path.join(ROOT, 'tests/webp/p01.webp')) }); await page.waitForFunction(t => document.querySelector('#read-text')?.textContent === t, ANSWERS[0].text, { timeout: WAIT })          // what the program says of a WebP is true
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 

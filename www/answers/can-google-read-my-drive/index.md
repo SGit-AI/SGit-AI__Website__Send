@@ -10,6 +10,8 @@
 
 **Yes, it can.** Your files are encrypted on their way and on Google's computers. That keeps out a thief. It does not keep out Google.
 
+<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Encrypt a file for your Drive</a></p>
+
 ## When does it do that?
 
 In Google's own words:
@@ -39,3 +41,5 @@ So its programs look, and its people may under these conditions. Whoever gets in
 - [Google's Terms of Service](https://policies.google.com/terms?hl=en-US), the part about the licence that you give
 
 [More short answers](/answers/)
+
+<script type="module" src="/assets/next-step.js"></script>

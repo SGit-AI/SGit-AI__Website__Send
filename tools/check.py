@@ -394,7 +394,7 @@ class Gate:
         c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8'))
         def wanted(url):
             p = next((q for q in c.get('previews', []) if url in q['pages']), c['preview'])
-            return {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:title': '', 'og:description': '',
+            return {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:site_name': c['name'], 'og:title': '', 'og:description': '',
                     'twitter:card': 'summary_large_image', 'twitter:title': '', 'twitter:description': '', 'twitter:image': c['host'] + p['image'], 'twitter:image:alt': p['alt']}
         for q in c.get('previews', []):
             for url in q['pages']:
@@ -403,6 +403,9 @@ class Gate:
             text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); url = '/' + rel.as_posix().removesuffix('index.html'); code = next((x for x in lang.languages() if url.startswith(f'/{x}/')), ''); want = wanted(url[len(code) + 1:] if code else url)
             if code: want = {k: lang.in_words(code, url[len(code) + 1:], v) if k.endswith(':alt') else v for k, v in want.items()}          # the same picture, and its words in the language of the page
             got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
+            title = re.search(r'<title>(.*?)</title>', text, re.S)
+            if title:
+                want['og:title'] = html.unescape(title[1]).removesuffix(', ' + c['name'])
             for name, value in want.items():
                 if not got.get(name) or (value and got[name] != value): self.fail(f'{rel}: no {name}, or not the right one')
             words = re.sub(r'<(code|pre|script|textarea)\b.*?</\1>', '', text, flags=re.S)

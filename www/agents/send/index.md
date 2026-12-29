@@ -46,7 +46,7 @@ It has to say exactly these four lines, for `app`, `secret`, `api` and `test-age
 255b06d9b40a4326fe8f45d20145570ab05df23f
 b1996dd9c2167c748c7119184dc2a1b8042d3484
 f265c4016933457bd8bb570a0339884121a6a4ec
-1ea76de68aae7fdea589b274955fb0eff8e2b24b
+1d2f07e20184b2b064f201e0c55afe41f30e72f6
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -59,7 +59,7 @@ The commands below run in that folder. From another folder, give the whole path 
 node send.mjs what picture.png
 ```
 
-It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
+It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. It does not read a WebP yet, which some chats and sites make: open that one on [/open/](/open/), or save it as a PNG. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
 
 ## 2. Open it
 
