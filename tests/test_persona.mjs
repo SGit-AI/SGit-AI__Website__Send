@@ -100,7 +100,7 @@ test('every colour can be read, by day and by night: the accent on the paper and
 })
 
 for (const [width, colorScheme] of [[390, 'light'], [320, 'dark'], [1280, 'dark']]) test(`${width} px, ${colorScheme}: the menu and the box fit and have no fault, also with double text`, async () => {
-    const { page: p, context } = await page({ viewport: { width, height: 844 }, colorScheme }), fits = n => p.evaluate(() => { const d = document.querySelector('dialog'), r = d.getBoundingClientRect(); return d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1 }).then(ok => assert.ok(ok, n))
+    const { page: p, context } = await page({ viewport: { width, height: 844 }, colorScheme }), fits = n => p.evaluate(async () => { const d = document.querySelector('dialog'); await Promise.all(d.getAnimations({ subtree: true }).map(a => a.finished)); const r = d.getBoundingClientRect(); return d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1 }).then(ok => assert.ok(ok, n))
     for (const size of ['', '200%']) {
         await p.evaluate(s => { document.documentElement.style.fontSize = s; document.querySelector('#who').hidden = false }, size)
         await open(p, { half: 'A letter is begun.' }); await fits('menu'); if (!size) await look(p, `persona-menu-${width}`); await p.click('[data-persona-id=b]'); await fits('half done'); if (!size) await look(p, `persona-half-${width}`); await escape(p)
