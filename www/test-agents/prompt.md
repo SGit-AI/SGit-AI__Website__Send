@@ -147,7 +147,7 @@ def open_message(m, key=None, passphrase=None):  # the text, and whether a signa
     if len(rest) < 2 or name == 'signed': raise ValueError('damaged or incomplete')  # cut, or signed twice
     text = rest[0]
   if name.startswith('access-key'): raise ValueError('This is an access key, not a message.')
-  if re.fullmatch(r'(key|file)(-[a-hj-km-np-z2-9]{4})?', name): raise ValueError('This is the key of a file, not a message. It is not printed.')  # also from two pictures, whose name ends in their four letters
+  if re.fullmatch(r'(key|file)(-\w{4})?', name): raise ValueError('This is the key of a file, not a message.')
   return text, signed
 
 def lock(public, text):
