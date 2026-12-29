@@ -32,7 +32,7 @@ head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet"
 <div id="open-box"></div>
 <p id="print-note" class="o-print">The words printed on a picture can be wrong. What this page says comes from what is inside it.</p>
 <p id="next-back" class="o-next" hidden><a class="btn secondary" href="/send/" data-next>Send them something back</a></p>
-<p id="early"><button type="button" class="btn" id="get-early">Open it</button></p>
+<p id="early"><button type="button" class="btn" id="get-early">Download</button></p>
 <p id="progress" class="progress" role="status"></p>
 <p class="o-another"><button type="button" class="btn secondary" id="another" hidden>Open something else</button></p>
 <p class="o-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg> It opens in your browser. We cannot read it. Open our pictures only at https://send.sgit.ai/</p>
@@ -55,10 +55,10 @@ head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet"
 <tr><td>a picture: a large key on a ticket</td><td>an access key for sending files, encrypted</td><td>this page asks for the words or uses your key, and then asks if this browser should keep the access key</td></tr>
 <tr><td><code>s.</code>…</td><td>the same secret, as encrypted text</td><td>paste all of it, and then it is as with the picture</td></tr>
 <tr><td><code>#s.</code>…</td><td>a secret, inside a link</td><td>it opens until its end date. Our pages make no such links any more: a secret goes in a picture</td></tr>
-<tr><td><code>#abc123def456/</code>43 characters</td><td>a transfer with its key</td><td>after you press Open it, it is opened here and shown. The name was encrypted too</td></tr>
+<tr><td><code>#abc123def456/</code>43 characters</td><td>a transfer with its key</td><td>after you press Download, it is opened here and shown. The name was encrypted too</td></tr>
 <tr><td><code>#abc123def456/s.</code>…</td><td>a transfer whose key is encrypted, with a passphrase or for one person</td><td>this page asks for the passphrase, or uses your key from <a href="/keys/">Keys</a>, and only then gets the file</td></tr>
 <tr><td><code>#abc123def456</code></td><td>a transfer, link only</td><td>this page asks for the picture with the key, or for the key as text</td></tr>
-<tr><td><code>#g.</code>…</td><td>a file in the sender's own Google Drive</td><td>your browser gets it from Google after you press Open it, or as soon as you give this page the picture of the file. Google sees a visit from your internet address, and not the name of the file or the key</td></tr>
+<tr><td><code>#g.</code>…</td><td>a file in the sender's own Google Drive</td><td>your browser asks Google for its size and its preview at once, and gets the file after you press Download, or as soon as you give this page the picture of the file. Google sees a visit from your internet address, and not the name of the file or the key</td></tr>
 <tr><td><code>#river-cloud-3847</code></td><td>a friendly token</td><td>the transfer id and the key are both derived from the token, here</td></tr>
 <tr><td><code>#sgit_public_read_…:vaultid</code></td><td>a vault's read key</td><td>opens here. Whoever has this can read everything in the vault, every version too, and change nothing; also <code>sgit clone</code>-able</td></tr>
 <tr><td><code>#sgit_private_vault_…:vaultid</code></td><td>a vault key</td><td>opens too, with a warning: it is write access and should not have travelled in a link</td></tr>

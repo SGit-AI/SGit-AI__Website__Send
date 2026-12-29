@@ -57,7 +57,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
             if (stumbles('open')) return no(503, 'backendError')
             return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, f.data, { 'content-type': 'application/octet-stream' }) : no(404, 'notFound')     // also from the bin, as Google does
         }
-        if (q.method === 'GET' && u.searchParams.get('fields') === 'size') { assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer); return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, { size: String(f.data.length) }) : no(404, 'notFound') }          // is it still there? (#418)
+        if (q.method === 'GET' && u.searchParams.get('fields') === 'size,properties') { assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer); return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, { size: String(f.data.length), ...(f.properties && !o.noProperties && { properties: f.properties }) }) : no(404, 'notFound') }          // is it still there? (#418), and where is its preview (#840). o.noProperties: Google keeps them to itself
         if (!g.tokens.has(bearer)) return no(401, 'authError')
         if (q.method === 'GET' && u.pathname === '/drive/files') {          // the files of this app: what drive.file shows (#605); an identity file by its appProperties
             const ask = u.searchParams.get('q'), kind = /appProperties has \{ key='kind' and value='([\w-]+)' \} and trashed = false/.exec(ask)?.[1]; assert.ok(ask === 'trashed = false' || kind, ask)
@@ -79,6 +79,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
         if (sub && q.method === 'POST') { const late = stumbles('share'); if (late && !o.late503) return no(503, 'backendError'); if (o.noSharing) return no(403, 'publishOutNotPermitted'); const p = JSON.parse(body); assert.deepEqual(p, { type: 'anyone', role: 'reader', allowFileDiscovery: false }); f.permissions.push({ id: 'anyoneWithLink', type: 'anyone' }); if (late) return no(503, 'backendError'); return answer(200, { id: 'anyoneWithLink' }) }
         if (sub && q.method === 'GET') return answer(200, { permissions: f.permissions })
         if (sub && q.method === 'DELETE') { f.permissions = f.permissions.filter(p => p.id !== sub.split('/')[2]); r.writeHead(204, cors); return r.end() }
+        if (q.method === 'PATCH' && JSON.parse(body).properties) { const p = JSON.parse(body); assert.deepEqual([Object.keys(p), Object.keys(p.properties)], [['properties'], ['preview']]); f.properties = p.properties; return answer(200, { id }) }          // where its preview is (#840)
         if (q.method === 'PATCH') { if (o.noBin) return no(403, 'insufficientFilePermissions'); assert.deepEqual(JSON.parse(body), { trashed: true }); f.trashed = true; return answer(200, { id }) }
         no(400, 'notInThisTest')
     })

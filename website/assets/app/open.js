@@ -6,7 +6,6 @@ import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { testAgent } from './people.js'
 import { parseGoogleLink } from './google.js'
-import { openGoogle } from './open-google.js'
 import { openFile } from './open-file.js'
 import { isPicture, inPicture, ask, about } from './picture.js'
 import { unread } from './picture-wrong.js'
@@ -260,9 +259,10 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     el.form.classList.toggle('o-text', noun === 'text')
     el.box.replaceChildren(); newBadges()
     status(el.prog, '')
-    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null }; record = null
-    if (google) return openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
-        broken: () => about1(false), opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.fileId === google.fileId, current) } }).catch(cannot)
+    const own = async fits => (await import('./open-mine.js')).mine(cfg.ring.list({ kind: send.KEYRING_KINDS.TRANSFER }).find(e => fits(e) && !e.revoked))          // loaded when a file is open
+    const card = { send, el, head, current, own, mine: () => own(e => parsed.kind === 'transfer' && e.transferId === parsed.transferId), keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null }; record = null
+    if (google) return import('./open-google.js').then(m => current() && m.openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
+        broken: () => about1(false), opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.fileId === google.fileId, current) } })).catch(cannot)          // its code comes with such a link only: /open/ stays light (tools/budget.json)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))

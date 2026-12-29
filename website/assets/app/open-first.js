@@ -1,7 +1,7 @@
 /* open-first.js: the first script on /open/. With something after the # the page is about that one thing, from the first moment: assets/open.css
  * hides the box for a picture and the rest. open.js looks at what it is. Nothing of it is read or kept here.
  *
- * Until open.js is here, on a slow connection, this keeps what a person presses, so that nothing has to be pressed twice: "Open it" for the link in the
+ * Until open.js is here, on a slow connection, this keeps what a person presses, so that nothing has to be pressed twice: "Download" for the link in the
  * address, "Open" beside the box, and a picture that was chosen. It only marks that it was pressed, and says so. open.js does it, and takes the marks away. */
 (function () {
     'use strict'
@@ -9,7 +9,7 @@
     if (location.hash.length > 1) document.documentElement.classList.add('o-link')
     document.addEventListener('click', function (e) {
         if (e.target.id !== 'get-early') return
-        at('early').dataset.pressed = 'yes'; e.target.textContent = 'Opening'; e.target.setAttribute('aria-disabled', 'true'); at('progress').textContent = WAIT
+        at('early').dataset.pressed = 'yes'; e.target.textContent = 'Downloading'; e.target.setAttribute('aria-disabled', 'true'); at('progress').textContent = WAIT
     })
     document.addEventListener('submit', function (e) {
         if (e.defaultPrevented || e.target.id !== 'manual-form') return             // open.js took it already
