@@ -105,7 +105,7 @@ export function openMessage(m, { key, passphrase }) {
     let name = utf8(inside.subarray(1, 1 + inside[0])), text = utf8(inside.subarray(1 + inside[0])); const signed = name === 'signed'
     if (signed) { const [, second, ...rest] = text.split('\n'); if (!rest.length || second === 'signed') fail('damaged or incomplete'); [name, text] = [second, rest.join('\n')] }          // its record, the name of what is inside, and the message
     if (name.startsWith('access-key')) fail('This is an access key, not a message.')
-    if (/^(key|file)(-[a-hj-km-np-z2-9]{4})?$/.test(name)) fail('This is the key of a file, not a message. It is not printed.')          // also from two pictures, whose name ends in their four letters
+    if (/^(key|file)(-\w{4})?$/.test(name)) fail('This is the key of a file, not a message. It is not printed.')          // also from two pictures, whose name ends in their four letters
     return { text, signed }
 }
 export function lock(publicKey, text) {

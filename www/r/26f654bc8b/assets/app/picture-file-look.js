@@ -49,14 +49,14 @@ export async function show({ send, got, card, joined = null, alone = false }) {
 
 const dataHalf = (send, keyPart) => { if (!keyPart?.startsWith('s.')) return null; try { const b = send.secret.fromText(keyPart); return String.fromCharCode(...b.subarray(0, 5)) === 'part.' ? b : null } catch { return null } }
 export async function keyOf(send, joined) {
-    const P = await import('../secret/pair.mjs'), opened = await send.secret.open(joined.sealed)
+    const P = await import('../secret/pair.mjs'), opened = await send.secret.open(joined.sealed).catch(e => { throw e?.code === 'EDAMAGED' ? new P.PairError('other') : e })          // a key picture of another pair with the same four letters breaks the checksum: they do not belong together (cl-1.send.dev-ops)
     if (joined.inner || P.checked(opened, joined.mark) !== 'key' || !/^[A-Za-z0-9_-]{43}$/.test(opened.text)) throw new P.PairError('kind')
     return opened.text
 }
 
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
-const looks = () => styles ??= Promise.all(['/r/d3cf3bda5e/assets/viewers.css', '/r/d3cf3bda5e/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+const looks = () => styles ??= Promise.all(['/r/26f654bc8b/assets/viewers.css', '/r/26f654bc8b/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
     if (!await mayBe(file) || !current()) return false
     const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)

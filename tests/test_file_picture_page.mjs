@@ -136,6 +136,12 @@ describe('sizes, Cancel and looks', () => {
             return { part: part.kind, inner: part.inner, half: half.kind, name, long: opened.text.length, key: opened.text, file: btoa(String.fromCharCode(...file.bytes)), filename: file.filename }
         }, [big.body.toString('base64'), key.body.toString('base64')])
         assert.deepEqual([got.part, got.inner, got.half, got.name, got.long, got.filename], ['part', '', 'key', 'key', 43, NAME]); assert.ok(Buffer.from(got.file, 'base64').equals(bytes), 'byte for byte')
+        const wrong = await page.evaluate(async () => {          // the key picture of another pair with the same four letters: they do not belong together, not "damaged" (cl-1.send.dev-ops)
+            const [P, { keyOf }, { loadApi }] = await Promise.all(['/assets/secret/pair.mjs', '/assets/app/picture-file-look.js', '/assets/app/api.js'].map(f => import(f))), send = await loadApi()
+            const two = await Promise.all([1, 2].map(async () => P.split(await send.secret.seal({ text: 'k'.repeat(43), template: 'key-abcd', opens: 'open', endsAt: null }), 'abcd', '')))
+            try { await keyOf(send, P.rejoin(P.which(two[0].part), P.which(two[1].key))); return 'opened' } catch (e) { return e.message }
+        })
+        assert.equal(wrong, (await page.evaluate(async () => (await import('/assets/secret/pair.mjs')).SAY.other)))
         const png = x => ({ name: x.name, mimeType: 'image/png', buffer: x.body })
         for (const [first, second, says] of [[big, key, /one half of a pair: the picture with the data/], [key, big, /key picture of a pair\. It opens nothing alone/]]) {          // /open/ in both orders (#522 c)
             const o = await visitor(), q = o.page; await q.goto(origin + '/open/'); await q.setInputFiles('#open-picture', png(first))
