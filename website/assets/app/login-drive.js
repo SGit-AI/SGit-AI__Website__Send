@@ -1,6 +1,6 @@
 /* login-drive.js: /login/drive/, an identity kept in the person's own Google Drive (Issues__Send #605 piece E). A page of its own, which may reach Google
  * Drive (policy [server, drive]: policy.js narrows it at run time, as on /send/), so that /login/, which writes and reads the unencrypted identity file, reaches nobody (security round 252).
- * Behind personasInDrive() of google-config.js: a trial. What passes between this page and /login/ goes by this browser's own stores of the
+ * Behind personasInDrive(), one switch. What passes between this page and /login/ goes by this browser's own stores of the
  * identity (identity-store.mjs, accounts.mjs), never by an address; this page never writes an identity to a file. */
 import { h, button, status, sure } from './ui.js'
 import { googleButton } from './google-button.js'
@@ -11,7 +11,7 @@ import { TO_DRIVE, db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame,
 const box = document.getElementById('drive-page')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/drive/: the way back stays in the language of this page (#637)
 const DRIVE_RISK = 'The file has your keys in it, and it is not encrypted. Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in. Whoever reads it can be you. The Drive app on a computer can copy it to its disk as a plain file, and a file in Drive can be shared by mistake.'
-const risk = () => h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK, ' ', h('a', { href: '/login/drive/trial/' }, 'Which sites, and how to end this trial'))
+const risk = () => h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK, ' ', h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'which-sites' }, 'Which sites, and how to take it back'))
 const driveOn = async () => personasInDrive()
 async function driveTools() {
     const [base, own, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./google-identity.mjs'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')]), google = { ...base, ...own }
