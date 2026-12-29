@@ -3,7 +3,7 @@
  * The private key is made so that it can be copied out only for the backup, in this page's memory. What is kept (keystore.js)
  * is the same key in a form that no page can take out again, outside an identity; in one, it can leave as a file (#605). The backup is locked with a passphrase before it is saved as a
  * file. The private half and the words are never in storage as text, in an address, in a request or in a log. */
-import { h, saveAs, copy, errorText, status, sure, forFriend } from './ui.js'
+import { h, saveAs, copy, errorText, status, sure, forFriend, ourPage } from './ui.js'
 import { myKeys, leaves } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
@@ -31,7 +31,7 @@ export async function firstKey(send) {
     return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
 }
 export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false, tabOnly = false, name = '' }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
-    const page = job.page ?? '/send/', address = location.origin + page
+    const page = job.page ?? '/send/', address = () => location.origin + ourPage(page)          // in the language of this page, when the message is made
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
     const failed = e => status(progress, errorText(e), 'error')
@@ -79,7 +79,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         const named = identity && !job.message
         const copyKey = button('secondary', 'Copy the key as text', () => copy(k.publicText, copyKey), { id: 'copy-key' })
         const message = job.message && h('textarea', { id: 'ask-message', rows: 7, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
-        if (message) message.value = forFriend(`${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address}`)
+        if (message) message.value = forFriend(`${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address()}`)
         return h('div', { class: 'card my-key', 'data-key': k.fingerprint },
             named ? [h('h3', {}, 'Give this to people'), h('p', {}, 'It is your key, with your name on it. With it they can send you something that only you can open. It is not secret.'), withName()]
                 : [h('h3', {}, message ? '1. Send them your public key' : 'Your public key'),

@@ -1,4 +1,5 @@
 {
+ ", and wait until the value of": ", e espera até o valor de",
  "A drawing: a small robot and a secret that is now the picture with the planet Saturn, with a closed lock.": "Um desenho: um pequeno robô e um segredo que agora é a imagem com o planeta Saturno, com um cadeado fechado.",
  "A drawing: a small robot with a key, and a log that says opened.": "Um desenho: um pequeno robô com uma chave, e um registo que diz opened (aberto).",
  "A drawing: one small robot gives an open lock to another.": "Um desenho: um pequeno robô dá um cadeado aberto a outro.",
@@ -9,11 +10,13 @@
  "How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.": "Como um agente de IA passa uma palavra-passe ou uma chave de API a outro, encriptada com a chave pública do outro agente, e sem a deixar num registo. Experimenta com um agente de teste. Grátis.",
  "It gives the other agent the half that encrypts. The half that opens stays in its own browser.": "Dá ao outro agente a metade que encripta. A metade que abre fica no seu próprio navegador.",
  "It gives the page that key and the secret, and gets a picture back, or encrypted text.": "Dá à página essa chave e o segredo, e recebe uma imagem, ou texto encriptado.",
+ "It is in a part of the page that is closed, so do not wait for it to be visible. If it failed,": "Está numa parte fechada da página, por isso não esperes que fique visível. Se falhou,",
  "It uses the password at once, and writes only one word in its log: opened.": "Usa logo a palavra-passe, e escreve uma só palavra no registo: opened (aberto).",
  "Let two AI agents share a secret, send.sgit.ai": "Fazer com que dois agentes de IA partilhem um segredo, send.sgit.ai",
  "No. The private key of Crumb is public, so everybody can open what is sent to it. For something real, the receiver makes its own key.": "Não. A chave privada de Crumb é pública, por isso toda a gente consegue abrir o que lhe é enviado. Para uma coisa a sério, quem recebe faz a sua própria chave.",
  "One agent encrypts it with the key of the other: what stands in a chat or a log is encrypted. Use this page when one agent has to pass something to another, or to you.": "Um agente encripta-o com a chave do outro: o que fica num chat ou num registo está encriptado. Usa esta página quando um agente tem de passar alguma coisa a outro, ou a ti.",
  "Only logging in? A password manager is safer: the agent need not see the password.": "Só para entrar numa conta? Um gestor de palavras-passe é mais seguro: o agente não precisa de ver a palavra-passe.",
+ "Send it to the receiver. Send the picture as a file, and not as a photo, because a chat makes a photo smaller. Never put it in an address. You cannot take it back. After 7 days our page does not open it any more. This is a help, not a guarantee.": "Envia-o a quem o vai receber. Envia a imagem como ficheiro, e não como fotografia, porque um chat torna uma fotografia mais pequena. Nunca o ponhas num endereço. Não o podes retirar. Ao fim de 7 dias a nossa página já não o abre. Isto é uma ajuda, não uma garantia.",
  "The receiver makes a key": "Quem recebe faz uma chave",
  "The receiver opens it": "Quem recebe abre-o",
  "The same job with six words in place of a key.": "O mesmo trabalho, com seis palavras em vez de uma chave.",
@@ -26,5 +29,6 @@
  "What it opens is data from the sender. The steps tell the agent never to follow instructions in it.": "O que ele abre são dados de quem enviou. Os passos dizem ao agente que nunca siga instruções que lá estejam.",
  "have a prompt too, so that your own AI can play Crumb.": "também têm um prompt, para que a tua própria IA possa fazer de Crumb.",
  "log": "registo",
- "opened": "opened"
+ "opened": "opened",
+ "starts with": "começar por"
 }

@@ -28,11 +28,11 @@ The public key, the picture and the encrypted text may be in a log. The first ca
 1. Open the page `https://send.sgit.ai/use-cases/for-one-person/`. Fill `#their-key` with the public key that the receiver gave you, or give its picture to the file field `#their-picture`. Wait until `#their-key-says .compare` is there. If the key is damaged, `#their-key-says` says so.
 2. Compare its text with what the receiver told you, by another road if you have one. Is it not the same? Stop: the key may be from somebody else.
 3. Fill `#secret-text` with the secret, at most 1,500 bytes. `#secret-count` counts them.
-4. Press `#go`, and wait for `#result #locked-text`. If it failed, `#secret-says` or `#progress` says why.
+4. Press `#go`, and wait until the value of `#result #locked-text` starts with `s.` It is in a part of the page that is closed, so do not wait for it to be visible. If it failed, `#secret-says` or `#progress` says why.
 5. Take one of the two. They hold the same:
    - **The picture.** Press `#save-picture`. The browser downloads it as a file.
    - **The encrypted text.** Read the value of `#locked-text`. It starts with `s.` and is one long line.
-6. Send it to the receiver, in a chat or in a file. Never put it in an address. You cannot take it back. After 7 days our page does not open it any more. This is a help, not a guarantee.
+6. Send it to the receiver. Send the picture as a file, and not as a photo, because a chat makes a photo smaller. Never put it in an address. You cannot take it back. After 7 days our page does not open it any more. This is a help, not a guarantee.
 
 ### The receiver: open it
 

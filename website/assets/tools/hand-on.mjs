@@ -9,7 +9,7 @@
  *
  * What goes on to another page goes as the note of this tab (../secret/pass-on.mjs and ../for.js): one tab, one minute, read once, never in an address.
  * Nothing here sends anything: the pages of the tools refuse every connection (their policy), and tests/test_tools.mjs proves it. */
-import { h, saveAs, askFirst } from '../app/ui.js'
+import { h, saveAs, askFirst, ourPage } from '../app/ui.js'
 import { keepCard } from '../secret/live.mjs'
 import { ROOM } from '../secret/carry.mjs'
 import { randomWords } from '../secret/api.mjs'
@@ -137,7 +137,7 @@ async function keyOf(file) {
 /** false: this browser keeps no notes, and nothing was left. */
 export function toKeys(sealed) {
     if (!leaveNote(sealed, 'backup')) return false
-    location.href = '/keys/'; return true
+    location.href = ourPage('/keys/'); return true
 }
 
 const pem = der => `-----BEGIN PUBLIC KEY-----\n${btoa(String.fromCharCode(...der)).replace(/.{64}/g, '$&\n').trim()}\n-----END PUBLIC KEY-----`

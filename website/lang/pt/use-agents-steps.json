@@ -1,7 +1,6 @@
 {
  ", and close the browser. Print only \"opened\", or the step that failed.": ", e fecha o navegador. Mostra só \"opened\", ou o passo que falhou.",
  ", and read the encrypted text as above.": ", e lê o texto encriptado como acima.",
- ", and wait for": ", e espera por",
  ", and wait until": ", e espera até que",
  ", are the ids and classes on our pages. We keep them: a test of ours fails when one changes.": ", são os ids e as classes das nossas páginas. Não os mudamos: um teste nosso falha quando um deles muda.",
  ". Crumb is chosen already. Fill": ". Crumb já está escolhido. Preenche",

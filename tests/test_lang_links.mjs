@@ -25,6 +25,18 @@ test('in the main part of every Portuguese page: each link to an English-only pa
         }
     }
 })
+test('in the foot of every Portuguese page too: each link to an English-only page of ours has the hint, and no other link has it (Issues__Send #291, a first visitor)', () => {
+    const foot = t => t.slice(t.indexOf('<footer'), t.indexOf('</footer>')); let marked = 0
+    for (const url of pages.whole) {
+        const t = foot(page('pt' + url)); assert.ok(t.length > 0, url)
+        for (const m of t.matchAll(/<a\s[^>]*href="(\/[^"?#]*)[^"]*"[^>]*>[\s\S]*?<\/a>( <span class="en-only">\(em inglês\)<\/span>)?/g)) {
+            const [, to, hint] = m, english = to.endsWith('/') && !pages.whole.includes(to) && !(to in pages.pages)
+            if (to.startsWith('/pt/') || !to.endsWith('/')) continue
+            assert.equal(!!hint, english, `${url}: ${m[0].slice(0, 120)}`); if (english) { assert.match(m[0], /hreflang="en"/); marked++ }
+        }
+    }
+    assert.ok(marked > 0, 'the foot has links to pages in English: about, articles, versions, privacy, policy')
+})
 test('the menu of the site is left as it is', () => {
     const t = page('pt/learn/security'), head = t.slice(0, t.indexOf('<main'))
     assert.doesNotMatch(head, /<\/a> <span class="en-only">\(em inglês\)<\/span>/)

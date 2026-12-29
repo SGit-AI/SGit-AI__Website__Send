@@ -474,6 +474,19 @@ class Gate:
                 for w in needed:
                     if w not in seen: self.fail(f'{lang + rel}: does not say the limit of a file for {w}, {limit[w]} MB')
 
+    def use_page(self):
+        print('== /use/ says whom it is for, before anything else (Issues__Send #749, part 4)')
+        for lang, send, own, plain in (('', '/send/', 'Sending from your own code needs', r'\bSending needs\b'),
+                                       ('pt/', '/pt/send/', 'Para enviar a partir do teu próprio código é preciso', r'Para enviar é preciso')):
+            page = WWW / lang / 'use' / 'index.html'
+            if not page.exists(): self.fail(f'{lang}use/index.html: is missing'); continue
+            main = page.read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]
+            top = main.split('<h2', 1)[0]
+            text = ' '.join(re.sub(r'<[^>]+>', ' ', main).split())
+            if f'href="{send}"' not in top: self.fail(f'{lang}use/: no link to {send} before the first heading: somebody new must find the way to send with no account at once')
+            if own not in text: self.fail(f'{lang}use/: does not say that an access key is for sending from your own code ("{own}")')
+            if re.search(plain, text): self.fail(f'{lang}use/: says that sending needs an access key, which is true for code only (#749, part 4)')
+
     def versions(self):
         print('== the version, in one place')
         v = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))
@@ -582,7 +595,7 @@ class Gate:
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
         self.run_step('python3 tools/persona.py', [sys.executable, 'tools/persona.py'])          # "persona", and not "identity" (Issues__Send #665)
-        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.versions()
+        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.use_page(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')
