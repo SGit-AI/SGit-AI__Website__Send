@@ -83,6 +83,13 @@ describe('a file in a picture, in the box that sends', () => {
         await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', made.words); await page.keyboard.press('Enter')
         await page.waitForSelector('#got', { timeout: WAIT }); assert.match(await page.innerText('#got'), new RegExp(NAME.replace('.', '\\.'))); assert.deepEqual(w.faults, []); await w.context.close()
     })
+    test('given to /secret/, it is told for what it is, and sent to /open/ (Issues__Send #749)', async () => {
+        const w = await visitor(), { page } = w
+        await page.goto(origin + '/secret/'); await page.setInputFiles('#file', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: made.png })
+        await page.waitForSelector('#open-error .err', { timeout: WAIT }); const said = await page.innerText('#open-error')
+        assert.match(said, /This is a file in a picture\. A file opens on the page Open what you got/); assert.doesNotMatch(said, /more than one code/); assert.equal(await page.getAttribute('#to-open', 'href'), '/open/')
+        assert.deepEqual(w.faults, []); await w.context.close()
+    })
     test('a changed picture is refused with its sentence, and nothing opens', async () => {
         const w = await visitor(), bad = Buffer.from(made.png); bad[Math.floor(bad.length / 2)] ^= 0x10
         await w.page.goto(origin + '/'); await w.page.setInputFiles('#file', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: bad })
