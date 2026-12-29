@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.45",
+      "date": "2026-12-29",
+      "kind": "feature",
+      "title": "A picture opens with no connection, on a page that is open already",
+      "notes": "/open/ opens a picture with no connection once it has stood open for a moment: a file there, a secret on our page for secrets, which can talk to nobody (issue 749). The picture and the page name the same last day."
+    },
+    {
       "version": "v0.2.44",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A file inside a picture in two pictures, two more use cases, and true words when a picture does not open",
