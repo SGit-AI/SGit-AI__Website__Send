@@ -83,4 +83,15 @@ describe('Paste picture', () => {
             await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new DOMException('no', 'NotAllowedError') } }); await rows.first().locator('button').click(); await page.waitForFunction(re => new RegExp(re).test(document.querySelector('main blockquote + .row-actions [role=status]').textContent), no.source, { timeout: M.WAIT }); assert.equal((await page.evaluate(() => getSelection().toString())).trim(), (await page.locator('main blockquote').first().innerText()).trim()); assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
+    test('/use/with-your-agent/: each button says what it copies, and the part about a picture leads to Open, in the same language (Issues__Send #764)', async () => {
+        for (const [lang, options, names] of [['', {}, ['Copy the password request', 'Copy the picture question', 'Copy the key request', 'Copy the reply request']], ['/pt', { locale: 'pt-PT' }, null]]) for (const width of [390, 1366]) {
+            const v = await M.visitor({ clipboard: true, viewport: { width, height: 844 }, ...options }), { page } = v; await M.go(page, lang + '/use/with-your-agent/#to-read'); const buttons = page.locator('main blockquote + .row-actions button')
+            if (lang) await page.waitForFunction(() => [...document.querySelectorAll('main blockquote + .row-actions button')].every(b => /^Copiar /.test(b.innerText)), null, { timeout: M.WAIT })
+            const got = await buttons.allInnerTexts(); assert.equal(new Set(got).size, 4); if (names) assert.deepEqual(got, names); for (const name of got) assert.equal(await page.getByRole('button', { name, exact: true }).count(), 1, name)
+            for (let i = 0; i < 4; i++) { await buttons.nth(i).focus(); await page.keyboard.press('Enter'); await page.waitForFunction(i => document.querySelectorAll('main blockquote + .row-actions [role=status]')[i].textContent, i, { timeout: M.WAIT }); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), (await page.locator('main blockquote').nth(i).innerText()).trim()) }
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll')
+            const at = await page.evaluate(() => { let e = document.querySelector('#to-read'), n = 0; while ((e = e.nextElementSibling) && e.tagName !== 'H2') { const a = e.querySelector('a'); if (a) { a.id = 'the-first-link'; n++ } } return n }); assert.equal(at, 1, 'one link in this part')
+            await page.click('#the-first-link'); await page.waitForURL(/\/open\/(\?lang=pt)?$/, { timeout: M.WAIT }); await page.waitForFunction(l => document.documentElement.lang.startsWith(l), lang ? 'pt' : 'en', { timeout: M.WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
 })

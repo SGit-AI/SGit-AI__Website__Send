@@ -349,3 +349,72 @@ describe('small things from agent to agent, round 1 (#542)', () => {
         }
     })
 })
+
+describe('Alex on a computer, Bea on a phone: the answer dropped where step 1 says, and the writer for Bea after it (a first-time visitor, 29 Dec)', () => {
+    let alex, bea, card, answer, secret
+    const BEA_SECRET = 'Made-up locker 12, code 3390.'
+    /** A plain white picture, drawn in the page: no picture of ours. */
+    const white = async page => Buffer.from(await page.evaluate(async () => { const c = new OffscreenCanvas(64, 64), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 64); const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); return btoa(String.fromCharCode(...b)) }), 'base64')
+    /** A drop of one file on the element, as a browser makes it: dragenter, dragover, drop, with the file in a DataTransfer. Gives whether the page took the drop (default prevented). */
+    const drop = (page, selector, name, buffer) => page.evaluate(async ([selector, name, b64]) => {
+        const dt = new DataTransfer(); dt.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], name, { type: 'image/png' })); const at = document.querySelector(selector); let took = false
+        for (const type of ['dragenter', 'dragover', 'drop']) { const e = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }); at.dispatchEvent(e); if (type === 'drop') took = e.defaultPrevented }
+        return took
+    }, [selector, name, buffer.toString('base64')])
+    const askedForAnswer = async page => { await toSendPage(page); await page.click('#swap-keys'); await named(page, 'Alex'); await page.waitForSelector('#swap-picture img', { timeout: WAIT }) }
+    const toSendPage = async page => { await page.goto(origin + '/send/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
+    before(async () => {
+        [alex, bea] = await Promise.all([visitor({ viewport: { width: 1280, height: 800 } }), visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })])
+        await askedForAnswer(alex.page); card = await saved(alex.page, '#save-card')
+        await home(bea.page); await give(bea.page, 'my-key-card.png', card); await bea.page.waitForSelector('#swap-my-name', { timeout: WAIT }); await bea.page.fill('#swap-my-name', 'Bea'); await bea.page.click('#swap-answer'); await bea.page.waitForSelector('#save-answer', { timeout: WAIT })
+        answer = await saved(bea.page, '#save-answer')
+    })
+    after(async () => { await alex?.context.close(); await bea?.context.close() })
+    test('step 1 has a button that chooses their answer, and step 2 can be pressed', async () => {
+        const { page } = alex; await askedForAnswer(page)
+        assert.ok(await page.isVisible('#swap-choose-answer')); assert.equal(await page.innerText('#swap-choose-answer'), 'Choose their answer'); assert.equal(await page.innerText('#swap-step-answer'), '2 Their answer')
+        const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: WAIT }), page.click('#swap-step-answer')]); assert.equal(await chooser.element().getAttribute('id'), 'swap-answer-file')
+        await checkAxe(page, 'step 1 with the chooser')
+    })
+    test('their answer dropped on the panel is read there: Bea, not compared yet, and one press keeps her', async () => {
+        const { page } = alex; await askedForAnswer(page)
+        assert.ok(await drop(page, '#open-card', 'my-answer.png', answer), 'the panel takes the drop'); await page.waitForSelector('#swap-keep', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Bea, not compared yet'); assert.equal(await page.innerText('#swap-keep'), 'Keep Bea and write to them')
+        await askedForAnswer(page); assert.ok(await drop(page, '#swap-picture', 'my-answer.png', answer), 'anywhere on the panel'); await page.waitForSelector('#swap-keep', { timeout: WAIT })
+    })
+    test('their answer chosen with the button is read the same way; a picture that is not theirs is said', async () => {
+        const { page } = alex; await askedForAnswer(page)
+        await page.setInputFiles('#swap-answer-file', { name: 'white.png', mimeType: 'image/png', buffer: await white(page) }); await page.waitForFunction(() => /This is not the answer to your key/.test(document.querySelector('#swap-answer-says')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.ok(await page.isVisible('#swap-choose-answer'), 'and the panel stays, for the right one')
+        await page.setInputFiles('#swap-answer-file', { name: 'my-answer.png', mimeType: 'image/png', buffer: answer }); await page.waitForSelector('#swap-keep', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Bea, not compared yet')
+    })
+    test('"Keep Bea and write to them": the writer says "Write to Bea", Bea is the one person chosen, and the secret opens only for Bea', async () => {
+        const { page } = alex; await home(page); await give(page, 'my-answer.png', answer); await page.click('#swap-keep', { timeout: WAIT })          // given to the box, so that this step stands alone
+        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea: a secret or a file', null, { timeout: WAIT })
+        assert.ok(await page.isChecked('input[name=who][value=person]'), 'one person, with their key'); assert.equal(await page.inputValue('#contact'), await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).find(c => c.name === 'Bea')?.fingerprint), 'and that person is Bea')
+        assert.ok(await page.isVisible('#to-notice')); assert.match(await page.innerText('#to-notice'), /^For Bea\./)
+        await page.fill('#start-text', BEA_SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT }); assert.equal(await page.innerText('#stage-title'), 'Write to Bea: a secret or a file', 'while she stays chosen')
+        await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT }); secret = await saved(page, '#live-save')
+        await home(bea.page); await give(bea.page, 'send-secret.png', secret); await bea.page.waitForSelector('#secret-text', { timeout: WAIT }); assert.equal(await bea.page.innerText('#secret-text'), BEA_SECRET)
+        const carl = await visitor(); await home(carl.page); await give(carl.page, 'send-secret.png', secret); await carl.page.waitForFunction(() => /encrypted for one person, and their key is not in this browser/.test(document.querySelector('main').innerText), null, { timeout: WAIT }); await carl.context.close()
+    })
+    test('the answer read on /open/: "Keep Bea and write to them" goes to the writer, which says "Write to Bea"', async () => {
+        const { page } = alex; await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: 'my-answer.png', mimeType: 'image/png', buffer: answer })
+        await page.click('#swap-keep', { timeout: WAIT }); await page.waitForURL('**/send/', { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea: a secret or a file', null, { timeout: WAIT })
+        assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(await page.isVisible('#to-notice'), 'the line is in sight, and not only on the page'); assert.match(await page.innerText('#to-notice'), /^For Bea\. Type a secret or choose a file\. Only they can open it\./)
+        await page.evaluate(() => { const c = document.querySelector('#contact'); c.dataset.bea = c.value; c.value = ''; c.dispatchEvent(new Event('change', { bubbles: true })) }); await page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // nobody, or somebody else: never the name of Bea over the box
+        await page.evaluate(() => { const r = document.querySelector('input[name=who][value=passphrase]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })
+        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent !== 'Write to Bea: a secret or a file', null, { timeout: WAIT }); await page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // another way: the title and the line go with her
+        assert.deepEqual(alex.faults, []); assert.deepEqual(bea.faults, [])
+    })
+})
+describe('with no contacts (a first-time visitor, 29 Dec)', () => {
+    const toSendPage = async page => { await page.goto(origin + '/send/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
+    test('with no contacts, the page that sends is as before: a secret goes with a passphrase, under its usual title', async () => {
+        const v = await visitor(), { page } = v; await toSendPage(page); await page.fill('#start-text', 'A made-up note.'); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
+        assert.equal(await page.innerText('#stage-title'), 'Share a secret'); assert.ok(await page.isChecked('input[name=who][value=passphrase]')); assert.equal(await page.evaluate(() => document.querySelector('#more').open), false); assert.ok(await page.isHidden('#to-notice'))
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+})

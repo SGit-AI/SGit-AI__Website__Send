@@ -536,7 +536,7 @@
     "sizes": [
      ["Up to 20 MB:", "in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo."],
      ["Up to 100 MB:", "in your own Google Drive. You sign in with Google."],
-     ["Under 4 MB:", "through our server, with an access key. You choose when it ends, and how often it can be downloaded."]
+     ["Under 4 MB:", "server with access key.", "presets"]
     ],
     "note": "We never get the file or its key. In a picture, nothing leaves this browser until you send it. In Google Drive or on our server, only the encrypted file is kept, with its name inside it.",
     "steps_title": "What happens",
@@ -583,7 +583,7 @@
     "sizes": [
      ["Up to 20 MB:", "in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo."],
      ["Up to 100 MB:", "in your own Google Drive. You sign in with Google."],
-     ["Under 4 MB:", "through our server, with an access key. You choose when it ends, and how often it can be downloaded."]
+     ["Under 4 MB:", "server with access key.", "presets"]
     ],
     "note": "We never get the report or its key. In a picture, nothing leaves this browser until you send it. In Google Drive or on our server, only the encrypted file is kept, with its name inside it.",
     "steps_title": "What happens",

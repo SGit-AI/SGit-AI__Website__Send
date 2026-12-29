@@ -124,7 +124,7 @@ function askName(box) {
 }
 
 /** 1. Your key as a picture. box: where it goes. The first time, the name comes first. */
-export async function showCard({ send, box }) {
+export async function showCard({ send, box, given = null }) {          // given(file): the page reads their answer, as the box that sends does, and gives true when it was a card or an answer
     await styled()          // the look of the box after a file, ../send-file.css
     const [had] = await myKeys.list().catch(() => [])
     const who = fits(accountNow()?.name ?? '') || null
@@ -136,7 +136,7 @@ export async function showCard({ send, box }) {
     const name = nameField('swap-name', k.name), side = h('div', { class: 'swap-place' })
     async function draw() {
         const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
-        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, stays(), k.until ? h('p', { class: 'sg-note', id: 'swap-once-until' }, `This key is for one exchange. It can no longer be used after ${new Date(k.until).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', backup))
+        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, answerBox, nameBox, messageBox, stays(), k.until ? h('p', { class: 'sg-note', id: 'swap-once-until' }, `This key is for one exchange. It can no longer be used after ${new Date(k.until).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', backup))
     }
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
@@ -145,11 +145,32 @@ export async function showCard({ send, box }) {
     }, 400) })
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
-    const nameBox = who ? idLine() : nameBoxOf(name, offer ? row(offer) : '')
+    const nameBox = who ? idLine() : nameBoxOf(name, offer ? row(offer) : ''), answerBox = given ? theirAnswer(box, given) : ''
     const messageBox = h('div', { class: 'swap-message' }, h('p', {}, forFriend(message)), row(copyButton(forFriend(message), 'Copy the message', 'secondary', { id: 'copy-swap-message' })))
     status(says, '')
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture', intro: 'Send it to them. When their answer comes, drop it here.' }, side)
     await draw()
+    const two = box.querySelector('.swap-steps li:nth-child(2)')          // step 2 can be pressed too: it chooses their answer
+    if (two && given) two.replaceChildren(h('button', { type: 'button', id: 'swap-step-answer', onclick: () => box.querySelector('#swap-answer-file')?.click() }, two.textContent))
+}
+/** Step 2 where step 1 says "drop it here": their answer, dropped on this panel or chosen with its button. A visitor dropped it here, and nothing happened.
+ *  The drop is taken here, before the page's own handlers, only while this panel asks for the answer. */
+const takers = new WeakMap()
+function theirAnswer(box, given) {
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-answer-says' })
+    const take = async files => {
+        if (files.length !== 1) return status(says, 'That was more than one file. Choose the one picture that they sent back.', 'error')
+        status(says, 'Reading the picture, in this browser…')
+        if (!await given(files[0]).catch(() => false)) status(says, 'This is not the answer to your key. Choose the picture that they sent back to you.', 'error')
+    }
+    const input = h('input', { type: 'file', id: 'swap-answer-file', accept: 'image/png,image/jpeg,image/webp,image/gif', 'aria-label': 'Choose their answer', tabindex: '-1', hidden: '', onchange: () => { const files = [...input.files]; input.value = ''; if (files.length) take(files) } })
+    if (!takers.has(box)) {
+        const asks = () => !!box.querySelector('#swap-answer-file'), withFiles = e => [...e.dataTransfer?.types ?? []].includes('Files')
+        for (const ev of ['dragenter', 'dragover']) box.addEventListener(ev, e => { if (asks() && withFiles(e)) { e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy' } })
+        box.addEventListener('drop', e => { if (!asks() || !withFiles(e)) return; e.preventDefault(); e.stopPropagation(); const files = [...e.dataTransfer.files]; if (files.length) takers.get(box)(files) })
+    }
+    takers.set(box, take)
+    return h('div', { class: 'swap-answer', id: 'swap-answer-box' }, row(button('Choose their answer', () => input.click(), 'secondary', { id: 'swap-choose-answer' })), input, says)
 }
 
 const hexOf = id => [...id].map(x => x.toString(16).padStart(2, '0')).join('')

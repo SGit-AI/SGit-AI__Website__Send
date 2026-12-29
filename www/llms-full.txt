@@ -2715,7 +2715,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-c8367750858c33cf66872f5b6db18fdb21a29d6b
+a404a68b6df05726a6e005d92f8fdd2d9f3dead3
 e8a3ec503cf6561f6dfcc0366c9020e2727342da
 f265c4016933457bd8bb570a0339884121a6a4ec
 1ea76de68aae7fdea589b274955fb0eff8e2b24b
@@ -9604,7 +9604,9 @@ Free in a picture or in your own Google Drive. Through our server you need an ac
 
 - **Up to 20 MB:** in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.
 - **Up to 100 MB:** in your own Google Drive. You sign in with Google.
-- **Under 4 MB:** through our server, with an access key. You choose when it ends, and how often it can be downloaded.
+- **Under 4 MB:** server with access key.
+**Days:** 1 · 7 · 30 · no end date
+**Downloads:** 1 · 5 · unlimited
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -9815,7 +9817,9 @@ Free in a picture or in your own Google Drive. Through our server you need an ac
 
 - **Up to 20 MB:** in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.
 - **Up to 100 MB:** in your own Google Drive. You sign in with Google.
-- **Under 4 MB:** through our server, with an access key. You choose when it ends, and how often it can be downloaded.
+- **Under 4 MB:** server with access key.
+**Days:** 1 · 7 · 30 · no end date
+**Downloads:** 1 · 5 · unlimited
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -10907,7 +10911,7 @@ Open the picture on your own copy of our pages, and not on send.sgit.ai: that on
 
 ## Python {#python}
 
-Save [send_file.py](/use/rest-api/send_file.py). Then:
+Save a copy of [send_file.py](/use/rest-api/send_file.py). Then:
 
 ```bash
 pip install cryptography segno
@@ -10916,7 +10920,7 @@ python3 send_file.py send report.pdf
 
 It asks for your access key and for a passphrase, and shows neither.
 
-You get `report.pdf.png`, a picture with a QR code. **Send that picture as a file.** Whoever gets it drops it on [send.sgit.ai/open](/open/), and has the report.
+You get `report.pdf.png`, a picture with a QR code. **Send that picture as a file.** Whoever gets it drops it on [send.sgit.ai/open/](/open/), and has the report.
 
 **Without a passphrase, whoever has the picture can open the file.** [Six words that nobody can guess](/tools/passphrase/) are a good one. Tell them to the person another way, for example on a call.
 
@@ -10926,7 +10930,7 @@ There is also `report.pdf.private.json`, with the key of the file. It is for you
 
 ## JavaScript {#javascript}
 
-Save [send-file.mjs](/use/rest-api/send-file.mjs). You need Node 22 or newer, and no packages.
+Save a copy of [send-file.mjs](/use/rest-api/send-file.mjs). You need Node 22 or newer, and no packages.
 
 ```bash
 node send-file.mjs report.pdf
@@ -10979,7 +10983,7 @@ They begin with `https://send.sgraph.ai/api/transfers/`, except the last one.
 | DELETE **delete/{id}** | Take it back | yes | 401, 403, 404 |
 | GET **/api/info/health** | Does the server answer? | no | none |
 
-What `create` takes:
+Fields for `create`:
 
 | Field | What it is |
 |---|---|
@@ -11062,7 +11066,7 @@ Then drop the picture that you get on [Open](/open/), in the browser where your 
 
 Your agent can read what whoever has the picture can read. What is for your key alone, you open yourself.
 
-**What your agent reads, the company that runs it may see too.** For a real secret, open the picture yourself.
+**What your agent reads, the company that runs it may see too.** For a real secret, [open the picture yourself](/open/).
 
 ## You write letters to each other {#letters}
 
@@ -11167,7 +11171,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.46** | 2026-12-29 | **One picture with its key first, and no passphrase to send.** A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and nothing asks for six words any more. Old pictures with words still open (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). | [v0.2.46](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.46), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.46) |
+| **v0.2.46** | 2026-12-29 | **One picture with its key first, and no passphrase to send.** A secret starts as one picture that holds the message and its key, with the plain truth beside it; two pictures and one person with their key are the other choices, and nothing asks for six words any more. Old pictures with words still open (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). In the exchange of keys, their answer can be dropped or chosen where step 1 asks for it, and the box says for whom you write afterwards (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). The days and downloads of our server stand on the page before a file is chosen (issue [753](https://sovereignwebsite.github.io/Issues__Send/issues/send-753/)), each button of Do it with your agent says what it copies (issue [764](https://sovereignwebsite.github.io/Issues__Send/issues/send-764/)), and the page for the [REST API](/use/rest-api/) is in Portuguese (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). | [v0.2.46](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.46), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.45...v0.2.46) |
 | **v0.2.45** | 2026-12-29 | **The first minute: a picture opens with no connection, and clearer first steps.** [/open/](/open/) opens a picture with no connection once it has stood open for a moment, as a guest without the Wi-Fi needs it; a secret still opens only on our page that can talk to nobody (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). A picture with a file, given to the page for secrets, is told where it opens. The picture and the page name the same last day. A new page, Do it with your agent, has the words to give to an agent, for each job (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). The page for code says whom it is for and where to send with no account, and the page for when something goes wrong has the faults that people meet most. A letter that is finished comes into sight by itself (issue [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). Portuguese stays Portuguese on the pages for agents and pictures (issues [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/) and [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). Every page that may talk to a server says why (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | [v0.2.45](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.45), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.44...v0.2.45) |
 | **v0.2.44** | 2026-12-28 | **A file inside a picture in two pictures, two more use cases, and true words when a picture does not open.** A file inside a picture can go as two pictures too: the big one with the file, and a small one with its key, for two different chats (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Two more use cases: send a file that only one person can open, and send the result of a security test (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When a picture does not open, the page says why: cut off, too small, ended or for somebody else, and three examples show it (issue [722](https://sovereignwebsite.github.io/Issues__Send/issues/send-722/)). [/open/](/open/) says that the words printed on a picture can be wrong, and that our pictures are opened only at https://send.sgit.ai/. The program for the command line makes and opens with a persona, signs, checks who signed, and reads a JPEG (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). The programs for agents name every kind of picture. The page for agents says how to make our pictures, and in Portuguese there is a page for agents too (issues [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/) and [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). One list of the pages with a policy, for every check (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | [v0.2.44](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.44), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.43...v0.2.44) |
 | **v0.2.43** | 2026-12-28 | **A file in two pictures, several files on one page, and a clearer way to swap keys.** A file can go as two pictures, one with the file and one with its key, to send in two different chats: neither opens it alone (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Several files at once have a page of their own, with drawings that show each step (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When two people swap keys, one thing to do stands first, there is a way on to the next step, and the number to compare opens by itself with a warning (issues [578](https://sovereignwebsite.github.io/Issues__Send/issues/send-578/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). A letter with no key in this browser leads to the backup (issue [577](https://sovereignwebsite.github.io/Issues__Send/issues/send-577/)). "Make my card" works when it is pressed before the page is ready (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). A page to give a guest the Wi-Fi password (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). A program makes and opens our pictures from a command line, for people and agents, with a page that says how (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). [/open/](/open/) tells an agent where to learn how to read a picture, and that page now has the file picture, the band and two more test pictures (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). | [v0.2.43](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.43), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.42...v0.2.43) |
