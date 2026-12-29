@@ -289,11 +289,19 @@ test('with no connection, a secret opens in the frame of the page for secrets, w
 })
 test('with no connection and no frame yet, the note waits and the person is told to open it again once online', async () => {
     const v = await visitor(), { page } = v; await v.context.route('**/secret/', r => r.abort())          // the frame never comes
-    await page.goto(origin + '/open/'); await page.waitForSelector('html[data-readers]', { timeout: WAIT }); await page.waitForTimeout(500); assert.equal(await page.$('#offline-ready'), null, 'it does not say that it is ready'); await v.context.setOffline(true)
+    await page.goto(origin + '/open/'); await page.waitForSelector('html[data-readers]', { timeout: WAIT }); await page.waitForTimeout(500); assert.equal(await page.locator('#offline-ready').count(), 0, 'it does not say that it is ready'); await v.context.setOffline(true)
     await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg'))
     await page.waitForFunction(() => /Open this picture again once you are online/.test(document.querySelector('#progress')?.innerText ?? ''), null, { timeout: WAIT })
     assert.doesNotMatch(await page.innerText('main'), /An old picture, made up/); assert.notEqual(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note waits in the tab')
     await v.context.setOffline(false); await v.context.close()
+})
+test('with the connection gone while the frame gets its code, the page never says that it is ready, and says what to do; when only that code is slow, it is ready a moment later', async () => {
+    const v = await visitor(), { page } = v; await v.context.route('**/assets/secret/secret.mjs', r => r.abort())          // the page of the frame is there, and its code is not
+    await page.goto(origin + '/open/'); await page.waitForSelector('html[data-readers]', { timeout: WAIT }); await page.waitForTimeout(3000); assert.equal(await page.locator('#offline-ready').count(), 0, 'it does not say that it is ready'); await v.context.setOffline(true)
+    await page.setInputFiles('#open-picture', await old('secret-open-alpine.jpg')); await page.waitForFunction(() => /Open this picture again once you are online/.test(document.querySelector('#progress')?.innerText ?? ''), null, { timeout: WAIT }); assert.equal(await page.locator('#secret-frame.shown').count(), 0)
+    await v.context.setOffline(false); await v.context.close()
+    const w = await visitor(); let slow = true; await w.context.route('**/assets/secret/secret.mjs', async r => { await new Promise(ok => setTimeout(ok, 2500)); slow = false; await r.fallback() })
+    await w.page.goto(origin + '/open/'); await w.page.waitForSelector('#offline-ready', { timeout: WAIT }); assert.equal(slow, false, 'ready after its code, and not before'); await w.context.close()
 })
 test('the frame of the page for secrets acts on one signal from its parent only: a message with data, or from another origin, does nothing, and framed by another site it refuses', async () => {
     const v = await visitor(), { page } = v; await page.goto(origin + '/open/'); await page.waitForSelector('html[data-ready=pictures]', { timeout: WAIT })

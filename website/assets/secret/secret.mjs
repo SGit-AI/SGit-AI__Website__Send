@@ -605,7 +605,7 @@ else {
     if (inOpen) addEventListener('message', e => {
         if (e.origin !== location.origin || e.source !== window.parent || e.data !== SIGNAL) return
         const n = takeNote([...FROM, AGAIN]); if (n?.sealed) { pairMark = n.mark ?? null; receive(n.sealed, n.noun); showNote(n.picture) }
-    })
+    }), document.documentElement.dataset.waits = '1'          // its code is here, and it listens: only then does /open/ say that it is ready
     if (!note || location.hash.length > 1) arrive({ focus: false })
     else if (note.noun === AGAIN) { openStart({ focus: false }); say('notice', ONCE_MORE) }
     else { pairMark = note.mark ?? null; receive(note.sealed, note.noun); showNote(note.picture) }          // a secret joined from a pair on /open/ is checked here (#522, security round 174)
