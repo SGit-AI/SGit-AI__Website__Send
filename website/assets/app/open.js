@@ -101,9 +101,11 @@ const SECRET_SIGNAL = 'send.sgit.ai/take-the-note'
     Promise.all([import('./picture-file-look.js'), import('../secret/kinds/index.mjs'), import('../secret/picture.mjs'), import('../secret/carry.mjs'), import('../secret/pair.mjs'), import('../secret/pair-hold.mjs'), import('../secret/file-picture.mjs'), import('./file-key.js'), import('./viewers.js'), import('./photo-said.js'), import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')])          // asked about every file that opens; the viewers that viewers.js loads stay lazy
         .then(([, K]) => K.allHere()).then(() => { document.documentElement.dataset.readers = '1'; return new Promise(ok => {
             const f = h('iframe', { id: 'secret-frame', src: '/secret/', title: 'Our page for secrets', hidden: '' })
-            f.addEventListener('load', () => { let whole = false; try { whole = !!f.contentDocument?.getElementById('read') } catch { /* an error page */ } if (whole) { f.dataset.ready = '1'; ok() } else f.remove() }, { once: true })          // only the page itself counts as ready, never a page of the browser that says it could not load
+            const until = Date.now() + 60000, look = () => { let page = null; try { page = f.contentDocument } catch { /* an error page */ }          // the page itself counts as ready when its code runs, for the page can come and its code not; never a page of the browser that says it could not load
+                if (page?.documentElement.dataset.waits) { f.dataset.ready = '1'; ok() } else if (!page?.getElementById('read') || !page.getElementById('broken')?.hidden || Date.now() > until) f.remove(); else setTimeout(look, 100) }
+            f.addEventListener('load', look, { once: true })
             document.querySelector('main').append(f)
-        }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, 'Ready: this page opens a picture with no connection too.')) }).catch(() => {})
+        }) }).then(() => { document.documentElement.dataset.ready = 'pictures'; $('#progress').after(h('p', { class: 'muted', id: 'offline-ready' }, "Ready: this page opens a picture with no connection too, unless it is for one person's key.")) }).catch(() => {})
 }, 3000))
 /** Online, the page for secrets is loaded. With no connection the hidden frame of it shows the secret, which it takes from the note of this tab; the text is
  *  never shown on this page itself. When the frame is not there, the note waits, and the person is told to open the picture again once online. */
