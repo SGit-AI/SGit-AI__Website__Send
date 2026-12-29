@@ -359,6 +359,9 @@ class Gate:
             if len(named) != len(set(named)): self.fail(f'{rel}: names a module twice')
             if ''.join(re.findall(r'<link rel="modulepreload".*\n', text)) != modules.links(text, read): self.fail(f'{rel}: a line for a module is not as tools/modules.py writes it, with the hash of the pinned release')
             if any(a.startswith(base) for a in named) and 'type="importmap"' not in text[:text.index('rel="modulepreload"')]: self.fail(f'{rel}: names the API before its hashes, or without them')
+        text = read('send/index.html'); at = re.search(r'href="(/r/[0-9a-f]{10}/assets/)app/send\.js"', text)[1]          # what send.js asks for before it imports the page after the sending
+        want = sorted(a[len(at):] for a in set(modules.needed(f'<script type="module" src="{at}app/hand-over.js">', read)) - set(modules.needed(text, read))); told = re.search(r"^const MAKING = '([^']*)'", read(at.lstrip('/') + 'app/send.js'), re.M)[1].split()
+        if told != want: self.fail(f"send.js: MAKING has to be '{' '.join(want)}'")
         for address, most in budget.items():
             text = (WWW / address.strip('/') / 'index.html').read_text(encoding='utf-8')
             files = set(modules.needed(text, read)) | set(re.findall(r'<script[^>]* src="([^"]+)"', text)) | set(re.findall(r'<link rel="stylesheet" href="([^"]+)"', text)) | {m[1] for m in re.finditer(r'<img (?![^>]*loading="lazy")[^>]*src="([^"]+)"', text)}
