@@ -27,7 +27,21 @@ const screen = `<rect x="82" y="22" width="196" height="122" rx="12" fill="#0B28
 const photo = (x, y, rot, k = 1, i = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect width="88" height="76" rx="7" fill="#fff"/><rect x="6" y="6" width="76" height="64" rx="3" fill="${['#8CC7D9', '#F6C27A', '#5E9C93'][i % 3]}"/><circle cx="${[60, 24, 44][i % 3]}" cy="24" r="8" fill="#FFF3D6"/><path d="M6 58c18-18 30-4 42-10s22-10 34 0v19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="${[N, '#134454', R][i % 3]}"/></g>`;
 /** A page to read: a heading, lines, and two points of a list. */
 const leaf = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect width="112" height="140" rx="9" fill="${P}"/><path d="M16 26h58" stroke="${N}" stroke-width="9" stroke-linecap="round"/><g stroke="#9DB4BE" stroke-width="6" stroke-linecap="round"><path d="M16 48h80M16 62h70M36 86h56M36 102h44M16 122h66"/></g><circle cx="20" cy="86" r="5" fill="${A}"/><circle cx="20" cy="102" r="5" fill="${A}"/></g>`;
+/** A page with a price: a heading, lines, and a sum at the end. */
+const price = (x, y, k = 1, rot = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect width="112" height="140" rx="9" fill="${P}"/><path d="M16 26h50" stroke="${N}" stroke-width="9" stroke-linecap="round"/><g stroke="#9DB4BE" stroke-width="6" stroke-linecap="round"><path d="M16 50h40M82 50h14M16 68h48M82 68h14M16 86h34M82 86h14"/></g><rect x="10" y="102" width="92" height="26" rx="6" fill="${A}"/><path d="M20 115h20M66 115h26" stroke="${N}" stroke-width="7" stroke-linecap="round"/></g>`;
+// Dinner card, with the planet of the example on its face.
+export const invitation = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">
+<rect width="156" height="196" rx="15" fill="${P}"/><rect x="6" y="6" width="144" height="184" rx="11" fill="${N}"/>
+<circle cx="78" cy="93" r="37" fill="${A}"/><path d="M44 103Q79 103 113 82A37 37 0 0 1 44 103" fill="${R}"/>
+<ellipse cx="78" cy="93" rx="65" ry="16" transform="rotate(-22 78 93)" stroke="${G}" stroke-width="9" stroke-dasharray="4 2" fill="none"/>
+<path d="M40 37h76M56 156h44M66 166h24" stroke="${P}" stroke-linecap="round" stroke-width="5"/></g>`;
+const plate = x => `<g transform="translate(${x} 122)"><circle r="46" fill="${P}"/><circle r="34" stroke="${G}" stroke-width="3" fill="none"/>
+<path d="M-61 34v-65m-6 0v17q6 8 12 0v-17M61 34v-65l-6 29h6" stroke="${P}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
 export const STEPS = {
+  'send-an-invitation': s => says3(s,
+    l => step(l, plate(89) + plate(271) + invitation(149, 83, .4)),
+    l => step(l, invitation(102, 22)),
+    l => step(l, invitation(35, 26, .93) + arrow(192, 116, 34) + person(289, 182, P, 2.4))),
   'send-a-password': (s) => says3(s, only('logins-words', 0), sent, only('logins-words', 3)),
   'for-one-person': (s) => says3(s,
     (l) => step(l, `${person(74, 178, G, 2.3)}${person(290, 178, P, 2.3)}${open(152, 84, 1.3)}${arrow(150, 178, 56)}`),
@@ -49,6 +63,10 @@ export const STEPS = {
     (l) => step(l, `${sheet(56, 52, -8, 1)}${sheet(146, 36, 5, 1)}${photo(208, 84, 8, 1)}`),
     (l) => step(l, `<g transform="translate(-22 50) scale(.68)">${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('ZIP')}</g>${arrow(180, 116, 26)}${card(234, 32, 4, .66, BRANDS.send, 'A file for you')}`),
     (l) => step(l, `<path d="M96 180v44l40-24z" fill="${P}"/><rect x="86" y="16" width="204" height="190" rx="18" fill="${P}"/>${card(108, 38, 0, .7, BRANDS.send, 'A file for you')}<path d="M250 142V70a11 11 0 0 1 22 0v80a19 19 0 0 1-38 0V84" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round"/>`)),
+  'send-a-quote': (s) => says3(s,          // #888: the price and the photos, one picture, and both on the screen
+    (l) => step(l, `${price(62, 44, 1.05, -5)}${photo(190, 48, 6, 1.05)}${photo(214, 122, -4, 1.05, 1)}`),
+    (l) => step(l, `<path d="M96 180v44l40-24z" fill="${P}"/><rect x="86" y="16" width="204" height="190" rx="18" fill="${P}"/>${card(108, 38, 0, .7, BRANDS.send, 'A file for you')}<path d="M250 142V70a11 11 0 0 1 22 0v80a19 19 0 0 1-38 0V84" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round"/>`),
+    (l) => step(l, `${screen}${price(98, 34, .7)}${photo(186, 34, 0, .56)}${photo(186, 84, 0, .56, 2)}${photo(236, 34, 0, .4, 1)}${person(180, 214, G, 1.7)}`)),
   'send-pictures': (s) => says3(s,
     (l) => step(l, `${photo(76, 58, -10)}${photo(136, 46, 3)}${photo(196, 60, 12)}`),
     (l) => step(l, `${photo(60, 62, -8)}${photo(116, 56, 6)}${lock(224, 92, 1.3)}`),
@@ -80,6 +98,7 @@ export const STEPS = {
 };
 /** One small drawing for each case on /use-cases/. */
 export const SMALL = {
+  'send-an-invitation': l => step(l, plate(89) + plate(271) + invitation(149, 83, .4)),
   'send-a-password': only('logins-words', 1),
   'for-one-person': (l) => STEPS['for-one-person'](['', '', '']) [2].replace('A drawing: .', l),
   'ask-for-a-secret': (l) => STEPS['ask-for-a-secret'](['', '', ''])[0].replace('A drawing: .', l),
@@ -94,6 +113,7 @@ export const SMALL = {
   'file-for-one-person': (l) => step(l, `${sheet(58, 46, -5, 1.05)}${lock(126, 108, 1.1)}<path d="M184 116h42" stroke="${P}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>${person(284, 172, P, 2.4)}${key(222, 146, .75)}`),
   'security-report': (l) => step(l, `${report(76, 34, -4, .98)}${cells(196, 46, 9, 10, 12, 9, SQ, .1)}${lock(228, 82, 1.2)}`),
   'give-access': (l) => step(l, `<g transform="rotate(-4 130 100)"><path fill="#0B2836" d="M62 34h136a10 10 0 0 1 10 10v22a9 9 0 0 0 0 18v62a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V84a9 9 0 0 0 0-18V44a10 10 0 0 1 10-10z"/><path d="M66 75h128" stroke="${P}" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="68" y="60" font-size="15" font-weight="800" fill="${P}">Access key</text>${key(72, 98, 1.75)}</g>${arrow(224, 104, 24)}${person(300, 180, P, 2.2)}`),
+  'send-a-quote': (l) => STEPS['send-a-quote'](['', '', ''])[0].replace('A drawing: .', l),
   'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('ZIP')}`),
   'report-from-an-agent': (l) => OLD.agents(['', '', '', l])[3],
 };

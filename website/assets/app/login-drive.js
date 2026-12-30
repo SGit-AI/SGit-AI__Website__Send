@@ -41,7 +41,8 @@ async function drivePart(account) {
     const toDrive = async () => { try {
         tell('Putting it in your Google Drive…', 'ok'); const t = await driveTools(), mine = await mineNow(t, account)
         const name = `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${mine.made.slice(0, 10)}.txt`
-        setDrive(account.id, await t.D.keepInDrive({ send: t.send, google: t.google, mine, name })); await draw({ said: `Kept in your Google Drive too. On another device, choose "${TO_DRIVE}" on the first page of your persona.` })
+        setDrive(account.id, await t.D.keepInDrive({ send: t.send, google: t.google, mine, name })); await draw({ said: `Kept in your Google Drive too. On another device, choose "${TO_DRIVE}" on the first page of your persona.` }); if ((await keysIn(account.keys)).some(k => k.before)) box.querySelector('#drive-says')?.append(' ', 'Your key from before is not in it: it stays in this browser only.')          // #843 B: never in Drive (security)
+        import('./badge-keep.js').then(m => m.earn('key-holder')).catch(() => {})          // kept in Drive, the key would outlive this browser: Key holder (the conductor)
     } catch (e) { tell(e.message) } }
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); const t = await driveTools(), r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })

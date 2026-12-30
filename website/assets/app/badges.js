@@ -10,7 +10,7 @@ export const BADGES = [
         lines: ['M14 22l10-8 10 8v12H14z', 'M14 22l10 7 10-7'] },
     { id: 'five-secrets', name: 'Five secrets', did: 'You encrypted five secrets, and not all in one minute.', how: 'Encrypt five secrets, not all in one minute, on', at: ['/send/', 'Send'],
         dots: [[17, 17], [31, 17], [24, 24], [17, 31], [31, 31]] },
-    { id: 'key-holder', name: 'Key holder', did: 'You have your own key, and a backup of it.', how: 'Make your key and save the backup. Bringing it back from a backup counts too. It is under', at: ['#yours', 'Your key'],
+    { id: 'key-holder', name: 'Key holder', did: 'You have your own key, and it would outlive this browser.', how: 'Make your key and save your persona as a file, or keep it in Google Drive. Bringing a key back from a backup counts too. It is under', at: ['#yours', 'Your key'],
         lines: ['M13 24a5 5 0 1 0 10 0a5 5 0 1 0-10 0', 'M23 24h12v5', 'M30 24v4'] },
     { id: 'for-one-person', name: 'For one person', did: 'You encrypted something for the key of somebody else.', how: 'Choose "One person, with their key" on', at: ['/send/', 'Send'],
         lines: ['M20 17.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M15 34c0-6 4-9 9-9s9 3 9 9z'] },

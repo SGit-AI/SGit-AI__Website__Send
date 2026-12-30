@@ -2,7 +2,7 @@
 
 > Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
 
-*Source: <https://send.sgit.ai/use-cases/several-files/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/several-files/> · send.sgit.ai v0.2.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,7 +19,7 @@ Free. Anyone with the picture can open it by default.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
-1. Press `Choose a file` and select several files at once. For a folder, use `or a folder` where available. You can also drop the files together.
+1. Press `Choose files` and select several files at once. For a folder, use `or a folder` where available. You can also drop the files together.
 2. Your browser makes one zip. Open `What is in it` to check the first 200 names. You can send up to 2,000 files together. If you missed a file, use `Change` and choose the full set again.
 3. The limit applies to the finished zip. Choose `In a picture` for up to 20 MB without an account. For up to 100 MB you can use your own Google Drive after signing in. If the zip is larger, send fewer files at a time.
 4. Anyone with the picture can open it by default. To send to one person, choose that option under `More choices` before sending.
@@ -78,7 +78,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
+[*The next use case***Send a quote with photos**The price and the photos stay together. The customer opens one picture and sees them side by side.](/use-cases/send-a-quote/)
 
 - **More choices**
 See how a folder opens before sending your own.

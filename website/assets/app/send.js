@@ -6,6 +6,7 @@
  * The form is website/parts/send.html. A page can set it up for one job (issue 303), in the attributes of the box around it, .job:
  *   data-what="secret"  data-who="person"  data-to="to.…"  data-text="..."     what is chosen, for whom, and what stands in the box
  *                                    data-who="open" stays the first choice when the way changes, where any other page takes a passphrase for a file in a picture
+ *   data-way="picture"             the way that is chosen first for a file, on a page that says "no account" (#888)
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
@@ -33,7 +34,7 @@ const el = {
     result: $('#result'), token: $('#token-notice'), free: $('#free-note'), expires: $('#expires'), secret: $('#secret-text'), secretSays: $('#secret-says'), count: $('#secret-count'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
 }
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]'), pictureWay = $('input[name=where][value=picture]')
-const FIRST_WAY = 'google'          // or 'picture'
+const FIRST_WAY = job.way ?? 'google'          // or 'picture'
 let files = []
 { const before = globalThis.sendHalf; globalThis.sendHalf = () => (files.length && !document.querySelector('#sent-note') ? 'A file is chosen, and not sent yet.' : '') || before?.() || '' }          // the menu of the personas asks before it changes this tab (#665)
 let wayBefore = null          // how files went before an example was tried: a real file goes that way again

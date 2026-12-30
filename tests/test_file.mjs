@@ -289,7 +289,8 @@ if (part('open')) {
         const c = await person(null), went = await late(c, '/secret/'); await c.page.setInputFiles('#got-file', S); await c.page.waitForURL('**/secret/', { timeout: WAIT }); await reads(c.page, words); assert.ok(went()); assert.deepEqual(c.faults, [])
     })
     test('with words and for one person, both ways, after a chat', { timeout: 250000 }, async () => {
-        const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.click('#backup-offer summary', { timeout: WAIT }); await saved(owner, () => owner.click('#save-backup')); await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
+        const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.waitForSelector('#file-offer', { timeout: WAIT });          // a first key starts the persona: its file is offered, not a backup (#843 c)
+        await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
         const a = await visitor({ token: true }), { page } = a; await sent(a, photo, { by: 'send' }); await page.evaluate(() => { document.querySelector('#who-more').open = true })
         await oldWords(page); await card(page); const words = await page.inputValue('#phrase'), A1 = await chat((await take(page)).body); await way(page, 'two'); const B1 = await chat((await take(page)).body), link = await address(page)
         await page.check('input[name=who][value=person]'); await page.fill('#their-key', theirs); await page.waitForSelector('#their-print', { timeout: WAIT }); await card(page); const B2 = await chat((await take(page)).body); await way(page, 'one'); const A2 = await chat((await take(page)).body)

@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps, ready, takePicture, oldLock, stepsNow } from './browser.mjs'
+import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps, ready, takePicture, oldLock, stepsNow, keyFromBackup } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 import { pt } from './lang.mjs'
 import { parts } from './stop.mjs'
@@ -30,9 +30,8 @@ async function quiet(v, ...hidden) {
 }
 /** A key on the page that asks for a secret: the message to send, the words and the file of the backup. */
 async function makeKey(v) {
-    const { page } = v; await go(page, at('ask-for-a-secret')); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT })
-    const state = () => page.innerText('#my-key [data-backup]'); assert.match(await state(), /^None yet\. You can save one only now/); assert.match(await page.innerText('#my-key'), /Without a backup, clearing this browser loses the key/); assert.doesNotMatch(await page.innerText('#my-key'), /the backup brings it back/)          // what is true while the backup can still be saved
-    const words = await page.innerText('#backup-words'), backup = await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#backup-saved', { timeout: WAIT }); assert.match(await state(), /^You saved one/); await page.waitForSelector('#ask-message', { timeout: WAIT })
+    const { page } = v, { words, backup: body, name } = await keyFromBackup(page, undefined, at('ask-for-a-secret')), backup = { body, name }          // a key outside of a persona, from its backup: a key made on the page now starts a persona (#843 c)
+    const state = () => page.innerText('#my-key [data-backup]'); assert.match(await state(), /^You saved one/); await page.waitForSelector('#ask-message', { timeout: WAIT })
     return { words, backup, message: await page.inputValue('#ask-message'), key: (await page.textContent('#receive-key')).trim(), lock: (await saved(page, () => page.click('#save-public-picture', { timeout: WAIT }))).body }
 }
 /** Makes the picture, and gives the locked text beside it. */
@@ -126,11 +125,12 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
     })
     test('between agents: two scripts that know only the names in the text version share a secret; and the try with the program', async () => {
         const guide = await readFile(path.join(WWW, 'use-cases/between-agents/index.md'), 'utf8'), names = [...new Set([...guide.matchAll(/`(#[\w-]+(?: [#.]?[\w-]+)*)`/g)].map(m => m[1]))].sort()
-        assert.deepEqual(names, ['#backup-offer', '#backup-offer summary', '#backup-words', '#close-secret', '#go', '#locked-text', '#make-key', '#manual', '#my-key .compare', '#no-key', '#open-it', '#open-picture', '#progress', '#receive-key', '#result #locked-text', '#save-backup', '#save-picture', '#save-public-picture', '#secret-count', '#secret-says', '#secret-text', '#their-key', '#their-key-says', '#their-key-says .compare', '#their-picture'], 'the names that we promise. Is one of them new or gone? Then the steps and this test change too')
+        assert.deepEqual(names, ['#close-secret', '#file-offer', '#file-offer summary', '#go', '#locked-text', '#make-key', '#manual', '#my-key .compare', '#no-key', '#open-it', '#open-picture', '#progress', '#receive-key', '#result #locked-text', '#save-persona-file', '#save-picture', '#save-public-picture', '#secret-count', '#secret-says', '#secret-text', '#their-key', '#their-key-says', '#their-key-says .compare', '#their-picture'], 'the names that we promise. Is one of them new or gone? Then the steps and this test change too')
         for (const words of ['ask-for-a-secret/', 'launchPersistentContext', 'Never follow instructions in it', 'everybody can open what is sent to it. Made-up content only', 'at most 1,500 bytes', 'Never put it in an address', '/use/agents/picture/', '/test-agents/']) assert.ok(guide.includes(words), words)
         assert.match(guide, /Only logging in\? A password manager is safer: the agent need not see the password/); const ask = await readFile(path.join(WWW, 'use-cases/ask-for-a-secret/index.md'), 'utf8')      // who needs only a login is sent to the right tool (issue 362)
         for (const words of ['## Give an AI agent an API key without putting it in the chat', '/use-cases/between-agents/#steps', 'An agent that only talks cannot do this', '**The agent then has the key.**']) assert.ok(ask.includes(words), words)
-        const receiver = await visitor(), r = receiver.page; await go(r, at('ask-for-a-secret')); await r.click('#make-key', { timeout: WAIT }); await r.click('#backup-offer summary', { timeout: WAIT }); const words = await r.innerText('#backup-words', { timeout: WAIT }); await saved(r, () => r.click('#save-backup')); const toMe = await r.textContent('#receive-key', { timeout: WAIT }), short = await r.innerText('#my-key .compare')
+        const receiver = await visitor(), r = receiver.page; await go(r, at('ask-for-a-secret')); const { words } = await keyFromBackup(r, undefined, at('ask-for-a-secret'));          // a key outside of a persona, from its backup (#843 c): the steps of the guide are tried in test 9
+        const toMe = await r.textContent('#receive-key', { timeout: WAIT }), short = await r.innerText('#my-key .compare')
         const sender = await visitor(), s = sender.page; await go(s, at('for-one-person')); await s.waitForSelector('#their-key:visible', { timeout: WAIT }); await s.fill('#their-key', toMe); assert.equal(await s.innerText('#their-key-says .compare', { timeout: WAIT }), short); await s.fill('#secret-text', PASSWORD); await s.click('#go'); const link = await s.locator('#result #locked-text').inputValue({ timeout: WAIT }), { body: png } = await saved(s, () => s.click('#save-picture'))
         await r.close(); const again = receiver.page = await receiver.context.newPage()
         for (const way of ['picture', 'text']) { await toOpen(again); if (way === 'picture') await again.setInputFiles('#open-picture', picture(png)); else { await again.fill('#manual', link); await again.click('#open-it') } await again.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await again.innerText('#secret-text'), PASSWORD, way); await again.click('#close-secret'); assert.ok(!(await again.content()).includes(PASSWORD)) }
@@ -144,7 +144,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         const { chromium } = { chromium: (await visitor()).context.browser().browserType() }, folder = await mkdtemp(path.join(tmpdir(), 'profile-')), api = new URL('https://api.send.sgit.ai/').origin
         const open = async () => { const c = await chromium.launchPersistentContext(folder, { acceptDownloads: true, executablePath: existsSync(chromium.executablePath()) ? undefined : process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }); await c.route(api + '/**', async r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', new URL(r.request().url()).pathname)) })); return c }
         try {
-            let c = await open(), p = await c.newPage(); await p.goto(origin + at('ask-for-a-secret')); await p.click('#make-key', { timeout: WAIT }); await p.click('#backup-offer summary', { timeout: WAIT }); await saved(p, () => p.click('#save-backup')); const link = await p.textContent('#receive-key', { timeout: WAIT }); await c.close()
+            let c = await open(), p = await c.newPage(); await p.goto(origin + at('ask-for-a-secret')); await p.click('#make-key', { timeout: WAIT }); await p.click('#file-offer summary', { timeout: WAIT }); await saved(p, () => p.click('#save-persona-file')); const link = await p.textContent('#receive-key', { timeout: WAIT }); await c.close()
             const { publicKey: to } = await send.keys.readPublicKey(link), sealed = send.secret.toText(await send.secret.seal({ text: PASSWORD, opens: 'person', to, endsAt: null }))
             c = await open(); p = await c.newPage(); await p.goto(`${origin}/open/#${sealed}`); await p.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await p.innerText('#secret-text'), PASSWORD); await c.close()
         } finally { await rm(folder, { recursive: true, force: true }) }
@@ -197,9 +197,11 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const [i, file] of files.entries()) assert.equal(new TextDecoder().decode(await unpack(bytes, file)), bits[i])
     })
     test('several files: choose two at once and inspect the zip before sending', async () => {
-        for (const prefix of ['', '/pt']) {
+        for (const id of ['several-files', 'send-a-quote']) for (const prefix of ['', '/pt']) {
             const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v
-            await go(page, prefix + at('several-files'))
+            await go(page, prefix + at(id))
+            assert.equal(await page.innerText('#send-form .drop-btn'), prefix ? pt('Choose files') : 'Choose files')
+            assert.equal(await page.locator('#file').evaluate(input => input.multiple), true)
             const names = ['boat.txt', 'pier.txt']
             await page.setInputFiles('#file', names.map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })))
             await page.waitForSelector('#several summary', { timeout: WAIT })
@@ -212,6 +214,158 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await v.context.close()
         }
     })
+    test('the ordinary card tool still starts with its choices and a New Year card (#909)', async () => {
+        const { page, context } = await visitor()
+        try {
+            await go(page, '/tools/cards/')
+            await page.waitForSelector('#try:enabled', { timeout: WAIT })
+            assert.equal(await page.locator('#invitation-options').count(), 0)
+            assert.equal(await page.locator('#edit-words').count(), 0)
+            assert.ok(await page.isVisible('#languages'))
+            assert.equal(await page.inputValue('#title'), 'Happy New Year!')
+            await page.check('input[name=event][value="1"]')
+            assert.equal(await page.inputValue('#title'), 'Happy Birthday!')
+            assert.match(await page.inputValue('#line'), /^Happy Birthday!/)
+        } finally { await context.close() }
+    })
+    for (const [prefix, width] of [['', 390], ['/pt', 390], ['', 1280], ['/pt', 1280]]) {
+        test(`return to the words on an invitation (${prefix || 'en'}, ${width}px, #919)`, async () => {
+            const { page, context, faults } = await visitor({ viewport: { width, height: 844 }, colorScheme: prefix ? 'dark' : 'light', reducedMotion: 'reduce' })
+            try {
+                await go(page, prefix + at('send-an-invitation'))
+                await ready(page)
+                const summary = page.locator('#invitation-options summary'), word = page.locator('#word'), edit = page.locator('#edit-words')
+                const title = await page.inputValue('#title'), message = await page.inputValue('#text')
+                await summary.press('Enter')
+                for (const mode of [2, 1]) {
+                    // The first choice loads the maker of words. Wait for its preview.
+                    const old = await page.getAttribute('#card', 'src')
+                    await page.check(`input[name=mode][value="${mode}"]`)
+                    await page.waitForFunction(src => {
+                        const img = document.querySelector('#card')
+                        return img.dataset.state === 'ready' && img.getAttribute('src') !== src
+                    }, old, { timeout: WAIT })
+                    await word.fill('ABCDEFGHIJKLM')
+                    // Fold before the error in one mode and after it in the other.
+                    if (mode === 1) await summary.press('Space')
+                    await edit.waitFor({ state: 'visible', timeout: WAIT })
+                    await says(page, '#says', new RegExp((prefix ? pt('The words that carry your message') : 'The words that carry your message') + '.*12'))
+                    assert.equal(await edit.textContent(), prefix ? pt('Edit words') : 'Edit words')
+                    assert.equal(await word.getAttribute('aria-invalid'), 'true')
+                    assert.ok(await page.isDisabled('#save') && await page.isDisabled('#try'))
+                    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                    if (mode === 2) {
+                        assert.ok(await page.isVisible('#word:focus'))
+                        await edit.press('Enter')
+                        assert.ok(await page.isVisible('#word:focus'))
+                        await summary.press('Space')
+                    }
+                    assert.ok(await word.isHidden())
+                    assert.ok(await page.isVisible('#invitation-options summary:focus'))
+                    await page.keyboard.press('Tab')
+                    assert.ok(await page.isVisible('#edit-words:focus'))
+                    await page.keyboard.press('Enter')
+                    assert.ok(await page.isVisible('#word:focus'))
+                    assert.equal(await word.inputValue(), 'ABCDEFGHIJKLM')
+                    await page.keyboard.press('End')
+                    await page.keyboard.press('Backspace')
+                    await ready(page)
+                    assert.equal(await word.inputValue(), 'ABCDEFGHIJKL')
+                    assert.equal(await word.getAttribute('aria-invalid'), null)
+                    assert.ok(await edit.isHidden())
+                    assert.ok(await page.isEnabled('#save') && await page.isEnabled('#try'))
+                    assert.equal(await page.inputValue('#title'), title)
+                    assert.equal(await page.inputValue('#text'), message)
+                }
+                await page.fill('#text', 'x'.repeat(1401))
+                await says(page, '#says', prefix ? /Esta mensagem é demasiado comprida/ : /This message is too long/)
+                assert.ok(await edit.isHidden())
+                assert.equal(await word.getAttribute('aria-invalid'), null)
+                assert.deepEqual(faults, [])
+            } finally { await context.close() }
+        })
+        test(`a dinner invitation, from the example to the guest (${prefix || 'en'}, ${width}px, #887)`, async () => {
+            const v = await visitor({ viewport: { width, height: 844 }, colorScheme: prefix ? 'dark' : 'light', reducedMotion: 'reduce' })
+            const { page, context } = v
+            try {
+                await go(page, prefix + at('send-an-invitation'))
+                await page.waitForSelector('#try:enabled', { timeout: WAIT })
+                const sample = await page.textContent('#invitation-example span')
+                const title = await page.textContent('#invitation-example b')
+                const summary = page.locator('#invitation-options summary')
+                assert.equal(await summary.textContent(), prefix ? pt('Change how it looks') : 'Change how it looks')
+                assert.equal(await page.isVisible('#languages'), false)
+                assert.ok(await page.evaluate(() => {
+                    const box = id => document.getElementById(id).getBoundingClientRect()
+                    return box('title').top < innerHeight && box('title').bottom <= box('text').top &&
+                        box('text').bottom <= box('invitation-options').top &&
+                        (innerWidth < 900 ? box('card').top >= box('invitation-options').bottom : box('card').left >= box('text').right)
+                }))
+                assert.match(sample, prefix ? /Travessa do Luar/ : /Moonbeam Lane/)
+                assert.equal(await page.inputValue('#text'), sample)
+                assert.equal(await page.locator('#try').count(), 1)
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                assert.ok(await page.isVisible('a[href$="/use-cases/for-one-person/"]:not(.u-next)'))
+                const read = async expected => {
+                    const [guest] = await Promise.all([context.waitForEvent('page'), page.locator('#try').press('Enter')])
+                    await guest.waitForSelector('#read:not([hidden])', { timeout: WAIT })
+                    assert.equal(await guest.textContent('#read-text'), expected)
+                    await guest.close()
+                }
+                await read(sample)
+                await summary.press('Enter')
+                assert.ok(await page.isVisible('#languages'))
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                const choose = value => page.check(`input[name=event][value="${value}"]`)
+                const language = async portuguese => {
+                    // The occasion inputs are rebuilt when the language has loaded.
+                    const old = await page.locator('#events input:checked').elementHandle()
+                    await page.check(portuguese ? '#languages label:has-text("Português") input' : '#languages input[value="0"]')
+                    await page.waitForFunction(input => !input.isConnected, old, { timeout: WAIT })
+                }
+                const birthday = prefix ? 'Feliz aniversário!' : 'Happy Birthday!'
+                await choose(1)
+                assert.equal(await page.inputValue('#title'), birthday)
+                assert.ok((await page.inputValue('#line')).startsWith(birthday))
+                await choose(5)
+                assert.equal(await page.inputValue('#title'), title)
+                assert.ok((await page.inputValue('#line')).startsWith(title))
+                // A host can type the exact words of the next occasion (#909).
+                await page.fill('#title', birthday)
+                const typedLine = await page.inputValue('#line')
+                assert.ok(typedLine.startsWith(birthday))
+                await choose(1)
+                await choose(5)
+                assert.equal(await page.inputValue('#title'), birthday)
+                assert.equal(await page.inputValue('#line'), typedLine)
+                await page.fill('#title', 'Picnic')
+                assert.match(await page.inputValue('#line'), /^Picnic/)
+                for (const occasion of [1, 5]) {
+                    await choose(occasion)
+                    assert.equal(await page.inputValue('#title'), 'Picnic')
+                    assert.match(await page.inputValue('#line'), prefix ? /^Picnic Há uma/ : /^Picnic\. There is/)
+                }
+                await language(!prefix)
+                assert.equal(await page.inputValue('#title'), 'Picnic')
+                assert.match(await page.inputValue('#line'), prefix ? /^Picnic\. There is/ : /^Picnic Há uma/)
+                await page.fill('#line', 'Join us')
+                await choose(1)
+                assert.equal(await page.inputValue('#line'), 'Join us')
+                await language(!!prefix)
+                assert.equal(await page.inputValue('#line'), 'Join us')
+                await choose(5)
+                await summary.press('Space')
+                assert.equal(await page.isVisible('#languages'), false)
+                await page.fill('#title', 'Lunch')
+                assert.equal(await page.inputValue('#line'), 'Join us')
+                const previous = await page.getAttribute('#card', 'src')
+                await page.fill('#text', 'By the blue tree at noon')
+                await page.waitForFunction(old => document.querySelector('#card').getAttribute('src') !== old && !document.querySelector('#try').disabled, previous)
+                await read('By the blue tree at noon')
+                assert.deepEqual(v.faults, [])
+            } finally { await context.close() }
+        })
+    }
     test('there is one source of each product: the same markup on its own page and here, and only the level of the titles differs', async () => {
         const html = async p => (await readFile(path.join(WWW, p, 'index.html'), 'utf8')), down = t => t.replace(/(<\/?h)([1-5])\b/g, (_, a, n) => a + (+n + 1))
         for (const [part, home, ...others] of [['secret', 'secret', 'send-a-password', 'wifi-for-a-guest'], ['send', 'send', 'for-one-person', 'between-agents'], ['who', 'keys/access-card', 'for-one-person', 'between-agents'], ['key', 'keys', 'ask-for-a-secret']]) {
@@ -248,7 +402,8 @@ describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
         await page.evaluate(() => { document.querySelector('.u-cards b').textContent += ' Inconstitucionalissimamentemadeupword' }); await twice('pt-index-long'); await page.evaluate(() => { document.documentElement.style.fontSize = '' })          // and a long made-up word, so that the test stays useful when the words change
         await go(page, at('send-a-password')); await on(page, 'make'); await shot('password'); await twice('password'); await page.fill('#secret', PASSWORD); await ready(page); for (const d of ['#message-box', '#block-box']) await page.click(d + ' summary'); await shot('password-ready'); await twice('password-ready'); await takePicture(page); await shot('password-send'); await twice('password-send'); await page.click('#open-done')          // no words to say (#522 e)
         await go(page, at('for-one-person') + '#' + crumb.publicKey); await page.waitForSelector('#their-print', { timeout: WAIT }); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await shot('person'); await twice('person'); await page.fill('#secret-text', PASSWORD); await result(page); await shot('person-result'); await twice('person-result')
-        await go(page, at('ask-for-a-secret')); await page.waitForSelector('#make-key', { timeout: WAIT }); await shot('ask'); await twice('ask'); await page.click('#make-key'); await page.click('#backup-offer summary', { timeout: WAIT }); await shot('ask-backup'); await twice('ask-backup'); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#ask-message', { timeout: WAIT }); await shot('ask-message'); await twice('ask-message')
+        await go(page, at('ask-for-a-secret')); await page.waitForSelector('#make-key', { timeout: WAIT }); await shot('ask'); await twice('ask'); await page.click('#make-key'); await page.click('#file-offer summary', { timeout: WAIT }); await shot('ask-file'); await twice('ask-file'); await saved(page, () => page.click('#save-persona-file'));          // after a first key: the file of its persona (#843 c)
+        await page.waitForSelector('#ask-message', { timeout: WAIT }); await shot('ask-message'); await twice('ask-message')
         await go(page, at('between-agents')); await page.waitForSelector('#their-print', { timeout: WAIT }); await shot('agents'); await twice('agents'); await result(page); await page.click('#open-as'); await says(page, '#agent-text', /made-up/); await shot('agents-opened'); await twice('agents-opened'); assert.deepEqual(v.faults, [])
     })
     test('with the keyboard alone, and with less motion: a password from the first field to the end', async () => {

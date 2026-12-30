@@ -16,3 +16,9 @@
 .c-try { border-top: 1px solid var(--sg-border); padding-top: var(--sg-sp-4); }
 .c-try .t-label { margin: 0 0 var(--sg-sp-2); }
 .t #word { min-height: 0; }          /* one line for a word, and three for words alone: the rows say it */
+/* The invitation sits on the dark background of a use case. */
+#invitation .t-card { color: var(--sg-text); }
+#invitation .t { margin: auto; padding: 0; gap: 16px; }
+#invitation-options summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
+#invitation-options summary:focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+#invitation-options > :is(fieldset, #word-box) { margin-top: 16px; }

@@ -187,9 +187,30 @@
     "local": { "pt": "/assets/preview-pt.jpg" },
     "width": 1200,
     "height": 630,
-    "alt": "Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly."
+    "alt": "Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper."
   },
   "previews": [
+    {
+      "pages": ["/about/reality/"],
+      "image": "/assets/preview-reality.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "What can I do today? SGit Send groups its features into Works today, On trial and Not there."
+    },
+    {
+      "pages": ["/use-cases/send-an-invitation/"],
+      "image": "/assets/preview-invitation.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "A dinner table set for two, with a card showing Saturn between the plates."
+    },
+    {
+      "pages": ["/use-cases/send-a-quote/"],
+      "image": "/assets/preview-quote.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "A made-up quote for a kitchen: a list of prices with 7,200 at the end, and drawings of the kitchen in green and in blue."
+    },
     {
       "pages": [
         "/learn/letters/"

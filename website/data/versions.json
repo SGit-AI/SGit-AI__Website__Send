@@ -7,11 +7,18 @@
   },
   "versions": [
     {
+      "version": "v0.2.59",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "Your key from before comes along, and pages for a quote and an invitation",
+      "notes": "Welcome back brings in your own key from before together with your contacts, after asking if they are yours: it is moved and checked first, and it stays in this browser (issues 605 and 843). The first key that you make belongs to your persona from its first moment, with the name that you type (issue 843). The way to send something without a persona is on the first screen (issue 210). A page for sending a quote: the price and the photos in one picture, and when a chat is enough (issue 888). A page for an invitation: your words first, and the looks folded below (issue 887). Where several files go together the button says Choose files (issue 303). The line about your own key is shorter (issue 843). The preview of a link to Send, and that of What works today, are new (issue 224). The counting says in one word if there was any input by hand, to tell people from programs; the page about counting explains it (issue 206)."
+    },
+    {
       "version": "v0.2.58",
       "date": "2026-12-30",
       "kind": "fix",
       "title": "Your key from before stays the one that opens your letters",
-      "notes": "In v0.2.57 the page of the persona offered to bring in what this browser has from before. The contacts came, and one's own key did not, so letters to that key were refused until one signed out. A browser that has a key of its own from before is not led there any more (issue 843). Where a letter is refused in a persona and there is a key from before, the page says so, and how to open the letter (issue 843). Nothing was lost."
+      "notes": "In v0.2.57 the page of the persona offered to bring in what this browser has from before. The contacts came, and one's own key did not, so letters to that key were refused until one signed out. A browser that has a key of its own from before is not led there any more (issue 843). Where a letter, a message or a file is for that key and one is in a persona, the page says so, and how to open it (issues 843 and 605). Nothing was lost."
     },
     {
       "version": "v0.2.57",

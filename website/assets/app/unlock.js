@@ -64,11 +64,16 @@ function withPassphrase({ send, box, noun, open }) {
     })
 }
 
+/** In a persona: whether the key that this needs is one of this browser's own from before personas, which stays outside of them. */
+const outside = to => import('./identity-store.mjs').then(m => m.keysIn('send.sgit.ai.keys')).then(l => l.some(k => k.fingerprint === to), () => false)
 async function withKey({ send, box, sealed, noun, open, to }) {
     const entry = await myKeys.get(to)
     if (entry) return { got: await open({ privateKey: entry.privateKey }), asked: false }
     const acct = accountNow(), inAcct = acct?.keys && await (await import('./open-sealed.js')).openSealed({ storage: acct.storage, box, noun, to, open })          // #507: the sealed key of an account
     if (inAcct) return inAcct
+    if (acct && await outside(to)) return new Promise(() => box.replaceChildren(h('div', { class: 'sg-warn', id: 'key-before' },          // the page must not say that this key is not here (#843)
+        h('p', {}, h('strong', {}, 'This is for your key from before. It is in this browser, outside of your persona.')),
+        h('p', {}, 'Sign out on the page of your persona, and open it again. Nothing is lost.', ' ', h('a', { href: (/^pt/.test(document.documentElement.lang) ? '/pt' : '') + '/login/', id: 'key-before-way' }, 'The page of your persona')))))
     const theirs = await contacts.get(to).catch(() => null), agent = testAgent(to), { asAgent, bothSides, onlyLocked, lockedFile } = agent ? await import('./as-agent.js') : {}          // only for a test agent, so it comes when it is needed
     return new Promise((ok, no) => {
         const place = h('div', { class: 'restore' })          // a test agent has no backup to bring back
