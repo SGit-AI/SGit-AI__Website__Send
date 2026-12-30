@@ -157,6 +157,8 @@ describe('words and files in one zip, for one person (#844)', () => {
         await page.check('input[name=who][value=person]'); await page.waitForSelector('#with-files-note', { state: 'hidden', timeout: WAIT }); assert.ok(await page.isVisible('#add-file')); assert.equal(await page.innerText('#go'), 'Make the picture')
         for (const width of [320, 390, 1280]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`); assert.ok(await page.evaluate(() => [...document.querySelectorAll('#added-files .btn')].every(b => b.getBoundingClientRect().height >= 44)), `${width}: large enough to press`); await noFault(page, `with-files-${width}`); await look(page, `with-files-${width}`) }
         await page.click('#go'); await page.waitForSelector('#give-save', { state: 'attached', timeout: WAIT })
+        await page.waitForFunction(() => (JSON.parse(localStorage.getItem('send.sgit.ai.credit') || '{}').list ?? []).length > 0, null, { timeout: WAIT }); await page.waitForTimeout(300)
+        assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.credit')).list.map(x => x.kind)), ['file'], 'the words with the files are one thing sent (credit.mjs)')
         assert.equal(await page.innerText('#sent-name'), 'Your words and 2 files are encrypted, and in this picture.'); assert.ok(!(await page.innerText('#result')).includes('words-and-files.zip'), 'no name that the person never gave')
         if (!await page.isVisible('#give-save')) await page.locator('.give-steps li', { has: page.locator('#give-save') }).locator('.step-title').click()
         const pic = (await saved(page, () => page.click('#give-save'))).body

@@ -14,6 +14,7 @@
  "Four small pictures side by side: a list of prices with 7,200 at the end, and a drawing of the same kitchen in green, in blue and in orange.": "Quatro imagens pequenas lado a lado: uma lista de preços com 7200 no fim, e um desenho da mesma cozinha em verde, em azul e em cor de laranja.",
  "Here is the quote for your kitchen, with three drawings. Save this picture, then open it here:": "Aqui tens o orçamento para a tua cozinha, com três desenhos. Guarda esta imagem e depois abre-a aqui:",
  "Make a new picture, and say in the chat that it takes the place of the first. The first one still opens: a picture that you sent cannot be taken back.": "Faz uma imagem nova, e diz no chat que substitui a primeira. A primeira continua a abrir: uma imagem que já enviaste não se pode retirar.",
+ "No account, for you or for them.": "Sem conta, nem para ti nem para a outra pessoa.",
  "Often the chat made it smaller. Send it once more, as a document or a file, and not as a photo.": "Muitas vezes foi o chat que a reduziu. Envia-a outra vez, como documento ou ficheiro, e não como fotografia.",
  "Send a quote with photos in one picture": "Enviar um orçamento com fotografias numa só imagem",
  "Send a quote with photos in one picture, send.sgit.ai": "Enviar um orçamento com fotografias numa só imagem, send.sgit.ai",
@@ -26,7 +27,7 @@
  "They answer in the chat": "Responde no chat",
  "They see all of it": "Vê tudo",
  "They see the price and the photos": "O cliente vê o preço e as fotografias",
- "We cannot read the price or the photos. With a picture, nothing leaves this browser until you send it. More than 20 MB, up to 100, goes through your own Google Drive.": "Não conseguimos ler o preço nem as fotografias. Com uma imagem, nada sai deste navegador até a enviares. Mais de 20 MB, até 100, vai pelo teu próprio Google Drive.",
+ "Up to 20 MB, all together, fit in a picture. Attach it as a document: as a photo, what is inside is lost. More, up to 100 MB, goes through your own Google Drive. We cannot read the price or the photos.": "Até 20 MB, tudo junto, cabem numa imagem. Anexa-a como documento: como fotografia, perde-se o que tem dentro. Mais, até 100 MB, vai pelo teu próprio Google Drive. Não conseguimos ler o preço nem as fotografias.",
  "What if the price changes?": "E se o preço mudar?",
  "What your customer does": "O que o teu cliente faz",
  "What your customer sees: a made-up quote, opened on our page.": "O que o teu cliente vê: um orçamento inventado, aberto na nossa página. Está em inglês.",
@@ -36,6 +37,5 @@
  "You choose the price and the photos": "Escolhes o preço e as fotografias",
  "You get one picture": "Recebes uma só imagem",
  "Your browser encrypts them together. Save the picture, and attach it in the chat as a document.": "O teu navegador encripta tudo junto. Guarda a imagem, e anexa-a no chat como documento.",
- "in a picture. Attach it as a document: as a photo, what is inside is lost.": "numa imagem. Anexa-a como documento: como fotografia, perde-se o que tem dentro.",
  "whoever has the picture, and the chat service could too. For one customer alone, see More choices.": "quem tiver a imagem, e o serviço do chat também poderia. Só para um cliente, vê Mais escolhas."
 }

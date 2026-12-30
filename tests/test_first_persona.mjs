@@ -220,18 +220,44 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         const v = await visitor(); const { page } = v
         const old = await keyFromBackup(page); await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT }); assert.equal(await page.locator('#before-file-offer').count(), 0, 'it cannot leave: no file first'); assert.equal(await page.innerText('#back-backup'), 'If you saved its backup when you made it, keep that file.')
         await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT }); const k = await keysNow(page, old.publicText); assert.deepEqual(k.mine, [[old.print, true, false]]); assert.ok(k.opens); assert.deepEqual(k.outside, [])
+        assert.equal(await page.innerText('#before-not-in'), 'The key from before is not in this file, nor in Google Drive. Keep using this browser to open what was sent to it.', 'beside Take it with you and Google Drive, while there is a key from before')
         assert.deepEqual(v.faults, [])
     })
 
     test('#843 C: a first key on Keys, and a first card on Write to each other, start the persona at that press; the key is made in it, and nothing is outside', async () => {
         const v = await visitor(); const { page } = v
         await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForFunction(() => document.querySelector('a.nl.sign')?.hasAttribute('data-identity'), null, { timeout: WAIT })
+        await page.waitForSelector('#file-offer', { timeout: WAIT })          // the bar names the persona when it starts; its key, and with it its database, comes after (the one failure in run 52718719302 read in between)
         const s = await stored(page); assert.equal(s.accounts.length, 1, 'a persona'); assert.equal(s.dbs.filter(n => n !== 'send.sgit.ai.keys').length, 1)
         const w = await visitor(), p = w.page
         await go(p, '/use-cases/write-to-each-other/'); await p.click('#letter-start', { timeout: WAIT }); await p.fill('#swap-first-name', 'Nora'); await p.click('#swap-make'); await p.waitForSelector('#swap-picture img', { timeout: WAIT })
         const t = await stored(p); assert.equal(t.accounts.length, 1); assert.equal(t.accounts[0].name, 'Nora', 'with the name typed there')
         const out = await p.evaluate(async () => (await (await import('/assets/app/identity-store.mjs')).keysIn('send.sgit.ai.keys')).length); assert.equal(out, 0, 'no key outside of the persona')
         assert.deepEqual([...v.faults, ...w.faults], [])
+    })
+
+    test('a new browser given a friend\'s card: Answer with my key starts the persona, with one name for it and its card, and the friend that the page kept goes in with the key; nothing is left outside', async () => {
+        const v = await visitor(), a = v.page; await go(a, '/keys/'); await a.click('#make-key', { timeout: WAIT }); await a.waitForSelector('#file-offer', { timeout: WAIT })
+        await a.waitForSelector('#named-picture #swap-picture img', { timeout: WAIT }); const card = (await saved(a, () => a.click('#save-card'))).body
+        const w = await visitor(), p = w.page; await go(p, '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'my-key-card.png', mimeType: 'image/png', buffer: card }); await p.waitForSelector('#swap-answer', { timeout: WAIT })
+        const outside = () => p.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'); return { keys: (await I.keysIn('send.sgit.ai.keys')).length, contacts: (await I.contactsIn('send.sgit.ai.keys')).length } })
+        assert.deepEqual((await stored(p)).accounts, [], 'nothing is a persona before the press'); assert.deepEqual(await outside(), { keys: 0, contacts: 1 }, 'the friend is kept at once (#574 A1)')
+        const offeredName = await p.inputValue('#swap-my-name'); await p.click('#swap-answer'); await p.waitForSelector('#save-answer', { timeout: WAIT })
+        const s = await stored(p); assert.equal(s.accounts.length, 1, 'a persona'); assert.equal(s.accounts[0].name, offeredName, 'the name that stood in the field')
+        const [k] = await keysOf(p); assert.equal(k.name, offeredName, 'the same name on the card'); assert.ok(k.card && k.signs)
+        assert.equal((await p.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).length)), 1, 'the friend is in the persona'); assert.deepEqual(await outside(), { keys: 0, contacts: 0 }, 'and nothing outside: no Welcome back for it later')
+        assert.deepEqual([...v.faults, ...w.faults], [])
+    })
+
+    test('Make my key pressed with no name typed and no persona shown, on Keys and on Ask for a secret: "You", at the top and on the card, never none and never a random one', async () => {
+        for (const at of ['/keys/', '/use-cases/ask-for-a-secret/']) {
+            const v = await visitor(), { page } = v; await go(page, at); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#file-offer', { timeout: WAIT })
+            const [acct] = (await stored(page)).accounts; assert.equal(acct?.name, 'You', `${at}: no name typed and none shown: "You", never a random name`)
+            assert.equal(await page.textContent('a.nl.sign'), acct.name, `${at}: at the top`)
+            await go(page, '/keys/'); await page.waitForSelector('#named-picture #swap-card-name', { timeout: WAIT }); assert.match(await page.innerText('#swap-card-name'), new RegExp(`^It says ${acct.name}\\.`), `${at}: on the card`)
+            await go(page, '/login/'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal(await page.locator('#before-not-in').count(), 0, 'no key from before, no line')
+            assert.deepEqual(v.faults, []); await v.context.close()
+        }
     })
 
     test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {

@@ -188,6 +188,7 @@ async function keepAs(send, read, cardBytes, extra, both) {
         await contacts.put({ ...here, ...extra }); return { contact: await contacts.get(r.fingerprint) }
     }
     await keepContact(send, r, { name: read.name, from: 'a key card', both })
+    if (!accountNow()) (await import('./first-persona.mjs')).keptHere(r.fingerprint)          // a new browser given a card: this contact goes into the persona with the first key (cl-2, 30 Dec)
     await contacts.put({ ...await contacts.get(r.fingerprint), card: b64(cardBytes), ...extra })
     return { contact: await contacts.get(r.fingerprint) }
 }
@@ -276,7 +277,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; myName?.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
         try {
-            let k = await mine(send); const wanted = myName ? myName.value.trim() : ''; if (wanted && wanted !== k.name) try { k = await named(send, k, wanted) } catch (e) { myName.setAttribute('aria-invalid', 'true'); myName.focus(); throw e }
+            const wanted = myName ? myName.value.trim() : ''; let k = await mine(send, wanted || undefined); if (wanted && wanted !== k.name) try { k = await named(send, k, wanted) } catch (e) { myName.setAttribute('aria-invalid', 'true'); myName.focus(); throw e }
             const me = await kc.readCard(fromB64(k.card)), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
             expect = { expect: b64(ask), mineCard: hexOf(me.id) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')

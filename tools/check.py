@@ -167,6 +167,7 @@ class Gate:
             if rel == '404.html': continue
             if rel.split('/')[0] in lang.languages(): pass          # /pt/: its twin is the English one, and the foot of the page leads there
             elif not twin.exists(): self.fail(f'{rel}: no markdown twin')
+            elif '/' + rel.removesuffix('index.html') in sitekit.Site.SILENT: pass          # no list leads there
             elif '(/' + twin.relative_to(WWW).as_posix() + ')' not in llms: self.fail(f'{rel}: twin not in llms.txt')
             for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
                 ref = m.group(1)
@@ -193,7 +194,7 @@ class Gate:
                     except ValueError: pass
         for page in pages:
             rel = page.relative_to(WWW).as_posix()
-            if rel != 'index.html' and rel not in linked and rel != '404.html':
+            if rel != 'index.html' and rel not in linked and rel != '404.html' and '/' + rel.removesuffix('index.html') not in sitekit.Site.SILENT:          # a payment comes back there, and no page leads to it
                 self.fail(f'{rel}: no page links to it (an orphan is unpublished)')
         for p in WWW.rglob('*.md'):
             if not p.with_suffix('.html').exists() and p.name not in ('README.md', 'prompt.md') and p.relative_to(WWW).parts[0] != 'api': self.fail(f'{p.relative_to(WWW)}: a twin without a page')
@@ -467,7 +468,7 @@ class Gate:
         for rel in ('use/pricing/index.html', 'use/pricing/index.md', 'learn/start/index.html', 'learn/start/index.md'):
             text = html.unescape(re.sub(r'<[^>]+>', ' ', (WWW / rel).read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]))
             if not re.search(r'own Google Drive[^#]{0,160}no access key', text, re.S): self.fail(f'{rel}: does not say that a file goes through your own Google Drive with no access key')
-            if not re.search(r'(file inside a picture is free|In a picture\.)[^#]{0,160}no (account|server)', text, re.I | re.S): self.fail(f'{rel}: does not say that a file goes inside a picture, with no account')
+            if not re.search(r'(file inside a picture is\W+free|In a picture\.)[^#]{0,160}no (account|server)', text, re.I | re.S): self.fail(f'{rel}: does not say that a file goes inside a picture, with no account')
             if not re.search(r'through our server[^#]{0,60}access key', text, re.I | re.S): self.fail(f'{rel}: does not say that our server needs an access key')
             if rel.startswith('learn/') and not re.search(r'In a picture:\W+press\W+Save the picture[^#]{0,80}attach[^#]{0,60}(File|Document)', text, re.S): self.fail(f'{rel}: does not say to save a picture with a file in it, and to attach it as a file')
 
@@ -624,6 +625,9 @@ class Gate:
             rel, text = page.relative_to(WWW).as_posix(), versions.plain(page.read_text(encoding='utf-8'))
             loads = 'src="/assets/obs/sg-obs.js"' in text
             silent = rel.startswith(quiet) and rel != 'secret/done/index.html'
+            if '/' + rel.removesuffix('index.html') in sitekit.Site.SILENT:          # not even a frame, and its first script takes the id of a payment out of the address
+                if '/assets/obs/' in text or 'connect-src' in text or 'frame-src' in text or '<meta name="referrer" content="no-referrer">' not in text or re.search(r'<script (?!type="importmap")[^>]*>|<link|<img', text)[0] != '<script src="/assets/app/credit-back.js">': self.fail(f'{rel}: this page counts nothing and reaches nothing, and credit-back.js is the first thing it loads')
+                continue
             if silent and loads: self.fail(f'{rel}: a page that counts nothing loads the counter')
             if silent and rel.endswith('index.html'):               # a closed page counts through its frame only, and keeps connect-src shut (group B)
                 policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text)

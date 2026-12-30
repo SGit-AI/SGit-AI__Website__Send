@@ -42,9 +42,16 @@
           "evidence": "`assets/app/first-persona.mjs`, `tests/test_first_persona.mjs`, `tests/test_login.mjs` in Chromium; no real phone was tried (Issues__Send #843, #865)"
         },
         {
-          "feature": "Two use cases with a page of their own: a quote, with the price and the photos in one picture, and an invitation, a card that a friend opens. The home page leads to both",
+          "feature": "The number at the top: everybody starts with £5.00, and a file or a password that is sent takes a little off. It is kept in this browser only, nothing stops at zero, and nobody checks it. The page behind it, `/use/credit/`, says what was counted and what things cost; a payment comes back to a page that adds £5.00 once",
           "status": "trial",
           "since": "v0.2.59",
+          "counted": "no: the number is for the person alone, and the counting of the site never reads it; the page that a payment comes back to counts nothing at all",
+          "evidence": "`assets/app/credit.mjs`, `assets/app/credit-thanks.mjs`, `tests/test_credit.mjs` in Chromium; no real payment was tried (Issues__Send #82)"
+        },
+        {
+          "feature": "Two use cases with a page of their own: a quote, with the price and the photos in one picture, and an invitation, a card that a friend opens. The home page leads to both",
+          "status": "trial",
+          "since": "v0.2.60",
           "counted": "no: the visit of the page is counted as any other one, and so is the picture that is sent from it; a card is not counted",
           "evidence": "`tools/use-cases/quote.mjs`, `tools/use-cases/pages.mjs`, `tests/test_cases.mjs` (Issues__Send #888, #887)"
         },

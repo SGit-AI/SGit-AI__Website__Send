@@ -60,6 +60,16 @@
         if (!small.matches) groups.forEach(function (g) { if (g.matches(':hover, :focus-within')) g.classList.add('shut') })
     })
 }())
+// app/credit.mjs: only a whole number within the edges is shown
+;(function () {
+    var all = document.querySelectorAll('.cr'); if (!all[0]) return
+    window.sendCredit = function () {
+        var n = 500; try { var e = JSON.parse(localStorage.getItem('send.sgit.ai.credit')); if (e.v === 1 && Number.isInteger(e.left) && Math.abs(e.left) <= 1e5) n = e.left } catch (x) { /* none */ }
+        var says = (n < 0 ? '-' : '') + '£' + (Math.abs(n) / 100).toFixed(2)
+        all.forEach(function (cr) { cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0) })
+    }
+    sendCredit(); addEventListener('storage', sendCredit); addEventListener('pageshow', sendCredit)
+}())
 // another app: inside.js (#430)
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
     document.documentElement.dataset.inside = 'yes'
@@ -67,8 +77,8 @@ if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userA
 }
 // feedback, where it is set up (Issues__Send #228)
 try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
-// /admin/timeline/, and never on a closed page, as /secret/ is (security): those count through a frame, with a script[data-count]
-function record() { try { if (!document.querySelector('script[data-count]') && localStorage.getItem('send.sgit.ai.recorder')) import('/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
+// /admin/timeline/, and never on a closed page, as /secret/ is (security): those count through a frame, with a script[data-count]. The page after a payment counts nothing at all: one knows it by its first script
+function record() { try { if (!document.querySelector('script[data-count], script[src$="/credit-back.js"]') && localStorage.getItem('send.sgit.ai.recorder')) import('/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
 record(); addEventListener('storage', record)
 /* #605, #665: the bar names the persona of this tab (accounts.mjs), and the press opens the menu (app/persona-switch.mjs). */
 try {

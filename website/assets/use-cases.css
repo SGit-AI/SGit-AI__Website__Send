@@ -99,3 +99,5 @@
 [data-decided~=file][data-decided~=who] #more[open] { border: 0; padding: 0; }
 [data-decided~=file][data-decided~=who] #more[open] > #who-box { margin-left: 0; margin-right: 0; }          /* their key is the job here, and no further choice */
 [data-decided~=file][data-decided~=who] #send-form[data-stage=start] #more[open] > summary { display: none; }
+.u-free a { color: inherit; }
+.u-group > .u-cards + p { margin: 14px 0 0; }

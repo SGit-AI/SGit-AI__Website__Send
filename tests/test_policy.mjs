@@ -82,7 +82,8 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
     })
     test('the one script that stands in a page is our own files, and the policy names its hash and opens nothing else', async () => {
         const hash = t => `'sha256-${createHash('sha256').update(t).digest('base64')}'`, inline = t => [...t.matchAll(/<script(?![^>]*\bsrc=)(?! type="importmap")[^>]*>([^]*?)<\/script>/g)].map(m => m[1])
-        for (const p of ALL.filter(p => p !== 'google')) {
+        for (const p of ['google', 'use/credit/thanks']) assert.deepEqual(inline(await readFile(path.join(WWW, p, 'index.html'), 'utf8')), [], p + ': one thing before all others, so nothing stands in the page')
+        for (const p of ALL.filter(p => !['google', 'use/credit/thanks'].includes(p))) {
             const text = await readFile(path.join(WWW, p, 'index.html'), 'utf8'), rule = /script-src ([^;"]*)/.exec(text)[1].split(' '), [code, ...more] = inline(text), table = /<script type="importmap">([^]*?)<\/script>/.exec(text)
             assert.deepEqual(more, [], p); assert.deepEqual(rule.filter(x => /^'/.test(x)).sort(), ["'self'", hash(code), ...table ? [hash(table[1])] : []].sort(), p); assert.ok(rule.every(x => /^'/.test(x) || x === `${pin.host}/${pin.release}/`), p)
             assert.doesNotMatch(text.match(/<meta http-equiv[^>]*>/)[0], /unsafe|strict-dynamic|nonce/, p); assert.equal(/SEND_CODE/.test(code), TALK.includes(p), p + ': the second policy is in it')

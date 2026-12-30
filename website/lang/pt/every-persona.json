@@ -1,4 +1,5 @@
 {
+ "*Use it for free. If it is worth something to you, pay for it.": "*Usa de graça. Se valer alguma coisa para ti, paga.",
  "A change here lets go of it.": "Se mudares aqui, isso perde-se.",
  "A new persona": "Uma nova persona",
  "A new tab starts as the persona you used last.": "Um separador novo começa com a última persona que usaste.",
@@ -15,6 +16,7 @@
  "Dark": "Escuro",
  "Find a persona": "Procurar uma persona",
  "Find one": "Procurar",
+ "Free*": "Grátis*",
  "Go on, and let go of it": "Continuar, e perder isso",
  "Good to know": "É bom saber",
  "Green": "Verde",
@@ -46,6 +48,8 @@
  "Stars": "Estrelas",
  "Stay as I am": "Ficar como estou",
  "Teal": "Verde-azulado",
+ "The number of what you used: {}": "O número do que usaste: {}",
+ "The number of what you used: £5.00": "O número do que usaste: £5.00",
  "The sender wrote these words, not us.": "Quem enviou escreveu estas palavras, não nós.",
  "Their words": "As palavras dessa pessoa",
  "There is no persona to take the key in.": "Não há persona para receber a chave.",

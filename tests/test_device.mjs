@@ -33,14 +33,14 @@ async function used() {
     await go(page, '/vaults/'); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: WAIT }); await page.setInputFiles('#add-files', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }); await page.click('#add'); await page.waitForFunction(() => /Committed/.test(document.querySelector('#progress').textContent), null, { timeout: WAIT })
     const read = await page.$eval('#vault-box .link a', a => new URL(a.href).hash); await go(page, '/open/' + read); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#files li button', { timeout: WAIT }); await saved(page, () => page.click('#files li button'))
     await toSend(page, '#' + agents[0].publicKey); await page.waitForSelector('#keep-button', { timeout: WAIT }); await page.click('#keep-button'); await page.waitForFunction(() => document.querySelector('#keep-them').classList.contains('hidden') || !document.querySelector('#keep-button')?.offsetParent, null, { timeout: WAIT })
-    await page.evaluate(() => { localStorage.setItem('sgit.send.ui.theme', 'night'); sessionStorage.setItem('send.sgit.ai.contact', 'x') })
+    await page.evaluate(() => { localStorage.setItem('sgit.send.ui.theme', 'night'); localStorage.setItem('send.sgit.ai.credit', '{"v":1,"left":495,"list":[{"kind":"file","pence":5,"at":"2026-12-30"}]}'); sessionStorage.setItem('send.sgit.ai.contact', 'x') })
     await go(page, '/designs/'); await page.click('[data-designs="6"]'); await page.getByRole('button', { name: /Use this one/ }).click()          // the design of the home page
     return v
 }
 
 test('after it nothing is left, of all that a browser that was used has kept, and another tab is empty too', async () => {
     const v = await used(), { page } = v, was = await stored(v)
-    for (const k of ['send.sgit.ai.keyring.v1', 'send.sgit.ai.badges', 'send.sgit.ai.endpoint', 'sgit.send.ui.theme', 'sgit.send.ui.design']) assert.ok(was.local.includes(k), k + ': ' + was.local); assert.deepEqual(was.dbs, ['send.sgit.ai.keys']); assert.equal(was.session.length, 1)
+    for (const k of ['send.sgit.ai.keyring.v1', 'send.sgit.ai.badges', 'send.sgit.ai.credit', 'send.sgit.ai.endpoint', 'sgit.send.ui.theme', 'sgit.send.ui.design']) assert.ok(was.local.includes(k), k + ': ' + was.local); assert.deepEqual(was.dbs, ['send.sgit.ai.keys']); assert.equal(was.session.length, 1)
     const other = await v.context.newPage(); await toSend(other, '#' + agents[0].publicKey); await other.waitForSelector('#their-print', { timeout: WAIT }); await lockSecret(other, 'still on the screen'); await other.evaluate(() => sessionStorage.setItem('send.sgit.ai.pass-on', 'x'))
     await go(page, '/keys/'); await page.waitForSelector('#keys li', { timeout: WAIT }); await page.click('#remove-all'); await page.waitForSelector('#remove-yes', { timeout: WAIT })
     const asks = await page.innerText('#device-ask'); for (const w of [/Your own key\./, /2 keys of vaults/, /The list of 1 file that you sent/, /Your access key\. Without it you can send only what is free/, /design that you chose for the home page/, /1 contact\./, /badge/, /Nobody can bring it back/]) assert.match(asks, w); await look(page, 'device-asks')

@@ -2,20 +2,19 @@
 
 > Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-quote/> · send.sgit.ai v0.2.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-quote/> · send.sgit.ai v0.2.60 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Send a quote, with photos
 
-Free. No account, for you or for them.
+[Free*](/use/credit/) No account, for you or for them.
 
 A chat makes photos smaller, and they get lost between the messages. Here the price and the photos stay together, in full quality. For one photo, the chat alone is enough.
 
 ## Choose the price and the photos, all at once
 
 - **Who can open it:** whoever has the picture, and the chat service could too. For one customer alone, see More choices.
-- **Up to 20 MB, all together:** in a picture. Attach it as a document: as a photo, what is inside is lost.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -28,7 +27,7 @@ Whoever has the picture can open it, and so could the chat service. For one cust
 
 The customer gives the picture to [Open](/open/) and sees the price and the photos side by side, in the order of their names. The answer comes in the chat: Send has no button for a yes, and this is not a signature.
 
-We cannot read the price or the photos. With a picture, nothing leaves this browser until you send it. More than 20 MB, up to 100, goes through your own Google Drive.
+Up to 20 MB, all together, fit in a picture. Attach it as a document: as a photo, what is inside is lost. More, up to 100 MB, goes through your own Google Drive. We cannot read the price or the photos.
 
 ## What happens
 

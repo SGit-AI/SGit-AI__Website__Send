@@ -205,8 +205,16 @@ test('a note never holds a key, an id, a query or anything after # in the addres
     }
 })
 
-const CLOSED = Object.fromEntries(SHUT.map(p => [`/${p}/`, p.replaceAll('/', '-')]))
+const SILENT = ['use/credit/thanks']          // closed, and not even counted: a payment comes back there with its id (Issues__Send #82)
+const CLOSED = Object.fromEntries(SHUT.filter(p => !SILENT.includes(p)).map(p => [`/${p}/`, p.replaceAll('/', '-')]))
 const counting = page => page.waitForFunction(() => document.querySelector('iframe[src^="/count/"]'), null, { timeout: 5000 }).then(() => page.frames().find(f => /\/count\//.test(f.url())))
+
+test('a page that is not counted has no counter, no frame and no way out, and sends nothing', async () => {
+    for (const p of SILENT) {
+        assert.ok(SHUT.includes(p), 'closed too'); const { page, context } = await visitor(), asked = []; context.on('request', r => asked.push(`${r.method()} ${new URL(r.url()).origin}`)); await page.goto(`${SITE}/${p}/?session_id=cs_live_madeUp`); await page.waitForTimeout(2500)
+        const policy = await policyOf(page); assert.ok(!/connect-src|frame-src/.test(policy)); assert.match(policy, /default-src 'none'/); assert.equal(await page.evaluate(() => typeof window.SGObs), 'undefined'); assert.equal(await page.locator('iframe').count(), 0); assert.deepEqual([...new Set(asked)], [`GET ${new URL(SITE).origin}`]); await context.close()
+    }
+})
 
 test('a closed page keeps connect-src shut, and a sealed frame sends only the view of its own address', async () => {
     for (const [where, word] of Object.entries(CLOSED)) {

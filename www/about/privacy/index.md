@@ -2,7 +2,7 @@
 
 > send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.60 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -57,6 +57,12 @@ No name, email, account or internet address. A second random number, new each ti
 Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
 **How long we keep it:** we keep the notes and the daily totals for as long as this site runs. Notes sent before 29 December 2026 are taken out of our records after 400 days, as this page promised then; the vault keeps a history, so older versions of it still hold them. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
+
+## The number at the top
+
+It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, take something off it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
+
+When you pay, you do it on a page of Stripe, and Stripe brings you back to a page of ours with the number of that payment in the address. Our page takes it out of the address at once, adds £5.00, and keeps 16 letters and digits made from it (part of its SHA-256), of the newest 50 payments, so that none is added twice. That page counts nothing and sends nothing. We do not check the payment there: Stripe tells us of it in its own way, and not what you use here.
 
 ## If you use your own Google Drive
 

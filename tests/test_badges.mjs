@@ -31,7 +31,9 @@ const storage = page => page.evaluate(async () => {
 })
 const badges = async page => JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY))
 /** What is kept beside the badges. It has to be the same with badges and without. */
-const besides = async page => { const all = await storage(page); delete all.local[KEY]; return all }
+const besides = async page => { const all = await storage(page), credit = all.local['send.sgit.ai.credit']; delete all.local[KEY]
+    if (credit) { assert.match(credit, /^\{"v":1,"left":-?\d+,"list":\[(\{"kind":"(file|drive|secret)","pence":\d+,"at":"20\d\d-\d\d-\d\d"\},?)+\]\}$/, 'the number at the top (82): kinds and days alone'); delete all.local['send.sgit.ai.credit'] }
+    return all }
 const day = page => page.evaluate(() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) })
 const earned = async (page, ...ids) => { today ??= await day(page); return Object.fromEntries(ids.map(i => [i, today])) }
 // /open/ asks for its own icon with the time as the only thing after ?, so that no cache answers for the host (Issues__Send #749): the request says no more than itself

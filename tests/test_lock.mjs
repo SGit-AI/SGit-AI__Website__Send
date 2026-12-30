@@ -141,7 +141,8 @@ describe('who can open it', { concurrency: 4 }, () => {
             const a = await visitor({ token: true }), before = await a.page.goto(origin + '/404.html').then(() => stored(a.page)), { link, words } = await make(a, 'secret', how)
             assert.match(link, /^s\.[\w-]+$/); assert.ok(a.sent.every(s => s.startsWith('GET ')))
             await a.page.waitForFunction(() => localStorage.getItem('send.sgit.ai.badges')); const badge = await a.page.evaluate(k => { const b = localStorage.getItem(k); localStorage.removeItem(k); return b }, 'send.sgit.ai.badges')
-            assert.match(badge, /^\{"earned":\{"first-secret":"20\d\d-\d\d-\d\d"\},"secrets":\{"count":1,"first":\d{13}\}\}$/); assert.equal(await stored(a.page), before, 'beside the badge, the page that made it keeps nothing')
+            await a.page.waitForFunction(() => localStorage.getItem('send.sgit.ai.credit')); const credit = JSON.parse(await a.page.evaluate(k => { const c = localStorage.getItem(k); localStorage.removeItem(k); return c }, 'send.sgit.ai.credit')); assert.match(JSON.stringify(credit), /^\{"v":1,"left":498,"list":\[\{"kind":"secret","pence":2,"at":"20\d\d-\d\d-\d\d"\}\]\}$/, 'the number at the top (82): the kind and the day alone')
+            assert.match(badge, /^\{"earned":\{"first-secret":"20\d\d-\d\d-\d\d"\},"secrets":\{"count":1,"first":\d{13}\}\}$/); assert.equal(await stored(a.page), before, 'beside the badge and the number at the top, the page that made it keeps nothing')
             await quiet(a, link, TEXT, 'tulip-ladder-42', ...(words ? [words] : [])); assert.ok(!(await a.page.content()).includes('tulip-ladder'))
             const b = await visitor(), { page } = b
             await paste(page, link, '/secret/'); if (words) { await has(page, 'ask'); await page.fill('#phrase', words); await page.click('#ask-button') } await has(page, 'read'); assert.equal(await page.innerText('#read-text'), TEXT)
