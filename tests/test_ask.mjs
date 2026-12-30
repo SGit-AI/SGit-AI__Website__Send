@@ -5,19 +5,18 @@ import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import path from 'node:path'
-import { ANSWERS, offered, said } from '../website/assets/ask/answers.mjs'
-import { PAGES, PLACES, DID, TOOLS, may, listed, typed, address } from '../website/assets/ask/tools.mjs'
-import { find, clear } from '../website/assets/ask/find.mjs'
 import { KINDS, CLOSED } from './page-kinds.mjs'
 
-const WWW = path.resolve(import.meta.dirname, '../www'), LANGS = ['en', 'pt'], file = (p, lang) => path.join(WWW, address(p, lang), 'index.html'), ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+const WWW = path.resolve(import.meta.dirname, '../www'), PANEL = readFileSync(path.join(WWW, 'ask/panel.htm'), 'utf8'), AT = path.join(WWW, /src="(\/r\/[0-9a-f]+\/assets\/ask\/)panel\.mjs"/.exec(PANEL)[1])          // as built: the build puts the other languages in (tools/lang.py)
+const { ANSWERS, offered, said } = await import(AT + 'answers.mjs'), { PAGES, PLACES, DID, TOOLS, REACHES, may, listed, typed, address, pageOf } = await import(AT + 'tools.mjs'), { find, clear } = await import(AT + 'find.mjs')
+const LANGS = ['en', 'pt'], file = (p, lang) => path.join(WWW, address(p, lang), 'index.html'), ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
 const raw = f => readFileSync(f, 'utf8'), PT = path.resolve(import.meta.dirname, '../website/lang/pt'), spoken = Object.values(Object.assign({}, ...readdirSync(PT).map(f => JSON.parse(raw(path.join(PT, f)))))).join('\n')          // a page with one address speaks Portuguese by itself, with these sentences
 /** What a person reads of a page. The two columns of a table and two paragraphs are apart; a link inside a sentence is not. */
 const read = f => raw(f).replace(/<(script|style|svg|template)\b[^]*?<\/\1>/g, ' ').replace(/<\/?(p|li|h\d|tr|div|section|details|summary|dt|dd|td|th|br|ol|ul|table)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '').replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (m, h, d, n) => h ? String.fromCodePoint(parseInt(h, 16)) : d ? String.fromCodePoint(+d) : ENT[n] ?? m).replace(/\s+/g, ' ')
 
 describe('Ask Send: the lists', () => {
     test('every sentence of a ready answer stands on its page, word for word, in English and in Portuguese', () => {
-        const gone = []; for (const a of ANSWERS) for (const lang of LANGS) { const text = lang === 'pt' && PAGES[a.page].one ? spoken : read(file(a.page, lang)); assert.ok(a.says[lang].length, a.id); for (const s of a.says[lang]) if (!text.includes(s)) gone.push(`${a.id} (${lang}) on ${address(a.page, lang)}: ${s}`) }
+        const gone = []; for (const a of ANSWERS) for (const lang of LANGS) { const text = lang === 'pt' && PAGES[a.page].one ? spoken : read(file(a.page, lang)); assert.ok(a.says.length, a.id); for (const { [lang]: s } of a.says) if (!text.includes(s)) gone.push(`${a.id} (${lang}) on ${address(a.page, lang)}: ${s}`) }
         assert.deepEqual(gone, [], 'the page has changed: read it, and change the answer to what it says now')
     })
     test('each answer has a name of its own, both languages, a page of the list, and pages that offer it', () => {
@@ -45,6 +44,28 @@ describe('Ask Send: who may do what', () => {
     test('another page of the list may open by itself, and a tool of the kind press waits for a person', () => { assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }), undefined); const t = TOOLS.find(t => t.name === 'page.go'), was = t.kind; try { t.kind = 'press'; assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }), 'press'); assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }, { pressed: true }), undefined) } finally { t.kind = was } })
     test('a typed tool is a call, and a question is not', () => { assert.deepEqual(typed('/docs.search my photo'), { name: 'docs.search', input: { words: 'my photo' } }); assert.deepEqual(typed('/page.look'), { name: 'page.look', input: {} }); assert.equal(ok(typed('/page.look now')), 'input'); assert.equal(typed('Where is /sent/ ?'), null); assert.equal(typed('/sent/'), null) })
     test('what was done here is said with words of ours alone', () => { for (const x of Object.values(DID)) for (const l of LANGS) assert.ok(x[l]) })
+
+    // cl-1.security.semgrep's condition for step 1 (30 December 2026): before anything can leave the browser, the panel goes from every page with a field for a key, a passphrase or the words of a backup.
+    const own = path.resolve(import.meta.dirname, '../website/assets'), FIELD = /type: 'password'|id: '(?:key|[a-z-]*(?:phrase|words|token))'/
+    /** Can a key, a passphrase or backup words be typed on this page? In its HTML, or in any code that it can load, now or after a press. */
+    const asksForOne = p => {
+        const html = raw(file(p, 'en')); if (/<(?:input|textarea)\b[^>]*(?:type="password"|id="[^"]*(?:phrase|token|key)[^"]*")/.test(html)) return true
+        const seen = new Set(), todo = [...html.matchAll(/<script\b[^>]* src="\/r\/[0-9a-f]+\/assets\/([^"]+)"/g)].map(m => m[1])
+        while (todo.length) { const f = todo.pop(), at = path.join(own, f); if (seen.has(f) || !/js$/.test(f) || !existsSync(at)) continue; seen.add(f); const code = raw(at); if (FIELD.test(code)) return true; for (const [, to] of code.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) if (/^[./]/.test(to)) todo.push(to.startsWith('/assets/') ? to.slice(8) : path.join(path.dirname(f), to)) }
+        return false
+    }
+    /** Everything through which the panel could reach something, from what is built, and not from what somebody says. */
+    const reaches = ({ panel, page, tools }) => {
+        const rules = Object.fromEntries((/http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(panel)?.[1] ?? '').split(';').map(r => r.trim().split(/\s+/)).map(([k, ...v]) => [k, v.join(' ')])), least = { 'default-src': "'none'", 'script-src': "'self'", 'style-src': "'self'", 'base-uri': "'none'", 'form-action': "'none'", 'require-trusted-types-for': "'script'", 'trusted-types': "'none'" }
+        return Object.keys({ ...rules, ...least }).some(k => rules[k] !== least[k]) || !page.includes("const FRAME = '/ask/panel.htm'") || !page.includes("setAttribute('sandbox', 'allow-scripts')") || (page.match(/make\('iframe'/g) ?? []).length !== 1 || /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/.test(page) || tools.some(t => t.leaves.en !== 'nothing')
+    }
+    const built = { panel: PANEL, page: raw(path.join(own, 'ask/page.mjs')), tools: TOOLS }, HOLDS = Object.keys(PAGES).filter(p => PAGES[p].holds)
+    test('the pages where a key, a passphrase or backup words can be typed are marked, and no others', () => { assert.deepEqual(HOLDS, Object.keys(PAGES).filter(p => !PAGES[p].closed && asksForOne(p))); for (const p of ['/keys/', '/settings/']) assert.ok(HOLDS.includes(p), p) })
+    test('a panel that can reach anything says so, and then stands on none of those pages', () => {
+        assert.ok(REACHES || !reaches(built), 'something can leave the browser now: set REACHES in tools.mjs, and read what cl-1.security.semgrep asked for')
+        for (const [name, how] of Object.entries({ 'a policy with an address': { panel: PANEL.replace("style-src 'self'", "style-src 'self'; connect-src https://openrouter.ai") }, 'no policy': { panel: '' }, 'a frame from elsewhere': { page: built.page.replace("'/ask/panel.htm'", "'https://ask.send.sgit.ai/'") }, 'a wider sandbox': { page: built.page.replace("'allow-scripts'", "'allow-scripts allow-same-origin'") }, 'a second frame': { page: built.page + "make('iframe')" }, 'the page asks for it': { page: built.page + "fetch('/x')" }, 'a tool that sends': { tools: [{ leaves: { en: 'your question' } }] } })) assert.ok(reaches({ ...built, ...how }), name)
+        for (const p of HOLDS) { for (const l of LANGS) assert.equal(pageOf(address(p, l), true), null, p); assert.equal(may({ name: 'page.look', input: {} }, { page: p, reaches: true }).no, 'page'); assert.deepEqual(listed(p, [], true), []); assert.equal(pageOf(p, false), p) } assert.equal(pageOf('/learn/', true), '/learn/')
+    })
 })
 describe('Ask Send: the search', () => {
     test('a ready question finds its own answer first, in both languages', () => { for (const a of ANSWERS) for (const l of LANGS) assert.equal(find(a.q[l], l)[0]?.answer, a.id, `${a.id} ${l}`) })

@@ -3,10 +3,12 @@
  *   SEND_API=<checkout> node --test tests/test_ask_panel.mjs */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import * as M from './browser.mjs'
 const { visitor, go, look, WAIT } = M
 before(M.start); after(M.end)
 
+const PT = JSON.parse(readFileSync(new URL('../website/lang/pt/ask.json', import.meta.url), 'utf8'))          // so no test holds a word of a translation
 const PANEL = '#fb-pane iframe.ask-frame', SECRET = 'marmalade-4821-made-up'
 /** A browser where feedback is set up, with Ask Send open on a page. */
 async function opened(path = '/send/', { width = 1280, height = 800, lang } = {}) {
@@ -39,7 +41,7 @@ describe('Ask Send in the drawer', () => {
         await type(panel, '/page.go /sent/'); await settled(panel); assert.equal(new URL(page.url()).pathname, '/send/', 'no page is left by itself with something unsent'); await press(panel, 'Open What you sent'); await panel.getByRole('button', { name: 'Stay here' }).waitFor({ timeout: WAIT }); assert.equal(new URL(page.url()).pathname, '/send/'); await press(panel, 'Stay here'); await panel.getByRole('button', { name: 'Open What you sent' }).waitFor(); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('Portuguese: the same answer in the words of the Portuguese page, and it leads to that page', async () => {
-        const { v, page, panel } = await opened('/pt/send/'); await press(panel, 'Onde vejo o que enviei?'); await settled(panel); assert.match(await last(panel).innerText(), /A lista fica aqui/); await press(panel, 'Abrir O que enviaste'); await page.waitForURL(M.origin + '/pt/sent/', { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
+        const { v, page, panel } = await opened('/pt/send/'); await press(panel, PT['Where do I see what I sent?']); await settled(panel); assert.match(await last(panel).innerText(), /A lista fica aqui/); await press(panel, PT['Open {}'].replace('{}', PT['What you sent'])); await page.waitForURL(M.origin + '/pt/sent/', { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('a clear question is answered at once, with what else may fit under it, and only the newest question has choices', async () => {
         const { v, page, panel } = await opened(); await type(panel, 'how do i send a password'); await settled(panel); assert.match(await last(panel).innerText(), /Put it in a picture, and send the picture[^]*word for word/); assert.equal(await panel.locator('.steps li.ok').count(), 2, 'it searched, and it read'); assert.equal(await panel.locator('.first').count(), 0, 'the first questions are gone')

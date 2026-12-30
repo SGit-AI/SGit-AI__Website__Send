@@ -1,5 +1,6 @@
 /* ask/page.mjs, with its comments: website/assets/ask/page.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 import { ANSWERS } from './answers.mjs'
+import { w } from './words.mjs'
 import { PAGES, PLACES, TOOLS, may, pageOf, address } from './tools.mjs'
 const FRAME = '/ask/panel.htm', OFF = 'send.sgit.ai.ask-off', LAST = 'send.sgit.ai.ask-last', root = document.documentElement
 const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
@@ -31,11 +32,11 @@ function run(call, page, lang) {
 
 export function beside({ pane, messages, close, tab: first, keep: remember }) {
     const page = pageOf(location.pathname); if (!page) return null
-    const lang = /^pt/i.test(root.lang) ? 'pt' : 'en', W = lang === 'pt' ? { ask: 'Pergunta ao Send', messages: 'Mensagens', whole: 'Ecrã inteiro', half: 'Mais pequeno, para ver a página' } : { ask: 'Ask Send', messages: 'Messages', whole: 'Whole screen', half: 'Smaller, to see the page' }
+    const lang = /^pt/i.test(root.lang) ? 'pt' : 'en', W = Object.fromEntries(Object.entries({ ask: w('Ask Send'), messages: w('Messages'), whole: w('Whole screen'), half: w('Smaller, to see the page') }).map(([k, x]) => [k, x[lang]]))
     let frame, port, size = 'half'
     const wait = pane.querySelector('.fb-pane__wait'), bar = pane.querySelector('.fb-pane__bar'), tabs = [W.messages, W.ask].map((t, i) => { const b = make('button', { type: 'button', textContent: t, id: i ? 'ask-tab' : 'fb-tab', className: 'ask-tab' }); b.setAttribute('role', 'tab'); return b })
     const list = make('div', { className: 'ask-tabs' }, ...tabs); list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', W.messages); const tall = make('button', { type: 'button', className: 'ask-tall', onclick: () => { heights(size === 'whole' ? 'half' : 'whole'); sized() } }); bar.querySelector('strong').replaceWith(list, tall)
-    document.head.append(make('link', { rel: 'stylesheet', href: '/r/fe39517fb1/assets/ask/beside.css' }))
+    document.head.append(make('link', { rel: 'stylesheet', href: '/r/d507ab6fe9/assets/ask/beside.css' }))
     const heights = s => { size = s; tall.hidden = on !== 1; tall.textContent = s === 'whole' ? '\u2304' : '\u2303'; tall.setAttribute('aria-label', s === 'whole' ? W.half : W.whole); for (const x of ['half', 'whole', 'line']) root.classList.toggle(`ask-${x}`, on === 1 && !pane.hidden && s === x) }, say = m => port?.postMessage(m), small = matchMedia('(max-width: 899px)'), sized = () => say({ size: small.matches ? size : 'beside' })
     const drop = () => { port?.close(); port = null }, gone = () => { drop(); removeEventListener('message', hear); frame?.remove(); frame = null }
     let loaded = false

@@ -5,6 +5,7 @@
  * the origin 'null'; then it gets one end of a new channel, and nothing else ever goes by window. A frame that loads a second time went somewhere: the channel ends, and the frame is taken away.
  * What the page answers is made of the lists of tools.mjs and of numbers: never what stands on it, a file, a name or what somebody typed. */
 import { ANSWERS } from './answers.mjs'
+import { w } from './words.mjs'
 import { PAGES, PLACES, TOOLS, may, pageOf, address } from './tools.mjs'
 const FRAME = '/ask/panel.htm', OFF = 'send.sgit.ai.ask-off', LAST = 'send.sgit.ai.ask-last', root = document.documentElement
 const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
@@ -39,7 +40,7 @@ function run(call, page, lang) {
 /** The two tabs. messages: what belongs to Messages and is hidden beside Ask Send. close(): closes the drawer. keep(tab): remembers which one was open. */
 export function beside({ pane, messages, close, tab: first, keep: remember }) {
     const page = pageOf(location.pathname); if (!page) return null
-    const lang = /^pt/i.test(root.lang) ? 'pt' : 'en', W = lang === 'pt' ? { ask: 'Pergunta ao Send', messages: 'Mensagens', whole: 'Ecrã inteiro', half: 'Mais pequeno, para ver a página' } : { ask: 'Ask Send', messages: 'Messages', whole: 'Whole screen', half: 'Smaller, to see the page' }
+    const lang = /^pt/i.test(root.lang) ? 'pt' : 'en', W = Object.fromEntries(Object.entries({ ask: w('Ask Send'), messages: w('Messages'), whole: w('Whole screen'), half: w('Smaller, to see the page') }).map(([k, x]) => [k, x[lang]]))
     let frame, port, size = 'half'
     const wait = pane.querySelector('.fb-pane__wait'), bar = pane.querySelector('.fb-pane__bar'), tabs = [W.messages, W.ask].map((t, i) => { const b = make('button', { type: 'button', textContent: t, id: i ? 'ask-tab' : 'fb-tab', className: 'ask-tab' }); b.setAttribute('role', 'tab'); return b })
     const list = make('div', { className: 'ask-tabs' }, ...tabs); list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', W.messages); const tall = make('button', { type: 'button', className: 'ask-tall', onclick: () => { heights(size === 'whole' ? 'half' : 'whole'); sized() } }); bar.querySelector('strong').replaceWith(list, tall)

@@ -2,18 +2,21 @@
 import { ANSWERS, offered, said } from './answers.mjs'
 import { PAGES, PLACES, DID, TOOLS, may, listed, typed } from './tools.mjs'
 import { find, clear } from './find.mjs'
+import { w } from './words.mjs'
 const WORDS = {
-    en: { title: 'What do you want to know?', lead: 'Press a question, or search the pages of Send. Nothing leaves your browser.', box: 'Ask or search', boxes: 'Ask or search the pages of Send', search: 'Search', stop: 'Stop', open: p => `Open ${p}`, closed: 'That page is closed: it reaches no server, and so I cannot come along. Read this first.', from: p => `From our page ${p}, word for word.`,
-        none: 'No page of ours says this in these words. Try other words, or press a question.', fits: 'These may fit:', other: 'Not that? These may fit:', show: p => `Show ${p}`, here: 'You are here now:', shown: p => `Marked on the page: ${p}`, working: 'Looking. Stop is there.', ready: 'The answer is there. Choose Read answer.', read: 'Read answer', answer: 'The answer', undo: 'Undo', close: 'Close Ask Send', more: 'What it may do', tools: 'Switch off what you do not want. It then cannot run, also when somebody types it.', leaves: 'Leaves your browser: nothing.',
-        asked: 'Asked for', came: 'Came back', nothing: 'nothing more', stopped: 'Stopped. The steps with a tick are done, and nothing after them.', late: 'The page did not answer.', anyway: 'Something on this page is not sent yet. If you go, it may be lost.', leave: 'Go all the same', stay: 'Stay here', recorder: ['The Timeline is not switched on, so nothing is written down.', r => `${r.requests} requests, ${r.failed} failed, ${r.faults} errors. The longest took ${(r.longest / 1000).toFixed(1)} s.`],
-        no: { unknown: 'There is no such tool.', off: 'This is switched off.', page: 'This does not work on this page.', input: 'It needs something else. For example: /docs.search photo', press: 'Another page opens only when you press.', hidden: 'That part does not show just now.' } },
-    pt: { title: 'O que queres saber?', lead: 'Carrega numa pergunta, ou procura nas páginas do Send. Nada sai do teu navegador.', box: 'Pergunta aqui', boxes: 'Pergunta aqui, ou procura nas páginas do Send', search: 'Procurar', stop: 'Parar', open: p => `Abrir ${p}`, closed: 'Essa página é fechada: não chega a nenhum servidor, e por isso não posso ir contigo. Lê isto primeiro.', from: p => `Da nossa página ${p}, palavra por palavra.`,
-        none: 'Nenhuma página nossa diz isto com estas palavras. Tenta outras, ou carrega numa pergunta.', fits: 'Talvez sirvam:', other: 'Não é isso? Talvez sirvam:', show: p => `Mostrar ${p}`, here: 'Agora estás aqui:', shown: p => `Marcado na página: ${p}`, working: 'A procurar. Podes parar.', ready: 'A resposta está aí. Escolhe Ler resposta.', read: 'Ler resposta', answer: 'A resposta', undo: 'Desfazer', close: 'Fechar o Pergunta ao Send', more: 'O que pode fazer', tools: 'Desliga o que não queres. Assim não corre, mesmo que alguém o escreva.', leaves: 'Sai do teu navegador: nada.',
-        asked: 'Pediu', came: 'Veio', nothing: 'mais nada', stopped: 'Parado. Os passos com um visto estão feitos, e nada depois deles.', late: 'A página não respondeu.', anyway: 'Há alguma coisa nesta página que ainda não foi enviada. Se saíres, pode perder-se.', leave: 'Sair mesmo assim', stay: 'Ficar aqui', recorder: ['A Linha do tempo não está ligada, por isso nada fica registado.', r => `${r.requests} pedidos, ${r.failed} falharam, ${r.faults} erros. O mais longo demorou ${(r.longest / 1000).toFixed(1).replace('.', ',')} s.`],
-        no: { unknown: 'Essa ferramenta não existe.', off: 'Isto está desligado.', page: 'Isto não funciona nesta página.', input: 'Precisa de outra coisa. Por exemplo: /docs.search fotografia', press: 'Outra página só abre quando carregas.', hidden: 'Essa parte não se vê agora.' } },
+    title: w('What do you want to know?'), lead: w('Press a question, or search the pages of Send. Nothing leaves your browser.'), box: w('Ask or search'), boxes: w('Ask or search the pages of Send'),
+    search: w('Search'), stop: w('Stop'), open: w('Open {}'), closed: w('That page is closed: it reaches no server, and so I cannot come along. Read this first.'),
+    from: w('From our page {}, word for word.'), none: w('No page of ours says this in these words. Try other words, or press a question.'), fits: w('These may fit:'), other: w('Not that? These may fit:'),
+    show: w('Show {}'), here: w('You are here now:'), shown: w('Marked on the page: {}'), working: w('Looking. Stop is there.'),
+    ready: w('The answer is there. Choose Read answer.'), read: w('Read answer'), answer: w('The answer'), undo: w('Undo'),
+    close: w('Close Ask Send'), more: w('What it may do'), tools: w('Switch off what you do not want. It then cannot run, also when somebody types it.'), leaves: w('Leaves your browser: nothing.'),
+    asked: w('Asked for'), came: w('Came back'), nothing: w('nothing more'), stopped: w('Stopped. The steps with a tick are done, and nothing after them.'),
+    late: w('The page did not answer.'), anyway: w('Something on this page is not sent yet. If you go, it may be lost.'), leave: w('Go all the same'), stay: w('Stay here'),
+    unrecorded: w('The Timeline is not switched on, so nothing is written down.'), recorded: w('{} requests, {} failed, {} errors. The longest took {} s.'), no: { unknown: w('There is no such tool.'), off: w('This is switched off.'), page: w('This does not work on this page.'), input: w('It needs something else. For example: /docs.search photo'), press: w('Another page opens only when you press.'), hidden: w('That part does not show just now.') },
 }
+const speak = lang => { const one = x => { if (!('en' in x)) return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, one(y)])); const t = x[lang]; return t.includes('{}') ? (...v) => { let i = 0; return t.replace(/\{\}/g, () => v[i++]) } : t }; return one(WORDS) }
 const el = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside.filter(x => x != null)); return e }, button = (className, textContent, onclick) => el('button', { type: 'button', className, textContent, onclick })
-let port, page = '/', lang = 'en', off = [], size = 'beside', T = WORDS.en, run = 0, busy = false, line = '', undo = false, n = 0
+let port, page = '/', lang = 'en', off = [], size = 'beside', T = speak('en'), run = 0, busy = false, line = '', undo = false, n = 0
 const waiting = new Map(), log = el('div', { className: 'log', tabIndex: 0 }), foot = el('div', { className: 'foot' }), short = el('div', { className: 'line', hidden: true }), live = el('p', { className: 'vh' }); log.setAttribute('role', 'group'); live.setAttribute('role', 'status')
 const say = t => { live.textContent = t }
 
@@ -23,7 +26,7 @@ const place = k => PLACES[page]?.[k]?.[lang] ?? k
 function words(name, came) {
     if (name === 'page.look') return `${PAGES[came.page]?.[lang] ?? ''}. ${DID[came.did]?.[lang] ?? ''}. ${(came.places ?? []).map(place).join(', ') || ''}`.replace(/\. $/, '.')
     if (name === 'page.show') return place(came.place); if (name === 'page.go') return PAGES[came.page]?.[lang] ?? ''
-    if (name === 'debug.read') return came.on ? T.recorder[1](came) : T.recorder[0]; return T.nothing
+    if (name === 'debug.read') return came.on ? T.recorded(came.requests, came.failed, came.faults, (came.longest / 1000).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })) : T.unrecorded; return T.nothing
 }
 const asText = i => Object.entries(i).map(([k, v]) => `${k}: "${v}"`).join(', ')
 async function step(steps, call, { work, from, me } = {}) {
@@ -80,7 +83,7 @@ function first() { log.append(el('div', { className: 'box first choices' }, el('
 
 function hear({ data: m }) {
     if (m.id) return waiting.get(m.id)?.(m)
-    if (m.hello && !log.isConnected) { page = m.page; lang = m.lang === 'pt' ? 'pt' : 'en'; T = WORDS[lang]; off = m.off; document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en-GB'; document.body.append(log, foot, short, live); log.setAttribute('aria-label', T.title); const a = ANSWERS.find(a => a.id === m.last); if (a) { log.append(el('p', { className: 'low', textContent: `${T.here} ${PAGES[page][lang]}` })); answer(a) } else first(); draw() }
+    if (m.hello && !log.isConnected) { page = m.page; lang = m.lang === 'pt' ? 'pt' : 'en'; T = speak(lang); off = m.off; document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en-GB'; document.body.append(log, foot, short, live); log.setAttribute('aria-label', T.title); const a = ANSWERS.find(a => a.id === m.last); if (a) { log.append(el('p', { className: 'low', textContent: `${T.here} ${PAGES[page][lang]}` })); answer(a) } else first(); draw() }
     if (m.theme) document.documentElement.dataset.theme = m.theme; if (m.off) off = m.off; if (m.size) { size = m.size; if (size !== 'line') line = '' }
     if (log.isConnected) draw()
 }

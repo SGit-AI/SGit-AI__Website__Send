@@ -7,13 +7,14 @@ No word of a translation stands in code. The build makes from them what a browse
   python3 tools/lang.py unused pt                 the sentences that no page has any more; with --remove they go
 
 A translator reads website/lang/<language>/terms.json first, and then new.json. Nothing else has to be read. A new language is a folder: settings.json, card.json, and the files that `missing` fills.
+ask.json has the words of Ask Send that stand on no page: its questions, its buttons. What it quotes from a page is found in the words of that page (quote).
 {} stands for what changes, for example a name or a number; {1} and {2} give them another order; {!} is a name that a sender gave, which stays as it is."""
 import fnmatch, html, json, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MOST = 12 * 1024                                                # of one file, in bytes: a translator never reads more than that for one sentence
-OTHER = {'settings', 'card', 'terms'}                           # files of a language that are not lists of sentences
+OTHER = {'settings', 'card', 'terms', 'ask'}                           # files of a language that are not lists of sentences
 
 DAYS, MONTHS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(), 'January February March April May June July August September October November December'.split()
 HOST = re.compile(r'https?://|\b(?:[a-z0-9-]+\.)+(?:ai|app|br|co|com|dev|eu|io|me|net|org|pt|uk)\b', re.I)          # an address, or what looks like one
@@ -36,6 +37,7 @@ def links(root=ROOT):
 def write(out, root=ROOT):
     """assets/lang/<language>/<page>.mjs, and card.mjs for the card creator. A module, because /secret/ may ask no server for anything, not even for its own words."""
     made, value = '/* Made by tools/lang.py from website/lang/{}/. Do not edit. */\n', lambda x: json.dumps(x, ensure_ascii=False, separators=(',', ':'))
+    (out / 'assets/ask/words.mjs').write_text(ask(root), encoding='utf-8')
     cards, links = [], {'whole': whole(root), 'pages': [u for u in pages(root) if u not in whole(root)]}          # for the links that the code of a page makes: say.mjs does what link() of page_in does
     for c in languages(root):
         at, have, settings = out / 'assets' / 'lang' / c, files(c, root), read(folder(root) / c / 'settings.json'); at.mkdir(parents=True, exist_ok=True)
@@ -45,6 +47,38 @@ def write(out, root=ROOT):
         card = folder(root) / c / 'card.json'
         if card.exists(): (at / 'card.mjs').write_text(made.format(c) + f'export default {value({**read(card), "english": settings["english"]})}\n', encoding='utf-8'); cards.append([c, settings['name']])
     (out / 'assets' / 'lang' / 'cards.mjs').write_text(f'/* Made by tools/lang.py: the languages that a card can have, besides English. */\nexport const CARDS = {value(cards)}\n', encoding='utf-8')
+
+def quote(words, text):
+    """A few sentences of a page, in the other language, out of the words of that page. An entry of the list can be a part of the text, or the text a few whole sentences of an entry that has as many in both languages. None: it cannot be put together."""
+    have, cut = {}, lambda s: re.split(r'(?<=[.?!])\s+', s)
+    for en, to in words.items():
+        a, b = cut(tidy(en)), cut(tidy(to))
+        if len(a) == len(b) > 1: have.update({' '.join(a[i:j]): ' '.join(b[i:j]) for i in range(len(a)) for j in range(i + 1, len(a) + 1)})
+    have.update({tidy(en): tidy(to) for en, to in words.items()}); known = sorted((en for en in have if en and '{}' not in en), key=len, reverse=True)
+    def rest(at):
+        if at == len(text): return ''
+        for en in known:
+            end = at + len(en)
+            if text.startswith(en, at) and not (end < len(text) and en[-1].isalnum() and text[end].isalnum()) and (more := rest(end)) is not None: return have[en] + more
+        if not text[at].isalnum() and (more := rest(at + 1)) is not None: return text[at] + more          # a space, a full stop or a star between two parts
+    return rest(0)
+
+def ask(root=ROOT):
+    """assets/ask/words.mjs: the words of Ask Send in each language (Issues__Send #951). In its code w('...') is a word of its own, in ask.json, and s('...') is quoted from the page that the answer names."""
+    code = {f.name: f.read_text(encoding='utf-8') for f in sorted((root / 'website/assets/ask').glob('*.mjs'))}; own = list(dict.fromkeys(x for t in code.values() for x in re.findall(r"\bw\('([^']+)'\)", t))); out, wrong = {}, []
+    for c in languages(root):
+        have, mine, said = files(c, root), read(folder(root) / c / 'ask.json'), {}
+        wrong += [f'{c}/ask.json: "{x}" is missing' for x in own if not mine.get(x)] + [f'{c}/ask.json: "{x}" stands nowhere in website/assets/ask/ any more' for x in mine if x not in own]
+        wrong += [f'{c}/ask.json: "{x}" does not have the same places for what changes' for x in own if mine.get(x, x).count('{}') != x.count('{}')]
+        at = None
+        for page, text in re.findall(r"\bpage: '([^']+)'|\bs\('([^']+)'\)", code['answers.mjs']):
+            if page: at = {en: to for f in of(pages(root).get(page, []), have) for en, to in have[f].items()}; where = page; continue
+            said[text] = quote(at, text)
+            if said[text] is None: wrong.append(f'{c}: "{text}" cannot be put together from the words of {where}. Quote whole sentences of that page')
+        out[c] = {**{x: mine.get(x) for x in own}, **said}
+    if wrong: raise SystemExit('Ask Send:\n  ' + '\n  '.join(wrong))
+    return ('/* Made by tools/lang.py from website/lang/. Do not edit. */\n' f'const OTHER = {json.dumps(out, ensure_ascii=False, separators=(",", ":"))}\n'
+            '/** A word of ours, and a sentence of a page: { en, pt }. */\nexport const w = en => ({ en, ...Object.fromEntries(Object.entries(OTHER).map(([lang, words]) => [lang, words[en]])) }), s = w\n')
 
 def translator(words):
     """What assets/lang/say.mjs does with a text, for the HTML of a page. None: the list does not have it."""

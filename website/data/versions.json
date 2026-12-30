@@ -16,6 +16,7 @@
     {
       "version": "v0.2.64",
       "date": "2026-12-30",
+      "released": "2026-12-30T15:45Z",
       "kind": "feature",
       "title": "A line that goes along with a file, and what is safe to open",
       "notes": "When a file goes to one person, a field right under that person takes a line that they read above the file; without a line the file goes as before (issue 844). Words that go with a file through our server arrive as words: since v0.2.61 they came as one more file (issue 844). Open says what this page does with a file, what changes once it is saved, and that signed does not mean harmless. Whoever only looked at Keys is offered a persona again on every page: an empty store of keys was taken for keys from before (issue 843). Each Portuguese page has its own text for agents, and /pt/llms.txt lists them (issue 951)."

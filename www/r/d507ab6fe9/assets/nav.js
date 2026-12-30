@@ -5,7 +5,7 @@
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
-    document.addEventListener('touchstart', e => import('/r/fe39517fb1/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
+    document.addEventListener('touchstart', e => import('/r/d507ab6fe9/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
     var groups = [].slice.call(nav.querySelectorAll('.ni-has')), you = nav.querySelector('.ni-you')
     function set(group, open) {
         group.classList.toggle('open', open)
@@ -66,10 +66,10 @@
 }())
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
     document.documentElement.dataset.inside = 'yes'
-    import('/r/fe39517fb1/assets/app/inside.js')
+    import('/r/d507ab6fe9/assets/app/inside.js')
 }
-try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/fe39517fb1/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
-function record() { try { if (!document.querySelector('script[data-count], script[src$="/credit-back.js"]') && localStorage.getItem('send.sgit.ai.recorder')) import('/r/fe39517fb1/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
+try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/d507ab6fe9/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
+function record() { try { if (!document.querySelector('script[data-count], script[src$="/credit-back.js"]') && localStorage.getItem('send.sgit.ai.recorder')) import('/r/d507ab6fe9/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
 record(); addEventListener('storage', record)
 try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
@@ -85,10 +85,10 @@ try {
     if (idNow) sendBar(idNow.name || '')
     idLink.addEventListener('click', function (e) {
         if (!idMenu() || e.ctrlKey || e.metaKey || e.shiftKey) return
-        e.preventDefault(); import('/r/fe39517fb1/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
+        e.preventDefault(); import('/r/d507ab6fe9/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
     })
     var idWarm = function () {
-        if (idMenu()) '/r/fe39517fb1/assets/persona.css /r/fe39517fb1/assets/app/persona-switch.mjs /r/fe39517fb1/assets/app/accounts.mjs /r/fe39517fb1/assets/app/persona-menu.mjs /r/fe39517fb1/assets/app/ui.js /r/fe39517fb1/assets/app/persona-look.mjs /r/fe39517fb1/assets/app/icons.mjs /r/fe39517fb1/assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
+        if (idMenu()) '/r/d507ab6fe9/assets/persona.css /r/d507ab6fe9/assets/app/persona-switch.mjs /r/d507ab6fe9/assets/app/accounts.mjs /r/d507ab6fe9/assets/app/persona-menu.mjs /r/d507ab6fe9/assets/app/ui.js /r/d507ab6fe9/assets/app/persona-look.mjs /r/d507ab6fe9/assets/app/icons.mjs /r/d507ab6fe9/assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
             var l = document.createElement('link'); l.rel = i ? 'modulepreload' : 'preload'; if (!i) l.as = 'style'; l.href = f; document.head.append(l)
         })
     }
@@ -96,5 +96,5 @@ try {
     idLink.addEventListener('keydown', function (e) { if (e.key === ' ' && idMenu()) { e.preventDefault(); idLink.click() } })
 } catch (e) { /* no storage: no identity */ }
 try {
-    if (!(navigator.webdriver && !localStorage.getItem('send.sgit.ai.first.test')) && !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab')) addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 500) })(function () { import('/r/fe39517fb1/assets/app/first-persona.mjs').then(function (m) { return m.offer() }).catch(function () {}) }, { timeout: 3000 }) })
+    if (!(navigator.webdriver && !localStorage.getItem('send.sgit.ai.first.test')) && !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab')) addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 500) })(function () { import('/r/d507ab6fe9/assets/app/first-persona.mjs').then(function (m) { return m.offer() }).catch(function () {}) }, { timeout: 3000 }) })
 } catch (e) {}
