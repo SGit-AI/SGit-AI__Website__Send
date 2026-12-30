@@ -12,15 +12,15 @@ export function start(place, changed) {
     if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/assets/with-files.css', id: 'with-files-css' }))
     let files = [], urls = []
     const list = h('ul', { class: 'added-files', id: 'added-files' }), says = h('p', { class: 'muted', id: 'with-files-says', hidden: '' }, 'Your words and these files go in one picture, and open only for them.'),
-        unsigned = h('p', { class: 'muted', id: 'with-files-unsigned', hidden: '' }, 'With a file, they cannot see that it is from you. Tell them in the chat.'),          // until files are signed (Issues__Send #882)
+        unsigned = h('p', { class: 'muted', id: 'with-files-unsigned', hidden: '' }, 'With a file, they cannot see that it is from you. Tell them in the chat.'),          // when this browser cannot sign for them (Issues__Send #882)
         note = h('p', { id: 'with-files-note', hidden: '' })
-    let on = true, keyless = false
+    let on = true, keyless = false, signed = false
     const total = () => files.reduce((n, f) => n + f.size, 0), fits = () => !keyless || total() <= ONE_PICTURE
     /** For whoever has the picture, or six words, the files stay in sight, dimmed, and do not go. With no access key, they go only in one picture, so they must fit in it. */
     const tell = () => {
         const over = on && !fits()
         place.classList.toggle('left-behind', !on && files.length > 0)
-        says.hidden = unsigned.hidden = !on || !files.length
+        says.hidden = !on || !files.length; unsigned.hidden = says.hidden || signed          // the line goes when they are signed (#882)
         note.hidden = !files.length || (on && !over)
         note.className = over ? 'error' : 'muted'
         note.textContent = !on ? 'These files do not go this way: only your words do.' : `Together this is ${bytesLabel(total())}. One picture holds 20 MB. Take a file out.`
@@ -38,7 +38,7 @@ export function start(place, changed) {
         files: () => files,
         room: () => MOST_WORDS,
         /** on: the files go (one person chosen). keyless: no access key, so only one picture can take them. Gives whether Make the picture may be pressed. */
-        show(o, k) { on = o; keyless = k; tell(); return !on || fits() },
+        show(o, k, s = false) { on = o; keyless = k; signed = s; tell(); return !on || fits() },
         add(more) { files.push(...more); draw(); changed() },
         clear() { files = []; draw() },
         /** What goes, in words for the page after. */

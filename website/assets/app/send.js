@@ -224,7 +224,7 @@ function freeLife(free) {
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
     signFor()          // who can open it may be another person now: signed.js
-    const fits = added?.show(withFiles(), !cfg.token) ?? true; $('#with-files')?.classList.toggle('hidden', !withFiles() && !(what() === 'secret' && added?.files().length)); $('#live')?.classList.toggle('with-files-on', both())          // #844
+    const fits = added?.show(withFiles(), !cfg.token, !!signer) ?? true; $('#with-files')?.classList.toggle('hidden', !withFiles() && !(what() === 'secret' && added?.files().length)); $('#live')?.classList.toggle('with-files-on', both())          // #844
     const secret = what() === 'secret', pic = !secret && pictureWay.checked, free = freeKey(cfg), apart = bundle && vault.checked ? bundle.items.map(i => i.file) : files, large = pic ? files.find(f => f.size > 20971520) : google.radio.checked ? files.find(f => f.size > google.MOST) : tooLarge(send, apart, !free ? undefined : free.megabytes * 1024 * 1024), open = who.opens() === 'open'
     freeLife(free)
     for (const [id, on] of [['#via-google', google.canSend()], ['#via-transfer', cfg.token || free], ['#have-key', !cfg.token], ['#a-file', !secret], ['#file-look', !secret], ['#where-box', !secret], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open || free]]) $(id).classList.toggle('hidden', !on)
@@ -389,7 +389,7 @@ if (window.sendEarly?.claim?.('swap')) swapOpen(m => m.showCard({ send, box: ope
 let signedFor = '', finding = null          // finding: the signer is looked up, and no picture is made until it is known, so that none goes out unsigned by mistake
 function signFor() { const print = who.now().person?.print ?? ''; if (!awake || print === signedFor) return;          // not before the picture wakes: nothing of it loads with the page
     signedFor = print; signer = null; live.clear(); if (!print) { finding = null; return feed(true) }          // the picture for the person before goes at once, before the lookup
-    const now = finding = import('./signed.js').then(m => m.signerFor(send, print)).catch(() => null).then(s => { if (finding === now) { finding = null; if (s?.say) { status(el.prog, s.say); s = null } signer = s; feed(true) } }) }
+    const now = finding = import('./signed.js').then(m => m.signerFor(send, print)).catch(() => null).then(s => { if (finding === now) { finding = null; if (s?.say) { status(el.prog, s.say); s = null } signer = s; feed(true); if (added) draw() } }) }
 /** For the home page, which loads this at the first touch: what was dropped, pasted or typed before is not lost. */
 export const given = (picked, entries) => takeAny(picked, entries), typed = text => fromStart(text)
 let viaChosen = false

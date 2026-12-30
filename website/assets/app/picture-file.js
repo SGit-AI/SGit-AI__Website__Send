@@ -10,7 +10,7 @@
  * The key part is never put in an address or in storage, and the words on the card are never trusted: what the page says comes from
  * what it read and opened. The name inside the file is a stranger's text: open-file.js shows it as text. */
 import { h, bytesLabel, button, row, status, saveAs, askFirst } from './ui.js'
-import { lockFile } from './lock.js'
+import { lockFile, lockSecret } from './lock.js'
 import { orStop } from './wire.js'
 import { whoLine } from './who.js'
 import { styled } from './send-look.js'
@@ -28,7 +28,11 @@ export async function make({ send, file, how, view }) {
     if (file.size > MOST) throw Object.assign(new Error(`This file is ${bytesLabel(file.size)}. A picture takes up to ${bytesLabel(MOST)}.`), { code: 'ELARGE' })
     const title = document.querySelector('#stage-title'); if (title) title.textContent = 'Making the picture'          // nothing is sent: watch() of send.js says "Sending"
     const pair = how.opens === 'pair', locked = await orStop(view.signal, lockFile(send, file, pair ? { opens: 'open' } : how, { onProgress: view.step })), size = short(file.size)
-    let keyPart = locked.keyPart, key = null
+    let keyPart = locked.keyPart, key = null, unsigned = ''
+    if (how.opens === 'person') {          // signed for a contact with a key card (#882, security 30 Dec): the record of the file as it is, for their card, goes inside the seal with the key
+        let record = null; try { record = await (await import('./signed.js')).fileRecord(send, how.to.fingerprint, { stored: new Uint8Array(await file.arrayBuffer()), name: file.name, kind: file.type }) } catch (e) { if (e.code !== 'EUNSIGNED') throw e; unsigned = e.message }
+        if (record) { const C = await import('../secret/file-card.mjs'); keyPart = await orStop(view.signal, lockSecret(send, C.pack({ where: C.IN, key: locked.keyString, record }), how, null, C.TEMPLATE)) }
+    }
     if (pair) {          // #522 b: the 43 characters sealed as a secret of the open kind whose name ends in a fresh mark. The picture carries the data half; the key half is a picture of its own, and the bare key goes nowhere
         const { makePair } = await import('../secret/live.mjs')
         const made = await orStop(view.signal, makePair({ text: locked.keyPart, template: { id: 'key' }, days: 0, artwork: { drawing: 0, mood: 0 } }, () => !view.signal.aborted, '', ['key']))
@@ -37,7 +41,7 @@ export async function make({ send, file, how, view }) {
     }
     const at = sizeFor(new TextEncoder().encode(keyPart).length + locked.payload.length)
     const again = async (design, { signal, progress } = {}) => new File([await makePicture({ keyPart, payload: locked.payload, card: pictureCard({ width: at.width, look: design.look, size, opens: how.opens }), art: design.art(), signal, progress })], NAME, { type: 'image/png' })
-    return { png: await again(DESIGNS[0], { signal: view.signal, progress: view.made }), alt: `The picture to send. ${pictureAlt({ size, opens: how.opens })}`, again, key }
+    return { png: await again(DESIGNS[0], { signal: view.signal, progress: view.made }), alt: `The picture to send. ${pictureAlt({ size, opens: how.opens })}`, again, key, unsigned }
 }
 
 /** make() and after(), and what send.js keeps of it: { heading, close, feed }. */
@@ -108,6 +112,7 @@ export async function after({ box, file, how, made, look, again, called = { name
     steps.fill(3, 'They open it', theirPage(look, called.name), h('p', { id: 'opens-at' }, !called.one ? 'They give the picture to the page Open, in the browser that has their key. All of it opens there.' : how.opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'), turn)
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, called.name), ' ', h('span', {}, !called.one ? 'are encrypted, and in this picture.' : 'is encrypted, and in this picture.')))),
         steps.node, again, h('div', { class: 'after-two' }, h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Who can open it'), who, other || ''), yours.node))
+    if (made.unsigned) box.prepend(h('p', { class: 'sg-warn', id: 'sent-unsigned' }, made.unsigned))          // signed was meant, and could not be: said, never a guess (#882)
     steps.to(1)
     askFirst(heading, () => taken && keyTaken)          // a picture that nobody took is nowhere else
     return { heading, close() { yours.close(); URL.revokeObjectURL(url); if (keyUrl) URL.revokeObjectURL(keyUrl) } }

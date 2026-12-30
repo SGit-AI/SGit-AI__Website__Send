@@ -82,7 +82,12 @@ async function verify(send, bytes, content, purpose) {
     const kc = await card(); if (bytes.length < 22) return { state: 'bad', problem: kc.SAY.record }
     const signer = bytes.subarray(6, 22); let from = null, contact = null
     for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
-    if (!from) return { state: 'unknown' }
+    if (!from) {          // a key that is not in the contacts: its signature cannot be checked here, but what it says is for whom and of what is, and a record for another card, or of other content, is refused (security, #882: the same key sealed again to a third person)
+        const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), mine = await Promise.all((await mineWithCards().catch(() => [])).map(k => cardId(k.card).catch(() => null)))
+        if (bytes.length < 70 || !mine.includes(hex(bytes.subarray(22, 38)))) return { state: 'bad', problem: kc.SAY.notForMe }
+        if (hex(bytes.subarray(38, 70)) !== hex(new Uint8Array(await crypto.subtle.digest('SHA-256', content)))) return { state: 'bad', problem: kc.SAY.content }
+    }
+    if (!from) return { state: 'unknown', short: [...signer.subarray(0, 4)].map(x => x.toString(16).padStart(2, '0')).join('').replace(/^(.{4})/, '$1 ') }          // the start of the card's id, to say which key (security, #882)
     let got = null, problem = kc.SAY.record
     for (const k of await mineWithCards().catch(() => [])) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
     if (!got) return { state: 'bad', problem }
@@ -110,7 +115,7 @@ export function writeBack(h, send, { state, contact }) {
 }
 /** The line above an opened secret, in words. h: ui.js's h. */
 export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too
-    const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? 'Signed by a key that is not in your contacts. If you know who it is, swap keys with them again.' : `Not signed. ${s.problem ?? ''}`
+    const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
     return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
         s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
