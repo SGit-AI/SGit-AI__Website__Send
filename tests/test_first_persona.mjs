@@ -95,7 +95,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         await go(page, '/about/'); await old(page); await go(page, '/about/')
         await page.waitForFunction(() => document.querySelector('a.nl.sign')?.textContent.trim() === 'Log in', null, { timeout: WAIT }); assert.equal(await page.locator('#first-line').count(), 0, 'no persona offered')
         await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT })
-        assert.equal(await page.innerText('#back-says'), 'This browser has keys and contacts from before, and they belong to nobody yet. One press, and they are yours again.')
+        assert.equal(await page.innerText('#back-says'), 'This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.')
         assert.deepEqual((await stored(page)).accounts, [], 'looking keeps nothing')
         await page.click('#back-new'); await page.waitForSelector('#preview', { timeout: WAIT }); assert.deepEqual((await stored(page)).accounts, [])
         await page.click('#keep-it'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal(await page.locator('#bring').count(), 0, 'not asked again')

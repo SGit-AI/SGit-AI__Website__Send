@@ -155,7 +155,7 @@ async function back(old) {
     const drive = await driveOn()
     box.replaceChildren(h('div', { class: 'login-area me', id: 'back' }, h('div', { class: 'login-stage me-top me-back' }, h('div', { class: 'me-who' }, h('span', { class: 'me-mark', 'aria-hidden': 'true' }, '?'), h('div', {},
         h('h1', { id: 'welcome-back', tabindex: '-1' }, 'Welcome back'),
-        h('p', { id: 'back-says' }, 'This browser has keys and contacts from before, and they belong to nobody yet. One press, and they are yours again.'),
+        h('p', { id: 'back-says' }, 'This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.'),
         old.mine ? h('p', { id: 'back-key' }, 'Your key from before is not brought in yet.') : '',          // true today: its own key stays outside (security)
         h('p', { class: 'row-actions' }, button('Bring them in', () => { box.querySelector('#bring-in').disabled = true; return begin('never', '', { old: 'bring' }) }, 'big', { id: 'bring-in' }), button('Start with a new one', () => preview({ leave: true }), 'secondary', { id: 'back-new' }))))), ...rest(drive)))
     box.querySelector('#welcome-back').focus()
