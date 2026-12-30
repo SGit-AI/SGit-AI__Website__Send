@@ -39,12 +39,12 @@ function run(call, page, lang) {
 /** The two tabs. messages: what belongs to Messages and is hidden beside Ask Send. close(): closes the drawer. keep(tab): remembers which one was open. */
 export function beside({ pane, messages, close, tab: first, keep: remember }) {
     const page = pageOf(location.pathname); if (!page) return null
-    const lang = /^pt/i.test(root.lang) ? 'pt' : 'en', W = lang === 'pt' ? { ask: 'Pergunta ao Send', messages: 'Mensagens' } : { ask: 'Ask Send', messages: 'Messages' }
+    const lang = /^pt/i.test(root.lang) ? 'pt' : 'en', W = lang === 'pt' ? { ask: 'Pergunta ao Send', messages: 'Mensagens', whole: 'Ecrã inteiro', half: 'Mais pequeno, para ver a página' } : { ask: 'Ask Send', messages: 'Messages', whole: 'Whole screen', half: 'Smaller, to see the page' }
     let frame, port, size = 'half'
     const wait = pane.querySelector('.fb-pane__wait'), bar = pane.querySelector('.fb-pane__bar'), tabs = [W.messages, W.ask].map((t, i) => { const b = make('button', { type: 'button', textContent: t, id: i ? 'ask-tab' : 'fb-tab', className: 'ask-tab' }); b.setAttribute('role', 'tab'); return b })
-    const list = make('div', { className: 'ask-tabs' }, ...tabs); list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', W.messages); bar.querySelector('strong').replaceWith(list)
+    const list = make('div', { className: 'ask-tabs' }, ...tabs); list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', W.messages); const tall = make('button', { type: 'button', className: 'ask-tall', onclick: () => { heights(size === 'whole' ? 'half' : 'whole'); sized() } }); bar.querySelector('strong').replaceWith(list, tall)
     document.head.append(make('link', { rel: 'stylesheet', href: '/assets/ask/beside.css' }))
-    const heights = s => { size = s; for (const x of ['half', 'whole', 'line']) root.classList.toggle(`ask-${x}`, on === 1 && !pane.hidden && s === x) }, say = m => port?.postMessage(m), small = matchMedia('(max-width: 899px)'), sized = () => say({ size: small.matches ? size : 'beside' })
+    const heights = s => { size = s; tall.hidden = on !== 1; tall.textContent = s === 'whole' ? '\u2304' : '\u2303'; tall.setAttribute('aria-label', s === 'whole' ? W.half : W.whole); for (const x of ['half', 'whole', 'line']) root.classList.toggle(`ask-${x}`, on === 1 && !pane.hidden && s === x) }, say = m => port?.postMessage(m), small = matchMedia('(max-width: 899px)'), sized = () => say({ size: small.matches ? size : 'beside' })
     const drop = () => { port?.close(); port = null }, gone = () => { drop(); removeEventListener('message', hear); frame?.remove(); frame = null }
     let loaded = false
     const hear = e => {
@@ -56,7 +56,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
         if (!m || typeof m !== 'object') return
         if (m.call) { const r = run(m.call, page, lang); say({ id: Number(m.id), ...r }); if (r.came && m.call.name === 'page.go') keep(tab, LAST, ANSWERS.some(a => a.id === m.from) ? m.from : null); if (r.came && (m.call.name === 'page.show' || m.call.name === 'page.go')) { heights('line'); sized() } }
         else if (m.undo) { unring(); if (was !== undefined) scrollTo({ top: was }); was = undefined; heights('half'); sized() }
-        else if (['half', 'whole'].includes(m.size)) { heights(m.size); sized() }
+        else if (m.size === 'half') { heights('half'); sized() }
         else if (names.includes(m.tool) && typeof m.on === 'boolean') { keep(local, OFF, names.filter(n => n === m.tool ? !m.on : off().includes(n))); say({ off: off() }) }
         else if (m.close) close()
     }

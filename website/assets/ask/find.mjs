@@ -10,13 +10,18 @@ export const words = (text, lang) => { const small = new Set(SMALL[lang].split('
 const same = (a, b) => a === b || a.length > 3 && b.startsWith(a) || b.length > 3 && a.startsWith(b)
 /** How much of a question has to be there, of 1. Below it we say that no page says this: one small word in common ("it says", "my phone") is no answer. Of cl-2.send.conductor's thirty questions, six without an answer of ours fell away with it in English, and none that had the right one first. */
 const FITS = 0.2
-/** Up to three: { answer } or { page }, the best first. [] when no word fits: then the panel says that no page says this. */
-export function find(text, lang) {
+/** Clear: it is a ready question in its own words, or so much of the question is there, and the next one has at most half of it. Then the panel gives the answer at once. Of the same thirty this holds for no answer that is another question's. */
+const CLEAR = 0.6
+function ranking(text, lang) {
     const asked = words(text, lang); if (!asked.length) return []
     const all = [...ANSWERS.map(a => ({ hit: { answer: a.id }, page: a.page, strong: words(a.q[lang], lang), weak: words(`${a.more[lang]} ${a.says[lang].join(' ')}`, lang) })), ...Object.entries(PAGES).map(([page, p]) => ({ hit: { page }, page, strong: words(p[lang], lang), weak: [] }))]
     const rare = w => Math.log(1 + all.length / (1 + all.filter(x => [...x.strong, ...x.weak].some(y => same(w, y))).length))
-    const least = FITS * 2 * asked.reduce((n, w) => n + rare(w), 0)
-    const ranked = all.map(x => ({ ...x, n: asked.reduce((n, w) => n + (x.strong.some(y => same(w, y)) ? 2 : x.weak.some(y => same(w, y)) ? 1 : 0) * rare(w), 0) })).filter(x => x.n > 0 && x.n >= least).sort((a, b) => b.n - a.n), out = []
+    const whole = 2 * asked.reduce((n, w) => n + rare(w), 0)
+    const ranked = all.map(x => ({ ...x, n: asked.reduce((n, w) => n + (x.strong.some(y => same(w, y)) ? 2 : x.weak.some(y => same(w, y)) ? 1 : 0) * rare(w), 0) })).filter(x => x.n > 0 && x.n >= FITS * whole).sort((a, b) => b.n - a.n), out = []
     for (const x of ranked) if (out.length < 3 && x.n >= ranked[0].n / 3 && !(x.hit.page && out.some(o => o.page === x.page))) out.push(x)
-    return out.map(x => x.hit)
+    return out.map(x => ({ hit: x.hit, share: x.n / whole, own: x.strong.length === asked.length && asked.every(w => x.strong.includes(w)) }))
 }
+/** Up to three: { answer } or { page }, the best first. [] when no word fits: then the panel says that no page says this. */
+export const find = (text, lang) => ranking(text, lang).map(x => x.hit)
+/** The id of the one ready answer that this question clearly asks for, or null. */
+export const clear = (text, lang) => { const [a, b] = ranking(text, lang); return a?.hit.answer && (a.own || a.share >= CLEAR && !(b?.share > a.share / 2)) ? a.hit.answer : null }

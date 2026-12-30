@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { ANSWERS, offered, said } from '../website/assets/ask/answers.mjs'
 import { PAGES, PLACES, DID, TOOLS, may, listed, typed, address } from '../website/assets/ask/tools.mjs'
-import { find } from '../website/assets/ask/find.mjs'
+import { find, clear } from '../website/assets/ask/find.mjs'
 import { KINDS, CLOSED } from './page-kinds.mjs'
 
 const WWW = path.resolve(import.meta.dirname, '../www'), LANGS = ['en', 'pt'], file = (p, lang) => path.join(WWW, address(p, lang), 'index.html'), ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
@@ -49,6 +49,10 @@ describe('Ask Send: who may do what', () => {
 describe('Ask Send: the search', () => {
     test('a ready question finds its own answer first, in both languages', () => { for (const a of ANSWERS) for (const l of LANGS) assert.equal(find(a.q[l], l)[0]?.answer, a.id, `${a.id} ${l}`) })
     test('words that our pages do not use find the page all the same', () => { for (const [q, l, id] of [['how much money is it', 'en', 'price'], ['remove the gps location', 'en', 'photo-place'], ['quanto dinheiro', 'pt', 'price'], ['localizacao da fotografia', 'pt', 'photo-place']]) assert.ok(find(q, l).some(h => h.answer === id), q) })
+    test('a clear question has one answer, and what is not clear has none', () => {
+        for (const a of ANSWERS) for (const l of LANGS) assert.equal(clear(a.q[l], l), a.id, `${a.id} ${l}`); for (const [q, id] of [['how do i send a password', 'password'], ['how large can it be', 'how-large']]) assert.equal(clear(q, 'en'), id, q)
+        for (const q of ['What is a persona, and do I need one?', 'Why do I have to send it as a file and not as a photo?', 'They ask for the picture of my key. Is it safe to send it?', 'Who can open the picture that I just made?', 'giraffe', '']) assert.equal(clear(q, 'en'), null, q)
+    })
     test('one small word in common is not an answer', () => { for (const [q, l] of [['It says "Not signed". What does that mean, and should I worry?', 'en'], ['How long does it work? Can they still open it next month?', 'en'], ['My card says "You". How do I put my own name on it?', 'en']]) assert.deepEqual(find(q, l), [], q); assert.equal(find('I want to give somebody a password. What is the best way?', 'en')[0].answer, 'password') })
     test('what no page says finds nothing, and at most three things are found', () => { for (const q of ['giraffe', 'x', '???', 'the of and']) assert.deepEqual(find(q, 'en'), [], q); for (const a of ANSWERS) assert.ok(find(a.q.en, 'en').length <= 3) })
 })

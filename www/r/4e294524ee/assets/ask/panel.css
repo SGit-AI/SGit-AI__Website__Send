@@ -35,6 +35,6 @@ summary { cursor: pointer; min-height: 28px; padding: 3px 0; }
 .line { align-items: center; display: flex; gap: 8px; height: 100%; padding: 8px 12px; }
 .line p { flex: 1; min-width: 0; overflow: hidden; }
 .vh { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
-.tall { padding: 8px 12px; }
+.first .pick { width: 100%; }
 .ask { position: relative; }
 .read:not(:focus) { clip-path: inset(50%); height: 1px; min-height: 0; overflow: hidden; padding: 0; position: absolute; width: 1px; }
