@@ -142,6 +142,8 @@ export function setDrive(id, drive, { local = globalThis.localStorage } = {}) {
 }
 /** What was removed in an identity kept in Drive, so that the removal travels (drive-merge.mjs): { list, id, at, was }. was: of a contact, the "created" of the one that was removed. In the identity's own storage. */
 export const REMOVED = 'send.sgit.ai.removed'
+/** In step with Drive by itself (#866, in-step.mjs): the switch of this persona, and when it was in step last. In its own storage too. */
+export const STEP = 'send.sgit.ai.in-step', STEPPED = 'send.sgit.ai.in-step.last'
 export function removed(storage, list, id, now = Date.now(), was = undefined) {
     if (!storage) return; let all = []; try { all = JSON.parse(storage.getItem(REMOVED)) ?? [] } catch { /* none */ }
     storage.setItem(REMOVED, JSON.stringify([...all.filter(r => !(r.list === list && r.id === id && r.was === was)), { list, id: String(id), at: new Date(now).toISOString(), ...was && { was } }]))
