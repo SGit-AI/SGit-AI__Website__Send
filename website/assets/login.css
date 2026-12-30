@@ -145,3 +145,7 @@
     .me-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 639.9px) { .me .row-actions > .btn { flex: 1 1 auto; } }          /* the row is full on a phone */
+.login-stage #still-old { border-top: 1px solid var(--sg-stage-line); color: var(--sg-on-stage-muted); margin: 10px 0 0; padding-top: 10px; }          /* things from before, brought in later (#843): one quiet line on the band */
+.login-page #still-old .btn { background: transparent; border-color: var(--sg-stage-line); color: var(--sg-on-stage); margin: 4px 0 4px 10px; padding-block: 8px; }
+.login-page #still-old .btn:hover { border-color: var(--sg-glow); }
+@media (max-width: 639.9px) { .login-page #still-old .btn { margin: 8px 0 4px; } }

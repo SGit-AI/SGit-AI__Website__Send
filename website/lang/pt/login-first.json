@@ -11,6 +11,7 @@
  "Start with a new one": "Começar com uma nova",
  "The file has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.": "O ficheiro tem as tuas chaves e não está encriptado: a Google consegue lê-lo, e também quem entrar na tua conta Google, e os nossos outros sites que partilham esta entrada.",
  "This browser has keys and contacts from before, and they belong to nobody yet. One press, and they are yours again.": "Este navegador tem chaves e contactos de antes, e ainda não são de ninguém. Carrega uma vez, e voltam a ser teus.",
+ "This browser still has keys and contacts from before.": "Este navegador ainda tem chaves e contactos de antes.",
  "Welcome back": "Bem-vindo de volta",
  "Where is it kept?": "Onde está guardada?",
  "Whoever has the file of your persona is you: they can read what was sent to you and sign as you.": "Quem tiver o ficheiro da tua persona é tu: pode ler o que te enviaram e assinar por ti.",

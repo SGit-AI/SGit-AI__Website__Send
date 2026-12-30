@@ -76,8 +76,8 @@ const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, '
  * is finished the next time this page opens. */
 const MOVING = 'send.sgit.ai.acct.moving-contacts'
 async function moveContacts() {
-    const list = await contactsIn(OLD), to = current()?.keys
-    if (list.length && to) { const d = await db(to, true); try { const t = d.transaction('contacts', 'readwrite'); for (const c of list) t.objectStore('contacts').put(c); await done(t) } finally { d.close() } }
+    const list = await contactsIn(OLD), to = current()?.keys, there = new Set((await contactsIn(to)).map(c => c.fingerprint))          // a persona that has a contact already keeps its own (#843: brought in later)
+    if (list.length && to) { const d = await db(to, true); try { const t = d.transaction('contacts', 'readwrite'); for (const c of list) if (!there.has(c.fingerprint)) t.objectStore('contacts').put(c); await done(t) } finally { d.close() } }
     const have = new Set((await contactsIn(to)).map(c => c.fingerprint)); if (list.some(c => !have.has(c.fingerprint))) throw new Error('The contacts could not be read back.')
     const old = await db(OLD); if (old) try { const t = old.transaction('contacts', 'readwrite'); for (const c of list) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { old.close() }
     localStorage.removeItem(MOVING)
@@ -177,6 +177,7 @@ async function area({ fresh = false, said = '' } = {}) {
     bar(account.name)
     if (!account.look) account.look = looks(account)          // an identity from before #665: its look once, at the first visit here
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this persona in your own Google Drive too, to use it on your other devices.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
+    const old = account.ends === 'never' ? await before().catch(() => null) : null, still = old?.contacts || old?.other ? h('p', { class: 'muted', id: 'still-old' }, 'This browser still has keys and contacts from before.', ' ', button('Bring them in', bring, 'secondary', { id: 'bring-in' })) : ''          // after "Start with a new one" (#843): into this persona, at a press
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
         account.ends === 'tab' ? h('p', {}, 'Only in this tab, across its pages. Another tab does not see it. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.')
@@ -191,7 +192,7 @@ async function area({ fresh = false, said = '' } = {}) {
             h('div', { class: 'login-name' }, h('h1', { id: 'mine', tabindex: '-1', ...(account.name ? { translate: 'no' } : {}) }, account.name || 'Your persona'),
                 h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', 'aria-controls': 'name-edit', 'aria-expanded': 'false', onclick: ev => { const edit = box.querySelector('#name-edit'); edit.hidden = !edit.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!edit.hidden)); if (!edit.hidden) box.querySelector('#identity-name').focus() } }, icon('pencil'))),          // the pencil opens the name field, and closes it (#605 B)
             h('div', { id: 'name-edit', hidden: '' }, nameField(account)), h('p', { class: 'progress', role: 'status', id: 'name-says' }),
-            h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser'))),
+            h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser')), still),
         h('nav', { class: 'login-do', 'aria-label': 'What you can do' },
             tile('file', at('/send/'), 'Send a file', 'To anybody, encrypted in this browser', 'send-first'), tile('secret', '/secret/', 'Send a secret', 'A password or a note'),
             tile('letter', at('/use-cases/write-to-each-other/'), 'Write a letter', 'Only one person can open it'), tile('card', at('/tools/cards/'), 'Make a card', 'With a message inside'), tile('open', '/open/', 'Open what I got', 'A picture, a link or a file')),
