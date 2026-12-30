@@ -10,6 +10,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { createServer } from 'node:http'
+import { launch } from './chromium.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), FRAME = path.join(ROOT, 'www', 'frame') + path.sep
 const latest = JSON.parse(readFileSync(path.join(FRAME, 'latest.json'), 'utf8')), at = path.join(FRAME, latest.version)
@@ -31,28 +33,36 @@ describe('one bar for all sites of Send (#941)', () => {
         for (const lang of ['en', 'pt']) {
             const bar = readFileSync(path.join(at, `bar.${lang}.inc`), 'utf8')
             assert.deepEqual([...new Set([...bar.matchAll(/href="([^"]+)"/g)].map(m => new URL(m[1]).origin))].sort(), ['https://github.com', 'https://send.sgit.ai'], lang)
-            for (const gone of ['ni-you', 'class="cr"', 'sg-badge', ' here"', 'data-theme-pick']) assert.ok(!bar.includes(gone), `${lang}: ${gone}`)
+            for (const gone of ['ni-you', 'sf-cr', 'sg-badge', 'here"', 'data-theme-pick']) assert.ok(!bar.includes(gone), `${lang}: ${gone}`)
+            const plain = [...bar.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(' ')).filter(c => !c.startsWith('sf-')); assert.deepEqual(plain, [], `${lang}: every class has the prefix sf-`)
             for (const mark of ['<!--send:made-->', '<!--send:lang-->', '<!--send:site-->']) assert.ok(bar.includes(mark), `${lang}: ${mark}`)
             assert.match(bar, lang === 'en' ? />Open Send</ : />Abrir o Send</)
         }
-        const css = readFileSync(path.join(at, 'frame.css'), 'utf8')
-        assert.ok(!/(^|\n)\s*(\*|body|a|\.row|\.card|\.btn)\s*\{/.test(css), 'no rule for every element, nor the classes of a site'); assert.match(css, /prefers-color-scheme: dark/)
+        const css = readFileSync(path.join(at, 'frame.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+        assert.ok(!/(^|\n|\})\s*(\*|body|html|a|h2|:root)\s*[{,]/.test(css), 'no rule for every element, nor on :root'); assert.match(css, /prefers-color-scheme: dark\) \{\n:is\(\.sf-sg-header, \.sf-sg-footer\)\.sf-dark/)
+        const plain = [...css.matchAll(/([^{}]+)\{/g)].flatMap(m => [...m[1].matchAll(/\.([a-zA-Z][\w-]*)/g)].map(c => c[1])).filter(c => !c.startsWith('sf-')); assert.deepEqual([...new Set(plain)], [], 'every class in frame.css has the prefix')
+        const js = readFileSync(path.join(at, 'menu.js'), 'utf8'); assert.match(js, /'nav\.sf-site'/); assert.match(js, /classList\.toggle\('sf-open'/)
     })
     test('a skill in both languages: the place marked, the line under the bar, the switch to the same page; again changes nothing; --check is up to date', () => {
         const dir = site({ kind: 'skill', name: { en: 'Meeting notes, made up', pt: 'Notas inventadas' }, address: 'made-up.skill.send.sgit.ai', here: 'https://send.sgit.ai/skills/', langs: ['en', 'pt'] },
             { 'index.html': page('en', 'Made up'), 'pt/index.html': page('pt', 'Inventado'), 'plain.html': '<!DOCTYPE html><html><body>no marks</body></html>' })
         let r = put(dir); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /in 2 page\(s\)/)
         const en = readFileSync(path.join(dir, 'index.html'), 'utf8'), pt = readFileSync(path.join(dir, 'pt/index.html'), 'utf8')
-        assert.match(en, /<a class="nl here" href="https:\/\/send.sgit.ai\/skills\/">Skills/); assert.match(en, /<span class="at-kind">Skill<\/span> <b>Meeting notes, made up<\/b>/)
+        assert.match(en, /<a class="sf-nl sf-here" href="https:\/\/send.sgit.ai\/skills\/">Skills/); assert.equal((en.match(/sf-here/g) ?? []).length, 2, 'the group and its entry'); assert.match(en, /<span class="sf-at-kind">Skill<\/span> <b>Meeting notes, made up<\/b>/)
         assert.match(en, new RegExp(`<link rel="stylesheet" href="/_send-frame/${latest.version}/frame.css">`)); assert.ok(existsSync(path.join(dir, '_send-frame', latest.version, 'menu.js')))
         assert.match(en, /<a href="\/pt\/" lang="pt"/); assert.match(pt, /<a href="\/" lang="en"/); assert.match(pt, /Todas as skills/); assert.match(pt, /Abrir o Send/)
-        assert.ok(!en.includes('at-made'), 'only a demo says that all in it is made up'); assert.equal(readFileSync(path.join(dir, 'plain.html'), 'utf8'), '<!DOCTYPE html><html><body>no marks</body></html>')
+        assert.ok(!en.includes('at-made'), 'only a demo says that all in it is made up'); assert.ok(!en.includes('sf-dark'), 'light, unless the site says it has a dark look'); assert.equal(readFileSync(path.join(dir, 'plain.html'), 'utf8'), '<!DOCTYPE html><html><body>no marks</body></html>')
         r = put(dir); assert.match(r.stdout, /in 0 page\(s\)/, 'a second run writes the same'); assert.equal(put(dir, '--check').status, 0)
     })
     test('a demo in one language: the notice above the bar, no switch; a frame that does not match the pinned hash is refused, and nothing is written', () => {
         const dir = site({ kind: 'demo', name: 'Two rooms, made up', address: 'made-up.demo.send.sgit.ai' }, { 'index.html': page('en', 'Two rooms') })
         assert.equal(put(dir).status, 0); const html = readFileSync(path.join(dir, 'index.html'), 'utf8')
-        assert.match(html, /<p class="at-made"><b>A demo.<\/b> Everything in it is made up.<\/p>/); assert.ok(!html.includes('sg-lang'))
+        assert.match(html, /<p class="sf-at-made"><b>A demo.<\/b> Everything in it is made up.<\/p>/); assert.ok(!html.includes('sg-lang'))
+        const tool = site({ kind: 'tool', name: 'Cards, made up', address: 'made-up.tool.send.sgit.ai' }, { 'index.html': page('en', 'Cards') }); assert.equal(put(tool).status, 0)
+        const marked = [...readFileSync(path.join(tool, 'index.html'), 'utf8').matchAll(/<a class="sf-(nl|sl) sf-here"[^>]*>([^<]+)/g)].map(m => m[2]); assert.deepEqual(marked, ['Ideas', 'Tools'], 'a tool marks Ideas and Tools, not Open (cl-1.send.design)')
+        for (const [cfg, why] of [[{ kind: 'toString' }, 'kind'], [{ kind: 'skill', langs: ['fr'] }, 'langs'], [{ kind: 'skill', dark: 'yes' }, 'dark']]) {
+            const odd = site({ name: 'x', address: 'x.skill.send.sgit.ai', ...cfg }, { 'index.html': page('en', 'X') }), r = put(odd); assert.equal(r.status, 2, why); assert.ok(readFileSync(path.join(odd, 'index.html'), 'utf8').includes('<!--send:bar--><!--/send:bar-->'), why)
+        }
         const bad = site({ kind: 'skill', name: 'x', address: 'x.skill.send.sgit.ai', hash: 'a'.repeat(64) }, { 'index.html': page('en', 'X') }), r = put(bad)
         assert.equal(r.status, 2); assert.match(r.stderr, /not the one that send-frame.json pins/); assert.ok(readFileSync(path.join(bad, 'index.html'), 'utf8').includes('<!--send:bar--><!--/send:bar-->'))
         const old = site({ kind: 'tool', name: 'x', address: 'x.tool.send.sgit.ai', version: 'v0.0.1', hash: 'b'.repeat(64) }, {}), c = put(old, '--check')
@@ -70,5 +80,25 @@ try: frame.write(www); print(same, 'built')
 except SystemExit as e: print(same, 'stopped:', e)`
         const out = execFileSync('python3', ['-c', py], { cwd: ROOT, encoding: 'utf8' }).trim()
         assert.match(out, new RegExp(`^${latest.version.replace(/\./g, '\\.')} stopped: frame.py: the frame of ${latest.version.replace(/\./g, '\\.')} was released and is different now`))
+    })
+    test('in Chromium, beside the styles of a site (.row, .site, .open, h2, button): the bar and the foot keep their own; a light site stays light on a dark device; "dark": true follows it', { timeout: 120000 }, async () => {
+        const hostile = '<style>.row { background: #fdd; padding: 9px } .site, .open, .ni, .nl, .sub { background: #fdd; color: #f0f } h2 { color: purple; font-size: 3rem } button { border: 4px solid red } ul { list-style: square; padding-left: 3em }</style>'
+        const make = dark => site({ kind: 'skill', name: 'Made up', address: 'made-up.skill.send.sgit.ai', langs: ['en'], ...(dark ? { dark: true } : {}) }, { 'index.html': page('en', 'Made up').replace('</head>', hostile + '</head>') })
+        const serve = dir => new Promise(ok => { const s = createServer((q, r) => { const f = path.join(dir, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); try { const b = readFileSync(f); r.writeHead(200, { 'content-type': f.endsWith('.css') ? 'text/css' : f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(b) } catch { r.writeHead(404); r.end() } }).listen(0, '127.0.0.1', () => ok(s)) })
+        const light = make(false), dark = make(true); assert.equal(put(light).status, 0); assert.equal(put(dark).status, 0)
+        const browser = await launch(), axe = process.env.AXE && readFileSync(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+        try {
+            for (const [dir, isDark] of [[light, false], [dark, true]]) for (const scheme of ['light', 'dark']) {
+                const s = await serve(dir), p = await browser.newPage({ colorScheme: scheme, viewport: { width: 1280, height: 800 } })
+                try {
+                    await p.goto(`http://127.0.0.1:${s.address().port}/`)
+                    const r = await p.evaluate(() => { const g = (q, k) => getComputedStyle(document.querySelector(q))[k]; return { row: g('.sf-sg-header .sf-row', 'backgroundColor'), nl: g('.sf-nl', 'color'), h2: g('.sf-sg-footer h2', 'color'), size: g('.sf-sg-footer h2', 'fontSize'), ul: g('.sf-sg-footer ul', 'listStyleType'), root: g('html', 'colorScheme'), head: g('.sf-sg-header', 'backgroundColor'), toggle: g('.sf-nav-toggle', 'borderTopColor') } })
+                    assert.notEqual(r.row, 'rgb(255, 221, 221)', 'the .row of the site does not reach the bar'); assert.notEqual(r.nl, 'rgb(255, 0, 255)'); assert.notEqual(r.h2, 'rgb(128, 0, 128)', 'the foot has its own h2'); assert.equal(r.size, '16px'); assert.equal(r.ul, 'none')
+                    assert.equal(r.root, 'normal', 'color-scheme only on the bar and the foot')
+                    const darkNow = isDark && scheme === 'dark'; assert.equal(r.head === 'rgba(26, 26, 46, 0.92)', darkNow, `${isDark ? 'dark site' : 'light site'} on a ${scheme} device: ${r.head}`)
+                    if (axe) { await p.addScriptTag({ content: axe }); const v = await p.evaluate(() => axe.run({ include: [['.sf-sg-header'], ['.sf-sg-footer']] }).then(x => x.violations.map(v => `${v.id}: ${v.nodes.length} ${v.nodes.slice(0, 3).map(n => n.target + ' ' + (n.any[0]?.message ?? '')).join(' / ')}`))); assert.deepEqual(v, [], `axe, ${isDark}, ${scheme}`) }
+                } finally { await p.close(); s.close() }
+            }
+        } finally { await browser.close() }
     })
 })

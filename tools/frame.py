@@ -11,7 +11,9 @@ tools/build.py calls write() on every build, after the pages are written, so the
                                        <!--send:lang--> (the switch, only on a site in both languages) and <!--send:site--> (the line under the bar)
   <version>/foot.en.inc, foot.pt.inc the columns of the foot and its last line, absolute links, without what this site counts
   <version>/frame.css                  only the rules of the bar, the foot, the colours and the focus (class names of a site would collide with
-                                       .row, .card, .btn: cl-1.send.ambassador), and the two themes following the device
+                                       .row, .card, .btn: cl-1.send.ambassador); day on the bar and the foot, night only for a site that says it
+                                       has a dark look ("dark": true) on a dark device; color-scheme never on :root (cl-1.send.design)
+  Every class in the pieces, frame.css and menu.js has the prefix sf-, so that no class of a site reaches the frame.
   <version>/menu.js                    the menu alone (tools/frame/menu.js): it loads nothing, stores nothing and knows no persona
   <version>/frame-put.mjs              the one command for the other site (tools/frame/frame-put.mjs)
   <version>/manifest.json              { version, files: { name: sha256 }, hash }: a site pins the version and the hash, and frame-put.mjs refuses what does not match
@@ -37,7 +39,10 @@ FILES = ('bar.en.inc', 'bar.pt.inc', 'foot.en.inc', 'foot.pt.inc', 'frame.css', 
 
 # The parts of site.css that the frame takes: a rule goes along only when each of its selectors names one of these.
 BAR = re.compile(r'\.sg-header|nav\.site|\.nav-items|\.nav-toggle|\.sg-logo|\.sg-lang|\.sg-footer|\.sg-foot|\.sg-skip')
-ALSO = {':root'}          # its tokens only: the rules for every element (*, a, body) are the site's own, and stand below for the frame alone
+ALSO = {':root'}          # its tokens only, put on the bar and the foot: the rules for every element (*, a, body) are the site's own, and stand below for the frame alone
+OWN = '.sg-header, .sg-footer'          # where the tokens of the frame live (the line under the bar and the notice of a demo are inside the header)
+PREFIX = 'sf-'          # every class of the frame, in its pieces, its styles and its menu: the classes of a site (.row, .site, .open ...) never reach it (cl-1.send.design)
+STATES = {'open', 'shut', 'here', 'dark'}
 
 
 def items(css):
@@ -66,18 +71,19 @@ def cut(css):
             inner = cut(body)
             if inner: out.append(f'{prelude} {{\n{inner}\n}}')
         elif not prelude.startswith('@') and wanted(prelude):
-            out.append(f'{prelude} {{ {" ".join(body.split())} }}')
+            out.append(f'{OWN if prelude == ":root" else prelude} {{ {" ".join(body.split())} }}')
     return '\n'.join(out)
 
 
 def themes(css):
-    """The day and the night of themes.css, following the device: day on :root, night inside prefers-color-scheme: dark. No switch (cl-1.send.design)."""
+    """The day and the night of themes.css, on the bar and the foot alone: day always, night only where the site says it has a dark look ("dark": true in
+    send-frame.json puts the class dark on them) and the device is dark. Never on :root, where color-scheme would turn a whole site dark (cl-1.send.design)."""
     got = {}
     for prelude, body, _ in items(css):
         m = re.fullmatch(r'(?::root,\s*)?html\[data-theme="(day|night)"\]', prelude)
         if m: got[m[1]] = ' '.join(body.split())
     if set(got) != {'day', 'night'}: raise SystemExit('frame.py: themes.css has no plain day and night block')
-    return f':root {{ {got["day"]} }}\n@media (prefers-color-scheme: dark) {{ :root {{ {got["night"]} }} }}'
+    return f'{OWN} {{ {got["day"]} }}\n@media (prefers-color-scheme: dark) {{ :is({OWN}).dark {{ {got["night"]} }} }}'
 
 
 def absolute(part):
@@ -119,18 +125,62 @@ def foot(page):
 def sha(b): return hashlib.sha256(b).hexdigest()
 
 
+def names(htmls, sheets):
+    """Every class that the pieces name and the style sheets use, and the states that the menu and frame-put.mjs set."""
+    got = set(STATES)
+    for p in htmls: got |= {c for m in re.finditer(r'class="([^"]*)"', p) for c in m[1].split()}
+    for c in sheets: got |= {n for pre, _, _ in walk(c) for n in re.findall(r'\.([a-zA-Z][\w-]*)', pre)}
+    return got
+
+
+def walk(css):
+    for prelude, body, nested in items(css):
+        yield prelude, body, nested
+        if nested: yield from walk(body)
+
+
+def classes(prelude, known):
+    return re.sub(r'\.([a-zA-Z][\w-]*)(?![\w-])', lambda m: f'.{PREFIX}{m[1]}' if m[1] in known else m[0], prelude)
+
+
+def prefix_css(css, known):
+    out = []
+    for prelude, body, nested in items(css):
+        if nested: out.append(f'{prelude} {{\n{prefix_css(body, known)}\n}}')
+        else: out.append(f'{classes(prelude, known)} {{ {" ".join(body.split())} }}')
+    return '\n'.join(out)
+
+
+def prefix_html(part, known):
+    return re.sub(r'class="([^"]*)"', lambda m: 'class="' + ' '.join(PREFIX + c if c in known else c for c in m[1].split()) + '"', part)
+
+
+def prefix_js(code, known):
+    """In menu.js: a string that is a class alone (classList), or a selector."""
+    def lit(m):
+        text = m[1]
+        return f"'{PREFIX}{text}'" if text in known else "'" + classes(text, known) + "'"
+    return re.sub(r"'([^'\\\n]*)'", lit, code)
+
+
 def make(www, version):
     """The files of the frame of this build, as {name: bytes}."""
     en, pt = (www / 'tools' / 'index.html').read_text(encoding='utf-8'), (www / 'pt' / 'tools' / 'index.html').read_text(encoding='utf-8')          # a page of both languages with the whole bar
     assets = ROOT / 'website' / 'assets'
-    css = ('/* frame.css (Issues__Send #941): the bar, the foot and the colours of send.sgit.ai ' + version + ', cut from site.css and themes.css by tools/frame.py. Do not edit: take a newer frame. */\n'
-           + themes((assets / 'themes.css').read_text(encoding='utf-8')) + '\n' + cut((assets / 'site.css').read_text(encoding='utf-8')) + '\n'
-           + '.sg-header, .sg-footer, .at-made, .at-site { font-family: var(--sg-font); line-height: 1.6; }\n'
-           + ':is(.sg-header, .sg-footer) *, .at-made { box-sizing: border-box; }\n'
+    own = (SOURCE / 'frame-own.css').read_text(encoding='utf-8')
+    css = (themes((assets / 'themes.css').read_text(encoding='utf-8')) + '\n' + cut((assets / 'site.css').read_text(encoding='utf-8')) + '\n'
+           + '.sg-header, .sg-footer { color: var(--sg-text); font-family: var(--sg-font); font-size: var(--sg-fs-base); font-style: normal; letter-spacing: normal; line-height: 1.6; text-align: start; text-transform: none; }\n'
+           + ':is(.sg-header, .sg-footer) * { box-sizing: border-box; }\n'
+           + '.sg-footer { background: var(--sg-bg); color: var(--sg-text-muted); font-size: var(--sg-fs-small); }\n'
+           + '.sg-foot h2 { color: var(--sg-text-heading); font-family: var(--sg-font); font-size: 1rem; font-style: normal; font-weight: 650; letter-spacing: normal; line-height: 1.3; text-transform: none; }\n'
+           + '.sg-foot li { margin: 0; padding: 0; } .sg-foot p { color: inherit; font-size: inherit; }\n'
            + ':is(.sg-footer, .at-site) a { color: var(--sg-accent); text-decoration-thickness: 1px; text-underline-offset: 2px; } :is(.sg-footer, .at-site) a:hover { color: var(--sg-accent-hover); }\n'
-           + ':is(.sg-header, .sg-footer, .at-site) :focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }\n' + (SOURCE / 'frame-own.css').read_text(encoding='utf-8'))
-    return {'bar.en.inc': bar(en, 'en').encode(), 'bar.pt.inc': bar(pt, 'pt').encode(), 'foot.en.inc': foot(en).encode(), 'foot.pt.inc': foot(pt).encode(),
-            'frame.css': css.encode(), 'menu.js': (SOURCE / 'menu.js').read_bytes(), 'frame-put.mjs': (SOURCE / 'frame-put.mjs').read_bytes()}
+           + ':is(.sg-header, .sg-footer) :focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }\n' + own)
+    b = {lang: bar(page, lang) for lang, page in (('en', en), ('pt', pt))}; f = {lang: foot(page) for lang, page in (('en', en), ('pt', pt))}
+    known = names([*b.values(), *f.values()], [own, css])
+    head = '/* frame.css (Issues__Send #941): the bar, the foot and the colours of send.sgit.ai ' + version + ', cut from site.css and themes.css by tools/frame.py, every class with the prefix ' + PREFIX + '. Do not edit: take a newer frame. */\n'
+    return {'bar.en.inc': prefix_html(b['en'], known).encode(), 'bar.pt.inc': prefix_html(b['pt'], known).encode(), 'foot.en.inc': prefix_html(f['en'], known).encode(), 'foot.pt.inc': prefix_html(f['pt'], known).encode(),
+            'frame.css': (head + prefix_css(css, known) + '\n').encode(), 'menu.js': prefix_js((SOURCE / 'menu.js').read_text(encoding='utf-8'), known).encode(), 'frame-put.mjs': (SOURCE / 'frame-put.mjs').read_bytes()}
 
 
 def manifest(version, files):
