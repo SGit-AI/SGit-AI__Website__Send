@@ -97,7 +97,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' refresh both note list
 for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and one-use notes without consuming them', async () => {
     const translate = path.startsWith('/pt/') ? pt : s => s
     const entries = [
-        ['localStorage', 'send.sgit.ai.accts', 'Personas saved in this browser'],
+        ['localStorage', 'send.sgit.ai.accts', 'Personas saved in this browser, and for one in Google Drive the first letter and the domain of its account'],
         ['localStorage', 'send.sgit.ai.acct.here', 'Default persona for new tabs'],
         ['localStorage', 'send.sgit.ai.acct.tabs', 'When temporary personas were last used'],
         ['localStorage', 'send.sgit.ai.acct.ended', 'Notice that a persona expired'],

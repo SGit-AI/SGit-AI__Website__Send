@@ -11,6 +11,7 @@ import { tidyLook, freeColour, letters } from './persona-look.mjs'
 import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, keysCount, nameBefore, moveKeysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
+import { askAhead } from './google-ahead.mjs'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 import { mayOffer, nothingBefore } from './first-persona.mjs'          // #843: small, and named in the head of the page
@@ -57,7 +58,7 @@ function ways(said = '') {
             h('p', {}, h('a', { href: at('/send/'), id: 'only-send' }, 'I only want to send something'))),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
-    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(googleButton('Continue with Google', null, { href: `${HERE_LANG}/login/drive/`, id: 'from-drive' })); if (go) box.querySelector('#google-says')?.remove() }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
+    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(googleButton('Continue with Google', null, { href: `${HERE_LANG}/login/drive/?new`, id: 'from-drive', onclick: ahead() })); if (go) box.querySelector('#google-says')?.remove() }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
 }
 
 /** What this browser kept before accounts, outside of any account: the list of what was sent, and the contacts (read without opening a store
@@ -96,7 +97,7 @@ async function preview({ leave = false } = {}) {          // leave: from "Welcom
     const old = leave ? 'leave' : 'ask'
     const name = (await import('./made-up-name.mjs')).madeUpName(), field = h('input', { id: 'preview-field', type: 'text', value: name, maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' })
     const renaming = h('p', { class: 'row-actions hidden', id: 'preview-rename' }, field, ' ', button('Keep this name', () => begin('never', field.value.trim() || name, { old }), '', { id: 'preview-keep-name' }))
-    const keep = (more = {}) => button('Keep this one', () => begin('never', name, { old }), more.id ? 'big' : 'secondary', more), drive = await driveOn(), toDrive = `${HERE_LANG}/login/drive/`
+    const keep = (more = {}) => button('Keep this one', () => begin('never', name, { old }), more.id ? 'big' : 'secondary', more), drive = await driveOn(), toDrive = `${HERE_LANG}/login/drive/?new`
     // the drawing that Dinis Cruz approved on 29 December 2026 (#865), with words that are true before anything is kept
     box.replaceChildren(h('div', { class: 'login-area me', id: 'preview' },
         h('div', { class: 'login-stage me-top' }, h('div', { class: 'me-who' }, h('span', { class: 'me-mark', 'aria-hidden': 'true', translate: 'no' }, letters(name)), h('div', {},
@@ -112,18 +113,20 @@ async function preview({ leave = false } = {}) {          // leave: from "Welcom
                 h('ul', {}, h('li', { class: 'care' }, 'Clearing this browser loses it, for good.'), h('li', {}, 'You can take it with you as a file, at any time.')), h('p', { class: 'row-actions' }, keep())),
             h('section', { 'aria-labelledby': 'me-drive' }, h('div', { class: 'me-head' }, h('span', { class: 'login-icon' }, driveLogo()), h('div', {}, h('h3', { id: 'me-drive' }, 'In your Google Drive'), h('p', {}, 'On every device where you sign in'))),
                 h('ul', {}, h('li', {}, 'No new account and no new password.'), h('li', { class: 'care' }, 'The file has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.')),
-                h('div', { class: 'me-go' }, drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google' }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'preview-means' }, 'What it means to keep it there')))),
+                h('div', { class: 'me-go' }, drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google', onclick: ahead({ name }) }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'preview-means' }, 'What it means to keep it there')))),
         ...rest(drive)))
     box.querySelector('#this-is-you').focus()
 }
 
+/** To a new persona, or one that is in Drive already: the window of Google opens in this press, and the page that the link leads to hears its answer (#937). This page never does. */
+const ahead = note => e => { if (!(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) askAhead(note) }
 /** On the band, in the first screen of a laptop: who came for that need not read on (cg-1.send.design's visitors, #917). */
 const only = () => h('p', { class: 'me-only' }, h('a', { href: at('/send/') }, 'I only want to send something'))
 /** The end of both first pages: the other ways in, and what is good to know. */
 function rest(drive) {
-    const other = file => { ways(); const d = file && box.querySelector('#from-file'); if (d) { d.open = true; d.querySelector('summary').focus() } else box.querySelector('#hello')?.scrollIntoView({ block: 'nearest' }) }, toDrive = `${HERE_LANG}/login/drive/`
+    const other = file => { ways(); const d = file && box.querySelector('#from-file'); if (d) { d.open = true; d.querySelector('summary').focus() } else box.querySelector('#hello')?.scrollIntoView({ block: 'nearest' }) }, toDrive = `${HERE_LANG}/login/drive/?new`
     return [h('section', { class: 'me-have', 'aria-labelledby': 'me-have' }, h('div', {}, h('h2', { id: 'me-have' }, 'I have one already'), h('p', {}, 'From another browser or device.')),
-            h('p', { class: 'row-actions' }, button('From a file', () => other(true), 'secondary', { id: 'preview-file' }), drive && h('a', { class: 'btn secondary', href: toDrive, id: 'preview-drive' }, 'From Google Drive'), button('Another way', () => other(false), 'secondary', { id: 'preview-other' }))),
+            h('p', { class: 'row-actions' }, button('From a file', () => other(true), 'secondary', { id: 'preview-file' }), drive && h('a', { class: 'btn secondary', href: toDrive, id: 'preview-drive', onclick: ahead({ have: true }) }, 'From Google Drive'), button('Another way', () => other(false), 'secondary', { id: 'preview-other' }))),
         h('section', { class: 'me-know', 'aria-labelledby': 'me-know' }, h('div', {}, h('h2', { id: 'me-know' }, 'Good to know'), h('ul', {}, h('li', {}, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'), h('li', {}, 'Whoever has the file of your persona is you: they can read what was sent to you and sign as you.'))))]
 }
 
@@ -216,7 +219,7 @@ async function area({ fresh = false, said = '' } = {}) {
             h('div', { class: 'login-name' }, h('h1', { id: 'mine', tabindex: '-1', ...(account.name ? { translate: 'no' } : {}) }, account.name || 'Your persona'),
                 h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', 'aria-controls': 'name-edit', 'aria-expanded': 'false', onclick: ev => { const edit = box.querySelector('#name-edit'); edit.hidden = !edit.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!edit.hidden)); if (!edit.hidden) box.querySelector('#identity-name').focus() } }, icon('pencil'))),          // the pencil opens the name field, and closes it (#605 B)
             h('div', { id: 'name-edit', hidden: '' }, nameField(account)), h('p', { class: 'progress', role: 'status', id: 'name-says' }),
-            h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser')), still),
+            h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser'), account.drive?.who ? h('span', { id: 'drive-who', translate: 'no' }, account.drive.who) : ''), still),
         h('nav', { class: 'login-do', 'aria-label': 'What you can do' },
             tile('file', at('/send/'), 'Send a file', 'To anybody, encrypted in this browser', 'send-first'), tile('secret', '/secret/', 'Send a secret', 'A password or a note'),
             tile('letter', at('/use-cases/write-to-each-other/'), 'Write a letter', 'Only one person can open it'), tile('card', at('/tools/cards/'), 'Make a card', 'With a message inside'), tile('open', '/open/', 'Open what I got', 'A picture, a link or a file')),

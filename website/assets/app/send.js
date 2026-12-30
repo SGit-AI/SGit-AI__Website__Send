@@ -132,7 +132,8 @@ async function showLook() {
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
 }
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
-function fileStage() { handCode(); if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
+/** A Google Drive that is connected is the way that is chosen first, also where our server could take the file (Dinis Cruz, 30 Dec 2026, #936 point 4). */
+function fileStage() { handCode(); if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; const connected = FIRST_WAY === 'google' && google.canSend() && google.signedIn(); if (connected || !cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
 /** On a short screen the box comes to the top, once, when the look of the file is there and its styles with it, so that the ways and the main button are seen together (issue 426). Never again after that: somebody may read. */
 let seen = true
 function inView() { if (seen || el.form.dataset.looking) return; seen = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }

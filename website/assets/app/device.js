@@ -104,7 +104,7 @@ function browserNotes(counted, identity, tabOnly) {
         ['sgit.send.ui.theme', 'Page colours'],
         ['send.sgit.ai.lang', 'Language of the pages'],
         ['sgit.send.ui.design', 'Home page design'],
-        ['send.sgit.ai.accts', 'Personas saved in this browser'],
+        ['send.sgit.ai.accts', 'Personas saved in this browser, and for one in Google Drive the first letter and the domain of its account'],
         ['send.sgit.ai.acct.here', 'Default persona for new tabs'],
         ['send.sgit.ai.acct.tabs', 'When temporary personas were last used'],
         ['send.sgit.ai.acct.ended', 'Notice that a persona expired'],
