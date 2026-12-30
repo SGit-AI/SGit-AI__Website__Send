@@ -32,7 +32,7 @@ A phone writes into each photo where it was taken, if the camera may know the pl
 
 ## When you send photos with Send
 
-It is taken off by itself, before the photo is encrypted: from JPEG, PNG and WebP, for one photo or many. For a photo that it cannot clean, the page says so before you send. **A film can hold the place too, and we cannot take it off a film yet.**
+It is taken off by itself, before the photo is encrypted: from JPEG, PNG, WebP and HEIC, the kind that an iPhone makes, for one photo or many. For a photo that it cannot clean, the page says so before you send. **A film can hold the place too, and we cannot take it off a film yet.**
 
 - [Send a photo](/send/)
 - [Send a set of pictures](/use-cases/send-pictures/)

@@ -50,6 +50,8 @@ Did you get only the address of a page? Look for a picture in the same chat. [Wh
 Who sent it?
 We cannot say. If you are not sure, call the person that you think sent it, before you open it.
 
+[What "Not signed" means](/learn/problems/#not-signed)
+
 Can the file do harm on this page?
 Nothing in a file can run as a program here: this page allows only its own scripts. It looks at the first bytes of a file to see what it is, never at its name, and shows only a few kinds:
 

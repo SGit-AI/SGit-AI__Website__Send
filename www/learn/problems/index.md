@@ -26,6 +26,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [The link ended, or was used up](#ended)
 - [It asks for a key, or the key is wrong](#key)
 - [It is for me, and this browser does not have my key](#other-key)
+- [It says "Not signed"](#not-signed)
 
 **You send something**
 
@@ -36,11 +37,15 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [Google says no, or not now](#google)
 - [I lost the picture or the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
+- [Did they open it?](#opened)
 
 **On both sides**
 
 - [No connection](#connection)
 - [I cleared my browser](#cleared)
+- [My card does not have my name](#my-name)
+- [What is a persona?](#persona)
+- [From my phone to my computer](#move)
 
 ## You got something
 
@@ -177,6 +182,16 @@ Without the key nobody can open the file. We do not have it.
 **The backup does not open?** "It did not open. Check each word, and the order." is about the words that you saved with the backup. "This file is not a backup of a key." means that you chose another file: ours is a text file, and its name begins with `send-key-backup`.
 
 If the key is gone and you have no backup, nothing can be done. Nobody can open it, and we cannot either. [Make a new key](/keys/), give the sender the picture of it, and ask them to send it again.
+
+### It says "Not signed" {#not-signed}
+
+**You see:** "Not signed: anybody who has your key card could have made this."
+
+**Why:** it was encrypted for your key, and only you can open it. But your key card is no secret: you gave it away as a picture. Whoever has that picture can encrypt something for you. A signature would say which key made it, and this has none.
+
+That is common, and no sign that something is wrong. A browser signs only for somebody whose key card is in its contacts.
+
+**What to do:** ask the person if they sent it, on a call or in another chat. If they did not, do not trust what is in it.
 
 ## You send something
 
@@ -318,6 +333,14 @@ It needs your access key in the same browser. Without it that button is not ther
 
 **It was encrypted for one person, and you sent it to another:** the other person cannot open it without that key.
 
+### Did they open it? {#opened}
+
+**A file on our server:** you can ask. It is step 2 under [I sent it to the wrong person](#wrong-person).
+
+**A file inside a picture, or in your own Google Drive:** nobody can tell you. Nothing comes back to this page or to us when they open it. Ask them.
+
+**A password or a short text in a picture:** the same. It opens in their browser, and we do not learn of it.
+
 ## On both sides
 
 ### No connection {#connection}
@@ -351,11 +374,49 @@ If the page shows no link after you pressed "Encrypt and send", there is nothing
 
 **What to do:**
 
-- **Your own key:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was encrypted for it stays encrypted.
+- **Your persona, with its key and its contacts:** did you save it with "Take it with you", or keep it in your Google Drive? Then go to your [User area](/login/). Under "I have one already", choose "From a file" or "From Google Drive". If you did neither, it is gone, and what was encrypted for its key stays encrypted.
+- **A key from before you had a persona:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was encrypted for it stays encrypted.
 - **The list of what you sent, and the keys of your vaults:** if you saved them before with "Export as JSON", choose "Import a JSON export" on [Keys](/keys/). If not, they are gone. You cannot stop those links any more, and you cannot add to those vaults.
 - **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for the picture with their public key again.
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.
+
+### My card does not have my name {#my-name}
+
+**You see** "It says You." under the picture of your key, or a name that you did not choose.
+
+**Why:** your browser made the key before you typed a name. The other person then reads "Calls themselves You", and does not know who that is.
+
+**What to do:**
+
+1. On [Keys](/keys/), type your name above the picture, and press "Put my name on it".
+2. Is there no field? Go to your [User area](/login/) and press your name at the top. Change it there, and press "Save the name".
+3. Send the new picture. It is the same key with another name, so what was encrypted for it before still opens.
+
+Somebody who has you in their contacts already keeps the name that they gave you.
+
+### What is a persona? {#persona}
+
+A persona is you, in this browser: a name, your key, your contacts, and the list of what you sent.
+
+You need none to open what somebody sent you. The first time that you send something or make a key, one is made for you, with no account and no password. You can have more than one, for example one for work.
+
+It is kept in this browser. We do not know that you have one, and we cannot bring it back.
+
+### From my phone to my computer {#move}
+
+Your key is in the browser that made it. So what was encrypted for it opens there, and on another device only when you bring your persona along.
+
+**As a file:**
+
+1. On the phone, go to your [User area](/login/), and press "Take it with you". It saves a file.
+2. Bring the file to the computer, for example with a cable, or in a chat with yourself.
+3. On the computer, go to your [User area](/login/). Under "I have one already", choose "From a file", and then choose the file.
+4. Delete the file in every place where it was. It is not encrypted: whoever has it is you.
+
+**Or in your Google Drive:** in your User area, press "Keep it in my Google Drive". Then choose "From Google Drive" on the other device. The file there is not encrypted either, [so read this first](/learn/security/).
+
+A key from before you had a persona does not go along. It stays in its browser.
 
 <script type="module" src="/assets/next-step.js"></script>

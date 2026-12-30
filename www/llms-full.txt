@@ -3174,7 +3174,7 @@ A phone writes into each photo where it was taken, if the camera may know the pl
 
 ## When you send photos with Send
 
-It is taken off by itself, before the photo is encrypted: from JPEG, PNG and WebP, for one photo or many. For a photo that it cannot clean, the page says so before you send. **A film can hold the place too, and we cannot take it off a film yet.**
+It is taken off by itself, before the photo is encrypted: from JPEG, PNG, WebP and HEIC, the kind that an iPhone makes, for one photo or many. For a photo that it cannot clean, the page says so before you send. **A film can hold the place too, and we cannot take it off a film yet.**
 
 - [Send a photo](/send/)
 - [Send a set of pictures](/use-cases/send-pictures/)
@@ -6477,6 +6477,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [The link ended, or was used up](#ended)
 - [It asks for a key, or the key is wrong](#key)
 - [It is for me, and this browser does not have my key](#other-key)
+- [It says "Not signed"](#not-signed)
 
 **You send something**
 
@@ -6487,11 +6488,15 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [Google says no, or not now](#google)
 - [I lost the picture or the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
+- [Did they open it?](#opened)
 
 **On both sides**
 
 - [No connection](#connection)
 - [I cleared my browser](#cleared)
+- [My card does not have my name](#my-name)
+- [What is a persona?](#persona)
+- [From my phone to my computer](#move)
 
 ## You got something
 
@@ -6628,6 +6633,16 @@ Without the key nobody can open the file. We do not have it.
 **The backup does not open?** "It did not open. Check each word, and the order." is about the words that you saved with the backup. "This file is not a backup of a key." means that you chose another file: ours is a text file, and its name begins with `send-key-backup`.
 
 If the key is gone and you have no backup, nothing can be done. Nobody can open it, and we cannot either. [Make a new key](/keys/), give the sender the picture of it, and ask them to send it again.
+
+### It says "Not signed" {#not-signed}
+
+**You see:** "Not signed: anybody who has your key card could have made this."
+
+**Why:** it was encrypted for your key, and only you can open it. But your key card is no secret: you gave it away as a picture. Whoever has that picture can encrypt something for you. A signature would say which key made it, and this has none.
+
+That is common, and no sign that something is wrong. A browser signs only for somebody whose key card is in its contacts.
+
+**What to do:** ask the person if they sent it, on a call or in another chat. If they did not, do not trust what is in it.
 
 ## You send something
 
@@ -6769,6 +6784,14 @@ It needs your access key in the same browser. Without it that button is not ther
 
 **It was encrypted for one person, and you sent it to another:** the other person cannot open it without that key.
 
+### Did they open it? {#opened}
+
+**A file on our server:** you can ask. It is step 2 under [I sent it to the wrong person](#wrong-person).
+
+**A file inside a picture, or in your own Google Drive:** nobody can tell you. Nothing comes back to this page or to us when they open it. Ask them.
+
+**A password or a short text in a picture:** the same. It opens in their browser, and we do not learn of it.
+
 ## On both sides
 
 ### No connection {#connection}
@@ -6802,12 +6825,50 @@ If the page shows no link after you pressed "Encrypt and send", there is nothing
 
 **What to do:**
 
-- **Your own key:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was encrypted for it stays encrypted.
+- **Your persona, with its key and its contacts:** did you save it with "Take it with you", or keep it in your Google Drive? Then go to your [User area](/login/). Under "I have one already", choose "From a file" or "From Google Drive". If you did neither, it is gone, and what was encrypted for its key stays encrypted.
+- **A key from before you had a persona:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was encrypted for it stays encrypted.
 - **The list of what you sent, and the keys of your vaults:** if you saved them before with "Export as JSON", choose "Import a JSON export" on [Keys](/keys/). If not, they are gone. You cannot stop those links any more, and you cannot add to those vaults.
 - **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for the picture with their public key again.
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.
+
+### My card does not have my name {#my-name}
+
+**You see** "It says You." under the picture of your key, or a name that you did not choose.
+
+**Why:** your browser made the key before you typed a name. The other person then reads "Calls themselves You", and does not know who that is.
+
+**What to do:**
+
+1. On [Keys](/keys/), type your name above the picture, and press "Put my name on it".
+2. Is there no field? Go to your [User area](/login/) and press your name at the top. Change it there, and press "Save the name".
+3. Send the new picture. It is the same key with another name, so what was encrypted for it before still opens.
+
+Somebody who has you in their contacts already keeps the name that they gave you.
+
+### What is a persona? {#persona}
+
+A persona is you, in this browser: a name, your key, your contacts, and the list of what you sent.
+
+You need none to open what somebody sent you. The first time that you send something or make a key, one is made for you, with no account and no password. You can have more than one, for example one for work.
+
+It is kept in this browser. We do not know that you have one, and we cannot bring it back.
+
+### From my phone to my computer {#move}
+
+Your key is in the browser that made it. So what was encrypted for it opens there, and on another device only when you bring your persona along.
+
+**As a file:**
+
+1. On the phone, go to your [User area](/login/), and press "Take it with you". It saves a file.
+2. Bring the file to the computer, for example with a cable, or in a chat with yourself.
+3. On the computer, go to your [User area](/login/). Under "I have one already", choose "From a file", and then choose the file.
+4. Delete the file in every place where it was. It is not encrypted: whoever has it is you.
+
+**Or in your Google Drive:** in your User area, press "Keep it in my Google Drive". Then choose "From Google Drive" on the other device. The file there is not encrypted either, [so read this first](/learn/security/).
+
+A key from before you had a persona does not go along. It stays in its browser.
 
 <script type="module" src="/assets/next-step.js"></script>
 
@@ -7549,6 +7610,8 @@ Did you get only the address of a page? Look for a picture in the same chat. [Wh
 
 Who sent it?
 We cannot say. If you are not sure, call the person that you think sent it, before you open it.
+
+[What "Not signed" means](/learn/problems/#not-signed)
 
 Can the file do harm on this page?
 Nothing in a file can run as a program here: this page allows only its own scripts. It looks at the first bytes of a file to see what it is, never at its name, and shows only a few kinds:
@@ -10897,7 +10960,7 @@ One photo, or all of them as a zip.
 ## Questions
 
 Do the photos keep their quality?
-The photos inside are not made smaller. What a photo says about its place and time is another matter: look at it with Photo, under Tools, before you send it.
+The photos inside are not made smaller. Where and when a photo was taken is taken off before it is encrypted, unless you choose to send it as it is.
 Which kinds are shown?
 JPEG, PNG, WebP and GIF. HEIC, from an iPhone, is shown where the browser can draw it. The others are in the list, with Save.
 How many can I send?
@@ -12068,7 +12131,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.65** | 2026-12-30 | **Ask Send, a first step, and contacts that come along say so.** Beside Messages stands a second tab, Ask Send: sixteen ready answers in the words of our own pages, in English and in Portuguese, with the steps it took and a way to the page, which may open by itself, but never while something is unsent. It has no model, asks no other address, and reaches nothing outside its own frame. For now only a browser that is set up for Messages has it (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). When the first key is made, the page says which [contacts](/contacts/) came into the persona with it, and only one that was kept on the same day comes along without a question (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). On the page for a password, the way to encrypt it for one person stands at the top, and what was typed stays when a contact is added (issue [950](https://sovereignwebsite.github.io/Issues__Send/issues/send-950/)). | [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.62...v0.2.65) |
+| **v0.2.65** | 2026-12-30 | **Ask Send, a first step, and contacts that come along say so.** Beside Messages stands a second tab, Ask Send: sixteen ready answers in the words of our own pages, in English and in Portuguese, with the steps it took and a way to the page, which may open by itself, but never while something is unsent. It has no model, asks no other address, and reaches nothing outside its own frame. For now only a browser that is set up for Messages has it (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). When the first key is made, the page says which [contacts](/contacts/) came into the persona with it, and only one that was kept on the same day comes along without a question (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). On the page for a password, the way to encrypt it for one person stands at the top, and what was typed stays when a contact is added (issue [950](https://sovereignwebsite.github.io/Issues__Send/issues/send-950/)). When something goes wrong has five new answers: "Not signed", if somebody opened it, your own name on your card, what a persona is, and from the phone to the computer (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). | [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.62...v0.2.65) |
 | **v0.2.64** | 2026-12-30 | **A line that goes along with a file, and what is safe to open.** When a file goes to one person, a field right under that person takes a line that they read above the file; without a line the file goes as before (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). Words that go with a file through our server arrive as words: since v0.2.61 they came as one more file (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). Open says what this page does with a file, what changes once it is saved, and that signed does not mean harmless. Whoever only looked at Keys is offered a persona again on every page: an empty store of keys was taken for keys from before (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). Each Portuguese page has its own text for agents, and /pt/llms.txt lists them (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). | with [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65) |
 | **v0.2.63** | 2026-12-30 | **Every picture for a file says what is inside, and a message with a file can be signed.** A file that is inside its picture says what it is too: a photo, a film, a document, with your name, the day and the size, and each comes off with one press (issue [935](https://sovereignwebsite.github.io/Issues__Send/issues/send-935/)). A name that nobody chose is not on a picture. Words and a file for a contact go signed, and Open says in one line who signed them, or nothing when it is not for you (issue [882](https://sovereignwebsite.github.io/Issues__Send/issues/send-882/)). For our other sites there is one folder with the bar, the foot and the colours of Send, which they take in when they are built (issue [941](https://sovereignwebsite.github.io/Issues__Send/issues/send-941/)). The link to the Video Recorder leads to its version 0.2.2, which has "Send it" (issue [866](https://sovereignwebsite.github.io/Issues__Send/issues/send-866/)). | with [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65) |
 | **v0.2.62** | 2026-12-30, 14:10 | **A film from the Video Recorder goes straight to Send, and the user area shows the account.** A page takes a film from the Video Recorder into the box that sends: it says where the film came from and which persona sends it, and nothing goes without a press (issue [866](https://sovereignwebsite.github.io/Issues__Send/issues/send-866/)). In the user area a card shows where the persona is kept, and which Google account it belongs to, with a part of its name covered (issue [937](https://sovereignwebsite.github.io/Issues__Send/issues/send-937/)). One command builds these pages for somebody's own address and server, and a page says how (issue [882](https://sovereignwebsite.github.io/Issues__Send/issues/send-882/)). In Admin each agent says what it does, what it finished and what waits (issue [228](https://sovereignwebsite.github.io/Issues__Send/issues/send-228/)). The page [Settings](/settings/) keeps an access key that was pasted before the page was ready (issue [882](https://sovereignwebsite.github.io/Issues__Send/issues/send-882/)). On an invitation a heading with a pasted accent counts the same letters as a typed one (issue [929](https://sovereignwebsite.github.io/Issues__Send/issues/send-929/)), and a line says to paste the picture before the words are copied (issue [887](https://sovereignwebsite.github.io/Issues__Send/issues/send-887/)). The security page says that two more sites of ours share our sign-in at Google. | [v0.2.62](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.62), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.61...v0.2.62) |

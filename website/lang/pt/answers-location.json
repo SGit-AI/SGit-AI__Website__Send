@@ -8,6 +8,7 @@
  "How to take the location out of a photo before you send it, send.sgit.ai": "Como tirar a localização de uma fotografia antes de a enviares, send.sgit.ai",
  "In Photos choose one or more photos, and press the sign for sharing": "Em Fotografias escolhe uma ou mais, e carrega no sinal para partilhar",
  "It is taken off by itself, before the photo is encrypted: from JPEG, PNG and WebP, for one photo or many. For a photo that it cannot clean, the page says so before you send.": "Sai sozinha, antes de a fotografia ser encriptada: em JPEG, PNG e WebP, numa fotografia ou em muitas. Se houver uma que não se consegue limpar, a página avisa antes de enviares.",
+ "It is taken off by itself, before the photo is encrypted: from JPEG, PNG, WebP and HEIC, the kind that an iPhone makes, for one photo or many. For a photo that it cannot clean, the page says so before you send.": "Sai sozinha, antes de a fotografia ser encriptada: em JPEG, PNG, WebP e HEIC, o formato que um iPhone faz, numa fotografia ou em muitas. Se houver uma que não se consegue limpar, a página avisa antes de enviares.",
  "Location": "Localização",
  "Manage location metadata in Photos": "Gerir metadados de localização em Fotografias",
  "Never": "Nunca",
