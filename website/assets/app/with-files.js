@@ -4,7 +4,7 @@
  * picture when it fits, and else by a link, as a file for one person goes. Nothing is kept: the files stay in this page's memory until it is sent or started again. */
 import { h, button, bytesLabel } from './ui.js'
 import { plainName } from './file-look.js'
-import { MOST_WORDS, withWords } from './words.mjs'
+import { MOST_WORDS, withWords, reserved } from './words.mjs'
 
 /** place: the box under the words, with Add a file in it. changed: called when files come or go. */
 export function start(place, changed) {
@@ -23,7 +23,7 @@ export function start(place, changed) {
         clear() { files = []; draw() },
         /** The words and the files, as one zip for this person. Gives { file, inPicture }: inPicture when it fits in one picture. */
         async zip(text, most) {
-            const items = files.map(file => ({ path: file.name, file })), all = text.trim() ? withWords(text, items) : items
+            const items = files.map(file => ({ path: file.name, file })), all = text.trim() ? withWords(text, items) : reserved(items)          // the name of the words is never a chosen file's
             const file = await (await import('./several.js')).makeZip(all, 'words-and-files')
             return { file, inPicture: file.size <= most }
         },

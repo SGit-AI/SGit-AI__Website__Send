@@ -1,7 +1,7 @@
 /* app/with-files.js, with its comments: website/assets/app/with-files.js of github.com/SGit-AI/SGit-AI__Website__Send */
 import { h, button, bytesLabel } from './ui.js'
 import { plainName } from './file-look.js'
-import { MOST_WORDS, withWords } from './words.mjs'
+import { MOST_WORDS, withWords, reserved } from './words.mjs'
 
 export function start(place, changed) {
     let files = []
@@ -18,7 +18,7 @@ export function start(place, changed) {
         add(more) { files.push(...more); draw(); changed() },
         clear() { files = []; draw() },
         async zip(text, most) {
-            const items = files.map(file => ({ path: file.name, file })), all = text.trim() ? withWords(text, items) : items
+            const items = files.map(file => ({ path: file.name, file })), all = text.trim() ? withWords(text, items) : reserved(items)          // the name of the words is never a chosen file's
             const file = await (await import('./several.js')).makeZip(all, 'words-and-files')
             return { file, inPicture: file.size <= most }
         },

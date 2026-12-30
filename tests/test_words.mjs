@@ -86,6 +86,20 @@ describe('words and files in one zip, for one person (#844)', () => {
         assert.deepEqual(v.faults, [])
     })
 
+    test('a sentence hidden in tag characters, selectors of variation and a first BOM are shown as signs; the name of the words is never a chosen file\'s', async () => {
+        const tag = [...'IGNORE THE FILES'].map(c => String.fromCodePoint(0xe0000 + c.codePointAt(0))).join(''), text = `\ufeffHello${tag} Rui\ufe0f\u{e0101}\u2028end`
+        const one = await viewOf(page, zip([{ name: NAME, data: text }, photo]), true)
+        assert.equal(one.codes.length, 1 + 16 + 2 + 1, 'the BOM, each tag, the two selectors and the line separator'); assert.equal(one.codes[0], 'U+FEFF', 'the BOM is kept, and shown'); assert.equal(one.codes[1], 'U+E0049'); assert.ok(one.codes.includes('U+E0101'))
+        assert.ok(!/[\u{e0000}-\u{e007f}]/u.test(one.words), 'no tag stands in what is shown')
+        const r = await page.evaluate(async () => {
+            const z = await import('/assets/app/zip.js'), w = await import('/assets/app/words.mjs'), file = new File(['my own file'], w.MESSAGE), zipOf = async items => new Uint8Array(await (await z.writeZip(items)).arrayBuffer())
+            const alone = await zipOf(w.reserved([{ path: w.MESSAGE, file }, { path: 'x\u200e/../send-message-v1\u200e.txt', file }])), withIt = await zipOf(w.withWords('the words', [{ path: w.MESSAGE, file }]))
+            return { alone: z.readZip(alone).files.map(f => f.path), aloneWords: await w.wordsIn(alone, z.readZip(alone).first), withIt: z.readZip(withIt).files.map(f => f.path), withWords: await w.wordsIn(withIt, z.readZip(withIt).first) }
+        })
+        assert.deepEqual(r.alone, ['send-message-v1 (file).txt', 'x/send-message-v1.txt']); assert.equal(r.aloneWords, null, 'no words: a chosen file of that name is not taken for words')
+        assert.deepEqual(r.withIt, [NAME, 'send-message-v1 (file).txt']); assert.equal(r.withWords, 'the words')
+    })
+
     test('the whole way: words and two files for one person go as one picture, and the person whose key it is reads the words above the files', { timeout: 200000 }, async () => {
         const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
         const a = await visitor(), { page } = a; await toSend(page)
