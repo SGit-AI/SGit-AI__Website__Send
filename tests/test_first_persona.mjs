@@ -220,7 +220,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         const v = await visitor(); const { page } = v
         const old = await keyFromBackup(page); await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT }); assert.equal(await page.locator('#before-file-offer').count(), 0, 'it cannot leave: no file first'); assert.equal(await page.innerText('#back-backup'), 'If you saved its backup when you made it, keep that file.')
         await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT }); const k = await keysNow(page, old.publicText); assert.deepEqual(k.mine, [[old.print, true, false]]); assert.ok(k.opens); assert.deepEqual(k.outside, [])
-        assert.equal(await page.innerText('#before-not-in'), 'The key from before is not in this file. Keep this browser for what was sent to it.', 'beside Take it with you and Google Drive, while there is a key from before')
+        assert.equal(await page.innerText('#before-not-in'), 'The key from before is not in this file, nor in Google Drive. Keep using this browser to open what was sent to it.', 'beside Take it with you and Google Drive, while there is a key from before')
         assert.deepEqual(v.faults, [])
     })
 
