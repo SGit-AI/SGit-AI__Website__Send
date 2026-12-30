@@ -98,7 +98,7 @@ try {
     ;['pointerenter', 'touchstart', 'focus'].forEach(function (on) { idLink.addEventListener(on, idWarm, { passive: true, once: true }) })
     idLink.addEventListener('keydown', function (e) { if (e.key === ' ' && idMenu()) { e.preventDefault(); idLink.click() } })
 } catch (e) { /* no storage: no identity */ }
-// #843: app/first-persona.mjs, once the page is quiet, where there is no persona yet; it turns robots away itself, and a driven browser never loads it
+// #843: app/first-persona.mjs, once the page has loaded and is quiet, where there is no persona yet; it turns robots away itself, and a driven browser never loads it
 try {
-    if (!(navigator.webdriver && !localStorage.getItem('send.sgit.ai.first.test')) && !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab')) setTimeout(function () { import('/assets/app/first-persona.mjs').then(function (m) { return m.offer() }).catch(function () {}) }, 3000)
+    if (!(navigator.webdriver && !localStorage.getItem('send.sgit.ai.first.test')) && !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab')) addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 500) })(function () { import('/assets/app/first-persona.mjs').then(function (m) { return m.offer() }).catch(function () {}) }, { timeout: 3000 }) })
 } catch (e) {}

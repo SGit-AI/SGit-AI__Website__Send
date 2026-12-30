@@ -73,7 +73,11 @@ export async function keyOf(send, joined) {
 
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
+<<<<<<<< HEAD:www/r/876ae0d61e/assets/app/picture-file-look.js
 const looks = () => styles ??= Promise.all(['/r/876ae0d61e/assets/viewers.css', '/r/876ae0d61e/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+========
+const looks = () => styles ??= Promise.all(['/r/789bdc0289/assets/viewers.css', '/r/789bdc0289/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+>>>>>>>> o/dwb:www/r/789bdc0289/assets/app/picture-file-look.js
 const latin = async (f, n) => new TextDecoder('latin1').decode(await f.slice(-n).arrayBuffer().catch(() => new ArrayBuffer(0)))
 export const hasBriefing = async f => f?.size > 500 && /PK\x05\x06[^]{18}$/.test(await latin(f, 22)) && (await latin(f, 65536)).includes('parcel/1.json')
 export async function onOpen(file, { box, prog }, current, showGiven) {

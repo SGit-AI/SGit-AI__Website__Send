@@ -66,7 +66,7 @@
     .persona-menu::backdrop { background: transparent; }
     .persona-look { max-height: 90dvh; max-width: 480px; }
 }
-@media (max-width: 799.9px) {          /* a phone: from below, over the full width */
+@media (max-width: 799.9px) {
     .persona-box { border-radius: 24px 24px 0 0; border-width: 1px 0 0; margin: auto 0 0; max-height: 88dvh; max-width: none; padding-bottom: env(safe-area-inset-bottom); width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) { .persona-box[open] { animation: persona-up .16s ease-out; } @keyframes persona-up { from { opacity: 0; transform: translateY(8px); } } }

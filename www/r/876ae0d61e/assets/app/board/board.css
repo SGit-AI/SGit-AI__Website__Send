@@ -4,7 +4,7 @@
 #board h2{color:var(--ink);font-size:1.35rem;margin:0 0 4px}
 #board h3{color:var(--ink);margin:0 0 8px;font-size:1.3rem}
 #board ul{list-style:disc}
-#board:not([data-on]) :is(#b-desk,#b-says){display:none}          /* before Start there is nothing on the desk, and on a phone it would lie over the button */
+#board:not([data-on]) :is(#b-desk,#b-says){display:none}
 #board .b-idle .b-row{justify-content:center;margin-top:14px}
 #board .b-note{color:var(--mute);font-size:.95rem;margin:16px 0 0}
 #board .b-note a,#board summary{color:var(--link)}

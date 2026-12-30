@@ -16,7 +16,11 @@ let dressed = null, busy = false
 export async function press(anchor) {
     if (busy) return; busy = true
     try {
+<<<<<<<< HEAD:www/r/876ae0d61e/assets/app/persona-switch.mjs
         await (dressed ??= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/876ae0d61e/assets/persona.css', onload: ok, onerror: no }))))
+========
+        await (dressed ??= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/789bdc0289/assets/persona.css', onload: ok, onerror: no }))))
+>>>>>>>> o/dwb:www/r/789bdc0289/assets/app/persona-switch.mjs
         return openPersonas(anchor)
     } finally { busy = false }
 }
