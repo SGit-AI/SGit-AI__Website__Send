@@ -5,6 +5,7 @@ import { easy } from '../secret/given.mjs'
 import { inPicture, isPicture } from './picture.js'
 import { unread } from './picture-wrong.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
+import { accountNow } from './api.js'          // after people.js, which loads it: the order of the modules stays
 
 const ASK = page => `Please open ${page} and make your key there. Then send me the picture with the public key that the page shows you. With it I can send you something that only you can open.`
 const EASY = 'This is too easy to guess. Somebody who gets what you send can let a program try millions. Use the words that we make.'
@@ -103,7 +104,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         return recipient
     }
     pick.addEventListener('change', () => { waiting = choosePerson(pick.value) })
-    const messagesOn = () => { try { return !!localStorage.getItem('send.sgit.ai.feedback') } catch { return false } }          // feedback/setup.mjs KEY: this browser is set up for Messages
+    const messagesOn = () => { try { return !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { return false } }          // feedback/setup.mjs KEY, in the storage of this tab's persona (feedback/page.mjs): this persona is set up for Messages (cl-1.send.design)
     async function chooseAgent(p) {
         rescue(); box.value = p.key; await take('our agents'); if (recipient?.fingerprint === p.fingerprint) shut(true, p.name)
         return recipient
