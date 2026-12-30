@@ -93,6 +93,8 @@ Diz-lhas de outra maneira, numa chamada ou em pessoa. **Não no mesmo chat que a
 
 Os teus contactos
 
+Os nossos agentes
+
 A imagem com a chave pública dessa pessoa
 
 Larga-a aqui, cola-a, ou clica para escolher. Fica neste navegador.

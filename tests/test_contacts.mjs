@@ -298,6 +298,20 @@ describe('contacts', { concurrency: 3 }, () => {
         assert.deepEqual(v.faults, []); await v.context.close()
     })
 
+    test('#963: "One person" in the box that sends offers our agents with no need to add them; one press chooses one, and the secret is for its published key; one already in the contacts stands in the list instead', async () => {
+        const ours = people.filter(p => p.team === 'Send' && p.key), v = await visitor(), { page } = v; await toSend(page)
+        await page.evaluate(() => { const r = document.querySelector('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#more').open = true })
+        await page.check('input[name=who][value=person]'); await page.waitForSelector('#our-agents:not(.hidden)', { timeout: WAIT })
+        assert.equal(await page.innerText('#our-agents-label'), 'Our agents'); assert.deepEqual(await page.locator('#our-agents-list button').allTextContents(), ours.map(p => p.name))
+        await page.click(`[data-agent="${conductor.fingerprint}"]`); await page.waitForSelector('#to-chosen:not(.hidden)', { timeout: WAIT })
+        assert.equal(await page.innerText('#to-name'), conductor.name); assert.equal(await page.textContent('#their-print'), conductor.fingerprint, 'its published key, in one press'); assert.equal((await kept(page)).length, 0, 'nothing kept for it')
+        await page.click('#to-change'); await open(v); await page.click(offer(conductor) + ' button'); await says(page, offer(conductor), /In your contacts/)
+        await toSend(page); await page.evaluate(() => { const r = document.querySelector('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#more').open = true }); await page.check('input[name=who][value=person]')
+        await page.waitForSelector('#contact-row:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator(`[data-agent="${conductor.fingerprint}"]`).count(), 0, 'a contact now: in the list, not twice')
+        assert.equal(await page.locator(`#contact option[value="${conductor.fingerprint}"]`).count(), 1)
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+
     test('one press adds an agent as every other contact, not compared; then a secret is encrypted for exactly that key', async () => {
         const v = await visitor(), { page } = v; await open(v); const at = offer(conductor); await page.waitForSelector(at); const before = v.sent.length
         await page.focus(at + ' button'); await page.keyboard.press('Enter'); await says(page, at, /In your contacts[\s\S]*Send something/); assert.equal(await page.locator(at + ' button').count(), 1); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Send something', 'the keyboard goes on from there'); assert.equal(v.sent.length, before, 'no request'); await page.waitForTimeout(600)          // half a second in which the second press of a double click is not taken
