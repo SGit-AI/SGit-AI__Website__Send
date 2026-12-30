@@ -2,7 +2,7 @@
 
 > Encrypt a file in your browser with somebody's public key. Only they can open it. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.
 
-*Source: <https://send.sgit.ai/use-cases/file-for-one-person/> · send.sgit.ai v0.2.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/file-for-one-person/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

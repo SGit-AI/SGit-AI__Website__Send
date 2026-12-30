@@ -2,7 +2,7 @@
 
 > Write down every request and every press on this site, in this browser only, and see them on one line of time. For whoever builds Send.
 
-*Source: <https://send.sgit.ai/admin/timeline/> · send.sgit.ai v0.2.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/timeline/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

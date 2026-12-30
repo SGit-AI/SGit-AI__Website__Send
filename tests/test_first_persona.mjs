@@ -123,6 +123,17 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         }
     })
 
+    test('a key of its own from before: no Log in, no Welcome back, no line to bring things in, as before (cl-2: its letters would be refused in the persona)', async () => {
+        const v = await visitor(); await asTest(v); const { page } = v
+        await go(page, '/about/'); await page.evaluate(() => new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys', 2); r.onupgradeneeded = () => { for (const s of ['mine', 'contacts']) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onerror = no
+            r.onsuccess = () => { const t = r.result.transaction(['mine', 'contacts'], 'readwrite'); t.objectStore('mine').put({ fingerprint: 'sha256:00made0up0key00', name: 'Elsa' }); t.objectStore('contacts').put({ fingerprint: 'sha256:00made0up0000bo', name: 'Bo' }); t.oncomplete = () => { r.result.close(); ok() } } }))
+        await go(page, '/about/'); await page.waitForTimeout(4000)
+        assert.notEqual((await page.innerText('a.nl.sign')).trim(), 'Log in'); assert.equal(await page.locator('#first-line').count(), 0)
+        await go(page, '/login/'); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal(await page.locator('#welcome-back').count(), 0, 'the ways of before')
+        assert.deepEqual((await stored(page)).accounts, [])
+        assert.deepEqual(v.faults, [])
+    })
+
     test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {
         const v = await visitor(); await asTest(v); const a = v.page, b = await v.context.newPage()
         await go(a, '/send/'); await go(b, '/send/'); await offered(a); await offered(b)

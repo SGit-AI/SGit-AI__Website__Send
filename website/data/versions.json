@@ -7,8 +7,16 @@
   },
   "versions": [
     {
+      "version": "v0.2.58",
+      "date": "2026-12-30",
+      "kind": "fix",
+      "title": "Your key from before stays the one that opens your letters",
+      "notes": "In v0.2.57 the page of the persona offered to bring in what this browser has from before. The contacts came, and one's own key did not, so letters to that key were refused until one signed out. A browser that has a key of its own from before is not led there any more (issue 843). Where a letter is refused in a persona and there is a key from before, the page says so, and how to open the letter (issue 843). Nothing was lost."
+    },
+    {
       "version": "v0.2.57",
       "date": "2026-12-30",
+      "released": "2026-12-30T03:50Z",
       "kind": "feature",
       "title": "A key of your own from the first visit, kept only when you use it",
       "notes": "On a first visit a key of your own is ready, with no account, and one line says so (issue 843). It is in the memory of the page only: it is kept in this browser at the first press that needs it, as when you swap keys, write a letter or press Keep this one (issue 843). The page of your persona shows who you would be, and where it can be kept, before anything is kept (issue 865). A browser that has keys and contacts from before is welcomed back: one press brings the contacts in, and starting with a new one deletes nothing (issue 843). The page Write to each other takes the answer to your key: drop it, paste it or choose it (issue 844). Under a message from somebody in your contacts there is a button to write back (issue 844). Where a file goes through the server of Send, the page says that this way needs an access key (issue 222)."
