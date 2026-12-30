@@ -136,12 +136,13 @@ async function fromBefore() {
     return old.contacts || old.other || mine ? { ...old, mine } : null
 }
 async function back(old) {
-    const drive = await driveOn()
+    const drive = await driveOn(), friends = !old.mine && !old.other, one = old.contacts === 1          // only contacts, no key and no access key: a first start, not a return (cl-1.send.design's words, #843)
     box.replaceChildren(h('div', { class: 'login-area me', id: 'back' }, h('div', { class: 'login-stage me-top me-back' }, h('div', { class: 'me-who' }, h('span', { class: 'me-mark', 'aria-hidden': 'true' }, '?'), h('div', {},
-        h('h1', { id: 'welcome-back', tabindex: '-1' }, 'Welcome back'),
-        h('p', { id: 'back-says' }, 'This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.'),
+        h('h1', { id: 'welcome-back', tabindex: '-1' }, friends ? 'Start with a key of your own' : 'Welcome back'),
+        h('p', { id: 'back-says' }, !friends ? 'This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.'
+            : one ? 'The contact in this browser comes with you. Did you not keep it? Start without it: nothing is deleted.' : `The ${old.contacts} contacts in this browser come with you. Did you not keep them? Start without them: nothing is deleted.`),          // no name of a contact here: on a shared computer it would tell who somebody's friends are
         old.mine ? h('p', { id: 'back-key' }, KEY_IN) : '', old.mine ? await saveFirst() : '',          // beside the press, before it (security, 30 Dec)
-        h('p', { class: 'row-actions' }, button('Bring them in', () => { box.querySelector('#bring-in').disabled = true; return begin('never', '', { old: 'bring' }) }, 'big', { id: 'bring-in' }), button('Start with a new one', () => preview({ leave: true }), 'secondary', { id: 'back-new' })), only()))), ...rest(drive)))
+        h('p', { class: 'row-actions' }, button(friends ? 'Start' : 'Bring them in', () => { box.querySelector('#bring-in').disabled = true; return begin('never', '', { old: 'bring' }) }, 'big', { id: 'bring-in' }), button(!friends ? 'Start with a new one' : one ? 'Start without it' : 'Start without them', () => preview({ leave: true }), 'secondary', { id: 'back-new' })), only()))), ...rest(drive)))
     box.querySelector('#welcome-back').focus()
 }
 

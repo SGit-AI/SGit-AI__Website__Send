@@ -104,7 +104,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         await go(page, '/about/'); await old(page); await go(page, '/about/')
         await page.waitForFunction(() => document.querySelector('a.nl.sign')?.textContent.trim() === 'Log in', null, { timeout: WAIT }); assert.equal(await page.locator('#first-line').count(), 0, 'no persona offered')
         await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT })
-        assert.equal(await page.innerText('#back-says'), 'This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.')
+        assert.equal(await page.innerText('#welcome-back'), 'Start with a key of your own', 'contacts alone, no key and no access key: a first start (cl-1.send.design)'); assert.equal(await page.innerText('#back-says'), 'The contact in this browser comes with you. Did you not keep it? Start without it: nothing is deleted.')
         assert.deepEqual((await stored(page)).accounts, [], 'looking keeps nothing')
         await page.click('#back-new'); await page.waitForSelector('#preview', { timeout: WAIT }); assert.deepEqual((await stored(page)).accounts, [])
         await page.click('#keep-it'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal(await page.locator('#bring').count(), 0, 'not asked again')
@@ -267,6 +267,18 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
             assert.deepEqual(w.faults, []); await w.context.close()
         }
         assert.deepEqual(v.faults, [])
+    })
+
+    test('only a friend\'s contact in this browser, no key and no access key: the page of the persona says "Start with a key of your own", and Start makes the key and brings the friend in (cl-1.send.design\'s words)', async () => {
+        const v = await visitor(), a = v.page; await go(a, '/keys/'); await a.click('#make-key', { timeout: WAIT }); await a.waitForSelector('#named-picture #swap-picture img', { timeout: WAIT }); const card = (await saved(a, () => a.click('#save-card'))).body
+        const w = await visitor(), p = w.page; await go(p, '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'my-key-card.png', mimeType: 'image/png', buffer: card }); await p.waitForSelector('#swap-answer', { timeout: WAIT })
+        await go(p, '/login/'); await p.waitForSelector('#welcome-back', { timeout: WAIT })
+        assert.equal(await p.innerText('#welcome-back'), 'Start with a key of your own'); assert.equal(await p.innerText('#back-says'), 'The contact in this browser comes with you. Did you not keep it? Start without it: nothing is deleted.')
+        assert.equal(await p.innerText('#bring-in'), 'Start'); assert.equal(await p.innerText('#back-new'), 'Start without it'); assert.equal(await p.locator('#back-key').count(), 0, 'no key from before to speak of')
+        await p.click('#bring-in'); await p.waitForSelector('#mine', { timeout: WAIT })
+        const s = await stored(p); assert.equal(s.accounts.length, 1, 'a persona'); assert.equal((await keysOf(p)).length, 1, 'with a key made at that press')
+        assert.equal((await p.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).length)), 1, 'and the friend in it')
+        assert.deepEqual([...v.faults, ...w.faults], [])
     })
 
     test('the card says "You" when nobody typed a name, also after a longer look at the page, so Keys asks for the name before the picture goes out: then the card, its file and the bar have it, and the question is gone', async () => {
