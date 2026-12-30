@@ -13,8 +13,6 @@ import { makePicture, asImage, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine, lastDay } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 import { myKeys } from './keystore.js'
-import { earn, lockedSecret } from './badge-keep.js'
-import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
 
 const send = await loadApi()
@@ -37,7 +35,8 @@ let begun = false          // did the server take something of this sending alre
 let usedFree = false       // did this sending go with the free access key of the site?
 const freeLine = el.free?.textContent, vaultWhy = $('#vault-why').textContent      // #free-note is there only when the site has a free key
 const PAGE = 'https://send.sgit.ai/open/'
-const newBadges = quietLine(el.result)
+const badgeLine = h('p', { class: 'badge-line', role: 'status' }); el.result.after(badgeLine)          // there and empty from the start, for a screen reader; the badges come only when something was done
+const newBadges = ids => ids?.length ? import('./badge-shelf.js').then(m => m.quietLine(el.result, { line: badgeLine })(ids)) : badgeLine.replaceChildren()
 const number = n => n.toLocaleString('en-GB')
 const what = () => $('input[name=what]:checked').value
 const startText = $('#start-text'), openCard = $('#open-card'), pasteButton = $('#paste-button'), pasteSays = $('#paste-says'), startAgain = $('#start-again')
@@ -492,7 +491,7 @@ function backWith(...nodes) { whoBack(); el.result.replaceChildren(...nodes); st
 
 async function noteIt(secret, how) {
     const forOne = how.opens === 'person' && !await myKeys.get(how.to.fingerprint).catch(() => null) ? ['for-one-person'] : []
-    newBadges(secret ? lockedSecret(...forOne) : earn(...forOne))
+    const K = await import('./badge-keep.js'); newBadges(secret ? K.lockedSecret(...forOne) : K.earn(...forOne))
 }
 
 function secretFits() {

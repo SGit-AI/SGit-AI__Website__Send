@@ -23,8 +23,6 @@ import { makePicture, asImage, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine, lastDay } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 import { myKeys } from './keystore.js'
-import { earn, lockedSecret } from './badge-keep.js'
-import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
 
 const send = await loadApi()
@@ -49,7 +47,8 @@ const freeLine = el.free?.textContent, vaultWhy = $('#vault-why').textContent   
 /** The page that opens it: for the picture, the message and the screen. The strict page opens what needs no key. A person's key is kept by the
  *  other pages of this site, so that one opens there. Always the real address, also in a test, and never with anything after it. */
 const PAGE = 'https://send.sgit.ai/open/'
-const newBadges = quietLine(el.result)
+const badgeLine = h('p', { class: 'badge-line', role: 'status' }); el.result.after(badgeLine)          // there and empty from the start, for a screen reader; the badges come only when something was done
+const newBadges = ids => ids?.length ? import('./badge-shelf.js').then(m => m.quietLine(el.result, { line: badgeLine })(ids)) : badgeLine.replaceChildren()
 const number = n => n.toLocaleString('en-GB')
 const what = () => $('input[name=what]:checked').value
 // ---------- one box (issue 385): it takes a file, a picture or a text, sees what it is, and shows only that journey ----------
@@ -555,7 +554,7 @@ function backWith(...nodes) { whoBack(); el.result.replaceChildren(...nodes); st
 /** The badges (badge-keep.js), when the work is done. Nothing about the secret, the file or the person goes there. Your own key is not somebody else's. */
 async function noteIt(secret, how) {
     const forOne = how.opens === 'person' && !await myKeys.get(how.to.fingerprint).catch(() => null) ? ['for-one-person'] : []
-    newBadges(secret ? lockedSecret(...forOne) : earn(...forOne))
+    const K = await import('./badge-keep.js'); newBadges(secret ? K.lockedSecret(...forOne) : K.earn(...forOne))
 }
 
 function secretFits() {

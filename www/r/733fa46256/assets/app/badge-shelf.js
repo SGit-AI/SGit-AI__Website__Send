@@ -7,9 +7,8 @@ const FIVE = 5, words = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 const and = names => names.flatMap((n, i) => [i ? (i === names.length - 1 ? ' and ' : ', ') : '', h('strong', {}, n)])
 const date = day => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { dateStyle: 'long' })
 
-export function quietLine(after, { shelf = '/keys/#badges' } = {}) {
-    const line = h('p', { class: 'badge-line', role: 'status' }), here = shelf.startsWith('#')
-    after.after(line)
+export function quietLine(after, { shelf = '/keys/#badges', line = null } = {}) {          // line: one that the page put there itself, so that this file comes only when it is needed
+    const here = shelf.startsWith('#'); if (!line) { line = h('p', { class: 'badge-line', role: 'status' }); after.after(line) }
     return (ids = []) => {
         const got = ids.map(badge)
         line.replaceChildren(...!got.length ? [] : [drawing(got[0]),
