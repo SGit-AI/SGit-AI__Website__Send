@@ -35,6 +35,8 @@
  "Only you see this. It is never on a card or a letter, so nobody can tell from it that two personas are the same person.": "Só tu vês isto. Nunca está num cartão nem numa carta, por isso ninguém percebe por aqui que duas personas são a mesma pessoa.",
  "Open {} in a new tab": "Abrir {} num separador novo",
  "Picture on the band": "Imagem no topo",
+ "Remove": "Tirar",
+ "Remove {}": "Tirar {!}",
  "Rose": "Rosa",
  "Sign out of this tab": "Sair neste separador",
  "Signing out ends this tab's persona and its key, for good.": "Sair acaba com a persona deste separador e com a chave dela, para sempre.",

@@ -2,5 +2,8 @@
 .zip-folder .zip-folder { margin-left: var(--sg-sp-4); }
 .zip-folder > summary { cursor: pointer; padding: var(--sg-sp-1) 0; }
 /* their words above the files (Issues__Send #844) */
-.zip-words { background: var(--sg-bg-secondary); border-radius: var(--sg-radius); margin: var(--sg-sp-2) 0; max-height: 24em; overflow: auto; overflow-wrap: anywhere; padding: var(--sg-sp-3); white-space: pre-wrap; }
+#zip-words { margin: 22px 0; }          /* the id, because the small tiles of gallery.css have .zip-words too, and cut their words after six lines */
+#zip-words h2 { font-size: 1.3rem; margin: 0 0 8px; }
+#zip-words .zip-words { background: var(--sg-bg-secondary); border-left: 4px solid var(--sg-accent); border-radius: 0 14px 14px 0; display: block; font-size: 1.15rem; line-height: 1.5; margin: 0 0 8px; max-height: 24em; overflow: auto; overflow-wrap: anywhere; padding: 14px 18px; white-space: pre-wrap; }
+#zip-words #zip-words-save { background: transparent; border-color: var(--sg-control-border); color: var(--sg-text-heading); }
 .zip-words .hidden-sign { border: 1px dashed currentColor; border-radius: 3px; font-size: 0.8em; padding: 0 2px; }

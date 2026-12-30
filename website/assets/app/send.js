@@ -239,7 +239,7 @@ function draw() {
     el.many.textContent = !tell ? '' : over ? `${inVault ? large.name : zip ? 'The zip of them' : 'This file'} is ${bytesLabel(large.size)}. ${pic ? document.documentElement.dataset.inside && large.size <= google.MOST ? 'That is too large for a picture. Open Send in your browser, and choose the file again there: it can go to your own Google Drive.' : 'A picture takes up to 20 MB, your own Google Drive 100 MB.' : drive ? `Your own Google Drive takes up to ${bytesLabel(google.MOST)} for now.` : free ? `A free file has to be under ${free.megabytes} MB.` : zip ? 'A link takes less than 4 MB. Your own Google Drive takes 100 MB, and a vault takes them one by one: that is under "More choices".' : 'A file has to be under 4 MB, also in a vault.'}` : 'The files go into the vault one by one.'
     if (over) el.many.append(' ', helpLink('too-large'))
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
-    el.go.textContent = secret ? canCopy ? 'Copy the picture' : 'Save the picture' : pic ? 'Make the picture' : 'Encrypt and send'
+    el.go.textContent = both() ? 'Make the picture' : secret ? canCopy ? 'Copy the picture' : 'Save the picture' : pic ? 'Make the picture' : 'Encrypt and send'
     $('#live-share').classList.toggle('hidden', !secret || !canShare); $('#live-save').classList.toggle('hidden', !secret || !canCopy); if (secret) feed(true)
     if (writing && who.now().person?.print !== writing.print) { writing = null; if (!el.form.dataset.sending && stageNow() !== 'open') $('#stage-title').textContent = TITLES[stageNow()] }          // another person, or another way: the title goes with them
     const person = who.opens() === 'person'; if (!person) shut = false; else if (!shut) more.open = true      // somebody's key is chosen: it stays in sight, unless the swap chose them and says so above
@@ -467,7 +467,7 @@ el.form.addEventListener('submit', async e => {
         const secret = what() === 'secret'
         if (secret && both()) {          // words and files in one picture, for one person (#844): one zip, as a file for one person goes
             view = watch(); const P = await import('./picture-file.js'), { file, inPicture } = await added.zip(el.secret.value, P.MOST), counts = { files: [...added.files()], bytes: file.size, kind: 'archive' }
-            if (inPicture) { over = await P.sent({ send, file, how, view, box: el.result, look: null, again: againRow() }); status(el.prog, ''); showIt(over.heading); counted853({ ...counts, way: 'picture' }) }
+            if (inPicture) { over = await P.sent({ send, file, how, view, box: el.result, look: null, again: againRow(), called: added.called(el.secret.value) }); status(el.prog, ''); showIt(over.heading); counted853({ ...counts, way: 'picture' }) }
             else { const next = handCode(), sent = await sendTransfer(file, how, view); await handOverFile(file, how, sent, await next) }
         }
         else if (secret) { if (await makeSecret(how, gone) === false) return }

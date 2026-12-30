@@ -6,7 +6,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { crc32, deflateRawSync } from 'node:zlib'
-import { start, end, visitor, go, WAIT, toSend, saved, give, picture } from './browser.mjs'
+import { start, end, visitor, go, WAIT, toSend, saved, give, picture, noFault, look } from './browser.mjs'
 
 const NAME = 'send-message-v1.txt', MOST = 16384
 /** A zip by hand, as test_viewers.mjs makes them: each file may lie about its name (inside), its size, its packing or its check. */
@@ -86,6 +86,17 @@ describe('words and files in one zip, for one person (#844)', () => {
         assert.deepEqual(v.faults, [])
     })
 
+    test('the words that came are all there to read: not cut after six lines as in the small tiles of the gallery, larger than the lines around them, and long ones scroll in their box', async () => {
+        const text = Array.from({ length: 60 }, (_, i) => `made-up line ${i + 1}`).join('\n'); await viewOf(page, zip([{ name: NAME, data: text }, photo]), true); await page.evaluate(async () => { await (await import('/assets/app/gallery.js')); const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: document.querySelector('#zip-look-css').href.replace('zip-look.css', 'gallery.css') }); await new Promise((ok, no) => { l.onload = ok; l.onerror = no; document.head.append(l) }) })
+        const r = await page.evaluate(() => { const b = document.querySelector('#zip-words-text'), c = getComputedStyle(b); b.scrollTop = 1e6; return { display: c.display, scrolls: c.overflowY, moved: b.scrollTop, room: b.scrollHeight - b.clientHeight, high: b.clientHeight, size: parseFloat(c.fontSize), around: parseFloat(getComputedStyle(document.querySelector('#zip-words-who')).fontSize) } })
+        assert.equal(r.display, 'block'); assert.equal(r.scrolls, 'auto'); assert.ok(r.room > 100 && Math.abs(r.moved - r.room) < 2 && r.high > 250, JSON.stringify(r)); assert.ok(r.size >= r.around, JSON.stringify(r))
+    })
+
+    test('the files beside the words in Portuguese: every word of the list and of its button', async () => {
+        const w = await visitor(), p = w.page; await go(p, '/pt/send/'); await p.evaluate(async () => { const box = document.createElement('div'); box.id = 'made-up-box'; document.querySelector('main').append(box); (await import('/assets/app/with-files.js')).start(box, () => {}).add([new File(['x'], 'plano.txt', { type: 'text/plain' })]) })
+        await p.waitForFunction(() => /Tirar/.test(document.querySelector('#made-up-box').innerText), null, { timeout: WAIT }); assert.doesNotMatch(await p.innerText('#made-up-box'), /\b(Remove|your|words|these|picture)\b/i); assert.match(await p.getAttribute('#made-up-box .btn', 'aria-label'), /^Tirar plano\.txt$/); assert.deepEqual(w.faults, []); await w.context.close()
+    })
+
     test('the whole way: words and two files for one person go as one picture, and the person whose key it is reads the words above the files', { timeout: 200000 }, async () => {
         const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
         const a = await visitor(), { page } = a; await toSend(page)
@@ -96,7 +107,10 @@ describe('words and files in one zip, for one person (#844)', () => {
         await page.fill('#secret-text', text); await page.setInputFiles('#add-file-input', [{ name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up plan') }, { name: 'list.txt', mimeType: 'text/plain', buffer: Buffer.from('one, two') }]); await page.waitForSelector('#added-files li:nth-child(2)', { timeout: WAIT })          // the code comes with the first file
         assert.deepEqual(await page.locator('#added-files li span[translate]').allTextContents(), ['plan.txt', 'list.txt']); assert.ok(await page.isVisible('#with-files-says'))
         assert.match(await page.innerText('#secret-count'), /of 16,384 bytes/, 'with files the words may be longer than a picture holds')
+        assert.equal(await page.innerText('#go'), 'Make the picture', 'with a file there is one button, and it does not say Copy: a chat would make a photo of it'); assert.ok(await page.isHidden('#live-save')); assert.ok(await page.isHidden('#live-share'))
+        for (const width of [320, 390, 1280]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`); assert.ok(await page.evaluate(() => [...document.querySelectorAll('#added-files .btn')].every(b => b.getBoundingClientRect().height >= 44)), `${width}: large enough to press`); await noFault(page, `with-files-${width}`); await look(page, `with-files-${width}`) }
         await page.click('#go'); await page.waitForSelector('#give-save', { state: 'attached', timeout: WAIT })
+        assert.equal(await page.innerText('#sent-name'), 'Your words and 2 files are encrypted, and in this picture.'); assert.ok(!(await page.innerText('#result')).includes('words-and-files.zip'), 'no name that the person never gave')
         if (!await page.isVisible('#give-save')) await page.locator('.give-steps li', { has: page.locator('#give-save') }).locator('.step-title').click()
         const pic = (await saved(page, () => page.click('#give-save'))).body
         await go(owner, '/open/'); await owner.waitForLoadState('networkidle'); await give(owner, 'drop', picture(pic, 'for-you.png'), 'main'); await owner.waitForSelector('#zip-words-text', { timeout: WAIT })

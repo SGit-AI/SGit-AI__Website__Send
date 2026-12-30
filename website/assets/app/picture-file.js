@@ -41,8 +41,8 @@ export async function make({ send, file, how, view }) {
 }
 
 /** make() and after(), and what send.js keeps of it: { heading, close, feed }. */
-export async function sent({ send, file, how, view, box, look, again }) {
-    const made = await make({ send, file, how, view }), shown = await after({ box, file, how, made, look, again })
+export async function sent({ send, file, how, view, box, look, again, called }) {
+    const made = await make({ send, file, how, view }), shown = await after({ box, file, how, made, look, again, called })
     return { ...shown, feed() {} }
 }
 
@@ -74,8 +74,8 @@ function designs(use) {
     return h('details', { class: 'more', id: 'designs' }, h('summary', {}, 'Another design'), h('div', {}, h('div', { class: 'designs' }, ...all), pick, h('p', { class: 'muted' }, 'With your own photo: everybody who sees the picture sees that photo.'), says))
 }
 
-/** The page after. box: where it goes. look: the small picture of the file, or nothing. again: the row with "Send another". Gives { heading, close }. */
-export async function after({ box, file, how, made, look, again }) {
+/** The page after. box: where it goes. look: the small picture of the file, or nothing. again: the row with "Send another". called: what it is, when it is words with files (#844), and not one file. Gives { heading, close }. */
+export async function after({ box, file, how, made, look, again, called = { name: file.name, one: true } }) {
     await styled()
     let url = URL.createObjectURL(made.png); const canCopy = !!(navigator.clipboard?.write && window.ClipboardItem), canShare = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [made.png] })
     const did = h('p', { class: 'progress', role: 'status', id: 'give-says' }), heading = h('h2', { tabindex: '-1' })
@@ -105,8 +105,8 @@ export async function after({ box, file, how, made, look, again }) {
     const chat = inChat(url, NAME), yours = fileBox(file, [['Where it is', 'In the picture, encrypted'], ['Size', bytesLabel(file.size)]], note)
     if (made.key) { steps.fill(1, 'Save this picture, for one chat', shown, buttons, asFile, did, others); steps.fill(2, 'Send the key picture in another chat', keyBox, sentOne) }
     else { steps.fill(1, 'Save the picture', shown, buttons, asFile, did, others); steps.fill(2, 'Send it as a file, not as a photo', chat.node, h('p', { id: 'as-document' }, 'Attach it with "Document" or "File", and not with "Photo".'), sentOne) }
-    steps.fill(3, 'They open it', theirPage(look, file.name), h('p', { id: 'opens-at' }, how.opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'), turn)
-    box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', {}, 'is encrypted, and in this picture.')))),
+    steps.fill(3, 'They open it', theirPage(look, called.name), h('p', { id: 'opens-at' }, !called.one ? 'They give the picture to the page Open, in the browser that has their key. All of it opens there.' : how.opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'), turn)
+    box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, called.name), ' ', h('span', {}, !called.one ? 'are encrypted, and in this picture.' : 'is encrypted, and in this picture.')))),
         steps.node, again, h('div', { class: 'after-two' }, h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Who can open it'), who, other || ''), yours.node))
     steps.to(1)
     askFirst(heading, () => taken && keyTaken)          // a picture that nobody took is nowhere else
