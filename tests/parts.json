@@ -161,6 +161,8 @@
   {"file": "words", "part": "all", "seconds": 15, "about": "words and files in one zip for one person: the words first, by security's rules; hostile zips give none (Issues__Send #844)"},
   {"file": "first_persona", "part": "all", "seconds": 40, "about": "a persona with a key from the first visit, in memory and kept only at the first act; nothing stored or sent before; none for robots or things from before; one for two tabs (Issues__Send #843)"},
   {"file": "counted", "part": "all", "seconds": 1, "about": "a new feature that does not say what is counted stops the gate, and so does a step that the page about the counting does not say (Issues__Send #855)"},
+  {"file": "says_inside", "part": "shapes", "seconds": 25, "about": "the picture of a file says what is inside: each shape is read again after a chat (Issues__Send #935)"},
+  {"file": "says_inside", "part": "page", "seconds": 30, "about": "and the sender decides what stands on it"},
   {"file": "letters", "part": "all", "seconds": 20, "about": "a card that says itself where its marks are (#555)"}
  ]
 }

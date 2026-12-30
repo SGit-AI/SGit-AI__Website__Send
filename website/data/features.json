@@ -49,6 +49,13 @@
           "evidence": "`assets/app/credit.mjs`, `assets/app/credit-thanks.mjs`, `tests/test_credit.mjs` in Chromium; no real payment was tried (Issues__Send #82)"
         },
         {
+          "feature": "The picture for a file says what is inside: a film, photos, a document, for one person. The name of the persona, the day and the size stand on it, and each comes off with one press; a title, the time and stills of a film can be added",
+          "status": "trial",
+          "since": "v0.2.61",
+          "counted": "no: what somebody puts on a picture is theirs; the file is counted as any other one",
+          "evidence": "`assets/secret/says-inside.mjs`, `assets/app/says-picture.js`, `tests/test_says_inside.mjs` in Chromium; no real chat and no real phone was tried (Issues__Send #935)"
+        },
+        {
           "feature": "Words and a file go to one person in one picture: they open together, with the person's own key",
           "status": "trial",
           "since": "v0.2.61",

@@ -214,3 +214,15 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
 #send-form[data-stage]:is([data-stage="start"], [data-stage="open"], [data-stage="secret"]) .key-here { display: none; }
 /* Another picture in the place of a file: what is not offered keeps its room, or the form falls together and grows again under the hand (Issues__Send #749). Here and not in site.css: only a file that was there before asks for it. */
 #send-form[data-looking=again]:not([data-sending]) :is(#via-box, #key-here, #google-options, #token-notice, #many-note, #more, #go-row, #google-what) { visibility: hidden; }
+
+/* what stands on the picture (#935) */
+#result .says-picture { border: 0; margin: var(--sg-sp-3) 0 0; min-width: 0; padding: 0; }
+#result .says-picture[hidden] { display: none; }
+#result .says-picture legend { color: var(--sg-text-heading); font-weight: 700; padding: 0; }
+#result .says-picture label { display: block; margin: 6px 0 4px; }
+#result .says-picture input { max-width: 26rem; width: 100%; }
+#result .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 6px; }
+#result .chip { background: none; border: 1.5px solid var(--sg-control-border); border-radius: 99px; color: var(--sg-text); min-height: 44px; padding: 4px 16px; }
+#result .chip[hidden] { display: none; }
+#result .chip[aria-pressed=true] { background: var(--sg-accent-subtle); border-color: var(--sg-accent); }
+#result .chip[aria-pressed=true]::before { content: '\2713\00a0'; }
