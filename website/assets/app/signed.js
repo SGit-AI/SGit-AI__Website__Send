@@ -110,7 +110,7 @@ async function ourAgent(send, signer) {
     const kc = await card(); for (const p of await import('./people-to-add.js').then(m => m.PEOPLE, () => [])) if (p.team === 'Send' && p.card) {
         const read = await kc.readCard(fromB64(p.card)).catch(() => null); if (!read || read.fingerprint !== p.fingerprint || !same(read.id, signer)) continue
         const listed = await send.keys.readPublicKey(p.key).then(k => crypto.subtle.exportKey('spki', k.publicKey)).then(b => new Uint8Array(b)).catch(() => null)
-        if (listed && same(listed, read.encSpki) && (!p.signing || p.signing === read.signingFingerprint)) return { name: p.name, from: read }          // the card's keys are the ones the list publishes, byte for byte, not only by their fingerprints (security)
+        if (listed && same(listed, read.encSpki) && p.signing && p.signing === read.signingFingerprint) return { name: p.name, from: read }          // the card's keys are the ones the list publishes, byte for byte, not only by their fingerprints (security)
     }
     return null
 }
