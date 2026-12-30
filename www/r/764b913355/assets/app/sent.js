@@ -6,12 +6,12 @@ import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
 
 const FIRST = 20
 const send = await loadApi(), cfg = settings(send), ring = cfg.ring, K = send.KEYRING_KINDS
-if (accountNow()) document.querySelector('.sg-lead').textContent = 'The files that you sent from this persona. The list stays in this browser. It is on no other device, and we cannot see it.'          // #507
+if (accountNow()) document.querySelector('.sg-lead').textContent = accountNow().drive ? 'The files that you sent from this persona. The list is in this browser, and in the file of this persona in your Google Drive, where Google can read it. We cannot see it. Your other devices have it when you bring the persona in step on both.' : 'The files that you sent from this persona. The list stays in this browser. It is on no other device, and we cannot see it.'          // #507
 const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: $('#ask-all'), find: $('#find') }
 const told = new Map()                 // what the server said, by the id of the entry; only while this page is open
 const chosen = new Set()               // the files chosen to stop together, by id; only while this page is open
 let shown = FIRST, text = '', show = 'all', names = new Map()          // names: contacts by the fingerprint of their key, to find a file by the person
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/5b73a9cef1/assets/sent.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/764b913355/assets/sent.css' }))
 
 const host = e => new URL(e.endpoint).host
 const files = () => ring.list({ kind: K.TRANSFER })

@@ -1,4 +1,5 @@
 {
+ "1 question for you": "1 pergunta para ti",
  "A picture with a briefing inside": "Uma imagem com um relatório lá dentro",
  "Address:": "Endereço:",
  "All files": "Todos os ficheiros",
@@ -14,7 +15,9 @@
  "Give me the link": "Dá-me o link",
  "I have seen it": "Já vi",
  "In your words": "Nas tuas palavras",
+ "It says that it is from a name like one of ours ({}). It is not signed with their key. Do not rely on it.": "Diz que é de um nome parecido com um dos nossos ({!}). Não está assinada com a chave desse nome. Não confies nela.",
  "It says that it is from {}.": "Diz que é de {!}.",
+ "It uses the name of one of ours, and is not signed with their key.": "Usa o nome de um dos nossos, e não está assinada com a chave desse nome.",
  "Later": "Mais tarde",
  "Live": "No ar",
  "Look": "Ver",
@@ -69,5 +72,6 @@
  "{} note": "{} nota",
  "{} notes": "{} notas",
  "{} of {}: {}": "{} de {}: {!}",
+ "{} questions for you": "{} perguntas para ti",
  "{}, {}": "{}, {}"
 }

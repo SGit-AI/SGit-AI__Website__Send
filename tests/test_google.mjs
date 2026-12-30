@@ -169,6 +169,19 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const b = await visitor(on, { accept: true }); await b.page.goto(origin + '/login/drive/'); const no = await popup(b, '#start-drive'); await no.click('#no'); await says(b.page, '#drive-says', /You did not agree/); assert.ok(await b.page.isVisible('#to-drive')); assert.equal(await b.page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).length), 1); assert.equal(g.files.size, 1)
         assert.deepEqual([...a.faults, ...b.faults], []); await a.context.close(); await b.context.close()
     })
+    test('the window of Google opens in the press itself, also at the first press of a visit: Safari blocks one that opens after something was waited for (Dinis Cruz, 29 December 2026)', async () => {
+        const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }
+        const press = async (at, words) => {
+            const v = await visitor(on, { accept: true }), { page } = v
+            await page.addInitScript(() => { const open = window.open; window.opened = []; window.open = (...a) => { const e = window.event, real = e?.type === 'click' && e.isTrusted; window.opened.push(real); return real ? open.apply(window, a) : null } })          // as Safari
+            await page.goto(origin + '/login/drive/'); const p = await popup(v, at); assert.deepEqual(await page.evaluate(() => window.opened), [true]); return { v, page, p, words }
+        }
+        const a = await press('#start-drive'); await a.p.click('#yes'); await says(a.page, '#drive-says', /Kept in your Google Drive too/); assert.deepEqual(await a.page.evaluate(() => window.opened), [true], 'one press, one window')
+        await a.page.goto(origin + '/sent/'); await says(a.page, '.sg-lead', /in the file of this persona in your Google Drive, where Google can read it/)
+        const b = await press('#from-drive'); await b.p.close(); await says(b.page, '#drive-says', /looks closed. If you closed it, press the button again/)
+        const again = await popup(b.v, '#from-drive'); await again.click('#yes'); await b.page.waitForSelector('[data-drive-file]'); await b.page.click('[data-drive-file]'); await says(b.page, '#drive-says', /from your Google Drive/)
+        assert.deepEqual([...a.v.faults, ...b.v.faults], []); await a.v.context.close(); await b.v.context.close()
+    })
     test('personas in Drive are for everybody: the risk stands on the card and beside the buttons, before the Google window, and says which sites; no trial is left (Dinis Cruz, 29 December 2026)', async () => {
         assert.match(await readFile(path.join(CODE, 'app/google-config.js'), 'utf8'), /^    identities: true,/m)
         const v = await visitor(null), { page } = v; await page.goto(origin + '/login/'); await page.waitForSelector('a#from-drive'); assert.match(await page.innerText('[aria-labelledby=way-google]'), /has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in/)
