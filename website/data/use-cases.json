@@ -16,6 +16,7 @@
     "description": "Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.",
     "h1": "Send a password to somebody",
     "lead": "Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.",
+    "or": { "text": "Or encrypt it for one person with their key", "href": "/use-cases/for-one-person/" },
     "free": "Free. No account, for you or for them.",
     "product": "secret",
     "note": "We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",

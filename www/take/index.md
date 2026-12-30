@@ -96,7 +96,7 @@ Keep them as a contact, with this name
 
  Keep them
 
-You have no contacts yet. There are [agents that you can add now](/contacts/#ready), and test agents to try it with nothing real. Your contacts stay in this browser.
+You have no contacts yet. There are [agents that you can add now](/contacts/#ready) (in a new tab: what you typed stays here), and test agents to try it with nothing real. Your contacts stay in this browser.
 
         Ask them for their key
 

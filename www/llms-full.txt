@@ -303,7 +303,7 @@ Keep them as a contact, with this name
 
  Keep them
 
-You have no contacts yet. There are [agents that you can add now](/contacts/#ready), and test agents to try it with nothing real. Your contacts stay in this browser.
+You have no contacts yet. There are [agents that you can add now](/contacts/#ready) (in a new tab: what you typed stays here), and test agents to try it with nothing real. Your contacts stay in this browser.
 
         Ask them for their key
 
@@ -2886,7 +2886,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-8fc12b5de13455a6ae5c8eaed81cb3f907399c38
+f184eae38e358df55346f8636b62d17e4a707ad8
 2665961879d5ad5fb614073a0d8f1d1f910fa208
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f
@@ -6046,7 +6046,7 @@ Keep them as a contact, with this name
 
  Keep them
 
-You have no contacts yet. There are [agents that you can add now](/contacts/#ready), and test agents to try it with nothing real. Your contacts stay in this browser.
+You have no contacts yet. There are [agents that you can add now](/contacts/#ready) (in a new tab: what you typed stays here), and test agents to try it with nothing real. Your contacts stay in this browser.
 
         Ask them for their key
 
@@ -7896,7 +7896,7 @@ Keep them as a contact, with this name
 
  Keep them
 
-You have no contacts yet. There are [agents that you can add now](/contacts/#ready), and test agents to try it with nothing real. Your contacts stay in this browser.
+You have no contacts yet. There are [agents that you can add now](/contacts/#ready) (in a new tab: what you typed stays here), and test agents to try it with nothing real. Your contacts stay in this browser.
 
         Ask them for their key
 
@@ -8930,7 +8930,7 @@ Keep them as a contact, with this name
 
  Keep them
 
-You have no contacts yet. There are [agents that you can add now](/contacts/#ready), and test agents to try it with nothing real. Your contacts stay in this browser.
+You have no contacts yet. There are [agents that you can add now](/contacts/#ready) (in a new tab: what you typed stays here), and test agents to try it with nothing real. Your contacts stay in this browser.
 
         Ask them for their key
 
@@ -10563,6 +10563,8 @@ Who can open it, what a server gets, and what has been reviewed.
 
 Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.
 
+[Or encrypt it for one person with their key](/use-cases/for-one-person/)
+
 Free. No account, for you or for them.
 
 The page needs a browser with JavaScript.
@@ -12066,7 +12068,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.65** | 2026-12-30 | **Ask Send, a first step, and contacts that come along say so.** Beside Messages stands a second tab, Ask Send: sixteen ready answers in the words of our own pages, in English and in Portuguese, with the steps it took and a way to the page, which may open by itself, but never while something is unsent. It has no model, asks no other address, and reaches nothing outside its own frame. For now only a browser that is set up for Messages has it (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). When the first key is made, the page says which [contacts](/contacts/) came into the persona with it, and only one that was kept on the same day comes along without a question (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). | [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.62...v0.2.65) |
+| **v0.2.65** | 2026-12-30 | **Ask Send, a first step, and contacts that come along say so.** Beside Messages stands a second tab, Ask Send: sixteen ready answers in the words of our own pages, in English and in Portuguese, with the steps it took and a way to the page, which may open by itself, but never while something is unsent. It has no model, asks no other address, and reaches nothing outside its own frame. For now only a browser that is set up for Messages has it (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). When the first key is made, the page says which [contacts](/contacts/) came into the persona with it, and only one that was kept on the same day comes along without a question (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). On the page for a password, the way to encrypt it for one person stands at the top, and what was typed stays when a contact is added (issue [950](https://sovereignwebsite.github.io/Issues__Send/issues/send-950/)). | [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.62...v0.2.65) |
 | **v0.2.64** | 2026-12-30 | **A line that goes along with a file, and what is safe to open.** When a file goes to one person, a field right under that person takes a line that they read above the file; without a line the file goes as before (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). Words that go with a file through our server arrive as words: since v0.2.61 they came as one more file (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). Open says what this page does with a file, what changes once it is saved, and that signed does not mean harmless. Whoever only looked at Keys is offered a persona again on every page: an empty store of keys was taken for keys from before (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). Each Portuguese page has its own text for agents, and /pt/llms.txt lists them (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). | with [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65) |
 | **v0.2.63** | 2026-12-30 | **Every picture for a file says what is inside, and a message with a file can be signed.** A file that is inside its picture says what it is too: a photo, a film, a document, with your name, the day and the size, and each comes off with one press (issue [935](https://sovereignwebsite.github.io/Issues__Send/issues/send-935/)). A name that nobody chose is not on a picture. Words and a file for a contact go signed, and Open says in one line who signed them, or nothing when it is not for you (issue [882](https://sovereignwebsite.github.io/Issues__Send/issues/send-882/)). For our other sites there is one folder with the bar, the foot and the colours of Send, which they take in when they are built (issue [941](https://sovereignwebsite.github.io/Issues__Send/issues/send-941/)). The link to the Video Recorder leads to its version 0.2.2, which has "Send it" (issue [866](https://sovereignwebsite.github.io/Issues__Send/issues/send-866/)). | with [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65) |
 | **v0.2.62** | 2026-12-30, 14:10 | **A film from the Video Recorder goes straight to Send, and the user area shows the account.** A page takes a film from the Video Recorder into the box that sends: it says where the film came from and which persona sends it, and nothing goes without a press (issue [866](https://sovereignwebsite.github.io/Issues__Send/issues/send-866/)). In the user area a card shows where the persona is kept, and which Google account it belongs to, with a part of its name covered (issue [937](https://sovereignwebsite.github.io/Issues__Send/issues/send-937/)). One command builds these pages for somebody's own address and server, and a page says how (issue [882](https://sovereignwebsite.github.io/Issues__Send/issues/send-882/)). In Admin each agent says what it does, what it finished and what waits (issue [228](https://sovereignwebsite.github.io/Issues__Send/issues/send-228/)). The page [Settings](/settings/) keeps an access key that was pasted before the page was ready (issue [882](https://sovereignwebsite.github.io/Issues__Send/issues/send-882/)). On an invitation a heading with a pasted accent counts the same letters as a typed one (issue [929](https://sovereignwebsite.github.io/Issues__Send/issues/send-929/)), and a line says to paste the picture before the words are copied (issue [887](https://sovereignwebsite.github.io/Issues__Send/issues/send-887/)). The security page says that two more sites of ours share our sign-in at Google. | [v0.2.62](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.62), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.61...v0.2.62) |

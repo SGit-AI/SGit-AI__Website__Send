@@ -10,6 +10,8 @@
 
 Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.
 
+[Or encrypt it for one person with their key](/use-cases/for-one-person/)
+
 Free. No account, for you or for them.
 
 The page needs a browser with JavaScript.
