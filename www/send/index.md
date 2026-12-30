@@ -84,13 +84,13 @@ Tell it to them another way, on a call or in person. **Not in the same chat as t
 
 Your contacts
 
-Our agents
-
 The picture with their public key
 
         Drop it here, paste it, or click to choose. It stays in this browser.
 
 Or their key as text
+
+      Write to one of our agents
 
 Keep them as a contact, with this name
 
