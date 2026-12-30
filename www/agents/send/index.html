@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/c104a3d17a/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/d98f862a3d/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Read and make our pictures with one program, send.sgit.ai</title>
 <meta name="description" content="send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.">
@@ -27,17 +27,17 @@
 <meta name="twitter:description" content="send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/c104a3d17a/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/c104a3d17a/assets/theme.js"></script>
-<script src="/r/c104a3d17a/assets/persona-paint.js"></script>
+<script src="/r/d98f862a3d/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/d98f862a3d/assets/theme.js"></script>
+<script src="/r/d98f862a3d/assets/persona-paint.js"></script>
 
-<link rel="stylesheet" href="/r/c104a3d17a/assets/themes.css">
-<link rel="stylesheet" href="/r/c104a3d17a/assets/site.css">
-<script src="/r/c104a3d17a/assets/nav.js" defer></script>
-<script src="/r/c104a3d17a/assets/obs/config.js" defer></script>
-<script src="/r/c104a3d17a/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/d98f862a3d/assets/themes.css">
+<link rel="stylesheet" href="/r/d98f862a3d/assets/site.css">
+<script src="/r/d98f862a3d/assets/nav.js" defer></script>
+<script src="/r/d98f862a3d/assets/obs/config.js" defer></script>
+<script src="/r/d98f862a3d/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/c104a3d17a/assets/wide.js" defer></script>
+<script src="/r/d98f862a3d/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/agents/send/">
@@ -82,7 +82,7 @@ unset NODE_OPTIONS</code></pre>
 <pre><code>ac3bc305dca99144ac1da256247a9a85df093736
 bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
 f265c4016933457bd8bb570a0339884121a6a4ec
-899978cdf7d96f29cf03781376ffe8a20494a99c</code></pre>
+2b76f66e907720812b0a7c71712890fada666b9d</code></pre>
 <p>These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.</p>
 <p>The commands below run in that folder. From another folder, give the whole path of send.mjs.</p>
 <h2 id="1-what-is-this-picture">1. What is this picture?</h2>
@@ -121,6 +121,17 @@ node send.mjs secret text.txt \
 <p>This makes a new persona with its key. <code>tilda.png</code> is the picture of its key card: give it away, so that others can make a secret for it. <strong><code>persona.txt</code> is private and not encrypted: whoever has it is that persona.</strong> Never print it, commit it or send it in a chat. The program does not put it inside a git repository, and the folder of these commands is one: so it goes to another place here.</p>
 <p>It is the same file as on our page. A person brings it in under <a href="/login/">User area</a>, and "Take it with you" there makes one that this program takes with <code>--persona</code>.</p>
 <p><strong>An agent is better off with a persona of its own</strong> than with the one of a person. And a person who wants a persona makes it on our page: a persona from this program has been in the hands of whoever ran it.</p>
+<h3 id="sgit-keys">An agent that has keys of sgit</h3>
+<pre><code>node send.mjs persona card Tilda \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --card tilda.png
+node send.mjs file report.pdf \
+    --for their-card.png \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --to picture.png</code></pre>
+<p>It needs no file of a persona. <code>--keys</code> is the folder that sgit made for the key, and <code>--key-words</code> a file with its passphrase. They stand in place of <code>--persona</code> everywhere: to open, and to sign a secret or a file. That file has to be yours alone (<code>chmod 600</code>), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.</p>
 <h2 id="5-who-sent-it">5. Who sent it?</h2>
 <pre><code>node send.mjs secret text.txt \
     --for their-card.png \

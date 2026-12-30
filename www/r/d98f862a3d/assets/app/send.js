@@ -414,7 +414,7 @@ $('#live-messages').addEventListener('click', async e => {
     try {
         const file = live?.now()?.file ?? (await wake().then(l => l.ready())).file, bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
         if (bytes.length > LIMITS.image) return tell(`The picture is ${bytesLabel(bytes.length)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
-        await import('/r/c104a3d17a/assets/feedback/button.mjs').catch(() => {})
+        await import('/r/d98f862a3d/assets/feedback/button.mjs').catch(() => {})
         const back = new Promise(ok => { document.addEventListener('messages-to-agent', ev => ok(ev.detail), { once: true }); setTimeout(() => ok({ state: 'failed' }), 120e3) })          // a frame that refused it says nothing
         if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { agent: agent.fingerprint, picture: { type: 'image/png', bytes }, trusted: true } }))) return tell('It was not sent. The picture is still here: copy it, or try again.')          // nothing took it: no Messages on this page
         tell('Sending it in Messages…'); out()

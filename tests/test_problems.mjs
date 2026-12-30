@@ -160,6 +160,19 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         const { page } = await visitor(), a = await store(), { publicKey } = await send.keys.makeKeyPair(); await go(page, `/open/#${a.id}/${await send.secret.sealKey({ keyString: a.key, opens: 'person', to: publicKey })}`)
         await told(page, '#no-key', 'This file is encrypted for one person, and their key is not in this browser.', 'other-key'); await told(page, '#unlock', 'Bring my key back', 'other-key', false)
     })
+    test('the QR guide sends a past sender to their files (#222)', async () => {
+        for (const prefix of ['', 'pt/']) {
+            const doc = await readFile(path.join(WWW, prefix, 'learn/qr-codes/index.html'), 'utf8')
+            const part = doc.split('<h2 id="tokens">')[1].split('</ul>')[0]
+            assert.ok(part.includes(prefix ? 'href="/open/?lang=pt"' : 'href="/open/"'))
+            assert.ok(part.includes('href="/' + prefix + 'sent/"'))
+            assert.ok(doc.includes('href="/storyboards/say-it-aloud/"'))
+            assert.ok(doc.includes(prefix ? 'Porque deixámos de criar códigos' : 'Why we stopped making spoken codes'))
+            for (const words of prefix
+                ? ['Parar para toda a gente', 'Esquecer aqui', 'no navegador que usaste']
+                : ['Stop it for everybody', 'Forget it here', 'in the browser you used']) assert.ok(part.includes(words), words)
+        }
+    })
     test('checking a download needs no detour through stopping a file (#222)', async () => {
         const pt = Object.assign({}, ...await Promise.all(['problems-both', 'problems-you'].map(async f => JSON.parse(await readFile(path.join(WWW, `../website/lang/pt/${f}.json`), 'utf8')))))
         for (const prefix of ['', '/pt']) {

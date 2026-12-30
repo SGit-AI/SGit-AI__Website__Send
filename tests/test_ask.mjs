@@ -61,9 +61,9 @@ describe('Ask Send: who may do what', () => {
     }
     const built = { panel: PANEL, page: raw(path.join(own, 'ask/page.mjs')), tools: TOOLS }, HOLDS = Object.keys(PAGES).filter(p => PAGES[p].holds)
     test('the pages where a key, a passphrase or backup words can be typed are marked, and no others', () => { assert.deepEqual(HOLDS, Object.keys(PAGES).filter(p => !PAGES[p].closed && asksForOne(p))); for (const p of ['/keys/', '/settings/']) assert.ok(HOLDS.includes(p), p) })
-    test('Ask Send with a model may stand on every open page but Keys and Settings, and only there may a page frame it', () => {
-        const may = Object.keys(PAGES).filter(mayAsk); assert.deepEqual(Object.keys(PAGES).filter(p => !PAGES[p].closed && !may.includes(p)), ['/keys/', '/settings/']); assert.ok(!mayAsk('/nowhere/') && !mayAsk('constructor') && !mayAsk('/contacts/'))
-        const holds = readdirSync(WWW, { recursive: true }).filter(f => f.endsWith('.html') && raw(path.join(WWW, f)).includes('https://ask.send.sgit.ai')).map(f => `/${f.replace(/index\.html$/, '')}`).sort(); const drawer = [...new Set(Object.keys(PAGES).flatMap(p => LANGS.map(l => address(p, l))))].filter(p => raw(path.join(WWW, p, 'index.html')).includes('/ask/panel.htm')); assert.ok(holds.length >= 9); assert.deepEqual(holds, drawer.filter(p => !/\/(keys|settings)\/$/.test(p)).sort())
+    test('Ask Send with a model may stand on the pages that security has read for it, one by one, and only there may a page frame it', () => {
+        const may = Object.keys(PAGES).filter(mayAsk); assert.deepEqual(may, ['/', '/send/', '/sent/', '/open/', '/vaults/', '/learn/', '/learn/security/', '/learn/problems/', '/learn/google-drive/', '/use/pricing/', '/use/credit/', '/use/with-your-agent/', '/answers/', '/about/privacy/'], 'a page that is new here first goes to cl-1.security.semgrep: never: true until then'); assert.ok(!mayAsk('/nowhere/') && !mayAsk('constructor') && !mayAsk('/contacts/'))
+        const holds = readdirSync(WWW, { recursive: true }).filter(f => f.endsWith('.html') && raw(path.join(WWW, f)).includes('https://ask.send.sgit.ai')).map(f => `/${f.replace(/index\.html$/, '')}`).sort(); const drawer = [...new Set(Object.keys(PAGES).flatMap(p => LANGS.map(l => address(p, l))))].filter(p => raw(path.join(WWW, p, 'index.html')).includes('/ask/panel.htm')); assert.ok(holds.length >= 9); assert.deepEqual(holds, drawer.filter(p => may.some(m => LANGS.some(l => address(m, l) === p))).sort())
     })
     test('a model may ask for three things that read, and for nothing that acts', () => { assert.deepEqual(MODEL.map(t => [t.name, t.kind]), [['docs.search', 'read'], ['docs.page', 'read'], ['page.look', 'read']]); const at = { page: '/send/', tools: MODEL }; for (const [name, input] of [['page.go', { page: '/sent/' }], ['page.show', { place: 'choose-a-file' }], ['debug.read', {}], ['docs.page', { page: 'https://example.com/' }], ['docs.page', { page: '/secret/' }], ['docs.page', { page: '//example.com/' }]]) assert.ok(may({ name, input }, at).no, name); assert.ok(may({ name: 'docs.page', input: { page: '/learn/' } }, at).tool); assert.equal(may({ name: 'docs.page', input: { page: '/learn/' } }, { page: '/send/' }).no, 'unknown', 'the panel without a model does not have it') })
     test('a panel that can reach anything says so, and then stands on none of those pages', () => {
@@ -73,6 +73,41 @@ describe('Ask Send: who may do what', () => {
     })
 })
 describe('Ask Send: the search', () => {
+    test('reading pages offer Ask Send and can be found in both languages (#983)', () => {
+        const questions = [
+            ['/learn/start/', 'My first five minutes?', 'Os meus primeiros cinco minutos?'],
+            ['/learn/what-a-letter-proves/', 'What does a letter prove?', 'O que prova uma carta?'],
+            ['/learn/letters/', 'Can I put a message in a card?', 'Posso pôr uma mensagem num cartão?'],
+            ['/learn/qr-codes/', 'How do QR codes work?', 'Como funcionam os códigos QR?'],
+            ['/learn/vaults-and-keys/', 'How do vaults and keys work?', 'Como funcionam os cofres e as chaves?'],
+            ['/use-cases/', 'Where are the use cases?', 'Para que serve?'],
+            ['/use/', 'Where are the code examples?', 'Onde há exemplos de código?'],
+            ['/use/agents/', 'How do agents hand over results?', 'Como entregam os agentes os resultados?'],
+            ['/use/phone/', 'Can I add a phone icon?', 'Posso ter um ícone no telemóvel?'],
+            ['/use/chat-licence/', 'How do I give a chat a licence?', 'Como dou uma licença ao chat?'],
+            ['/for/', 'Which groups use Send?', 'Que grupos usam o Send?'],
+            ['/for/handing-over-logins/', 'How do I hand over logins?', 'Como entregar dados de acesso?'],
+            ['/for/ai-agents/', 'Who works with AI agents?', 'Quem trabalha com agentes de IA?'],
+            ['/answers/password-on-whatsapp/', 'Is a password safe on WhatsApp?', 'É seguro enviar uma palavra-passe no WhatsApp?'],
+            ['/answers/photos-without-losing-quality/', 'How do I keep photo quality?', 'Como manter a qualidade das fotografias?'],
+            ['/answers/can-google-read-my-drive/', 'Can Google read my files?', 'Pode a Google ler os meus ficheiros?'],
+            ['/answers/send-an-api-key/', 'Can I share an API key?', 'Como envio uma chave de API?'],
+            ['/answers/photo-location/', 'How do I remove a location from a photo?', 'Como tirar a localização de uma fotografia?'],
+            ['/for/msps/', 'What about MSPs?', 'E as empresas de informática?'],
+        ]
+        for (const [p, en, pt] of questions) {
+            assert.deepEqual(listed(p), listed('/learn/'), p)
+            for (const [lang, q] of [['en', en], ['pt', pt]]) {
+                assert.equal(pageOf(address(p, lang)), p)
+                assert.equal(find(q, lang)[0]?.page, p, q)
+                assert.equal(clear(q, lang), null, q)
+            }
+        }
+        for (const p of ['/keys/access-card/', '/login/drive/', '/about/', '/policy/', '/take/', '/use-cases/send-a-quote/']) {
+            assert.equal(pageOf(p), null)
+            assert.equal(pageOf('/pt' + p), null)
+        }
+    })
     test('a ready question finds its own answer first, in both languages', () => { for (const a of ANSWERS) for (const l of LANGS) assert.equal(find(a.q[l], l)[0]?.answer, a.id, `${a.id} ${l}`) })
     test('words that our pages do not use find the page all the same', () => { for (const [q, l, id] of [['how much money is it', 'en', 'price'], ['remove the gps location', 'en', 'photo-place'], ['quanto dinheiro', 'pt', 'price'], ['localizacao da fotografia', 'pt', 'photo-place']]) assert.ok(find(q, l).some(h => h.answer === id), q) })
     test('a clear question has one answer, and what is not clear has none', () => {

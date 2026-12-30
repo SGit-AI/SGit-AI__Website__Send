@@ -46,7 +46,7 @@ It has to say exactly these four lines, for `app`, `secret`, `api` and `test-age
 ac3bc305dca99144ac1da256247a9a85df093736
 bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
 f265c4016933457bd8bb570a0339884121a6a4ec
-899978cdf7d96f29cf03781376ffe8a20494a99c
+2b76f66e907720812b0a7c71712890fada666b9d
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -114,6 +114,22 @@ This makes a new persona with its key. `tilda.png` is the picture of its key car
 It is the same file as on our page. A person brings it in under [User area](/login/), and "Take it with you" there makes one that this program takes with `--persona`.
 
 **An agent is better off with a persona of its own** than with the one of a person. And a person who wants a persona makes it on our page: a persona from this program has been in the hands of whoever ran it.
+
+### An agent that has keys of sgit {#sgit-keys}
+
+```
+node send.mjs persona card Tilda \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --card tilda.png
+node send.mjs file report.pdf \
+    --for their-card.png \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --to picture.png
+```
+
+It needs no file of a persona. `--keys` is the folder that sgit made for the key, and `--key-words` a file with its passphrase. They stand in place of `--persona` everywhere: to open, and to sign a secret or a file. That file has to be yours alone (`chmod 600`), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.
 
 ## 5. Who sent it?
 

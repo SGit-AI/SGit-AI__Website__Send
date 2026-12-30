@@ -11,12 +11,31 @@ export const REACHES = false
 
 /** The pages that the panel can lead to: every address has to be there in both languages, but for `one`, which has one address for both. `closed` has to agree with website/data/page-kinds.json (tests/test_ask.mjs). On a closed page there is no panel.
  * `holds`: there can be a field on it for a key, a passphrase or the words of a backup. A panel of this address that reached anything would not stand there: see REACHES.
- * `never`: nor is there Ask Send with a model, which stands at an address of its own (mayAsk). On the others that hold one it may, because it reads nothing of this page (cl-1.security.semgrep, 30 December 2026). */
+ * `never`: nor is there Ask Send with a model, which stands at an address of its own (mayAsk). On the others that hold one it may, because it reads nothing of this page (cl-1.security.semgrep, 30 December 2026). The pages of issue 983 have it too, until security has read them for that. */
 export const PAGES = {
     '/': { ...w('Home'), holds: true }, '/send/': { ...w('Send'), holds: true }, '/sent/': w('What you sent'), '/open/': { ...w('Open'), one: true, holds: true }, '/keys/': { ...w('Keys'), holds: true, never: true }, '/vaults/': w('Vaults'),
     '/settings/': { ...w('Settings'), holds: true, never: true }, '/learn/': w('How it works'), '/learn/security/': w('Security'), '/learn/problems/': w('When something goes wrong'),
     '/learn/google-drive/': w('Google Drive'), '/use/pricing/': w('Prices'), '/use/credit/': w('The number at the top'), '/use/with-your-agent/': w('With your agent'),
     '/answers/': w('Short answers'), '/about/privacy/': { ...w('What this site counts'), one: true }, '/secret/share/': { ...w('A secret as a picture'), closed: true, one: true },
+    '/learn/start/': { ...w('Your first five minutes'), never: true },
+    '/learn/what-a-letter-proves/': { ...w('What a letter is and what it proves'), never: true },
+    '/learn/letters/': { ...w('Put a message in a card'), never: true },
+    '/learn/qr-codes/': { ...w('QR codes and friendly tokens'), never: true },
+    '/learn/vaults-and-keys/': { ...w('Vaults and keys'), never: true },
+    '/use-cases/': { ...w('Use cases'), never: true },
+    '/use/': { ...w('Examples of code'), never: true },
+    '/use/agents/': { ...w('How agents hand over results'), never: true },
+    '/use/phone/': { ...w('An icon on your phone'), never: true },
+    '/use/chat-licence/': { ...w('A licence for an AI chat'), never: true },
+    '/for/': { ...w('Who it is for, by group'), never: true },
+    '/for/handing-over-logins/': { ...w('Handing over logins'), never: true },
+    '/for/ai-agents/': { ...w('People who work with AI agents'), never: true },
+    '/answers/password-on-whatsapp/': { ...w('Password safety in messages'), never: true },
+    '/answers/photos-without-losing-quality/': { ...w('Photos without losing quality'), never: true },
+    '/answers/can-google-read-my-drive/': { ...w('What Google can read in Drive'), never: true },
+    '/answers/send-an-api-key/': { ...w('Send an API key to a developer'), never: true },
+    '/answers/photo-location/': { ...w('Remove the location from a photo'), never: true },
+    '/for/msps/': { ...w('For MSPs'), never: true },
     '/use-cases/ask-for-a-secret/': { ...w('Ask for a secret'), closed: true }, '/use-cases/send-a-password/': { ...w('Send a password'), closed: true }, '/tools/photo-data/': { ...w('What a photo says'), closed: true }, '/contacts/': { ...w('Contacts'), closed: true },
 }
 /** Parts of a page that can be shown, by a name of ours. `at` is for the page alone. */
