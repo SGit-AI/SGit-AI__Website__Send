@@ -10,6 +10,7 @@ button, input { font: inherit; }
 .log { display: flex; flex-direction: column; gap: 14px; overflow: auto; overscroll-behavior: contain; padding: 14px 16px; }
 .log > * { flex: none; }
 .low { color: var(--sg-text-muted); font-size: .9rem; }
+h2.asked { font-size: 1rem; font-weight: 400; }
 .asked { align-self: flex-end; background: var(--sg-tint); border-radius: 16px 16px 4px 16px; color: var(--sg-text-heading); max-width: 90%; overflow-wrap: anywhere; padding: 10px 14px; }
 .box { display: grid; gap: 10px; justify-items: start; overflow-wrap: anywhere; }
 .ready { display: grid; gap: 8px; width: 100%; }
@@ -35,3 +36,6 @@ summary { cursor: pointer; min-height: 28px; padding: 3px 0; }
 .line p { flex: 1; min-width: 0; overflow: hidden; }
 .vh { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 .tall { padding: 8px 12px; }
+/* beside Search, for the keyboard: it is seen when it has the focus */
+.ask { position: relative; }
+.read:not(:focus) { clip-path: inset(50%); height: 1px; min-height: 0; overflow: hidden; padding: 0; position: absolute; width: 1px; }

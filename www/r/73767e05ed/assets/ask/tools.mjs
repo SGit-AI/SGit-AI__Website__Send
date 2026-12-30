@@ -21,7 +21,7 @@ export const TOOLS = [
     { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: { en: 'Read what our page says', pt: 'Leu o que diz a nossa página' } },
     { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: { en: 'Looked at this page', pt: 'Viu esta página' } },
     { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: { en: 'Showed where it is', pt: 'Mostrou onde está' } },
-    { name: 'page.go', kind: 'press', input: { page: Object.keys(PAGES) }, leaves: NONE, says: { en: 'Opened another page', pt: 'Abriu outra página' } },
+    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: { en: 'Opened another page', pt: 'Abriu outra página' } },
     { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: { en: 'Read what the Timeline wrote down', pt: 'Leu o que a Linha do tempo registou' } },
 ]
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k)

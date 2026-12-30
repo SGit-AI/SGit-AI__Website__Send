@@ -1,6 +1,6 @@
 /* tools.mjs: the tools of Ask Send as data (Issues__Send #933, #951, step 1): the panel, the page beside it, the tests, and later a model read this one list.
  *
- * kind: read (it runs), undo (it runs, and can be undone), press (the person presses, each time). leaves: what goes out of the browser. In step 1 nothing does.
+ * kind: read (it runs), undo (it runs, and can be undone), press (the person presses, each time: none yet). Another page opens by itself when nothing is unsent (Dinis, 30 December 2026). leaves: what goes out of the browser. In step 1 nothing does.
  * The page asks may() again before each call: a tool that is off, or that is not for this page, is refused there, and not only hidden in the panel.
  * What the page answers is always made of this list: an entry of PLACES or DID, never what stands on the page, a file, a name or what somebody typed (cl-1.security.semgrep, 30 December 2026). */
 import { ANSWERS } from './answers.mjs'
@@ -28,7 +28,7 @@ export const TOOLS = [
     { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: { en: 'Read what our page says', pt: 'Leu o que diz a nossa página' } },
     { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: { en: 'Looked at this page', pt: 'Viu esta página' } },
     { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: { en: 'Showed where it is', pt: 'Mostrou onde está' } },
-    { name: 'page.go', kind: 'press', input: { page: Object.keys(PAGES) }, leaves: NONE, says: { en: 'Opened another page', pt: 'Abriu outra página' } },
+    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: { en: 'Opened another page', pt: 'Abriu outra página' } },
     { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: { en: 'Read what the Timeline wrote down', pt: 'Leu o que a Linha do tempo registou' } },
 ]
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k)

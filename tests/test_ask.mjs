@@ -42,7 +42,7 @@ describe('Ask Send: who may do what', () => {
         for (const input of [{ place: 'toString' }, { place: '#drop' }, { place: 'two-ways' }, {}, [], { place: 'choose-a-file', and: 'more' }]) assert.equal(ok({ name: 'page.show', input }), 'input', JSON.stringify(input))
         for (const words of ['', '  ', 'x'.repeat(301), 5]) assert.equal(ok({ name: 'docs.search', input: { words } }), 'input'); assert.equal(ok({ name: 'files.read', input: {} }), 'unknown'); assert.equal(ok(null), 'unknown')
     })
-    test('another page opens only when a person pressed', () => { assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }), 'press'); assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }, { pressed: true }), undefined) })
+    test('another page of the list may open by itself, and a tool of the kind press waits for a person', () => { assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }), undefined); const t = TOOLS.find(t => t.name === 'page.go'), was = t.kind; try { t.kind = 'press'; assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }), 'press'); assert.equal(ok({ name: 'page.go', input: { page: '/sent/' } }, { pressed: true }), undefined) } finally { t.kind = was } })
     test('a typed tool is a call, and a question is not', () => { assert.deepEqual(typed('/docs.search my photo'), { name: 'docs.search', input: { words: 'my photo' } }); assert.deepEqual(typed('/page.look'), { name: 'page.look', input: {} }); assert.equal(ok(typed('/page.look now')), 'input'); assert.equal(typed('Where is /sent/ ?'), null); assert.equal(typed('/sent/'), null) })
     test('what was done here is said with words of ours alone', () => { for (const x of Object.values(DID)) for (const l of LANGS) assert.ok(x[l]) })
 })

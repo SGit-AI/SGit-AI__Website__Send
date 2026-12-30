@@ -4,11 +4,11 @@ import { PAGES, PLACES, DID, TOOLS, may, listed, typed } from './tools.mjs'
 import { find } from './find.mjs'
 const WORDS = {
     en: { title: 'What do you want to know?', lead: 'Press a question, or search the pages of Send. Nothing leaves your browser.', box: 'Search the pages of Send', search: 'Search', stop: 'Stop', open: p => `Open ${p}`, closed: 'That page is closed: it reaches no server, and so I cannot come along. Read this first.', from: p => `From our page ${p}, word for word.`,
-        none: 'No page of ours says this in these words. Try other words, or press a question.', fits: 'These may fit:', show: p => `Show ${p}`, here: 'You are here now:', shown: p => `Marked on the page: ${p}`, answer: 'The answer', undo: 'Undo', close: 'Close Ask Send', whole: 'Whole screen', half: 'Smaller, to see the page', more: 'What it may do', tools: 'Switch off what you do not want. It then cannot run, also when somebody types it.', leaves: 'Leaves your browser: nothing.',
+        none: 'No page of ours says this in these words. Try other words, or press a question.', fits: 'These may fit:', show: p => `Show ${p}`, here: 'You are here now:', shown: p => `Marked on the page: ${p}`, working: 'Looking. Stop is there.', ready: 'The answer is there. Choose Read answer.', read: 'Read answer', answer: 'The answer', undo: 'Undo', close: 'Close Ask Send', whole: 'Whole screen', half: 'Smaller, to see the page', more: 'What it may do', tools: 'Switch off what you do not want. It then cannot run, also when somebody types it.', leaves: 'Leaves your browser: nothing.',
         asked: 'Asked for', came: 'Came back', nothing: 'nothing more', stopped: 'Stopped. The steps with a tick are done, and nothing after them.', late: 'The page did not answer.', anyway: 'Something on this page is not sent yet. If you go, it may be lost.', leave: 'Go all the same', stay: 'Stay here', recorder: ['The Timeline is not switched on, so nothing is written down.', r => `${r.requests} requests, ${r.failed} failed, ${r.faults} errors. The longest took ${(r.longest / 1000).toFixed(1)} s.`],
         no: { unknown: 'There is no such tool.', off: 'This is switched off.', page: 'This does not work on this page.', input: 'It needs something else. For example: /docs.search photo', press: 'Another page opens only when you press.', hidden: 'That part does not show just now.' } },
     pt: { title: 'O que queres saber?', lead: 'Carrega numa pergunta, ou procura nas páginas do Send. Nada sai do teu navegador.', box: 'Procurar nas páginas do Send', search: 'Procurar', stop: 'Parar', open: p => `Abrir ${p}`, closed: 'Essa página é fechada: não chega a nenhum servidor, e por isso não posso ir contigo. Lê isto primeiro.', from: p => `Da nossa página ${p}, palavra por palavra.`,
-        none: 'Nenhuma página nossa diz isto com estas palavras. Tenta outras, ou carrega numa pergunta.', fits: 'Talvez sirvam:', show: p => `Mostrar ${p}`, here: 'Agora estás aqui:', shown: p => `Marcado na página: ${p}`, answer: 'A resposta', undo: 'Desfazer', close: 'Fechar o Pergunta ao Send', whole: 'Ecrã inteiro', half: 'Mais pequeno, para ver a página', more: 'O que pode fazer', tools: 'Desliga o que não queres. Assim não corre, mesmo que alguém o escreva.', leaves: 'Sai do teu navegador: nada.',
+        none: 'Nenhuma página nossa diz isto com estas palavras. Tenta outras, ou carrega numa pergunta.', fits: 'Talvez sirvam:', show: p => `Mostrar ${p}`, here: 'Agora estás aqui:', shown: p => `Marcado na página: ${p}`, working: 'A procurar. Podes parar.', ready: 'A resposta está aí. Escolhe Ler resposta.', read: 'Ler resposta', answer: 'A resposta', undo: 'Desfazer', close: 'Fechar o Pergunta ao Send', whole: 'Ecrã inteiro', half: 'Mais pequeno, para ver a página', more: 'O que pode fazer', tools: 'Desliga o que não queres. Assim não corre, mesmo que alguém o escreva.', leaves: 'Sai do teu navegador: nada.',
         asked: 'Pediu', came: 'Veio', nothing: 'mais nada', stopped: 'Parado. Os passos com um visto estão feitos, e nada depois deles.', late: 'A página não respondeu.', anyway: 'Há alguma coisa nesta página que ainda não foi enviada. Se saíres, pode perder-se.', leave: 'Sair mesmo assim', stay: 'Ficar aqui', recorder: ['A Linha do tempo não está ligada, por isso nada fica registado.', r => `${r.requests} pedidos, ${r.failed} falharam, ${r.faults} erros. O mais longo demorou ${(r.longest / 1000).toFixed(1).replace('.', ',')} s.`],
         no: { unknown: 'Essa ferramenta não existe.', off: 'Isto está desligado.', page: 'Isto não funciona nesta página.', input: 'Precisa de outra coisa. Por exemplo: /docs.search fotografia', press: 'Outra página só abre quando carregas.', hidden: 'Essa parte não se vê agora.' } },
 }
@@ -32,8 +32,8 @@ async function step(steps, call, { work, from, me } = {}) {
     li.replaceChildren(el('details', {}, el('summary', { textContent: tool?.says[lang] ?? call.name }), el('p', {}, `${T.asked}: `, el('code', { textContent: `${call.name} { ${asText(call.input ?? {})} }` }), el('br'), `${T.came}: ${text}`)))
     return { ...r, found, text }
 }
-const begin = q => { const me = ++run; busy = true; draw(); log.querySelector('.first')?.remove(); const asked = el('p', { className: 'asked', textContent: q }), steps = el('ol', { className: 'steps' }), box = el('div', { className: 'box' }, steps); log.append(asked, box); return { me, asked, steps, box } }
-const done = ({ me, asked, box }, ...more) => { if (me !== run) return; busy = false; box.append(...more); draw(); asked.scrollIntoView({ block: 'start' }); say(more.map(x => x.textContent).join(' ').slice(0, 400)) }
+const begin = q => { const me = ++run; busy = true; draw(); foot.querySelector('.read').hidden = true; say(T.working); const asked = el('h2', { className: 'asked', textContent: q, tabIndex: -1 }), steps = el('ol', { className: 'steps' }), box = el('div', { className: 'box' }, steps); log.append(asked, box); return { me, asked, steps, box } }
+const done = ({ me, asked, box }, ...more) => { if (me !== run) return; busy = false; box.append(...more); draw(); asked.scrollIntoView({ block: 'start' }); const read = foot.querySelector('.read'); read.hidden = false; read.onclick = () => asked.focus(); say(T.ready) }          // one short announcement, and the focus stays where it is (cg-2.send.conductor, #951, part 7)
 
 function way(to, from) {
     const row = el('div', { className: 'row' }), go = async leave => {
@@ -53,10 +53,10 @@ async function search(q) { const b = begin(q), r = await step(b.steps, { name: '
 async function tool(call, q) {
     if (call.name === 'docs.search' && !may(call, { page, off }).no) return search(call.input.words); if (call.name === 'docs.read' && !may(call, { page, off }).no) return answer(ANSWERS.find(a => a.id === call.input.answer))
     const b = begin(q ?? T.show(place(call.input.place))), r = await step(b.steps, call, { me: b.me })
-    if (r.no === 'press' && PAGES[call.input?.page]) return done(b, way(call.input.page)); if (call.name === 'page.show' && r.came) { line = T.shown(place(call.input.place)); undo = true; draw() } done(b, el('p', { textContent: r.text ?? '' }))
+    if (r.no === 'unsent') return done(b, el('p', { textContent: T.anyway }), way(call.input.page)); if (call.name === 'page.show' && r.came) { line = T.shown(place(call.input.place)); undo = true; draw() } done(b, el('p', { textContent: r.text ?? '' }))
 }
 const send = box => { const q = box.value.trim(); if (!q) return box.focus(); box.value = ''; const call = typed(q); call ? tool(call, q) : search(q) }
-const stop = () => { run++; busy = false; log.append(el('p', { className: 'low', textContent: T.stopped })); draw(); say(T.stopped); foot.querySelector('input').focus() }
+const stop = () => { run++; busy = false; log.append(el('p', { className: 'low', textContent: T.stopped })); draw(); say(T.stopped) }
 
 function draw() {
     const small = size === 'line' && line; log.hidden = foot.hidden = !!small; short.hidden = !small
@@ -64,7 +64,7 @@ function draw() {
     if (!foot.firstChild) {
         const box = el('input', { type: 'text', placeholder: T.box, autocomplete: 'off', maxLength: 300, enterKeyHint: 'search' }); box.setAttribute('aria-label', T.box); box.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing && !busy) { e.preventDefault(); send(box) } }
         const act = button('go act', T.search, () => busy ? stop() : send(box)), tall = button('pick tall', '', () => port.postMessage({ size: size === 'whole' ? 'half' : 'whole' }))
-        foot.append(el('div', { className: 'ask' }, box, act, tall), el('details', { className: 'what' }, el('summary', { textContent: T.more }), el('p', { className: 'low', textContent: `${T.tools} ${T.leaves}` }), el('div', { className: 'switches' })))
+        foot.append(el('div', { className: 'ask' }, box, act, Object.assign(button('go read', T.read), { hidden: true }), tall), el('details', { className: 'what' }, el('summary', { textContent: T.more }), el('p', { className: 'low', textContent: `${T.tools} ${T.leaves}` }), el('div', { className: 'switches' })))
     }
     foot.querySelector('.act').textContent = busy ? T.stop : T.search; const tall = foot.querySelector('.tall'); tall.hidden = size === 'beside'; tall.textContent = size === 'whole' ? '\u2304' : '\u2303'; tall.setAttribute('aria-label', size === 'whole' ? T.half : T.whole)
     const at = document.activeElement?.dataset?.tool; foot.querySelector('.switches').replaceChildren(...listed(page).map(t => { const i = el('input', { type: 'checkbox', checked: !off.includes(t.name), onchange: () => port.postMessage({ tool: t.name, on: i.checked }) }); i.dataset.tool = t.name; return el('label', { className: 'tick' }, i, el('span', {}, t.says[lang], ' ', el('code', { className: 'low', textContent: '/' + t.name }))) })); if (at) foot.querySelector(`[data-tool="${at}"]`)?.focus()
@@ -80,4 +80,4 @@ function hear({ data: m }) {
 }
 const ready = () => { if (port) return; parent.postMessage('ask-ready', '*'); setTimeout(ready, 200) }          // again until the page has heard it: it listens only after the frame has loaded
 addEventListener('message', e => { if (port || e.source !== parent || e.data !== 'ask-port' || !e.ports[0]) return; port = e.ports[0]; port.onmessage = hear })
-addEventListener('keydown', e => { if (e.key === 'Escape' && port) port.postMessage({ close: 1 }) }); addEventListener('load', ready)
+addEventListener('keydown', e => { if (e.key === 'Escape' && port) busy ? stop() : port.postMessage({ close: 1 }) }); addEventListener('load', ready)
