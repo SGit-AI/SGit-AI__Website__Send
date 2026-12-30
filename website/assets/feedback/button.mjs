@@ -1,7 +1,7 @@
 /* button.mjs: "Messages", at the bottom right of every page, only in a browser where feedback is set up (Issues__Send #228; nav.js loads this
  * when the flag of setup.mjs is there). It opens the drawer beside the page (issue 654): a frame with /feedback/ in it, so that this page itself
- * may reach nothing new, and tells it the path of this page and nothing else. A page whose policy names no such frame, as the closed ones, has the link
- * that leads to /feedback/. The frame can say two things: that it is ready, and that it wants to be closed.
+ * may reach nothing new, and tells it the path of this page and nothing else. A page whose policy names no such frame, as the closed ones, opens /feedback/ in
+ * a slim second window beside it, which knows nothing of the page that opened it (issue 934): a frame there could read what the closed page holds. On a phone it is a link. The frame can say two things: that it is ready, and that it wants to be closed.
  * It stays open from page to page, also in a new tab, until it is closed, and its width can be changed (issue 848). Kept for that: { open, width }, and nothing of a message. */
 const LOOK = 'send.sgit.ai.messages-look', SMALL = 899, LEAST = 320
 const look = () => { try { return JSON.parse(localStorage.getItem(LOOK)) ?? {} } catch { return {} } }, keep = more => { try { localStorage.setItem(LOOK, JSON.stringify({ ...look(), ...more })) } catch { /* it opens as at first */ } }
@@ -39,5 +39,12 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
         open.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); show() } })
         addEventListener('keydown', e => { if (e.key === 'Escape' && pane?.contains(document.activeElement)) close() })
         if (look().open === true && innerWidth > SMALL) show(true)          // it was open on the page before. Where it takes the whole screen it waits for a press, and it never takes the cursor by itself
+    } else {
+        open.title = 'Opens in a second window, beside this page'
+        open.addEventListener('click', e => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || innerWidth <= SMALL) return
+            const width = Math.max(LEAST, look().width || 430), left = Math.max(screen.availLeft ?? 0, Math.min(screenX + outerWidth, (screen.availLeft ?? 0) + screen.availWidth - width))
+            e.preventDefault(); window.open(open.href, '_blank', `popup,noopener,width=${width},height=${innerHeight},left=${left},top=${screenY}`)
+        })
     }
 }
