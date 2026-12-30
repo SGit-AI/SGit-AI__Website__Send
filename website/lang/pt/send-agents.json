@@ -1,7 +1,13 @@
 {
+ "The Google Drive agent": "O agente do Google Drive",
+ "The Send CRM agent": "O agente do CRM do Send",
+ "The Send DevOps agent": "O agente de DevOps do Send",
  "The Send ambassador": "O embaixador do Send",
  "The Send conductor": "O maestro do Send",
+ "The Send designer": "O agente que desenha o Send",
  "The Send developer": "O programador do Send",
  "The Send security agent": "O agente de segurança do Send",
- "The Send tester": "O que testa o Send"
+ "The Send tester": "O que testa o Send",
+ "The agent for Ask Send": "O agente da Pergunta ao Send",
+ "The tools agent": "O agente das ferramentas"
 }
