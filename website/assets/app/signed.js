@@ -104,7 +104,7 @@ export async function unwrap(send, sealedText) {
 /** Under an opened secret from somebody in the contacts: "Write back to Ana", as under a letter (letter-read.js). Two of two who got a message had to look for a way to answer (#844). */
 export function writeBack(h, send, { state, contact }) {
     if (state !== 'named' && state !== 'compared') return ''
-    const place = h('div', { class: 'letter-place' }), go = h('button', { type: 'button', class: 'btn secondary', id: 'secret-back' }, `Write back to ${contact.name}`)
+    const place = h('div', { class: 'letter-place' }), go = h('button', { type: 'button', class: 'btn secondary', id: 'secret-back' }, state === 'compared' ? `Write back to ${contact.name}` : `Write back to ${contact.name} (not compared)`)
     go.addEventListener('click', () => { go.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place, contact })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, e.message)) }) })
     return h('div', {}, h('p', { class: 'row-actions' }, go), place)
 }
