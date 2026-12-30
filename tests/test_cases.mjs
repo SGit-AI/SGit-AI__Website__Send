@@ -235,6 +235,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await go(page, '/tools/cards/')
             await page.waitForSelector('#try:enabled', { timeout: WAIT })
             assert.equal(await page.locator('#invitation-options').count(), 0)
+            assert.equal(await page.locator('#paste-first').count(), 0)
             assert.equal(await page.locator('#edit-words').count(), 0)
             assert.ok(await page.isVisible('#languages'))
             assert.equal(await page.inputValue('#title'), 'Happy New Year!')
@@ -286,7 +287,18 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                         assert.equal(await guest.textContent('#read-text'), message)
                         await guest.close()
                     }
-                    await word.fill('ABCDEFGHIJKLM')
+                    // Same visible twelve letters, with a separate accent on paste (#929).
+                    const heading = mode === 2 ? 'FELIZ SÁBADO' : 'ÓTIMA SEMANA', pasted = heading.normalize('NFD')
+                    const previous = await page.getAttribute('#card', 'src')
+                    await word.fill(pasted)
+                    await page.waitForFunction(src => {
+                        const img = document.querySelector('#card')
+                        return img.dataset.state === 'ready' && img.getAttribute('src') !== src
+                    }, previous, { timeout: WAIT })
+                    assert.equal(await word.inputValue(), pasted)
+                    assert.equal(await page.inputValue('#text'), message)
+                    assert.ok(await edit.isHidden())
+                    await word.fill(heading + 'X')
                     // Fold before the error in one mode and after it in the other.
                     if (mode === 1) await summary.press('Space')
                     await edit.waitFor({ state: 'visible', timeout: WAIT })
@@ -307,11 +319,11 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                     assert.ok(await page.isVisible('#edit-words:focus'))
                     await page.keyboard.press('Enter')
                     assert.ok(await page.isVisible('#word:focus'))
-                    assert.equal(await word.inputValue(), 'ABCDEFGHIJKLM')
+                    assert.equal(await word.inputValue(), heading + 'X')
                     await page.keyboard.press('End')
                     await page.keyboard.press('Backspace')
                     await ready(page)
-                    assert.equal(await word.inputValue(), 'ABCDEFGHIJKL')
+                    assert.equal(await word.inputValue(), heading)
                     assert.equal(await word.getAttribute('aria-invalid'), null)
                     assert.ok(await edit.isHidden())
                     assert.ok(await page.isEnabled('#save') && await page.isEnabled('#try'))
@@ -329,8 +341,22 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             const v = await visitor({ viewport: { width, height: 844 }, colorScheme: prefix ? 'dark' : 'light', reducedMotion: 'reduce' })
             const { page, context } = v
             try {
+                // Exercise the save-only fallback as well as the usual clipboard in both languages.
+                if (width === 390) await page.addInitScript(() => Object.defineProperty(window, 'ClipboardItem', { value: undefined }))
                 await go(page, prefix + at('send-an-invitation'))
                 await page.waitForSelector('#try:enabled', { timeout: WAIT })
+                const hint = page.locator('#paste-first')
+                assert.ok(await page.isVisible('#save'))
+                assert.equal(await page.isVisible('#copy'), width !== 390)
+                if (width === 390) {
+                    assert.equal(await hint.count(), 0)
+                    assert.equal(await page.getAttribute('#copy-line', 'aria-describedby'), null)
+                } else {
+                    const note = 'If you copied the picture, paste it into the chat before you copy this line.'
+                    assert.ok(await page.isVisible('#line + #paste-first'))
+                    assert.equal(await hint.textContent(), prefix ? pt(note) : note)
+                    assert.equal(await page.getAttribute('#copy-line', 'aria-describedby'), 'paste-first')
+                }
                 const sample = await page.textContent('#invitation-example span')
                 const title = await page.textContent('#invitation-example b')
                 const summary = page.locator('#invitation-options summary')
