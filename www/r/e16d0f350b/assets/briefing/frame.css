@@ -1,0 +1,7 @@
+/* briefing/frame.css, with its comments: website/assets/briefing/frame.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.briefing-frame { border: 0; border-radius: 14px; display: block; height: calc(100vh - 6rem); min-height: 480px; scroll-margin-top: 5rem; width: 100%; }
+.o-link .o-top .u-side:has(.briefing-frame) { max-width: 72rem; }
+.o-link .o-panel:has(.briefing-frame) { padding: clamp(10px, 2vw, 22px); }
+.o-panel:has(.briefing-frame) #link-title { font-size: 1.3rem; }
+.o-panel:has(.briefing-frame) > :is(#print-note, .o-safe, #next-back) { display: none; }
+#send-form:has(.briefing-frame) #photo-data { display: none; }
