@@ -35,7 +35,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
     let frame, port, size = 'half'
     const wait = pane.querySelector('.fb-pane__wait'), bar = pane.querySelector('.fb-pane__bar'), tabs = [W.messages, W.ask].map((t, i) => { const b = make('button', { type: 'button', textContent: t, id: i ? 'ask-tab' : 'fb-tab', className: 'ask-tab' }); b.setAttribute('role', 'tab'); return b })
     const list = make('div', { className: 'ask-tabs' }, ...tabs); list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', W.messages); bar.querySelector('strong').replaceWith(list)
-    document.head.append(make('link', { rel: 'stylesheet', href: '/r/73767e05ed/assets/ask/beside.css' }))
+    document.head.append(make('link', { rel: 'stylesheet', href: '/r/6c956c4a5f/assets/ask/beside.css' }))
     const heights = s => { size = s; for (const x of ['half', 'whole', 'line']) root.classList.toggle(`ask-${x}`, on === 1 && !pane.hidden && s === x) }, say = m => port?.postMessage(m), small = matchMedia('(max-width: 899px)'), sized = () => say({ size: small.matches ? size : 'beside' })
     const drop = () => { port?.close(); port = null }, gone = () => { drop(); removeEventListener('message', hear); frame?.remove(); frame = null }
     let loaded = false
