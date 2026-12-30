@@ -1,6 +1,7 @@
 # Every commit: the gate (the build is what is committed, links, twins, origins, the API pin, the tripwire, prose, the
 # version), the tripwire over the history that the commits add, then the app in Chromium against a checkout of the API repository at the ref tests/api.json names and the
-# SG/Send API in memory, and the home page, the secret as a picture and Google Drive in parts at the same time. A push to dev runs these same checks from deploy-pages.yml, which publishes only if they pass.
+# SG/Send API in memory, and the home page, the secret as a picture and Google Drive in parts at the same time. A push to dev runs these same checks from deploy-pages.yml, which publishes only if they pass
+# (the tests in the browser not a second time for the same files: the job known).
 name: ci
 on:
   push:
@@ -17,9 +18,39 @@ on:
       go_on:
         type: boolean
         default: false
+      known:
+        description: Ask if exactly these files were tested already, and then leave out the tests in the browser (deploy-pages.yml)
+        type: boolean
+        default: false
+    outputs:
+      tested:
+        description: The number of the run that tested these files before, or nothing when all tests ran here
+        value: ${{ jobs.known.outputs.run }}
 permissions:
   contents: read
 jobs:
+  # A release puts files on dev that had every test on their branch some minutes before. When a run of this file, green at the first try, at most a day old, had exactly the same git tree, the tests in the browser do not run
+  # a second time (Dinis Cruz, 30 Dec 2026: "Skip the second test"; Issues__Send #534). tools/green.py says when a run counts, and in doubt all of them run. The gate, the private keys, the copy of the API and the look at the live
+  # site run every time. Only deploy-pages.yml asks; everywhere else this job says nothing, and everything runs.
+  known:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.ask.outputs.run }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - id: ask
+        name: Were exactly these files tested already?
+        env:
+          ASK: ${{ inputs.known && github.event_name != 'pull_request' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          run=
+          if [ "$ASK" = true ]; then run=$(python3 tools/green.py "$GITHUB_REPOSITORY"); fi
+          [[ "$run" =~ ^[0-9]*$ ]] || run=
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          if [ -n "$run" ]; then echo "The tests in the browser ran for exactly these files in [run $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run), and not here." >> "$GITHUB_STEP_SUMMARY"; fi
   gate:
     runs-on: ubuntu-24.04   # one that Playwright 1.63.0 supports
     timeout-minutes: 15
@@ -64,7 +95,7 @@ jobs:
           git fetch --quiet origin main
           python3 tools/release.py --self-test && python3 tools/release.py origin/main
   app:
-    needs: gate          # nothing starts a browser before the quick checks are green
+    needs: [known, gate]          # nothing starts a browser before the quick checks are green
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -120,6 +151,7 @@ jobs:
           ref: ${{ steps.sbpin.outputs.ref }}
           path: .storyboards-api
       - name: The app, end to end, in Chromium
+        if: needs.known.outputs.run == ''
         env:
           SEND_API: ${{ github.workspace }}/.api
         run: |
@@ -130,6 +162,7 @@ jobs:
           if grep -q '^SKIP' /tmp/app.log; then echo "::error::the app test skipped: $(grep -m1 '^SKIP' /tmp/app.log)"; exit 1; fi
           if [ "$code" != 0 ]; then exit "$code"; fi
       - name: The storyboards, validated by the kit and drawn in Chromium
+        if: needs.known.outputs.run == ''
         env:
           STORYBOARDS_API: ${{ github.workspace }}/.storyboards-api
         run: |
@@ -140,7 +173,8 @@ jobs:
   parts:
     # tests/parts.json has every part, tests/run.mjs runs them one after another, each in its own process, and shares them between the machines. One after another, because
     # reading pictures is heavy work and a busy machine gives time-outs that are no faults. What each machine ran, and how long, is in the summary of the run.
-    needs: gate
+    needs: [known, gate]
+    if: needs.known.outputs.run == ''
     name: parts, machine ${{ matrix.machine }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20

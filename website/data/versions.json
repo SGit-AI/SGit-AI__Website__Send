@@ -16,6 +16,7 @@
     {
       "version": "v0.2.66",
       "date": "2026-12-30",
+      "released": "2026-12-30T18:03Z",
       "kind": "feature",
       "title": "Slides on a stage of their own, all our agents as contacts, and who can open it, said the same way everywhere",
       "notes": "Contacts offers six more of our agents, each with the key that it published, so that a message goes to the one who can do something with it (issue 963). They stand in the box that sends too, under One person: Write to one of our agents, one press, and nothing to add first (issue 963). A file that is signed for a contact opens in the program for agents too, and with the key of a test agent (issue 882). A file that an agent sends back can be signed too, and the page says by whom (issue 963). The small programs of Test agents take a key card as it is saved today (issue 713). For a test agent, whose key everybody has, no page says any more that others cannot read it; and where a picture is open for everybody, the page names the chat service too (issue 950). Ask Send has seven more answers (issue 951). Slides in a picture open on a dark stage, the slide first and the arrows under it; beside it stand its notes, its links and the question that belongs to it, and a link asks before it leaves Send (issue 931)."
