@@ -43,10 +43,12 @@ async function take(e, port, tool) {
     taken = film; bag.items.add(film); input.files = bag.files; const same = input.files[0]; box.classList.remove('hidden'); input.dispatchEvent(new Event('change', { bubbles: true })); tell('taken')
     const stop = button('Do not send it', () => { tell('not-sent', 'stopped'); window.close() }, 'secondary', { id: 'take-stop' })
     place.replaceChildren(says, asWhom()); after.replaceChildren(h('p', { class: 'row-actions' }, stop)); status(says, `From: ${tool}. It is still there too.`, 'ok')
-    document.addEventListener('send-result', ({ detail }) => {
+    const sent = ({ type, detail }) => {
         if (!taken || ![film, same].includes(detail)) return          // another file that the person chose here is not the tool's
+        if (type === 'send-result' && $('input[name=where]:checked').value === 'picture') return after.replaceChildren()          // the film is in a picture that only this page has: not sent before somebody saved, copied or shared it (cl-1.send.tools, 30 Dec)
         taken = null; tell('sent'); place.replaceChildren(says); status(says, `From: ${tool}. It knows that this was sent, and nothing more.`, 'ok'); after.replaceChildren(h('p', { class: 'row-actions' }, backTo(tool)))
-    })
+    }
+    for (const e of ['send-result', 'send-given']) document.addEventListener(e, sent)
 }
 const backTo = tool => button(`Back to: ${tool}`, () => window.close(), 'secondary', { id: 'take-back-to' })
 
