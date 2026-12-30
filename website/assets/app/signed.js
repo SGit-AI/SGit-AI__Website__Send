@@ -105,12 +105,14 @@ export async function checkFile(send, record, { stored, name, as = null }) {
     return s
 }
 /** as: the test agent whose key opened it, in a demo (as-agent.js). Then it is for the card of that agent and not for one of mine; with no card of it here, for whom it is cannot be said. */
+/** The whole SHA-256 of a key, as tools/people.py writes it into the list. */
+const wholeOf = async spki => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', spki))].map(b => b.toString(16).padStart(2, '0')).join('')}`
 /** The agent of ours whose card this is: only from the list that comes with the page, never from a card that arrived in a message (security, #963). */
 async function ourAgent(send, signer) {
     const kc = await card(); for (const p of await import('./people-to-add.js').then(m => m.PEOPLE, () => [])) if (p.team === 'Send' && p.card) {
         const read = await kc.readCard(fromB64(p.card)).catch(() => null); if (!read || read.fingerprint !== p.fingerprint || !same(read.id, signer)) continue
         const listed = await send.keys.readPublicKey(p.key).then(k => crypto.subtle.exportKey('spki', k.publicKey)).then(b => new Uint8Array(b)).catch(() => null)
-        if (listed && same(listed, read.encSpki) && p.signing && p.signing === read.signingFingerprint) return { name: p.name, from: read }          // the card's keys are the ones the list publishes, byte for byte, not only by their fingerprints (security)
+        if (listed && same(listed, read.encSpki) && p.signing && p.signing === await wholeOf(read.signSpki)) return { name: p.name, from: read }          // both keys of the card are the ones the list publishes: one byte for byte, the other by its whole SHA-256 (security)
     }
     return null
 }

@@ -48,4 +48,13 @@ const { featureCard } = await import('./feature-card.mjs')
 await page.setContent('<!doctype html><style>body{margin:0}canvas{display:block}</style><canvas width="1200" height="630"></canvas>')
 await page.evaluate(featureCard)
 await page.screenshot({ path: path.join(ROOT, 'website/assets/preview-reality.jpg'), type: 'jpeg', quality: 84 })
+const { answerCard } = await import('./answer-card.mjs')
+for (const pic of site.previews.filter(p => p.image.startsWith('/assets/preview-answer-'))) {
+    const topic = path.basename(pic.image, '.jpg').slice('preview-answer-'.length)
+    const file = topic === 'drive' ? 'every-words' : 'answers'
+    for (const [image, title] of [[pic.image, pic.alt], [pic.local.pt, await pt(file, pic.alt)]]) {
+        await page.evaluate(answerCard, { topic, title })
+        await page.screenshot({ path: path.join(ROOT, 'website', image), type: 'jpeg', quality: 86 })
+    }
+}
 await browser.close()

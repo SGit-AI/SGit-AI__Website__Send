@@ -176,6 +176,27 @@ test('the tool for a translator: a new sentence is found, with its file, and put
         for (const [x, want] of [[{ [file]: { [en]: 'Um dois' } }, /same places/], [{ [file]: { [en]: '<b>{}</b>' } }, /has a </], [{ [file]: Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`Sentence ${i} is here, and it is made up`, 'Um dois'])) }, /is the most: cut it in two/], [{ other: { 'A made-up word': 'Um' } }, /no page in pages\.json names it/], [{ [file]: { '{} and {} and {} and {}': '{} e {} e {} e {}' } }, /more than three places/], [{ [file]: { 'Nobody says this one': 'Um' } }, /stands nowhere on the site/], [{ 'contacts-says': { 'Remove {} from your contacts?': 'Um {} dois' } }, /is a question before something is deleted/], [{ [file]: { [en]: 'Um dois em outro.pt, {}.' } }, /names an address that its English does not have: outro\.pt/], [{ [file]: { 'It says "Copy the picture" there': 'Um dois' } }, /says what a page shows, "Copy the picture"/]]) { const did = await put(x); assert.ok(!did.ok); assert.match(did.out, want) }
     } finally { await rm(at, { recursive: true, force: true }) }
 })
+test('changing language keeps the section of a short answer (#581)', { skip: skip('list') }, async () => {
+    const v = await visitor(), { page } = v
+    const at = '/answers/send-an-api-key/'
+    try {
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await page.goto(origin + at + '?lang=en#the-steps')
+        const foot = page.locator('footer a[data-other][hreflang]')
+        assert.equal(await foot.getAttribute('href'), '/pt' + at + '?lang=pt#the-steps')
+        await page.locator('.sg-lang a[hreflang="pt"]').click()
+        await page.waitForURL(origin + '/pt' + at + '?lang=pt#the-steps')
+        assert.equal(await page.locator('main h2:target').getAttribute('id'), 'the-steps')
+        await page.locator('nav.sg-toc a[href="#it-is-out-already"]').first().click()
+        await page.waitForFunction(() => document.querySelector('footer a[data-other]').hash === '#it-is-out-already')
+        await foot.click()
+        await page.waitForURL(origin + at + '?lang=en#it-is-out-already')
+        assert.equal(await page.locator('main h2:target').getAttribute('id'), 'it-is-out-already')
+        await page.goto(origin + at + '?lang=en#main')
+        await page.waitForFunction(() => !document.querySelector('footer a[data-other]').hash)
+        assert.equal(await foot.getAttribute('href'), '/pt' + at + '?lang=pt')
+    } finally { await v.context.close() }
+})
 test('changing language keeps the selected help question (#581)', { skip: skip('list') }, async () => {
     const v = await visitor(), { page } = v
     try {
