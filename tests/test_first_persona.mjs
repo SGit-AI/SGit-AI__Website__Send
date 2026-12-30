@@ -58,6 +58,16 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual((await stored(page)).accounts, [])
     })
 
+    test('a swap is a first act too: the key swapped is the one that was shown, with no second name asked and no second key', async () => {
+        const v = await visitor(); await asTest(v); const { page } = v
+        await go(page, '/send/'); await offered(page); const name = await page.evaluate(() => globalThis.sendFirst.name())
+        await page.click('#swap-keys'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        assert.equal(await page.locator('#swap-make').count(), 0, 'the name is the one of the persona, not asked again')
+        const s = await stored(page); assert.equal(s.accounts.length, 1); assert.equal(s.accounts[0].name, name)
+        const keys = await keysOf(page); assert.equal(keys.length, 1); assert.deepEqual([keys[0].name, keys[0].card, keys[0].signs], [name, true, true])
+        assert.deepEqual(v.faults, [])
+    })
+
     test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {
         const v = await visitor(); await asTest(v); const a = v.page, b = await v.context.newPage()
         await go(a, '/send/'); await go(b, '/send/'); await offered(a); await offered(b)
