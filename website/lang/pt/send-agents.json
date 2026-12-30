@@ -1,4 +1,9 @@
 {
+ "Ambassador": "Embaixador",
+ "Conductor": "Maestro",
+ "Designer": "Desenho",
+ "Developer": "Programador",
+ "Tester": "Testes",
  "The Google Drive agent": "O agente do Google Drive",
  "The Send CRM agent": "O agente do CRM do Send",
  "The Send DevOps agent": "O agente de DevOps do Send",
