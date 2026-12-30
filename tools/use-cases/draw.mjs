@@ -116,6 +116,7 @@ export const SMALL = {
   'give-access': (l) => step(l, `<g transform="rotate(-4 130 100)"><path fill="#0B2836" d="M62 34h136a10 10 0 0 1 10 10v22a9 9 0 0 0 0 18v62a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V84a9 9 0 0 0 0-18V44a10 10 0 0 1 10-10z"/><path d="M66 75h128" stroke="${P}" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="68" y="60" font-size="15" font-weight="800" fill="${P}">Access key</text>${key(72, 98, 1.75)}</g>${arrow(224, 104, 24)}${person(300, 180, P, 2.2)}`),
   'send-a-quote': (l) => STEPS['send-a-quote'](['', '', ''])[0].replace('A drawing: .', l),
   'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('ZIP')}`),
+  'chat-licence': (l) => step(l, `<g transform="translate(40 34) rotate(-5) scale(.95)"><rect width="112" height="140" rx="9" fill="${P}"/><rect x="72" width="40" height="140" rx="9" fill="${N}"/><path d="M12 24h44" stroke="${N}" stroke-width="9" stroke-linecap="round"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${12 + i % 3 * 18}" y="${44 + (i > 2 ? 22 : 0)}" width="14" height="18" rx="3" fill="${A}"/>`).join('')}<path d="M12 104h48M12 120h34" stroke="#9DB4BE" stroke-width="6" stroke-linecap="round"/></g>${arrow(176, 116, 32)}${bot(286, 128, G, 1.15)}`),          // a picture with closed doors and rules, given to an AI (#978)
   'report-from-an-agent': (l) => OLD.agents(['', '', '', l])[3],
 };
 export const picture = () => card(18, 10, -2, 1.1, BRANDS.send, 'A secret for you');

@@ -31,6 +31,8 @@ const says = (w, words) => w.waitForFunction(x => new RegExp(x).test(document.qu
 const inBox = async w => { await says(w, /From: Video Recorder/); await w.waitForSelector('#send-form[data-stage="file"]', T) }
 const chosen = w => w.evaluate(async () => { const f = document.querySelector('#file').files[0]; return f && { name: f.name, type: f.type, bytes: [...new Uint8Array(await f.arrayBuffer())] } })
 
+/** Presses what closes its own window. The window can be gone before the press has ended for the test: that is no fault, any other is. */
+const closes = (w, button) => Promise.all([w.waitForEvent('close'), w.click(button).catch(e => { if (!/has been closed/.test(e.message)) throw e })])
 describe('take: a film that a tool gives to Send', { concurrency: 4, skip: parts('all').skip('all') }, () => {
     test('the film arrives byte for byte with a clean name, the page says where it came from, nothing is sent before the press; then the tool hears sent, and no more', async () => {
         const t = await tool({ name: '<b>Trip</b>/../é 1.exe' }), w = await t.open(); await inBox(w); await t.until(1); assert.deepEqual(await t.heard(), [{ is: 'taken' }])
@@ -39,11 +41,11 @@ describe('take: a film that a tool gives to Send', { concurrency: 4, skip: parts
         await w.click('#go'); await w.waitForSelector('#result:not(.hidden)', T); await w.waitForTimeout(400); assert.deepEqual(await t.heard(), [{ is: 'taken' }], 'the picture is only on this page yet: not sent'); assert.equal(await w.locator('#take-back-to').count(), 0)
         await Promise.all([w.waitForEvent('download'), w.click('#give-save')]); await t.until(2); assert.deepEqual(await t.heard(), [{ is: 'taken' }, { is: 'sent' }]); await says(w, /It knows that this was sent, and nothing more/); await look(w, 'take-sent')
         assert.ok((await t.page.evaluate(() => window.ready)).every(m => JSON.stringify(Object.keys(m)) === '["is","v","load"]' && /^[0-9a-f]{32}$/.test(m.load)))
-        await Promise.all([w.waitForEvent('close'), w.click('#take-back-to')]); assert.deepEqual(t.v.faults, []); await t.v.context.close()
+        await closes(w, '#take-back-to'); assert.deepEqual(t.v.faults, []); await t.v.context.close()
     })
     test('"Do not send it": the tool hears not sent, and the window closes', async () => {
         const t = await tool({ head: WEBM, name: '', type: 'audio/webm' }), w = await t.open(); await inBox(w); const got = await chosen(w); assert.deepEqual([got.name, got.type], ['film.webm', 'audio/webm'])
-        await Promise.all([w.waitForEvent('close'), w.click('#take-stop')]); await t.until(2); assert.deepEqual((await t.heard())[1], { is: 'not-sent', why: 'stopped' }); await t.v.context.close()
+        await closes(w, '#take-stop'); await t.until(2); assert.deepEqual((await t.heard())[1], { is: 'not-sent', why: 'stopped' }); await t.v.context.close()
     })
     test('who sends it stands there before the press; Change loads the page as the other persona, and the film comes once more', async () => {
         const t = await tool(), p = await t.v.context.newPage(); for (let i = 0; i < 2; i++) { await p.goto(origin + '/login/' + (i ? '?new' : '')); await p.click('#start'); await p.waitForSelector('#mine', T) }

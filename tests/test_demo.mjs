@@ -80,3 +80,11 @@ describe('the keys', { concurrency: 2, skip: skip('keys') }, () => {
         await v.context.route('**/test-private-keys.js', r => r.abort()); await page.click('#open-as'); await says(page, '#agent-side [role=alert]', /did not load/); assert.ok(await page.isEnabled('#open-as'))
     })
 })
+describe('in Portuguese', { skip: skip('send') }, () => {
+    test('the two sides for a test agent are all in Portuguese, the heading of everybody else too (Issues__Send #950)', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/pt/send/#' + crumb.publicKey); await page.waitForSelector('#their-print', { timeout: WAIT })
+        await page.fill('#secret-text', TEXT); await page.click('#go'); await page.waitForSelector('#both-sides', { timeout: WAIT })
+        const heading = await page.innerText('#side-others'); assert.ok(await page.isVisible('#side-others')); const PT = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pt/shared.json'), 'utf8')); assert.equal(heading.replace(/\s+/g, ' '), `${PT['Everybody else']} ${PT['has the key too']}`); assert.doesNotMatch(await page.innerText('#both-sides'), /Everybody|They can|has the key/)
+        await v.context.close()
+    })
+})

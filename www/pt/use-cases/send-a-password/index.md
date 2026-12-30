@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-password/> · send.sgit.ai v0.2.66*
+*<https://send.sgit.ai/pt/use-cases/send-a-password/> · send.sgit.ai v0.2.68*
 
 # Enviar uma palavra-passe em segurança, a um cliente ou a outra pessoa, send.sgit.ai
 

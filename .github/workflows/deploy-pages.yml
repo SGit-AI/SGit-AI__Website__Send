@@ -7,6 +7,11 @@ on:
   push:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run all tests, also when exactly these files were tested already
+        type: boolean
+        default: true
 permissions:
   contents: write
   pages: write
@@ -17,6 +22,8 @@ concurrency:
 jobs:
   gate:
     uses: ./.github/workflows/ci.yml
+    with:
+      known: ${{ !inputs.full }}          # a push asks. By hand the switch says, and it is on. "[full tests]" in the message of a commit does the same for a push (tools/green.py)
     permissions:
       contents: read
   tag:
@@ -30,6 +37,8 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
       - name: Tag the version, once
+        env:
+          TESTED: ${{ needs.gate.outputs.tested }}
         run: |
           set -euo pipefail
           v=$(python3 -c 'import json;print(json.load(open("tools/version.json"))["version"])')
@@ -38,7 +47,9 @@ jobs:
             echo "$v already tags this commit"
           else
             git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "$v" -m "send.sgit.ai $v" && git push origin "$v"
+            runs=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs; tests="All tests: $runs/$GITHUB_RUN_ID"
+            if [ -n "$TESTED" ]; then tests="The tests in the browser: $runs/$TESTED, an earlier run with exactly the same files. All other checks: $runs/$GITHUB_RUN_ID"; fi
+            git tag -a "$v" -m "send.sgit.ai $v" -m "$tests" && git push origin "$v"
           fi
   deploy:
     needs: [gate, tag]

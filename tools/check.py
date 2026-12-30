@@ -121,6 +121,9 @@ def tracked():
     return [ROOT / f for f in out.split('\0') if f and (ROOT / f).is_file()]
 
 
+CLEAN = {}          # for each list of allowed words: the SHA-256 of every piece of text that this process has read and found clean
+
+
 class Gate:
 
     def __init__(self):
@@ -207,14 +210,34 @@ class Gate:
             if name.replace('\\', '/').endswith(end):
                 lines = data.split(b'\n'); same = [i for i, l in enumerate(lines) if hashlib.sha256(l).hexdigest() == sha]
                 if len(same) == 1: data = b'\n'.join(l for i, l in enumerate(lines) if i != same[0])          # that one line once, nothing else
+        if self.clean(data, name, allow): return out
         for layer, why, changed in keyscan.layers(data, name):
             if layer is None: out.add(f'{why}. It can carry a private key: put the files in as they are'); continue
-            if keyscan.PNG.search(layer): out.add('a PNG that is not one of the six of the test agents. A picture can carry a private key: use SVG or JPEG, or look at it and add its SHA-256 to PICTURES')
-            out |= {f'a private key, {k}' for k in keyscan.private_keys(layer, PUBLISHED, changed)}
-            for pat, what in TRIPWIRE:
-                for m in re.finditer(pat.encode(), layer):
-                    if m.group(0).decode('latin-1') not in allow: out.add(f'looks like {what}: {m.group(0)[:12].decode("latin-1")}…')
+            out |= self.in_layer(layer, changed, allow)
         return out
+
+    def in_layer(self, layer, changed, allow):
+        """What is wrong with one layer of bytes."""
+        out = set()
+        if keyscan.PNG.search(layer): out.add('a PNG that is not one of the six of the test agents. A picture can carry a private key: use SVG or JPEG, or look at it and add its SHA-256 to PICTURES')
+        out |= {f'a private key, {k}' for k in keyscan.private_keys(layer, PUBLISHED, changed)}
+        for pat, what in TRIPWIRE:
+            for m in re.finditer(pat.encode(), layer):
+                if m.group(0).decode('latin-1') not in allow: out.add(f'looks like {what}: {m.group(0)[:12].decode("latin-1")}…')
+        return out
+
+    def clean(self, data, name, allow):
+        """Whether every piece of a text is clean (keyscan.pieces). Each piece is read as strictly as it can be, and once by this process: the versions of a page are nearly the same. One piece that is not
+        clean, or a file that is no text or an archive, and the whole file is read as always, so what is said of a file never comes from here."""
+        parts = keyscan.pieces(data)
+        if parts is None or next(keyscan._archives(data, name), None): return False
+        known = CLEAN.setdefault(frozenset(allow), set())
+        for part in parts:
+            mark = hashlib.sha256(part).digest()
+            if mark in known: continue
+            if any(layer is None or self.in_layer(layer, False, allow) for layer, _, _ in keyscan.layers(part, one=True)): return False
+            known.add(mark)
+        return True
 
     def scan(self, things):
         """things: (name, bytes, and where it is when the name does not say it). The same bytes under two names, as in website/ and www/, are read once."""
@@ -226,9 +249,10 @@ class Gate:
         for name, data, *where in things:
             mark = hashlib.sha256(data).digest(), Path(name).suffix.lower()
             marks.append((name + ''.join(where), mark)); once.setdefault(mark, (name, data))
+        once = dict(sorted(once.items(), key=lambda x: re.sub(r'/r/[0-9a-f]{10}/', '/r/', x[1][0])))          # the versions of one file stand together, so that one process reads them (CLEAN)
         # Each file is looked at alone, so all the processors of the machine share them. One that breaks off ends the gate with an error.
         with concurrent.futures.ProcessPoolExecutor(len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()) as pool:
-            known = dict(zip(once, pool.map(self.leaks, *zip(*once.values()), itertools.repeat(allow), chunksize=4), strict=True)) if once else {}
+            known = dict(zip(once, pool.map(self.leaks, *zip(*once.values()), itertools.repeat(allow), chunksize=max(4, min(64, len(once) // 256))), strict=True)) if once else {}
         for name, mark in marks:
             for what in sorted(known[mark]): self.fail(f'{name}: {what}')
 

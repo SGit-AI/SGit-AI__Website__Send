@@ -18,6 +18,12 @@ const card = () => import('../secret/key-card.mjs')
 export function cutName(name, most = 255) { let s = String(name ?? ''); while (enc(s).length > most) s = [...s].slice(0, -1).join(''); return s }
 const mineWithCards = async () => (await myKeys.list()).filter(k => k.signingKey && k.card)
 
+/** #966: the personas of this browser that stay, this one first, each with its keys that have a card. A tab persona has only its own tab, so it is not looked in. */
+async function ownCards() {
+    const [{ list }, { keysIn }, { accountNow }] = await Promise.all([import('./accounts.mjs'), import('./identity-store.mjs'), import('./api.js')]), now = accountNow()
+    const all = [...now ? [{ id: now.id, name: now.name, here: true }] : [], ...list().filter(a => a.id !== now?.id)]
+    return Promise.all(all.map(async a => [a, (await keysIn(`send.sgit.ai.keys.${a.id}`).catch(() => [])).filter(k => k.card)]))
+}
 /** The id of a card, as hex: what "compared" belongs to. cardB64: as it is kept with a contact. */
 export const cardId = async cardB64 => [...(await (await card()).readCard(fromB64(cardB64))).id].map(x => x.toString(16).padStart(2, '0')).join('')
 /** For people.js: what the two compare. It is one number for the two of them, the same as in "Swap keys" and on the other person's screen (pair: true).
@@ -85,6 +91,8 @@ async function verify(send, bytes, content, purpose, as = null) {
     const signer = bytes.subarray(6, 22); let from = null, contact = null
     for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
     if (as && !own.length) from = null
+    let self = null          // #966: a key of another persona of this browser, or of this one, is no stranger: it is checked with its own card, and said by the name of that persona
+    if (!from && !as) for (const [who, keys] of await ownCards()) { for (const k of keys) { const read = await kc.readCard(fromB64(k.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; break } } if (from) { self = who; break } }
     if (!from) {          // a key that is not in the contacts: its signature cannot be checked here, but what it says is for whom and of what is, and a record for another card, or of other content, is refused (security, #882: the same key sealed again to a third person)
         const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), mine = await Promise.all(own.map(k => cardId(k.card).catch(() => null)))
         if (bytes.length < 70 || !(as && !own.length) && !mine.includes(hex(bytes.subarray(22, 38)))) return { state: 'bad', problem: kc.SAY.notForMe }
@@ -94,6 +102,7 @@ async function verify(send, bytes, content, purpose, as = null) {
     let got = null, problem = kc.SAY.record
     for (const k of own) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
     if (!got) return { state: 'bad', problem }
+    if (self) return { state: 'own', name: self.name || '', here: self.here, odd: got.time > Date.now() + 2 * 86400e3, got }          // nothing is written to a contact: there is none, so no repeat or last either; the time ahead is still said (security)
     const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
     if (!as) await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
@@ -102,7 +111,7 @@ async function verify(send, bytes, content, purpose, as = null) {
 }
 
 /** For /open/: what a signed secret says, and who signed it. Gives { text, template, state, name, together, repeat, odd, problem }:
- *  state is 'compared', 'named' (calls themselves, not compared yet), 'unknown' (a key that is not in the contacts) or 'bad'. */
+ *  state is 'compared', 'named' (calls themselves, not compared yet), 'own' (a key of a persona of this browser, #966), 'unknown' (a key that is not in the contacts) or 'bad'. */
 export async function unwrap(send, sealedText, as = null) {
     const [record, template = '', ...rest] = sealedText.split('\n'), text = rest.join('\n'), kc = await card()
     let bytes; try { bytes = fromB64(record) } catch { return { text, template, state: 'bad', problem: kc.SAY.record } }
@@ -117,12 +126,12 @@ export function writeBack(h, send, { state, contact }) {
     return h('div', {}, h('p', { class: 'row-actions' }, go), place)
 }
 /** The line above an opened secret, in words. h: ui.js's h. as: opened by a test agent, in a demo: mostly by whoever made it, so that their own key is no contact says nothing. */
-export function fromLine(h, s, opened = '', as = null) {          // opened: how it was opened, which goes under "What this means" too
+export function fromLine(h, s, opened = '', as = null) {          // opened: how it was opened, which goes under "What this means" too (another persona of this browser warns: the key is here, who used it is not known; security)
     if (as && s.state === 'unknown') return null
-    const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
-    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
+    const top = s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `Signed by ${s.name}, another persona of this browser.` : 'Signed by another persona of this browser, without a name.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
+    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' || s.state === 'own' && s.here ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
-        s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
+        s.odd && h('p', {}, s.state === 'own' ? 'The time in it is not right: later than now.' : 'The time in it is not right: later than now, or before their last message.'),          // a persona has no last message here (security)
         (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
             s.state === 'compared' ? 'You compared the key with them.' : 'Compare the number beside their name in your contacts with them, on a call or in person, to be sure that it is them.')))
 }

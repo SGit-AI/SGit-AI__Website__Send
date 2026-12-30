@@ -851,6 +851,11 @@
    "id": "report-from-an-agent", "group": "agent", "entry": ["send-file", "agent-files"], "free": false, "href": "/for/ai-agents/",
    "name": "Get a report from your agent",
    "text": "It encrypts the file, sends it, and gives you one link. The next agent can open the same link."
+  },
+  {
+   "id": "chat-licence", "group": "agent", "entry": ["file-in-picture"], "free": true, "href": "/use/chat-licence/",
+   "name": "Give your AI chat a licence",
+   "text": "One picture asks it to leave your mail and your files closed. It answers what it could have done."
   }
  ]
 }

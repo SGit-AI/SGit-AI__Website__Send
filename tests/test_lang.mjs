@@ -176,6 +176,27 @@ test('the tool for a translator: a new sentence is found, with its file, and put
         for (const [x, want] of [[{ [file]: { [en]: 'Um dois' } }, /same places/], [{ [file]: { [en]: '<b>{}</b>' } }, /has a </], [{ [file]: Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`Sentence ${i} is here, and it is made up`, 'Um dois'])) }, /is the most: cut it in two/], [{ other: { 'A made-up word': 'Um' } }, /no page in pages\.json names it/], [{ [file]: { '{} and {} and {} and {}': '{} e {} e {} e {}' } }, /more than three places/], [{ [file]: { 'Nobody says this one': 'Um' } }, /stands nowhere on the site/], [{ 'contacts-says': { 'Remove {} from your contacts?': 'Um {} dois' } }, /is a question before something is deleted/], [{ [file]: { [en]: 'Um dois em outro.pt, {}.' } }, /names an address that its English does not have: outro\.pt/], [{ [file]: { 'It says "Copy the picture" there': 'Um dois' } }, /says what a page shows, "Copy the picture"/]]) { const did = await put(x); assert.ok(!did.ok); assert.match(did.out, want) }
     } finally { await rm(at, { recursive: true, force: true }) }
 })
+test('changing language keeps the selected help question (#581)', { skip: skip('list') }, async () => {
+    const v = await visitor(), { page } = v
+    try {
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await page.goto(origin + '/learn/problems/?lang=en#opened')
+        const foot = page.locator('footer a[data-other][hreflang]')
+        assert.equal(await foot.getAttribute('href'), '/pt/learn/problems/?lang=pt#opened')
+        await page.locator('.sg-lang a[hreflang="pt"]').click()
+        await page.waitForURL(origin + '/pt/learn/problems/?lang=pt#opened')
+        assert.ok(await page.locator('main h3#opened').isVisible())
+        await page.locator('main li a[href="#wrong-person"]').first().click()
+        await page.waitForFunction(() => document.querySelector('footer a[data-other]').hash === '#wrong-person')
+        await foot.click()
+        await page.waitForURL(origin + '/learn/problems/?lang=en#wrong-person')
+        assert.ok(await page.locator('main h3#wrong-person').isVisible())
+        await page.goto(origin + '/learn/problems/?lang=en#unlisted-topic')
+        await page.waitForFunction(() => !document.querySelector('footer a[data-other]').hash)
+        assert.equal(await foot.getAttribute('href'), '/pt/learn/problems/?lang=pt')
+        assert.equal(await page.locator('.sg-lang a[hreflang="pt"]').getAttribute('href'), '/pt/learn/problems/?lang=pt')
+    } finally { await v.context.close() }
+})
 const PAGES = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pages.json'), 'utf8')), WHOLE = PAGES.whole.map(at => '/pt' + at)
 /** The bar at the top is one line at every width, with a name of a persona too, and one sees the start of the name. */
 const oneLine = async (page, at, name) => { for (const width of [320, 390, 520, 559, 560, 600, 760, 1159, 1160, 1280, 1300, 1440]) {

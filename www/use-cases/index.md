@@ -2,7 +2,7 @@
 
 > What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 
-*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.2.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.2.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -51,6 +51,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 - [**Let two AI agents share a secret**One agent encrypts it for the other. A log that keeps the message holds only the encrypted text.*Free*](/use-cases/between-agents/)
 
 - [**Get a report from your agent**It encrypts the file, sends it, and gives you one link. The next agent can open the same link.*With an access key*](/for/ai-agents/)
+
+- [**Give your AI chat a licence**One picture asks it to leave your mail and your files closed. It answers what it could have done.*Free*](/use/chat-licence/)
 
 ## Play it
 

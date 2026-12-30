@@ -35,6 +35,9 @@ ESCAPE = re.compile(rb'\\+(?:u\{0*([0-9a-fA-F]{1,6})\}|u([0-9a-fA-F]{4})|U0{4}([
 BESIDE = re.compile(rb'["\'`]\s*[+,.\\]?\s*["\'`](?!\w+["\'`]\s*:)')      # 'one' + 'two', and one string literal under the other
 PREFIX = re.compile(rb'^[ \t]*(?://+|[#*>;|+-]+)[ \t]?', re.M)            # a comment, a quote or a diff, before three lines or more
 PREFIXED = re.compile(rb'(?:^[ \t]*(?://|[#*>;|+-])[^\n]*(?:\n|\Z)){3,}', re.M)
+PREFIXED_ONE = re.compile(rb'(?:^[ \t]*(?://|[#*>;|+-])[^\n]*(?:\n|\Z)){1,}', re.M)
+NO_TEXT = re.compile(rb'[\0-\x08\x0b\x0c\x0e-\x1f]')                                       # a byte that a text does not have. RSA, PKCS8 and our short form begin with one
+CUT = re.compile(rb'[\s\S]{200}[^<()\[\]!?~]*[<()\[\]!?~]')                               # up to a character that no pattern in this file can go over, and that no change takes away
 
 PEM = re.compile(rb'-----BEGIN ([A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?(?:-----[A-Za-z0-9+/=\s]+-----END (?:[A-Z0-9]+ )*PRIVATE KEY-----)?')
 SHORT = re.compile(rb'\bprivate\.[A-Za-z0-9_-]{40,}')
@@ -95,9 +98,20 @@ def _inflate(data, bits):
     return out
 
 
-def layers(data, name='', deep=0, seen=None):
+def pieces(data):
+    """A text, cut where no key can be cut, or None for what is no text. Each pattern here, and each change of layers(), stays between two of the characters of CUT: a key in the text is whole in one piece.
+    So a text of which each piece is clean is clean, and a piece that stands in a hundred versions of a page is read once. A new pattern has to keep to that, or CUT has to change:
+    tests/test_keyscan_pieces.mjs puts keys of every kind between real pages, and compares with the whole text."""
+    if NO_TEXT.search(data): return None
+    out, at = [], 0
+    for m in CUT.finditer(data): out.append(data[at:m.end()]); at = m.end()
+    return out + [data[at:]]
+
+
+def layers(data, name='', deep=0, seen=None, one=False):
     """(bytes, why not, changed) for the data itself and for all that lies under it. Bytes are None where we could not look. changed:
-    not as they stand in the file, but with escapes taken out or string literals put together."""
+    not as they stand in the file, but with escapes taken out or string literals put together. one: a single line with a prefix is
+    enough to take it off, for a piece, because the other lines can be in the next one."""
     seen = set() if seen is None else seen
     mark = hashlib.sha256(data).digest()
     if mark in seen: return
@@ -114,7 +128,7 @@ def layers(data, name='', deep=0, seen=None):
             for change in (lambda t: ESCAPE.sub(_unescape, t), lambda t: html.unescape(t.decode('latin-1')).encode('latin-1', 'replace') if b'&' in t else t, lambda t: BESIDE.sub(b'', t)):
                 other = change(bare)
                 if other != bare: changed.append(other)
-            plain = PREFIXED.sub(lambda m: PREFIX.sub(b'', m[0]), bare)
+            plain = (PREFIXED_ONE if one else PREFIXED).sub(lambda m: PREFIX.sub(b'', m[0]), bare)
             for text in {bare, plain}:
                 for m in B64.finditer(text):
                     for out in _b64(m[0]):
@@ -126,8 +140,8 @@ def layers(data, name='', deep=0, seen=None):
                 for m in DECIMAL.finditer(text):
                     numbers = [int(n) for n in re.findall(rb'\d+', m[0])]
                     if max(numbers) < 256: under.append(bytes(numbers))
-    for inside in under: yield from layers(inside, name and '', deep + 1, seen)
-    for other in changed: yield from layers(other, None, deep + 1, seen)
+    for inside in under: yield from layers(inside, name and '', deep + 1, seen, one)
+    for other in changed: yield from layers(other, None, deep + 1, seen, one)
 
 
 def _numbers(value):

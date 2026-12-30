@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.66*
+*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.68*
 
 # Para que serve, send.sgit.ai
 
@@ -51,6 +51,8 @@ Escolhe uma coisa, e faz no teu navegador. Para enviar um ficheiro pelo nosso se
 - [**Dois agentes de IA a partilhar um segredo**Um agente encripta-o para o outro. Um registo que guarde a mensagem só tem o texto encriptado.*Grátis*](/pt/use-cases/between-agents/)
 
 - [**Receber um relatório do teu agente**Encripta o ficheiro, envia-o, e dá-te um só link. O agente seguinte pode abrir o mesmo link.*Com chave de acesso*](/pt/for/ai-agents/)
+
+- [**Dá uma licença ao teu chat de IA**Uma imagem pede-lhe que deixe o teu e-mail e os teus ficheiros fechados. Ele responde o que podia ter feito.*Grátis*](/pt/use/chat-licence/)
 
 ## Jogar
 

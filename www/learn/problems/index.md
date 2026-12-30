@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -314,7 +314,7 @@ This is about a file in somebody's own Google Drive.
 **A file on our server: you can stop it.**
 
 1. Go to [What you sent](/sent/) in the browser that you used.
-2. Do you want to know if somebody opened it? Press "Check if they still work". It says "Nobody opened it yet", or how often it was opened.
+2. Press "Check if they still work". For a working link, "Nobody opened it yet" means zero downloads. A download cannot tell you who read the file.
 3. Press "Stop it for everybody". The server deletes the encrypted file. Whoever opens the picture or the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
 It needs your access key in the same browser. Without it that button is not there, and the page says so. "Forget it here" stops nothing: it only takes the file out of your list.
@@ -335,9 +335,13 @@ It needs your access key in the same browser. Without it that button is not ther
 
 ### Did they open it? {#opened}
 
-**A file on our server:** you can ask. It is step 2 under [I sent it to the wrong person](#wrong-person).
+**A file on our server:** In the browser you used to send the file, open [What you sent](/sent/).
 
-**A file inside a picture, or in your own Google Drive:** nobody can tell you. Nothing comes back to this page or to us when they open it. Ask them.
+Press "Check if they still work". For a working link, "Nobody opened it yet" means zero downloads. A download cannot tell you who read the file.
+
+If the link has ended, you may see no count. Ask the recipient to confirm they read the file.
+
+**A file inside a picture, or in your own Google Drive:** Send gets no confirmation when the file is opened. Ask the recipient.
 
 **A password or a short text in a picture:** the same. It opens in their browser, and we do not learn of it.
 
