@@ -209,8 +209,8 @@ describe('feedback on a device: the picture, the page, the button and the lane',
     })
     test('#963: a secret for one of our agents that Messages can reach: "Send it to <name> in Messages", one press, and Messages sends the picture byte for byte, for that agent alone; another agent has no such button', async () => {
         const team = JSON.parse(await readFile(path.join(M.ROOT, 'website/data/people.json'), 'utf8')).people.filter(p => p.team === 'Send' && p.key), [agent, other] = team, R = await import(path.join(M.ROOT, 'website/assets/feedback/reachable.mjs')), fp = await R.wholeOf((await M.send.keys.readPublicKey(agent.key)).publicKey)
-        const v = await visitor(), { page } = v, posted = []
-        await v.context.route(LANE, async r => { posted.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
+        const v = await visitor(), { page } = v, posted = []; let down = false
+        await v.context.route(LANE, async r => { if (down) return r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '{}' }); posted.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
         const code = await readFile(path.join(M.ROOT, 'website/assets/feedback/reachable.mjs'), 'utf8'); assert.match(code, /^export const REACHABLE = \[\]/m)          // a made-up list for this test only: the one on the site is empty
         await v.context.route('**/feedback/reachable.mjs', r => r.fulfill({ contentType: 'text/javascript', body: code.replace(/^export const REACHABLE = \[\]/m, `export const REACHABLE = ${JSON.stringify([{ name: 'The made-up reachable designer', fingerprint: fp }])}`) }))
         await setUp(page); await M.toSend(page)
@@ -229,6 +229,24 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         const e = await E.open({ send: M.send, payload: posted[0].payload, privateKey: reader.privateKey, me: reader.publicKey, signers: new Map() }).catch(x => x), key = await crypto.subtle.importKey('spki', e.card, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify'])
         const got = await E.open({ send: M.send, payload: posted[0].payload, privateKey: reader.privateKey, me: reader.publicKey, signers: new Map([[e.signer, key]]) })
         assert.equal(got.record.v, 2); assert.deepEqual(got.record.for, { name: 'The made-up reachable designer', fingerprint: fp }); assert.deepEqual(Buffer.from(got.record.image.data, 'base64'), Buffer.from(shown), 'the picture as it was made, never made smaller')
-        assert.ok(!('answers' in got.record) && !('reply' in got.record), 'nothing else of the person goes along'); assert.deepEqual(v.faults, [])
+        assert.ok(!('answers' in got.record) && !('reply' in got.record), 'nothing else of the person goes along')
+        assert.equal(await page.evaluate(() => document.querySelector('#live-messages-says').previousElementSibling?.id), 'go-row', 'the line stands right under the buttons (cl-1.send.design)'); assert.equal(await page.innerText('#live-messages-says strong'), 'Sent in Messages.')
+        await page.goto(M.origin + '/feedback/'); await page.waitForSelector('#fb-text', { timeout: WAIT }); const ids = await page.evaluate(() => [...document.querySelectorAll('.fb-message[data-id]')].map(e => e.dataset.id)); assert.ok(ids.includes(got.record.id), 'the message in the conversation has the id of the record, so an answer finds it')
+    })
+    test('#963: once sent, the button goes until the words change; a lane that fails leaves one way to try again, in Messages, and costs nothing', async () => {
+        const team = JSON.parse(await readFile(path.join(M.ROOT, 'website/data/people.json'), 'utf8')).people.filter(p => p.team === 'Send' && p.key), [agent] = team, fp = await (await import(path.join(M.ROOT, 'website/assets/feedback/reachable.mjs'))).wholeOf((await M.send.keys.readPublicKey(agent.key)).publicKey)
+        const v = await visitor(), { page } = v, posted = []; let down = false
+        await v.context.route(LANE, async r => { if (down) return r.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' }, body: '{}' }); posted.push(1); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
+        const code = await readFile(path.join(M.ROOT, 'website/assets/feedback/reachable.mjs'), 'utf8')
+        await v.context.route('**/feedback/reachable.mjs', r => r.fulfill({ contentType: 'text/javascript', body: code.replace(/^export const REACHABLE = \[\]/m, `export const REACHABLE = ${JSON.stringify([{ name: 'The made-up reachable designer', fingerprint: fp }])}`) }))
+        await setUp(page); await M.toSend(page)
+        await page.evaluate(() => { const r = document.querySelector('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#more').open = true })
+        await page.fill('#secret-text', 'A made-up note.'); await page.check('input[name=who][value=person]'); await page.waitForSelector('#our-agents:not(.hidden)', { timeout: WAIT }); await page.evaluate(() => { document.querySelector('#our-agents').open = true }); await page.click(`[data-agent="${agent.fingerprint}"]`)
+        await page.waitForSelector('#live-messages:not(.hidden)', { timeout: WAIT }); await page.click('#live-messages'); await page.waitForFunction(() => /^Sent in Messages\./.test(document.querySelector('#live-messages-says')?.textContent ?? ''), null, { timeout: WAIT })
+        await page.waitForSelector('#live-messages', { state: 'hidden', timeout: WAIT }); assert.equal(posted.length, 1, 'sent once: no button to send the same again')
+        down = true; await page.type('#secret-text', ' And more.'); await page.waitForSelector('#live-messages:not(.hidden)', { timeout: WAIT })
+        await page.click('#live-messages'); await page.waitForFunction(() => /Send again/.test(document.querySelector('#live-messages-says')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.equal(await page.innerText('#live-messages-says'), 'It was not sent. Press "Send again" in Messages, or copy the picture.'); assert.ok(await page.isHidden('#live-messages'), 'one way to try again: the one in Messages'); assert.equal(posted.length, 1)
+        assert.deepEqual(v.faults.filter(f => !/503/.test(f)), [])
     })
 })
