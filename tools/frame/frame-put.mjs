@@ -68,7 +68,7 @@ function barFor(template, cfg, lang, at) {
     for (const group of groups(bar))          // the entry of the menu that holds the place, in its own group and no other (cl-1.send.design: a tool marked Open)
         if (group.includes(`href="${here}"`)) { bar = bar.replace(group, group.replace('<a class="sf-nl"', '<a class="sf-nl sf-here"')); break }
     const pre = lang === 'pt' ? '/pt' : '', words = SAY[lang], name = cfg.name?.[lang] ?? cfg.name?.en ?? cfg.name
-    const site = `<div class="sf-at-site"><div class="sf-at-in"><span class="sf-at-kind">${words.kind[cfg.kind]}</span> <b>${esc(name)}</b> <span class="sf-at-ad">${esc(cfg.address)}</span><a href="${HOST}${pre}${ALL[cfg.kind]}">${words.all[cfg.kind]}</a></div></div>`
+    const site = `<div class="sf-at-site"><div class="sf-at-in"><span class="sf-at-kind">${words.kind[cfg.kind]}</span> <b>${esc(name)}</b> <span class="sf-at-ad">${esc(cfg.address)}</span><a href="${HOST}${pre}${ALL[cfg.kind]}" aria-label="${words.all[cfg.kind]}"><span class="sf-at-all-s">${words.all[cfg.kind].split(' ')[0]}</span><span class="sf-at-all-l">${words.all[cfg.kind]}</span></a></div></div>`          // on a phone the first word alone, so the name keeps its room (cl-1.send.design)
     if (cfg.dark === true) bar = bar.replace('<header class="sf-sg-header">', '<header class="sf-sg-header sf-dark">')
     return bar.replace('<!--send:made-->', cfg.kind === 'demo' ? `<p class="sf-at-made">${words.made}</p>` : '')
         .replace('<!--send:lang-->', (cfg.langs ?? ['en']).length > 1 ? switcher(lang, at) : '').replace('<!--send:site-->', site)
@@ -108,14 +108,15 @@ async function put(site, from) {
     await mkdir(into, { recursive: true })
     for (const n of ['frame.css', 'menu.js']) await writeFile(path.join(into, n), files[n])
     const head = `<link rel="stylesheet" href="/_send-frame/${cfg.version}/frame.css"><script src="/_send-frame/${cfg.version}/menu.js" defer></script>`
-    let n = 0
+    let n = 0, all = 0
     for (const file of await pages(site, path.join(site, '_send-frame'))) {
         const page = await readFile(file, 'utf8'); if (!page.includes('<!--send:bar-->')) continue
-        const lang = /<html[^>]*\blang="pt/i.test(page) && (cfg.langs ?? []).includes('pt') ? 'pt' : 'en', at = '/' + path.relative(site, file).split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1')
+        all++
+        const lang = /<html[^>]*\blang=["']?pt/i.test(page) && (cfg.langs ?? []).includes('pt') ? 'pt' : 'en', at = '/' + path.relative(site, file).split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1')
         const done = between(between(between(page, 'head', head), 'bar', barFor(files[`bar.${lang}.inc`], cfg, lang, at)), 'foot', footFor(files[`foot.${lang}.inc`], cfg))
         if (done !== page) { await writeFile(file, done); n++ }
     }
-    console.log(`frame-put: the frame ${cfg.version} of send.sgit.ai is in ${n} page(s) of ${site}`)
+    console.log(`frame-put: the frame ${cfg.version} of send.sgit.ai is in ${all} page(s) of ${site}, ${n} changed`)
 }
 
 async function check(site, from) {

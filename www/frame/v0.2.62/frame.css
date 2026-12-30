@@ -120,3 +120,8 @@ nav.sf-site .sf-nav-toggle { font-size: 0; padding: 0; width: 44px; }
 @media(max-width:379.9px) {
 .sf-sg-logo svg { width:108px;height:auto }
 }
+.sf-at-all-s { display:none }
+@media(max-width:559.9px) {
+.sf-at-all-l { display:none }
+.sf-at-all-s { display:inline }
+}
