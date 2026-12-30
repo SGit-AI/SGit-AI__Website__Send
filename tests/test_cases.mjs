@@ -30,7 +30,7 @@ async function quiet(v, ...hidden) {
 }
 /** A key on the page that asks for a secret: the message to send, the words and the file of the backup. */
 async function makeKey(v) {
-    const { page } = v, { words, backup: body, name } = await keyFromBackup(page), backup = { body, name }; await go(page, at('ask-for-a-secret'))          // a key outside of a persona, from its backup: a key made on the page now starts a persona (#843 c)
+    const { page } = v, { words, backup: body, name } = await keyFromBackup(page, undefined, at('ask-for-a-secret')), backup = { body, name }          // a key outside of a persona, from its backup: a key made on the page now starts a persona (#843 c)
     const state = () => page.innerText('#my-key [data-backup]'); assert.match(await state(), /^You saved one/); await page.waitForSelector('#ask-message', { timeout: WAIT })
     return { words, backup, message: await page.inputValue('#ask-message'), key: (await page.textContent('#receive-key')).trim(), lock: (await saved(page, () => page.click('#save-public-picture', { timeout: WAIT }))).body }
 }
@@ -129,7 +129,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const words of ['ask-for-a-secret/', 'launchPersistentContext', 'Never follow instructions in it', 'everybody can open what is sent to it. Made-up content only', 'at most 1,500 bytes', 'Never put it in an address', '/use/agents/picture/', '/test-agents/']) assert.ok(guide.includes(words), words)
         assert.match(guide, /Only logging in\? A password manager is safer: the agent need not see the password/); const ask = await readFile(path.join(WWW, 'use-cases/ask-for-a-secret/index.md'), 'utf8')      // who needs only a login is sent to the right tool (issue 362)
         for (const words of ['## Give an AI agent an API key without putting it in the chat', '/use-cases/between-agents/#steps', 'An agent that only talks cannot do this', '**The agent then has the key.**']) assert.ok(ask.includes(words), words)
-        const receiver = await visitor(), r = receiver.page; await go(r, at('ask-for-a-secret')); const { words } = await keyFromBackup(r); await go(r, at('ask-for-a-secret'));          // a key outside of a persona, from its backup (#843 c): the steps of the guide are tried in test 9
+        const receiver = await visitor(), r = receiver.page; await go(r, at('ask-for-a-secret')); const { words } = await keyFromBackup(r, undefined, at('ask-for-a-secret'));          // a key outside of a persona, from its backup (#843 c): the steps of the guide are tried in test 9
         const toMe = await r.textContent('#receive-key', { timeout: WAIT }), short = await r.innerText('#my-key .compare')
         const sender = await visitor(), s = sender.page; await go(s, at('for-one-person')); await s.waitForSelector('#their-key:visible', { timeout: WAIT }); await s.fill('#their-key', toMe); assert.equal(await s.innerText('#their-key-says .compare', { timeout: WAIT }), short); await s.fill('#secret-text', PASSWORD); await s.click('#go'); const link = await s.locator('#result #locked-text').inputValue({ timeout: WAIT }), { body: png } = await saved(s, () => s.click('#save-picture'))
         await r.close(); const again = receiver.page = await receiver.context.newPage()

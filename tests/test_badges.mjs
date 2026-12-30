@@ -46,7 +46,8 @@ async function sendFile(v) {
     return oldLink(page)
 }
 /** A first key, which starts the persona (#843 c), and the persona saved as a file: then the key would outlive this browser, which is the badge Key holder. */
-const makeKey = async page => { await page.click('#make-key', { timeout: WAIT }); await page.click('#file-offer summary', { timeout: WAIT }); return { file: await saved(page, () => page.click('#save-persona-file')) } }
+const makeKey = async page => { await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#file-offer, #backup-offer', { timeout: WAIT }); const persona = await page.locator('#file-offer').count() > 0          // with things from before, or no storage, the key is made as before (#843 c)
+    await page.click(persona ? '#file-offer summary' : '#backup-offer summary'); return { file: await saved(page, () => page.click(persona ? '#save-persona-file' : '#save-backup')) } }
 const shelf = async (page, id) => { await go(page, '/keys/'); await page.waitForSelector('#badges-have', { timeout: WAIT }); return page.locator(`[data-badge="${id}"]`).innerText() }
 
 describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn') }, () => {

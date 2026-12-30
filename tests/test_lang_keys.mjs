@@ -4,7 +4,7 @@
  *   node --test tests/test_lang_keys.mjs          See browser.mjs for what it needs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { WAIT, agentFile, choice, end, go, look, picture, saved, start, visitor } from './browser.mjs'
+import { WAIT, agentFile, choice, end, go, look, picture, saved, start, visitor, keyFromBackup } from './browser.mjs'
 import { english, pt } from './lang.mjs'
 
 before(start); after(end)
@@ -57,8 +57,8 @@ for (const at of ['/send/', '/keys/', '/contacts/', '/sent/', '/settings/', '/va
 test('/keys/: the swap card links to Send in Portuguese', async () => {
     const v = await visit('/keys/'), { page } = v
     try {
-        await page.click('#make-key')
-        // a first key starts the persona (#843 c): its card is shown at once
+        await keyFromBackup(page, undefined, '/pt/keys/')          // a key outside of a persona, whose card for swapping is a second picture; a first key made here would start a persona (#843 c), whose one picture is its card
+        await page.getByRole('button', { name: pt('Show my card for swapping keys') }).click({ timeout: WAIT })
         await page.waitForSelector('#save-card', { timeout: WAIT }); await page.waitForFunction(w => document.querySelector('#save-card').innerText === w, pt('Save the card'), { timeout: WAIT })
         const names = (await page.locator('main button:visible').allInnerTexts()).filter(t => t === pt('Save the picture') || t === pt('Save the card')); assert.deepEqual(names.sort(), [pt('Save the card'), pt('Save the picture')].sort(), 'two pictures, and each button says which (Issues__Send #776)')
         const link = page.locator('#swap-card-name a')

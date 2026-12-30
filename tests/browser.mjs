@@ -233,9 +233,9 @@ export async function backupOf(words = send.friendly.randomWords(8).join(' ')) {
         'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n'))
     return { words, backup, print, pair }
 }
-export async function keyFromBackup(page, given) {
+export async function keyFromBackup(page, given, at = '/keys/') {          // at: the page that brings it back, Keys or the page that asks for a secret
     const { words, backup, print, pair } = await backupOf(given)
-    await go(page, '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); if (!await page.isVisible('#backup-file')) await page.click('#backup summary')
+    await go(page, at); await page.waitForSelector('#make-key', { timeout: WAIT }); if (!await page.isVisible('#backup-file')) await page.click('#backup summary')
     await page.setInputFiles('#backup-file', { name: 'backup.txt', mimeType: 'text/plain', buffer: backup }); await page.fill('#backup-phrase', words); await page.click('.ask button[type=submit]')
     await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })
     return { words, backup, name: `send-key-backup-${print.slice(7)}.txt`, print, publicText: await send.keys.publicKeyText(pair.publicKey), privateKey: pair.privateKey }

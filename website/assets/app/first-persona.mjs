@@ -93,6 +93,7 @@ const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
  * persona that this page shows from memory is the one, when there is one: then it is kept with its key, and the page makes no second one.
  */
 export async function begin(name = '') {
+    if (!await fresh()) return null          // things of Send from before (an access key, vaults, a list, keys, contacts): the persona would hide them, so the key is made as before and Welcome back offers to bring all in
     if (globalThis.sendFirst?.pending) { const a = await keep(); if (a && name && a.name !== name) { (await import('./accounts.mjs')).rename(a.id, name); globalThis.sendBar?.(name) } return a }
     return navigator.locks.request(LOCK, async () => {
         const A = await import('./accounts.mjs'); if (A.current()) return A.current()
@@ -101,6 +102,16 @@ export async function begin(name = '') {
         kept = true; made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false
         globalThis.sendBar?.(a.name); return A.current()
     })
+}
+
+/** Nothing of Send in this browser yet, and storage that works: only then does a first key start a persona by itself. */
+async function fresh(win = globalThis) {
+    try {
+        const { localStorage: L, sessionStorage: S } = win; if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
+        let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }; if (ring.length) return false
+        L.setItem('send.sgit.ai.first.probe', '1'); L.removeItem('send.sgit.ai.first.probe')
+        const I = await import('./identity-store.mjs'); return !await I.keysCount('send.sgit.ai.keys') && !(await I.contactsIn('send.sgit.ai.keys')).length          // a page may have opened the old store empty: what counts is what is in it
+    } catch { return false }
 }
 
 /**

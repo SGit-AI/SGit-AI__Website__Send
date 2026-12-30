@@ -29,7 +29,7 @@ addEventListener('pagehide', () => { fresh = null })
 
 /** My key with its card. Made now if there is none; a key of before gets its key that signs now, and keeps the key that encrypts. */
 export async function mine(send, name, once = false) {
-    if (!once && !accountNow() && !(await myKeys.list().catch(() => [])).length) await (await import('./first-persona.mjs')).begin(fits(name ?? '') || '')          // a first key starts the persona at this press, with the name typed there, and is made in it (#843 c, security 30 Dec)
+    if (!once && !accountNow() && !(await myKeys.list().catch(() => [])).length) await (await import('./first-persona.mjs')).begin(fits(name ?? '') || '').catch(() => null)          // a first key starts the persona at this press, with the name typed there, and is made in it (#843 c, security 30 Dec)
     const [k] = await myKeys.list(), who = fits(accountNow()?.name ?? '') || null          // a name kept before the rule still makes a card (security round 233)          // in an identity the card takes its name, with no question (#605, principles 2 and 4)
     if (k?.signingKey && k.card) return who && k.name !== who && !k.until ? named(send, k, who).catch(() => k) : k          // renamed later: new cards say the new name
     const out = leaves() && !(once && !k)          // an identity's keys can be taken out as a file; a key for one exchange never (#605)

@@ -130,7 +130,9 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         const send = await (await import('/assets/app/api.js')).loadApi(), K = await import('/assets/app/keystore.js')
         const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable })
         const publicText = await send.keys.publicKeyText(kept.publicKey), other = broken ? await send.keys.publicKeyText((await send.keys.makeKeyPair()).publicKey) : publicText
-        await K.myKeys.put({ fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: other, created: new Date().toISOString(), backup: false, name })
+        const entry = { fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: other, created: new Date().toISOString(), backup: false, name }
+        if (!extractable) await K.myKeys.put(entry)
+        else await new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys', 2); r.onupgradeneeded = () => { for (const s of ['mine', 'contacts']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onerror = no; r.onsuccess = () => { const t = r.result.transaction('mine', 'readwrite'); t.objectStore('mine').put(entry); t.oncomplete = () => { r.result.close(); ok() } } })          // as a page older than #605 could have kept it: keystore.js refuses that now
         return { fingerprint: kept.fingerprint, publicText }
     }, [name, broken, extractable])
     /** The keys of the persona and those outside of it, and whether the persona's key opens what is locked for the key from before. */
