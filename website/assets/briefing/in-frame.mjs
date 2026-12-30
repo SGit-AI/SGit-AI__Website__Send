@@ -1,6 +1,7 @@
 /* in-frame.mjs: loaded by /open/ and by the box of the home page, only when a picture has a briefing in it. Shows it in a frame of /briefing/, a page that can talk to nobody. */
 import { TAKE, HERE, REPLY } from './words.mjs'
 import { check } from './reply.mjs'
+import { LINK } from './links.mjs'
 export { mayBe } from './read.mjs'
 /** The frame has an origin of its own (sandbox without allow-same-origin): it cannot reach the storage, the keys or the page around it, also when our code in it has a fault
  *  (cl-1.security.semgrep, 29 December 2026). So it is known by its window and by the origin "null", and what goes in has no address: frame-src allows only our page there.
@@ -17,5 +18,6 @@ export async function inFrame(place, file, { onReply = null } = {}) {
         addEventListener('message', here); place.replaceChildren(f)
     })
     if (onReply) { const heard = e => { if (!f.isConnected) return removeEventListener('message', heard); if (!from(e) || e.data?.what !== REPLY) return; const r = check(e.data.reply); if (r) onReply(r) }; addEventListener('message', heard) }
+    const pressed = e => { if (!f.isConnected) return removeEventListener('message', pressed); if (from(e) && e.data?.what === LINK && typeof e.data.url === 'string') import('./leave.mjs').then(m => f.isConnected && m.ask(e.data.url, f)).catch(() => {}) }; addEventListener('message', pressed)          // a link of the briefing: this page looks at it again, and asks (#931)
     return f
 }

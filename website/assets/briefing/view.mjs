@@ -6,6 +6,7 @@ import { sizeOf } from '../secret/picture.mjs'
 import { notes } from './notes.mjs'
 import { idOf } from './reply.mjs'
 import { pretends } from './signers.mjs'
+import { beside } from './beside.mjs'
 
 const MOST_DOTS = 24e6, SHOW = 200000
 const str = (x, most = 2000) => (typeof x === 'string' || typeof x === 'number' ? String(x) : '').replace(/[\p{Cc}\p{Cf}]/gu, c => c === '\n' ? '\n' : ' ').slice(0, most).trim()
@@ -24,28 +25,36 @@ let urls = []
 const url = (bytes, type) => { const u = URL.createObjectURL(new Blob([bytes], { type })); urls.push(u); return u }
 
 /** One page, with no tabs (the look that Dinis chose, 29 December 2026): who, the slides beside what is needed, one list with the blocked things first, and the rest folded away at the end. */
-export async function show(place, { says, cover, files }, { name, number, give = null }) {
+export async function show(place, { says, cover, files }, { name, number, give = null, leave = null }) {
     for (const u of urls) URL.revokeObjectURL(u); urls = []; keys = null
     let D = null; try { D = files.has('debrief.json') ? JSON.parse(new TextDecoder().decode(files.get('debrief.json'))) : null } catch { D = null } if (D?.format !== 'debrief/1' || Array.isArray(D)) D = null
     const from = str(D?.from ?? says.by, 60), title = str(D?.headline, 160) || str(says.title, 90), raw = x => typeof x === 'string' ? x.slice(0, 400) : '',
         lies = pretends(name, [D?.from, says.by].map(raw), [D?.headline, says.title, D?.status_says, D?.class_says, ...['needs', 'blockers', 'work', 'next'].flatMap(k => list(D?.[k]).map(x => x.who)), ...files.keys()].map(raw)), N = D && notes({ from: lies?.maker ? 'somebody whose key we do not know' : from, number: str(D.number, 6), at: str(D.at, 20), title, give }), when = new Date(D?.at ?? says.at), type = pictureType(cover)
-    const needs = D && needed(D, N), rows = D && stands(D, N), log = D && since(D, N), stage = D && slides(D, files), count = list(D?.needs, 12).length
-    const left = stage || type && h('div', { class: 'b-coverbox' }, h('img', { class: 'b-cover', src: url(cover, type), alt: 'The picture that you got' })), first = !stage && !needs && !rows
-    place.replaceChildren(h('header', { class: 'b-head' }, h('span', { class: 'b-face', 'aria-hidden': 'true', translate: 'no' }, name ? [...name.split('.').at(-1)][0].toUpperCase() : '?'), h('div', {},
+    const inside = all(files), stage = D && slides(D, files, { see: inside.see, has: name => files.has(name), leave: lies ? null : leave }), needs = D && needed(D, N, stage), rows = D && stands(D, N), log = D && since(D, N), count = list(D?.needs, 12).length
+    const left = stage || type && h('div', { class: 'b-coverbox' }, h('img', { class: 'b-cover', src: url(cover, type), alt: 'The picture that you got' })), first = !stage && !needs && !rows, asks = [...stage ? stage.querySelectorAll('.b-under article') : [], ...needs ? [needs] : []]
+    /** To the question, and to the slide that it stands under. */
+    const toAsk = () => { const a = asks[0]; stage?.turn(a); a.scrollIntoView({ block: 'start' }); a.focus({ preventScroll: true }) }
+    place.replaceChildren(...[h('header', { class: stage ? 'b-head b-short' : 'b-head' }, h('span', { class: 'b-face', 'aria-hidden': 'true', translate: 'no' }, name ? [...name.split('.').at(-1)][0].toUpperCase() : '?'), h('div', {},
         lies && h('p', { class: 'b-false', id: 'b-false' }, lies.maker ? `It says that it is from a name like one of ours (${lies.is}). It is not signed with their key. Do not rely on it.` : 'It uses the name of one of ours, and is not signed with their key.'),
         h('p', { class: 'b-claims muted' }, !lies?.maker && !(name && from === name) && h('span', {}, `It says that it is from ${from || '?'}.`), ' ', str(D?.number, 6) && h('span', {}, str(D.version, 10) ? `Number ${str(D.number, 6)}, version ${str(D.version, 10)}.` : `Number ${str(D.number, 6)}.`), ' ', !Number.isNaN(+when) && h('span', {}, `Made on ${when.toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.`)),
         h('h1', { tabindex: '-1' }, title ? own(title) : 'Files in a picture'),
         h('p', { class: 'b-check', 'data-s': name ? 'live' : 'waits', id: 'b-who' }, name ? `Signed by ${name}: the key is in our own list. Nothing was changed.` : `Signed with a key that we do not know: ${number}. Nothing was changed since then, but we cannot say who it is. Ask the person that you think sent it.`),
         // where the slides stand above it, the question is below the first screen of a phone
-        stage && needs && h('p', { class: 'b-asks-you' }, h('button', { type: 'button', class: 'btn secondary', onclick: () => { needs.scrollIntoView({ block: 'start' }); needs.focus({ preventScroll: true }) } }, count === 1 ? '1 question for you' : `${count} questions for you`)),
+        stage && asks.length > 0 && h('p', { class: 'b-asks-you', 'data-under': asks[0] !== needs ? 'yes' : false }, h('button', { type: 'button', class: 'btn secondary', onclick: toAsk }, count === 1 ? '1 question for you' : `${count} questions for you`)),
         D && (D.status_says || D.class_says) && h('p', { class: 'muted', translate: 'no' }, [str(D.status_says, 90), str(D.class_says, 90)].filter(Boolean).join(' ')))),
-    h('div', { class: 'b-main', 'data-two': left && needs ? 'yes' : 'no' }, left, needs), rows, log,
-    h('details', { class: 'b-fold', id: 'b-files', ...(first ? { open: '' } : {}) }, h('summary', {}, files.size === 1 ? 'One file inside' : `${files.size} files inside`), all(files)), ...(N ? [N.bar] : []))
+    h('div', { class: 'b-main', 'data-two': left && needs && !stage?.full ? 'yes' : 'no' }, left, needs), rows, log,
+    h('details', { class: 'b-fold', id: 'b-files', ...(first ? { open: '' } : {}) }, h('summary', {}, files.size === 1 ? 'One file inside' : `${files.size} files inside`), inside.list), N?.bar].filter(Boolean))          // what is not there leaves nothing: replaceChildren writes null as a word
 }
 
-function needed(D, N) {
-    const needs = list(D.needs, 12); if (!needs.length) return null
-    return h('section', { class: 'b-need', id: 'b-needs', tabindex: '-1', 'aria-label': 'What is needed from you' }, h('h2', {}, 'What is needed from you'), needs.map((n, i) => h('article', {}, h('h3', { translate: 'no' }, needs.length > 1 ? `${i + 1}. ${str(n.title, 160)}` : str(n.title, 160)), n.text && h('p', { translate: 'no' }, str(n.text)), n.why && h('p', { class: 'muted' }, h('span', {}, 'The reason: '), own(str(n.why))), address(n.link, n.link_says), N.need(i + 1, idOf(n.id, `needs/${i}`), str(n.title, 160), (Array.isArray(n.options) ? n.options : []).slice(0, 5).map(o => str(o, 60)).filter(Boolean)))))
+/** A question that names a slide stands under it (stage.under), and the others in a place of their own. Its number and its id come from its place in the list, wherever it stands. */
+function needed(D, N, stage) {
+    const needs = list(D.needs, 12), here = []
+    needs.forEach((n, i) => {
+        const under = stage?.under(str(n.slide, 200)), title = needs.length > 1 ? `${i + 1}. ${str(n.title, 160)}` : str(n.title, 160)
+        const a = h('article', under ? { class: 'b-need', tabindex: '-1' } : {}, h('h3', { translate: 'no' }, title), n.text && h('p', { translate: 'no' }, str(n.text)), n.why && h('p', { class: 'muted' }, h('span', {}, 'The reason: '), own(str(n.why))), address(n.link, n.link_says), N.need(i + 1, idOf(n.id, `needs/${i}`), str(n.title, 160), (Array.isArray(n.options) ? n.options : []).slice(0, 5).map(o => str(o, 60)).filter(Boolean)))
+        if (under) under.append(a); else here.push(a)
+    })
+    return here.length > 0 && h('section', { class: 'b-need', id: 'b-needs', tabindex: '-1', 'aria-label': 'What is needed from you' }, h('h2', {}, 'What is needed from you'), here)
 }
 /** One list: what is blocked, where each thing stands, what comes next. The ids are those of inside() in tools/answers.mjs. */
 function stands(D, N) {
@@ -65,17 +74,27 @@ const NS = 'http://www.w3.org/2000/svg'
 const sign = d => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d < 0 ? 'M15 4 7 12l8 8' : 'm9 4 8 8-8 8'); s.append(p); return s }
 let keys = null
 addEventListener('keydown', e => { const p = document.getElementById('b-slides'); if (keys && p && !p.closest('[hidden]') && !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) && !e.target.closest?.('textarea, input, pre')) keys(e) })
-function slides(D, files) {
-    keys = null; const S = list(D.slides).map(s => ({ title: str(s.title, 90), bytes: files.get(str(s.file, 200)) })).map(s => ({ ...s, type: s.bytes && pictureType(s.bytes) })).filter(s => s.type); if (!S.length) return null
-    let i = 0, x0 = null; const img = h('img', { alt: '' }), at = h('span', { role: 'status' }), step = d => go(i + d), arrow = (side, says, d) => { const b = h('button', { type: 'button', class: `b-arrow ${side}`, 'aria-label': says, onclick: () => step(d) }); b.append(sign(d)); return b }
-    const back = arrow('left', 'Slide before', -1), on = arrow('right', 'Next slide', 1), stage = h('div', { class: 'b-stage', tabindex: '0', role: 'group', 'aria-label': 'The slides. The arrow keys go on and back' }, img, back, on)
-    for (const s of S) s.src = url(s.bytes, s.type)
+/** The slide first, large and on a dark stage, and nothing lies over it: the arrows, its title and the whole screen stand under it, and what belongs to it beside it (beside.mjs) or under it (its question).
+ *  The element that it gives has three things more. full: something stands beside a slide, so the stage takes the whole width. under(file): the place for a question under that slide, or undefined. turn(a): goes to the slide that a stands under. */
+function slides(D, files, reach) {
+    keys = null; const S = list(D.slides).map(s => ({ file: str(s.file, 200), title: str(s.title, 90), bytes: files.get(str(s.file, 200)), from: s })).map(s => ({ ...s, type: s.bytes && pictureType(s.bytes) })).filter(s => s.type); if (!S.length) return null
+    let i = 0, x0 = null; const img = h('img', { alt: '' }), count = h('span', {}), title = h('b', { translate: 'no' }), step = d => go(i + d)
+    const arrow = (side, words, says, d) => { const b = h('button', { type: 'button', class: `b-arrow ${side}`, 'aria-label': says, onclick: () => step(d) }), w = h('span', {}, words); b.append(...d < 0 ? [sign(d), w] : [w, sign(d)]); return b }
+    const back = arrow('left', 'Before', 'Slide before', -1), on = arrow('right', 'Next', 'Next slide', 1), stage = h('div', { class: 'b-stage', tabindex: '0', role: 'group', 'aria-label': 'The slides. The arrow keys go on and back' }, img)
+    for (const s of S) { s.src = url(s.bytes, s.type); s.beside = beside(s.from, reach) || null; s.under = h('div', { class: 'b-under' }) }
     const dots = h('div', { class: 'b-dots' }, S.map((s, n) => h('button', { type: 'button', 'aria-label': `Slide ${n + 1}: ${s.title}`, onclick: () => go(n) })))
-    const go = n => { const had = document.activeElement; i = Math.max(0, Math.min(S.length - 1, n)); img.src = S[i].src; img.alt = `Slide ${i + 1}: ${S[i].title}`; at.textContent = `${i + 1} of ${S.length}: ${S[i].title}`; back.hidden = i === 0; on.hidden = i === S.length - 1; if ((had === back || had === on) && had.hidden) stage.focus({ preventScroll: true }); [...dots.children].forEach((b, k) => b.setAttribute('aria-current', String(k === i))) }
+    const go = n => {
+        const had = document.activeElement; i = Math.max(0, Math.min(S.length - 1, n)); img.src = S[i].src; img.alt = `Slide ${i + 1}: ${S[i].title}`; count.textContent = `${i + 1} of ${S.length}`; title.textContent = S[i].title; back.hidden = i === 0; on.hidden = i === S.length - 1
+        for (const s of S) { s.under.hidden = s !== S[i]; if (s.beside) s.beside.hidden = s !== S[i] } aside.hidden = !S[i].beside
+        if ((had === back || had === on) && had.hidden) stage.focus({ preventScroll: true }); [...dots.children].forEach((b, k) => { b.setAttribute('aria-current', String(k === i)); b.toggleAttribute('data-seen', k <= i) })
+    }
     keys = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d) } }
-    stage.addEventListener('pointerdown', e => { x0 = e.target.closest('button') ? null : e.clientX }); stage.addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1) })
-    go(0)
-    return h('section', { id: 'b-slides', 'aria-label': 'The slides' }, stage, h('div', { class: 'b-beneath' }, S.length > 1 && dots, h('p', {}, at), stage.requestFullscreen && h('button', { type: 'button', class: 'b-full', onclick: () => stage.requestFullscreen().then(() => stage.focus(), () => {}) }, 'Whole screen')))
+    stage.addEventListener('pointerdown', e => { x0 = e.clientX }); stage.addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1) })
+    const show = h('div', { class: 'b-show' }), whole = show.requestFullscreen && h('button', { type: 'button', class: 'b-full', onclick: () => document.fullscreenElement ? document.exitFullscreen() : show.requestFullscreen().then(() => stage.focus(), () => {}) }, 'Whole screen')
+    show.append(stage, ...S.length > 1 ? [dots] : [], h('div', { class: 'b-beneath' }, back, h('p', { role: 'status', class: 'b-where' }, count, title), on, whole || ''))
+    if (whole) show.addEventListener('fullscreenchange', () => { whole.textContent = document.fullscreenElement ? 'Back to the page' : 'Whole screen' })
+    const full = S.some(s => s.beside), aside = h('div', { class: 'b-beside', role: 'group', 'aria-label': 'Beside this slide' }, S.map(s => s.beside)); go(0)
+    return Object.assign(h('section', { id: 'b-slides', class: 'b-deck', 'data-full': full ? 'yes' : false, 'aria-label': 'The slides' }, h('div', { class: 'b-first' }, show, S.map(s => s.under)), full && aside), { full, under: file => S.find(s => file && s.file === file)?.under, turn: a => { const n = S.findIndex(s => s.under.contains(a)); if (n >= 0) go(n) } })
 }
 
 function all(files) {
@@ -84,9 +103,12 @@ function all(files) {
         const type = pictureType(bytes), title = h('h3', { tabindex: '-1', translate: 'no' }, str(name, 200)), whole = type ? '' : new TextDecoder().decode(bytes.subarray(0, SHOW))
         here.replaceChildren(title, type ? h('img', { class: 'b-one', src: url(bytes, type), alt: str(name, 200) }) : h('div', {}, h('pre', { tabindex: '0' }, whole.replace(/[\p{Cf}]/gu, '')), bytes.length > SHOW && h('p', { class: 'muted' }, 'This is the beginning. Save it to read the rest.'))); title.focus({ preventScroll: true }); here.scrollIntoView({ block: 'nearest' })
     }
-    return [h('p', { class: 'muted' }, 'Text and pictures can be read here. Anything else is only saved: open it as carefully as a file from a mail.'), h('ul', { class: 'b-files' }, [...files].map(([name, bytes]) => {
-        const says = str(name, 200), can = pictureType(bytes) || TEXT.test(name)
+    const readable = (name, bytes) => pictureType(bytes) || TEXT.test(name)
+    const shown = [h('p', { class: 'muted' }, 'Text and pictures can be read here. Anything else is only saved: open it as carefully as a file from a mail.'), h('ul', { class: 'b-files' }, [...files].map(([name, bytes]) => {
+        const says = str(name, 200), can = readable(name, bytes)
         // saved under the name that stands here, and no other: a hidden sign could make it look like another kind of file (cl-1.security.semgrep)
         return h('li', {}, h('span', { class: 'b-name', translate: 'no' }, says), h('span', { class: 'muted' }, bytesLabel(bytes.length)), can && h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Look at ${says}`, onclick: () => see(name, bytes) }, 'Look'), h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Save it: ${says}`, onclick: () => saveAs(bytes, says.split('/').at(-1).trim() || 'file') }, 'Save it'))
     })), here]
+    /** From a slide to a file of the same picture: the fold is opened, and the file shown in it. */
+    return { list: shown, see: name => { const bytes = files.get(name); if (!bytes || !readable(name, bytes)) return false; here.closest('details').open = true; see(name, bytes); return true } }
 }

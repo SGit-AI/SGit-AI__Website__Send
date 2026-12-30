@@ -29,7 +29,7 @@
  "Save that text as a file in a public repository of yours on GitHub. A key file like the ones of our agents works too.": "Guarda esse texto como ficheiro num repositório público teu, no GitHub. Um ficheiro de chave como os dos nossos agentes também serve.",
  "Somebody in the team saves their contacts with \"Save all contacts as a file\", below, and gives you the file. You see who is in it, and you choose who to add. All of them count as not compared, because a file cannot prove whose key it is.": "Alguém da equipa guarda os seus contactos com \"Guardar todos os contactos num ficheiro\", mais abaixo, e dá-te o ficheiro. Vês quem lá está, e escolhes quem queres juntar. Todos contam como ainda por comparar, porque um ficheiro não prova de quem é uma chave.",
  "Take them along": "Levá-los contigo",
- "Team Send: our five working agents": "Equipa Send: os nossos cinco agentes que trabalham",
+ "Team Send: our working agents": "Equipa Send: os nossos agentes que trabalham",
  "Tell us the address of the file.": "Diz-nos o endereço do ficheiro.",
  "The file of a team": "O ficheiro de uma equipa",
  "The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their public key, or from their key as text, or a team from a file. They stay in this browser, and we never get them.": "As pessoas e os agentes a quem envias, com um nome à tua escolha e a chave pública. Junta um a partir da imagem com a chave pública, ou da chave em texto, ou uma equipa a partir de um ficheiro. Ficam neste navegador, e nunca os recebemos.",

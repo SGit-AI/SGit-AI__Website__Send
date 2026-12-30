@@ -183,6 +183,22 @@ const oneLine = async (page, at, name) => { for (const width of [320, 390, 520, 
     if (name && width < 560) assert.ok(await page.evaluate(() => { const a = document.querySelector('nav.site .sign'), b = a.getBoundingClientRect(); return a.dataset.letters && parseFloat(getComputedStyle(a, '::before').width) >= 28 && b.width >= 44 && b.right <= innerWidth }), `${at}: a phone shows the letters of ${name} at ${width}`)          // #665: the letters in the colour of the persona, and the name is read out
     else if (name) assert.ok(await page.evaluate(() => { const a = document.querySelector('nav.site .sign'), r = document.createRange(), t = a.querySelector('span').lastChild, b = a.getBoundingClientRect(); r.setStart(t, 0); r.setEnd(t, 3); const n = r.getBoundingClientRect(); return n.width > 5 && n.left >= b.left - 1 && n.right <= b.right + 1 && n.top >= b.top - 1 && n.bottom <= b.bottom + 1 && b.right <= innerWidth }), `${at}: one sees the name ${name} at ${width}`)
 } }
+test('Skills warns inside the Test agents link while its destination is English only (#581)', { skip: skip('list') }, async () => {
+    const { english_only } = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pt/settings.json'), 'utf8'))
+    const v = await visitor({ javaScriptEnabled: false })
+    try {
+        await v.page.goto(origin + '/pt/')
+        const agents = v.page.locator('nav.site a.sl[href="/pt/use/agents/"]')
+        assert.equal(await agents.count(), 1)
+        assert.equal(await agents.locator('.en-only').count(), 0)
+        if (!('/test-agents/' in PAGES.pages)) {
+            const link = v.page.locator('nav.site a.sl[href="/test-agents/"]')
+            assert.equal(await link.count(), 1)
+            assert.equal(await link.getAttribute('hreflang'), 'en')
+            assert.equal(await link.locator('.en-only').textContent(), english_only)
+        }
+    } finally { await v.context.close() }
+})
 test('a page with an address of its own: whole without JavaScript too, its links stay in the language, and a search engine finds both', { skip: skip('list') }, async () => {
     for (const at of WHOLE) {
         const w = await visitor({ javaScriptEnabled: false }); await w.page.goto(origin + at); const html = await w.page.content(), first = await readFile(path.join(ROOT, 'www', at.slice(3), 'index.html'), 'utf8')

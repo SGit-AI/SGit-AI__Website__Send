@@ -88,6 +88,7 @@
  "more than {}": "mais de {}",
  "you stop it": "o parares",
  "{} has changed since you chose it. Choose the files once more.": "{!} mudou depois de o escolheres. Escolhe os ficheiros outra vez.",
+ "{} is a test agent, and its key is public: everybody can read it, the chat or e-mail service that carries it too. Made-up content only. Our page opens it {}.": "{} é um agente de teste, e a sua chave é pública: toda a gente pode lê-lo, também o chat ou o e-mail que leva a imagem. Só conteúdo inventado. A nossa página abre-a {}.",
  "{} is too large. One file can have 100 MB at most.": "{!} é grande demais. Um ficheiro pode ter 100 MB, no máximo.",
  "{} is {}. One file can have {} at most.": "{!} tem {}. Um ficheiro pode ter {}, no máximo."
 }

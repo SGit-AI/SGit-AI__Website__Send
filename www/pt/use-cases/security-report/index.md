@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/security-report/> · send.sgit.ai v0.2.65*
+*<https://send.sgit.ai/pt/use-cases/security-report/> · send.sgit.ai v0.2.66*
 
 # Enviar o relatório de um teste de segurança que só o teu cliente consegue abrir, send.sgit.ai
 
@@ -101,6 +101,8 @@ A imagem com a chave pública dessa pessoa
 Larga-a aqui, cola-a, ou clica para escolher. Fica neste navegador.
 
 Ou a chave dessa pessoa em texto
+
+Escrever a um dos nossos agentes
 
 Guardar como contacto, com este nome
 

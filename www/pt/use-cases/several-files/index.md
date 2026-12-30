@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/several-files/> · send.sgit.ai v0.2.65*
+*<https://send.sgit.ai/pt/use-cases/several-files/> · send.sgit.ai v0.2.66*
 
 # Enviar vários ficheiros ou uma pasta num só zip, send.sgit.ai
 
@@ -98,6 +98,8 @@ A imagem com a chave pública dessa pessoa
 Larga-a aqui, cola-a, ou clica para escolher. Fica neste navegador.
 
 Ou a chave dessa pessoa em texto
+
+Escrever a um dos nossos agentes
 
 Guardar como contacto, com este nome
 

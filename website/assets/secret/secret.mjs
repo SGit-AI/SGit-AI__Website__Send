@@ -212,7 +212,7 @@ function drawLock() {
     const on = $('lock').checked
     say('lock-state', on ? 'ON' : 'OFF'); show($('lock-on'), on)
     $('lock-off').replaceChildren(); show($('lock-off'), !on)
-    if (!on) $('lock-off').textContent = `Anyone who gets this picture can read it, also after ${lastDay(Date.now() + Number(document.querySelector('input[name=days]:checked').value) * 864e5)}, when our pages stop opening it. Send it only where the right person alone will see it.`          // security's words, before the picture is made (Issues__Send #522 e)
+    if (!on) $('lock-off').textContent = `Anyone who gets this picture can read it, also after ${lastDay(Date.now() + Number(document.querySelector('input[name=days]:checked').value) * 864e5)}, when our pages stop opening it. Send it only where the right person alone will see it.`          // security's words, before the picture is made (Issues__Send #522 e); the chat is named under the picture, where there is room on a phone (#950), before the picture is made (Issues__Send #522 e)
 }
 function drawWords() {
     const own = tidy($('words').value)
@@ -523,7 +523,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
     show($('read-steps'), t.steps.length > 0); const pair = noun === 'pair'
     const back = $('read-next-link'); back.href = t === CARD ? '/tools/cards/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : 'Send them something back'; show($('read-next'), true)          // one next step, only once it is open (#606)
     back.onclick = () => { if (t === CARD && /^pt/.test(document.documentElement.lang)) back.href = '/pt/tools/cards/' }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
-    say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too.`)
+    say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too. So can the chat or e-mail service that carried it, unless the chat is end-to-end encrypted, and so can whoever has its backups.`)
     say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${untilWords(endsAt, when)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
 }
 function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on; showGiven() }
