@@ -22,6 +22,7 @@ import { styled } from './send-look.js'
 import { giveSteps, inChat, theirPage, sentIt, fileBox } from './after-steps.js'
 import { keepCard, makePair } from '../secret/live.mjs'
 import { pack, belongs, cardFor, TEMPLATE } from '../secret/file-card.mjs'
+import { pictureSays } from './says-picture.js'
 
 const SAYS = { example: 'Making it', making: 'Making it', long: 'There is no picture', words: 'Choose better words for the passphrase', person: 'Choose the person first', error: 'This browser changes pictures, so there is none. Use the link under "More choices"' }
 /** For the card: as a person says it, 1.8 MB or 34 MB. */
@@ -35,12 +36,14 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     await styled()
     const part = await belongs(address), touch = matchMedia('(pointer: coarse)').matches, canCopy = !!(navigator.clipboard?.write && window.ClipboardItem), size = short(file.size)
     const payload = locked.payload.length < DEMO || how.opens === 'person' && testAgent(how.to.fingerprint) ? locked.payload : null
-    let keyString = locked.keyString, way = 'one', old = false, art = () => ({ drawing: 0, mood: 0 })
+    let keyString = locked.keyString, way = 'one', old = false, art = () => ({ drawing: 0, mood: 0 }), drawn = false          // drawn: the person chose one of the drawings, in place of the picture that says what is inside (#935)
     const choiceOf = x => !x ? '' : x.opens === 'person' ? x.to.fingerprint : x.opens === 'passphrase' ? `words ${x.passphrase}` : x.opens === 'pair' ? 'pair' : 'open'
     let held = { id: choiceOf(how), keyPart: locked.keyPart, how }          // the key as it stands in the keyring now
 
     // ---------- the picture ----------
     const image = h('img', { id: 'file-card', alt: '', width: '1200', height: '1500' }), says = h('p', { class: 'live-says', id: 'file-card-says' }), did = h('p', { class: 'progress', role: 'status', id: 'give-says' })
+    let ready = false          // the lines of the picture can be ready before the page is
+    const inside = await pictureSays({ file, size, drive: address.startsWith('g.'), until, seed: part, changed: soon => { if (ready) feed(soon) } })
     const live = keepCard({ image, name: 'send-file.png', limit: 800,          // room for the record of a signed file (issue 410): sealed for one person it stays under the 1,500 bytes that survive a chat
         taken: (card, by) => { gone(); if (by === 'drag') { status(did, 'You dragged the picture out of this page.', 'ok'); given('drag') } },
         changed: (state, card) => { says.textContent = state === 'ready' ? way === 'one' ? 'Ready. This picture opens your file.' : 'Ready. This picture is the key.' : SAYS[state] ?? ''; if (state === 'ready') { chat.img.src = image.src; keep().catch(() => {}) } } })
@@ -79,7 +82,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         if (isPair()) { live.clear(); signFor(); if (!finding) feedPair(); draw(); return }
         signFor(); if (finding) return
         const two = way === 'two', name = two ? 'send-key.png' : 'send-file.png'
-        live.set({ text: pack({ where: two ? part : address, key: keyString, record }), days: 0, template: { id: TEMPLATE }, kind: { id: 'drawn', shape: 'drawn' }, artwork: art(), as: cardFor({ name, size, place, until, part: two }), ...who.now() }, { soon })          // the key picture of way B carries the record too: /open/ checks it once it has the link
+        live.set({ text: pack({ where: two ? part : address, key: keyString, record }), days: 0, template: { id: TEMPLATE }, kind: { id: 'drawn', shape: 'drawn' }, artwork: art(), as: two || drawn ? cardFor({ name, size, place, until, part: two }) : inside.card({ opens: who.how()?.opens ?? who.opens(), agent: who.now().person?.name }), ...who.now() }, { soon })          // the key picture of way B carries the record too: /open/ checks it once it has the link
         draw()
     }
     /** The keyring follows the picture. Never the bare key when a passphrase or a person was chosen, and never the words. */
@@ -145,12 +148,12 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     function draw() {
         const now = who.how(), pair = (now?.opens ?? who.opens()) === 'pair', two = way === 'two' && !pair, opens = now?.opens ?? who.opens()
         twoLink.classList.toggle('hidden', !two); handWays.classList.toggle('hidden', pair); oldLink.classList.toggle('hidden', pair); liveBox.classList.toggle('hidden', pair)
-        buttons.hidden = pair
+        buttons.hidden = pair; inside.node.hidden = two || drawn; asInside.hidden = !drawn
         intro.textContent = pair ? 'Nobody knows of it yet. Only somebody who has both pictures can open it. In one chat, two pictures protect no more than one.' : two ? 'Nobody knows of it yet. Only somebody who has both can open it.' : 'Nobody knows of it yet.'          // nobody was told: "sent" sounded as if it was done (issue 448)
         const first = canShare ? 'Share the picture' : canCopy ? 'Copy the picture' : 'Save the picture'
         if (pair) { steps.fill(1, 'Send this picture in one chat', pairPart); steps.fill(2, 'Send the key picture in another chat', pairKey, line, withIt, sentOne) }
         else if (two) { steps.fill(1, 'Send the link in one chat', twoLink); steps.fill(2, 'Send the picture in another chat', liveBox, buttons, did, line, withIt, sentOne) }
-        else { steps.fill(1, first, twoLink, liveBox, buttons, did, line); steps.fill(2, 'Paste it in your chat with them', chat.node, withIt, sentOne) }
+        else { steps.fill(1, first, twoLink, liveBox, buttons, did, line, inside.node); steps.fill(2, 'Paste it in your chat with them', chat.node, withIt, sentOne) }
         steps.fill(3, 'They open it', theirs, opensAt, turn)
         opensAt.textContent = opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'
         if (stepsFor !== idNow()) { linkAttempt++; stepsFor = idNow(); steps.to(1) } else said()
@@ -179,11 +182,11 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
             h('p', {}, h('strong', {}, 'Scan to open')), qrOf(send, whole), h('p', { class: 'muted' }, 'The QR code is the link, drawn here; nothing was sent to make it.'),
             h('p', {}, h('strong', {}, 'Only the key, as text'), ' ', h('span', { class: 'muted' }, 'for somebody who has the link without it, and cannot use a picture')), h('p', { class: 'mono', id: 'key-apart' }, held.keyPart), row(copyButton(held.keyPart, 'Copy key', 'secondary')))
     }
-    const arts = h('div', { class: 'art-picker' }), drawings = h('details', { class: 'drawings', id: 'drawings' }, h('summary', {}, 'Choose another drawing'), arts)
+    const asInside = h('p', { class: 'row-actions', hidden: true }, button('Show what is inside again', () => { drawn = false; stepsFor = ''; feed(true) }, 'secondary', { id: 'as-inside' })), arts = h('div', { class: 'art-picker' }), drawings = h('details', { class: 'drawings', id: 'drawings' }, h('summary', {}, 'Choose another drawing'), asInside, arts)
     drawings.addEventListener('toggle', async () => {
         if (!drawings.open || arts.dataset.on) return
         arts.dataset.on = 'yes'
-        try { art = (await import('../secret/drawn/pick.mjs')).mountPicker(arts); arts.addEventListener('change', () => { stepsFor = ''; feed(true) }) } catch { delete arts.dataset.on; drawings.open = false; status(did, 'The drawings did not load. The picture is good as it is.', 'error') }
+        try { art = (await import('../secret/drawn/pick.mjs')).mountPicker(arts); const chosen = () => { drawn = true; stepsFor = ''; feed(true) }; arts.addEventListener('change', chosen); arts.addEventListener('click', e => { if (!drawn && e.target.name === 'artwork') chosen() }) } catch { delete arts.dataset.on; drawings.open = false; status(did, 'The drawings did not load. The picture is good as it is.', 'error') }
     })
 
     const liveBox = h('div', { class: 'live as-picture', id: 'file-live' }, image, says)
@@ -198,7 +201,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
                 h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Change how it goes'), whoMore, handWays, h('details', { class: 'more', id: 'more-ways' }, h('summary', {}, 'Another drawing, or a link'), h('div', {}, drawings, oldLink))),
                 yours.node))
     askFirst(image, () => gave.size > 0 || old)          // the picture is on this page only, and /keys/ cannot make it again
-    feed(true); drawKept()          // now that everything is on the page: who.js looks for its box there
+    ready = true; feed(true); drawKept()          // now that everything is on the page: who.js looks for its box there
     return {
         heading, feed,
         close() { keyString = ''; live.clear(); yours.close() },

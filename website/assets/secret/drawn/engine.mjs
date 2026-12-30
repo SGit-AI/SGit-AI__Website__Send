@@ -114,7 +114,7 @@ function narrow(text, count) {
     return lines
 }
 /** Steps of 16 in each colour. Nobody sees them, and the file is much smaller. */
-function* flatten(ctx, { width, height }) {
+export function* flatten(ctx, { width, height }) {
     const all = ctx.getImageData(0, 0, width, height), { data } = all, to = Uint8ClampedArray.from({ length: 256 }, (_, v) => Math.round(v / 17) * 17)
     for (let y = 0, i = 0; y < height; y++) { if (y % 32 === 0) yield; for (const end = i + 4 * width; i < end; i += 4) { data[i] = to[data[i]]; data[i + 1] = to[data[i + 1]]; data[i + 2] = to[data[i + 2]] } }
     ctx.putImageData(all, 0, 0)
