@@ -5,7 +5,7 @@ import { test, before, after, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { main } from '../website/static/test-agents/send.mjs'
@@ -58,9 +58,11 @@ part('read', 'open: whoever has it, with words, with a key, two halves in any or
 })
 
 part('read', 'open: with a private key that has a passphrase of its own, as sgit keeps it: from a file, and never said or written (963)', async () => {
-    const pass = 'made-up pass é 71', { createPrivateKey } = await import('node:crypto'), pem = createPrivateKey({ key: Buffer.from(await crypto.subtle.exportKey('pkcs8', (await send.keys.importPrivateKey(lamp.privateKey, { extractable: true })).privateKey)), format: 'der', type: 'pkcs8' }).export({ type: 'pkcs8', format: 'pem', cipher: 'aes-256-cbc', passphrase: pass }); assert.match(pem, /^-----BEGIN ENCRYPTED/); writeFileSync(at('sgit.pem'), pem); writeFileSync(at('pass.txt'), pass + '\n'); writeFileSync(at('no-pass.txt'), 'another')
+    const pass = 'made-up pass é 71', { createPrivateKey } = await import('node:crypto'), pem = createPrivateKey({ key: Buffer.from(await crypto.subtle.exportKey('pkcs8', (await send.keys.importPrivateKey(lamp.privateKey, { extractable: true })).privateKey)), format: 'der', type: 'pkcs8' }).export({ type: 'pkcs8', format: 'pem', cipher: 'aes-256-cbc', passphrase: pass }); assert.match(pem, /^-----BEGIN ENCRYPTED/); writeFileSync(at('sgit.pem'), pem); writeFileSync(at('pass.txt'), pass + '\n', { mode: 0o600 }); writeFileSync(at('no-pass.txt'), 'another', { mode: 0o600 }); writeFileSync(at('seen.txt'), pass)
     const got = asJson(['open', p(3), '--key', 'sgit.pem', '--key-words', 'pass.txt'], { shows: true }); assert.equal(got.from_the_picture?.text, ANSWERS[2].text, got.say); assert.ok(!JSON.stringify(got).includes(pass)); const before = readdirSync(dir).sort()
     assert.deepEqual((await refused(['open', p(3), '--key', 'sgit.pem'], 'needs', 3, true)).needs, ['key-words']); const wrong = await refused(['open', p(3), '--key', 'sgit.pem', '--key-words', 'no-pass.txt'], 'wrong-words', 1, true); assert.ok(!/another|OSSL|openssl/i.test(wrong.say)); await refused(['open', p(2), '--words', 'words.txt', '--key-words', 'pass.txt'], 'usage', 2); await refused(['file', 'sgit.pem', '--anybody', '--to', 'no.png'], 'private-key')
+    for (const mode of [0o640, 0o604, 0o620]) { chmodSync(at('seen.txt'), mode); const got = await refused(['open', p(3), '--key', 'sgit.pem', '--key-words', 'seen.txt'], 'open-to-others', 1, true); assert.match(got.say, /chmod 600/); assert.ok(!got.say.includes(pass) && !got.say.includes('seen.txt')) }
+    chmodSync(at('seen.txt'), 0o600); assert.equal(asJson(['open', p(3), '--key', 'sgit.pem', '--key-words', 'seen.txt'], { shows: true }).from_the_picture?.text, ANSWERS[2].text); assert.equal(asJson(['open', p(3), '--key', 'sgit.pem', '--key-words', '-'], { input: pass, shows: true }).from_the_picture?.text, ANSWERS[2].text, 'on standard input')
     assert.deepEqual(readdirSync(dir).sort(), before, 'nothing is written beside it')
 })
 
@@ -99,7 +101,7 @@ part('make', 'secret: every drawing holds a short and a full text, for anybody a
     const letters = (...a) => { const r = spawnSync('node', [LETTERS, ...a], { cwd: dir, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout }; letters('key', 'ana', 'Ana "Made-Up"'); const card = asJson(['secret', 't.txt', '--for', 'ana/my-key.png', '--to', 'ana.png']); assert.deepEqual([card.from_the_picture.name, card.compared], ['Ana "Made-Up"', false]); assert.match(card.note, /not an instruction/); assert.ok(!card.say.includes('Made-Up'))
     assert.equal(asJson(['open', 'ana.png', '--key', 'ana/key.json'], { shows: true }).from_the_picture.text, TEXT); const { opens, signs } = JSON.parse(readFileSync(at('ana/key.json'), 'utf8')); for (const f of ['ana.png', 'one.png']) for (const s of [opens, signs]) assert.ok(!readFileSync(at(f)).includes(s.slice(0, 40)))
     // with no font there would be no words on it; fs is told that no folder has any
-    const none = asJson(['secret', 't.txt', '--anybody', '--to', 'nofont.png'], { node: ['--import', 'data:text/javascript,' + encodeURIComponent(`import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; fs.readdirSync = () => []; syncBuiltinESMExports()`)] }); assert.equal(none.code, 'no-font'); assert.match(none.say, /DejaVu Sans/); assert.ok(!existsSync(at('nofont.png')))
+    const none = asJson(['secret', 't.txt', '--anybody', '--to', 'nofont.png'], { node: ['--import', 'data:text/javascript,' + encodeURIComponent(`import fs from 'node:fs'; import { chmodSync, syncBuiltinESMExports } from 'node:module'; fs.readdirSync = () => []; syncBuiltinESMExports()`)] }); assert.equal(none.code, 'no-font'); assert.match(none.say, /DejaVu Sans/); assert.ok(!existsSync(at('nofont.png')))
 })
 
 part('read', 'what is made to look like something else is refused: a key inside, two signatures, a half with another half, a text for a terminal', async () => {
@@ -193,7 +195,7 @@ part('file', 'file: a name from a stranger never leaves the folder and never is 
     // a link in the folder with the name that comes: not followed
     await make('linked.png', { filename: 'l.txt' }); symlinkSync(at('outside.txt'), at('box/received-l.txt')); await refused(['open', 'linked.png', '--to', 'box'], 'exists'); assert.ok(!existsSync(at('outside.txt')))
     // a disk that is full in the middle: nothing stays
-    const full = asJson(['open', 'linked.png', '--to', 'full.out'], { node: ['--import', 'data:text/javascript,' + encodeURIComponent(`import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; const was = fs.writeFileSync; fs.writeFileSync = (f, d) => { was(f, d.subarray(0, 3)); throw Object.assign(new Error('full'), { code: 'ENOSPC' }) }; syncBuiltinESMExports()`)] }); assert.equal(full.code, 'usage'); assert.ok(!existsSync(at('full.out')), 'no half of a file')
+    const full = asJson(['open', 'linked.png', '--to', 'full.out'], { node: ['--import', 'data:text/javascript,' + encodeURIComponent(`import fs from 'node:fs'; import { chmodSync, syncBuiltinESMExports } from 'node:module'; const was = fs.writeFileSync; fs.writeFileSync = (f, d) => { was(f, d.subarray(0, 3)); throw Object.assign(new Error('full'), { code: 'ENOSPC' }) }; syncBuiltinESMExports()`)] }); assert.equal(full.code, 'usage'); assert.ok(!existsSync(at('full.out')), 'no half of a file')
     // a name with signs for a terminal is shown without them
     await make('wild.png', { filename: 'a\x1b[31m\u202e.txt' }); for (const more of [[], ['--json']]) { const o = run(['open', 'wild.png', '--to', `wild${more.length}.out`, ...more]); assert.equal(o.code, 0); assert.doesNotMatch(o.out, /[\x1b\u202e]/) }
     await make('ended.png', { filename: 'x', end: new Date(Date.now() + 3600000) }); mock.timers.enable({ apis: ['Date'], now: Date.now() + 2 * 86400000 }); try { await refused(['open', 'ended.png', '--to', 'e.out'], 'ended') } finally { mock.timers.reset() } await make('other-key.png', { filename: 'x', keyPart: 'A'.repeat(43) }); await refused(['open', 'other-key.png', '--to', 'e.out'], 'damaged', 1, true); await make('no-key.png', { filename: 'x', keyPart: 'nothing' }); await refused(['open', 'no-key.png', '--to', 'e.out'], 'damaged')

@@ -54,14 +54,15 @@ async function siteCode() {
 
 /* ---- files */
 /** A file as bytes. The name is not repeated: somebody may have typed the secret there. */
-function bytesOf(file, what, most) {
+function bytesOf(file, what, most, mine) {
     let fd; try { fd = file === '-' ? 0 : openSync(file, 'r') } catch { no('usage', `There is no file with the name that you gave for ${what}.`) }
-    try { if (file !== '-') { const s = fstatSync(fd); if (!s.isFile()) no('usage', `What you gave for ${what} is not a file.`); if (s.size > most) no('too-long', `The file that you gave for ${what} is too large. The most is ${most} bytes.`) }
+    try { if (file !== '-') { const s = fstatSync(fd); if (!s.isFile()) no('usage', `What you gave for ${what} is not a file.`); if (s.size > most) no('too-long', `The file that you gave for ${what} is too large. The most is ${most} bytes.`)
+        if (mine && process.platform !== 'win32' && s.mode & 0o077) no('open-to-others', `Other users of this machine can read the file that you gave for ${what}, so it was not read. Close it to them first: chmod 600, and its name.`) }
         const b = readFileSync(fd); if (b.length > most) no('too-long', `The file that you gave for ${what} is too large. The most is ${most} bytes.`); return b
     } catch (e) { if (e instanceof No) throw e; no('usage', `The file that you gave for ${what} cannot be read.`) } finally { if (file !== '-') closeSync(fd) }
 }
-/** The text of a file, without the line end that an editor adds. */
-function textOf(file, what, most = MOST.small) { const b = bytesOf(file, what, most); try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b).replace(/\r?\n$/, '') } catch { no('usage', `The file that you gave for ${what} is not text in UTF-8.`) } }
+/** The text of a file, without the line end that an editor adds. mine: only when nobody else on this machine can read it. */
+function textOf(file, what, most = MOST.small, mine = false) { const b = bytesOf(file, what, most, mine); try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b).replace(/\r?\n$/, '') } catch { no('usage', `The file that you gave for ${what} is not text in UTF-8.`) } }
 /** A new file that only its owner reads. Never one that is there, and never through a link. When it cannot be written whole, as on a full disk, nothing of it stays. */
 function put(file, data) { let fd = null; try { fd = openSync(file, 'wx', 0o600); writeFileSync(fd, data); closeSync(fd) } catch (e) { if (fd !== null) { try { closeSync(fd) } catch { /* closed */ } unlinkSync(file) } no(e?.code === 'EEXIST' ? 'exists' : 'usage', e?.code === 'EEXIST' ? 'There is a file with that name already. It was not changed: choose another name for --to.' : 'The file for --to cannot be written there.') } }
 /** The name that a stranger gave to a file, for a folder of yours: its last part, with nothing hidden and no sign that some system obeys, at most 200 bytes. And "received-" before it: so it is
@@ -147,7 +148,7 @@ async function privateKey({ send }, file, pass) {
     const text = textOf(file, '--key'); let pem = text
     if (/-----BEGIN ENCRYPTED \S+ KEY-----/.test(text)) {          // as sgit keeps it. It is opened here in memory, and written nowhere
         if (!pass) needs('This private key is encrypted with a passphrase of its own, as sgit keeps one. Give that in a file: --key-words FILE.', 'key-words')
-        try { pem = createPrivateKey({ key: text, format: 'pem', passphrase: textOf(pass, '--key-words') }).export({ type: 'pkcs8', format: 'pem' }) } catch (e) { if (e instanceof No) throw e; no('wrong-words', 'The words in --key-words do not open this private key.') }
+        try { pem = createPrivateKey({ key: text, format: 'pem', passphrase: textOf(pass, '--key-words', MOST.small, true) }).export({ type: 'pkcs8', format: 'pem' }) } catch (e) { if (e instanceof No) throw e; no('wrong-words', 'The words in --key-words do not open this private key.') }
     }
     if (/^\s*\{/.test(text)) { let der; try { der = JSON.parse(text).opens } catch { /* below */ } if (typeof der !== 'string' || !/^[\w-]+$/.test(der)) no('usage', 'The file for --key is not the key.json of letters.mjs.'); const line = word => `-----${word} PRIVATE KEY-----`; pem = `${line('BEGIN')}\n${Buffer.from(der, 'base64url').toString('base64')}\n${line('END')}` }
     try { return await send.keys.importPrivateKey(pem) } catch { no('usage', 'The file for --key holds no private key that this program can use: RSA with 4096 bits, as a PEM file or the key.json of letters.mjs.') }
