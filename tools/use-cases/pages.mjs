@@ -82,7 +82,7 @@ function page(c) {
   let n = 0;                                                    // every second part has the other ground
   return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
 <section class="h-stage u-top${product.wide ? ' u-wide' : ''}">${hills}<div class="h-wrap">
-<div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}<p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
+<div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}<p class="u-free">${esc(g.free).replace(/^Free\*/, STAR)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
 <div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="try">
 ${product.html(g, c.id)}
 </div>
@@ -101,11 +101,13 @@ ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head">
 <script type="module" src="${product.script}"></script>
 ${product.last ? `<script type="module" src="${product.last}"></script>\n` : ''}`.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
 }
+/** Where sending lowers the number at the top (Issues__Send #82), "Free*" leads to what that means. */
+const STAR = '<a href="/use/credit/">Free*</a>';
 function index() {
-  const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : 'With an access key'}</i></a></li>`;
+  const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? c.page?.free?.startsWith('Free*') ? 'Free*' : 'Free' : 'With an access key'}</i></a></li>`;
   return `---\ntitle: Use cases\ndescription: What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.\n${LOOK}head: ${CSS}\n---\n${DEFS}
 <section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h1>What do you want to do?</h1><p class="h-lead">Choose one, and do it in your browser. {{free:For a vault, for a larger file through our server, and for an agent that sends you need <a href="/use/pricing/#get-a-key">an access key</a>. Free, for {life}: one small file through our server, while there are free ones left. Everything else is free too.||To send a file through our server you need <a href="/use/pricing/#get-a-key">an access key</a>. Everything else is free.}}</p></div>
-${groups.map((g) => `<div class="u-group"><h2 id="for-${g.id}">${esc(g.title)}</h2><ul class="u-cards">\n${cases.filter((c) => c.group === g.id).map(item).join('\n')}</ul></div>`).join('\n')}</div></section>\n`;
+${groups.map((g) => `<div class="u-group"><h2 id="for-${g.id}">${esc(g.title)}</h2><ul class="u-cards">\n${cases.filter((c) => c.group === g.id).map(item).join('\n')}</ul>${g.id === 'file' ? '<p class="muted"><a href="/use/credit/">*Use it for free. If it is worth something to you, pay for it.</a></p>' : ''}</div>`).join('\n')}</div></section>\n`;
 }
 
 const want = { 'website/pages/use-cases/index.html': index() }, wrong = [], check = process.argv.includes('--check');

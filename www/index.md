@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -334,7 +334,7 @@ The code is open. Take it, change it and offer it to your customers. You pay us 
 
 ## Sending and opening are free
 
-The person who gets a file does not pay, and does not sign up.
+Use it for free. If it is worth something to you, pay for it: [the number at the top](/use/credit/) says how. The person who gets a file does not pay, and does not sign up.
 
 ### Open a file
 **Free**

@@ -42,6 +42,13 @@
           "evidence": "`assets/app/first-persona.mjs`, `tests/test_first_persona.mjs`, `tests/test_login.mjs` in Chromium; no real phone was tried (Issues__Send #843, #865)"
         },
         {
+          "feature": "The number at the top: everybody starts with £5.00, and a file or a password that is sent takes a little off. It is kept in this browser only, nothing stops at zero, and nobody checks it. The page behind it, `/use/credit/`, says what was counted and what things cost; a payment comes back to a page that adds £5.00 once",
+          "status": "trial",
+          "since": "v0.2.59",
+          "counted": "no: the number is for the person alone, and the counting of the site never reads it; the page that a payment comes back to counts nothing at all",
+          "evidence": "`assets/app/credit.mjs`, `assets/app/credit-thanks.mjs`, `tests/test_credit.mjs` in Chromium; no real payment was tried (Issues__Send #82)"
+        },
+        {
           "id": "home-box",
           "feature": "The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box",
           "status": "trial",

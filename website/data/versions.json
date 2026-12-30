@@ -7,8 +7,16 @@
   },
   "versions": [
     {
+      "version": "v0.2.59",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "The number at the top: use it for free, and pay if it is worth something to you",
+      "notes": "Everybody starts with £5.00, and each thing that is sent takes a little off: a file 5p, a password or a short text 2p (issue 82). Cards, letters, tools and opening what you got are always free. Nothing stops at zero. The page behind the number says what was counted, and one press takes a line off (issue 82). The number is kept in this browser only, and nobody checks it. Paying is not open yet; the page that a payment comes back to is there, and adds £5.00 once for each payment (issue 82). Pages where sending takes something off say Free with a star, and what the star means (issue 82)."
+    },
+    {
       "version": "v0.2.58",
       "date": "2026-12-30",
+      "released": "2026-12-30T09:52Z",
       "kind": "fix",
       "title": "Your key from before stays the one that opens your letters",
       "notes": "In v0.2.57 the page of the persona offered to bring in what this browser has from before. The contacts came, and one's own key did not, so letters to that key were refused until one signed out. A browser that has a key of its own from before is not led there any more (issue 843). Where a letter, a message or a file is for that key and one is in a persona, the page says so, and how to open it (issues 843 and 605). Nothing was lost."

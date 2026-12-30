@@ -6,13 +6,13 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 # Prices
 
 - **Opening is free.** You need no account and no access key.
-- **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
+- **Sending a secret is [free*](/use/credit/),** in [a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
 {{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
-- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is free,** up to 20 MB: no account, no server.
-- **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
+- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is [free*](/use/credit/),** up to 20 MB: no account, no server.
+- **Sending a file through your own Google Drive is [free*](/use/credit/),** up to 100 MB: no access key.
 - **Sending a file under 4 MB through our server needs an access key.**}}
 
-<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Send something now, free</a></p>
+<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Send something, free*</a></p>
 
 ## How to get an access key {#get-a-key}
 
@@ -21,6 +21,10 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 We make each access key by hand, so it does not come at once. Do not tell us what is in your file. When you have your access key, put it in [Settings](/settings/). It can come as a picture: then choose the picture there, or on [Send](/send/).
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
+
+## Free* {#free}
+
+Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
 
 ## Without us {#today}
 
