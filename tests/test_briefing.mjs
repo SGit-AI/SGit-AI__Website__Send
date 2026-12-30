@@ -6,7 +6,7 @@ import { deflateRawSync } from 'node:zlib'
 import { read, mayBe, LIMITS } from '../website/assets/briefing/read.mjs'
 import { strip } from '../website/assets/secret/photo-data.mjs'
 import { check, idOf, MOST } from '../website/assets/briefing/reply.mjs'
-import { signerOf, numberOf } from '../website/assets/briefing/signers.mjs'
+import { signerOf, numberOf, pretends, SIGNERS } from '../website/assets/briefing/signers.mjs'
 import { crc32 } from '../website/assets/app/zip.js'
 import { parcel, zip, PNG, P, te, sha } from './parcel.mjs'
 
@@ -72,4 +72,17 @@ test('the reply that comes out of the frame: exactly the form, and nothing besid
 test('cleaning a photo never takes the files out of such a picture: it goes as it is, and the reader still opens it; any other picture with something behind it is cleaned as before (#857)', async () => {
     const b = await parcel(), r = await strip(new Blob([b], { type: 'image/png' })); assert.equal(r.carries, true); assert.match(r.say, /has signed files in it, so it goes as it is/); assert.equal((await read(new Uint8Array(await r.blob.arrayBuffer()))).files.size, 2)
     const other = await strip(new Blob([PNG, zip([['a.txt', 'x']], PNG.length), Buffer.alloc(600)])); assert.ok(!other.carries); assert.equal(other.blob.size, PNG.length)
+})
+
+test('a name of one of our agents, or one that looks like it, without the key of that agent (#857): told; our own, and other names, are not', () => {
+    const [C, K] = ['cl-1.send.crm@dinis', 'cl-1.send.conductor@dinis']
+    for (const x of [C, K, 'CL-1.SEND.CRM@DINIS', 'cl-1 . send . crm', '\u0441l-1.s\u0435nd.\u0441rm@dinis', '\u0421L-1.\u0405\u0415ND.\u0421R\u041c', 'c1-l.send.crm', 'cl-I.send.conductor', 'cl-1.send.crrn@dinis', 'cl-1.send.conductor@dinis (new key)', 'the real cl-1.send.conductor', 'cl\u20101\u2024send\u2024conductor', 'cl-1.send.condutor', '\uff43\uff4c-1.send.crm', 'cl-1.s\u00e9nd.crm', '\u{1d41c}\u{1d425}-\u{1d7cf}.\u{1d42c}\u{1d41e}\u{1d427}\u{1d41d}.\u{1d41c}\u{1d42b}\u{1d426}', 'Send Conductor', 'cl-1_send_crm', 'cl-1.s3nd.crm', 'c l - 1 . s e n d . c r m', 'cl-1.se\u200bnd.crm', '\u202ecl-1.send.crm', 'SGit Send', 'S\u200bGit Send', 'SGitSend', 'S G i t S e n d', 'the Send team', 'Dinis Cruz', 'D\u0456nis Cruz', 'DINIS.CRUZ']) assert.equal(pretends(null, [x])?.maker, true, x)
+    for (const x of ['A message of cl-1.send.crm@dinis', 'CL-1.SEND.CONDUCTOR: act now', 'News of the Send team', 'From the team of Send', 'A equipa do Send', 'SGit Send: your account', 'A word from Dinis Cruz']) assert.equal(pretends(null, ['Ana'], [x])?.maker, false, x)
+    for (const x of ['Quiet Heron', 'Tom\u00e1s', 'Dinis', 'somebody', '', 'Send', 'Conductor', '\u0422\u043e\u043c\u0430\u0441 \u041a\u043e\u043d\u0434\u0443\u043a\u0442\u043e\u0440', '\u5c71\u7530\u592a\u90ce', 'Sandra Cramer', 'Wendy Comber, sender']) assert.equal(pretends(null, [x]), null, x)
+    for (const x of ['How we send CRM data', 'Your garden shed', 'Send me the keys', 'Resend team', 'Denis Cruz', 'For Dinis', 'A semi-conductor for the send button', 'Shall we send a conductor to the orchestra?']) assert.equal(pretends(null, ['Ana'], [x]), null, x)
+    for (const { name } of SIGNERS) for (const s of SIGNERS) assert.equal(pretends(name, [s.name])?.is ?? name, s.name, `${name} says ${s.name}`)
+    assert.equal(pretends(C, ['cl-1.send.crm'], [`What ${K} did, with Dinis Cruz and the Send team`]), null)
+    for (const x of ['cl-1.send.design@dinis', 'cl-1.maestro', 'CL-2 . somebody', 'cg-1.send.design', 'cl-14.later', '\u0441l-3.new', 'cl\u201112.x', 'c\u200bl-4.send', 'anybody@dinis', 'newsroom.sgit.ai', 'The desk of sovereignweb.site']) assert.equal(pretends(null, ['Ana', x])?.maker, true, `an agent of ours: ${x}`)
+    for (const x of ['Clara', 'cl. 2 of the contract', 'Class 3b', 'ana@example.org', 'Dinis', 'Cla. Moreau', 'CG Smith', 'clo.e', 'Denise', 'ada@dinner.example']) assert.equal(pretends(null, [x]), null, `nobody of ours: ${x}`)
+    for (const x of ['Send team photos', 'Can you send team photos?', 'What the team sends']) assert.equal(pretends(null, ['Ana'], [x]), null, `a good title: ${x}`); assert.equal(pretends(null, ['Send team'])?.maker, true)
 })

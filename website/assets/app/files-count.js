@@ -2,7 +2,6 @@
  * events that stand apart (cl-1.security.semgrep): each through SGObs.alone() with no page view number and no visitor, each at its own random moment.
  * Only words from the fixed lists below go out. Never a name, an ending, an exact size, a link or a key: the type is found here, in this browser,
  * from the kind that the browser gives the file or from its ending, and only the one word leaves. */
-import { count, sizeBand } from '../obs/count.js'
 
 // four events about the files that were sent, each on its own, so that none can be joined to another or to a visit (cl-1.security.semgrep):
 // SGObs.alone() (sg-obs v1.7) gives each its own random number, and no visitor. Only the words of these lists go out. countSent() below sends them.
@@ -71,10 +70,10 @@ export const WAIT = { least: 1000, spread: 7000 }
 /**
  * After a send that went. files: the files that the person chose (their number counts, at most MOST_FILES). bytes: the size of what went, all
  * together. way: direct, parts, drive, picture or several. kind: the type, when it is not theirs (a zip of them is an archive).
- * With an sg-obs that has no alone() yet, as before: one step with its size band, and nothing for a picture.
+ * With an sg-obs that has no alone(), nothing: a file step never goes beside a visitor number, not even from an older client.
  */
 export function countSent({ files, bytes, way, kind }) {
-    if (!alone()) return way === 'picture' ? false : count('file.sent', sizeBand(bytes))
+    if (!alone()) return false
     const list = files?.length ? files : [], n = Math.max(1, Math.min(list.length, MOST_FILES)), type = kind ?? (list.length ? kindOfAll(list) : 'other')
     const notes = [...Array.from({ length: n }, () => ['file.sent']), ['file.size', sizeStep(bytes)], ['file.type', type], ['file.way', way]]
     for (const [name, value] of notes) setTimeout(() => apart(name, value), WAIT.least + Math.random() * WAIT.spread)

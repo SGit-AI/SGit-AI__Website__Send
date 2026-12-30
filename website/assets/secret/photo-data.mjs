@@ -75,8 +75,8 @@ export async function strip(blob) {
 }
 /** Several signed files stand behind such a picture (#857, ../briefing/read.mjs): a ZIP that names parcel/1.json. Taking anything off would lose the files and break the
  *  signature, and nobody would see it until the picture is opened. So it goes as it is, and each place that cleans says so. */
-export const CARRIES = 'This picture has signed files in it, so it goes as it is. Taking anything off it would lose them.'
-async function carries(blob) {
+export const CARRIES = 'This picture has signed files in it, so it goes as it is, with any notes of place or device that are in it. Taking anything off it would lose the files.'
+export async function carries(blob) {
     const latin = async n => new TextDecoder('latin1').decode(await blob.slice(-n).arrayBuffer())
     return blob.size > 500 && /PK\x05\x06[^]{18}$/.test(await latin(22)) && (await latin(65536)).includes('parcel/1.json')
 }
