@@ -2,7 +2,7 @@
 
 > Send a guest your Wi-Fi password as a picture. They open it on their phone, and copy the password. It is encrypted in your browser. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -75,7 +75,7 @@ Not with Send. Once they have read the password, they know it. Change the Wi-Fi 
 
 ## What next?
 
-[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, and only they can open it.](/use-cases/for-one-person/)
+[*The next use case***Send a dinner invitation**A card for the chat. Open the picture to find out when and where.](/use-cases/send-an-invitation/)
 
 - **More choices**
 1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures.

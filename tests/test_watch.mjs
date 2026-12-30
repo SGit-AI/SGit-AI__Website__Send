@@ -1,4 +1,4 @@
-/* test_watch.mjs: /use-cases/send-a-film/, /use-cases/send-pictures/ and /use-cases/send-something-to-read/ (Issues__Send #303, #611). Each job from its page alone, up to what the friend sees. SHOTS and AXE as in browser.mjs.
+/* test_watch.mjs: /use-cases/send-a-film/, /use-cases/send-pictures/, /use-cases/send-something-to-read/ and /use-cases/send-a-quote/ (Issues__Send #303, #611, #888). Each job from its page alone, up to what the friend sees. SHOTS and AXE as in browser.mjs.
  *
  *   node --test tests/test_watch.mjs */
 import { describe, test, before, after } from 'node:test'
@@ -45,6 +45,12 @@ describe('something to watch', { concurrency: 2 }, () => {
             const v = await visitor({ viewport: { width, height: 844 } }), { page } = v; await go(page, '/use-cases/send-pictures/'); await page.waitForSelector('#drop', { timeout: WAIT }); await look(page, `pictures-${width}`); await fits(page, 'pictures')
             const png = await send(page, await photos(page, 4), `pictures-${width}`); assert.deepEqual(v.faults, []); await v.context.close()
             const b = await open(png); await b.page.waitForSelector('#zip-pictures:not([hidden]) img', { timeout: WAIT }); await b.page.waitForFunction(() => document.querySelectorAll('#zip-pictures img').length === 4, null, { timeout: WAIT }); await look(b.page, `pictures-seen-${width}`); assert.deepEqual(b.faults, []); await b.context.close()
+        })
+        test(`${width} px: a price and two photos go from their page into one picture, and the customer sees all of them, the price first and its words; a PDF is only in the list`, async () => {
+            const v = await visitor({ viewport: { width, height: 844 } }), { page } = v, seen = []; page.on('response', r => { if (/quote-opened/.test(r.url())) seen.push(r.status()) }); await go(page, '/use-cases/send-a-quote/'); await page.waitForSelector('#drop', { timeout: WAIT }); await look(page, `quote-${width}`); await fits(page, 'a quote')
+            assert.match(await page.innerText('#try'), /Choose all of them at once[^]*Up to 20 MB[^]*as a document/); await page.setInputFiles('#file', await photos(page, 1)); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); assert.ok(await page.isChecked('input[name=via][value=picture]'), 'the page says no account, so the picture is chosen first here'); await go(page, '/use-cases/send-a-quote/'); await page.waitForSelector('#drop', { timeout: WAIT }); assert.match(await page.innerText('.u-does'), /no button for a yes[^]*not a signature/); await page.locator('.u-seen img').scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelector('.u-seen img').naturalWidth > 0, null, { timeout: WAIT }); assert.ok(seen.every(x => x < 400)); assert.ok(await page.evaluate(() => { const i = document.querySelector('.u-seen img'); return Math.abs(i.naturalWidth / i.naturalHeight - i.getAttribute('width') / i.getAttribute('height')) < .01 }), 'the page keeps the right place for the picture')
+            const png = await send(page, [...await photos(page, 2), { name: '1-price.txt', mimeType: 'text/plain', buffer: Buffer.from('A new kitchen: 7,200, and we begin in May') }, { name: 'terms.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\nmade up\n%%EOF') }], `quote-${width}`); assert.deepEqual(v.faults, []); await v.context.close()
+            const b = await open(png); await b.page.waitForFunction(() => /A new kitchen: 7,200[^]*harbour-1\.jpg[^]*harbour-2\.jpg[^]*terms\.pdf/.test(document.querySelector('#open-box').innerText), null, { timeout: WAIT }); await look(b.page, `quote-seen-${width}`); await fits(b.page, 'the quote, opened'); assert.deepEqual(b.faults, []); await b.context.close()
         })
     }
 })

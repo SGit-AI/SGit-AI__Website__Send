@@ -223,6 +223,83 @@
      ["Can I stop them using the Wi-Fi later?", "Not with Send. Once they have read the password, they know it. Change the Wi-Fi password when you want that."]
     ],
     "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures."],
+    "next": "send-an-invitation"
+   }
+  },
+  {
+   "id": "send-an-invitation",
+   "group": "secret",
+   "entry": [
+    "tool-cards"
+   ],
+   "free": true,
+   "name": "Send a dinner invitation",
+   "text": "A card for the chat. Open the picture to find out when and where.",
+   "page": {
+    "title": "Invite friends to dinner with a picture",
+    "description": "Make a dinner invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.",
+    "h1": "Send a dinner invitation",
+    "product": "invitation",
+    "lead": "Your guests see the title in the chat. They open the picture to read the time and address.",
+    "free": "Anyone with this picture can read the invitation, including the chat service. No account needed.",
+    "sample": [
+     "Dinner on Saturday",
+     "Saturday at 7 pm. 8 Moonbeam Lane, Cloud Town. Ring the blue bell."
+    ],
+    "note": "Replace the example before you send the picture. Check the line that goes with it too.",
+    "steps_title": "From the kitchen to the chat",
+    "steps": [
+     [
+      "Write the invitation",
+      "Leave “My own words” selected. Give the card a short title. Put the time, address and directions in the message.",
+      "a table set for dinner"
+     ],
+     [
+      "Read it as a guest",
+      "Choose “Open it as your friend will”. Check the message in the new tab, then come back here.",
+      "a card with a ring around a planet"
+     ],
+     [
+      "Put the card in the chat",
+      "Choose “Save the picture”. Attach the saved image as a file or document to keep the drawing intact. Send the line with it.",
+      "an invitation travelling to a guest"
+     ]
+    ],
+    "other_title": "Your guest opens the invitation",
+    "other_lead": "The card above is ready to try. The example below shows what to send with it.",
+    "chat": {
+     "picture": "invitation",
+     "message": "Come to dinner! Save this picture and open it here https://send.sgit.ai/open/"
+    },
+    "does": [
+     [
+      "Save the original",
+      "Download the attachment from the chat. A screenshot may lose the message."
+     ],
+     [
+      "Choose the saved picture",
+      "Follow the link above. On a phone, choose the image from your files. On a computer, you can drag it onto the page."
+     ],
+     [
+      "Read the dinner plans",
+      "Saturday at 7 pm. 8 Moonbeam Lane, Cloud Town. Ring the blue bell."
+     ]
+    ],
+    "questions": [
+     [
+      "Where should I put the door code?",
+      "Only include it in the message if everyone with a copy may know it. Otherwise leave it out and send it separately to each guest with their public key."
+     ],
+     [
+      "Can a guest forward the invitation?",
+      "Yes. The card carries everything needed to read it. Anyone who gets a copy can open it."
+     ]
+    ],
+    "more": [
+     "/tools/cards/",
+     "Make another kind of card",
+     "Try a birthday greeting or a thank you."
+    ],
     "next": "for-one-person"
    }
   },
@@ -706,6 +783,32 @@
      "Open an example",
      "See how a folder opens before sending your own."
     ],
+    "next": "send-a-quote"
+   }
+  },
+  {
+   "id": "send-a-quote", "group": "file", "entry": ["send-file", "folder-zip"], "free": true, "name": "Send a quote with photos", "text": "The price and the photos stay together. The customer opens one picture and sees them side by side.",
+   "page": {
+    "title": "Send a quote with photos in one picture",
+    "description": "Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.",
+    "h1": "Send a quote, with photos",
+    "when": "A chat makes photos smaller, and they get lost between the messages. Here the price and the photos stay together, in full quality. For one photo, the chat alone is enough.",
+    "lead": "The price and the photos go into one picture. Your customer opens it and sees all of them.",
+    "free": "Free. No account, for you or for them.",
+    "product": "file",
+    "way": "picture",
+    "box": "Choose the price and the photos",
+    "sizes": [["Choose all of them at once.", "The price can be a photo or a screenshot of your quote."], ["Up to 20 MB, all together:", "in a picture, with no account. In the chat, attach it as a document. Sent as a photo, what is inside is lost."], ["Up to 100 MB, all together:", "in your own Google Drive. You sign in with Google."]],
+    "note": "Whoever has the picture can open it, and the chat service could too. For one customer alone, choose one person under More choices.",
+    "steps_title": "What happens",
+    "steps": [["You choose the price and the photos", "Write the price as you always do, and take a photo or a screenshot of it. Then choose it together with your photos.", "a page with a price, and two photos"], ["You get one picture", "Your browser encrypts them together. Save the picture, and attach it in the chat as a document.", "one picture made of them, in a message with a paper clip"], ["They see the price and the photos", "Side by side on our page. They press one to see it large, and save one or all.", "a screen with the price beside the photos"]],
+    "other_title": "What your customer does",
+    "other_lead": "They get your picture, and a line such as this one.",
+    "chat": {"picture": "file", "message": "Here is the quote for your kitchen, with three drawings. Save this picture, then open it here: https://send.sgit.ai/open/"},
+    "does": [["They give the picture to our page", "They choose it, drop it or paste it. They need no account and no app."], ["They see all of it", "The price, and each photo in full size. Nothing to unpack."], ["They answer in the chat", "As always. Send has no button for a yes, and this is not a signature."]],
+    "seen": {"image": "/assets/use-cases/quote-opened.webp", "alt": "Four small pictures side by side: a list of prices with 7,200 at the end, and a drawing of the same kitchen in green, in blue and in orange.", "says": "What your customer sees: a made-up quote, opened on our page."},
+    "questions": [["Can the price be a PDF or a Word file?", "Yes, and they get it whole. But our page does not show those kinds: your customer has to save the file and open it. A photo, a screenshot or a plain text shows at once."], ["Can I put the price first?", "The files stand in the order of their names. If you can rename them, let the name of the price begin with 1."], ["Does a photo say where I took it?", "The place and the time come off a JPEG, PNG or WebP before it goes, and the page says what came off."], ["What if the price changes?", "Make a new picture, and say in the chat that it takes the place of the first. The first one still opens: a picture that you sent cannot be taken back."], ["What if the picture will not open?", "Often the chat made it smaller. Send it once more, as a document or a file, and not as a photo."]],
+    "more": ["/examples/#x-folder", "Open an example", "A folder of a made-up company: a list of prices, a plan, photos and a contract."],
     "next": "security-report"
    }
   },

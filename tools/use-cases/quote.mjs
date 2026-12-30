@@ -1,0 +1,34 @@
+/* quote.mjs: the two pictures of /use-cases/send-a-quote/ (Issues__Send #888), made by the site itself.
+ *
+ *   python3 tools/build.py && node tools/use-cases/quote.mjs
+ *
+ * A made-up quote for a kitchen: the price, and three drawings. They go into the box of the page, and the picture that comes out is opened on /open/, as a customer would.
+ * website/assets/use-cases/quote-opened.webp is what stands there then, cut to the files. website/assets/preview-quote.jpg is what a chat shows for a link to the page, in both languages: the few words on it are those of the made-up quote. */
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import path from 'node:path'
+import * as M from '../../tests/browser.mjs'
+
+const at = f => path.join(M.ROOT, 'website/assets', f), LINES = [['Cupboards and doors', '4,200.00'], ['Worktop, oak', '890.00'], ['Oven and hob', '1,150.00'], ['Fitting, three days', '960.00']]
+/** A kitchen, 900 by 675. c: the cupboards, d: their doors. */
+export const kitchen = (c, d) => {
+    const cup = (x, y, w, h, knob) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}"/><rect x="${x + 14}" y="${y + 14}" width="${w - 28}" height="${h - 28}" fill="${d}"/>${knob ? `<rect x="${x + w / 2 - 18}" y="${y + 26}" width="36" height="8" rx="4" fill="#EBC15C"/>` : ''}`
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 675" width="900" height="675"><rect width="900" height="675" fill="#F3E6D3"/><rect y="560" width="900" height="115" fill="#C99A66"/><path d="M0 596h900M0 636h900M170 560v36M480 596v40M700 560v36M300 636v39" stroke="#B3834F" stroke-width="3"/>
+${cup(36, 70, 134, 170)}${cup(180, 70, 134, 170)}${cup(584, 70, 134, 170)}<rect x="342" y="54" width="218" height="216" fill="#fff"/><rect x="354" y="66" width="194" height="192" fill="#BCE2EC"/><path d="M354 214c50-46 90-20 120-14s50-24 74-24v82H354z" fill="#8DBB7C"/><path d="M451 54v216" stroke="#fff" stroke-width="12"/>
+${cup(28, 380, 164, 180, 1)}${cup(196, 380, 164, 180, 1)}<rect x="364" y="380" width="190" height="180" fill="#3C434F"/><rect x="384" y="424" width="150" height="104" rx="8" fill="#1F262E"/><circle cx="398" cy="402" r="7" fill="#EBC15C"/><circle cx="422" cy="402" r="7" fill="#EBC15C"/>${cup(558, 380, 164, 180, 1)}<rect x="18" y="358" width="714" height="24" rx="4" fill="#FFFBF3"/>
+<rect x="412" y="328" width="86" height="30" rx="8" fill="#D85B36"/><path d="M498 340h32" stroke="#D85B36" stroke-width="9"/><path d="M620 358v-42q0-24 24-24t24 20" fill="none" stroke="#8B97A5" stroke-width="9"/><rect x="88" y="326" width="44" height="34" rx="6" fill="#fff"/><path d="M110 328c-20-20-16-40-10-44 12 12 12 30 10 44zm2 0c-4-22 6-42 18-46 4 18-4 36-18 46z" fill="#5C9E6C"/><rect x="744" y="110" width="136" height="450" rx="10" fill="#E3E9EF"/><path d="M744 248h136M764 172v44M764 276v76" stroke="#A9B4BF" stroke-width="7"/></svg>`
+}
+const PRICE = `<div style="width:900px;height:675px;box-sizing:border-box;padding:64px 136px;background:#FFFAEC;color:#0A1F33;font:600 29px system-ui,sans-serif"><h1 style="margin:0 0 26px;font-size:58px">What it costs</h1>${LINES.map(l => `<p style="display:flex;justify-content:space-between;margin:0;padding:19px 0;border-bottom:2px solid #E5DCC4;font-weight:400"><span>${l[0]}</span><span>${l[1]}</span></p>`).join('')}<p style="display:flex;justify-content:space-between;margin:0;padding:22px 0;color:#B53E22;font-weight:800;font-size:40px"><span>Together</span><span>7,200.00</span></p></div>`
+const COLOURS = [['2-in-green', '#2D6F5C', '#285F50'], ['3-in-blue', '#31557F', '#2A4A6D'], ['4-in-orange', '#C2703D', '#A65F33']]
+
+await M.start(); const p = await M.browser.newPage({ viewport: { width: 900, height: 675 } }), shot = async html => { await p.setContent('<body style="margin:0">' + html); return p.screenshot({ type: 'jpeg', quality: 86 }) }
+const files = [{ name: '1-what-it-costs.jpg', mimeType: 'image/jpeg', buffer: await shot(PRICE) }]; for (const [n, c, d] of COLOURS) files.push({ name: n + '.jpg', mimeType: 'image/jpeg', buffer: await shot(kitchen(c, d)) })
+const v = await M.visitor({ viewport: { width: 390, height: 844 } }); await M.go(v.page, '/use-cases/send-a-quote/'); await v.page.waitForSelector('#drop'); await v.page.setInputFiles('#file', files); await v.page.waitForSelector('#via-box:not(.hidden)'); await v.page.check('input[name=via][value=picture]'); await v.page.click('#go'); await v.page.waitForSelector('#give-save', { timeout: 120000 }); const png = (await M.saved(v.page, () => v.page.click('#give-save'))).body
+const w = await M.visitor({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }), q = w.page; await M.toOpen(q); await q.setInputFiles('#open-picture', M.picture(png)); await q.waitForFunction(() => document.querySelectorAll('#zip-pictures img').length === 4 && [...document.querySelectorAll('#zip-pictures img')].every(i => i.naturalWidth)); await q.waitForTimeout(500)
+const all = await q.evaluate(() => { const b = [...document.querySelectorAll('#zip-pictures img')].map(i => (i.closest('li') ?? i.closest('button') ?? i.parentElement).getBoundingClientRect()); return { x: Math.min(...b.map(r => r.left)) - 8, y: Math.min(...b.map(r => r.top)) + scrollY - 8, right: Math.max(...b.map(r => r.right)) + 8, bottom: Math.max(...b.map(r => r.bottom)) + scrollY + 8 } })
+await mkdir(at('use-cases'), { recursive: true }); const tmp = at('use-cases/quote-opened.png'); await writeFile(tmp, await q.screenshot({ fullPage: true, clip: { x: all.x, y: all.y, width: all.right - all.x, height: all.bottom - all.y } }))
+execFileSync('python3', ['-c', 'import sys, os\nfrom PIL import Image\ni = Image.open(sys.argv[1]).convert("RGB"); i.save(sys.argv[2], quality=80, method=6); print(i.size, os.path.getsize(sys.argv[2])); os.remove(sys.argv[1])', tmp, at('use-cases/quote-opened.webp')], { stdio: 'inherit' })
+
+await p.setViewportSize({ width: 1200, height: 630 }); const img = b => `data:image/jpeg;base64,${b.toString('base64')}`, card = (b, css) => `<img src="${img(b)}" style="position:absolute;width:480px;border-radius:18px;border:10px solid #fff;box-shadow:0 26px 48px -10px #04101Cb3;${css}">`
+await p.setContent(`<body style="margin:0;background:#134454;overflow:hidden"><style>.sg-logo__two{color:#56E6CA}svg{display:block;width:330px;height:auto}</style>${card(files[2].buffer, 'left:60px;top:150px;transform:rotate(-7deg)')}${card(files[1].buffer, 'left:300px;top:210px;transform:rotate(-1deg)')}${card(files[0].buffer, 'left:640px;top:120px;transform:rotate(5deg)')}<div style="position:absolute;left:56px;top:34px;color:#F8FCFF">${await readFile(path.join(M.ROOT, 'website/logo.svg'), 'utf8')}</div>`)
+await p.screenshot({ path: at('preview-quote.jpg'), type: 'jpeg', quality: 84 }); await v.context.close(); await w.context.close(); await M.end(); process.exit(0)

@@ -7,8 +7,16 @@
   },
   "versions": [
     {
+      "version": "v0.2.58",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "Send a quote, and send an invitation",
+      "notes": "A page for sending a quote: the price and the photos in one picture, side by side on their screen, and when a chat is enough (issue 888). A page for inviting friends to dinner: open the example as a guest, change the plans and save the card (issue 887). The home page leads to both (issue 496). The line about your own key is shorter: two lines on a phone, one on a computer (issue 843)."
+    },
+    {
       "version": "v0.2.57",
       "date": "2026-12-30",
+      "released": "2026-12-30T03:50Z",
       "kind": "feature",
       "title": "A key of your own from the first visit, kept only when you use it",
       "notes": "On a first visit a key of your own is ready, with no account, and one line says so (issue 843). It is in the memory of the page only: it is kept in this browser at the first press that needs it, as when you swap keys, write a letter or press Keep this one (issue 843). The page of your persona shows who you would be, and where it can be kept, before anything is kept (issue 865). A browser that has keys and contacts from before is welcomed back: one press brings the contacts in, and starting with a new one deletes nothing (issue 843). The page Write to each other takes the answer to your key: drop it, paste it or choose it (issue 844). Under a message from somebody in your contacts there is a button to write back (issue 844). Where a file goes through the server of Send, the page says that this way needs an access key (issue 222)."
