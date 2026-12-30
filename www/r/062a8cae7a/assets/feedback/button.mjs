@@ -5,8 +5,8 @@ const FRAME = '/feedback/', here = '?on=' + encodeURIComponent(location.pathname
 if (location.pathname !== FRAME && window.top === window && !document.getElementById('fb-button')) {
     const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, can = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)
     const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
-    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/39a40f568a/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
-    const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, textContent: 'Messages' }); document.body.append(open)
+    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/062a8cae7a/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
+    const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, rel: 'noreferrer', textContent: 'Messages' }); document.body.append(open)
     if (can) {
         let pane, frame
         const into = () => { frame.focus(); frame.contentDocument?.getElementById('fb-text')?.focus() }          // while it was hidden, nothing in it could have the focus
@@ -21,9 +21,9 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
         const close = () => { if (!root.classList.contains('fb-open')) return; keep({ open: false }); root.classList.remove('fb-open'); pane.hidden = true; open.setAttribute('aria-expanded', 'false'); open.focus() }
         const show = quiet => {
             if (!pane) {
-                frame = make('iframe', { src: FRAME + here + '&in=drawer', title: 'Messages', className: 'fb-waits' })
+                frame = make('iframe', { referrerPolicy: 'no-referrer', src: FRAME + here + '&in=drawer', title: 'Messages', className: 'fb-waits' })
                 const x = make('button', { type: 'button', className: 'fb-x', textContent: '\u2715', onclick: close }); x.setAttribute('aria-label', 'Close Messages')
-                pane = make('aside', { id: 'fb-pane', className: 'fb-pane' }, make('div', { className: 'fb-pane__bar' }, make('strong', { textContent: 'Messages' }), make('a', { href: FRAME + here, textContent: 'Whole window' }), x), make('p', { className: 'fb-pane__wait', textContent: 'Opening your messages\u2026' }), frame, edge)
+                pane = make('aside', { id: 'fb-pane', className: 'fb-pane' }, make('div', { className: 'fb-pane__bar' }, make('strong', { textContent: 'Messages' }), make('a', { href: FRAME + here, rel: 'noreferrer', textContent: 'Whole window' }), x), make('p', { className: 'fb-pane__wait', textContent: 'Opening your messages\u2026' }), frame, edge)
                 pane.setAttribute('aria-label', 'Messages'); document.body.append(pane)
                 addEventListener('message', e => { if (e.source !== frame.contentWindow || e.origin !== location.origin) return; if (e.data === 'fb-ready') { frame.className = ''; if (!pane.hidden && !quiet) into(); quiet = false } else if (e.data === 'fb-close') close() })
             }
