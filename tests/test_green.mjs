@@ -49,5 +49,6 @@ test('the workflows: only the deploy asks, only the tests in the browser can be 
     assert.equal(ci.split("needs.known.outputs.run == ''").length - 1, 3); assert.match(job('parts'), /if: needs\.known\.outputs\.run == ''/); for (const t of ['The app, end to end', 'The storyboards, validated']) assert.match(step(t), /^if: needs\.known/)
     for (const t of ['No private key in what', 'The copy of the API, byte for byte']) assert.doesNotMatch(step(t), /if:/, t); assert.doesNotMatch(job('gate'), /known/); assert.doesNotMatch(job('app').split('steps:')[0], /if:/)
     assert.match(job('known'), /ASK: \$\{\{ inputs\.known && /); assert.match(ci, /known:\n +description: [^\n]+\n +type: boolean\n +default: false/); assert.equal(ci.split('workflow_dispatch:')[1].split('workflow_call:')[0].includes('known'), false, 'not by hand on ci.yml')
-    assert.match(deploy, /known: \$\{\{ !inputs\.full \}\}/); for (const w of [ci, deploy]) assert.doesNotMatch(w, /actions: (read|write)/)
+    assert.match(deploy, /known: \$\{\{ !inputs\.full \}\}/); for (const w of [ci, deploy]) assert.doesNotMatch(w, /actions: (read|write)/); assert.match(deploy, /if \[ -n "\$TESTED" \]; then tests="The tests in the browser: [^"]*an earlier run/, 'the tag says that they ran earlier')
+    assert.doesNotMatch(read('tools/green.py'), /headers=\{[^}]*Authorization/, 'the token does not go along to another host')
 })

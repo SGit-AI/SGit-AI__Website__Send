@@ -76,8 +76,10 @@ def main(repository):
 
     def ask(path):
         for token in dict.fromkeys((os.environ.get('GH_TOKEN'), None)):          # the runs of a public repository can be read with no token, so this one needs no more rights
+            asks = urllib.request.Request('https://api.github.com' + path, headers={'Accept': 'application/vnd.github+json'})
+            if token: asks.add_unredirected_header('Authorization', f'Bearer {token}')          # it goes to this host alone, and not along when the answer sends us on
             try:
-                with urllib.request.urlopen(urllib.request.Request('https://api.github.com' + path, headers={'Accept': 'application/vnd.github+json', **({'Authorization': f'Bearer {token}'} if token else {})}), timeout=30) as r: return json.load(r)
+                with urllib.request.urlopen(asks, timeout=30) as r: return json.load(r)
             except OSError as e: last = e
         raise last
 

@@ -102,7 +102,7 @@ async function verify(send, bytes, content, purpose, as = null) {
     let got = null, problem = kc.SAY.record
     for (const k of own) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
     if (!got) return { state: 'bad', problem }
-    if (self) return { state: 'own', name: self.name || '', here: self.here, got }          // nothing is written to a contact: there is none
+    if (self) return { state: 'own', name: self.name || '', here: self.here, odd: got.time > Date.now() + 2 * 86400e3, got }          // nothing is written to a contact: there is none, so no repeat or last either; the time ahead is still said (security)
     const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
     if (!as) await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
@@ -126,10 +126,10 @@ export function writeBack(h, send, { state, contact }) {
     return h('div', {}, h('p', { class: 'row-actions' }, go), place)
 }
 /** The line above an opened secret, in words. h: ui.js's h. as: opened by a test agent, in a demo: mostly by whoever made it, so that their own key is no contact says nothing. */
-export function fromLine(h, s, opened = '', as = null) {          // opened: how it was opened, which goes under "What this means" too
+export function fromLine(h, s, opened = '', as = null) {          // opened: how it was opened, which goes under "What this means" too (another persona of this browser warns: the key is here, who used it is not known; security)
     if (as && s.state === 'unknown') return null
-    const top = s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `From your other persona ${s.name}, in this browser.` : 'From your other persona without a name, in this browser.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
-    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' || s.state === 'own' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
+    const top = s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `Signed by ${s.name}, another persona of this browser.` : 'Signed by another persona of this browser, without a name.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
+    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' || s.state === 'own' && s.here ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
         s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
         (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',

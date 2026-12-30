@@ -47,7 +47,9 @@ jobs:
             echo "$v already tags this commit"
           else
             git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git tag -a "$v" -m "send.sgit.ai $v" -m "All tests: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/${TESTED:-$GITHUB_RUN_ID}" && git push origin "$v"
+            runs=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs; tests="All tests: $runs/$GITHUB_RUN_ID"
+            if [ -n "$TESTED" ]; then tests="The tests in the browser: $runs/$TESTED, an earlier run with exactly the same files. All other checks: $runs/$GITHUB_RUN_ID"; fi
+            git tag -a "$v" -m "send.sgit.ai $v" -m "$tests" && git push origin "$v"
           fi
   deploy:
     needs: [gate, tag]
