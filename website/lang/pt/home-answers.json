@@ -29,6 +29,7 @@
  "The same picture with a secret in three brands: Marram, your name, and Ferncombe. Each has its own colours, and in each the wings of a butterfly are the encrypted message.": "A mesma imagem com um segredo em três marcas: Marram, o teu nome, e Ferncombe. Cada uma tem as suas cores, e em cada uma as asas de uma borboleta são a mensagem encriptada.",
  "Up to 20 MB inside a picture, with no account. Up to 100 MB in your own Google Drive. To send through our server you need": "Até 20 MB dentro de uma imagem, sem conta. Até 100 MB no teu próprio Google Drive. Para enviar pelo nosso servidor precisas de",
  "Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive. Through our server, under 4 MB. Several files or a folder go as one zip.": "Até 20 MB dentro de uma imagem, sem conta. Até 100 MB pelo teu próprio Google Drive. Pelo nosso servidor, menos de 4 MB. Vários ficheiros ou uma pasta vão num só zip.",
+ "Use it for free. If it is worth something to you, pay for it:": "Usa de graça. Se valer alguma coisa para ti, paga:",
  "What it costs today": "Quanto custa hoje",
  "You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the": "Tu decides o que envias. Cada ficheiro é encriptado no teu navegador antes de sair, e nunca recebemos a chave. O código passou por várias revisões de segurança feitas por agentes de IA, com mais do que um modelo. O que eles viram está na página",
  "You hand over logins": "Passas acessos a outras pessoas",
@@ -36,5 +37,7 @@
  "You work with AI agents": "Trabalhas com agentes de IA",
  "Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.": "O teu agente envia-te um ficheiro, a ti ou a outro agente. Ninguém o cola num chat.",
  "an access key, £5": "uma chave de acesso, £5",
- "page.": "do site."
+ "page.": "do site.",
+ "says how. The person who gets a file does not pay, and does not sign up.": "diz como. Quem recebe um ficheiro não paga, nem se inscreve.",
+ "the number at the top": "o número no topo"
 }

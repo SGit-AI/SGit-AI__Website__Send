@@ -133,6 +133,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Code examples, send from your own page, script or laptop](/use/index.md): Send an encrypted file from your own web page with our released code, from a script with curl, Python or JavaScript, and try all of it on a laptop with the server in memory.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 - [For agents: pass a password as a picture](/use/agents/picture/index.md): The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
+- [The number at the top](/use/credit/index.md): Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
 - [Embed it in your site](/use/embed/index.md): Put a send box, an open page, or a QR hand-over on your own site by pinning the same release this site runs; what to pin, what to check, what stays on your origin.
 - [Send as an icon on your phone](/use/phone/index.md): Put Send on the first screen of an iPhone or an Android phone in three taps, with no app store. What it does, and what is different from the browser.
 - [Prices](/use/pricing/index.md): Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
@@ -485,7 +486,7 @@ The code is open. Take it, change it and offer it to your customers. You pay us 
 
 ## Sending and opening are free
 
-The person who gets a file does not pay, and does not sign up.
+Use it for free. If it is worth something to you, pay for it: [the number at the top](/use/credit/) says how. The person who gets a file does not pay, and does not sign up.
 
 ### Open a file
 **Free**
@@ -735,6 +736,10 @@ No name, email, account or internet address. A second random number, new each ti
 Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
 **How long we keep it:** we keep the notes and the daily totals for as long as this site runs. Notes sent before 29 December 2026 are taken out of our records after 400 days, as this page promised then; the vault keeps a history, so older versions of it still hold them. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
+
+## The number at the top
+
+It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, take something off it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
 
 ## If you use your own Google Drive
 
@@ -2845,7 +2850,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-233ea3c74cc9cf8c8c1aec8a319be495f610547b
+1dd26bdae4cbeb05b69a8ce325eab1ae3bda471b
 beea9125df96a777c190d51d054b0b6ed9bd87b8
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f
@@ -11064,6 +11069,60 @@ Not sure who it is from? Ask the person you work for, before you open it.
 
 ==============================================================================
 
+# The number at the top
+
+> Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
+
+*Source: <https://send.sgit.ai/use/credit/> · send.sgit.ai v0.2.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Free*
+
+*Use it for free. If it is worth something to you, pay for it.
+
+£5.00
+left of the £5.00 that you start with
+
+Paying is not open yet. Nothing waits for it: everything works.
+
+The number needs JavaScript, because it is kept in your browser. Everything on this site stays free to use without it.
+
+## What you used
+
+Nothing yet.
+
+On this browser, for whoever uses it: what was sent, and the day. Never a name, and never to whom.
+
+## What things cost
+
+What is sentPriceFor £5
+
+### Always free
+
+- Opening what somebody sent you. You did not choose this site
+- Cards, letters and tools: they run in your browser alone
+- Reading, and your keys and contacts
+- The code
+
+## Where this number is kept
+
+- In this browser only. We do not see it, and we do not know what you used.
+- So you can change it. That is all right: it is an honesty box, and nobody checks it.
+
+## How to start again
+
+- Open the settings of your browser, and look for "site data" or "cookies and site data".
+- Find send.sgit.ai, and delete it.
+- Load the page again. The number says £5.00.
+
+This deletes everything that Send keeps here: your personas, your keys and your contacts too. Save them as a file first.
+
+An access key for our server is something else: a £5 pack, once. [How to get an access key for our server](/use/pricing/#get-a-key)
+
+
+==============================================================================
+
 # Embed it in your site
 
 > Put a send box, an open page, or a QR hand-over on your own site by pinning the same release this site runs; what to pin, what to check, what stays on your origin.
@@ -11160,6 +11219,10 @@ Save the picture first. Then open Send with the icon, press **Open what I got**,
 We make each access key by hand, so it does not come at once. Do not tell us what is in your file. When you have your access key, put it in [Settings](/settings/). It can come as a picture: then choose the picture there, or on [Send](/send/).
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
+
+## Free\* {#free}
+
+Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
 
 ## Without us {#today}
 

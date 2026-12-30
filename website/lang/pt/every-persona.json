@@ -1,4 +1,5 @@
 {
+ "*Use it for free. If it is worth something to you, pay for it.": "*Usa de graça. Se valer alguma coisa para ti, paga.",
  "A change here lets go of it.": "Se mudares aqui, isso perde-se.",
  "A new persona": "Uma nova persona",
  "A new tab starts as the persona you used last.": "Um separador novo começa com a última persona que usaste.",
@@ -12,6 +13,7 @@
  "Dark": "Escuro",
  "Find a persona": "Procurar uma persona",
  "Find one": "Procurar",
+ "Free*": "Grátis*",
  "Go on, and let go of it": "Continuar, e perder isso",
  "Green": "Verde",
  "Hills": "Colinas",
@@ -36,6 +38,8 @@
  "Stars": "Estrelas",
  "Stay as I am": "Ficar como estou",
  "Teal": "Verde-azulado",
+ "The number of what you used: {}": "O número do que usaste: {}",
+ "The number of what you used: £5.00": "O número do que usaste: £5.00",
  "This is my message: move it": "É a minha mensagem: passá-la para lá",
  "This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are:": "Este site conta as páginas vistas, seis passos e os ficheiros enviados, sem cookies, com um número ao acaso para este navegador e sem saber quem és:",
  "Violet": "Violeta",

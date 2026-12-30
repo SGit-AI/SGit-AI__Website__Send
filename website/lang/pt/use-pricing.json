@@ -7,6 +7,7 @@
  "An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.": "Uma chave de acesso tem um limite de uso e pode ser anulada. Pertence a um só servidor. O teu navegador guarda-a, e só a envia a esse servidor, num cabeçalho do pedido.",
  "Buy the Starter Pack, £5": "Compra o Starter Pack, £5",
  "Exporting your keys, or leaving: there is no account to close and nothing of yours on this site.": "Levar as tuas chaves, ou ir embora: não há conta para fechar, nem nada teu neste site.",
+ "Free\\*": "Grátis\\*",
  "How to get an access key": "Como arranjar uma chave de acesso",
  "Idea": "Ideia",
  "Opening a link, ever. The recipient did not choose this site.": "Abrir um link, seja quando for. Quem o recebe não escolheu este site.",
@@ -26,6 +27,7 @@
  "The code: api.send.sgit.ai is open source and stays so.": "O código: api.send.sgit.ai é de código aberto, e continua a ser.",
  "These are ideas from": "Estas são ideias do",
  "Usage meter on the page": "Contador de uso na página",
+ "Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero:": "Usa de graça. Se valer alguma coisa para ti, paga. O número no topo começa em cinco libras, e cada coisa que envias tira um pouco. Fica guardado no teu navegador, e nada para abaixo de zero:",
  "Vault hosting": "Alojar cofres",
  "We make each access key by hand, so it does not come at once. Do not tell us what is in your file. When you have your access key, put it in": "Fazemos cada chave de acesso à mão, por isso não chega logo. Não nos digas o que está no teu ficheiro. Quando tiveres a chave de acesso, põe-na em",
  "What it would be": "O que seria",
@@ -49,5 +51,6 @@
  "the remaining uses of your access key shown on the send page, as the API already reports them": "os usos que faltam na tua chave de acesso, mostrados na página de enviar, como a API já os diz",
  "up to 100 MB: no access key.": "até 100 MB: sem chave de acesso.",
  "up to 20 MB: no account, no server.": "até 20 MB: sem conta, sem servidor.",
+ "what it counts, and what things cost": "o que conta, e quanto custam as coisas",
  "with what you want to send, and how often.": "a dizer o que queres enviar, e quantas vezes."
 }

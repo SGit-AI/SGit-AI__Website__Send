@@ -22,6 +22,10 @@ We make each access key by hand, so it does not come at once. Do not tell us wha
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
 
+## Free\* {#free}
+
+Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
+
 ## Without us {#today}
 
 - **Your own server:** run the open-source SG/Send API, and point [Settings](/settings/) at it. No access key from us, no bill from us.

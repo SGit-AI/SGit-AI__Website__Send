@@ -494,7 +494,7 @@ class Site:
                 f' · <span class="status">{html.escape(m.get("status", "draft"))}</span></p><p class="tags">{tags}</p>{summary}')
 
     def nav_html(self, page):
-        items, url = [], page['url']
+        items, url = [], {'/use/credit/': '/use/pricing/'}.get(page['url'], page['url'])          # the number at the top belongs to Prices
         bare = lambda h: h.removesuffix('share/')                 # the menu goes straight to /secret/share/, and /secret/ belongs there too
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
             hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
@@ -508,6 +508,11 @@ class Site:
             else:
                 items.append(f'<div class="ni"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}</a></div>')
         return ''.join(items)
+
+    def credit_html(self, page):
+        """The number of the honesty box (Issues__Send #82), beside one's own name; nav.js puts the number of this browser there. Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""
+        if not self.counted(page) or page['url'] in ('/open/', '/briefing/', '/feedback/', '/404.html'): return ''
+        return '<a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a>\n'
 
     def yours_html(self, page):
         """What is yours, behind "User area" at the end of the bar: your keys, your contacts, what you sent, and light or dark. With a persona the press opens its own menu (nav.js), which has the same places."""
@@ -726,7 +731,7 @@ class Site:
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
 {lang.bar(page['url'], root=self.root)}
-{self.yours_html(page)}
+{self.credit_html(page)}{self.yours_html(page)}
 </div>
 </nav>
 </header>

@@ -60,6 +60,16 @@
         if (!small.matches) groups.forEach(function (g) { if (g.matches(':hover, :focus-within')) g.classList.add('shut') })
     })
 }())
+// app/credit.mjs: only a whole number within the edges is shown
+;(function () {
+    var cr = document.querySelector('.cr'); if (!cr) return
+    window.sendCredit = function () {
+        var n = 500; try { var e = JSON.parse(localStorage.getItem('send.sgit.ai.credit')); if (e.v === 1 && Number.isInteger(e.left) && Math.abs(e.left) <= 1e5) n = e.left } catch (x) { /* none */ }
+        var says = (n < 0 ? '-' : '') + '£' + (Math.abs(n) / 100).toFixed(2)
+        cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0)
+    }
+    sendCredit(); addEventListener('storage', sendCredit); addEventListener('pageshow', sendCredit)
+}())
 // another app: inside.js (#430)
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
     document.documentElement.dataset.inside = 'yes'
