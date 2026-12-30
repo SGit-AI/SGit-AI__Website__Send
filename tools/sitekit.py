@@ -506,11 +506,11 @@ class Site:
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
-                items.append(f'<div class="ni"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}</a></div>')
+                items.append(f'<div class="ni">{self.credit_html(page).strip() if group["href"] == "/use/pricing/" else ""}<a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}</a></div>')
         return ''.join(items)
 
     def credit_html(self, page):
-        """The number of the honesty box (Issues__Send #82), beside one's own name; and in the menu for a narrow screen, where the bar has no room; nav.js puts the number of this browser there. Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""
+        """The number of the honesty box (Issues__Send #82), beside one's own name; and in the menu, on the line of Prices, for a narrow screen, where the bar has no room; nav.js puts the number of this browser there. Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""
         if not self.counted(page) or page['url'] in ('/open/', '/briefing/', '/feedback/', '/404.html'): return ''
         return '<a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a>\n'
 
@@ -729,7 +729,7 @@ class Site:
 <div class="row">
 {self.logo('/', f'<a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c["stage"])}</b></a>')}
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
-<div class="nav-items">{self.nav_html(page)}{self.credit_html(page).strip()}</div>
+<div class="nav-items">{self.nav_html(page)}</div>
 {lang.bar(page['url'], root=self.root)}
 {self.credit_html(page)}{self.yours_html(page)}
 </div>
