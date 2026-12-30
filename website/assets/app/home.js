@@ -24,6 +24,8 @@ if (!navigator.connection?.saveData) { if (document.readyState === 'complete') l
 document.addEventListener('send-stage', e => {
     const k = e.detail; document.documentElement.dataset.stage = k
     for (const x of document.querySelectorAll('.h-hero__w [data-start]')) x.textContent = x.dataset[k] || x.dataset.start
+    // the box stands below the examples since #496: what opens in it, or is asked in it, is brought in sight, wherever on the page it was given
+    const top = document.getElementById('start')?.getBoundingClientRect().top; if (k !== 'start' && (top < 0 || top > innerHeight * .6)) document.getElementById('start').scrollIntoView({ block: 'start' })
     place()
 })
 /** For a secret, the picture that is sent stands where the example cards were on a wide screen, and under the field on a phone. It is the real one, all the time: send.js makes it (issue 406). */

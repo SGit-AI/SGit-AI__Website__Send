@@ -1,5 +1,5 @@
 /* a file that is open in the box of the home page (issue 465): one title, the file large, and its name beside what one can do with it, as on /open/ */
-html:has(#open-file > *) .h-hero__w > :is(h1, .h-lead), #send-form:has(#open-file > *) .stage-title, #open-says.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+html:has(#open-file > *) .h-hero__w > :is(h1, h2, .h-lead), #send-form:has(#open-file > *) .stage-title, #open-says.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 html:has(#open-file > *) .h-hero__w { justify-items: center; }
 html:has(#open-file > *) .h-hero__w > .h-box { box-sizing: border-box; min-width: 0; margin-inline: auto; max-width: 56rem; padding: clamp(18px, 3vw, 32px); width: 100%; }
 #send-form:has(#open-file > *) { position: relative; }
