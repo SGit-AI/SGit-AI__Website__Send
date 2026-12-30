@@ -250,7 +250,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                     if (mode === 1) await summary.press('Space')
                     await edit.waitFor({ state: 'visible', timeout: WAIT })
                     await says(page, '#says', prefix ? /As palavras que levam a tua mensagem.*12/ : /The words that carry your message.*12/)
-                    assert.equal(await edit.textContent(), prefix ? 'Editar palavras' : 'Edit words')
+                    assert.equal(await edit.textContent(), prefix ? pt('Edit words') : 'Edit words')
                     assert.equal(await word.getAttribute('aria-invalid'), 'true')
                     assert.ok(await page.isDisabled('#save') && await page.isDisabled('#try'))
                     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
