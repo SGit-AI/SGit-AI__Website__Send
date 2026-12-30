@@ -225,7 +225,7 @@ function freeLife(free) {
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
     signFor()          // who can open it may be another person now: signed.js
-    $('#with-files')?.classList.toggle('hidden', !withFiles()); $('#live')?.classList.toggle('with-files-on', both())          // #844
+    const fits = added?.show(withFiles(), !cfg.token) ?? true; $('#with-files')?.classList.toggle('hidden', !withFiles() && !(what() === 'secret' && added?.files().length)); $('#live')?.classList.toggle('with-files-on', both())          // #844
     const secret = what() === 'secret', pic = !secret && pictureWay.checked, free = freeKey(cfg), apart = bundle && vault.checked ? bundle.items.map(i => i.file) : files, large = pic ? files.find(f => f.size > 20971520) : google.radio.checked ? files.find(f => f.size > google.MOST) : tooLarge(send, apart, !free ? undefined : free.megabytes * 1024 * 1024), open = who.opens() === 'open'
     freeLife(free)
     for (const [id, on] of [['#via-google', google.canSend()], ['#via-transfer', cfg.token || free], ['#have-key', !cfg.token], ['#a-file', !secret], ['#file-look', !secret], ['#where-box', !secret], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open || free]]) $(id).classList.toggle('hidden', !on)
@@ -246,7 +246,7 @@ function draw() {
     const person = who.opens() === 'person'; if (!person) shut = false; else if (!shut) more.open = true      // somebody's key is chosen: it stays in sight, unless the swap chose them and says so above
     $('#send-form').dataset.empty = !secret && !files.length && (!person || shut) ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || pic || free ? '' : !cfg.token ? 'To send a file via the Send server, you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
-    el.go.disabled = busy || !!maker || !!noKey || (!secret && (!files.length || wrong))
+    el.go.disabled = busy || !!maker || !!noKey || (!secret && (!files.length || wrong)) || (both() && !fits)
     if (!secret && drive && !google.signedIn()) el.go.textContent = 'Sign in with Google and send'      // one press for both: the person said so with it (issue 385)
     $('#google-what').classList.toggle('hidden', secret || !drive)
     el.token.classList.toggle('hidden', secret || drive || pic || !!free || !!cfg.token)

@@ -7,3 +7,5 @@
 .added-files .btn { background: none; border: 0; color: var(--sg-accent); min-height: 44px; padding: 0; text-decoration: underline; }
 #with-files-says { border-left: 4px solid var(--sg-accent); color: var(--sg-text); margin: 16px 0 0; padding-left: 14px; }
 #send-form:has(.live.with-files-on) :is(#live-share, #live-save) { display: none; }          /* a file in a picture goes as a file: one button, and the page after says how */
+.with-files.left-behind .added-files { opacity: .55; }
+.with-files.left-behind .row-actions { display: none; }          /* only for one person: the files wait, dimmed, while the words go another way */

@@ -111,6 +111,28 @@ describe('words and files in one zip, for one person (#844)', () => {
         await p.waitForFunction(() => /Tirar/.test(document.querySelector('#made-up-box').innerText), null, { timeout: WAIT }); assert.doesNotMatch(await p.innerText('#made-up-box'), /\b(Remove|your|words|these|picture)\b/i); assert.match(await p.getAttribute('#made-up-box .btn', 'aria-label'), /^Tirar plano\.txt$/); assert.deepEqual(w.faults, []); await w.context.close()
     })
 
+    test('the files beside the words: left out, dimmed, for anybody else; over 20 MB without an access key, said, and Make the picture may not be pressed; and that a file does not say who it is from', async () => {
+        const w = await visitor(), p = w.page; await go(p, '/send/')
+        const r = await p.evaluate(async () => {
+            const box = document.createElement('div'); box.id = 'made-up-box'; box.className = 'with-files'; box.append(Object.assign(document.createElement('p'), { className: 'row-actions', textContent: 'made-up Add a file' })); document.querySelector('main').append(box)
+            const f = (await import('/assets/app/with-files.js')).start(box, () => {}); f.add([new File(['a made-up plan'], 'plan.txt', { type: 'text/plain' })]); await new Promise(ok => setTimeout(ok, 300))
+            const $ = s => document.querySelector(s), seen = s => !$(s).hidden && $(s).offsetParent !== null, at = () => ({ says: seen('#with-files-says'), unsigned: seen('#with-files-unsigned'), note: seen('#with-files-note') ? $('#with-files-note').textContent : null, error: $('#with-files-note').className === 'error', dim: getComputedStyle($('#added-files')).opacity, add: seen('#made-up-box .row-actions') })
+            const out = {}
+            out.small = { fits: f.show(true, true), ...at() }
+            f.add([new File([new Uint8Array(21 * 1024 * 1024)], 'film.mp4', { type: 'video/mp4' })])
+            out.big = { fits: f.show(true, true), ...at() }
+            out.key = { fits: f.show(true, false), ...at() }
+            out.anybody = { fits: f.show(false, true), ...at() }
+            return out
+        })
+        assert.deepEqual(r.small, { fits: true, says: true, unsigned: true, note: null, error: false, dim: '1', add: true })
+        assert.equal(await p.textContent('#with-files-unsigned'), 'With a file, they cannot see that it is from you. Tell them in the chat.')
+        assert.deepEqual(r.big, { fits: false, says: true, unsigned: true, note: 'Together this is 21.00 MB. One picture holds 20 MB. Take a file out.', error: true, dim: '1', add: true })
+        assert.deepEqual(r.key, { fits: true, says: true, unsigned: true, note: null, error: false, dim: '1', add: true }, 'with an access key it goes by a link')
+        assert.deepEqual(r.anybody, { fits: true, says: false, unsigned: false, note: 'These files do not go this way: only your words do.', error: false, dim: '0.55', add: false })
+        assert.deepEqual(w.faults, []); await w.context.close()
+    })
+
     test('the signs that an emoji is made of stay as they are, narrowly; every other selector, joiner and tag is shown', async () => {
         const codes = async text => (await viewOf(page, zip([{ name: NAME, data: text }, photo]), true)).codes
         assert.deepEqual(await codes('a red heart \u2764\ufe0f and a family \u{1f468}\u200d\u{1f469}\u200d\u{1f467}, a wave \u{1f44b}\u{1f3fd}\u200d\u{1f642}, a key cap 1\ufe0f\u20e3'), [], 'shown as they are')
@@ -130,6 +152,9 @@ describe('words and files in one zip, for one person (#844)', () => {
         assert.deepEqual(await page.locator('#added-files li span[translate]').allTextContents(), ['plan.txt', 'list.txt']); assert.ok(await page.isVisible('#with-files-says'))
         assert.match(await page.innerText('#secret-count'), /of 16,384 bytes/, 'with files the words may be longer than a picture holds')
         assert.equal(await page.innerText('#go'), 'Make the picture', 'with a file there is one button, and it does not say Copy: a chat would make a photo of it'); assert.ok(await page.isHidden('#live-save')); assert.ok(await page.isHidden('#live-share'))
+        assert.ok(await page.isVisible('#with-files-unsigned')); assert.ok(!await page.isDisabled('#go'))
+        await page.check('input[name=who][value=open]'); await page.waitForSelector('#with-files-note', { timeout: WAIT }); assert.equal(await page.textContent('#with-files-note'), 'These files do not go this way: only your words do.'); assert.ok(await page.isHidden('#add-file')); assert.ok(await page.isVisible('#added-files'))
+        await page.check('input[name=who][value=person]'); await page.waitForSelector('#with-files-note', { state: 'hidden', timeout: WAIT }); assert.ok(await page.isVisible('#add-file')); assert.equal(await page.innerText('#go'), 'Make the picture')
         for (const width of [320, 390, 1280]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`); assert.ok(await page.evaluate(() => [...document.querySelectorAll('#added-files .btn')].every(b => b.getBoundingClientRect().height >= 44)), `${width}: large enough to press`); await noFault(page, `with-files-${width}`); await look(page, `with-files-${width}`) }
         await page.click('#go'); await page.waitForSelector('#give-save', { state: 'attached', timeout: WAIT })
         assert.equal(await page.innerText('#sent-name'), 'Your words and 2 files are encrypted, and in this picture.'); assert.ok(!(await page.innerText('#result')).includes('words-and-files.zip'), 'no name that the person never gave')
