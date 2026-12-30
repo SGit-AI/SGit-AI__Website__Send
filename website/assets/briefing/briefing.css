@@ -21,6 +21,7 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
 .b-check { color: var(--sg-text-muted); font-size: .95rem; }
 .b-page .b-check { margin: 8px 0 0; }
 .b-check[data-s=live]::before { color: var(--sg-accent); content: "\2713\00A0"; font-weight: 800; }
+.b-page .b-false { background: var(--sg-danger-subtle); border: 2px solid var(--sg-danger); border-radius: 10px; color: var(--sg-text); font-weight: 700; margin: 0 0 10px; padding: 8px 12px; }
 .b-page .b-check[data-s=waits] { background: var(--sg-panel); border-left: 5px solid var(--sg-warn); border-radius: 10px; color: var(--sg-text); padding: 8px 12px; }
 .b-main { align-items: start; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 .b-coverbox { max-width: 260px; }
