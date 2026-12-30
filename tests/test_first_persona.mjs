@@ -106,6 +106,20 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual([...v.faults, ...w.faults], [])
     })
 
+    test('"Welcome back", as it was approved (#865): on the band, one large button, and the other ways below it; at 1280, 390 and 320, light and dark, English and Portuguese', async () => {
+        for (const [width, scheme, at] of [[1280, 'light', '/login/'], [1280, 'dark', '/pt/login/'], [390, 'light', '/pt/login/'], [320, 'dark', '/login/']]) {
+            const v = await visitor({ viewport: { width, height: 844 }, colorScheme: scheme }); await asTest(v); const { page } = v
+            await go(page, '/about/'); await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'made up', value: 'made-up' }] })))
+            await go(page, at); await page.waitForSelector('#welcome-back', { timeout: WAIT }); await page.waitForTimeout(500)
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: wider than the window`); assert.equal(await page.locator('h1:visible').count(), 1)
+            const [big, small] = await Promise.all(['#bring-in', '#back-new'].map(s => page.locator(s).evaluate(e => getComputedStyle(e).backgroundColor))); assert.notEqual(big, small, 'one button is the first choice'); assert.ok((await page.locator('#bring-in').boundingBox()).y < 760, 'in the first screen')
+            assert.ok(await page.locator('.login-stage #welcome-back').count()); assert.equal(await page.locator('.me-have, .me-know').count(), 2); if (at.startsWith('/pt')) assert.doesNotMatch(await page.innerText('#back'), /\b(you|your|the|and|with|keep|this|browser|have|from|only)\b/i)
+            await noFault(page, `back-${width}-${scheme}`); await look(page, `back-${width}-${scheme}`); assert.deepEqual((await stored(page)).accounts, [], 'looking keeps nothing')
+            if (width === 1280) { await page.click('#preview-file'); assert.ok(await page.locator('#from-file').evaluate(d => d.open)) }
+            assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+
     test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {
         const v = await visitor(); await asTest(v); const a = v.page, b = await v.context.newPage()
         await go(a, '/send/'); await go(b, '/send/'); await offered(a); await offered(b)

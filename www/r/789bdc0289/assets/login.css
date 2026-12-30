@@ -105,11 +105,13 @@
 .me h1:focus { outline: none; }
 .me-name { color: var(--sg-on-stage); font-size: min(clamp(2.1rem, 4.6vw, 3.3rem), 13vw); font-weight: 750; letter-spacing: -.03em; line-height: 1.08; overflow-wrap: anywhere; }
 .me .me-name { margin: 4px 0 12px; }
-.me #preview-says { color: var(--sg-on-stage-muted); font-size: 1.1rem; max-width: 32em; }
+.me #welcome-back { color: var(--sg-on-stage); font-size: min(clamp(2.1rem, 4.6vw, 3.3rem), 12vw); font-weight: 750; letter-spacing: -.03em; line-height: 1.08; margin-bottom: 12px; }          /* keys from before, and no persona (#843) */
+.me #back-key { margin-top: 8px; }
+.me :is(#preview-says, #back-says) { color: var(--sg-on-stage-muted); font-size: 1.1rem; max-width: 32em; }
 .me .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .me .row-actions.hidden { display: none; }
-.login-page .me-who #keep-it, .login-page .me-who #preview-keep-name { background: var(--sg-glow); border-color: var(--sg-glow); color: var(--sg-on-glow); }
-.login-page .me-who #preview-change { background: transparent; border-color: var(--sg-stage-line); color: var(--sg-on-stage); }
+.login-page .me-who :is(#keep-it, #preview-keep-name, #bring-in) { background: var(--sg-glow); border-color: var(--sg-glow); color: var(--sg-on-glow); }
+.login-page .me-who :is(#preview-change, #back-new) { background: transparent; border-color: var(--sg-stage-line); color: var(--sg-on-stage); }
 #preview-field { background: var(--sg-bg); border: 2px solid var(--sg-stage-line); border-radius: 12px; color: var(--sg-text-heading); flex: 1 1 12rem; font: inherit; font-size: 1.1rem; min-height: 50px; min-width: 0; padding: 8px 14px; }
 .me-key { align-items: start; align-content: center; background: var(--sg-tint); color: var(--sg-text); display: flex; gap: 18px; padding: 28px; }
 .me-key > div { min-width: 0; }
@@ -134,6 +136,8 @@
 .me-have .row-actions { margin: 0; }
 @media (min-width: 56rem) {
     .me-top { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    .me-back { grid-template-columns: minmax(0, 1fr); }
     .me-key { align-items: center; }
     .me-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 639.9px) { .me .row-actions > .btn { flex: 1 1 auto; } }          /* the row is full on a phone */
