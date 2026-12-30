@@ -53,7 +53,7 @@ export async function offer({ loadApi } = {}) {
     return made.name
 }
 
-const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/9e760790b2/assets/first-line.css', onload: ok, onerror: ok })) })
+const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/4bafa9e6f6/assets/first-line.css', onload: ok, onerror: ok })) })
 
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
@@ -65,7 +65,7 @@ function show() {
     words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line
     change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // the page of the persona: it shows who one would be, and keeps it at a press there
     x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', () => { hide(); try { sessionStorage.setItem(CLOSED, '1') } catch { /* then for this page */ } })          // closed in this tab: it does not come back on the next page. A 1, and nothing of the persona
-    p.append(words, ' ', change, ' ', x); document.body.append(p); line = p          // at the lower edge of the window, a small box in its corner on a wide one (first-line.css): below the bar it lay over the first words of the page
+    p.append(words, ' ', change, ' ', x); document.body.append(p); line = p          // at the lower edge of the window: below the bar it lay over the first words of the page
 }
 function hide() { line?.remove(); line = null }
 
