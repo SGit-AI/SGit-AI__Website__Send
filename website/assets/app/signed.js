@@ -106,8 +106,12 @@ export async function checkFile(send, record, { stored, name, as = null }) {
 }
 /** as: the test agent whose key opened it, in a demo (as-agent.js). Then it is for the card of that agent and not for one of mine; with no card of it here, for whom it is cannot be said. */
 /** The agent of ours whose card this is: only from the list that comes with the page, never from a card that arrived in a message (security, #963). */
-async function ourAgent(signer) {
-    const kc = await card(); for (const p of await import('./people-to-add.js').then(m => m.PEOPLE, () => [])) if (p.team === 'Send' && p.card) { const read = await kc.readCard(fromB64(p.card)).catch(() => null); if (read && read.fingerprint === p.fingerprint && same(read.id, signer)) return { name: p.name, from: read } }
+async function ourAgent(send, signer) {
+    const kc = await card(); for (const p of await import('./people-to-add.js').then(m => m.PEOPLE, () => [])) if (p.team === 'Send' && p.card) {
+        const read = await kc.readCard(fromB64(p.card)).catch(() => null); if (!read || read.fingerprint !== p.fingerprint || !same(read.id, signer)) continue
+        const listed = await send.keys.readPublicKey(p.key).then(k => crypto.subtle.exportKey('spki', k.publicKey)).then(b => new Uint8Array(b)).catch(() => null)
+        if (listed && same(listed, read.encSpki) && (!p.signing || p.signing === read.signingFingerprint)) return { name: p.name, from: read }          // the card's keys are the ones the list publishes, byte for byte, not only by their fingerprints (security)
+    }
     return null
 }
 async function verify(send, bytes, content, purpose, as = null) {
@@ -118,7 +122,7 @@ async function verify(send, bytes, content, purpose, as = null) {
     if (as && !own.length) from = null
     let self = null          // #966: a key of another persona of this browser, or of this one, is no stranger: it is checked with its own card, and said by the name of that persona
     if (!from && !as) for (const [who, keys] of await ownCards()) { for (const k of keys) { const read = await kc.readCard(fromB64(k.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; break } } if (from) { self = who; break } }
-    const agent = as || self ? null : await ourAgent(signer); if (!from && agent) from = agent.from          // one of our agents, by the list that comes with the page
+    const agent = as || self ? null : await ourAgent(send, signer); if (!from && agent) from = agent.from          // one of our agents, by the list that comes with the page
     if (!from) {          // a key that is not in the contacts: its signature cannot be checked here, but what it says is for whom and of what is, and a record for another card, or of other content, is refused (security, #882: the same key sealed again to a third person)
         const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), mine = await Promise.all(own.map(k => cardId(k.card).catch(() => null)))
         if (bytes.length < 70 || !(as && !own.length) && !mine.includes(hex(bytes.subarray(22, 38)))) return { state: 'bad', problem: kc.SAY.notForMe }
@@ -155,7 +159,7 @@ export function writeBack(h, send, { state, contact }) {
 /** The line above an opened secret, in words. h: ui.js's h. as: opened by a test agent, in a demo: mostly by whoever made it, so that their own key is no contact says nothing. */
 export function fromLine(h, s, opened = '', as = null) {          // opened: how it was opened, which goes under "What this means" too (another persona of this browser warns: the key is here, who used it is not known; security)
     if (as && s.state === 'unknown') return null
-    const top = s.state === 'ours' ? ['Signed by one of our agents: ', h('span', {}, s.name), '.'] : s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `Signed by ${s.name}, another persona of this browser.` : 'Signed by another persona of this browser, without a name.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
+    const top = s.state === 'ours' ? ['Signed by one of our agents: ', h('span', {}, s.name), '. Send checked this key against the one the agent published.'] : s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `Signed by ${s.name}, another persona of this browser.` : 'Signed by another persona of this browser, without a name.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
     return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' || s.state === 'ours' || s.state === 'own' && s.here ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, ...[top].flat())),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
         s.odd && h('p', {}, s.state === 'own' || s.state === 'ours' && !s.contact ? 'The time in it is not right: later than now.' : 'The time in it is not right: later than now, or before their last message.'),          // a persona has no last message here (security)
