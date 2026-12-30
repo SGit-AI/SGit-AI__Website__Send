@@ -18,9 +18,9 @@
 .u-panel .btn.danger { background: none; border-color: var(--sg-danger); color: var(--sg-danger); }
 .u-panel .btn.danger:hover { background: var(--sg-danger-subtle); }
 .u-panel .sealed { max-width: none; }
-.u-panel .sealed #make h2 { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }
-#try > h2 ~ .job #send-form[data-stage="secret"]:not([data-sending]) .stage-title { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
-#try > h2 ~ .job #send-form[data-stage="secret"]:not([data-sending]) #start-again { display: none; }
+.u-panel .sealed #make h2 { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }    /* the title of the page says it */
+#try > h2 ~ .job #send-form[data-stage="secret"]:not([data-sending]) .stage-title { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }    /* the heading of the panel says it, and the field stays in the first screen (issue 620) */
+#try > h2 ~ .job #send-form[data-stage="secret"]:not([data-sending]) #start-again { display: none; }    /* here it would only put the made-up text back; the result has its own way on (issue 620) */
 .u-panel .result { background: none; border: 0; padding: 0; }
 .u-panel .card { background: none; border: 0; padding: 0; }
 .u-panel .kv { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
@@ -62,7 +62,7 @@
 .u-cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
 .u-cards a { align-content: start; background: var(--sg-panel); border: 1px solid var(--sg-border); border-radius: 22px; box-shadow: var(--sg-lift); color: var(--sg-text-muted); display: grid; gap: 8px; height: 100%; padding: 14px 14px 20px; text-decoration: none; }
 .u-cards a, .u-cards a > * { min-width: 0; }
-.u-cards a { overflow-wrap: anywhere; }
+.u-cards a { overflow-wrap: anywhere; }          /* a long word, in Portuguese at double text, wraps inside its card and does not push the page wider (Issues__Send #621) */
 .u-cards svg { border-radius: 14px; margin-bottom: 8px; }
 .u-cards :is(b, span, i) { padding: 0 6px; }
 .u-cards b { color: var(--sg-text-heading); font-size: 1.22rem; letter-spacing: -.015em; line-height: 1.25; }
@@ -83,8 +83,8 @@
 .u-wide .u-side { min-width: 0; }
 .u-panel .u-size { display: grid; gap: 6px; list-style: none; margin: 0 0 16px; padding: 0; }
 .u-panel .u-size li { border-left: 4px solid var(--sg-accent); padding-left: 10px; }
-[data-decided~=file] :is(#what-box, #or-type, #swap-line, #examples) { display: none; }
-[data-decided~=file] #send-form[data-stage=start] :is(#token-notice, #go-row, #where-box) { display: none; }
+[data-decided~=file] :is(#what-box, #or-type, #swap-line, #examples) { display: none; }          /* only a file here: no secret, no swap of keys, and an example of its own */
+[data-decided~=file] #send-form[data-stage=start] :is(#token-notice, #go-row, #where-box) { display: none; }          /* for one person the form is not empty before the file (send.js), but the way, how long it works, and a key for it come with the file (#385) */
 [data-decided~=file][data-decided~=who] #more[open] { border: 0; padding: 0; }
-[data-decided~=file][data-decided~=who] #more[open] > #who-box { margin-left: 0; margin-right: 0; }
+[data-decided~=file][data-decided~=who] #more[open] > #who-box { margin-left: 0; margin-right: 0; }          /* their key is the job here, and no further choice */
 [data-decided~=file][data-decided~=who] #send-form[data-stage=start] #more[open] > summary { display: none; }

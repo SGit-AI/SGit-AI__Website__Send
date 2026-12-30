@@ -4,11 +4,15 @@ import { pictureType, mediaType, textOf, kindOf, ends, plainName, MOST_PIXELS } 
 import { square } from './gallery.js'
 
 let styles = null
+<<<<<<< HEAD
 <<<<<<<< HEAD:www/r/876ae0d61e/assets/app/send-look.js
 export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/876ae0d61e/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
 ========
 export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/789bdc0289/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
 >>>>>>>> o/dwb:www/r/789bdc0289/assets/app/send-look.js
+=======
+export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/876ae0d61e/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
+>>>>>>> 3e0e9d42e
 
 const START = 64 * 1024, LINES = 12, LETTERS = 700, TILES = 4, LOOKED = 60, PATIENCE = 5000
 const start = async file => new Uint8Array(await file.slice(0, START).arrayBuffer())

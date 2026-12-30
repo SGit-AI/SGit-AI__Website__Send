@@ -27,7 +27,7 @@
 .t-strength #use { color: var(--sg-text); }
 
 @media (min-width: 640px) { .t-made, .t-made--words { min-height: 4.2em; } }
-.t-made--ids { font-size: clamp(1rem, .9rem + .8vw, 1.35rem); white-space: pre-wrap; }
+.t-made--ids { font-size: clamp(1rem, .9rem + .8vw, 1.35rem); white-space: pre-wrap; }          /* /tools/uuid/: one, or up to 1,000, one on each line */
 .t-made--many { align-items: start; font-size: 1rem; max-height: 18em; overflow: auto; }
 
 .t-choices { border-top: 1px solid var(--sg-border); display: grid; gap: 18px; padding-top: 18px; }
@@ -72,13 +72,13 @@
 .t-how ul { display: grid; gap: 8px; list-style: disc; padding-left: 1.3em; }
 .t-how strong { color: var(--sg-text); }
 .t-nav { align-items: center; border-bottom: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 auto; max-width: 72.5rem; padding: 6px 20px; }
-.t-nav div { display: flex; flex: 1 1 12rem; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.t-nav div { display: flex; flex: 1 1 12rem; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }          /* with less room than that, the list has a row of its own (#633) */
 .t-nav a { align-items: center; border-radius: 999px; color: var(--sg-text); display: inline-flex; flex: none; font-size: .95rem; font-weight: 600; min-height: 44px; padding: 0 12px; text-decoration: none; white-space: nowrap; }
-.t-nav .en-only { align-self: center; color: var(--sg-text-muted); flex: none; font-size: .85rem; margin-inline-start: -12px; white-space: nowrap; }
+.t-nav .en-only { align-self: center; color: var(--sg-text-muted); flex: none; font-size: .85rem; margin-inline-start: -12px; white-space: nowrap; }          /* a tool that is not in this language yet (#617) */
 .t-nav a:hover { background: var(--sg-tint); }
 .t-nav a:focus-visible { outline-offset: -3px; }
-.t-nav .t-all { border: 1px solid var(--sg-control-border); flex: 0 1 auto; max-width: 100%; white-space: normal; }
-.t-nav div a { max-width: 100%; white-space: normal; }
+.t-nav .t-all { border: 1px solid var(--sg-control-border); flex: 0 1 auto; max-width: 100%; white-space: normal; }          /* "Todas as ferramentas" may break over two lines */
+.t-nav div a { max-width: 100%; white-space: normal; }          /* a name longer than the room breaks, and is still read whole */
 .t-nav .t-all::before { content: "\2190"; content: "\2190" / ""; margin-right: 6px; }
 .t-nav [aria-current] { background: var(--sg-tint); color: var(--sg-accent); }
 
@@ -109,5 +109,5 @@
 .t-route { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; margin-bottom: 1rem; }
 .t-route h3 { margin: 0; }
 #hand-on > :not(:first-child), #tool-on > .h-btns { margin-top: 12px; }
-#hand-on input[type="file"] { max-width: 100%; min-width: 0; width: 100%; }
+#hand-on input[type="file"] { max-width: 100%; min-width: 0; width: 100%; }          /* its own width follows the letters of the system, and is wider than a small phone */
 #routes[hidden], #hand-on [hidden] { display: none; }

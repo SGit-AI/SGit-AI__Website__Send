@@ -16,7 +16,7 @@
 }
 .look-sign { align-items: center; color: var(--sg-text); display: grid; gap: var(--sg-sp-2); justify-items: center; padding: var(--sg-sp-4); }
 .look-end { align-items: center; background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); display: flex; font-size: 1.5rem; font-weight: 800; justify-content: center; min-width: 5.5rem; padding: var(--sg-sp-4) var(--sg-sp-3); text-transform: uppercase; }
-:is(#send-form, #result) .look .look-end { color: var(--sg-on-accent); }
+:is(#send-form, #result) .look .look-end { color: var(--sg-on-accent); }          /* the box gives every span the colour of its text */
 .look-text { align-self: stretch; background: none; border: 0; box-sizing: border-box; color: var(--sg-text); font-size: var(--sg-fs-small); margin: 0; max-height: 38svh; overflow: hidden; overflow-wrap: anywhere; padding: var(--sg-sp-3); white-space: pre-wrap; width: 100%; }
 .look-tiles { display: grid; gap: 4px; grid-template-columns: 1fr 1fr; width: min(100%, 38svh); }
 .look-tiles canvas { aspect-ratio: 1; display: block; height: auto; width: 100%; }
@@ -85,8 +85,8 @@
 .swap-here .swap-side .swap-compare-box { margin-top: 0; }
 .swap-here > .row-actions, .swap-here > .sg-danger { margin: var(--sg-sp-3) 0; }
 @media (max-width: 759px) { .swap-here .swap-name { order: -1; } .swap-here .swap-side > .row-actions .btn { width: 100%; } }
-@media (max-width: 759px) { .swap-here .swap-side > p.muted { display: none; } }
-.swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(4, auto); vertical-align: top; }
+@media (max-width: 759px) { .swap-here .swap-side > p.muted { display: none; } }          /* "Or drag the picture": not on a narrow screen */
+.swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(4, auto); vertical-align: top; }          /* the number to read aloud: 8 groups of 5 digits, in two rows of four. In one row of eight it ran out of its box beside a picture (Issues__Send #499, film 5) */
 @media (max-width: 700px) {
     html[data-stage="file"] .h-hero .h-lead { display: none; }
     #send-form[data-stage="file"]:not([data-sending]) #file-look { display: block; height: 0; margin-bottom: calc(-1 * var(--sg-sp-3)); width: 64px; }
@@ -102,10 +102,10 @@
     #picked [data-short]:not([data-whole]) .name-full { display: none; }
     #picked [data-short]:not([data-whole]) .name-short { display: inline; }
 }
-@media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }
-@media (max-width: 759px) { .swap-here .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }
+@media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
+@media (max-width: 759px) { .swap-here .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
 #result:has(.give-steps) { container: after / inline-size; }
-main:has(> #result:not(.hidden) > .give-steps) > :is(.sg-lead, #result ~ :not(.badge-line)) { display: none; }
+main:has(> #result:not(.hidden) > .give-steps) > :is(.sg-lead, #result ~ :not(.badge-line)) { display: none; }          /* on /send/: only what comes next */
 main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted); font-size: 1rem; font-weight: 600; margin: 0 0 var(--sg-sp-2); }
 #result .sent-top h2 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 6px; }
 #result .sent-top h2:focus { outline: none; }
@@ -153,7 +153,7 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
     #result .sent-top .look { width: 64px; }
     #result .sent-top .look-in { min-height: 48px; }
     .give-steps .step-in { display: flex; flex-direction: column; }
-    .step-in > :is(#file-live, .file-picture, .as-picture) { order: 1; }
+    .step-in > :is(#file-live, .file-picture, .as-picture) { order: 1; }          /* the button comes before the large picture, so that it is on the first screen (issue 448) */
     .step-in > .row-actions ~ :is(p.muted, #give-who, .sg-warn, .sg-note, details) { order: 2; }
 }
 #photo-data { color: var(--sg-text-muted); font-size: var(--sg-fs-small); margin: 0 0 var(--sg-sp-2); }
@@ -191,8 +191,8 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
 .letter-stamp { border-radius: 6px; flex: none; height: 64px; width: 64px; }
 .letter-picture canvas { display: block; height: auto; max-width: min(100%, 420px); }
 #swap-only-key .row-actions { margin-top: var(--sg-sp-3); }
-.letter-write-box textarea { box-sizing: border-box; font-family: inherit; font-size: 1rem; width: 100%; }
-.letter-write-box label[for="letter-write"] { display: block; margin-bottom: 8px; }
+.letter-write-box textarea { box-sizing: border-box; font-family: inherit; font-size: 1rem; width: 100%; }          /* a letter, and not code */
+.letter-write-box label[for="letter-write"] { display: block; margin-bottom: 8px; }          /* the ring of the box lay over it */
 #send-form .key-here { display: grid; gap: 10px; margin: 0 0 14px; max-width: 34rem; } #send-form .key-here.hidden { display: none; }
 #send-form .key-here :is(p, label) { margin: 0; } #send-form .key-here .progress:empty { display: none; }
 .key-works { color: var(--sg-text); } .key-works::before { color: var(--sg-accent); content: "\2713"; font-weight: 800; margin-right: 8px; }

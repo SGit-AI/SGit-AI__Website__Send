@@ -41,11 +41,15 @@
         var a = e.target.closest && e.target.closest('[data-designs]')
         if (!a || !plain(e) || e.button) return
         e.preventDefault()
+<<<<<<< HEAD
 <<<<<<<< HEAD:www/r/876ae0d61e/assets/designs.js
         import('/r/876ae0d61e/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
 ========
         import('/r/789bdc0289/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
 >>>>>>>> o/dwb:www/r/789bdc0289/assets/designs.js
+=======
+        import('/r/876ae0d61e/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+>>>>>>> 3e0e9d42e
     })
     document.addEventListener('keydown', function (e) {                             // a button hears the space bar, a link does not
         var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')

@@ -1,5 +1,5 @@
 /* media.css, with its comments: website/assets/media.css of github.com/SGit-AI/SGit-AI__Website__Send */
-:root{--m-dark:#0b2036;--m-paper:#fff}
+:root{--m-dark:#0b2036;--m-paper:#fff} /* behind a film, and behind the logo, in both themes */
 .m-page h2{margin:0;border:0;padding:0}.m-page h3{margin:0;font-size:1.25rem}.m-page p{margin:0}
 .m-jump ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px}.m-jump a{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--sg-control-border);border-radius:999px;color:var(--sg-text-heading);text-decoration:none;font-weight:600}
 .m-jump a:hover{background:var(--sg-tint);border-color:var(--sg-accent)}.m-jump b{color:var(--sg-accent)}

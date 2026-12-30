@@ -50,10 +50,10 @@ button.main[aria-pressed="true"] { background: none; color: var(--sg-accent); }
 .bare .stage { border: 0; inset: 0; position: fixed; z-index: 1; }
 .bare .corner { background: var(--sg-bg); border-color: var(--sg-border); bottom: 10px; display: flex; font-size: .8rem; font-weight: 500; left: 10px; opacity: .85; padding: 0 12px; position: absolute; z-index: 2; }
 
-.bare .view { outline: none; }
-@media (hover: none) { .corner::after { content: "×"; font-size: 1.1rem; margin-left: 8px; } }
+.bare .view { outline: none; }          /* it is the whole screen */
+@media (hover: none) { .corner::after { content: "×"; font-size: 1.1rem; margin-left: 8px; } }       /* a finger has no Escape */
 
-@media (min-width: 1000px) { .all ul { grid-template-columns: repeat(auto-fit, minmax(max(11rem, 20% - 16px), 1fr)); } }
+@media (min-width: 1000px) { .all ul { grid-template-columns: repeat(auto-fit, minmax(max(11rem, 20% - 16px), 1fr)); } }       /* five in a row on a wide screen: all ten without scrolling */
 @media (max-width: 699.9px) {
     dialog { border: 0; border-radius: 0; height: 100dvh; width: 100vw; }
     .top { padding: 6px 12px; } .all { padding: 12px; }

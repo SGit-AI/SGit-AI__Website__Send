@@ -1,8 +1,8 @@
 /* briefing/briefing.css, with its comments: website/assets/briefing/briefing.css of github.com/SGit-AI/SGit-AI__Website__Send */
-.b-page { --b-blocked: #96281b; --b-blocked-soft: #fde8e4; --b-next: #2f4a96; --b-next-soft: #e6ebfb; --b-stage: #0b1522; --b-arrow: #0a192d9e; --b-on-stage: #fff; }
+.b-page { --b-blocked: #96281b; --b-blocked-soft: #fde8e4; --b-next: #2f4a96; --b-next-soft: #e6ebfb; --b-stage: #0b1522; --b-arrow: #0a192d9e; --b-on-stage: #fff; }          /* the slides stand on a dark stage in both themes */
 html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c; --b-next: #b9c8ff; --b-next-soft: #24335f; }
 .b-page { --b-ask: 84px; padding-bottom: 60px; padding-top: clamp(16px, 3vw, 40px); }
-.b-page:lang(pt) { --b-ask: 146px; }
+.b-page:lang(pt) { --b-ask: 146px; }          /* the room of the word on the button: Perguntar */
 .b-page [hidden] { display: none !important; }
 #b-view { container: deb / inline-size; }
 .b-page :is(h1, h2, h3, p, li, pre, span, b) { overflow-wrap: anywhere; }
