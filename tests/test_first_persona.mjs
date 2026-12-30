@@ -19,7 +19,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
     test('looking around stores nothing: the bar says "Your persona", one line says it is kept at the first use, and nothing is in the browser or in any request', async () => {
         const v = await visitor(); await asTest(v); const { page } = v
         await go(page, '/'); await offered(page)
-        assert.equal(await page.innerText('#first-line span'), 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.')
+        assert.equal(await page.innerText('#first-line span'), 'Your own key is ready, with no account. Kept here once you use it.')
         assert.equal((await page.innerText('a.nl.sign')).trim(), 'You')
         await go(page, '/use-cases/'); await offered(page)
         const s = await stored(page); assert.deepEqual(s.accounts, []); assert.deepEqual(s.dbs, [], 'no database of keys'); assert.equal(s.ring, null)
@@ -29,12 +29,19 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual(v.faults, [])
     })
 
-    test('the line moves nothing and hides no button of the page: at the lower edge of the window; its two buttons are large enough, axe', async () => {
-        for (const [width, height] of [[1280, 800], [390, 844], [320, 568]]) for (const colorScheme of ['light', 'dark']) {
+    test('the line moves nothing and hides no button of the page: at the lower edge of a phone, in two lines at most, and a small box in the corner of a wide window, clear of the feedback button; its two buttons are large enough, axe', async () => {
+        for (const [width, height] of [[1280, 800], [761, 800], [390, 664], [320, 568]]) for (const colorScheme of ['light', 'dark']) {
             const v = await visitor({ viewport: { width, height }, colorScheme }); await asTest(v); const { page } = v; await page.addInitScript(() => { window.moved = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) window.moved += e.value }).observe({ type: 'layout-shift', buffered: true }) }); await go(page, '/'); await offered(page); await page.waitForTimeout(200)
-            const r = await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), l = b('#first-line'), h = b('.sg-header'), m = b('main'); return { foot: Math.abs(l.bottom - innerHeight) < 2, main: Math.round(m.top - h.bottom), wide: document.documentElement.scrollWidth <= innerWidth, small: ['#first-change', '#first-close'].filter(s => b(s).height < 44 || b(s).width < 44), high: l.height / innerHeight, moved: window.moved } })
-            assert.ok(r.foot, JSON.stringify(r)); assert.ok(r.main <= 1 && r.wide && r.high < .3 && r.moved < .02, JSON.stringify(r)); assert.deepEqual(r.small, []); await noFault(page, `first-line-${width}-${colorScheme}`); await look(page, `first-line-${width}-${colorScheme}`); await v.context.close()
+            const r = await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), l = b('#first-line'), h = b('.sg-header'), m = b('main'); return { height: l.height, width: l.width, foot: innerWidth > 760 ? Math.abs(innerHeight - l.bottom - 16) < 2 && Math.abs(document.documentElement.clientWidth - l.right - 16) < 2 : Math.abs(l.bottom - innerHeight) < 2, main: Math.round(m.top - h.bottom), wide: document.documentElement.scrollWidth <= innerWidth, small: ['#first-change', '#first-close'].filter(s => b(s).height < 44 || b(s).width < 44), high: l.height / innerHeight, moved: window.moved } })
+            assert.ok(r.foot, JSON.stringify(r)); assert.ok(r.main <= 1 && r.wide && r.high < .16 && r.moved < .02, JSON.stringify(r)); assert.ok(width > 760 ? r.width <= 420 : r.height <= (width === 390 ? 66 : 88), `short: ${JSON.stringify(r)}`)
+            const clear = await page.evaluate(() => { const f = Object.assign(document.createElement('a'), { className: 'fb-button', textContent: 'Feedback', href: '#' }); const s = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: document.querySelector('script[src*="nav.js"]').src.replace(/nav\.js.*/, 'feedback/drawer.css') }); return new Promise((ok, no) => { s.onerror = () => no(new Error('no drawer.css')); s.onload = () => { document.body.append(f); const a = f.getBoundingClientRect(), b = document.querySelector('#first-line').getBoundingClientRect(); f.remove(); s.remove(); ok(a.height > 10 && (a.bottom <= b.top || a.right <= b.left)) }; document.head.append(s) }) }); assert.ok(clear, `${width}: the feedback button is not under it`); assert.deepEqual(r.small, []); await noFault(page, `first-line-${width}-${colorScheme}`); await look(page, `first-line-${width}-${colorScheme}`); await v.context.close()
         }
+    })
+
+    test('the line in Portuguese on a phone: two lines too, and the three buttons of the home page stand clear of it (390 by 664, as Safari leaves it)', async () => {
+        for (const at of ['/', '/pt/']) { const v = await visitor({ viewport: { width: 390, height: 664 } }); await asTest(v); const { page } = v; await go(page, at); await offered(page); await page.waitForTimeout(200)
+            const r = await page.evaluate(() => { const l = document.querySelector('#first-line').getBoundingClientRect(); return { high: l.height, under: [...document.querySelectorAll('main :is(a, button)')].filter(e => e.checkVisibility()).slice(0, 3).filter(e => e.getBoundingClientRect().bottom > l.top - 8).map(e => e.textContent.trim()) } })
+            assert.ok(r.high <= 66, `${at} ${JSON.stringify(r)}`); assert.deepEqual(r.under, [], `${at}: cut by the line`); await look(page, `first-line-phone${at === '/' ? '' : '-pt'}`); await v.context.close() }
     })
 
     test('sending is the first act: the persona that was shown is kept, with its key and card, and the bar names it', async () => {

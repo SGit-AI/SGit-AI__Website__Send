@@ -48,7 +48,7 @@ function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar &
 let made = null, kept = false, line = null
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
-    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
+    en: { mark: 'You', line: 'Your own key is ready, with no account. Kept here once you use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
@@ -80,7 +80,7 @@ function show() {
     words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line
     change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // the page of the persona: it shows who one would be, and keeps it at a press there
     x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', () => { hide(); try { sessionStorage.setItem(CLOSED, '1') } catch { /* then for this page */ } })          // closed in this tab: it does not come back on the next page. A 1, and nothing of the persona
-    p.append(words, ' ', change, ' ', x); document.body.append(p); line = p          // at the lower edge of the window: below the bar it lay over the first words of the page
+    p.append(words, ' ', change, ' ', x); document.body.append(p); line = p          // at the lower edge of the window, a small box in its corner on a wide one (first-line.css): below the bar it lay over the first words of the page
 }
 function hide() { line?.remove(); line = null }
 
