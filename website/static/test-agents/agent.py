@@ -66,15 +66,16 @@ def read(x):
 class Known(ValueError): pass  # whole, and no key or message
 HALF = 'This is one of two halves, and it is whole. The other picture is needed too: send.sgit.ai/open/ and send.mjs open both.'
 OTHERS = {'part.': HALF, 'key.': HALF, 'letter.': 'This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json', 'file.': 'This picture opens a file that somebody sent. send.sgit.ai/open/ takes it.',
-  'card.': 'This is a key card: a public key, with a name that its owner chose. send.mjs makes a secret for it.', 'answer.': 'This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.', 'access.': 'This is an access key, encrypted. send.sgit.ai/open/ takes it.'}
+  'answer.': 'This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.', 'access.': 'This is an access key, encrypted. send.sgit.ai/open/ takes it.'}
 def mark(b):  # a message starts with no mark
   for m, says in OTHERS.items():
     if b.startswith(m.encode()): raise Known(says)
-  for m in ('to', 'private'):
+  for m in ('to', 'private', 'card'):
     if b.startswith(m.encode() + b'.'): return m, b[len(m) + 1:]
   return 's', b
 
 def sort(m, b):
+  if m == 'card' and b[0] == 2: return 'public', ser.load_der_public_key(b[4:4 + int.from_bytes(b[2:4], 'big')])
   if len(b) < 30 or crc_hqx(b, 0xffff): raise ValueError('damaged or incomplete')
   if m == 's': return 'message', b
   if m == 'to': return 'public', ser.load_der_public_key(b[:-2])

@@ -116,7 +116,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
     test('between agents: a person encrypts something for Crumb and sees it opened, and the warning is there before', async () => {
         const v = await visitor(), { page } = v; await go(page, at('between-agents')); await says(page, '#their-key-says', /Everybody can read this\. Made-up content only/); assert.equal(await page.locator('#open-as').count(), 0); assert.match(await page.inputValue('#secret-text'), /made-up/)
         for (const decided of ['#their-key', '#contact-row', '#no-contacts', '#their-picture-button', '#keep-them']) assert.ok(await page.isHidden(decided), decided + ' is decided')
-        await page.fill('#secret-text', 'tulip-ladder-42 <b>x</b>'); await result(page); await page.click('#open-as'); await says(page, '#agent-text', /tulip-ladder-42 <b>x<\/b>/); await says(page, '#others-side', /cannot read it/); await quiet(v, 'tulip-ladder-42')
+        await page.fill('#secret-text', 'tulip-ladder-42 <b>x</b>'); await result(page); await page.click('#open-as'); await says(page, '#agent-text', /tulip-ladder-42 <b>x<\/b>/); await says(page, '#others-side', /They can read it too\. The key of a test agent is public/); await quiet(v, 'tulip-ladder-42')
         await page.click('#again'); assert.equal(await page.locator('#agent-text, #open-as').count(), 0); assert.match(await page.inputValue('#secret-text'), /made-up/)
     })
     test('where it is narrow, "Save the picture" stays in sight when the picture is copied and step 1 is folded: for a person who wants the file too, and for a script, however quick the copy was (#839)', async () => {

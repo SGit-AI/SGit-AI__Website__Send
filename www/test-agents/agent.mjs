@@ -63,13 +63,14 @@ export function read(x) {
 }
 class Known extends Error { }                                            // it is whole, and something else than a key or a message
 const HALF = 'This is one of two halves, and it is whole. The other picture is needed too: send.sgit.ai/open/ and send.mjs open both.', OTHERS = { 'part.': HALF, 'key.': HALF, 'letter.': 'This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json', 'file.': 'This picture opens a file that somebody sent. send.sgit.ai/open/ takes it.',
-    'card.': 'This is a key card: a public key, with a name that its owner chose. send.mjs makes a secret for it.', 'answer.': 'This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.', 'access.': 'This is an access key, encrypted. send.sgit.ai/open/ takes it.' }
+    'answer.': 'This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.', 'access.': 'This is an access key, encrypted. send.sgit.ai/open/ takes it.' }
 function mark(b) {                                                       // what a picture holds: a key starts with its mark, a message does not
-    for (const m of ['to', 'private']) if (b.toString('latin1', 0, m.length + 1) === m + '.') return [m, b.subarray(m.length + 1)]
+    for (const m of ['to', 'private', 'card']) if (b.toString('latin1', 0, m.length + 1) === m + '.') return [m, b.subarray(m.length + 1)]
     for (const [m, says] of Object.entries(OTHERS)) if (b.toString('latin1', 0, m.length) === m) throw new Known(says)
     return ['s', b]
 }
 function sort(m, b) {
+    if (m === 'card' && b[0] === 2) return ['public', c.createPublicKey({ key: b.subarray(4, 4 + b.readUInt16BE(2)), format: 'der', type: 'spki' })]          // the key in a key card. Its name is only what its owner says, so it is not said here; its signature is by a key of the same owner, and shows no more
     if (b.length < 30 || crc16(b)) fail('damaged or incomplete')
     if (m === 's') return ['message', b]
     if (m === 'to') return ['public', c.createPublicKey({ key: b.subarray(0, -2), format: 'der', type: 'spki' })]

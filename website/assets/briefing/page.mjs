@@ -4,6 +4,7 @@ import { read, BriefingError } from './read.mjs'
 import { signerOf, numberOf } from './signers.mjs'
 import { show } from './view.mjs'
 import { TAKE, HERE, REPLY } from './words.mjs'
+import { LINK } from './links.mjs'
 
 // In the language of the browser or of the page around it, as in ../secret/start.mjs
 let lang = /[?&]lang=(\w\w)\b/.exec(location.search)?.[1]
@@ -17,7 +18,7 @@ async function open(bytes, give = null) {
     const mine = ++round; says.classList.remove('error'); says.textContent = 'Checking the picture, in this browser…'; $('b-view').hidden = true
     try {
         const got = await read(bytes), name = signerOf(got.key), number = name ? '' : await numberOf(got.key); if (mine !== round) return
-        await show($('b-view'), got, { name, number, give }); if (mine !== round) return
+        await show($('b-view'), got, { name, number, give, leave: framed ? url => window.parent.postMessage({ what: LINK, url }, location.origin) : null }); if (mine !== round) return
         says.textContent = ''; $('b-door').hidden = true; $('b-view').hidden = false;          // the page around it puts the focus on this frame
     } catch (e) { if (mine !== round) return; says.classList.add('error'); says.textContent = e instanceof BriefingError ? e.message : 'This picture could not be shown.' }
 }

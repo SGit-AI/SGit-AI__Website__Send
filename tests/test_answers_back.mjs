@@ -8,10 +8,12 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import * as M from './browser.mjs'
 import { parcel } from './parcel.mjs'
-const { visitor, go, WAIT, send } = M, load = f => import(path.join(M.ROOT, f)), E = await load('website/assets/feedback/envelope.mjs'), A = await load('website/assets/feedback/answers.mjs'), U = await load('website/assets/feedback/setup.mjs'), T = await load('tools/feedback.mjs'), W = await load('tools/answers.mjs')
+import { readBy } from './reader.mjs'
+const { go, WAIT, send } = M, load = f => import(path.join(M.ROOT, f)), E = await load('website/assets/feedback/envelope.mjs'), A = await load('website/assets/feedback/answers.mjs'), U = await load('website/assets/feedback/setup.mjs'), T = await load('tools/feedback.mjs'), W = await load('tools/answers.mjs')
 const HOST = 'https://dev.send.sgraph.ai', LANE = `${HOST}/api/vault/append/write/lryfuxhaazw6`, READ = `${HOST}/api/vault/read/${A.VAULT}/`, RSA = { name: 'RSA-OAEP', modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, EC = { name: 'ECDSA', namedCurve: 'P-256' }
 const pem = async key => `-----BEGIN PUBLIC KEY-----\n${Buffer.from(await crypto.subtle.exportKey('spki', key)).toString('base64').match(/.{1,64}/g).join('\n')}\n-----END PUBLIC KEY-----\n`, fp = async key => 'sha256:' + Buffer.from(await crypto.subtle.digest('SHA-256', await crypto.subtle.exportKey('spki', key))).subarray(0, 8).toString('hex')
 let reader, sign, bundle, picture, vault, folder, keys, device
+const visitor = async (...a) => { const v = await M.visitor(...a); await readBy(v.context, bundle); return v }          // the page writes only to the readers that it names: here the made-up one
 before(async () => {
     await M.start(); [reader, sign, device, keys] = await Promise.all([crypto.subtle.generateKey(RSA, true, ['encrypt', 'decrypt']), crypto.subtle.generateKey(EC, true, ['sign', 'verify']), E.makeSigner(), A.makeKeys()])
     bundle = { label: 'Made-up Agent', encrypt: await pem(reader.publicKey), sign: await pem(sign.publicKey), fingerprint: await fp(reader.publicKey), signing_fingerprint: await fp(sign.publicKey) }

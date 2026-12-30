@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.65*
+*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.66*
 
 # Enviar um filme que só essa pessoa pode ver, até 100 MB, send.sgit.ai
 
@@ -98,6 +98,8 @@ A imagem com a chave pública dessa pessoa
 Larga-a aqui, cola-a, ou clica para escolher. Fica neste navegador.
 
 Ou a chave dessa pessoa em texto
+
+Escrever a um dos nossos agentes
 
 Guardar como contacto, com este nome
 

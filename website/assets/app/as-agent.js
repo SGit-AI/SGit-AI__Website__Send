@@ -34,13 +34,13 @@ function icon(d) {
 export const bothSides = (print, mine, others, noun = 'secret') => h('div', { class: 'demo', id: 'both-sides' },
     h('div', { class: 'sides' },
         h('section', { class: 'side side--key', 'aria-labelledby': 'side-agent' }, h('h3', { id: 'side-agent' }, icon(KEY), h('span', {}, `${testAgent(print)} `, h('small', {}, 'has the key'))), h('div', { id: 'agent-side' }, mine)),
-        h('section', { class: 'side side--locked', 'aria-labelledby': 'side-others' }, h('h3', { id: 'side-others' }, icon(LOCK), h('span', {}, 'Everybody else ', h('small', {}, 'has no key'))), h('div', { id: 'others-side' }, others))),
+        h('section', { class: 'side side--locked', 'aria-labelledby': 'side-others' }, h('h3', { id: 'side-others' }, icon(LOCK), h('span', {}, 'Everybody else ', h('small', {}, 'has the key too'))), h('div', { id: 'others-side' }, others))),
     h('p', { class: 'muted' }, `With a real person, only they have the key. ${testAgent(print)} is a `, h('a', { href: '/test-agents/', target: '_blank', rel: 'noopener' }, 'test agent'), `, and its key is public on purpose. So everybody can open this ${noun}: made-up content only.`))
 
 const scrambled = locked => h('p', { class: 'scrambled', 'aria-hidden': 'true' }, locked.slice(0, 110) + '…')
 /** What somebody without the key has of a secret: a piece of the locked text, as it is. */
-export const onlyLocked = sealed => [h('p', {}, h('strong', {}, 'They cannot read it.'), ' All they have is this:'), scrambled(sealed)]
-export const lockedFile = (size, bytes) => [h('p', {}, h('strong', {}, 'They cannot open it.')), h('p', {}, `All they see is an encrypted file${size ? ` of ${bytesLabel(size)}` : ''}. Not its name, and not what is in it.`), bytes && scrambled(btoa(String.fromCharCode(...bytes.slice(0, 90))))]
+export const onlyLocked = sealed => [h('p', {}, h('strong', {}, 'They can read it too.'), ' The key of a test agent is public. Without a key, all there is is this:'), scrambled(sealed)]
+export const lockedFile = (size, bytes) => [h('p', {}, h('strong', {}, 'They can open it too.'), ' The key of a test agent is public.'), h('p', {}, `Without a key, all one sees is an encrypted file${size ? ` of ${bytesLabel(size)}` : ''}. Not its name, and not what is in it.`), bytes && scrambled(btoa(String.fromCharCode(...bytes.slice(0, 90))))]
 
 const text = (print, words) => h('pre', { id: 'agent-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': `What ${testAgent(print)} reads` }, words)
 /** The two sides on /send/. The button first, and what opened takes its place. open: the key in, what the agent has out. */
@@ -54,7 +54,7 @@ function demo(send, print, others, noun, open) {
 export function demoSecret(send, print, sealed, made) {
     const small = h('canvas', { class: 'small-picture', role: 'img', 'aria-label': 'The same picture, small' }), draw = () => { small.width = 240; small.height = Math.round(240 * made.canvas.height / made.canvas.width); const c = small.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(made.canvas, 0, 0, small.width, small.height) }
     if (made.canvas) draw()
-    const box = demo(send, print, made.canvas ? [small, h('p', {}, h('strong', {}, 'They cannot read it.'), ' All they have is the picture. We have not even that.')] : onlyLocked(sealed), 'secret', async privateKey => {
+    const box = demo(send, print, made.canvas ? [small, h('p', {}, h('strong', {}, 'They can read it too.'), ' The key of a test agent is public, so whoever has the picture can open it. We do not have the picture.')] : onlyLocked(sealed), 'secret', async privateKey => {
         const bytes = made.file ? (await inPicture(made.file)).bytes : send.secret.fromText(sealed)
         return [h('p', {}, made.file ? 'Read from the picture, with the key:' : 'Read with the key:'), text(print, (await send.secret.open(bytes, { privateKey })).text)]
     })

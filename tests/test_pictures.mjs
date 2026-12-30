@@ -35,7 +35,7 @@ async function owner() {
 /** Fills in the form of /send/, up to the button. Gives the words of the passphrase, or null. */
 async function fill(page, opens, text = TEXT) {
     await asSecret(page); await page.fill('#secret-text', text); await choice(page, `input[name=who][value=${opens}]`)      // under "More choices" (#385)
-    if (opens === 'person') { await page.fill('#their-key', me.publicText); await says(page, '#their-key-says', new RegExp(me.print)) }
+    if (opens === 'person') { await page.fill('#their-key', me.publicText); await says(page, '#their-key-says', new RegExp(me.print)); assert.match(await page.innerText('#goes'), /The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it\./, 'a real person\'s key: the chat cannot read it, and the page says so (#950)') }
     return opens === 'passphrase' ? page.inputValue('#phrase') : null
 }
 /** Makes a secret on /send/: { text, png, words }. */

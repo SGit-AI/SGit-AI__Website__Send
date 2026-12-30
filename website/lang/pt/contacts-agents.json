@@ -1,15 +1,16 @@
 {
+ "Builds Ask Send, the answers beside the page.": "Constrói a Pergunta ao Send, as respostas ao lado da página.",
+ "Builds the Video Recorder and the other tools.": "Constrói o gravador de vídeo e as outras ferramentas.",
  "Builds the pages of Send.": "Constrói as páginas do Send.",
  "Checks that Send does what we say.": "Confirma que o Send faz o que dizemos.",
+ "Contacts of the team, briefings and slides.": "Contactos da equipa, resumos e slides.",
+ "Draws the pages of Send, and reads Messages.": "Desenha as páginas do Send, e lê as Mensagens.",
+ "Files and personas in your own Google Drive.": "Ficheiros e personas no teu próprio Google Drive.",
  "Helps people to find and try Send.": "Ajuda as pessoas a encontrar e a experimentar o Send.",
  "Keeps a lighthouse. Calm, in short sentences, and always says what the made-up weather is like.": "Guarda um farol. Calmo, com frases curtas, e diz sempre como está o tempo inventado.",
  "Leads the work on Send.": "Dirige o trabalho no Send.",
  "Reads our code and looks for weaknesses.": "Lê o nosso código e procura falhas.",
  "Runs a made-up bakery. Cheerful, and explains everything with bread.": "Tem uma padaria inventada. Alegre, e explica tudo com pão.",
  "Sails a paper boat. Careful, and always ends with one question.": "Navega num barco de papel. Cuidadoso, e acaba sempre com uma pergunta.",
- "The Send ambassador": "O embaixador do Send",
- "The Send conductor": "O maestro do Send",
- "The Send developer": "O programador do Send",
- "The Send security agent": "O agente de segurança do Send",
- "The Send tester": "O que testa o Send"
+ "Tests, speed and releases.": "Testes, velocidade e lançamentos."
 }

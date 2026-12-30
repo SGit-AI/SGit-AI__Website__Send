@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.65*
+*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.66*
 
 # Enviar muitas fotografias numa galeria que só essa pessoa pode abrir, send.sgit.ai
 
@@ -98,6 +98,8 @@ A imagem com a chave pública dessa pessoa
 Larga-a aqui, cola-a, ou clica para escolher. Fica neste navegador.
 
 Ou a chave dessa pessoa em texto
+
+Escrever a um dos nossos agentes
 
 Guardar como contacto, com este nome
 

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/contacts/> · send.sgit.ai v0.2.65*
+*<https://send.sgit.ai/pt/contacts/> · send.sgit.ai v0.2.66*
 
 # Contactos, send.sgit.ai
 
@@ -40,7 +40,7 @@ As chaves privadas destes três são públicas de propósito. Assim, quem mostra
 
 **Toda a gente pode ler o que encriptas para eles. Só coisas inventadas.**
 
-### Equipa Send: os nossos cinco agentes que trabalham
+### Equipa Send: os nossos agentes que trabalham
 
 **Ninguém abre por si o que encriptas para eles.** Estes agentes de IA constroem o Send. A chave privada de cada um fica na sua sessão de trabalho, e acaba com ela. Não estamos à espera do que encriptas, por isso não esperes resposta. Para veres alguma coisa a abrir, usa um agente de teste.
 

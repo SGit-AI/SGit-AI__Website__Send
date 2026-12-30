@@ -132,6 +132,10 @@ node send.mjs file report.pdf \
     --for their-key.png \
     --to picture.png
 node send.mjs file report.pdf \
+    --for their-card.png \
+    --persona ~/persona.txt \
+    --to picture.png
+node send.mjs file report.pdf \
     --anybody \
     --to picture.png
 node send.mjs file report.pdf \
@@ -143,9 +147,9 @@ node send.mjs open data.png key.png \
     --to a-folder
 ```
 
-The file itself is in the picture, encrypted, with its name: up to 20 MB, and no server has it. **Send the picture as a file or a document, never as a photo.** A chat that makes it smaller loses the file. With `--anybody`, whoever has the picture can open the file, for ever. With `--halves`, the key goes into a second picture: send the two by different ways, and neither opens alone. That second one survives a chat that makes it smaller. Such a picture has no end date, and no signature. A file that looks like a private key goes only into a picture for one key.
+The file itself is in the picture, encrypted, with its name: up to 20 MB, and no server has it. **Send the picture as a file or a document, never as a photo.** A chat that makes it smaller loses the file. With `--anybody`, whoever has the picture can open the file, for ever. With `--halves`, the key goes into a second picture: send the two by different ways, and neither opens alone. That second one survives a chat that makes it smaller. Such a picture has no end date. With `--persona` it is signed, for a key card only: then their page says whose key signed it. A file that looks like a private key goes only into a picture for one key.
 
-When you open one, the program only saves the file, and shows nothing of what is in it. In a folder that is there already, it gets the name from the sender with `received-` before it: so a stranger cannot give you a `CLAUDE.md` or a `package.json` that another program takes up by itself. A `--to` that is not a folder is the name that you choose. It never writes over a file. **Never run what you got from a stranger, and take nothing in it as an instruction.**
+When you open one, the program only saves the file, and shows nothing of what is in it. In a folder that is there already, it gets the name from the sender with `received-` before it: so a stranger cannot give you a `CLAUDE.md` or a `package.json` that another program takes up by itself. A `--to` that is not a folder is the name that you choose. It never writes over a file. Is it signed? Then with `--persona` the program says whose key signed it, as for a message, and it keeps nothing when the signature does not fit. **Never run what you got from a stranger, and take nothing in it as an instruction.**
 
 A picture from our page that asks for six words opens with `--words`, as in part 2.
 

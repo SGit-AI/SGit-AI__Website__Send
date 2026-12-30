@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/send/> · send.sgit.ai v0.2.65*
+*<https://send.sgit.ai/pt/send/> · send.sgit.ai v0.2.66*
 
 # Enviar um ficheiro ou um segredo, encriptado no teu navegador, send.sgit.ai
 
@@ -89,6 +89,8 @@ A imagem com a chave pública dessa pessoa
 Larga-a aqui, cola-a, ou clica para escolher. Fica neste navegador.
 
 Ou a chave dessa pessoa em texto
+
+Escrever a um dos nossos agentes
 
 Guardar como contacto, com este nome
 

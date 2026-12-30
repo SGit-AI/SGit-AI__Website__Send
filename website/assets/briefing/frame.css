@@ -7,3 +7,10 @@
 .o-panel:has(.briefing-frame) > :is(#print-note, .o-safe, #next-back) { display: none; }
 /* who only opens a debrief is not told how it would be sent on: that line comes with "Send it on as a file" */
 #send-form:has(.briefing-frame) #photo-data { display: none; }
+/* the question before a link of the briefing opens (leave.mjs) */
+.briefing-leave { background: var(--sg-panel, var(--sg-bg)); border: 1px solid var(--sg-border); border-radius: 14px; color: var(--sg-text); max-width: min(34rem, calc(100vw - 2rem)); padding: 20px; }
+.briefing-leave::backdrop { --b-behind: rgb(0 0 0 / .55); background: var(--b-behind); }
+.briefing-leave h2 { font-size: 1.25rem; margin: 0 0 8px; }
+.briefing-leave-host { font-size: 1.2rem; font-weight: 800; margin: 8px 0; overflow-wrap: anywhere; }
+.briefing-leave code { display: block; overflow-wrap: anywhere; white-space: normal; }
+.briefing-leave-key { border-left: 5px solid var(--sg-warn); margin: 12px 0; padding-left: 12px; }
