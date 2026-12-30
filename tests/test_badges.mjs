@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture, intoVault, oldLock } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture, intoVault, oldLock, backupOf } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
 
@@ -47,7 +47,9 @@ async function sendFile(v) {
     const { page } = v; await toSend(page); await page.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await page.click('#go'); await oldLink(page)
     return oldLink(page)
 }
-const makeKey = async page => { await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT }); const words = await page.innerText('#backup-words'); return { words, file: await saved(page, () => page.click('#save-backup')) } }
+/** A first key, which starts the persona (#843 c), and the persona saved as a file: then the key would outlive this browser, which is the badge Key holder. */
+const makeKey = async page => { await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#file-offer, #backup-offer', { timeout: WAIT }); const persona = await page.locator('#file-offer').count() > 0          // with things from before, or no storage, the key is made as before (#843 c)
+    await page.click(persona ? '#file-offer summary' : '#backup-offer summary'); return { file: await saved(page, () => page.click(persona ? '#save-persona-file' : '#save-backup')) } }
 const shelf = async (page, id) => { await go(page, '/keys/'); await page.waitForSelector('#badges-have', { timeout: WAIT }); return page.locator(`[data-badge="${id}"]`).innerText() }
 
 describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn') }, () => {
@@ -85,9 +87,10 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
         const all = JSON.stringify((await storage(q)).local); for (const w of [SECRET, maren.print, maren.print.slice(7), maren.text.slice(3, 40)]) assert.ok(!all.includes(w), w); only(third)
     })
     test('key holder: with the backup, and not before it; and bringing a key back counts, a wrong backup does not', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT }); assert.equal(await badges(page), null, 'a key with no backup'); const words = await page.innerText('#backup-words')
-        const file = await saved(page, () => page.click('#save-backup')); await says(page, LINE, /^New badge: Key holder\. You have your own key, and a backup of it/); assert.deepEqual(await badges(page), { earned: await earned(page, 'key-holder') }); assert.equal(await page.getAttribute(LINE + ' a', 'href'), '#badges'); await says(page, '#badges-have', /Key holder/)
-        const { local } = await storage(page), rest = JSON.stringify((await besides(page)).local); assert.ok(!local[KEY].includes('sha256')); for (const w of [...words.split(' '), 'sha256']) assert.ok(!rest.includes(w), w); only(v)          // beside our own entry, compared whole above: its name holds "badge", which is also a word for a phrase
+        const v = await visitor(), { page } = v; await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.click('#file-offer summary', { timeout: WAIT }); assert.equal(await badges(page), null, 'a key, and no file of its persona yet')
+        await saved(page, () => page.click('#save-persona-file')); await says(page, LINE, /^New badge: Key holder\. You have your own key, and it would outlive this browser/);          // the file of the persona (#843 c, the conductor)
+        const { words, backup: body } = await backupOf(), file = { body }; assert.deepEqual(await badges(page), { earned: await earned(page, 'key-holder') }); assert.equal(await page.getAttribute(LINE + ' a', 'href'), '#badges'); await says(page, '#badges-have', /Key holder/)
+        const { local } = await storage(page), rest = JSON.stringify((await besides(page)).local); assert.ok(!local[KEY].includes('sha256')); assert.ok(!rest.includes('sha256')); only(v)          // beside our own entry, compared whole above: its name holds "badge", which is also a word for a phrase
         const b = await visitor(), p = b.page, back = async w => { await p.setInputFiles('#backup-file', { name: 'b.txt', mimeType: 'text/plain', buffer: file.body }); await p.fill('#backup-phrase', w); await p.click('#my-key .ask button') }
         await go(p, '/keys/'); await p.click('#my-key summary', { timeout: WAIT }); await back('other words'); await says(p, '#backup-says', /did not open/); assert.equal(await badges(p), null); await back(words); await says(p, LINE, /Key holder/); only(b)
     })
@@ -126,7 +129,7 @@ describe('what is kept, and what is not', { concurrency: 2, skip: skip('keep') }
         const v = await visitor(), { page } = v; await go(page, '/use-cases/for-one-person/#' + maren.text); await page.waitForSelector('#their-print', { timeout: WAIT }); await page.fill('#secret-text', SECRET); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(300)
         assert.equal(await badges(page), null); await go(page, '/use-cases/ask-for-a-secret/'); await makeKey(page); await page.waitForSelector('#ask-message', { timeout: WAIT }); assert.equal(await badges(page), null); only(v)
         const uses = []; for (const d of ['app', 'secret', 'secret/kinds', 'tools', 'designs', 'for']) for (const f of await readdir(path.join(ROOT, 'website/assets', d))) if (/\.m?js$/.test(f) && !f.startsWith('badge') && /badge-(keep|shelf)|send\.sgit\.ai\.badges/.test(await readFile(path.join(ROOT, 'website/assets', d, f), 'utf8'))) uses.push(`${d}/${f}`)
-        assert.deepEqual(uses.sort(), ['app/contacts.js', 'app/device.js', 'app/keys.js', 'app/open.js', 'app/send.js'], 'a new page that gives a badge: read its promises first')
+        assert.deepEqual(uses.sort(), ['app/contacts.js', 'app/device.js', 'app/keys.js', 'app/login-drive.js', 'app/login.js', 'app/open.js', 'app/send.js'], 'a new page that gives a badge: read its promises first')          // /login/ and /login/drive/: Key holder, with the file of the persona or Drive (#843 B, the conductor); both keep things by their nature
     })
     test('no address can give, show or change a badge, on any page, with one there or without', async () => {
         const v = await visitor(), { page } = v, one = JSON.stringify({ earned: { contact: '2026-12-01' } })

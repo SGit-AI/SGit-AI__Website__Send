@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, lockedText, send, agents, choice, asSecret, ready, takePicture } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, lockedText, send, agents, choice, asSecret, ready, takePicture, keyFromBackup } from './browser.mjs'
 import { DRAWINGS, ALL as READ, KEY_DRAWING, ACCESS_DRAWING } from '../website/assets/secret/drawn/index.mjs'
 /** The drawings with colours. The two envelopes of a letter (#574) are in the reader's list only by their patches; their drawings load with a letter, and the letter tests try them. */
 const ALL = READ.filter(d => d.moods)
@@ -164,7 +164,8 @@ describe('the pages', { concurrency: 1, skip: skip('pages') }, () => {
         const v = await visitor(), { page } = v, others = png => page.evaluate(async b64 => { const [{ loadPicture }, { default: strip }, { default: qr }] = await Promise.all([import('/assets/secret/picture.mjs'), import('/assets/secret/kinds/strip.mjs'), import('/assets/secret/kinds/qr.mjs')]), p = await loadPicture(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })), look = k => { try { return k.read(p).length ?? 0 } catch (e) { return e.code } }; return [look(strip), await qr.read(p).then(x => x.length, () => 0)] }, png.toString('base64'))
         await toSend(page); await asSecret(page); await page.fill('#secret-text', 'made up'); await choice(page, 'input[name=who][value=passphrase]'); await lockedText(page); const one = (await saved(page, () => page.click('#save-picture'))).body; assert.deepEqual(await others(one), [0, 0])
         await go(page, '/secret/share/'); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'made up'); await page.locator('#art-picker [name=artwork]').nth(1).check(); await page.locator('#art-picker [name=mood]').nth(1).check(); await ready(page); assert.match(await page.getAttribute('#card', 'alt'), /butterfly with open wings[\s\S]*Right side first/); assert.deepEqual(await others((await takePicture(page)).body), [0, 0])
-        await go(page, '/keys/'); await page.click('#make-key'); await page.click('#backup-offer summary', { timeout: WAIT }); await saved(page, () => page.click('#save-backup')); await page.click('#public-picture'); const card = await saved(page, () => page.click('#save-public-picture')); assert.deepEqual(await others(card.body), [0, 0]); assert.match(await page.locator('.as-picture canvas').getAttribute('aria-label'), /Give this to anybody[\s\S]*Start above the face/); assert.deepEqual(v.faults, [])
+        await keyFromBackup(page); await page.click('#public-picture');          // a key outside of a persona: its picture is the open lock (#843 c)
+        const card = await saved(page, () => page.click('#save-public-picture')); assert.deepEqual(await others(card.body), [0, 0]); assert.match(await page.locator('.as-picture canvas').getAttribute('aria-label'), /Give this to anybody[\s\S]*Start above the face/); assert.deepEqual(v.faults, [])
     })
     test('the choice shows only drawings that carry the data, and the names of their colours; the arrow keys work, light and dark, at 390 pixels', async () => {
         for (const colorScheme of ['light', 'dark']) {

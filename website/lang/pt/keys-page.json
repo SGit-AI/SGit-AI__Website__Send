@@ -1,7 +1,7 @@
 {
  ", and": ", e",
  ". To try the whole way with nothing real, there are": ". Para experimentares tudo sem nada de verdadeiro, há",
- ". You have your own key, and a backup of it.": ". Tens a tua própria chave, e uma cópia de segurança dela.",
+ ". You have your own key, and it would outlive this browser.": ". Tens a tua própria chave, e ela sobreviveria a este navegador.",
  "/ Keys": "/ Chaves",
  "Backup": "Cópia de segurança",
  "Badges are off. This browser notes nothing new.": "Os distintivos estão desligados. Este navegador não guarda nada de novo.",
@@ -60,7 +60,6 @@
  "You encrypted something for the key of somebody else.": "Encriptaste alguma coisa para a chave de outra pessoa.",
  "You have": "Já tens",
  "You have five, all in one minute. Encrypt one more a little later.": "Tens cinco, todos no mesmo minuto. Encripta mais um daqui a pouco.",
- "You have your own key, and a backup of it.": "Tens a tua própria chave, e uma cópia de segurança dela.",
  "You have {} so far.": "Tens {} até agora.",
  "You opened a file that somebody sent you.": "Abriste um ficheiro que alguém te enviou.",
  "Your badges": "Os teus distintivos",

@@ -33,9 +33,10 @@ test('the menu: the one of this tab first and marked, one press changes, a butto
     assert.equal(await p.getAttribute('#who', 'aria-expanded'), 'true'); assert.equal(await p.locator('.persona-tab').count(), 2, 'one that ends with its tab cannot be opened in another')
     await p.click('[data-persona-id=a]'); assert.deepEqual(await did(p), [['change', 'a', false]]); await gone(p); assert.equal(await p.getAttribute('#who', 'aria-expanded'), 'false')
     await open(p); await p.getByRole('button', { name: 'Open Work in a new tab' }).click(); assert.deepEqual(await did(p), [['newTab', 'b', false]])
-    await open(p); await p.click('[data-persona-id=a]'); assert.deepEqual(await did(p), [], 'the one that one is: it only closes'); await gone(p)
+    await open(p, { area: '/tools/' }); await p.click('[data-persona-id=a]'); assert.deepEqual(await did(p), [], 'on the page of one\'s own area, one\'s own name only closes'); await gone(p)
     for (const [id, name] of [['persona-fresh', 'fresh'], ['persona-file', 'file'], ['persona-look', 'look'], ['persona-out', 'signOut']]) { await open(p); await p.click('#' + id); assert.deepEqual(await did(p), [[name, false]]) }
     await open(p); await p.mouse.click(200, 700); await gone(p); assert.deepEqual(await did(p), []); assert.equal(await at(p), 'who')
+    await open(p); assert.deepEqual([await p.getAttribute('[data-persona-id=a]', 'href'), await p.evaluate(() => document.querySelector('[data-persona-id=b]').tagName)], ['/login/', 'BUTTON']); await p.click('[data-persona-id=a]'); await p.waitForURL('**/login/', { timeout: WAIT }); assert.equal(await p.locator('dialog').count(), 0, 'one\'s own name leads to one\'s own area (Dinis, 30 December 2026)')
     await context.close()
 })
 

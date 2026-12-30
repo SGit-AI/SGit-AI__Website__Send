@@ -79,7 +79,7 @@ describe('Your Send: accounts of just this browser', () => {
     })
     test('bring it in: asked once, for an account until removed; it moves, and the old place holds nothing of it; ending it takes only the account', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
-        await page.click('#start'); await says(page, '#bring', /Bring in what this browser has\?/); assert.match(await page.innerText('#login'), /one file that you sent and one contact[\s\S]*Your key from before is not brought in/)
+        await page.click('#start'); await says(page, '#bring', /Bring in what this browser has\?/); assert.match(await page.innerText('#login'), /one file that you sent and one contact/); assert.doesNotMatch(await page.innerText('#login'), /Your key from before/, 'no key from before here: nothing is said of one')
         await page.click('#bring-in'); await says(page, '#progress', /Brought in/); await says(page, '#last', /from-before\.txt/); assert.match(await page.innerText('#h-people ~ p:not(.login-count)'), /One contact/)
         const [a] = await accounts(page)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), null, 'moved, not copied'); assert.deepEqual(await contactsIn(page, 'send.sgit.ai.keys'), [], 'the contact moved too')
@@ -133,7 +133,8 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture 
     const picture = async () => { await go(page, `${lang}/keys/`); await page.waitForSelector('#make-key, #public-picture', { timeout: WAIT }); if (await page.locator('#make-key:visible').count()) await page.click('#make-key'); const c = page.locator('#public-picture canvas'); await c.waitFor({ timeout: WAIT }); const alt = await c.getAttribute('aria-label'); const { name } = await M.saved(page, () => page.click('#save-public-picture')); return { alt, name } }
     const named = async who => { await go(page, `${lang}/login/`); await page.waitForSelector('#start, #back-new', { timeout: WAIT }); if (await page.locator('#back-new').count()) { await page.click('#back-new'); await page.click('#keep-it') } else await page.click('#start');          // a key from before: "Welcome back", and a new one (#843)
         await page.waitForSelector('#mine', { timeout: WAIT }); await page.click('#rename'); await page.fill('#identity-name', who); await page.click('#save-name'); await page.waitForFunction(w => document.querySelector('#mine').textContent === w, who, { timeout: WAIT }) }
-    const outside = await picture(); assert.ok(outside.alt.includes(`: ${lang ? pt('A public key') : 'A public key'}.`), outside.alt); assert.match(outside.name, /^my-public-key-[0-9a-f]{16}\.png$/)
+    await M.keyFromBackup(page); const outside = await picture();          // a key outside of a persona comes from its backup: a key made on Keys starts a persona (#843 c)
+        assert.ok(outside.alt.includes(`: ${lang ? pt('A public key') : 'A public key'}.`), outside.alt); assert.match(outside.name, /^my-public-key-[0-9a-f]{16}\.png$/)
     // in an identity it is the card, with the name signed into it (#649)
     const card = async () => { await go(page, `${lang}/keys/`); const c = page.locator('#named-picture img'); await c.waitFor({ timeout: WAIT }); assert.equal(await page.locator('#public-picture').count(), 0, 'one picture to give away'); const alt = await c.getAttribute('alt'); const { name } = await M.saved(page, () => page.click('#save-card')); return { alt, name } }
     await named('Maren Harbour'); const one = await card(); assert.ok(one.alt.includes(': Maren Harbour.'), one.alt); assert.match(one.name, /^public-key-of-maren-harbour-[0-9a-f]{16}\.png$/)

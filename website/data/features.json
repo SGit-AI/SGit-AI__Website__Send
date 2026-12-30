@@ -10,7 +10,7 @@
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js`, `tests/test_app.mjs`",
           "id": "send-file",
-          "short": "{{free:Send a file under 4 MB through our server: free while there are some, or with a key||Send a file under 4 MB through our server, with an access key. You say when it ends}}",
+          "short": "{{free:Send a file under 4 MB through our server: free while there are some, or with a key||Send a file under 4 MB through our server, with a key, for 1, 7 or 30 days or longer}}",
           "at": "/send/"
         },
         {
@@ -47,6 +47,13 @@
           "since": "v0.2.59",
           "counted": "no: the number is for the person alone, and the counting of the site never reads it; the page that a payment comes back to counts nothing at all",
           "evidence": "`assets/app/credit.mjs`, `assets/app/credit-thanks.mjs`, `tests/test_credit.mjs` in Chromium; no real payment was tried (Issues__Send #82)"
+        },
+        {
+          "feature": "Two use cases with a page of their own: a quote, with the price and the photos in one picture, and an invitation, a card that a friend opens. The home page leads to both",
+          "status": "trial",
+          "since": "v0.2.60",
+          "counted": "no: the visit of the page is counted as any other one, and so is the picture that is sent from it; a card is not counted",
+          "evidence": "`tools/use-cases/quote.mjs`, `tools/use-cases/pages.mjs`, `tests/test_cases.mjs` (Issues__Send #888, #887)"
         },
         {
           "id": "home-box",
