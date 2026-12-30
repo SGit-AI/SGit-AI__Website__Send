@@ -9,7 +9,7 @@
 #send-form:has(.briefing-frame) #photo-data { display: none; }
 /* the question before a link of the briefing opens (leave.mjs) */
 .briefing-leave { background: var(--sg-panel, var(--sg-bg)); border: 1px solid var(--sg-border); border-radius: 14px; color: var(--sg-text); max-width: min(34rem, calc(100vw - 2rem)); padding: 20px; }
-.briefing-leave::backdrop { background: rgb(0 0 0 / .55); }
+.briefing-leave::backdrop { --b-behind: rgb(0 0 0 / .55); background: var(--b-behind); }
 .briefing-leave h2 { font-size: 1.25rem; margin: 0 0 8px; }
 .briefing-leave-host { font-size: 1.2rem; font-weight: 800; margin: 8px 0; overflow-wrap: anywhere; }
 .briefing-leave code { display: block; overflow-wrap: anywhere; white-space: normal; }
