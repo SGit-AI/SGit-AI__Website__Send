@@ -33,7 +33,7 @@ function itself(account, now) {
     const on = isOn(account), last = lastStep(account), tick = h('input', { type: 'checkbox', id: 'in-step', checked: on, 'aria-describedby': 'in-step-says' })
     tick.addEventListener('change', () => { turn(account, tick.checked); if (tick.checked) now(); else draw() })          // in the press: it may have to sign in
     return h('div', { id: 'itself' }, h('p', {}, h('label', {}, tick, ' Keep it in step by itself')),
-        h('p', { class: 'muted', id: 'in-step-says' }, 'After each send, and when you open Send: what you sent, your contacts and your other keys go to your Google Drive, and what another device added comes here. It needs you to be signed in with Google.'),
+        h('p', { class: 'muted', id: 'in-step-says' }, 'After each send, and when you open Send: what you sent, your contacts and your other keys go to your Google Drive, and what another device added comes here. It needs you to be signed in with Google. Whoever can change the file there can change your contacts here, and which ones say that you compared them.'),
         on && last ? h('p', { class: 'muted', id: 'in-step-last' }, `Last in step on ${new Date(last.at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '')
 }
 async function drivePart(account) {
