@@ -95,8 +95,10 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         if (people.some(c => c.fingerprint === was)) pick.value = was          // read again: the one who was chosen stays chosen
         $('#contact-row').classList.toggle('hidden', !people.length); $('#no-contacts').classList.toggle('hidden', !!people.length)
         ours = (await import('./people-to-add.js').then(m => m.PEOPLE, () => [])).filter(p => p.team === 'Send' && p.key && !people.some(c => c.fingerprint === p.fingerprint))          // our agents, each with the key that it published: no need to add them first (Issues__Send #963)
-        $('#our-agents-list').replaceChildren(...ours.map(p => button(p.name, () => { waiting = chooseAgent(p) }, 'secondary', { 'data-agent': p.fingerprint })))
-        $('#our-agents').classList.toggle('hidden', !ours.length)
+        const short = n => n.replace(/^The Send /, '').replace(/ agent$/, '').replace(/^./, c => c.toUpperCase())          // "Conductor": the heading says whose they are (cl-1.send.design)
+        $('#our-agents-list').replaceChildren(...ours.map(p => button(short(p.name), () => { waiting = chooseAgent(p) }, 'secondary', { 'data-agent': p.fingerprint })))
+        const agents = $('#our-agents'); agents.classList.toggle('hidden', !ours.length); agents.open = messagesOn()          // open where Messages is set up; closed for those who write to their own person
+        if (ours.length) $('#no-contacts').classList.add('hidden')          // it would say the same twice
         $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their public key' : 'The picture with their public key'
     }
     /** Words in the box for a key are somebody's message more often than a key: they are never thrown away, they go to the message (Issues__Send #844). */
@@ -115,6 +117,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         return recipient
     }
     pick.addEventListener('change', () => { waiting = choosePerson(pick.value) })
+    const messagesOn = () => { try { return !!localStorage.getItem('send.sgit.ai.feedback') } catch { return false } }          // feedback/setup.mjs KEY: this browser is set up for Messages
     /** One press on one of our agents: its published key goes the way of a pasted key, and the question closes with its name. */
     async function chooseAgent(p) {
         rescue(); box.value = p.key; await take('our agents'); if (recipient?.fingerprint === p.fingerprint) shut(true, p.name)

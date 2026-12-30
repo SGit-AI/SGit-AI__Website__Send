@@ -1,4 +1,8 @@
 {
+ "Ambassador": "Embaixador",
+ "Conductor": "Maestro",
+ "Developer": "Programador",
+ "Tester": "Testes",
  "The Send ambassador": "O embaixador do Send",
  "The Send conductor": "O maestro do Send",
  "The Send developer": "O programador do Send",
