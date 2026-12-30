@@ -22,10 +22,12 @@ export async function wordsIn(bytes, first) {
 }
 
 const HIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}\u{e0100}-\u{e01ef}]/gu          // all but a new line, a return and a tab; the tags and the selectors of variation can carry whole hidden sentences (security)
-const PICTURE = /\p{Extended_Pictographic}$/u, PICTURE_TONE = /\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]?$/u, NEXT_PICTURE = /^\p{Extended_Pictographic}/u
+const PICTURE = /^\p{Extended_Pictographic}$/u, TONE = /^[\uFE0F\u{1F3FB}-\u{1F3FF}]$/u
+const isPicture = sign => PICTURE.test(sign ?? '')
 function ofEmoji(sign, before, after) {
-    if (sign === '\uFE0F' || sign === '\uFE0E') return PICTURE.test(before) || after.startsWith('\u20E3') && !/[\uFE00-\uFE0F]$/.test(before)
-    return sign === '\u200D' && PICTURE_TONE.test(before) && NEXT_PICTURE.test(after)
+    const last = [...before.slice(-4)], [next] = after.slice(0, 2)
+    if (sign === '\uFE0F' || sign === '\uFE0E') return isPicture(last.at(-1)) || after.startsWith('\u20E3') && !/[\uFE00-\uFE0F]$/.test(before.slice(-1))
+    return sign === '\u200D' && isPicture(last.at(TONE.test(last.at(-1) ?? '') ? -2 : -1)) && isPicture(next)
 }
 export function shown(text, h) {
     const out = []; let at = 0

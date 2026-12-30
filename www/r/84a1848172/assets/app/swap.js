@@ -157,7 +157,6 @@ async function keepAs(send, read, cardBytes, extra, both) {
         await contacts.put({ ...here, ...extra }); return { contact: await contacts.get(r.fingerprint) }
     }
     await keepContact(send, r, { name: read.name, from: 'a key card', both })
-    if (!accountNow()) (await import('./first-persona.mjs')).keptHere(r.fingerprint)          // a new browser given a card: this contact goes into the persona with the first key (cl-2, 30 Dec)
     await contacts.put({ ...await contacts.get(r.fingerprint), card: b64(cardBytes), ...extra })
     return { contact: await contacts.get(r.fingerprint) }
 }

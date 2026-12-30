@@ -7,6 +7,7 @@
  * It also says which keys belong to the test agents: their private keys are public, so everybody can open what is sent to them. */
 import { h, button, row } from './ui.js'
 import { contacts } from './keystore.js'
+import { accountNow } from './api.js'
 import { recipientFrom } from './lock.js'
 import { TEST_AGENTS } from './test-agents.js'
 
@@ -93,7 +94,7 @@ export async function keepContact(send, r, { name, from, compared = null, create
     if (here) fail('EKNOWN', `You have this key already. It is the key of ${here.name}.`, { other: here })
     name = tidyName(name)
     free(list.filter(c => c.fingerprint !== instead), name, r.fingerprint, both)
-    const entry = await contacts.put({ fingerprint: r.fingerprint, publicText, name, from, created, compared, ...card && { card } })
+    const entry = await contacts.put({ fingerprint: r.fingerprint, publicText, name, from, created, compared, early: !accountNow(), ...card && { card } })
     if (instead) await contacts.remove(instead)                                 // after the new one is kept, so that nothing is lost on the way
     return entry
 }

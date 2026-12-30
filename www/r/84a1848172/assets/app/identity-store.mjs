@@ -44,9 +44,9 @@ export async function moveKeysIn({ send }) {
     const o = await db(OLD); if (o) try { const t = o.transaction('mine', 'readwrite'); for (const k of old) t.objectStore('mine').delete(k.fingerprint); await done(t) } finally { o.close() }
     return moved
 }
-export async function moveContactsIn(prints) {
-    const to = current()?.keys; if (!to || !prints.length) return 0
-    const old = (await contactsIn(OLD)).filter(c => prints.includes(c.fingerprint)); if (!old.length) return 0
+export async function moveContactsIn() {
+    const to = current()?.keys; if (!to) return 0
+    const old = (await contactsIn(OLD)).filter(c => c.early).map(({ early, ...c }) => c); if (!old.length) return 0
     const d = await db(to, true)
     try {
         const there = new Set(await ask(d.transaction('contacts').objectStore('contacts').getAllKeys())), put = old.filter(c => !there.has(c.fingerprint))
