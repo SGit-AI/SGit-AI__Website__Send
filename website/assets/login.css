@@ -94,3 +94,50 @@
 /* Google's button is as wide as Start beside it: Google asks that it is seen as well as the other way (#865) */
 .login-ways .g-btn { min-height: 60px; width: 100%; }
 .login-ways p:has(> #why-google) { margin-top: var(--sg-sp-3); }
+/* #843, #865: who one would be, before anything is kept. The drawing that Dinis Cruz approved on 29 December 2026 */
+.login-page:has(#preview) > :is(h1, .sg-lead) { display: none; }
+.me { display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); }
+.me :is(h1, h2, h3, p, ul) { margin: 0; }
+.me h2 { font-size: 1.5rem; letter-spacing: -.02em; }
+.login-area.me section { border: 1.5px solid var(--sg-border); border-radius: 22px; margin: 0; min-width: 0; padding: 22px; }
+.me-top { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+.login-stage.me-top { padding: 0; }
+.me-who { display: flex; flex-wrap: wrap; gap: 20px 26px; padding: clamp(24px, 4vw, 42px) clamp(20px, 3.4vw, 36px); }
+.me-who > div { flex: 1 1 260px; min-width: 0; }
+.me-mark { align-items: center; background: var(--sg-accent); border-radius: 28%; color: var(--sg-on-accent); display: flex; flex: none; font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 800; height: clamp(76px, 9vw, 104px); justify-content: center; width: clamp(76px, 9vw, 104px); }
+.me h1 { color: var(--sg-glow); font-size: 1.05rem; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
+.me h1:focus { outline: none; }
+.me-name { color: var(--sg-on-stage); font-size: min(clamp(2.1rem, 4.6vw, 3.3rem), 13vw); font-weight: 750; letter-spacing: -.03em; line-height: 1.08; overflow-wrap: anywhere; }
+.me .me-name { margin: 4px 0 12px; }
+.me #preview-says { color: var(--sg-on-stage-muted); font-size: 1.1rem; max-width: 32em; }
+.me .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.me .row-actions.hidden { display: none; }
+.login-page .me-who #keep-it, .login-page .me-who #preview-keep-name { background: var(--sg-glow); border-color: var(--sg-glow); color: var(--sg-on-glow); }
+.login-page .me-who #preview-change { background: transparent; border-color: var(--sg-stage-line); color: var(--sg-on-stage); }
+#preview-field { background: var(--sg-bg); border: 2px solid var(--sg-stage-line); border-radius: 12px; color: var(--sg-text-heading); flex: 1 1 12rem; font: inherit; font-size: 1.1rem; min-height: 50px; min-width: 0; padding: 8px 14px; }
+.me-key { align-items: start; align-content: center; background: var(--sg-tint); color: var(--sg-text); display: flex; gap: 18px; padding: 28px; }
+.me-key > div { min-width: 0; }
+.me-key p { margin-top: 6px; }
+.me-two { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); margin-top: -12px; }
+.login-area .me-two > section { display: flex; flex-direction: column; gap: 14px; }
+.me-two > section > :last-child { margin-top: auto; }
+.me-head { align-items: center; display: flex; gap: 14px; }
+.me-head > div { min-width: 0; }
+.me-head h3 { font-size: 1.25rem; }
+.me .me-head p { color: var(--sg-text-muted); }
+.me-go { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.me-go > a:not(.g-btn) { align-items: center; display: inline-flex; min-height: 44px; }
+.login-area.me ul { list-style: none; padding: 0; }
+.me li { line-height: 1.45; margin: 0; padding: 4px 0 4px 28px; position: relative; }
+.me li::before { color: var(--sg-accent); content: "\2713"; font-weight: 800; left: 2px; position: absolute; }
+.me li.care::before { color: var(--sg-warn); content: "!"; left: 8px; }
+.me-know li::before { content: "\2022"; }
+.login-area.me .me-know { background: var(--sg-bg-secondary); border-color: transparent; }
+:is(.me-have, .me-know) { align-items: center; display: flex; flex-wrap: wrap; gap: 16px 30px; justify-content: space-between; }
+:is(.me-have, .me-know) > div { flex: 1 1 300px; min-width: 0; }
+.me-have .row-actions { margin: 0; }
+@media (min-width: 56rem) {
+    .me-top { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    .me-key { align-items: center; }
+    .me-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
