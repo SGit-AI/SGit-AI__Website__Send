@@ -85,6 +85,7 @@ function browserNotes(counted, identity, tabOnly) {
     const known = new Map([
         ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
         ['send.sgit.ai.badges', 'Progress towards badges'],
+        ['send.sgit.ai.credit', 'Number at the top, and what was used'],
         ['send.sgit.ai.endpoint', 'Server for transfers'],
         ['sgit.send.ui.theme', 'Page colours'],
         ['send.sgit.ai.lang', 'Language of the pages'],
