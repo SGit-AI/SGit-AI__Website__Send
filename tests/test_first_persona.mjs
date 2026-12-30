@@ -100,6 +100,8 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         await page.click('#back-new'); await page.waitForSelector('#preview', { timeout: WAIT }); assert.deepEqual((await stored(page)).accounts, [])
         await page.click('#keep-it'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal(await page.locator('#bring').count(), 0, 'not asked again')
         assert.equal((await stored(page)).accounts.length, 1); assert.equal(await contactsOld(page), 1, 'a new one deletes nothing: the contact from before is still there')
+        assert.equal(await page.innerText('#still-old'), 'This browser still has keys and contacts from before. Bring them in', 'one quiet line while they are there')
+        await page.click('#bring-in'); await page.waitForSelector('#still-old', { state: 'detached', timeout: WAIT }); assert.equal(await contactsOld(page), 0, 'brought in later, into the persona that is there'); assert.equal((await stored(page)).accounts.length, 1)
         const w = await visitor(); await asTest(w); await go(w.page, '/about/'); await old(w.page)
         await go(w.page, '/login/'); await w.page.waitForSelector('#welcome-back', { timeout: WAIT }); await w.page.click('#bring-in'); await w.page.waitForSelector('#mine', { timeout: WAIT })
         assert.equal((await stored(w.page)).accounts.length, 1); assert.equal(await contactsOld(w.page), 0, 'brought in: moved into the persona')
