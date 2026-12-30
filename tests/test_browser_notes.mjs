@@ -107,6 +107,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and
         ['sessionStorage', 'send.sgit.ai.acct.swept', 'Notice that a temporary persona was removed'],
         ['localStorage', 'send.sgit.ai.api-base', 'Alternative source for the Send API'],
         ['localStorage', 'send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
+        ['sessionStorage', 'send.sgit.ai.first.closed', 'The line about your key was closed in this tab'],
         ['sessionStorage', 'send.sgit.ai.contact', 'Contact chosen for the next send'],
         ['sessionStorage', 'send.sgit.ai.for', 'Public key chosen for the next send'],
         ['sessionStorage', 'send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
@@ -210,6 +211,7 @@ for (const prefix of ['', '/pt']) for (const ends of ['never', 'tab']) test(pref
         await page.waitForSelector('#make-key', { timeout: WAIT })
         await seed(page)
         await go(page, prefix + '/login/')
+        await page.waitForSelector('#how-long summary, #back-new', { timeout: WAIT }); if (await page.locator('#back-new').count()) { await page.click('#back-new'); await page.click('#preview-other') }          // things from before: "Welcome back", a new one, another way (#843)
         await page.click('#how-long summary'); await page.check('input[name=ends][value=' + ends + ']')
         await page.click('#start')
         if (ends === 'never') await page.click('#leave', { timeout: WAIT })

@@ -13,6 +13,7 @@ import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
+import { mayOffer, nothingBefore } from './first-persona.mjs'          // #843: small, and named in the head of the page
 
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/: the Google Drive page in the language of this one (#637)
@@ -75,8 +76,8 @@ const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, '
  * is finished the next time this page opens. */
 const MOVING = 'send.sgit.ai.acct.moving-contacts'
 async function moveContacts() {
-    const list = await contactsIn(OLD), to = current()?.keys
-    if (list.length && to) { const d = await db(to, true); try { const t = d.transaction('contacts', 'readwrite'); for (const c of list) t.objectStore('contacts').put(c); await done(t) } finally { d.close() } }
+    const list = await contactsIn(OLD), to = current()?.keys, there = new Set((await contactsIn(to)).map(c => c.fingerprint))          // a persona that has a contact already keeps its own (#843: brought in later)
+    if (list.length && to) { const d = await db(to, true); try { const t = d.transaction('contacts', 'readwrite'); for (const c of list) if (!there.has(c.fingerprint)) t.objectStore('contacts').put(c); await done(t) } finally { d.close() } }
     const have = new Set((await contactsIn(to)).map(c => c.fingerprint)); if (list.some(c => !have.has(c.fingerprint))) throw new Error('The contacts could not be read back.')
     const old = await db(OLD); if (old) try { const t = old.transaction('contacts', 'readwrite'); for (const c of list) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { old.close() }
     localStorage.removeItem(MOVING)
@@ -89,13 +90,50 @@ function looks(a, look = null) {
 }
 async function start() { return begin(box.querySelector('input[name=ends]:checked')?.value ?? 'never') }
 
-async function begin(ends) {
-    const b = box.querySelector('#start'); if (b) b.disabled = true
+/** #843: a browser with nothing of Send sees who it would be, before anything is kept. Nothing is stored until a press here: "Keep it", or a name typed
+ *  and kept. "I have one already" leads to the other ways. The name is made up in this page only, and the key is made at the press (cl-1.send.conductor). */
+async function preview({ leave = false } = {}) {          // leave: from "Welcome back", what this browser has from before stays where it is
+    const old = leave ? 'leave' : 'ask'
+    const name = (await import('./made-up-name.mjs')).madeUpName(), field = h('input', { id: 'preview-field', type: 'text', value: name, maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' })
+    const renaming = h('p', { class: 'row-actions hidden', id: 'preview-rename' }, field, ' ', button('Keep this name', () => begin('never', field.value.trim() || name, { old }), '', { id: 'preview-keep-name' }))
+    const keep = (more = {}) => button('Keep this one', () => begin('never', name, { old }), more.id ? 'big' : 'secondary', more), drive = await driveOn(), toDrive = `${HERE_LANG}/login/drive/`
+    // the drawing that Dinis Cruz approved on 29 December 2026 (#865), with words that are true before anything is kept
+    box.replaceChildren(h('div', { class: 'login-area me', id: 'preview' },
+        h('div', { class: 'login-stage me-top' }, h('div', { class: 'me-who' }, h('span', { class: 'me-mark', 'aria-hidden': 'true', translate: 'no' }, letters(name)), h('div', {},
+            h('h1', { id: 'this-is-you', tabindex: '-1' }, 'This is you, here'),
+            h('p', { class: 'me-name', id: 'preview-name', translate: 'no' }, name),
+            h('p', { id: 'preview-says' }, 'You need no account. Nothing is kept yet: when you keep it, a key of your own is made here, and it stays in this browser.'),
+            h('p', { class: 'row-actions' }, keep({ id: 'keep-it' }), button('Change the name', () => { renaming.classList.remove('hidden'); field.focus(); field.select() }, 'secondary', { id: 'preview-change' })),
+            renaming)),
+        h('div', { class: 'me-key' }, h('span', { class: 'login-icon' }, icon('key')), h('div', {}, h('h2', {}, 'Your public key'), h('p', {}, 'You give it to somebody, and they can write to you alone. It is made when you keep this.')))),
+        h('h2', { id: 'me-where' }, 'Where is it kept?'),
+        h('div', { class: 'me-two' },
+            h('section', { 'aria-labelledby': 'me-browser' }, h('div', { class: 'me-head' }, h('span', { class: 'login-icon' }, icon('browser')), h('div', {}, h('h3', { id: 'me-browser' }, 'In this browser'), h('p', {}, 'Only on this device'))),
+                h('ul', {}, h('li', { class: 'care' }, 'Clearing this browser loses it, for good.'), h('li', {}, 'You can take it with you as a file, at any time.')), h('p', { class: 'row-actions' }, keep())),
+            h('section', { 'aria-labelledby': 'me-drive' }, h('div', { class: 'me-head' }, h('span', { class: 'login-icon' }, driveLogo()), h('div', {}, h('h3', { id: 'me-drive' }, 'In your Google Drive'), h('p', {}, 'On every device where you sign in'))),
+                h('ul', {}, h('li', {}, 'No new account and no new password.'), h('li', { class: 'care' }, 'The file has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.')),
+                h('div', { class: 'me-go' }, drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google' }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/google-drive/` }, 'Why Google Drive?')))),
+        ...rest(drive)))
+    box.querySelector('#this-is-you').focus()
+}
+
+/** The end of both first pages: the other ways in, and what is good to know. */
+function rest(drive) {
+    const other = file => { ways(); const d = file && box.querySelector('#from-file'); if (d) { d.open = true; d.querySelector('summary').focus() } else box.querySelector('#hello')?.scrollIntoView({ block: 'nearest' }) }, toDrive = `${HERE_LANG}/login/drive/`
+    return [h('section', { class: 'me-have', 'aria-labelledby': 'me-have' }, h('div', {}, h('h2', { id: 'me-have' }, 'I have one already'), h('p', {}, 'From another browser or device.')),
+            h('p', { class: 'row-actions' }, button('From a file', () => other(true), 'secondary', { id: 'preview-file' }), drive && h('a', { class: 'btn secondary', href: toDrive, id: 'preview-drive' }, 'From Google Drive'), button('Another way', () => other(false), 'secondary', { id: 'preview-other' }))),
+        h('section', { class: 'me-know', 'aria-labelledby': 'me-know' }, h('div', {}, h('h2', { id: 'me-know' }, 'Good to know'), h('ul', {}, h('li', {}, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'), h('li', {}, 'Whoever has the file of your persona is you: they can read what was sent to you and sign as you.'))),
+            h('p', {}, h('a', { class: 'btn secondary', href: at('/send/') }, 'I only want to send something')))]
+}
+
+async function begin(ends, given = '', { old: then = 'ask' } = {}) {          // given: the name that the page showed before (#843); then: ask, bring or leave what this browser has from before
+    const b = box.querySelector('#start, #bring-in'); if (b) b.disabled = true
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }
-        const name = (await import('./made-up-name.mjs')).madeUpName(), a = startAccount(ends, { name }); looks(a)
+        const name = given || (await import('./made-up-name.mjs')).madeUpName(), a = startAccount(ends, { name }); looks(a)
         { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
-        if (!old.files && !old.other && !old.contacts) return area({ fresh: true })
+        if (then === 'bring') return bring()          // "Welcome back": they were asked for at the press
+        if (then === 'leave' || (!old.files && !old.other && !old.contacts)) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).flatMap((x, i, all) => i ? [i === all.length - 1 ? [' ', 'and', ' '] : ', ', x] : [x])
         box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'bring', tabindex: '-1' }, 'Bring in what this browser has?'),
             h('p', {}, 'This browser keeps', ' ', what.flat(), ' ', 'from before your persona.'),
@@ -104,6 +142,23 @@ async function begin(ends) {
             h('p', { class: 'row-actions' }, button('Bring them in', bring, '', { id: 'bring-in' }), button('Leave them where they are', () => area({ fresh: true }), 'secondary', { id: 'leave' }))))
         box.querySelector('#bring').focus()
     } catch (e) { if (b) b.disabled = false; status(prog, e.message, 'error') }
+}
+
+/** #843: what this browser has from before, with no persona: its own keys, the keys of vaults or servers, its contacts. null when there are none of
+ *  those: a list of what was sent, alone, keeps today's question after "Start" (cl-1.send.conductor). */
+async function fromBefore() {
+    const old = await before(), mine = (await keysIn(OLD).catch(() => [])).length
+    return old.contacts || old.other || mine ? { ...old, mine } : null
+}
+/** #843 "Welcome back" (the drawing that Dinis Cruz approved, state "old"): one press brings in what is here; a new one deletes nothing. */
+async function back(old) {
+    const drive = await driveOn()
+    box.replaceChildren(h('div', { class: 'login-area me', id: 'back' }, h('div', { class: 'login-stage me-top me-back' }, h('div', { class: 'me-who' }, h('span', { class: 'me-mark', 'aria-hidden': 'true' }, '?'), h('div', {},
+        h('h1', { id: 'welcome-back', tabindex: '-1' }, 'Welcome back'),
+        h('p', { id: 'back-says' }, 'This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.'),
+        old.mine ? h('p', { id: 'back-key' }, 'Your key from before is not brought in yet.') : '',          // true today: its own key stays outside (security)
+        h('p', { class: 'row-actions' }, button('Bring them in', () => { box.querySelector('#bring-in').disabled = true; return begin('never', '', { old: 'bring' }) }, 'big', { id: 'bring-in' }), button('Start with a new one', () => preview({ leave: true }), 'secondary', { id: 'back-new' }))))), ...rest(drive)))
+    box.querySelector('#welcome-back').focus()
 }
 
 async function bring() {
@@ -122,6 +177,7 @@ async function area({ fresh = false, said = '' } = {}) {
     bar(account.name)
     if (!account.look) account.look = looks(account)          // an identity from before #665: its look once, at the first visit here
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this persona in your own Google Drive too, to use it on your other devices.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
+    const old = account.ends === 'never' ? await before().catch(() => null) : null, still = old?.contacts || old?.other ? h('p', { class: 'muted', id: 'still-old' }, 'This browser still has keys and contacts from before.', ' ', button('Bring them in', bring, 'secondary', { id: 'bring-in' })) : ''          // after "Start with a new one" (#843): into this persona, at a press
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
         account.ends === 'tab' ? h('p', {}, 'Only in this tab, across its pages. Another tab does not see it. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.')
@@ -136,7 +192,7 @@ async function area({ fresh = false, said = '' } = {}) {
             h('div', { class: 'login-name' }, h('h1', { id: 'mine', tabindex: '-1', ...(account.name ? { translate: 'no' } : {}) }, account.name || 'Your persona'),
                 h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', 'aria-controls': 'name-edit', 'aria-expanded': 'false', onclick: ev => { const edit = box.querySelector('#name-edit'); edit.hidden = !edit.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!edit.hidden)); if (!edit.hidden) box.querySelector('#identity-name').focus() } }, icon('pencil'))),          // the pencil opens the name field, and closes it (#605 B)
             h('div', { id: 'name-edit', hidden: '' }, nameField(account)), h('p', { class: 'progress', role: 'status', id: 'name-says' }),
-            h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser'))),
+            h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser')), still),
         h('nav', { class: 'login-do', 'aria-label': 'What you can do' },
             tile('file', at('/send/'), 'Send a file', 'To anybody, encrypted in this browser', 'send-first'), tile('secret', '/secret/', 'Send a secret', 'A password or a note'),
             tile('letter', at('/use-cases/write-to-each-other/'), 'Write a letter', 'Only one person can open it'), tile('card', at('/tools/cards/'), 'Make a card', 'With a message inside'), tile('open', '/open/', 'Open what I got', 'A picture, a link or a file')),
@@ -235,4 +291,6 @@ const gone = endedBefore(), swept = sweptBefore()
 const fresh = new URLSearchParams(location.search).get('new')          // "A new persona" (?new) or "Bring one in from a file" (?new=file) in the menu of the bar (#665): the ways in, also with a persona in this tab
 if (fresh !== null) { history.replaceState(null, '', location.pathname); ways(); const d = fresh === 'file' && box.querySelector('details[id="from-file"]'); if (d) { d.open = true; d.querySelector('summary')?.focus() } }
 else if (current()) await area()
+else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await preview()          // a browser with nothing of Send sees here who it would be; it is kept only at a press (#843)
+else if (!swept && !gone && await fromBefore().then(old => old && back(old).then(() => true), () => false)) { /* "Welcome back" (#843) */ }
 else ways(swept === 'gone' ? 'This tab\'s persona was removed in another page of it, so this page stopped. What was made in it is gone.' : swept ? 'This tab\'s persona was removed after 14 days unused. What was made in it is gone.' : gone ? `A persona of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

@@ -125,6 +125,7 @@ function askName(box) {
 /** 1. Your key as a picture. box: where it goes. The first time, the name comes first. */
 export async function showCard({ send, box, given = null }) {          // given(file): the page reads their answer, as the box that sends does, and gives true when it was a card or an answer
     await styled()          // the look of the box after a file, ../send-file.css
+    if (globalThis.sendFirst?.pending) await globalThis.sendFirst.keep().catch(() => null)          // a swap is a first act: the persona in memory is kept, and its key is the one swapped (#843)
     const [had] = await myKeys.list().catch(() => [])
     const who = fits(accountNow()?.name ?? '') || null
     if (!had?.card) { const { name, once } = who ? { name: who, once: false } : await askName(box); await mine(send, name, once) }

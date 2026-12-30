@@ -7,8 +7,16 @@
   },
   "versions": [
     {
+      "version": "v0.2.57",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "A key of your own from the first visit, kept only when you use it",
+      "notes": "On a first visit a key of your own is ready, with no account, and one line says so (issue 843). It is in the memory of the page only: it is kept in this browser at the first press that needs it, as when you swap keys, write a letter or press Keep this one (issue 843). The page of your persona shows who you would be, and where it can be kept, before anything is kept (issue 865). A browser that has keys and contacts from before is welcomed back: one press brings the contacts in, and starting with a new one deletes nothing (issue 843). The page Write to each other takes the answer to your key: drop it, paste it or choose it (issue 844). Under a message from somebody in your contacts there is a button to write back (issue 844). Where a file goes through the server of Send, the page says that this way needs an access key (issue 222)."
+    },
+    {
       "version": "v0.2.56",
       "date": "2026-12-30",
+      "released": "2026-12-30T01:53Z",
       "kind": "feature",
       "title": "To one person: one thing at a time",
       "notes": "When somebody's key comes to the page of contacts, it takes the page: their name, one box and one button (issue 844). When it is kept, one large button writes to them, and comparing the number stands below it (issue 844). On Send the person stands at the top, and the page says at the end in whose chat to paste the picture (issue 844). From the Portuguese page of contacts, Send opens in Portuguese (issue 844)."

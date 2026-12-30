@@ -184,7 +184,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 {{free:- "For a vault, or on another server, you need an access key of your own"
 ||- "To send a file through our server you need an access key"
-}}- "To send a file you need an access key." It stands beside the button, and you cannot press the button.
+}}- "To send a file via the Send server, you need an access key." It stands beside the button, and you cannot press the button.
 - "Your access key has a letter or a sign that cannot be right. Paste the whole key again."
 - "The access key is missing or wrong. Put the right one in Settings. EAUTH"
 

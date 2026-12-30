@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -185,7 +185,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 **You see** one of these on [Send](/send/):
 
 - "To send a file through our server you need an access key"
-- "To send a file you need an access key." It stands beside the button, and you cannot press the button.
+- "To send a file via the Send server, you need an access key." It stands beside the button, and you cannot press the button.
 - "Your access key has a letter or a sign that cannot be right. Paste the whole key again."
 - "The access key is missing or wrong. Put the right one in Settings. EAUTH"
 

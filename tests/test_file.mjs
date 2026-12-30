@@ -7,7 +7,7 @@ import { writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, ready, takePicture, countSteps, choice, oldWords, WAIT, oldLock, stepsNow } from './browser.mjs'
+import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, ready, takePicture, countSteps, choice, oldWords, WAIT, oldLock, stepsNow, onClipboard } from './browser.mjs'
 import { pretend } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
@@ -256,7 +256,7 @@ if (part('ways')) {
     test('what was chosen before the sending is kept: an old passphrase; the next file starts again with no words; copied and dragged, and another drawing', async () => {
         const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', photo); await oldWords(page); const words = await page.inputValue('#phrase'); await page.click('#go'); await card(page)
         assert.equal(await page.innerText('#result .words'), words); assert.match(await alt(page), /It asks for the words/); assert.match((await ring(page)).value, /\/s\./)
-        await page.click('#give-copy'); await says(page, '#give-says', /Picture copied/); const size = await page.evaluate(async () => (await (await navigator.clipboard.read())[0].getType('image/png')).size); assert.ok(size > 20000)
+        await page.click('#give-copy'); await says(page, '#give-says', /Picture copied/); const size = (await onClipboard(page)).png.length; assert.ok(size > 20000)
         await page.evaluate(() => { document.querySelector('#more-ways').open = true; document.querySelector('#drawings').open = true }); await page.waitForSelector('.art-picker input[name=artwork]', { timeout: WAIT }); await page.check('.art-picker input[name=artwork][value="1"]'); await card(page); assert.match(await alt(page), /butterfly/i)
         await page.click('#again'); assert.equal(await page.locator('#more #who-box').count(), 1); await page.setInputFiles('#file', { ...photo, name: 'two.jpg' }); await page.click('#go'); await card(page); assert.equal(await page.locator('#result .words').count(), 0, 'the next file is for whoever has the picture again: no words (#522 e)'); assert.deepEqual(v.faults, [])
     })
