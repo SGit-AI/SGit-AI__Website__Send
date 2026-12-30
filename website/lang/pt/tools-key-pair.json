@@ -24,7 +24,6 @@
  "Nothing that you type or make is sent, and nothing is kept. Your browser asks before it leaves this page when you did not save the private key.": "Nada do que escreves ou fazes é enviado, e nada fica guardado. O teu navegador pergunta antes de sair desta página quando não guardaste a chave privada.",
  "Only for you.": "Só para ti.",
  "People encrypt something with your public key, and only your private key opens it. RSA, 4096 bits. This is the kind that Send uses.": "As pessoas encriptam uma coisa com a tua chave pública, e só a tua chave privada a abre. RSA, 4096 bits. É o tipo que o Send usa.",
- "Save it as a file": "Guardar num ficheiro",
  "Save it now. When this page closes, it is gone, and we cannot bring it back.": "Guarda-a agora. Quando esta página se fecha, desaparece, e nós não a conseguimos trazer de volta.",
  "Save it, encrypted with words": "Guardá-la, encriptada com palavras",
  "Save the backup first.": "Guarda primeiro a cópia de segurança.",

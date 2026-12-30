@@ -20,7 +20,7 @@ if (!existsSync(path.join(WWW, 'secret/done/index.html'))) stop('www/ is not bui
 const TYPES = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const SITE = 'https://send.sgit.ai', NOTES = 'dev.send.sgraph.ai'
 // Everything a note may hold. A field outside this list fails the test: nothing is counted that the privacy page does not name.
-const ALLOWED = new Set(['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll', 'host', 'vid', 'country'])
+const ALLOWED = new Set(['input', 'v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll', 'host', 'vid', 'country'])
 let browser
 
 before(async () => { browser = await launch() })
@@ -106,6 +106,7 @@ test('the files that were sent are four counts apart (Issues__Send #853): each n
     for (const e of events) {
         assert.equal(e.vid, undefined); assert.equal(e.country, undefined); assert.equal(e.ref, ''); assert.notEqual(e.pv, view.pv, 'not the number of the page')
         for (const k of Object.keys(e)) assert.ok(ALLOWED.has(k), k)
+        assert.ok(e.input === undefined || ['yes', 'no'].includes(e.input), 'one word, and never what, where or when')
         assert.ok(!JSON.stringify(e).includes('Holiday') && !JSON.stringify(e).includes('jpg') && !/5242880|3145728/.test(JSON.stringify(e)))
     }
     assert.equal(new Set(events.map(e => e.pv)).size, events.length, 'each its own number')
@@ -306,7 +307,7 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: Pause and Resume by 
     await page.keyboard.press('Enter'); assert.equal(await off(), '1', 'Enter pauses'); assert.ok(await on(), 'still on the button after Pause')
     await page.keyboard.press('Space'); assert.equal(await off(), null, 'Space resumes'); assert.ok(await on(), 'still on the button after Resume')
     await page.keyboard.press('Space'); assert.equal(await off(), '1'); await page.keyboard.press('Enter'); assert.equal(await off(), null); assert.ok(await on(), 'and again')
-    assert.equal(await page.evaluate(() => window.SGObs.version), '1.6.3')
+    assert.equal(await page.evaluate(() => window.SGObs.version), '1.6.4')
     await context.close()
 })
 

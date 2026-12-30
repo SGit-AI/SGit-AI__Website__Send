@@ -60,8 +60,9 @@ function inWords(as, mode, { drawing, mood }) {
         return yield* as.drawing(canvas, all)
     } }
 }
+const cardTitle = () => $('title').value.trim() || words.TITLE
 function make(soon) {
-    const title = $('title').value.trim() || words.TITLE, mode = chosen('mode'), took = bytes => { sealed = bytes }, artwork = { drawing: chosen('drawing'), mood: chosen('mood'), address: false }
+    const title = cardTitle(), mode = chosen('mode'), took = bytes => { sealed = bytes }, artwork = { drawing: chosen('drawing'), mood: chosen('mood'), address: false }
     let as = words.card?.(title, took); if (mode) as = inWords(as ?? { id: title, name: NAME, mark: sealed => { took(sealed); return sealed }, drawing: messageDrawing, alt: cardAlt }, mode, artwork)
     live.set({ text: $('text').value, words: null, days: 0, template: { ...CARD, title }, kind, artwork, as }, { soon })
 }
@@ -75,8 +76,19 @@ const moods = (on = 0) => choices('moods', 'mood', DRAWINGS[chosen('drawing')].m
 
 /** What came from an occasion is replaced by the next one, or by the same one in another language. What the person wrote never is. */
 function replaced([, title, , , text, word]) {
-    const now = { title, text, line: words.line(title), word: word.replace('{year}', YEAR) }
-    for (const id of ['title', 'text', 'line', 'word']) if ($(id).value === given[id]) $(id).value = now[id]
+    const sample = $('invitation-example')
+    if (sample && !text) {
+        title = sample.querySelector('b').textContent
+        text = sample.querySelector('span').textContent
+    }
+    const now = { title, text, word: word.replace('{year}', YEAR) }
+    for (const id of ['title', 'text', 'word']) if ($(id).value === given[id]) $(id).value = now[id]
+    // A typed invitation title stays the host's, even if the next preset matches it.
+    if (given.title === null) now.title = null
+    // On an invitation the line follows the title that stayed on the card (#909).
+    now.line = words.line(sample ? cardTitle() : title)
+    if ($('line').value === given.line) $('line').value = now.line
+    else if (sample) now.line = null // A later suggestion may happen to match a line the sender wrote.
     given = now
 }
 function occasion() {
@@ -92,15 +104,34 @@ async function language(i) {
 function begin() {
     const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === (/^(?!en)\w\w/.exec(document.documentElement.lang)?.[0] ?? navigator.language.slice(0, 2))))          // a page in another language makes its cards in that one
     given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('word-box').hidden = true; $('drawings').hidden = false
-    choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine); events(); occasion(); if (mine) language(mine); else make(true)
+    choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine)
+    events($('invitation-example') ? EVENTS.findIndex(e => e[0] === 'My own words') : 0)
+    occasion()
+    if (mine) language(mine); else make(true)
 }
 
+// Only the invitation has this disclosure. Move the existing controls before filling them in.
+const options = $('invitation-options')
+if (options) {
+    const form = $('languages').parentElement
+    options.append(...['languages', 'events', 'modes', 'word-box', 'drawings', 'moods'].map(id => $(id)))
+    form.append(options)
+    options.hidden = false
+}
 $('languages').addEventListener('change', () => language(chosen('language')))
 $('events').addEventListener('change', () => { occasion(); make(true) })
 $('drawings').addEventListener('change', () => { moods(); make(true) })
 $('moods').addEventListener('change', () => make(true))
 $('modes').addEventListener('change', mode)
 for (const id of ['title', 'text', 'word']) $(id).addEventListener('input', () => make(false))
+// A guest gets this line alongside the invitation. Keep a line the sender has edited.
+if ($('invitation-example')) $('title').addEventListener('input', () => {
+    given.title = null
+    if ($('line').value === given.line) {
+        given.line = words.line(cardTitle())
+        $('line').value = given.line
+    }
+})
 $('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.') })
 $('copy').hidden = !canCopy; if (!canCopy) $('save').classList.remove('secondary')
 $('copy').addEventListener('click', async () => {

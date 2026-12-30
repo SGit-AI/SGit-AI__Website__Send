@@ -4,7 +4,7 @@
  *   node --test tests/test_lang_keys.mjs          See browser.mjs for what it needs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { WAIT, agentFile, choice, end, go, look, picture, saved, start, visitor } from './browser.mjs'
+import { WAIT, agentFile, choice, end, go, look, picture, saved, start, visitor, keyFromBackup } from './browser.mjs'
 import { english, pt } from './lang.mjs'
 
 before(start); after(end)
@@ -22,8 +22,8 @@ test('/send/: the page, a secret and a file', async () => {
     await page.locator('[data-revoke]').click(); await page.waitForFunction(() => document.querySelector('#progress').textContent, null, { timeout: WAIT }); await none(page, 'stopped', 'Copy.txt', 'test'); await page.locator('[data-remove]').first().click(); asked(v, 'Forget this entry on this device? There is no other copy unless you exported one.')
     assert.deepEqual(v.faults, []); await v.context.close()
 })
-test('/keys/: a key is made, its backup saved, and the key deleted; badges; and everything removed', async () => {
-    const v = await visit('/keys/'), { page } = v; await unfold(page); await none(page, 'no key yet'); await page.click('#make-key'); await page.click('#backup-offer summary', { timeout: WAIT }); await none(page, 'the words'); await saved(page, () => page.click('#save-backup')); await page.waitForTimeout(800); await unfold(page); await none(page, 'the key')
+test('/keys/: a key is made, its persona saved as a file, and the key deleted; badges; and everything removed', async () => {
+    const v = await visit('/keys/'), { page } = v; await unfold(page); await none(page, 'no key yet'); await page.click('#make-key'); await page.click('#file-offer summary', { timeout: WAIT }); await none(page, 'the file of the persona'); await saved(page, () => page.click('#save-persona-file'));          // a first key starts the persona, and its file is offered (#843 c) await page.waitForTimeout(800); await unfold(page); await none(page, 'the key')
     await page.click('#remove-all'); await page.waitForTimeout(500); await none(page, 'what will be gone'); await page.click('#remove-no'); await page.waitForTimeout(300)
     await page.getByRole('button', { name: pt('Delete this key') }).click(); await page.waitForTimeout(800); assert.ok(v.asked.startsWith(pt('Delete the key {} from this browser?', '\u0000').split('\u0000')[0]), v.asked); await none(page, 'deleted')
     await page.click('#remove-all'); await page.waitForTimeout(300); if (await page.isVisible('#remove-yes')) await page.click('#remove-yes'); await page.waitForTimeout(1500); await none(page, 'everything removed'); assert.deepEqual(v.faults, []); await v.context.close()
@@ -57,7 +57,7 @@ for (const at of ['/send/', '/keys/', '/contacts/', '/sent/', '/settings/', '/va
 test('/keys/: the swap card links to Send in Portuguese', async () => {
     const v = await visit('/keys/'), { page } = v
     try {
-        await page.click('#make-key')
+        await keyFromBackup(page, undefined, '/pt/keys/')          // a key outside of a persona, whose card for swapping is a second picture; a first key made here would start a persona (#843 c), whose one picture is its card
         await page.getByRole('button', { name: pt('Show my card for swapping keys') }).click({ timeout: WAIT })
         await page.waitForSelector('#save-card', { timeout: WAIT }); await page.waitForFunction(w => document.querySelector('#save-card').innerText === w, pt('Save the card'), { timeout: WAIT })
         const names = (await page.locator('main button:visible').allInnerTexts()).filter(t => t === pt('Save the picture') || t === pt('Save the card')); assert.deepEqual(names.sort(), [pt('Save the card'), pt('Save the picture')].sort(), 'two pictures, and each button says which (Issues__Send #776)')

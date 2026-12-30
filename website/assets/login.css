@@ -133,6 +133,8 @@
 .me li { line-height: 1.45; margin: 0; padding: 4px 0 4px 28px; position: relative; }
 .me li::before { color: var(--sg-accent); content: "\2713"; font-weight: 800; left: 2px; position: absolute; }
 .me li.care::before { color: var(--sg-warn); content: "!"; left: 8px; }
+.me .me-only { margin: 8px 0 -14px; }
+.me-only a { align-items: center; color: var(--sg-on-stage); display: inline-flex; min-height: 44px; }
 .me-know li::before { content: "\2022"; }
 .login-area.me .me-know { background: var(--sg-bg-secondary); border-color: transparent; }
 :is(.me-have, .me-know) { align-items: center; display: flex; flex-wrap: wrap; gap: 16px 30px; justify-content: space-between; }

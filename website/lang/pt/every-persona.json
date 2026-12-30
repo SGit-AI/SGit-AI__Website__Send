@@ -35,12 +35,15 @@
  "Open {} in a new tab": "Abrir {} num separador novo",
  "Picture on the band": "Imagem no topo",
  "Rose": "Rosa",
+ "Save it as a file": "Guardar num ficheiro",
+ "Saved. Whoever has this file is you: keep it to yourself.": "Guardado. Quem tiver este ficheiro passa por ti: guarda-o só para ti.",
  "Sign out of this tab": "Sair neste separador",
  "Signing out ends this tab's persona and its key, for good.": "Sair acaba com a persona deste separador e com a chave dela, para sempre.",
  "Slate": "Cinzento-azulado",
  "Stars": "Estrelas",
  "Stay as I am": "Ficar como estou",
  "Teal": "Verde-azulado",
+ "There is no persona to take the key in.": "Não há persona para receber a chave.",
  "This is my message: move it": "É a minha mensagem: passá-la para lá",
  "This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are:": "Este site conta as páginas vistas, seis passos e os ficheiros enviados, sem cookies, com um número ao acaso para este navegador e sem saber quem és:",
  "Violet": "Violeta",
@@ -49,6 +52,6 @@
  "Without a name": "Sem nome",
  "You": "Tu",
  "You have something half done": "Tens algo a meio",
- "You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.": "Não precisas de conta. Uma chave tua está pronta para ti aqui. Fica guardada neste navegador quando a usares pela primeira vez.",
- "You, in this tab": "És tu, neste separador"
+ "You, in this tab": "És tu, neste separador",
+ "Your own key is ready, with no account. Kept here once you use it.": "A tua chave está pronta, sem conta. Fica aqui quando a usares."
 }

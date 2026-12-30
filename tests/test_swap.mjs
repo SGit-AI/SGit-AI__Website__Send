@@ -51,7 +51,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         card = await saved(page, '#save-card')
     })
     test('/keys/ gives the card of the swap too: the same key, the name on it (#574 A1)', async () => {
-        const { page } = ana; await page.goto(origin + '/keys/'); await page.click('#show-card'); await page.waitForSelector('#swap-card-place #swap-picture img', { timeout: WAIT })
+        const { page } = ana; await page.goto(origin + '/keys/'); await page.click('#show-card'); await page.waitForSelector('#swap-card-place #swap-picture img', { timeout: WAIT })          // she has an access key from before, so her first key is made outside of a persona, as before (#843 c)
         assert.match(await page.getAttribute('#swap-card-place #swap-picture img', 'alt'), /Ana Made-Up/); assert.match(await page.innerText('#swap-card-name'), /^It says Ana Made-Up\./)
         await home(page)
     })
