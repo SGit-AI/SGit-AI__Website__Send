@@ -275,13 +275,13 @@ describe('home: what you give to the home page, and where it sends you', { concu
         assert.equal(await page.innerText('#endpoint-label'), 'send.sgraph.ai'); assert.equal(await page.innerText('#endpoint-why'), 'It is the address of SG/Send, the service that this site grew from, and both use its server. Where this site comes from')
         await inSight(page, '#endpoint-why'); assert.equal(await page.locator('#endpoint-why a').getAttribute('href'), '/learn/from-sgraph/'); await context.close()
     })
-    test('Prices answers first: on the first screen of a phone, what is free and how to get an access key; the plans stand last, and only the Starter Pack has a price (issues 278, 82)', async () => {
+    test('Prices answers first: on the first screen of a phone, what is free and how to get an access key; the ideas for later stand last, and only the Starter Pack has a price (issues 278, 82)', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 } }); for (const width of [320, 390]) for (const letters of ['', 'letter-spacing: .045em', 'font-family: "DejaVu Sans"']) {
             await page.setViewportSize({ width, height: 844 }); await page.goto(origin + '/use/pricing/'); await page.evaluate(css => { document.body.style.cssText = css }, letters)
             const get = await page.getByRole('link', { name: 'Buy the Starter Pack' }).boundingBox(); assert.ok(get.y + get.height < 844, `${width} ${letters}: ${get.y}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${letters}`)
         }
         const text = await page.innerText('main'); assert.match(text, FREE ? /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free\*,[\s\S]*Sending one small file is free,[\s\S]*For more you need an access key:[^\n]*\s+How to get an access key/ : /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free\*,[\s\S]*Sending a file through your own Google Drive is free\*,[\s\S]*Sending a file under 4 MB through our server needs an access key\.\s+Send something, free\*\s+How to get an access key/); assert.deepEqual(text.match(/[€$£]\d*|\d+ (?:euro|dollar|pound|per month)/gi), ['£5'])
-        const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Plans'); assert.match(text, /None of them exists on this site today, and none is a promise/); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
+        const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Ideas for later'); assert.match(text, /None of them exists on this site today, and none is a promise/); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
     })
     test('people read "access key" on every page, and one place says that the code calls it a token', async () => {
         const dated = /^(articles\/|versions\/|about\/(corrections|brief)\/)/, said = []        // what was written on its day stays as it was

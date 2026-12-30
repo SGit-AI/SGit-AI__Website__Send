@@ -260,6 +260,32 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                         const img = document.querySelector('#card')
                         return img.dataset.state === 'ready' && img.getAttribute('src') !== src
                     }, old, { timeout: WAIT })
+                    if (mode === 2) {
+                        // Four short words exceed the three-line limit (#925).
+                        const three = 'MOON\nSTAR\nTREE', fourth = '\nLAKE'
+                        await word.fill(three + fourth)
+                        await summary.press('Space')
+                        const limit = 'In “The words that carry your message”, use up to three lines with at most 12 letters each.'
+                        await page.waitForFunction(text => document.querySelector('#says').textContent === text, prefix ? pt(limit) : limit, { timeout: WAIT })
+                        assert.ok(await word.isHidden())
+                        assert.ok(await page.isDisabled('#save') && await page.isDisabled('#try'))
+                        await page.keyboard.press('Tab')
+                        assert.ok(await page.isVisible('#edit-words:focus'))
+                        await page.keyboard.press('Enter')
+                        assert.ok(await page.isVisible('#word:focus'))
+                        assert.equal(await word.inputValue(), three + fourth)
+                        await page.keyboard.press('Control+End')
+                        for (let i = 0; i < fourth.length; i++) await page.keyboard.press('Backspace')
+                        assert.equal(await word.inputValue(), three)
+                        await ready(page)
+                        assert.ok(await edit.isHidden())
+                        assert.ok(await page.isEnabled('#save') && await page.isEnabled('#try'))
+                        assert.equal(await page.inputValue('#text'), message)
+                        const [guest] = await Promise.all([context.waitForEvent('page'), page.locator('#try').press('Enter')])
+                        await guest.waitForSelector('#read:not([hidden])', { timeout: WAIT })
+                        assert.equal(await guest.textContent('#read-text'), message)
+                        await guest.close()
+                    }
                     await word.fill('ABCDEFGHIJKLM')
                     // Fold before the error in one mode and after it in the other.
                     if (mode === 1) await summary.press('Space')
@@ -322,6 +348,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
                 assert.ok(await page.isVisible('a[href$="/use-cases/for-one-person/"]:not(.u-next)'))
                 const read = async expected => {
+                    await page.waitForFunction(() => document.querySelector('#card').dataset.state === 'ready' && !document.querySelector('#try').disabled, null, { timeout: WAIT })          // in Portuguese the card is made again when its words are there, and the button waits for it
                     const [guest] = await Promise.all([context.waitForEvent('page'), page.locator('#try').press('Enter')])
                     await guest.waitForSelector('#read:not([hidden])', { timeout: WAIT })
                     assert.equal(await guest.textContent('#read-text'), expected)
