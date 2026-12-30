@@ -8,8 +8,10 @@
 import { accountNow as acct } from './api.js'          // #507
 const VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }        // name: the field that finds an entry. A new store needs the next VERSION
 
-/** After "Remove everything" (device.js) this page keeps nothing any more: a part of it that is still busy would make the place again, and empty. */
+/** After "Remove everything" (device.js) this page keeps nothing any more: a part of it that is still busy would make the place again, and empty. The page is over then, so whoever still asks gets
+ *  no answer, and no error that nobody waits for: that stood in the console, and stopped a release (30 December 2026). */
 let ended = false
+const never = new Promise(() => {})
 export const keepNoMore = () => { ended = true }
 /** A tab identity whose database was deleted under this open page (swept, or signed out in a copy of this tab): this page makes no new key in its
  *  place, which would leave its contacts with a dead card, and /login/ says what happened (security round 243). */
@@ -36,12 +38,12 @@ export function place(name) {
         r.onsuccess = () => { if (ended) { r.result.close(); return cannot() } r.result.onversionchange = e => { r.result.close(); db = null; if (e.newVersion === null && acct()?.ends === 'tab') gone() }; ok(r.result) }
         r.onerror = r.onblocked = cannot
     })
-    const work = async (mode, f) => {
+    const run = async (mode, f) => {
         if (acct() && !acct().keys) { m ??= new Map(); return f({ count: () => m.size, getAll: () => [...m.values()], get: id => m.get(id), put: e => m.set(e[STORES[name]], e), delete: id => m.delete(id) }) }          // a tab account: memory
         const t = (await open()).transaction(name, mode), done = new Promise((ok, no) => { t.oncomplete = ok; t.onabort = t.onerror = () => no(t.error) })
         const [value] = await Promise.all([ask(f(t.objectStore(name))), done])
         return value
-    }
+    }, work = (mode, f) => run(mode, f).catch(e => { if (ended) return never; throw e })
     return {
         count:  () => work('readonly', s => s.count()),
         list:   async () => (await work('readonly', s => s.getAll())).sort((a, b) => String(b.created).localeCompare(String(a.created))),

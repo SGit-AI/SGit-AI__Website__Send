@@ -289,6 +289,15 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : offer ? 'They sent you their key. What you write now, only they can open.' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, offer, again ? row(again[1]) : '', h('div', { id: 'swap-only-key' }, offer ? h('h3', {}, 'Or send back only your key') : '', who ? idLine() : nameBoxOf(myName), row(answer)), says, await compareBox({ read, me, keep, open: !!warn }))
 }
 
+/** Nobody typed a name yet, so the card says "You", and whoever gets it reads "Calls themselves You" and "Write a letter to You". The name is asked for here, before the picture goes out (#210). */
+function nameFirst(again) {
+    const field = h('input', { id: 'card-name', type: 'text', maxlength: '40', required: true, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'card-name-why' }), wrong = h('p', { class: 'progress', role: 'status', id: 'card-name-says' })
+    return h('form', { class: 'swap-name', id: 'card-name-form', onsubmit: async e => {
+        e.preventDefault(); field.removeAttribute('aria-invalid')
+        try { const name = (await import('./accounts.mjs')).rename(accountNow().id, field.value); await (await import('./api.js')).rebind(); globalThis.sendBar?.(name); await again() } catch (x) { status(wrong, x.message, 'error'); field.setAttribute('aria-invalid', 'true'); field.focus() }
+    } }, h('label', { for: 'card-name' }, 'Your name'), field, h('p', { class: 'muted', id: 'card-name-why' }, 'The picture still says You. Put your name on it first, so that people know whose key it is.'), row(button('Put my name on it', null, 'secondary', { type: 'submit', id: 'card-name-go' })), wrong)
+}
+
 /** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */
 export async function cardHere({ send, box, plain = false }) {          // plain: for the picture of /keys/ in an identity, and its ways out alone (issue 649): gives the name of its file
     await styled()
@@ -296,7 +305,7 @@ export async function cardHere({ send, box, plain = false }) {          // plain
     try {
         const k = await mine(send), read = await kc.readCard(fromB64(k.card))
         const made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: plain ? plain(k) : 'my-key-card.png', image: true }); status(says, '')
-        if (plain) return box.replaceChildren(h('div', { class: 'as-picture', id: 'swap-picture' }, made.canvas), ...handOut(made, says, { share: 'share-card', copy: 'copy-card', save: 'save-card' }).filter(Boolean), says,
+        if (plain) return box.replaceChildren(accountNow() && k.name === 'You' ? nameFirst(() => cardHere({ send, box, plain })) : '', h('div', { class: 'as-picture', id: 'swap-picture' }, made.canvas), ...handOut(made, says, { share: 'share-card', copy: 'copy-card', save: 'save-card' }).filter(Boolean), says,
             h('p', { class: 'muted', id: 'swap-card-name' }, `It says ${k.name}. You can change your name in the `, h('a', { href: '/login/' }, 'User area'), '.'))
         box.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, h('p', { id: 'swap-card-name' }, `It says ${k.name}. To change the name, or to swap keys, press Swap keys with somebody on `, h('a', { href: '/send/' }, 'the page that sends'), '.'), backupLine(send)))
         for (const [id, words] of [['share-card', 'Share the card'], ['copy-card', 'Copy the card'], ['save-card', 'Save the card']]) { const b = box.querySelector(`#${id}`); if (b) b.textContent = words }          // the picture of the public key stands on this page too, with the same three buttons (Issues__Send #776)

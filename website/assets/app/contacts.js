@@ -127,7 +127,7 @@ async function takeCard(bytes, mine) {
     const r = await recipientFrom(send, await send.keys.publicKeyText(read.encryptKey)), own = (await myKeys.list().catch(() => [])).some(k => k.fingerprint === r.fingerprint)
     if (mine !== latest) return
     if (own) return wrong('This is your own key. Send this picture to the other person, and drop theirs here.')
-    field(el.says, ''); offer(r, 'a key card', { name: read.name, card: b64(bytes) })
+    field(el.says, ''); offer({ ...r, compare: read.compare }, 'a key card', { name: read.name, card: b64(bytes) })
 }
 
 /** The key was read: now it gets a name, theirs to start with when it came along. One press keeps it. Nobody is asked to compare numbers here (issue 649): it is in the contact, for who wants to. */

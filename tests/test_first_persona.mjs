@@ -267,6 +267,17 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual(v.faults, [])
     })
 
+    test('the card says "You" when nobody typed a name, also after a longer look at the page, so Keys asks for the name before the picture goes out: then the card, its file and the bar have it, and the question is gone', async () => {
+        for (const look of [false, true]) {
+            const v = await visitor(), { page } = v; if (look) await asTest(v); await go(page, '/keys/'); if (look) await offered(page)          // the persona is ready in memory, with a made-up name that the page never showed
+            await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#card-name', { timeout: WAIT }); assert.equal((await stored(page)).accounts[0].name, 'You', 'never a name that nobody saw'); assert.equal((await keysOf(page))[0].name, 'You')
+            await page.click('#card-name-go'); assert.equal((await stored(page)).accounts[0].name, 'You', 'nothing typed, nothing changed')
+            await page.fill('#card-name', 'Maren'); await page.keyboard.press('Enter'); await page.waitForFunction(() => /^It says Maren\./.test(document.querySelector('#swap-card-name')?.textContent ?? ''), null, { timeout: WAIT })
+            assert.equal(await page.locator('#card-name').count(), 0, 'asked once'); assert.equal((await stored(page)).accounts[0].name, 'Maren'); assert.equal((await keysOf(page))[0].name, 'Maren'); assert.equal(await page.textContent('a.nl.sign'), 'Maren')
+            const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-card')]); assert.match(d.suggestedFilename(), /^public-key-of-maren-/); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+
     test('Make my key pressed with no name typed and no persona shown, on Keys and on Ask for a secret: "You", at the top and on the card, never none and never a random one', async () => {
         for (const at of ['/keys/', '/use-cases/ask-for-a-secret/']) {
             const v = await visitor(), { page } = v; await go(page, at); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#file-offer', { timeout: WAIT })
