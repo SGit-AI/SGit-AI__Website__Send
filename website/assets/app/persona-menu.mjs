@@ -3,7 +3,7 @@
  *
  *   openMenu({ anchor, personas, current, half, area, on })
  *     anchor      the button that opens it: the menu stands under it on a wide screen, and comes from below on a phone
- *     personas    [{ id, name, look, kept, alone }]. kept: a few words on where it is kept. alone: it ends with its tab, so no other tab can have it
+ *     personas    [{ id, name, look, kept, alone, who }]. who: the Google account that it is kept in, as short as accounts.mjs keeps it (#937). kept: a few words on where it is kept. alone: it ends with its tab, so no other tab can have it
  *     current     the id of the one of this tab, or null
  *     half        what is half done on this page, as one sentence, or ''. Then the menu asks before it changes anything
  *     area        the address of the user area
@@ -25,7 +25,7 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
     }
     const one = p => h('li', { ...(p.id === current ? { class: 'here' } : {}) },
         h(p.id === current ? 'a' : 'button', { class: 'persona-one', 'data-persona-id': p.id, ...(p.id === current ? { 'aria-current': 'true', href: area, onclick: e => { if (new URL(area, location.href).pathname === location.pathname) { e.preventDefault(); shut(box) } } } : { type: 'button', onclick: guard(p, () => go('change', p.id)) }) },          // one's own name leads to one's own area (Dinis, 30 December 2026)
-            mark(p.name === NONE ? { ...p, name: '' } : p), h('span', {}, h('b', p.name === NONE ? {} : { translate: 'no' }, p.name), ' ', h('small', {}, p.id === current ? 'You, in this tab' : p.kept)), p.id === current ? icon('check') : ''),
+            mark(p.name === NONE ? { ...p, name: '' } : p), h('span', {}, h('b', p.name === NONE ? {} : { translate: 'no' }, p.name), ' ', h('small', {}, p.id === current ? 'You, in this tab' : p.kept), p.who ? h('small', { class: 'persona-who', translate: 'no' }, h('img', { src: '/assets/google/drive.png', alt: 'Google Drive', width: '18', height: '18' }), p.who) : ''), p.id === current ? icon('check') : ''),
         p.alone ? '' : h('button', { type: 'button', class: 'persona-tab', 'aria-label': `Open ${p.name} in a new tab`, title: 'Open in a new tab', onclick: () => go('newTab', p.id) }, icon('tab')))
     const does = (id, draw, words, act) => h('li', {}, h('button', { type: 'button', class: 'persona-do', id, onclick: act }, icon(draw), h('span', {}, words)))
     const sorted = [...personas].sort((a, b) => (b.id === current) - (a.id === current)), list = h('ul', { class: 'persona-list' }), none = h('p', { class: 'persona-note', role: 'status' })
