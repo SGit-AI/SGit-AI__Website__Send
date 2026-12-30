@@ -71,6 +71,7 @@
 .h-help summary{cursor:pointer;font-weight:700;color:var(--sg-text-heading);font-size:1.12rem;padding:18px 36px 18px 0;list-style:none;position:relative}.h-help summary::-webkit-details-marker{display:none}
 .h-help summary::after{content:"+";position:absolute;right:6px;color:var(--sg-accent);font-size:1.5rem;line-height:1.1}.h-help details[open] summary::after{content:"\2212"}
 .h-help details p{padding:0 36px 20px 0;color:var(--sg-text-muted)}
+.h-help details ul{margin:0;padding:0 36px 20px 20px;color:var(--sg-text-muted);list-style:disc}
 @media(min-width:900px){.h-help{grid-template-columns:.7fr 1.3fr;gap:64px}}
 .h-end{text-align:center}.h-end::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0A1F33d0 0,#0A1F3399 55%,#0A1F3300 80%)}
 .h-end .h-wrap{display:grid;gap:22px;justify-items:center;padding-top:88px;padding-bottom:230px}
