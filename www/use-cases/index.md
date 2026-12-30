@@ -52,6 +52,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Get a report from your agent**It encrypts the file, sends it, and gives you one link. The next agent can open the same link.*With an access key*](/for/ai-agents/)
 
+- [**Give your AI chat a licence**One picture asks it to leave your mail and your files closed. It answers what it could have done.*Free*](/use/chat-licence/)
+
 ## Play it
 
 - [**Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.*Free*](/use-cases/brief-a-board/)

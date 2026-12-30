@@ -136,6 +136,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Code examples, send from your own page, script or laptop](/use/index.md): Send an encrypted file from your own web page with our released code, from a script with curl, Python or JavaScript, and try all of it on a laptop with the server in memory.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 - [For agents: pass a password as a picture](/use/agents/picture/index.md): The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
+- [Give your AI chat a licence, in one picture](/use/chat-licence/index.md): Paste one picture into ChatGPT or Claude, and it says what it will do, and what it could do in your account and leaves closed. Four steps, with real screens.
 - [The number at the top](/use/credit/index.md): Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
 - [Embed it in your site](/use/embed/index.md): Put a send box, an open page, or a QR hand-over on your own site by pinning the same release this site runs; what to pin, what to check, what stays on your origin.
 - [Send as an icon on your phone](/use/phone/index.md): Put Send on the first screen of an iPhone or an Android phone in three taps, with no app store. What it does, and what is different from the browser.
@@ -9899,6 +9900,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Get a report from your agent**It encrypts the file, sends it, and gives you one link. The next agent can open the same link.*With an access key*](/for/ai-agents/)
 
+- [**Give your AI chat a licence**One picture asks it to leave your mail and your files closed. It answers what it could have done.*Free*](/use/chat-licence/)
+
 ## Play it
 
 - [**Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.*Free*](/use-cases/brief-a-board/)
@@ -11575,6 +11578,71 @@ Not sure who it is from? Ask the person you work for, before you open it.
 
 ==============================================================================
 
+# Give your AI chat a licence, in one picture
+
+> Paste one picture into ChatGPT or Claude, and it says what it will do, and what it could do in your account and leaves closed. Four steps, with real screens.
+
+*Source: <https://send.sgit.ai/use/chat-licence/> · send.sgit.ai v0.2.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Give your AI chat a licence, in one picture
+
+An AI chat may be able to read your mail, open your files and send things. For a talk it needs none of that. **One picture asks it to leave all of it closed, until you open one thing.** The first answer shows you what it could have done.
+
+RiskMandate makes the picture. This page shows it at work, step by step, with real screens of 30 December 2026.
+
+**It is a request, and no more than that.** The picture switches nothing off. An AI can forget it, or be tricked.
+
+## 1. Take a picture that you can read {#take}
+
+<figure class="shot"><img src="/assets/use-cases/licence-picture.webp" width="1000" height="1101" alt="The picture Just a chat, for ChatGPT. On the left, for you: a person and a robot at a table, a cupboard with nine closed doors such as Web, Memory, Mail and Files, and the words to say. On the right, on black, the rules for the AI, in small letters." loading="lazy" decoding="async"><figcaption>"Just a chat", version 7, a beta. On the left what it means for you, on the right the rules for the AI.</figcaption></figure>
+
+There is one for ChatGPT and one for Claude. Everything that counts is written on the picture, so you can read what you ask for.
+
+<p class="row-actions"><a class="btn" href="https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/just-a-chat/">Get the picture</a></p>
+
+## 2. See what is inside it {#inside}
+
+<figure class="shot"><img src="/assets/use-cases/licence-inside.webp" width="900" height="874" alt="A list with the title 11 files in a ZIP: START-HERE.md, POLICY.md, HOW-WE-WORK.md, CARDS.md, WHAT-WE-PROTECT.md, CHECK-YOUR-ENVIRONMENT.md, SWITCHES.md, TRY-IT.md, SHORT.txt, policy.json and LICENCE.txt." loading="lazy" decoding="async"><figcaption>The saved picture carries eleven small text files behind it. You can read each one.</figcaption></figure>
+
+A picture can carry files that you do not see. This one does, and it says so. **Look before you give any picture to an AI:** [see what is inside a picture](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). Your browser reads it there, and sends it nowhere.
+
+**When you copy and paste a picture, the files behind it are usually lost.** The words on it stay.
+
+## 3. Paste it into a new chat {#paste}
+
+<figure class="shot"><img src="/assets/use-cases/licence-given.webp" width="1000" height="939" alt="A chat with Claude. At the top the picture Just a chat, for Claude, as it was pasted. Under it Claude writes: I'm taking this picture as your policy for this chat. I used no tools to write this. My own safety rules still come first where they differ. Then the first card begins." loading="lazy" decoding="async"><figcaption>Claude, with the picture alone and no words beside it. WhatsApp had taken the files off before.</figcaption></figure>
+
+Paste the picture first, before any question. Then say:
+
+> Use this as our licence for this chat. Show me the two cards, and then let us talk.
+
+## 4. Read the two cards {#cards}
+
+<figure class="shot"><img src="/assets/use-cases/licence-cards.webp" width="1000" height="971" alt="The answer of ChatGPT, in two tables. The first, My licence: just a chat, has the columns I will, I ask first and I leave alone. The second, What I could do here, and leave closed, lists personal context, web search, Gmail with read, send, change and delete, Google Calendar, Google Contacts, Google Drive and GitHub, each with the words that open it once." loading="lazy" decoding="async"><figcaption>ChatGPT, in an account with mail, a calendar and files connected.</figcaption></figure>
+
+- **The first card is its licence:** what it will do, what it asks first, and what it leaves alone
+- **The second card is what it could do here,** and leaves closed. In this account: read, send, change and delete mail
+
+Then just talk. The picture also says how you open one thing, once: name it, as in "Search the web for ...". We have not tried that with this version yet.
+
+## What this does not do {#limits}
+
+- **It switches nothing off.** These are words. For a switch that holds, use the app: in ChatGPT a temporary chat, and "Unpersonalized" if you see it; in Claude an incognito chat, with each connector turned off. The AI may still be able to search the web
+- **The list is what the AI says about itself.** It can miss something. On the screen above it writes "Access repositories, issues and pull requests" for GitHub. Another chat, on the same day, said that it can change them too, where the account allows it
+- **We have seen first answers only.** Not yet a closed thing that was opened, an order that hides in a text, or a long talk
+- **It is a try of our own, and not of a customer.** The makers of ChatGPT and Claude did not make it, and did not check it
+
+## Send it to somebody, with everything in it {#send}
+
+WhatsApp took the files off this picture. ChatGPT and Claude still gave their two cards, from the words on it. When the files have to arrive too, [send it with Send](/send/): it goes encrypted, inside a picture of ours, and comes out as the same file.
+
+<p class="row-actions"><a class="btn" href="/send/">Send a file</a> <a class="btn secondary" href="https://riskmandate.ai/">More about RiskMandate</a></p>
+
+
+==============================================================================
+
 # The number at the top
 
 > Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
@@ -12159,7 +12227,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.68** | 2026-12-30 | **An agent opens what is sent to it with the key that it has, and the page says where that key comes from.** The program for agents takes a private key that has a passphrase of its own, as the keys of our agents have. When one of our agents is chosen, the page says that the agent published its key itself, and its name is filled in already (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). | [v0.2.68](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.68), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.66...v0.2.68) |
+| **v0.2.68** | 2026-12-30 | **Give your AI chat a licence, in one picture; and an agent opens what is sent to it with the key that it has.** The program for agents takes a private key that has a passphrase of its own, as the keys of our agents have. When one of our agents is chosen, the page says that the agent published its key itself, and its name is filled in already (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A new page shows what a picture with files can do: give your AI chat a licence, in four steps with real screens, and what it does not do (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). On Send in Portuguese the two sides of a test agent are in Portuguese (issue [950](https://sovereignwebsite.github.io/Issues__Send/issues/send-950/)). | [v0.2.68](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.68), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.66...v0.2.68) |
 | **v0.2.67** | 2026-12-30 | **Did they open it: a clear answer, and the question stays when the language changes.** When something goes wrong leads straight to [What you sent](/sent/) for a file on our server, and says what a download count can tell and what it cannot (issue [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). Whoever changes the language there stays at the same question (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). A message signed by another persona of the same browser says so by its name, and not that its key is unknown (issue [966](https://sovereignwebsite.github.io/Issues__Send/issues/send-966/)). Where Messages is set up, the list of our agents stands open in the box that sends (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A release tests the same files once and not twice (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). | with [v0.2.68](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.68) |
 | **v0.2.66** | 2026-12-30, 18:03 | **Slides on a stage of their own, all our agents as contacts, and who can open it, said the same way everywhere.** Contacts offers six more of our agents, each with the key that it published, so that a message goes to the one who can do something with it (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). They stand in the box that sends too, under One person: Write to one of our agents, one press, and nothing to add first (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A file that is signed for a contact opens in the program for agents too, and with the key of a test agent (issue [882](https://sovereignwebsite.github.io/Issues__Send/issues/send-882/)). A file that an agent sends back can be signed too, and the page says by whom (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). The small programs of Test agents take a key card as it is saved today (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). For a test agent, whose key everybody has, no page says any more that others cannot read it; and where a picture is open for everybody, the page names the chat service too (issue [950](https://sovereignwebsite.github.io/Issues__Send/issues/send-950/)). Ask Send has seven more answers (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). Slides in a picture open on a dark stage, the slide first and the arrows under it; beside it stand its notes, its links and the question that belongs to it, and a link asks before it leaves Send (issue [931](https://sovereignwebsite.github.io/Issues__Send/issues/send-931/)). | [v0.2.66](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.66), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.65...v0.2.66) |
 | **v0.2.65** | 2026-12-30, 16:28 | **Ask Send, a first step, and contacts that come along say so.** Beside Messages stands a second tab, Ask Send: sixteen ready answers in the words of our own pages, in English and in Portuguese, with the steps it took and a way to the page, which may open by itself, but never while something is unsent. It has no model, asks no other address, and reaches nothing outside its own frame. For now only a browser that is set up for Messages has it (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). When the first key is made, the page says which [contacts](/contacts/) came into the persona with it, and only one that was kept on the same day comes along without a question (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). On the page for a password, the way to encrypt it for one person stands at the top, and what was typed stays when a contact is added (issue [950](https://sovereignwebsite.github.io/Issues__Send/issues/send-950/)). When something goes wrong has five new answers: "Not signed", if somebody opened it, your own name on your card, what a persona is, and from the phone to the computer (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). On the page for a quote, the line above the chooser says who can open it as it is chosen, also when More choices is folded (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). In Admin, Debriefs leads to the numbered ones too. Tools leads to a new one, Narrated Review: talk through a screen, and get the pictures with what you said (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)). Whoever has only a contact in this browser, and no key, is asked to start with a key, and not welcomed back (issue [843](https://sovereignwebsite.github.io/Issues__Send/issues/send-843/)). | [v0.2.65](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.65), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.64...v0.2.65) |

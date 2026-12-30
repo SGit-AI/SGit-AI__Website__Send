@@ -2,7 +2,6 @@
  ", and it ends in": ", e acaba em",
  ", in this browser. It goes only to": ", neste navegador. Só vai para",
  ", when you send.": ", quando envias.",
- "A file with no name": "Um ficheiro sem nome",
  "A newer version of our page made this picture. Load this page again, and try once more.": "Esta imagem foi feita com uma versão mais nova da nossa página. Carrega esta página outra vez, e tenta de novo.",
  "A piece of this link is missing. Copy the whole link again, or ask the sender for it.": "Falta um bocado deste link. Copia o link inteiro outra vez, ou pede-o a quem te enviou.",
  "Ask the person who gave it to you for a new picture.": "Pede uma imagem nova a quem ta deu.",
@@ -10,7 +9,6 @@
  "Back to the gallery": "Voltar à galeria",
  "Back to the list": "Voltar à lista",
  "Choose the backup file first.": "Primeiro escolhe o ficheiro com a cópia.",
- "Everybody else": "Toda a gente",
  "Excel sheet with macros": "Folha Excel com macros",
  "Google could not be reached. Check your connection and try again.": "Não conseguimos chegar ao Google. Vê a tua ligação e tenta outra vez.",
  "Google has a problem. Trying again.": "O Google está com um problema. A tentar outra vez.",
@@ -25,7 +23,6 @@
  "Keep this access key in your browser?": "Guardar esta chave de acesso no teu navegador?",
  "Not in a folder": "Fora das pastas",
  "Nothing was kept": "Nada foi guardado",
- "Open it as {}": "Abrir como {!}",
  "Opening the backup": "A abrir a cópia",
  "Paste a link or encrypted text first.": "Primeiro cola um link ou um texto encriptado.",
  "PowerPoint slides": "Apresentação PowerPoint",
@@ -39,10 +36,7 @@
  "The access key is in": "A chave de acesso está em",
  "The connection was lost before the whole file arrived. Try again.": "A ligação caiu antes de o ficheiro chegar todo. Tenta outra vez.",
  "The gallery did not load. Try again.": "A galeria não carregou. Tenta outra vez.",
- "The key fits. One press opens it.": "A chave serve. Basta carregar uma vez para abrir.",
  "The key in this link is damaged or incomplete, so nothing was opened. Copy the whole link again, or ask the sender for it.": "A chave deste link está estragada ou incompleta, por isso nada foi aberto. Copia o link inteiro outra vez, ou pede-o a quem te enviou.",
- "The key of the test agent did not load. Try again.": "A chave do agente de teste não carregou. Tenta outra vez.",
- "The key of this test agent does not fit. Load the page again.": "A chave deste agente de teste não serve. Carrega a página outra vez.",
  "The name and the line on the picture are the maker's own words. We did not check them.": "O nome e a frase da imagem são de quem a fez. Nós não os confirmámos.",
  "The server could not be reached. Look if your internet works, and try again.": "Não conseguimos chegar ao servidor. Vê se tens internet, e tenta outra vez.",
  "The server could not do this. Try again in a minute.": "O servidor não conseguiu fazer isto. Tenta outra vez daqui a um minuto.",
@@ -84,6 +78,5 @@
  "Your browser cannot play this. Save it, and open it on your device.": "O teu navegador não consegue tocar isto. Guarda-o, e abre-o no teu aparelho.",
  "Your browser could not open it.": "O teu navegador não o conseguiu abrir.",
  "Your browser did not share it. Save it, and share the saved file.": "O teu navegador não o partilhou. Guarda-o, e partilha o ficheiro guardado.",
- "ZIP file with nothing in it": "Ficheiro ZIP sem nada dentro",
- "has the key": "tem a chave"
+ "ZIP file with nothing in it": "Ficheiro ZIP sem nada dentro"
 }

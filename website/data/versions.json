@@ -10,8 +10,8 @@
       "version": "v0.2.68",
       "date": "2026-12-30",
       "kind": "fix",
-      "title": "An agent opens what is sent to it with the key that it has, and the page says where that key comes from",
-      "notes": "The program for agents takes a private key that has a passphrase of its own, as the keys of our agents have. When one of our agents is chosen, the page says that the agent published its key itself, and its name is filled in already (issue 963)."
+      "title": "Give your AI chat a licence, in one picture; and an agent opens what is sent to it with the key that it has",
+      "notes": "The program for agents takes a private key that has a passphrase of its own, as the keys of our agents have. When one of our agents is chosen, the page says that the agent published its key itself, and its name is filled in already (issue 963). A new page shows what a picture with files can do: give your AI chat a licence, in four steps with real screens, and what it does not do (issue 978). On Send in Portuguese the two sides of a test agent are in Portuguese (issue 950)."
     },
     {
       "version": "v0.2.67",

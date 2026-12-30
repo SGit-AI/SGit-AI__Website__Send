@@ -52,6 +52,8 @@ Escolhe uma coisa, e faz no teu navegador. Para enviar um ficheiro pelo nosso se
 
 - [**Receber um relatório do teu agente**Encripta o ficheiro, envia-o, e dá-te um só link. O agente seguinte pode abrir o mesmo link.*Com chave de acesso*](/pt/for/ai-agents/)
 
+- [**Dá uma licença ao teu chat de IA**Uma imagem pede-lhe que deixe o teu e-mail e os teus ficheiros fechados. Ele responde o que podia ter feito.*Grátis*](/pt/use/chat-licence/)
+
 ## Jogar
 
 - [**Informar uma administração, num jogo**És a nova pessoa à frente da segurança. Troca chaves, informa quatro pessoas, e deixa que leve tudo alguém que não o consegue ler.*Grátis*](/pt/use-cases/brief-a-board/)
