@@ -61,7 +61,7 @@ describe('the key on /keys/, in a persona (605)', () => {
         assert.deepEqual(await where(), ['kept in', 'kept in'], 'outside a persona, as before')
         await page.evaluate(() => localStorage.removeItem('send.sgit.ai.keyring.v1'))
         await inAccount(page); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
-        await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.remove(k.fingerprint) })
+        await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (let calm = 0; calm < 5; calm++) { const all = await myKeys.list(); if (all.length) calm = -1; for (const k of all) await myKeys.remove(k.fingerprint); await new Promise(ok => setTimeout(ok, 100)) } })          // until none comes back: the page itself may still be writing its own key
         const once = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), { mine } = await import('/assets/app/swap.js'), k = await mine(send, 'Made Up', true), t = async key => { try { await crypto.subtle.exportKey('pkcs8', key); return 'out' } catch { return 'kept in' } }; const r = [await t(k.privateKey), await t(k.signingKey)]; await (await import('/assets/app/keystore.js')).myKeys.remove(k.fingerprint); return r })
         assert.deepEqual(once, ['kept in', 'kept in'], 'a key for one exchange never leaves')
         assert.deepEqual(await where(), ['out', 'out'], 'a persona can leave as one file')

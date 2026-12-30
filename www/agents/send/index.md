@@ -43,7 +43,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-13e247fd139cc10a0b2973771e4000cc19c1e9fc
+ed65f7592c65659ea725363e3f7aab0c1cb0a691
 beea9125df96a777c190d51d054b0b6ed9bd87b8
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f

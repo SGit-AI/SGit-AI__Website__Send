@@ -55,11 +55,11 @@ export async function moveKeysIn({ send }) {
     const o = await db(OLD); if (o) try { const t = o.transaction('mine', 'readwrite'); for (const k of old) t.objectStore('mine').delete(k.fingerprint); await done(t) } finally { o.close() }
     return moved
 }
-/** Contacts that this page kept outside a persona just before its first key started one (a friend's card given to a new browser, cl-2 30 Dec): they go into
+/** Contacts that this browser kept before it had a persona, on this page or on an earlier visit (early: a friend's card, then the first key): they go into
  *  the persona, are read back there, and only then leave the old store. A contact that the persona has already is its own and stays as it is. */
-export async function moveContactsIn(prints) {
-    const to = current()?.keys; if (!to || !prints.length) return 0
-    const old = (await contactsIn(OLD)).filter(c => prints.includes(c.fingerprint)); if (!old.length) return 0
+export async function moveContactsIn() {
+    const to = current()?.keys; if (!to) return 0
+    const old = (await contactsIn(OLD)).filter(c => c.early).map(({ early, ...c }) => c); if (!old.length) return 0
     const d = await db(to, true)
     try {
         const there = new Set(await ask(d.transaction('contacts').objectStore('contacts').getAllKeys())), put = old.filter(c => !there.has(c.fingerprint))
