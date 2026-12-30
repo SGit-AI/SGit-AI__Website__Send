@@ -101,3 +101,4 @@
 [data-decided~=file][data-decided~=who] #send-form[data-stage=start] #more[open] > summary { display: none; }
 .u-free a { color: inherit; }
 .u-group > .u-cards + p { margin: 14px 0 0; }
+.u-or a { color: var(--sg-glow-link); font-weight: 600; }

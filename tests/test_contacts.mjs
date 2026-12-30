@@ -284,6 +284,20 @@ describe('contacts', { concurrency: 3 }, () => {
         const ask = page.locator('main a[href^="https://github.com/SovereignWebsite/Issues__Send/"]'); assert.deepEqual(await ask.evaluateAll(l => l.map(a => a.getAttribute('href'))), ['https://github.com/SovereignWebsite/Issues__Send/issues/new?template=contact.yml']); assert.match(await page.innerText('main'), /Never put a private key in it, and no email address or phone number[\s\S]*We check where the key is published. We do not check who the person is[\s\S]*Do you want to leave/)
         await page.reload(); await page.waitForSelector(offer(conductor)); assert.deepEqual(await kept(page), []); assert.deepEqual(v.sent.filter(s => !s.startsWith('GET ')), []); assert.ok(!v.sent.some(s => /github/.test(s.split(' ')[1].replace('/assets/github.svg', ''))), 'nothing is asked from GitHub'); clean(v)
     })
+    test('#950: on the send box, "agents that you can add now" opens in a new tab; back here, the one added is in the list, and what was typed is still there', async () => {
+        const v = await visitor(), { page } = v; await v.context.addInitScript(unfold); v.unfolds = true; await toSend(page)
+        await page.evaluate(() => { const r = document.querySelector('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#more').open = true })
+        const typed = 'a made-up password, typed first'; await page.fill('#secret-text', typed)
+        await page.check('input[name=who][value=person]'); await page.waitForSelector('#no-contacts:not(.hidden)', { timeout: WAIT })
+        const link = page.locator('#no-contacts a[href="/contacts/#ready"]'); assert.equal(await link.getAttribute('target'), '_blank'); assert.match(await page.innerText('#no-contacts'), /in a new tab: what you typed stays here/)
+        const [tab] = await Promise.all([v.context.waitForEvent('page'), link.click()])
+        await tab.waitForSelector(offer(conductor) + ' button', { timeout: WAIT }); await tab.click(offer(conductor) + ' button'); await says(tab, offer(conductor), /In your contacts/)
+        await page.bringToFront(); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+        await page.waitForSelector('#contact-row:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator(`#contact option[value="${conductor.fingerprint}"]`).count(), 1, 'the one added is in the list')
+        assert.equal(await page.inputValue('#secret-text'), typed, 'what was typed is still there')
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+
     test('one press adds an agent as every other contact, not compared; then a secret is encrypted for exactly that key', async () => {
         const v = await visitor(), { page } = v; await open(v); const at = offer(conductor); await page.waitForSelector(at); const before = v.sent.length
         await page.focus(at + ' button'); await page.keyboard.press('Enter'); await says(page, at, /In your contacts[\s\S]*Send something/); assert.equal(await page.locator(at + ' button').count(), 1); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Send something', 'the keyboard goes on from there'); assert.equal(v.sent.length, before, 'no request')
@@ -317,7 +331,8 @@ describe('contacts', { concurrency: 3 }, () => {
         const v = await visitor(), { page } = v; await open(v); const names = await page.locator('#ready h3, #ready h4').allInnerTexts(); for (const p of hidden) assert.ok(!names.includes(p.name)); assert.ok(!(await page.innerText('main')).includes('Dinis Cruz')); clean(v)
     })
     test('with no contacts, the send page leads to them', async () => {
-        const v = await visitor(), { page } = v; await toSend(page); await choice(page, 'input[name=who][value=person]'); await page.click('#no-contacts a'); await page.waitForSelector(offer(conductor)); assert.equal(page.url(), origin + '/contacts/#ready'); assert.ok(await page.isVisible(offer(conductor)))
+        const v = await visitor(), { page: sender } = v; await toSend(sender); await choice(sender, 'input[name=who][value=person]'); const [page] = await Promise.all([v.context.waitForEvent('page'), sender.click('#no-contacts a')])          // in a new tab, so that the send box keeps what was typed (#950)
+        await page.waitForSelector(offer(conductor)); assert.equal(page.url(), origin + '/contacts/#ready'); assert.ok(await page.isVisible(offer(conductor)))
         await page.click(offer(conductor) + ' button'); await says(page, '#count', /\(1\)/); await page.reload(); await says(page, '#count', /\(1\)/); assert.ok(await page.isVisible(offer(conductor)), 'and it is open when somebody was sent there'); clean(v)
     })
     test('the check of the data refuses a private key, a wrong fingerprint, a key for signing, two that are the same, and a made-up one that waits', async () => {

@@ -10,6 +10,8 @@
 
 Põe-na dentro de uma imagem, e envia a imagem num chat que só a pessoa certa lê. Quem a tiver consegue ler a palavra-passe.
 
+[Ou encripta-a para uma só pessoa, com a chave dela](/pt/use-cases/for-one-person/)
+
 Grátis. Sem conta, nem para ti nem para a outra pessoa.
 
 Esta página precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página de novo.

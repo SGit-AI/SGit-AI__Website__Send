@@ -93,7 +93,7 @@ function page(c) {
   let n = 0;                                                    // every second part has the other ground
   return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
 <section class="h-stage u-top${product.wide ? ' u-wide' : ''}">${hills}<div class="h-wrap">
-<div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}<p class="u-free">${esc(g.free).replace(/^Free\*/, STAR)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
+<div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}${g.or ? `<p class="u-or"><a href="${esc(g.or.href)}">${esc(g.or.text)}</a></p>` : ''}<p class="u-free">${esc(g.free).replace(/^Free\*/, STAR)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
 <div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="${g.product === 'invitation' ? 'invitation' : 'try'}">
 ${product.html(g, c.id)}
 </div>
