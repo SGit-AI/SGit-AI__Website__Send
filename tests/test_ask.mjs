@@ -74,25 +74,25 @@ describe('Ask Send: who may do what', () => {
 })
 describe('Ask Send: the search', () => {
     test('reading pages offer Ask Send and can be found in both languages (#983)', () => {
-        const questions = [
+        const own = JSON.parse(readFileSync(new URL('../website/lang/pt/ask.json', import.meta.url), 'utf8')), questions = [          // a name of a page is read from the translation: no test holds one
             ['/learn/start/', 'My first five minutes?', 'Os meus primeiros cinco minutos?'],
             ['/learn/what-a-letter-proves/', 'What does a letter prove?', 'O que prova uma carta?'],
             ['/learn/letters/', 'Can I put a message in a card?', 'Posso pôr uma mensagem num cartão?'],
-            ['/learn/qr-codes/', 'How do QR codes work?', 'Como funcionam os códigos QR?'],
-            ['/learn/vaults-and-keys/', 'How do vaults and keys work?', 'Como funcionam os cofres e as chaves?'],
-            ['/use-cases/', 'Where are the use cases?', 'Para que serve?'],
+            ['/learn/qr-codes/', 'How do QR codes work?', 'Os códigos QR, são seguros?'],
+            ['/learn/vaults-and-keys/', 'How do vaults and keys work?', 'Os cofres e as chaves, o que são?'],
+            ['/use-cases/', 'Where are the use cases?', own['Use cases'] + '?'],
             ['/use/', 'Where are the code examples?', 'Onde há exemplos de código?'],
             ['/use/agents/', 'How do agents hand over results?', 'Como entregam os agentes os resultados?'],
             ['/use/phone/', 'Can I add a phone icon?', 'Posso ter um ícone no telemóvel?'],
             ['/use/chat-licence/', 'How do I give a chat a licence?', 'Como dou uma licença ao chat?'],
             ['/for/', 'Which groups use Send?', 'Que grupos usam o Send?'],
             ['/for/handing-over-logins/', 'How do I hand over logins?', 'Como entregar dados de acesso?'],
-            ['/for/ai-agents/', 'Who works with AI agents?', 'Quem trabalha com agentes de IA?'],
+            ['/for/ai-agents/', 'Who works with AI agents?', own['People who work with AI agents'] + '?'],
             ['/answers/password-on-whatsapp/', 'Is a password safe on WhatsApp?', 'É seguro enviar uma palavra-passe no WhatsApp?'],
             ['/answers/photos-without-losing-quality/', 'How do I keep photo quality?', 'Como manter a qualidade das fotografias?'],
             ['/answers/can-google-read-my-drive/', 'Can Google read my files?', 'Pode a Google ler os meus ficheiros?'],
             ['/answers/send-an-api-key/', 'Can I share an API key?', 'Como envio uma chave de API?'],
-            ['/answers/photo-location/', 'How do I remove a location from a photo?', 'Como tirar a localização de uma fotografia?'],
+            ['/answers/photo-location/', 'How do I remove a location from a photo?', 'Como tirar a localização das fotografias?'],
             ['/for/msps/', 'What about MSPs?', 'E as empresas de informática?'],
         ]
         for (const [p, en, pt] of questions) {

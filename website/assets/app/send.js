@@ -448,38 +448,14 @@ function start(way) {
 }
 let way = null                                             // the press that goes on now
 function hand(to) { if (busy) return; way = to; el.form.requestSubmit() }
-/** #963: "Send it to <name> in Messages", first and filled, only for a picture for one of our agents that Messages can reach (feedback/reachable.mjs,
- *  by the whole fingerprint of the key), where this persona has Messages set up and this page may open its frame. The picture goes as it is,
- *  never made smaller: above the limit of a message there is no button, and the page says so. Messages itself sends it (security, design). */
-let messagesFor = null, messagesAsk = 0, carrying = false
-async function messagesWay() {
-    const ask = ++messagesAsk, b = $('#live-messages'), says = $('#live-messages-says'), person = what() === 'secret' && who.now().person
-    const off = (line = '') => { if (ask !== messagesAsk) return; messagesFor = null; b.classList.add('hidden'); el.go.classList.remove('secondary'); if (!carrying) { says.textContent = line; says.classList.toggle('hidden', !line) } }
-    if (!person?.to) return off()
-    const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, frame = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)          // as button.mjs: a page with no frame of /feedback/ has no such button
-    let on = false; try { on = frame && !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { /* no persona */ }
-    if (!on) return off()
-    const [{ reachable, wholeOf }, { LIMITS }] = await Promise.all([import('../feedback/reachable.mjs'), import('../feedback/envelope.mjs')]), agent = reachable(await wholeOf(person.to))
-    if (ask !== messagesAsk) return
-    if (!agent) return off()
-    const file = live?.now()?.file; if (file && file.size > LIMITS.image) return off(`The picture is ${bytesLabel(file.size)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
-    messagesFor = agent; b.textContent = `Send it to ${agent.name} in Messages`; b.classList.remove('hidden'); el.go.classList.add('secondary')
+/** #963: "Send it to <name> in Messages": its code is in to-messages.js, loaded only when a person is chosen for a secret and this persona has
+ *  Messages, so that /send/ stays within its budget. */
+let toMessages = null
+const messagesOn = () => { try { return !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { return false } }
+function messagesWay() {
+    if (!toMessages && !(what() === 'secret' && who.now().person?.to && messagesOn())) return Promise.resolve()
+    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy }))).then(m => m.way())
 }
-$('#live-messages').addEventListener('click', async e => {
-    if (!e.isTrusted || carrying || !messagesFor || busy) return          // only from a real press, and one press makes one message (security)
-    const agent = messagesFor, b = e.currentTarget, says = $('#live-messages-says'), tell = line => { says.textContent = line; says.classList.remove('hidden') }
-    carrying = true; b.disabled = true
-    try {
-        const file = live?.now()?.file ?? (await wake().then(l => l.ready())).file, bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
-        if (bytes.length > LIMITS.image) return tell(`The picture is ${bytesLabel(bytes.length)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
-        await import('/assets/feedback/button.mjs').catch(() => {})
-        const back = new Promise(ok => { document.addEventListener('messages-to-agent', ev => ok(ev.detail), { once: true }); setTimeout(() => ok({ state: 'failed' }), 120e3) })          // a frame that refused it says nothing
-        if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { agent: agent.fingerprint, picture: { type: 'image/png', bytes }, trusted: true } }))) return tell('It was not sent. The picture is still here: copy it, or try again.')          // nothing took it: no Messages on this page
-        tell('Sending it in Messages…'); out()
-        const got = await back
-        tell(got.state === 'server' ? `Sent in Messages. It is for ${agent.name} alone. cl-1.send.design passes it on, and cannot open it. When there is an answer, it comes in Messages.` : 'It was not sent. The picture is still here: copy it, or try again.')
-    } catch { tell('It was not sent. The picture is still here: copy it, or try again.') } finally { carrying = false; b.disabled = false }
-})
 $('#live-share').addEventListener('click', () => hand('share')); $('#live-save').addEventListener('click', () => hand('save'))
 
 el.form.addEventListener('submit', async e => {

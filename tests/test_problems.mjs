@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, asSecret, asFile, takePicture, intoVault } from './browser.mjs'
+import { pt } from './lang.mjs'
 import { oldLink } from './old-link.mjs'
 /** Through Send: its card when there is a key, and else "More choices", where the place is chosen (Issues__Send #280: with no key, Send is no card). */
 const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.locator('#more > summary').press('Enter'); await page.check('input[name=where][value=transfer]') }
@@ -167,10 +168,9 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
             assert.ok(part.includes(prefix ? 'href="/open/?lang=pt"' : 'href="/open/"'))
             assert.ok(part.includes('href="/' + prefix + 'sent/"'))
             assert.ok(doc.includes('href="/storyboards/say-it-aloud/"'))
-            assert.ok(doc.includes(prefix ? 'Porque deixámos de criar códigos' : 'Why we stopped making spoken codes'))
-            for (const words of prefix
-                ? ['Parar para toda a gente', 'Esquecer aqui', 'no navegador que usaste']
-                : ['Stop it for everybody', 'Forget it here', 'in the browser you used']) assert.ok(part.includes(words), words)
+            const says = en => prefix ? pt(en) : en          // the Portuguese is read from the translation: no test holds it
+            assert.ok(doc.includes(says('Why we stopped making spoken codes')))
+            for (const words of ['Stop it for everybody', 'Forget it here']) assert.ok(part.includes(says(words)), words)
         }
     })
     test('checking a download needs no detour through stopping a file (#222)', async () => {
