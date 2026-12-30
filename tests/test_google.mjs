@@ -132,6 +132,16 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         assert.match(other, /other keys in your Google Drive than in this browser\. Nothing was changed/)
         assert.ok(!JSON.stringify(await kept(b)).includes(g.token), 'no token in any storage'); await b.context.close()
     })
+    test('#843 B: a key from before that came into the persona is not in its Drive copy, read back from Drive, and the page says so (security, 30 Dec)', async () => {
+        const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }, a = await visitor(on, { accept: true }), { page } = a
+        const old = await keyFromBackup(page); await page.goto(origin + '/login/'); await page.waitForSelector('#welcome-back', { timeout: 10000 }); await page.click('#bring-in'); await page.waitForSelector('#to-drive-page', { timeout: 10000 })
+        await page.click('#to-drive-page'); await page.waitForSelector('#to-drive', { timeout: 10000 }); const p = await popup(a, '#to-drive'); await p.click('#yes')
+        await says(page, '#drive-says', /Kept in your Google Drive too[\s\S]*Your key from before is not in it: it stays in this browser only\./)
+        assert.equal(g.files.size, 1); const [f] = g.files.values(), text = Buffer.from(f.data).toString()
+        assert.ok(text.length > 0, 'the copy is there'); assert.ok(!text.includes(old.print.slice(7)), 'and the key from before is not in it')
+        assert.deepEqual(a.faults, [])
+    })
+
     test('piece E on a page of its own: off, nothing of it shows; on, kept in Drive, taken in on another device, in step both ways, deleted in both; /login/ reaches nothing outside', async () => {
         const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }
         const off = await visitor(g); await off.page.goto(origin + '/login/'); await off.page.waitForSelector('#start'); assert.equal(await off.page.locator('#from-drive').count(), 0); assert.equal(await off.page.isDisabled('#google'), true)
