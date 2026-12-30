@@ -11,7 +11,7 @@
       "date": "2026-12-30",
       "kind": "fix",
       "title": "Your key from before stays the one that opens your letters",
-      "notes": "In v0.2.57 the page of the persona offered to bring in what this browser has from before. The contacts came, and one's own key did not, so letters to that key were refused until one signed out. A browser that has a key of its own from before is not led there any more (issue 843). Where a letter is refused in a persona and there is a key from before, the page says so, and how to open the letter (issue 843). Nothing was lost."
+      "notes": "In v0.2.57 the page of the persona offered to bring in what this browser has from before. The contacts came, and one's own key did not, so letters to that key were refused until one signed out. A browser that has a key of its own from before is not led there any more (issue 843). Where a letter, a message or a file is for that key and one is in a persona, the page says so, and how to open it (issues 843 and 605). Nothing was lost."
     },
     {
       "version": "v0.2.57",

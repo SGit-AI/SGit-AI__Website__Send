@@ -42,7 +42,8 @@ export async function letterGiven({ send, bytes, place }) {
     const says = h('p', { class: 'progress', role: 'status', id: 'letter-says' }); place.replaceChildren(says); status(says, 'Opening the letter, in this browser…')
     const [L, kc, { drawPattern }] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs'), import('../secret/drawn/stamp.mjs')])
     const keys = (await myKeys.list().catch(() => [])).filter(k => k.card && k.privateKey)
-    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser. This letter may be for somebody else. If it is for you, try the browser that holds the right key.'), await before(),
+    const old = keys.length ? '' : await before(); if (old) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, L.SAY.forOther), old, help('other'))          // never "You have no key in this browser" above "You have another key here"
+    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser. This letter may be for somebody else. If it is for you, try the browser that holds the right key.'),
         h('p', { id: 'letter-no-backup' }, 'If the key for this letter has gone from every device, only a backup can bring it back. Without one, nobody can open this letter.'), h('p', {}, h('a', { href: '/keys/?backup', id: 'letter-backup' }, 'I have a backup of my key')), help('browser'))
     let got = null, me = null, opened = null, wrong = L.SAY.forOther, code = 'forOther'
     for (const k of keys) {
