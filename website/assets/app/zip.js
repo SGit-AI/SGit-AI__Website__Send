@@ -51,7 +51,7 @@ const letters = (bytes, utf8) => {
 /** Files that no person put in: the previews that the original Send adds to a zip (_gallery.<hash>/ and __gallery__<hash>/), and what a Mac or Windows leaves in a folder. */
 const HELPER = /^(_gallery(\.[0-9a-f]+)?|__gallery__[0-9a-f]*|__MACOSX)\/|(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$/i
 
-/** The list of a zip: { files, more, helpers }. files: { path, name, size, stuck } for each, in the order of the zip. stuck: why it cannot be opened, or ''. more: how many are not
+/** The list of a zip: { files, more, helpers, first }. first: the first record of the list as it stands (words.mjs). files: { path, name, size, stuck } for each, in the order of the zip. stuck: why it cannot be opened, or ''. more: how many are not
  *  in the list, because there are too many. helpers: how many are left out because no person put them in. When there is nothing else, they are the list. bytes: the whole zip, a Uint8Array. */
 export function readZip(bytes) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length), u16 = at => view.getUint16(at, true), u32 = at => view.getUint32(at, true)
@@ -62,20 +62,21 @@ export function readZip(bytes) {
     if (count === 0xffff || size === 0xffffffff || begin === 0xffffffff) no('large')                                     // zip64
     if (u16(end + 4) || u16(end + 6) || u16(end + 8) !== count) no('parts')
     if (begin + size > end) no('damaged')
-    let files = [], more = 0, at = begin; const helpers = [], once = onlyOnce()
+    let files = [], more = 0, at = begin, first = null; const helpers = [], once = onlyOnce()
     for (let i = 0; i < count; i++) {
         if (at + 46 > begin + size || u32(at) !== 0x02014b50) no('damaged')
         const flags = u16(at + 8), method = u16(at + 10), crc = u32(at + 16), packed = u32(at + 20), full = u32(at + 24), long = u16(at + 28), from = u32(at + 42), raw = bytes.subarray(at + 46, at + 46 + long)
         at += 46 + long + u16(at + 30) + u16(at + 32)
         if (at > begin + size) no('damaged')
+        if (i === 0) first = { raw, flags, method, crc, packed, size: full, from, begin }          // the first record as it stands, before any name is cleaned: words.mjs (#844)
         const path = letters(raw, flags & 0x800)
         if (/[/\\]$/.test(path)) continue                      // a folder by itself. The path of each file says in which it is
         const tidy = cleanPath(path) || 'file without a name', helper = HELPER.test(tidy), to = helper ? helpers : files
         if (to.length === MOST_FILES) { if (!helper) more++; continue }
         const clean = once(tidy)
-        to.push({ path: clean, name: clean.replace(/^.*\//s, ''), size: full, stuck: flags & 0x2041 || method === 99 ? 'encrypted' : method && method !== 8 ? 'method' : full > MOST_UNPACKED || packed === 0xffffffff || from === 0xffffffff ? 'large' : '', raw, crc, packed, method, from, begin })
+        to.push({ ...i === 0 && { first: true }, path: clean, name: clean.replace(/^.*\//s, ''), size: full, stuck: flags & 0x2041 || method === 99 ? 'encrypted' : method && method !== 8 ? 'method' : full > MOST_UNPACKED || packed === 0xffffffff || from === 0xffffffff ? 'large' : '', raw, crc, packed, method, from, begin })
     }
-    return files.length ? { files, more, helpers: helpers.length } : { files: helpers, more: 0, helpers: 0 }
+    return files.length ? { files, more, helpers: helpers.length, first } : { files: helpers, more: 0, helpers: 0, first }
 }
 
 /** The bytes of one file of the list. most: stop when it is larger than this. */

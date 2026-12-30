@@ -8,7 +8,7 @@
  *   there()                   -> is a sign-in kept here now? null when this browser cannot say. At once, for every request: a tab that slept has not heard of a sign out
  *   drop(id)                  -> removes it, here and in the other tabs. With an id: only if it is still that one
  *   onChange(f)               -> f('in' | 'out') when another tab signed in or out. The token is never in what the tabs say to each other */
-import { current, SIGNED, signedDb, TAB, CHOSEN } from './accounts.mjs'
+import { current, SIGNED, signedDb, TAB, CHOSEN, setDrive } from './accounts.mjs'
 import { GOOGLE } from './google-config.js'
 
 const V = 1, RSA = { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, HOUR = 3600e3
@@ -54,6 +54,7 @@ export async function save({ token, ends }) {
 
 export function drop(id) {
     if (!place()) return
+    if (id === undefined) try { const a = current(); if (a?.drive?.who) setDrive(a.id, { ...a.drive, who: '' }) } catch { /* nothing kept */ }          // disconnected by the person: which account it was goes too (#937)
     try { if (id !== undefined && there() && record()?.id !== id) return; place().store.removeItem(SIGNED); indexedDB.deleteDatabase(place().db) } catch { /* nothing kept */ }
     tell('out')
 }

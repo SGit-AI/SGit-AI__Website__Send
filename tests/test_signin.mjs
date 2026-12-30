@@ -62,7 +62,7 @@ describe('signin: the sign-in with Google, kept in this browser (#658)', { concu
     })
     test('a tab that heard nothing of the sign out makes no request with the token any more', async () => {
         const g = await google(), v = await visitor(g), { page } = v; await toSend(page); await signIn(page); await page.waitForTimeout(700)
-        const said = await page.evaluate(async name => { const at = performance.getEntriesByType('resource').find(r => /\/app\/google\.js/.test(r.name)).name, m = await import(at); localStorage.removeItem(name); const n = m.isSignedIn(); return [n, await m.listMine().then(() => 'listed', e => e.why)] }, SIGNED); assert.deepEqual(said, [false, 'signed-out'])
+        const said = await page.evaluate(async name => { const at = performance.getEntriesByType('resource').find(r => /\/app\/google\.js/.test(r.name)).name, m = await import(at); localStorage.removeItem(name); const n = m.isSignedIn(); return [n, await (await import(at.replace('google.js', 'google-identity.mjs'))).listMine().then(() => 'listed', e => e.why)] }, SIGNED); assert.deepEqual(said, [false, 'signed-out'])
     })
     test('Google says no (401), and the hour is over: it is deleted, the page says it, and one press signs in again', async () => {
         const g = await google(), v = await visitor(g), { page } = v; await page.goto(origin + '/admin/drive-check/')

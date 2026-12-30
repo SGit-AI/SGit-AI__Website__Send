@@ -136,9 +136,9 @@ export function leave(id, { local = globalThis.localStorage, session = globalThi
 }
 /** A name as a card takes it: the one rule of secret/name-rule.mjs, which key-card.mjs uses too. */
 export { fits }
-/** The file in Google Drive that an identity is kept in (#605 piece E): { fileId, revision }, or null for none. A tab identity is never kept there. */
+/** The file in Google Drive that an identity is kept in (#605 piece E): { fileId, revision, who }, or null for none. who: of the account no more than d…@example.com, in this browser only (#937); the one from before stays when the caller says none. A tab identity is never kept there. */
 export function setDrive(id, drive, { local = globalThis.localStorage } = {}) {
-    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, drive: drive ? { fileId: String(drive.fileId), revision: String(drive.revision ?? '') } : undefined } : a)))
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, drive: drive ? { fileId: String(drive.fileId), revision: String(drive.revision ?? ''), ...(drive.who ?? a.drive?.who) && { who: drive.who ?? a.drive.who } } : undefined } : a)))
 }
 /** What was removed in an identity kept in Drive, so that the removal travels (drive-merge.mjs): { list, id, at, was }. was: of a contact, the "created" of the one that was removed. In the identity's own storage. */
 export const REMOVED = 'send.sgit.ai.removed'

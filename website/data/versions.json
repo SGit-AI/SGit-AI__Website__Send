@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.61",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "A message that goes along with a file, and a new persona with Google",
+      "notes": "Words and a file go to one person in one picture, and open together (issue 844). From A new persona, Continue with Google makes a new persona in the account that you choose, and the page says which account it is (issue 937). A Google Drive that is connected is chosen first (issue 936). One's own name in the menu leads to the user area (issue 934), and Messages opens in a small window of its own beside the user area (issue 934). In Admin a question can be answered beside it (issue 228), and the timeline shows every visit on one line, the slow things first (issue 655). The link to the Video Recorder leads to its version 0.2.1 (issue 821)."
+    },
+    {
       "version": "v0.2.60",
       "date": "2026-12-30",
       "kind": "feature",

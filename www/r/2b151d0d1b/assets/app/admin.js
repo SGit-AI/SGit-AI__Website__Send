@@ -1,0 +1,96 @@
+/* app/admin.js, with its comments: website/assets/app/admin.js of github.com/SGit-AI/SGit-AI__Website__Send */
+const HOST = 'conductor.agents.sovereignweb.site', AT = `https://${HOST}/factory/dinis-cruz/cl-1/send/`, FILES = { decisions: 'decisions/decisions.json', status: 'status/status.json', agents: 'agents/agents.json', numbers: 'kpis/kpis.json' }
+const MOST = 200000, ISSUE = 'https://github.com/SovereignWebsite/Issues__Send/issues/', DAY = 86400000
+const PLACES = { 'github.com': /^\/SovereignWebsite\/(Issues__Send|Site__Agent__Conductor)\/(issues\/\d{1,5}|pull\/\d{1,5}|(blob|tree)\/dev\/[\w./-]{1,200})$/, 'sovereignwebsite.github.io': /^\/Issues__Send\/[\w./-]{0,200}$/, [HOST]: /^\/factory\/dinis-cruz\/[\w./-]{1,200}$/, 'send.sgit.ai': /^\/(?!\/)[\w./-]{0,200}$/ }
+const $ = s => document.querySelector(s), one = (n, what) => n === 1 ? `1 ${what}` : `${n} ${what}s`
+const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (v !== undefined) k in n ? n[k] = v : n.setAttribute(k, v); n.append(...kids.filter(k => k !== null && k !== undefined && k !== '' && k !== false)); return n }
+
+const words = most => x => typeof x === 'string' && x.length <= most && !/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(x), SHORT = words(300), LONG = words(2000), issue = x => Number.isInteger(x) && x > 0 && x < 100000
+const time = x => typeof x === 'string' && /^20\d\d-\d\d-\d\d(T\d\d:\d\dZ)?$/.test(x) && !isNaN(new Date(x.replace('Z', ':00Z'))), count = x => Number.isFinite(x) && x >= 0
+const maybe = f => x => x === undefined || f(x), all = (f, most = 200) => x => Array.isArray(x) && x.length <= most && x.every(f), has = form => x => x !== null && typeof x === 'object' && !Array.isArray(x) && Object.entries(form).every(([k, f]) => f(Object.hasOwn(x, k) ? x[k] : undefined))
+const pair = x => Array.isArray(x) && x.length === 2 && SHORT(x[0]) && SHORT(x[1]), agent = has({ name: SHORT, does: LONG, state: maybe(SHORT) })
+const FORMS = {
+    decisions: has({ v: x => x === 1, checked_at: maybe(time), waiting: all(has({ agent: SHORT, title: SHORT, context: all(LONG, 20), why: LONG, unlocks: maybe(LONG), issues: all(issue, 20) })), review: all(has({ title: SHORT, text: LONG, ask: LONG, issue, links: all(pair, 20) })), done: all(has({ when: SHORT, text: LONG }), 2000) }),
+    status: has({ v: x => x === 1, checked_at: maybe(time), working: all(has({ issue, who: SHORT, what: SHORT, state: LONG })) }),
+    agents: has({ v: x => x === 1, checked_at: maybe(time), states: x => has({})(x) && Object.values(x).every(SHORT), accounts: all(has({ name: SHORT, ai: maybe(SHORT), job: SHORT, agents: all(agent) })), helpers: all(agent) }),
+    numbers: has({ v: x => x === 1, checked_at: maybe(time), numbers: all(has({ name: SHORT, meaning: LONG, today: LONG, issue, weeks: all(has({ week: time, value: count }), 600) })) })
+}
+
+const safe = href => { try { const u = new URL(href); return u.protocol === 'https:' && !u.port && !u.username && !u.password && !u.search && !u.hash && Object.hasOwn(PLACES, u.host) && PLACES[u.host].test(u.pathname) ? u.href : null } catch { return null } }
+const brief = href => href.replace(/^https:\/\//, '').replace(/^([^/]+)\/.{24,}\/([^/]+)\/?$/, '$1/.../$2')
+const lines = s => s.split(/(https:\/\/[^\s<>"]*[^\s<>".,;:)])/).map((p, i) => i % 2 && safe(p) ? el('a', { href: safe(p) }, brief(safe(p))) : p)
+const issues = ns => ns.flatMap((n, i) => [i ? ', ' : '', el('a', { href: ISSUE + n }, 'issue ' + n)])
+const clock = d => d.toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC'
+function when(stamp) {
+    if (!stamp) return el('small', {}, 'The file does not say from when it is')
+    const day = stamp.length === 10, at = new Date(stamp.replace('Z', ':00Z')), said = day ? at.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : clock(at), old = Date.now() - at > (day ? 2 : 1) * DAY
+    return el('small', { className: old ? 'a-old' : '' }, old ? `Old: from ${said}` : `From ${said}`)
+}
+const from = d => el('p', { className: 'a-from' }, `These words come from ${HOST}, and are not signed yet. `, when(d.checked_at))
+async function read(name) {
+    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000)
+    try {
+        const r = await fetch(AT + FILES[name], { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: stop.signal }); if (!r.ok) throw new Error('status ' + r.status)
+        const parts = [], from = r.body.getReader(); let size = 0
+        for (let p; !(p = await from.read()).done;) { size += p.value.length; if (size > MOST) { stop.abort(); throw new Error('too large') } parts.push(p.value) }
+        const bytes = new Uint8Array(size); let at = 0; for (const p of parts) { bytes.set(p, at); at += p.length }
+        const d = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); if (!FORMS[name](d)) throw new Error('another form of the file')
+        d.sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join(''); return d          // of exactly the bytes that the page shows
+    } finally { clearTimeout(late) }
+}
+const DONE = 'send.sgit.ai.answered', FORTNIGHT = 14 * DAY, KEEPER = 'cl-1.send.conductor'
+const talks = (() => { try { return window.top === window && !!localStorage.getItem('send.sgit.ai.feedback-on') } catch { return false } })()
+const answered = () => { try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(DONE)) ?? {}).filter(([, at]) => at > Date.now() - FORTNIGHT)) } catch { return {} } }
+const ask = (to, about, words, two) => { if (!talks || !/^[a-z0-9][a-z0-9.@-]{0,79}$/.test(to)) return false
+    const b = el('button', { type: 'button', className: two ? 'h-btn h-btn--two' : 'h-btn' }, words); if (about) b.setAttribute('aria-label', `${words}: ${about.title}`)
+    b.onclick = async () => { await import('/r/2b151d0d1b/assets/feedback/button.mjs').catch(() => {}); if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { to, ...about } }))) location.href = '/feedback/?on=' + encodeURIComponent(location.pathname) }          // no drawer here: the page of it
+    return el('p', { className: 'a-do' }, b) }
+const failed = () => `This did not load. Last try: ${clock(new Date())}`
+const again = (at, draw) => { const b = el('button', { type: 'button', className: 'h-btn h-btn--two' }, 'Try again'); b.onclick = () => { b.disabled = true; draw() }; at.replaceChildren(el('p', { className: 'a-bad', role: 'alert' }, failed() + '.'), b) }
+const number = n => { for (const c of document.querySelectorAll('[data-count=decisions]')) { c.textContent = n; c.hidden = !n } }
+
+const draw = {
+    decisions(d) {
+        const done = answered(), left = all => all.filter(x => !Object.hasOwn(done, x.title)); number(left(d.waiting).length + left(d.review).length)
+        const said = x => Object.hasOwn(done, x.title) && el('p', { className: 'a-said' }, `You answered on ${clock(new Date(done[x.title]))}.`), reply = (to, x, item) => ask(to, { title: x.title, seen: d.sum, item }, said(x) ? 'Write again' : 'Answer', said(x))
+        const one = (w, i) => el('article', { className: 'a-card', id: 'd' + (i + 1), tabIndex: -1 }, el('h3', {}, w.title), el('ul', {}, ...w.context.map(c => el('li', {}, ...lines(c)))), el('p', {}, el('b', {}, 'Why you: '), ...lines(w.why)), w.unlocks && el('p', {}, el('b', {}, 'Then: '), ...lines(w.unlocks)), el('small', {}, 'Asked by ', w.agent, ' · ', ...issues(w.issues)), said(w), reply(w.agent, w, `waiting ${i + 1}`))
+        const see = (r, i) => el('article', { className: 'a-card' }, el('h3', {}, r.title), el('p', {}, ...lines(r.text)), el('p', {}, el('b', {}, 'Question: '), ...lines(r.ask)), el('ul', {}, ...r.links.filter(l => safe(l[1])).map(l => el('li', {}, el('a', { href: safe(l[1]) }, l[0]), ' ', el('small', {}, brief(safe(l[1])))))), el('small', {}, ...issues([r.issue])), said(r), reply(KEEPER, r, `review ${i + 1}`))
+        const part = (id, title, kids, none) => el('section', { 'aria-labelledby': id }, el('h2', { id, tabIndex: -1 }, `${title} (${kids.length})`), ...kids.length ? kids : [el('p', {}, none)])
+        const cards = d.waiting.map(one), looks = d.review.map(see), still = (list, nodes) => nodes.filter((_, i) => !Object.hasOwn(done, list[i].title)), gone = [...cards.filter((_, i) => Object.hasOwn(done, d.waiting[i].title)), ...looks.filter((_, i) => Object.hasOwn(done, d.review[i].title))]
+        return [from(d), !talks && el('p', { className: 'a-from' }, 'Messages is not set up in this browser, so you cannot answer here. Answer in your own session with Claude, or ask there for the picture that sets it up.'), part('ask', 'Your word', still(d.waiting, cards), 'Nothing waits for your word.'), part('look', 'To look at', still(d.review, looks), 'Nothing to look at.'),
+            gone.length && part('said', 'You answered, and the list does not say it yet', gone), el('details', {}, el('summary', {}, `Decided (${d.done.length})`), el('ul', {}, ...d.done.map(x => el('li', {}, el('b', {}, x.when + ': '), ...lines(x.text)))))].filter(Boolean)
+    },
+    status: d => [from(d), el('ul', { className: 'a-list' }, ...d.working.map(w => el('li', {}, el('h2', {}, w.what), el('p', {}, ...lines(w.state)), el('small', {}, w.who, ' · ', ...issues([w.issue])), ask(w.who, null, 'Write to them', true))))],
+    agents(d) {
+        const said = g => g.state !== undefined && el('span', { className: 'a-state', 'data-state': g.state }, Object.hasOwn(d.states, g.state) ? d.states[g.state] : g.state), them = all => el('ul', { className: 'a-list' }, ...all.map(g => el('li', {}, el('h3', {}, g.name, ' ', said(g)), el('p', {}, ...lines(g.does)), ask(g.name, null, 'Write to them', true))))
+        return [from(d), ...d.accounts.map(a => el('section', {}, el('h2', {}, a.name), el('p', {}, [a.ai, a.job].filter(Boolean).join('. ')), them(a.agents))), el('section', {}, el('h2', {}, 'Who helps'), them(d.helpers))]
+    },
+    numbers: d => [from(d), el('ul', { className: 'a-list' }, ...d.numbers.map(n => { const w = n.weeks.at(-1); return el('li', {}, el('h2', {}, n.name), el('p', {}, n.meaning), el('strong', {}, w ? `${w.value} in the week of ${w.week}` : 'No number yet'), !w && el('p', {}, n.today), el('small', {}, ...issues([n.issue]))) }))]
+}
+
+const data = $('#data')
+document.addEventListener('messages-went', e => {          // an answer reached the server: this browser remembers which question it was, and the page says so
+    try { localStorage.setItem(DONE, JSON.stringify(Object.fromEntries([...Object.entries(answered()).filter(([t]) => t !== e.detail).slice(-199), [e.detail.slice(0, 300), Date.now()]]))) } catch { return }
+    if (data?.dataset.page === 'decisions') read('decisions').then(d => data.replaceChildren(...draw.decisions(d)), () => {})
+})
+if (data) (async function show() {
+    try { data.replaceChildren(...draw[data.dataset.page](await read(data.dataset.page))) } catch { return again(data, show) }
+    const see = new URLSearchParams(location.search).get('see'), to = /^(d\d{1,3}|look)$/.test(see) && document.getElementById(see); if (to) { to.focus({ preventScroll: true }); to.scrollIntoView() }
+})()
+
+const waiting = $('#waiting')
+if (waiting) {
+    const media = Number(waiting.dataset.media) || 0, card = (href, title, line, go) => el('a', { className: 'a-card a-go', href }, el('b', {}, title), el('small', {}, line), el('span', {}, go))
+    const pieces = media ? [card('/admin/media/', `${media} to approve in Media`, 'Films, carousels and pictures', 'See them')] : []
+    ;(async function show() {
+        try {
+            const d = await read('decisions'), done = answered(), waits = d.waiting.map((w, i) => ({ ...w, i: i + 1 })).filter(w => !Object.hasOwn(done, w.title)), look = d.review.filter(r => !Object.hasOwn(done, r.title)), sum = waits.length + look.length + media; number(waits.length + look.length)
+            waiting.replaceChildren(...waits.slice(0, 3).map(w => card(`/admin/decisions/?see=d${w.i}`, w.title, w.agent, 'Read it')), ...waits.length > 3 ? [card(`/admin/decisions/?see=d${waits[3].i}`, `${waits.length - 3} more for your word`, waits[3].title, 'See them')] : [],
+                ...look.length ? [card('/admin/decisions/?see=look', `${look.length} to look at`, look[0].title, 'See them')] : [], ...pieces, ...sum ? [] : [el('p', {}, 'Nothing waits for you.')], from(d)); $('#waits-n').textContent = sum; $('#waits-n').hidden = !sum
+        } catch { const box = el('div', { className: 'a-lost' }); again(box, show); waiting.replaceChildren(box, ...pieces) }
+    })()
+    const tile = async (name, value) => { const t = $('#t-' + name), [strong, small] = [t.querySelector('strong'), t.querySelector('small')]; try { const d = await read(name); strong.textContent = value(d); small.replaceWith(when(d.checked_at)) } catch { strong.textContent = 'Not known'; strong.className = 'a-bad'; small.textContent = failed() } }
+    tile('status', d => one(d.working.length, 'task'))
+    tile('agents', d => { const them = d.accounts.flatMap(a => a.agents); return `${them.filter(a => a.state === 'works').length} of ${them.length} at work` })
+    tile('numbers', d => `${d.numbers.filter(x => x.weeks.length).length} of ${d.numbers.length} counted`)
+}

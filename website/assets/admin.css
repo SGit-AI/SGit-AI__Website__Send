@@ -17,6 +17,7 @@
 .a-card h3,.a-list h2,.a-list h3{margin:0;font-size:1.12rem;letter-spacing:-.01em;line-height:1.35}.a-card p,.a-card ul,.a-list p{margin:0}.a-card blockquote{margin:0;padding:10px 14px;border-left:4px solid var(--sg-accent);background:var(--sg-tint);border-radius:6px}
 #data,.a-list,.a-list li,.a-card{grid-template-columns:minmax(0,1fr)}#data{display:grid;gap:26px}.a-from{margin:0;overflow-wrap:anywhere}#data section{gap:14px}#data section>p{margin:0}.a-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .a-list li{display:grid;gap:6px;margin:0;background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:15px;padding:16px 18px;overflow-wrap:anywhere}
+.a-do{display:flex}.a-said{border-left:4px solid var(--sg-accent);padding-left:12px;font-weight:650}
 .a-state{display:inline-block;padding:1px 9px;border-radius:8px;border:1px solid var(--sg-control-border);font-size:.88rem;font-weight:600}.a-state[data-state=works]{background:var(--sg-tint);border-color:var(--sg-accent)}
 .a-page summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
 @media(max-width:899px){.a-nav.a-shut #a-list{display:none}.a-nav #a-list{padding-top:10px}.a-frame .h-admin{padding-top:24px}}
