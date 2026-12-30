@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sitekit import Site, ROOT, WWW   # noqa: E402
+import frame                          # noqa: E402  the bar and the foot for the other sites of Send (#941)
 
 
 def differences(a, b):
@@ -41,7 +42,7 @@ if __name__ == '__main__':
     held = alone()
     if '--check' in sys.argv:
         tmp = Path(tempfile.mkdtemp())
-        Site().build(tmp / 'www')
+        Site().build(tmp / 'www'); frame.write(tmp / 'www')
         if not WWW.exists():
             sys.exit('www/ does not exist: run python3 tools/build.py')
         diffs = differences(WWW, tmp / 'www')
@@ -52,6 +53,6 @@ if __name__ == '__main__':
     else:
         work = Path(tempfile.mkdtemp(prefix='.www-', dir=ROOT))          # beside www/, on the same disk
         try:
-            pages = Site().build(work / 'www'); in_place(work / 'www')
+            pages = Site().build(work / 'www'); frame.write(work / 'www'); in_place(work / 'www')
         finally: shutil.rmtree(work, ignore_errors=True)
         print(f'built {len(pages)} pages into www/')
