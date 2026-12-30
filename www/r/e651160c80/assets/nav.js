@@ -5,7 +5,7 @@
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
-    document.addEventListener('touchstart', e => import('/r/816994ac2f/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
+    document.addEventListener('touchstart', e => import('/r/e651160c80/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
     var groups = [].slice.call(nav.querySelectorAll('.ni-has')), you = nav.querySelector('.ni-you')
     function set(group, open) {
         group.classList.toggle('open', open)
@@ -56,20 +56,20 @@
     })
 }())
 ;(function () {
-    var cr = document.querySelector('.cr'); if (!cr) return
+    var all = document.querySelectorAll('.cr'); if (!all[0]) return
     window.sendCredit = function () {
         var n = 500; try { var e = JSON.parse(localStorage.getItem('send.sgit.ai.credit')); if (e.v === 1 && Number.isInteger(e.left) && Math.abs(e.left) <= 1e5) n = e.left } catch (x) { /* none */ }
         var says = (n < 0 ? '-' : '') + '£' + (Math.abs(n) / 100).toFixed(2)
-        cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0)
+        all.forEach(function (cr) { cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0) })
     }
     sendCredit(); addEventListener('storage', sendCredit); addEventListener('pageshow', sendCredit)
 }())
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
     document.documentElement.dataset.inside = 'yes'
-    import('/r/816994ac2f/assets/app/inside.js')
+    import('/r/e651160c80/assets/app/inside.js')
 }
-try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/816994ac2f/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
-function record() { try { if (!document.querySelector('script[data-count]') && localStorage.getItem('send.sgit.ai.recorder')) import('/r/816994ac2f/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
+try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/e651160c80/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }
+function record() { try { if (!document.querySelector('script[data-count]') && localStorage.getItem('send.sgit.ai.recorder')) import('/r/e651160c80/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
 record(); addEventListener('storage', record)
 try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
@@ -85,10 +85,10 @@ try {
     if (idNow) sendBar(idNow.name || '')
     idLink.addEventListener('click', function (e) {
         if (!idMenu() || e.ctrlKey || e.metaKey || e.shiftKey) return
-        e.preventDefault(); import('/r/816994ac2f/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
+        e.preventDefault(); import('/r/e651160c80/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
     })
     var idWarm = function () {
-        if (idMenu()) '/r/816994ac2f/assets/persona.css /r/816994ac2f/assets/app/persona-switch.mjs /r/816994ac2f/assets/app/accounts.mjs /r/816994ac2f/assets/app/persona-menu.mjs /r/816994ac2f/assets/app/ui.js /r/816994ac2f/assets/app/persona-look.mjs /r/816994ac2f/assets/app/icons.mjs /r/816994ac2f/assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
+        if (idMenu()) '/r/e651160c80/assets/persona.css /r/e651160c80/assets/app/persona-switch.mjs /r/e651160c80/assets/app/accounts.mjs /r/e651160c80/assets/app/persona-menu.mjs /r/e651160c80/assets/app/ui.js /r/e651160c80/assets/app/persona-look.mjs /r/e651160c80/assets/app/icons.mjs /r/e651160c80/assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
             var l = document.createElement('link'); l.rel = i ? 'modulepreload' : 'preload'; if (!i) l.as = 'style'; l.href = f; document.head.append(l)
         })
     }

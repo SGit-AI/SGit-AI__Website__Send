@@ -62,11 +62,11 @@
 }())
 // app/credit.mjs: only a whole number within the edges is shown
 ;(function () {
-    var cr = document.querySelector('.cr'); if (!cr) return
+    var all = document.querySelectorAll('.cr'); if (!all[0]) return
     window.sendCredit = function () {
         var n = 500; try { var e = JSON.parse(localStorage.getItem('send.sgit.ai.credit')); if (e.v === 1 && Number.isInteger(e.left) && Math.abs(e.left) <= 1e5) n = e.left } catch (x) { /* none */ }
         var says = (n < 0 ? '-' : '') + '£' + (Math.abs(n) / 100).toFixed(2)
-        cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0)
+        all.forEach(function (cr) { cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0) })
     }
     sendCredit(); addEventListener('storage', sendCredit); addEventListener('pageshow', sendCredit)
 }())
