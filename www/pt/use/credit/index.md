@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.65*
 
 # O número no topo, send.sgit.ai
 

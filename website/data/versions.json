@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.65",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "Ask Send, a first step, and contacts that come along say so",
+      "notes": "Beside Messages stands a second tab, Ask Send: sixteen ready answers in the words of our own pages, in English and in Portuguese, with the steps it took and a press that leads to the page. It has no model, asks no other address, and reaches nothing outside its own frame. For now only a browser that is set up for Messages has it (issue 951). When the first key is made, the page says which contacts came into the persona with it, and only one that was kept on the same day comes along without a question (issue 843)."
+    },
+    {
       "version": "v0.2.64",
       "date": "2026-12-30",
       "kind": "feature",

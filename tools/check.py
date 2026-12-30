@@ -635,6 +635,8 @@ class Gate:
                 frame = re.search(r'<script src="/assets/obs/frame.js" data-count="(/count/[a-z0-9-]+\.htm)" data-host="send\.sgit\.ai" defer></script>', text)
                 if not policy or 'connect-src' in rules or rules.get('frame-src') != ['https://send.sgit.ai/count/']: self.fail(f'{rel}: a closed page must reach nothing, and may frame /count/ only')
                 if not frame or not (WWW / frame.group(1).lstrip('/')).exists(): self.fail(f'{rel}: no counting frame, or its page is missing')
+        ask = html.unescape((WWW / 'ask/panel.htm').read_text(encoding='utf-8')); want = "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+        if f'content="{want}"' not in ask or ask.count('<script') != 1: self.fail('ask/panel.htm: the panel of Ask Send must reach nothing, and has one script (Issues__Send #951)')
         for f in sorted((WWW / 'count').glob('*.htm')):
             t = f.read_text(encoding='utf-8')
             want = "default-src 'none'; script-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"

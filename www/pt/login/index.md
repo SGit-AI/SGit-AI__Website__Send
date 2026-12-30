@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/login/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/login/> · send.sgit.ai v0.2.65*
 
 # Persona: começar neste navegador, send.sgit.ai
 

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/qr-codes/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/learn/qr-codes/> · send.sgit.ai v0.2.65*
 
 # Códigos QR e códigos fáceis de dizer, send.sgit.ai
 
