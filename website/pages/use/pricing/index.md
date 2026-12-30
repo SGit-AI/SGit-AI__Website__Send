@@ -8,7 +8,7 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 - **Opening is free.** You need no account and no access key.
 - **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
 {{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
-- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is free,** up to 20 MB: no account, no server.
+- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is free,** up to 20 MB: no account, no server. [Send a file to one person using their public key](/use-cases/file-for-one-person/).
 - **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
 - **Sending a file under 4 MB through our server needs an access key.**}}
 
@@ -34,7 +34,7 @@ An access key has a use limit and can be revoked. It belongs to one server. Your
 - Exporting your keys, or leaving: there is no account to close and nothing of yours on this site.
 - The code: api.send.sgit.ai is open source and stays so.
 
-## Plans {#proposed}
+## Ideas for later {#proposed}
 
 These are ideas from [our brief](/about/brief/#memo-02) for a usage-based model. None of them exists on this site today, and none is a promise.
 

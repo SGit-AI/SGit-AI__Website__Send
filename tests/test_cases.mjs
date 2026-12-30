@@ -202,6 +202,21 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await go(page, prefix + at(id))
             assert.equal(await page.innerText('#send-form .drop-btn'), prefix ? pt('Choose files') : 'Choose files')
             assert.equal(await page.locator('#file').evaluate(input => input.multiple), true)
+            if (id === 'send-a-quote') {
+                const route = prefix + at(id)
+                const first = cases.find(item => item.id === id).page.sizes[0]
+                assert.match(first[1], /the chat service could too/, route)
+                await page.evaluate(() => document.fonts.ready.then(() => true))
+                const warning = page.locator('.u-size li').first()
+                assert.equal((await warning.innerText()).trim().replace(/\s+/g, ' '),
+                    first.map(word => prefix ? pt(word) : word).join(' '), route)
+                const [line, drop, choose] = await Promise.all(
+                    [warning, page.locator('#drop'), page.locator('#send-form .drop-btn')].map(el => el.boundingBox()))
+                assert.ok(line && drop && choose && line.height > 0 && choose.height > 0, route + ' visible controls')
+                assert.ok(line.y >= 0 && line.y + line.height <= drop.y, route + ' reader notice before the drop area')
+                assert.ok(choose.y >= 0 && choose.y + choose.height <= 780 &&
+                    choose.x >= 0 && choose.x + choose.width <= 390, route + ' whole chooser in the first 390 by 780')
+            }
             const names = ['boat.txt', 'pier.txt']
             await page.setInputFiles('#file', names.map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })))
             await page.waitForSelector('#several summary', { timeout: WAIT })
