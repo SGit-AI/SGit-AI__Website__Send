@@ -47,7 +47,10 @@ function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar &
 
 let made = null, kept = false, line = null
 /** The contacts that this browser kept before it had a persona (a friend's card, on this page or on an earlier visit: early, keystore.js) do not count as from before: they go in with the first key. */
-const bringKept = async () => { try { await (await import('./identity-store.mjs')).moveContactsIn() } catch { /* the old copy stays, and the persona keeps its own at the press */ } }
+let brought = []
+const bringKept = async () => { try { brought = await (await import('./identity-store.mjs')).moveContactsIn() } catch { /* the old copy stays, and the persona keeps its own at the press */ } }
+/** The names of the contacts that came into the persona with its first key, for the page that made it (security, #843). */
+export const broughtIn = () => brought
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
     en: { mark: 'You', line: 'Your own key is ready, with no account. Kept here once you use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
@@ -112,7 +115,7 @@ async function fresh(win = globalThis) {
         const { localStorage: L, sessionStorage: S } = win; if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
         let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }; if (ring.length) return false
         L.setItem('send.sgit.ai.first.probe', '1'); L.removeItem('send.sgit.ai.first.probe')
-        const I = await import('./identity-store.mjs'); return !await I.keysCount('send.sgit.ai.keys') && !(await I.contactsIn('send.sgit.ai.keys')).some(c => !c.early)          // a page may have opened the old store empty: what counts is what is in it
+        const I = await import('./identity-store.mjs'); return !await I.keysCount('send.sgit.ai.keys') && !(await I.contactsIn('send.sgit.ai.keys')).some(c => !I.early(c))          // a page may have opened the old store empty: what counts is what is in it
     } catch { return false }
 }
 

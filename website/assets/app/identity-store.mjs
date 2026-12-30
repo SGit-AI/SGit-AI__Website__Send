@@ -58,8 +58,8 @@ export async function moveKeysIn({ send }) {
 /** Contacts that this browser kept before it had a persona, on this page or on an earlier visit (early: a friend's card, then the first key): they go into
  *  the persona, are read back there, and only then leave the old store. A contact that the persona has already is its own and stays as it is. */
 export async function moveContactsIn() {
-    const to = current()?.keys; if (!to) return 0
-    const old = (await contactsIn(OLD)).filter(c => c.early).map(({ early, ...c }) => c); if (!old.length) return 0
+    const to = current()?.keys; if (!to) return []
+    const old = (await contactsIn(OLD)).filter(c => early(c)).map(({ early: _, ...c }) => c); if (!old.length) return []
     const d = await db(to, true)
     try {
         const there = new Set(await ask(d.transaction('contacts').objectStore('contacts').getAllKeys())), put = old.filter(c => !there.has(c.fingerprint))
@@ -67,8 +67,12 @@ export async function moveContactsIn() {
         for (const c of old) if (!await ask(d.transaction('contacts').objectStore('contacts').get(c.fingerprint))) throw new Error('read back')
     } finally { d.close() }
     const o = await db(OLD); if (o) try { const t = o.transaction('contacts', 'readwrite'); for (const c of old) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { o.close() }
-    return old.length
+    return old.map(c => c.name)          // for the page of the first key, which says who came in with it (security, #843)
 }
+/** A contact kept outside a persona less than a day ago, as the time in its mark says: it goes in with the first key. Older, or a mark of before with no time,
+ *  and it is from before: it waits for Welcome back, where its person is asked (cl-1.security.semgrep, #843). */
+export const EARLY = 24 * 3600e3
+export const early = (c, now = Date.now()) => typeof c?.early === 'number' && c.early <= now + 60e3 && now - c.early < EARLY
 /** A key as it is kept in the persona: the public key of its card (or of its text) has its fingerprint, what that public key locks its private key opens, and what its signing key signs the card's signing key checks. */
 async function checked(send, k, print) {
     if (!k?.privateKey || k.fingerprint !== print) throw new Error('read back')

@@ -252,13 +252,15 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
     test('a friend\'s card opened today and the first key made on a later visit: the key starts the persona all the same, and the friend goes in with it; a contact kept by the pages before personas still waits for Welcome back', async () => {
         const v = await visitor(), a = v.page; await go(a, '/keys/'); await a.click('#make-key', { timeout: WAIT }); await a.waitForSelector('#file-offer', { timeout: WAIT })
         await a.waitForSelector('#named-picture #swap-picture img', { timeout: WAIT }); const card = (await saved(a, () => a.click('#save-card'))).body
-        for (const before of [false, true]) {
+        for (const [mark, before] of [[null, false], [false, true], ['two days', true], [true, true]]) {          // null: as kept today; false: by the pages before personas; two days old; a mark of v0.2.60 with no time (security, #843)
             const w = await visitor(), p = w.page; await go(p, '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'my-key-card.png', mimeType: 'image/png', buffer: card }); await p.waitForSelector('#swap-answer', { timeout: WAIT })
             const outside = () => p.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'); return { keys: (await I.keysIn('send.sgit.ai.keys')).length, contacts: (await I.contactsIn('send.sgit.ai.keys')).length } })
             assert.deepEqual(await outside(), { keys: 0, contacts: 1 }, 'the friend is kept at once'); await go(p, '/404.html')          // the page is left, and what it knew is gone
-            if (before) await p.evaluate(async () => { const { contacts } = await import('/assets/app/keystore.js'), [c] = await contacts.list(); await contacts.put({ ...c, early: false }) })          // as the pages before personas kept it: nobody knows whose it is
+            assert.ok(await p.evaluate(async () => { const [c] = await (await import('/assets/app/keystore.js')).contacts.list(); return typeof c.early === 'number' && Math.abs(Date.now() - c.early) < 60e3 }), 'the mark is the time it was kept')
+            if (before) await p.evaluate(async early => { const { contacts } = await import('/assets/app/keystore.js'), [c] = await contacts.list(); await contacts.put({ ...c, early: early === 'two days' ? Date.now() - 2 * 864e5 : early }) }, mark)          // nobody knows whose it is now
             await go(p, '/keys/'); await p.click('#make-key', { timeout: WAIT }); await p.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const { accounts } = await stored(p)
-            if (before) { assert.deepEqual(accounts, [], 'no persona by itself'); assert.deepEqual(await outside(), { keys: 1, contacts: 1 }, 'both wait for Welcome back') } else {
+            if (before) { assert.deepEqual(accounts, [], `${mark}: no persona by itself`); assert.deepEqual(await outside(), { keys: 1, contacts: 1 }, `${mark}: both wait for Welcome back`) } else {
+                assert.match(await p.innerText('#brought-in'), /^This contact came into your persona with your key: \S.*\.$/, 'the page of the first key says who came in')
                 assert.equal(accounts.length, 1, 'a persona'); assert.deepEqual(await outside(), { keys: 0, contacts: 0 }, 'nothing outside'); assert.equal((await keysOf(p)).length, 1)
                 const inside = await p.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list()); assert.equal(inside.length, 1, 'the friend is in the persona'); assert.ok(inside[0].card && !('early' in inside[0]), 'with their card, and without the mark')
             }
