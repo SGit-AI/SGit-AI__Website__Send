@@ -51,6 +51,7 @@
   "/use/": ["every-*", "use-more", "agents-common"],
   "/use/pricing/": ["every-*", "use-pricing"],
   "/use/credit/": ["every-*", "use-credit"],
+  "/use/credit/thanks/": ["every-*", "use-credit"],
   "/use/rest-api/": ["every-*", "agents-common", "agents-intro", "examples", "learn-start", "learn-vaults", "secret-share", "settings-page", "use-agents-steps", "use-list", "use-with-agent", "rest-guide*", "shared-examples"],
   "/use/agents/": ["every-*", "agents-common", "agents-intro"],
   "/use/phone/": ["every-*", "use-phone"],

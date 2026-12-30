@@ -13,6 +13,8 @@ const KEY = 'send.sgit.ai.credit', kept = page => page.evaluate(k => JSON.parse(
 const today = () => new Date().toISOString().slice(0, 10)
 async function sendText(page, text) { await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type(text); await page.waitForSelector('#live-card[data-state=ready]', { timeout: WAIT }); await page.click('#go'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT }); if (await page.isVisible('#save-picture')) await page.click('#save-picture') }
 
+const sendTextFrom = async page => { await go(page, '/'); await sendText(page, 'tulip ladder 42'); await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).list[0]?.kind === 'secret', KEY, { timeout: WAIT }) }
+
 describe('the number at the top (#82)', { concurrency: 2 }, () => {
     test('it starts at £5.00 and nothing is kept for looking; what is sent takes its price off, with the kind and the day alone; no request, and no note of the site, has any of it', async () => {
         const v = await visitor({ acceptDownloads: true }), { page } = v, SECRET = 'tulip ladder 42', asked = []; page.on('request', r => asked.push(r.url() + ' ' + (r.postData() ?? ''))); await countSteps(v.context); await go(page, '/'); assert.equal(await top(page), '£5.00'); assert.equal(await kept(page), null)
@@ -38,7 +40,7 @@ describe('the number at the top (#82)', { concurrency: 2 }, () => {
         await page.locator('#credit-list button').first().click(); assert.equal(await top(page), '£4.98'); assert.equal(await page.locator('#credit-list .off').count(), 1); assert.equal(await page.locator('#credit-list button').count(), 1); await other.waitForFunction(() => document.querySelector('.row > .cr').textContent === '£4.98', null, { timeout: WAIT })
         await page.click('#credit-clear button'); assert.equal(await page.locator('#credit-list li').count(), 0); assert.equal(await top(page), '£4.98'); assert.deepEqual(await kept(page), { v: 1, left: 498, list: [] })
         const rows = await page.locator('#credit-prices tr').allInnerTexts(); assert.equal(rows.length, Object.keys(PRICES).length); Object.values(PRICES).forEach((p, i) => assert.match(rows[i], new RegExp(p ? `${p}p\\s+${Math.floor(500 / p)} for £5` : 'Free')))
-        assert.equal(await page.locator('a[href*="stripe" i]').count(), PAY ? 1 : 0); if (!PAY) { assert.equal(await page.getByRole('button', { name: /pay/i }).count(), 0); assert.match(await page.innerText('#credit-pay'), /not open yet/) } else assert.match(await page.getAttribute('#credit-pay a', 'rel'), /noopener noreferrer/)
+        assert.equal(await page.locator('a[href*="stripe" i]').count(), PAY ? 1 : 0); if (!PAY) { assert.equal(await page.getByRole('button', { name: /pay/i }).count(), 0); assert.match(await page.innerText('#credit-pay'), /not open yet/) } else assert.equal(await page.getAttribute('#credit-pay a', 'href'), PAY)
         await v.context.close()
     })
     test('the prices stand in one file, and in no page of ours', async () => {
@@ -86,5 +88,46 @@ describe('the number at the top (#82)', { concurrency: 2 }, () => {
             const html = await readFile(path.join(WWW, pt, 'use-cases', n, 'index.html'), 'utf8'), says = /<p class="u-free">([\s\S]*?)<\/p>/.exec(html)?.[1]; if (!says) continue
             if (/class="cr"/.test(html)) assert.match(says, /^<a href="\/(pt\/)?use\/credit\/">(Free|Grátis)\*<\/a>/, pt + n); else assert.doesNotMatch(says, /\*/, pt + n)
         }
+    })
+    test('with an address for paying there is one plain link, "Pay £5", in the same tab, with nothing of ours in it and no word of where one comes from', async () => {
+        const v = await visitor(), { page } = v, to = 'https://buy.stripe.com/made_up'; await page.route('**/app/prices.mjs', async r => { const got = await r.fetch(); await r.fulfill({ response: got, body: (await got.text()).replace(/PAY = '[^']*'/, `PAY = '${to}'`) }) })
+        const src = await readFile(path.join(WWW, '../website/assets/app/prices.mjs'), 'utf8'); assert.match(src, /PAY = '(https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+)?'/, 'an address of Stripe, or none')
+        await go(page, '/use/credit/'); const a = page.locator('#credit-pay a'); await a.waitFor({ timeout: WAIT }); assert.deepEqual([await a.innerText(), await a.getAttribute('href'), await a.getAttribute('target'), await a.getAttribute('rel')], ['Pay £5', to, null, 'noreferrer']); assert.doesNotMatch(await page.innerText('main'), /not open yet/); assert.equal(await page.locator('script[src*="stripe"]').count(), 0); await v.context.close()
+    })
+    describe('after a payment, /use/credit/thanks/', { concurrency: 2 }, () => {
+        const PAGE = '/use/credit/thanks/', LIVE = 'cs_live_a1Made0Up', back = async (page, id, more = '') => { await go(page, `${PAGE}?session_id=${id}${more}`); await page.waitForSelector('body[data-thanks]', { timeout: WAIT }); return [await page.getAttribute('body', 'data-thanks'), await page.innerText('#thanks-left')] }
+        const mark = async id => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id))).toString('hex').slice(0, 16)
+        test('the first time £5.00 is added, and not when the page loads again, in the other language, from Back or in two tabs at once; a second payment is added; "Clear this list" forgets no payment; the id is nowhere, in the address, in the storage, on the page or in any request', async () => {
+            const v = await visitor(), { page } = v, asked = []; v.context.on('request', r => asked.push([r.isNavigationRequest(), r.url(), JSON.stringify(r.headers()), r.postData() ?? ''])); await go(page, '/use/credit/'); await put(page, { v: 1, left: -27, list: [{ kind: 'file', pence: 5, at: '2026-12-30' }] })
+            assert.deepEqual(await back(page, LIVE), ['added', '£4.73']); assert.equal(new URL(page.url()).search, ''); assert.match(await page.innerText('#thanks-says'), /Stripe sent you back here, so £5\.00 is added\. We do not check it: it is an honesty box\./)
+            assert.deepEqual(await kept(page), { v: 1, left: 473, list: [{ kind: 'paid', pence: 500, at: today() }, { kind: 'file', pence: 5, at: '2026-12-30' }], seen: [await mark(LIVE)] })
+            assert.deepEqual(await back(page, LIVE), ['again', '£4.73']); await page.reload(); await page.waitForSelector('body[data-thanks]'); assert.equal(await page.getAttribute('body', 'data-thanks'), 'again', 'and with no id, after a reload, it does not say that nothing came')
+            const two = [await v.context.newPage(), await v.context.newPage()]; assert.deepEqual((await Promise.all(two.map(p => back(p, 'cs_live_second_One')))).map(r => r[0]).sort(), ['added', 'again']); assert.equal((await kept(page)).left, 973)
+            await go(page, '/use/credit/'); assert.match(await page.innerText('#credit-list'), /You paid\. Thank you\./); await page.click('#credit-clear button'); assert.equal((await kept(page)).seen.length, 2); assert.deepEqual(await back(page, LIVE), ['again', '£9.73'])
+            await sendTextFrom(page); assert.equal((await kept(page)).seen.length, 2, 'and sending forgets none')
+            const all = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie + JSON.stringify(history.state)); for (const id of ['a1Made0Up', 'second_One']) { assert.ok(!all.includes(id)); assert.ok(!(await page.content()).includes(id)) }
+            const carried = asked.filter(([, url, headers, body]) => /cs_live|session_id/.test(url + headers + body)); assert.ok(carried.length && carried.every(([first, url, headers, body]) => first && url.includes(PAGE) && !/cs_live|session_id/.test(headers.replace(url, '') + body)), 'only the way from Stripe to the page itself'); assert.deepEqual(asked.filter(a => /obs\//.test(a[1]) && a[2].includes(PAGE)), []); assert.deepEqual(v.faults, []); await v.context.close()
+        })
+        test('a test payment, a wrong id and no id add nothing and keep nothing, and each says what it is', async () => {
+            const v = await visitor(), { page } = v; for (const [id, how, says] of [['cs_test_a1Made0Up', 'test', /This was a test payment[\s\S]*it adds nothing/], ['', 'none', /Nothing is added now/], ['cs_live_', 'none', /Nothing is added now/], ['cs_live_a-b', 'none', /./], ['CS_LIVE_ab', 'none', /./], ['cs_live_' + 'a'.repeat(251), 'none', /./], ['%3Cimg%20src%3Dx%3E', 'none', /./], ['pi_123', 'none', /./]]) { assert.deepEqual(await back(page, id), [how, '£5.00'], id); assert.match(await page.innerText('main'), says); assert.equal(await kept(page), null, id) }
+            assert.deepEqual(await back(page, 'cs_live_' + 'a'.repeat(250)), ['added', '£10.00'], 'the longest'); assert.deepEqual(v.faults, []); await v.context.close()
+        })
+        test('what is remembered is not trusted, and 50 at most', async () => {
+            const v = await visitor(), { page } = v; await go(page, PAGE); const good = Array.from({ length: 60 }, (_, i) => i.toString(16).padStart(16, '0')); await put(page, { v: 1, left: 0, list: [], seen: ['<b>', 7, null, 'ABCDEF0123456789', LIVE, ...good] }); assert.deepEqual(await back(page, LIVE), ['added', '£5.00'])
+            const { seen } = await kept(page); assert.equal(seen.length, 50); assert.ok(seen.every(x => /^[0-9a-f]{16}$/.test(x))); assert.equal(seen[0], await mark(LIVE)); assert.ok(!seen.includes(good[59])); await v.context.close()
+        })
+        test('where nothing can be kept, and with no JavaScript, it says that the payment went to Stripe and the number could not change', async () => {
+            const v = await visitor(), { page } = v; await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('no room', 'QuotaExceededError') } }); assert.equal((await back(page, LIVE))[0], 'lost'); assert.match(await page.innerText('main'), /Your payment went to Stripe\. This browser keeps nothing for us/); assert.ok(await page.isHidden('#thanks-number')); await v.context.close()
+            const n = await visitor({ javaScriptEnabled: false }); await go(n.page, `${PAGE}?session_id=${LIVE}`); assert.match(await n.page.textContent('main noscript'), /Your payment went to Stripe\. The number needs JavaScript/); await n.context.close()
+        })
+        test('the page at 1280, 390 and 320, light and dark, English and Portuguese, where the browser speaks Portuguese too: no sideways scroll, axe; it is in no menu, no list and no sitemap; no page leads to it', async () => {
+            for (const [width, colorScheme, pt] of [[1280, 'light', false], [1280, 'dark', true], [390, 'light', true], [320, 'dark', false]]) {
+                const v = await visitor({ viewport: { width, height: 844 }, colorScheme, locale: pt ? 'pt-PT' : 'en-GB' }), { page } = v; assert.deepEqual(await back(page, LIVE), ['added', '£10.00'], 'the language takes nothing away'); await page.waitForTimeout(500)
+                if (pt) { assert.match(await page.innerText('#thanks-title'), /Obrigado!/); assert.doesNotMatch(await page.innerText('main'), /\b(the|you|your|and|with|this|nothing|number)\b/i) }
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`); await noFault(page, `thanks-${width}-${colorScheme}`); await look(page, `thanks-${width}-${colorScheme}`); assert.deepEqual(v.faults, []); await v.context.close()
+            }
+            for (const f of ['sitemap.xml', 'llms.txt']) assert.ok(!(await readFile(path.join(WWW, f), 'utf8')).includes('credit/thanks'), f)
+            for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html') && !f.includes('credit/thanks'))) assert.ok(!(await readFile(path.join(WWW, f), 'utf8')).includes('credit/thanks'), f)
+        })
     })
 })

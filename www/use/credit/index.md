@@ -27,6 +27,12 @@ On this browser, for whoever uses it: what was sent, and the day. Never a name, 
 
 What is sentPriceFor £5
 
+A file, sent in a picture5p100 for £5
+
+A file through your Google Drive5p100 for £5
+
+A password or a short text2p250 for £5
+
 ### Always free
 
 - Opening what somebody sent you. You did not choose this site

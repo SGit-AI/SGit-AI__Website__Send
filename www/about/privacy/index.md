@@ -60,6 +60,8 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, take something off it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
 
+When you pay, you do it on a page of Stripe, and Stripe brings you back to a page of ours with the number of that payment in the address. Our page takes it out of the address at once, adds £5.00, and keeps 16 letters and digits made from it (part of its SHA-256), of the newest 50 payments, so that none is added twice. That page counts nothing and sends nothing. We do not check the payment there: Stripe tells us of it in its own way, and not what you use here.
+
 ## If you use your own Google Drive
 
 Your browser talks to Google itself. We get no sign-in, no file, no file name, and nothing about your Google account.

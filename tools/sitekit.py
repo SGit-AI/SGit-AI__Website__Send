@@ -216,7 +216,7 @@ def start_script(page, website):
     """A browser fetched these files one after another before it painted anything. On a page with a policy they stand in the page, as one script, and the policy has the
     hash of exactly that script. So nothing else that is inline runs. policy.js then adds the second policy, which has no hash: after it no inline script runs at all, not even this one again."""
     lines = {f: m for f in STARTS if (m := re.search(r'<script src="/' + re.escape(f) + r'"([^>]*)></script>\n', page))}
-    if '<script src="/assets/app/google-return.js">' in page: return page          # /google/ does one thing, before all others
+    if '<script src="/assets/app/google-return.js">' in page or '<script src="/assets/app/credit-back.js">' in page: return page          # /google/ and /use/credit/thanks/ do one thing, before all others
     code, first = start_code(website, lines), page.index('<script src=')
     if page[first:].startswith(tuple(f'<script src="/{f}"' for f in lines)) is False: raise SystemExit('another script stands before the ones of the head')
     tag = f'<script{"".join(m[1] for m in lines.values())}>{code}</script>\n'
@@ -299,6 +299,7 @@ class Site:
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
             if '<!-- designs -->' in page['body']: self.designs_page(page)
+            if '<!-- prices -->' in page['body']: page['body'] = page['body'].replace('<!-- prices -->', self.prices_html())
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
             if '<!-- examples -->' in page['body']: page['body'] = page['body'].replace('<!-- examples -->', examples_page.page(examples_page.load(self.root)))          # website/data/examples.json (Issues__Send #493)
             if '<!-- letters -->' in page['body']: page['body'] = page['body'].replace('<!-- letters -->', letters_page.page(letters_page.load(self.root)))          # website/data/letters.json (Issues__Send #571)
@@ -494,7 +495,7 @@ class Site:
                 f' · <span class="status">{html.escape(m.get("status", "draft"))}</span></p><p class="tags">{tags}</p>{summary}')
 
     def nav_html(self, page):
-        items, url = [], {'/use/credit/': '/use/pricing/'}.get(page['url'], page['url'])          # the number at the top belongs to Prices
+        items, url = [], {'/use/credit/': '/use/pricing/', '/use/credit/thanks/': '/use/pricing/'}.get(page['url'], page['url'])          # the number at the top belongs to Prices
         bare = lambda h: h.removesuffix('share/')                 # the menu goes straight to /secret/share/, and /secret/ belongs there too
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
             hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
@@ -508,6 +509,12 @@ class Site:
             else:
                 items.append(f'<div class="ni">{self.credit_html(page).strip() if group["href"] == "/use/pricing/" else ""}<a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}</a></div>')
         return ''.join(items)
+
+    def prices_html(self):
+        """The table of /use/credit/, from the one place for prices (assets/app/prices.mjs) and the words of the list (credit-page.mjs), so that it is there with no JavaScript too."""
+        at = self.root / 'website/assets/app'; code = (at / 'prices.mjs').read_text(encoding='utf-8'); start, prices = int(re.search(r'START = (\d+)', code)[1]), re.findall(r'(\w+): (\d+)', re.search(r'PRICES = \{([^}]*)\}', code)[1])
+        says = dict(re.findall(r"(\w+): '([^']+)'", re.search(r'SAYS = \{([^}]*)\}', (at / 'credit-page.mjs').read_text(encoding='utf-8'))[1]))
+        return ''.join(f'<tr><td>{html.escape(says[k])}</td><td>{p}p</td><td>{start // int(p)} for £{start // 100}</td></tr>' if int(p) else f'<tr><td>{html.escape(says[k])}</td><td>Free</td><td></td></tr>' for k, p in prices)
 
     def credit_html(self, page):
         """The number of the honesty box (Issues__Send #82), beside one's own name; and in the menu, on the line of Prices, for a narrow screen, where the bar has no room; nav.js puts the number of this browser there. Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""
@@ -548,11 +555,12 @@ class Site:
              'admin-data':    'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/',   # the files of what waits, who works and the numbers, to read, on five pages of Admin only (Issues__Send #521)
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6',   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)
              'answers':       'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/'}   # the vault with the answers, to read, on /feedback/ alone (Issues__Send #654)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
-    QUIET = ('/secret/', '/briefing/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+    QUIET = ('/secret/', '/briefing/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/', '/use/credit/thanks/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+    SILENT = ('/use/credit/thanks/',)          # closed, and not even counted: its address comes with the id of a payment (Issues__Send #82, security 30 Dec)
 
     def closed(self, page):
         """A closed page (QUIET) counts through a sandboxed frame: the word that names it, or None (Issues__Send #206, group B)."""
-        if page['url'] == '/secret/done/' or not page['url'].startswith(self.QUIET): return None
+        if page['url'] in ('/secret/done/', *self.SILENT) or not page['url'].startswith(self.QUIET): return None
         return page['url'].strip('/').replace('/', '-')
 
     def count_frame(self, page):
@@ -677,6 +685,7 @@ class Site:
         counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
         counts = ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+                  'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         wide = '\n<script src="/assets/wide.js" defer></script>' if re.search(r'<(table|pre)[ >]', body_html) and not page['url'].startswith(('/open/', '/secret/')) else ''          # a table or some code that is wider than the screen, with the keyboard. On those two what they have fits, and tests/test_pages.mjs says when it does not
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
@@ -721,6 +730,7 @@ class Site:
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
         counts = ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+                  'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
         return f'''<a class="sg-skip" href="#main">Skip to the page</a>
@@ -845,7 +855,7 @@ class Site:
             (out / page['out']).write_text(versions.rewrite(self.chrome(page, body, headings), rid, previews), encoding='utf-8')
             twin = self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
-            full.append(twin)
+            if page['url'] not in self.SILENT: full.append(twin)
         for page in self.pages:
             f = out / page['out']; text = f.read_text(encoding='utf-8')
             if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
@@ -867,6 +877,7 @@ class Site:
                  'Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. '
                  'If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.', '', '## Pages', '']
         for p in self.pages:
+            if p['url'] in self.SILENT: continue
             lines.append(f"- [{p['title']}]({'/' + p['twin']}): {p['description']}")
         for extra in c.get('llms_extra', []):
             lines.append(f"- {extra}")

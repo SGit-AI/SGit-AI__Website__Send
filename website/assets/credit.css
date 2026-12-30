@@ -19,7 +19,7 @@
 #credit-list .off :is(span, b) { color: var(--sg-text-muted); text-decoration: line-through; }
 #credit-list .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; text-decoration: underline; }
 #credit-clear, .credit section > .muted { margin-top: 14px; }
-#credit-none:focus { outline: none; }
+:is(#credit-none, #thanks-title):focus { outline: none; }
 .credit table { border-collapse: collapse; display: table; margin: 0; width: 100%; }
 .credit td { border: 0; border-bottom: 1px solid var(--sg-border); padding: 11px 8px 11px 0; }
 .credit td + td { font-weight: 700; text-align: end; white-space: nowrap; }

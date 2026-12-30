@@ -741,6 +741,8 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, take something off it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
 
+When you pay, you do it on a page of Stripe, and Stripe brings you back to a page of ours with the number of that payment in the address. Our page takes it out of the address at once, adds £5.00, and keeps 16 letters and digits made from it (part of its SHA-256), of the newest 50 payments, so that none is added twice. That page counts nothing and sends nothing. We do not check the payment there: Stripe tells us of it in its own way, and not what you use here.
+
 ## If you use your own Google Drive
 
 Your browser talks to Google itself. We get no sign-in, no file, no file name, and nothing about your Google account.
@@ -2851,7 +2853,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-38a6b4456d9676e424cc5eb9e6ad9bb82231b3ce
+15d6a4c236e196eeb9b677940da6b2720ef8cf18
 beea9125df96a777c190d51d054b0b6ed9bd87b8
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f
@@ -11101,6 +11103,12 @@ On this browser, for whoever uses it: what was sent, and the day. Never a name, 
 
 What is sentPriceFor £5
 
+A file, sent in a picture5p100 for £5
+
+A file through your Google Drive5p100 for £5
+
+A password or a short text2p250 for £5
+
 ### Always free
 
 - Opening what somebody sent you. You did not choose this site
@@ -11209,12 +11217,12 @@ Save the picture first. Then open Send with the icon, press **Open what I got**,
 # Prices
 
 - **Opening is free.** You need no account and no access key.
-- **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
-- **Sending a file inside a picture is free,** up to 20 MB: no account, no server.
-- **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
+- **Sending a secret is [free*](/use/credit/),** in [a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
+- **Sending a file inside a picture is [free*](/use/credit/),** up to 20 MB: no account, no server.
+- **Sending a file through your own Google Drive is [free*](/use/credit/),** up to 100 MB: no access key.
 - **Sending a file under 4 MB through our server needs an access key.**
 
-<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Send something now, free</a></p>
+<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Send something, free*</a></p>
 
 ## How to get an access key {#get-a-key}
 
@@ -11224,7 +11232,7 @@ We make each access key by hand, so it does not come at once. Do not tell us wha
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
 
-## Free\* {#free}
+## Free* {#free}
 
 Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
 
