@@ -188,6 +188,20 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual((await stored(page)).accounts, [], 'the persona of the press is gone again'); assert.deepEqual((await keysNow(page, old.publicText)).outside, [old.fingerprint])
     })
 
+    test('#843 B: a key that the persona has already is never written over, nor taken out by a fault; only what the press put in goes again (security, 30 Dec)', async () => {
+        const v = await visitor(); const { page } = v
+        await go(page, '/404.html'); const same = await oldKey(page, 'Elsa'), bad = await oldKey(page, 'Other', true)
+        await page.evaluate(async print => {          // a persona that holds the same key already, as from its file
+            const I = await import('/assets/app/identity-store.mjs'), A = await import('/assets/app/accounts.mjs'), k = (await I.keysIn('send.sgit.ai.keys')).find(x => x.fingerprint === print)
+            A.start('never', { name: 'Elsa' }); const d = await I.db(A.current().keys, true); const t = d.transaction('mine', 'readwrite'); t.objectStore('mine').put({ ...k, own: true }); await I.done(t); d.close()
+        }, same.fingerprint)
+        await go(page, '/login/'); await page.click('#still-old #bring-in', { timeout: WAIT })
+        await page.waitForFunction(() => /could not be brought in\. Nothing was changed\./.test(document.querySelector('#progress')?.textContent ?? ''), null, { timeout: WAIT })
+        const r = await page.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'), A = await import('/assets/app/accounts.mjs'); return { mine: (await I.keysIn(A.current().keys)).map(k => [k.fingerprint, !!k.own, !!k.before]), outside: (await I.keysIn('send.sgit.ai.keys')).map(k => k.fingerprint).sort() } })
+        assert.deepEqual(r.mine, [[same.fingerprint, true, false]], 'its own key, as it was'); assert.deepEqual(r.outside, [same.fingerprint, bad.fingerprint].sort(), 'nothing taken from outside')
+        assert.deepEqual(v.faults, [])
+    })
+
     test('#843 B: a key from before that can still leave is offered as a file first; the backup brings it back in another browser after it came in, and opens what was for it', async () => {
         const v = await visitor(); const { page } = v
         await go(page, '/404.html'); const old = await oldKey(page, 'Elsa', false, true)
