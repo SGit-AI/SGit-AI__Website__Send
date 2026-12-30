@@ -152,3 +152,4 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [The API this site runs, for agents](https://api.send.sgit.ai/agents/index.md)
 - [The pinned release's README](https://api.send.sgit.ai/v0.1.3/README.md)
 - [The storyboards, as data](/storyboards/series.json): eight boards drawn by api.storyboards.sgit.ai; each has storyboard.json, bundle.json and its script as index.md
+- [The pages in pt](/pt/llms.txt): each with its own text copy (#951)
