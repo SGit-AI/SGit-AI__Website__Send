@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/password-on-whatsapp/> · send.sgit.ai v0.2.67*
+*<https://send.sgit.ai/pt/answers/password-on-whatsapp/> · send.sgit.ai v0.2.68*
 
 # É seguro enviar uma palavra-passe pelo WhatsApp?, send.sgit.ai
 

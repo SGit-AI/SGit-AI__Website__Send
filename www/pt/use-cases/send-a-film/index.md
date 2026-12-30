@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.67*
+*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.68*
 
 # Enviar um filme que só essa pessoa pode ver, até 100 MB, send.sgit.ai
 

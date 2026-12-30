@@ -74,12 +74,12 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
     /** The one place where the recipient comes from: { publicKey, fingerprint, label, compare }, and for a contact also known and compared. */
     function setRecipient(r) {
         recipient = r
-        const test = testWarning(r.fingerprint)
+        const test = testWarning(r.fingerprint), agent = !r.known && ours.find(p => p.fingerprint === r.fingerprint)          // one of our agents: nobody can call it (#963)
         say(box, said, 'ok', test || '', r.warn || '', r.known && alikeWarning({ fingerprint: r.fingerprint }, lookAlikes(people, { name: r.label, fingerprint: r.fingerprint })) || '', 'This is the key ', h('strong', { class: 'mono', id: 'their-print' }, r.fingerprint), r.label && (r.known || !r.named) ? ` of ${r.label}` : '',
-            '. ', r.known ? '' : r.named || '', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : r.offer && !r.known ? [r.offer] : [compareLine(recipient), r.compared ? 'You compared it with them.' : r.pair ? 'Read it to each other, on a call for example. They see the same number beside your name in their contacts. If it is not the same, do not send. Somebody may be in between, or one of you has made a new key: swap again.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
+            '. ', r.known ? '' : r.named || '', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : r.offer && !r.known ? [r.offer] : [compareLine(recipient), r.compared ? 'You compared it with them.' : r.pair ? 'Read it to each other, on a call for example. They see the same number beside your name in their contacts. If it is not the same, do not send. Somebody may be in between, or one of you has made a new key: swap again.' : agent ? 'Our agent published this key itself, on GitHub, and it came with this page.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
         pick.value = r.known ? r.fingerprint : ''
         shut(!!r.known, r.label)
-        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint) || (r.card ? r.label : ''); onEdit()
+        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint) || (agent ? agent.name : r.card ? r.label : ''); onEdit()
     }
     function nobody() { latest++; recipient = null; pick.value = ''; keepBox.classList.add('hidden'); shut(false); onEdit() }
     /** A chosen contact closes the question (Issues__Send #844): "To: (name)" and "Change", and no box for a key on the page, where a message could be typed by mistake. */

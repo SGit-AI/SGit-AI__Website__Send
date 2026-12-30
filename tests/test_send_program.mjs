@@ -57,6 +57,13 @@ part('read', 'open: whoever has it, with words, with a key, two halves in any or
     const kept = asJson(['open', p(1), '--to', 'out.txt']); assert.deepEqual([kept.file, kept.from_the_picture], ['out.txt', undefined]); assert.equal(readFileSync(at('out.txt'), 'utf8'), text(1)); assert.equal(statSync(at('out.txt')).mode & 0o777, 0o600); assert.ok(!kept.say.includes(text(1)))
 })
 
+part('read', 'open: with a private key that has a passphrase of its own, as sgit keeps it: from a file, and never said or written (963)', async () => {
+    const pass = 'made-up pass é 71', { createPrivateKey } = await import('node:crypto'), pem = createPrivateKey({ key: Buffer.from(await crypto.subtle.exportKey('pkcs8', (await send.keys.importPrivateKey(lamp.privateKey, { extractable: true })).privateKey)), format: 'der', type: 'pkcs8' }).export({ type: 'pkcs8', format: 'pem', cipher: 'aes-256-cbc', passphrase: pass }); assert.match(pem, /^-----BEGIN ENCRYPTED/); writeFileSync(at('sgit.pem'), pem); writeFileSync(at('pass.txt'), pass + '\n'); writeFileSync(at('no-pass.txt'), 'another')
+    const got = asJson(['open', p(3), '--key', 'sgit.pem', '--key-words', 'pass.txt'], { shows: true }); assert.equal(got.from_the_picture?.text, ANSWERS[2].text, got.say); assert.ok(!JSON.stringify(got).includes(pass)); const before = readdirSync(dir).sort()
+    assert.deepEqual((await refused(['open', p(3), '--key', 'sgit.pem'], 'needs', 3, true)).needs, ['key-words']); const wrong = await refused(['open', p(3), '--key', 'sgit.pem', '--key-words', 'no-pass.txt'], 'wrong-words', 1, true); assert.ok(!/another|OSSL|openssl/i.test(wrong.say)); await refused(['open', p(2), '--words', 'words.txt', '--key-words', 'pass.txt'], 'usage', 2); await refused(['file', 'sgit.pem', '--anybody', '--to', 'no.png'], 'private-key')
+    assert.deepEqual(readdirSync(dir).sort(), before, 'nothing is written beside it')
+})
+
 part('read', 'what is missing is said with the end 3, and each no with its own code; a key is never shown or kept', async () => {
     assert.deepEqual([(await refused(['open', p(4)], 'needs', 3, true)).needs, (await refused(['open', p(3)], 'needs', 3)).needs, (await refused(['open', p(2)], 'needs', 3)).needs, (await refused(['open', p(4), p(4)], 'needs', 3)).needs], [['other-half'], ['key'], ['words'], ['other-half']])
     writeFileSync(at('bad.txt'), 'wrong made up words'); await refused(['open', p(2), '--words', 'bad.txt'], 'wrong-words', 1, true); assert.match((await refused(['open', p(3), '--key', 'knot.key'], 'wrong-key', 1, true)).say, new RegExp(`${lamp.fingerprint}.*${knot.fingerprint}`)); await refused(['open', p(16)], 'ended'); await refused(['open', p(17)], 'newer')

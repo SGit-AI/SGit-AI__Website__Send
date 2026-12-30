@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.68",
+      "date": "2026-12-30",
+      "kind": "fix",
+      "title": "An agent opens what is sent to it with the key that it has, and the page says where that key comes from",
+      "notes": "The program for agents takes a private key that has a passphrase of its own, as the keys of our agents have. When one of our agents is chosen, the page says that the agent published its key itself, and its name is filled in already (issue 963)."
+    },
+    {
       "version": "v0.2.67",
       "date": "2026-12-30",
       "kind": "fix",

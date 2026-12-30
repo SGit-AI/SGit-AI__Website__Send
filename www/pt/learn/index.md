@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/> · send.sgit.ai v0.2.67*
+*<https://send.sgit.ai/pt/learn/> · send.sgit.ai v0.2.68*
 
 # Como funciona: o teu ficheiro é encriptado no teu navegador, send.sgit.ai
 
