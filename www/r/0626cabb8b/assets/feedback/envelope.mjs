@@ -1,6 +1,6 @@
 /* feedback/envelope.mjs, with its comments: website/assets/feedback/envelope.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 export const V = 1, DOMAIN = 'send.sgit.ai feedback v1\n'
-export const LIMITS = { text: 20_000, image: 3_000_000, payload: 4_400_000, future: 2 * 86_400_000, past: 30 * 86_400_000 }
+export const LIMITS = { text: 20_000, image: 1_750_000, payload: 4_400_000, future: 2 * 86_400_000, past: 30 * 86_400_000 }
 export const SIGN = { name: 'ECDSA', hash: 'SHA-256' }          // these few are for answers.mjs too
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, IMAGES = ['image/png', 'image/jpeg', 'image/webp']
 const subtle = () => globalThis.crypto.subtle
@@ -26,7 +26,7 @@ export const signerOf = async publicKey => `sha256:${hex((await sha256(join(SPKI
 export function record({ on, version, w, h, text, image = null, answers = null, choice = null, reply = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
     if (typeof text !== 'string' || !text.trim() || text.length > LIMITS.text) throw new TypeError('text: 1 to 20,000 letters')
     if (typeof on !== 'string' || !on.startsWith('/') || /[?#]/.test(on) || on.length > 300) throw new TypeError('on: the path of a page, without ? or #')
-    if (image && (!IMAGES.includes(image.type) || !(image.bytes instanceof Uint8Array) || image.bytes.length > LIMITS.image)) throw new TypeError('image: png, jpeg or webp, up to 3 MB')
+    if (image && (!IMAGES.includes(image.type) || !(image.bytes instanceof Uint8Array) || image.bytes.length > LIMITS.image)) throw new TypeError('image: png, jpeg or webp, up to 1.75 MB')
     return { v: V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(reply ? { reply } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}) }
 }
 

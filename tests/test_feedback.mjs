@@ -51,6 +51,9 @@ describe('feedback: one message, signed and encrypted', () => {
         for (const text of ['', '   ', 'x'.repeat(E.LIMITS.text + 1)]) assert.throws(() => made({ text }), TypeError)
         assert.throws(() => made({ image: { type: 'image/svg+xml', bytes: new Uint8Array(3) } }), TypeError); assert.throws(() => made({ image: { type: 'image/png', bytes: new Uint8Array(E.LIMITS.image + 1) } }), TypeError)
     })
+    test('what record() takes, the lane takes: the largest picture with the longest words, also those that take the most room, and the card', async () => {
+        for (const text of ['x', '\u6f22', '\u0001'].map(c => c.repeat(E.LIMITS.text))) { const p = await sealed(made({ text, image: { type: 'image/png', bytes: new Uint8Array(E.LIMITS.image).fill(255) } }), device, new Uint8Array(91)); assert.ok(p.length <= E.LIMITS.payload) }
+    })
 })
 
 const pem = async key => `-----BEGIN PUBLIC KEY-----\n${Buffer.from(await crypto.subtle.exportKey('spki', key)).toString('base64').match(/.{1,64}/g).join('\n')}\n-----END PUBLIC KEY-----\n`
