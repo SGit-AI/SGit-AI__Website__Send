@@ -2,7 +2,7 @@
  *
  * Dinis, 29 Dec 2026: everybody has a persona with a key from the first visit, sees that it is there, and then chooses. cl-1.send.conductor's rule until
  * Dinis says otherwise: nothing is stored before the person acts. The first acts: changing the name, sending something, copying or sharing the key,
- * "Keep it" on the page of the persona (which shows it first, and keeps nothing for a look). Looking around stores nothing. nav.js loads this once the page is quiet, and only when mayOffer() is true.
+ * "Keep it" on the page of the persona (which shows it first, and keeps nothing for a look). Looking around stores nothing. nav.js loads this once the page is quiet, when this browser has no persona; with keys from before, the bar says "Log in" (oldHere).
  *
  * Until the first act the persona is in this page's memory only: the keys (persona-keys.mjs), a made-up name and nothing else. The bar shows a neutral
  * "Your persona" (form b), because a name kept nowhere would change from page to page. NAME_FOR_THE_TAB is form a, behind one switch that is off: then the
@@ -34,15 +34,27 @@ export async function nothingBefore(win = globalThis) {
     try { const all = await win.indexedDB.databases(); return !all.some(d => String(d.name).startsWith('send.sgit.ai.keys')) } catch { return false }
 }
 
+/** #843 "Welcome back": no persona, and keys, contacts or keys of vaults from before (cl-1.send.conductor). The bar then says "Log in", and /login/ the rest. */
+export async function oldHere(win = globalThis) {
+    try {
+        const { localStorage: L, sessionStorage: S } = win
+        if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
+        let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }
+        return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')          // a list of what was sent, alone, is not it
+    } catch { return false }
+}
+function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
+
 let made = null, kept = false, line = null
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
-    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close' },
+    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
 export async function offer({ loadApi } = {}) {
-    if (made || !mayOffer() || !await nothingBefore()) return made?.name ?? null
+    if (made) return made.name
+    if (!mayOffer() || !await nothingBefore()) { if (await oldHere()) loginBar(); return null }
     let name = madeUpName()
     if (NAME_FOR_THE_TAB) { try { name = sessionStorage.getItem(TAB_NAME) || name; sessionStorage.setItem(TAB_NAME, name) } catch { /* then only in memory */ } }
     const [{ makeInMemory }, api] = await Promise.all([import('./persona-keys.mjs'), loadApi ? { loadApi } : import('./api.js')])

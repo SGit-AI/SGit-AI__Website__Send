@@ -16,7 +16,7 @@ const stored = page => page.evaluate(async () => {
     for (const d of await indexedDB.databases()) await new Promise(ok => { const r = indexedDB.open(d.name); r.onsuccess = async () => { const db = r.result; for (const s of db.objectStoreNames) { const all = await new Promise(k => { const q = db.transaction(s).objectStore(s).getAll(); q.onsuccess = () => k(q.result) }); for (const x of all) { out.push(JSON.stringify(x)); for (const v of Object.values(x)) if (v instanceof CryptoKey) keys++ } } db.close(); ok() }; r.onerror = ok })
     return { text: out.join('\n'), keys }
 })
-async function inAccount(page, ends = 'never') { await go(page, '/login/'); await page.click('#how-long summary'); await page.check(`input[name=ends][value=${ends}]`); await page.click('#start'); await page.waitForSelector('#mine') }
+async function inAccount(page, ends = 'never') { await go(page, '/login/'); await page.waitForSelector('#how-long summary, #back-new', { timeout: M.WAIT }); if (await page.locator('#back-new').count()) { await page.click('#back-new'); await page.click('#preview-other') } await page.click('#how-long summary'); await page.check(`input[name=ends][value=${ends}]`); await page.click('#start'); await page.waitForSelector('#mine') }          // things from before: "Welcome back", a new one, another way (#843)
 
 /** In this page's persona: an old key sealed with words, as accounts had before #605. Gives its fingerprint. */
 const sealOld = (page, words) => page.evaluate(async words => {

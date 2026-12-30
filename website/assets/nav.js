@@ -99,10 +99,10 @@ try {
     idLink.addEventListener('keydown', function (e) { if (e.key === ' ' && idMenu()) { e.preventDefault(); idLink.click() } })
 } catch (e) { /* no storage: no identity */ }
 // #843: a persona with a key of its own, made in this page's memory once the page is quiet, and kept only when the person first acts (app/first-persona.mjs).
-// Here only the cheapest test: anything of Send in this browser already, and nothing more is loaded.
+// Here only the cheapest test: a persona in this browser already, and nothing more is loaded. With keys from before, the bar says "Log in" (#843).
 try {
     var driven = (navigator.webdriver || /HeadlessChrome|PhantomJS|Lighthouse|bot|crawl|spider|slurp/i.test(navigator.userAgent)) && !localStorage.getItem('send.sgit.ai.first.test')
-    if (!driven && !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.keyring.v1') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab')) addEventListener('load', function () {
+    if (!driven && !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab')) addEventListener('load', function () {
         (window.requestIdleCallback || function (f) { setTimeout(f, 500) })(function () { import('/assets/app/first-persona.mjs').then(function (m) { return m.offer() }).catch(function () {}) }, { timeout: 3000 })
     })
 } catch (e) { /* no storage: no persona */ }

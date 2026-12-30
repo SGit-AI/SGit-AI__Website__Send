@@ -92,7 +92,7 @@ test('a file sent on a phone can be stopped on a computer after moving the perso
     try {
         await prepareMove(phone)
         await prepareMove(desk)
-        await a.click('#start')
+        await a.waitForSelector('#welcome-back', { timeout: WAIT })          // an access key from before, no persona: "Welcome back" (#843)
         await a.click('#bring-in')
         await a.waitForSelector('#mine', { timeout: WAIT })
         await sendOne(a, 'harbour.txt', 'Two fictional boats')

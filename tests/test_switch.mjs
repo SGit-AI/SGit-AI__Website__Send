@@ -10,8 +10,8 @@ before(M.start); after(M.end)
 
 /** A new persona in this tab, made on /login/. Gives its id. */
 async function persona(page) {
-    await go(page, '/login/'); await page.waitForSelector('#sign-out, #start', { timeout: WAIT }); if (await page.locator('#sign-out').count()) { await page.click('#sign-out'); await page.waitForSelector('#start', { timeout: WAIT }) }
-    await page.click('#start'); await page.waitForSelector('#mine, #bring-in', { timeout: WAIT }); if (await page.locator('#bring-in').count()) { await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT }) }          // with an access key from before: brought in, so that a file can go
+    await go(page, '/login/'); await page.waitForSelector('#sign-out, #start, #welcome-back', { timeout: WAIT }); if (await page.locator('#sign-out').count()) { await page.click('#sign-out'); await page.waitForSelector('#start', { timeout: WAIT }) }
+    if (!await page.locator('#welcome-back').count()) await page.click('#start'); await page.waitForSelector('#mine, #bring-in', { timeout: WAIT }); if (await page.locator('#bring-in').count()) { await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT }) }          // with an access key from before: brought in, so that a file can go
     return page.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.chosen'))
 }
 /** The press on the name in the bar, as a person does it. */

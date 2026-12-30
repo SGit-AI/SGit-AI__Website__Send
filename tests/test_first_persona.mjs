@@ -87,6 +87,25 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual(v.faults, [])
     })
 
+    test('welcome back: keys and contacts from before and no persona; the bar says Log in, a new one deletes nothing, and one press brings them in', async () => {
+        const old = page => page.evaluate(() => new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys', 2); r.onupgradeneeded = () => { for (const s of ['mine', 'contacts']) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onerror = no
+            r.onsuccess = () => { const t = r.result.transaction('contacts', 'readwrite'); t.objectStore('contacts').put({ fingerprint: 'sha256:00made0up0000000', name: 'A Made-Up Contact' }); t.oncomplete = () => { r.result.close(); ok() } } }))
+        const contactsOld = page => page.evaluate(() => new Promise(ok => { const r = indexedDB.open('send.sgit.ai.keys'); r.onsuccess = () => { const q = r.result.transaction('contacts').objectStore('contacts').count(); q.onsuccess = () => { r.result.close(); ok(q.result) } } }))
+        const v = await visitor(); await asTest(v); const { page } = v
+        await go(page, '/about/'); await old(page); await go(page, '/about/')
+        await page.waitForFunction(() => document.querySelector('a.nl.sign')?.textContent.trim() === 'Log in', null, { timeout: WAIT }); assert.equal(await page.locator('#first-line').count(), 0, 'no persona offered')
+        await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT })
+        assert.equal(await page.innerText('#back-says'), 'This browser has keys and contacts from before, and they belong to nobody yet. One press, and they are yours again.')
+        assert.deepEqual((await stored(page)).accounts, [], 'looking keeps nothing')
+        await page.click('#back-new'); await page.waitForSelector('#preview', { timeout: WAIT }); assert.deepEqual((await stored(page)).accounts, [])
+        await page.click('#keep-it'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal(await page.locator('#bring').count(), 0, 'not asked again')
+        assert.equal((await stored(page)).accounts.length, 1); assert.equal(await contactsOld(page), 1, 'a new one deletes nothing: the contact from before is still there')
+        const w = await visitor(); await asTest(w); await go(w.page, '/about/'); await old(w.page)
+        await go(w.page, '/login/'); await w.page.waitForSelector('#welcome-back', { timeout: WAIT }); await w.page.click('#bring-in'); await w.page.waitForSelector('#mine', { timeout: WAIT })
+        assert.equal((await stored(w.page)).accounts.length, 1); assert.equal(await contactsOld(w.page), 0, 'brought in: moved into the persona')
+        assert.deepEqual([...v.faults, ...w.faults], [])
+    })
+
     test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {
         const v = await visitor(); await asTest(v); const a = v.page, b = await v.context.newPage()
         await go(a, '/send/'); await go(b, '/send/'); await offered(a); await offered(b)

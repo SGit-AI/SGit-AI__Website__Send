@@ -92,10 +92,11 @@ async function start() { return begin(box.querySelector('input[name=ends]:checke
 
 /** #843: a browser with nothing of Send sees who it would be, before anything is kept. Nothing is stored until a press here: "Keep it", or a name typed
  *  and kept. "I have one already" leads to the other ways. The name is made up in this page only, and the key is made at the press (cl-1.send.conductor). */
-async function preview() {
+async function preview({ leave = false } = {}) {          // leave: from "Welcome back", what this browser has from before stays where it is
+    const old = leave ? 'leave' : 'ask'
     const name = (await import('./made-up-name.mjs')).madeUpName(), field = h('input', { id: 'preview-field', type: 'text', value: name, maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' })
-    const renaming = h('p', { class: 'row-actions hidden', id: 'preview-rename' }, field, ' ', button('Keep this name', () => begin('never', field.value.trim() || name), '', { id: 'preview-keep-name' }))
-    const keep = (more = {}) => button('Keep this one', () => begin('never', name), more.id ? 'big' : 'secondary', more), other = file => { ways(); const d = file && box.querySelector('#from-file'); if (d) { d.open = true; d.querySelector('summary').focus() } else box.querySelector('#hello')?.scrollIntoView({ block: 'nearest' }) }, drive = await driveOn(), toDrive = `${HERE_LANG}/login/drive/`
+    const renaming = h('p', { class: 'row-actions hidden', id: 'preview-rename' }, field, ' ', button('Keep this name', () => begin('never', field.value.trim() || name, { old }), '', { id: 'preview-keep-name' }))
+    const keep = (more = {}) => button('Keep this one', () => begin('never', name, { old }), more.id ? 'big' : 'secondary', more), other = file => { ways(); const d = file && box.querySelector('#from-file'); if (d) { d.open = true; d.querySelector('summary').focus() } else box.querySelector('#hello')?.scrollIntoView({ block: 'nearest' }) }, drive = await driveOn(), toDrive = `${HERE_LANG}/login/drive/`
     // the drawing that Dinis Cruz approved on 29 December 2026 (#865), with words that are true before anything is kept
     box.replaceChildren(h('div', { class: 'login-area me', id: 'preview' },
         h('div', { class: 'login-stage me-top' }, h('div', { class: 'me-who' }, h('span', { class: 'me-mark', 'aria-hidden': 'true', translate: 'no' }, letters(name)), h('div', {},
@@ -119,13 +120,14 @@ async function preview() {
     box.querySelector('#this-is-you').focus()
 }
 
-async function begin(ends, given = '') {          // given: the name that the page showed before (#843)
-    const b = box.querySelector('#start'); if (b) b.disabled = true
+async function begin(ends, given = '', { old: then = 'ask' } = {}) {          // given: the name that the page showed before (#843); then: ask, bring or leave what this browser has from before
+    const b = box.querySelector('#start, #bring-in'); if (b) b.disabled = true
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }
         const name = given || (await import('./made-up-name.mjs')).madeUpName(), a = startAccount(ends, { name }); looks(a)
         { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
-        if (!old.files && !old.other && !old.contacts) return area({ fresh: true })
+        if (then === 'bring') return bring()          // "Welcome back": they were asked for at the press
+        if (then === 'leave' || (!old.files && !old.other && !old.contacts)) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).flatMap((x, i, all) => i ? [i === all.length - 1 ? [' ', 'and', ' '] : ', ', x] : [x])
         box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'bring', tabindex: '-1' }, 'Bring in what this browser has?'),
             h('p', {}, 'This browser keeps', ' ', what.flat(), ' ', 'from before your persona.'),
@@ -134,6 +136,22 @@ async function begin(ends, given = '') {          // given: the name that the pa
             h('p', { class: 'row-actions' }, button('Bring them in', bring, '', { id: 'bring-in' }), button('Leave them where they are', () => area({ fresh: true }), 'secondary', { id: 'leave' }))))
         box.querySelector('#bring').focus()
     } catch (e) { if (b) b.disabled = false; status(prog, e.message, 'error') }
+}
+
+/** #843: what this browser has from before, with no persona: its own keys, the keys of vaults or servers, its contacts. null when there are none of
+ *  those: a list of what was sent, alone, keeps today's question after "Start" (cl-1.send.conductor). */
+async function fromBefore() {
+    const old = await before(), mine = (await keysIn(OLD).catch(() => [])).length
+    return old.contacts || old.other || mine ? { ...old, mine } : null
+}
+/** #843 "Welcome back" (the drawing that Dinis Cruz approved, state "old"): one press brings in what is here; a new one deletes nothing. */
+function back(old) {
+    box.replaceChildren(h('div', { class: 'login-area', id: 'back' },
+        h('h1', { id: 'welcome-back', tabindex: '-1' }, 'Welcome back'),
+        h('p', { id: 'back-says' }, 'This browser has keys and contacts from before, and they belong to nobody yet. One press, and they are yours again.'),
+        old.mine ? h('p', { class: 'muted', id: 'back-key' }, 'Your key from before is not brought in yet.') : '',          // true today: its own key stays outside (security)
+        h('p', { class: 'row-actions' }, button('Bring them in', () => { box.querySelector('#bring-in').disabled = true; return begin('never', '', { old: 'bring' }) }, 'big', { id: 'bring-in' }), button('Start with a new one', () => preview({ leave: true }), 'secondary', { id: 'back-new' }))))
+    box.querySelector('#welcome-back').focus()
 }
 
 async function bring() {
@@ -266,4 +284,5 @@ const fresh = new URLSearchParams(location.search).get('new')          // "A new
 if (fresh !== null) { history.replaceState(null, '', location.pathname); ways(); const d = fresh === 'file' && box.querySelector('details[id="from-file"]'); if (d) { d.open = true; d.querySelector('summary')?.focus() } }
 else if (current()) await area()
 else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await preview()          // a browser with nothing of Send sees here who it would be; it is kept only at a press (#843)
+else if (!swept && !gone && await fromBefore().then(old => old && (back(old), true), () => false)) { /* "Welcome back" (#843) */ }
 else ways(swept === 'gone' ? 'This tab\'s persona was removed in another page of it, so this page stopped. What was made in it is gone.' : swept ? 'This tab\'s persona was removed after 14 days unused. What was made in it is gone.' : gone ? `A persona of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')
