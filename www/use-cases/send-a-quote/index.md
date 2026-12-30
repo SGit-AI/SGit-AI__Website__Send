@@ -15,7 +15,6 @@ A chat makes photos smaller, and they get lost between the messages. Here the pr
 ## Choose the price and the photos, all at once
 
 - **Who can open it:** whoever has the picture, and the chat service could too. For one customer alone, see More choices.
-- **Up to 20 MB, all together:** in a picture. Attach it as a document: as a photo, what is inside is lost.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -28,7 +27,7 @@ Whoever has the picture can open it, and so could the chat service. For one cust
 
 The customer gives the picture to [Open](/open/) and sees the price and the photos side by side, in the order of their names. The answer comes in the chat: Send has no button for a yes, and this is not a signature.
 
-We cannot read the price or the photos. With a picture, nothing leaves this browser until you send it. More than 20 MB, up to 100, goes through your own Google Drive.
+Up to 20 MB, all together, fit in a picture. Attach it as a document: as a photo, what is inside is lost. More, up to 100 MB, goes through your own Google Drive. We cannot read the price or the photos.
 
 ## What happens
 

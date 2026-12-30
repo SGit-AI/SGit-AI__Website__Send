@@ -26,7 +26,7 @@
  "They answer in the chat": "Responde no chat",
  "They see all of it": "Vê tudo",
  "They see the price and the photos": "O cliente vê o preço e as fotografias",
- "We cannot read the price or the photos. With a picture, nothing leaves this browser until you send it. More than 20 MB, up to 100, goes through your own Google Drive.": "Não conseguimos ler o preço nem as fotografias. Com uma imagem, nada sai deste navegador até a enviares. Mais de 20 MB, até 100, vai pelo teu próprio Google Drive.",
+ "Up to 20 MB, all together, fit in a picture. Attach it as a document: as a photo, what is inside is lost. More, up to 100 MB, goes through your own Google Drive. We cannot read the price or the photos.": "Até 20 MB, tudo junto, cabem numa imagem. Anexa-a como documento: como fotografia, perde-se o que tem dentro. Mais, até 100 MB, vai pelo teu próprio Google Drive. Não conseguimos ler o preço nem as fotografias.",
  "What if the price changes?": "E se o preço mudar?",
  "What your customer does": "O que o teu cliente faz",
  "What your customer sees: a made-up quote, opened on our page.": "O que o teu cliente vê: um orçamento inventado, aberto na nossa página. Está em inglês.",
@@ -36,6 +36,5 @@
  "You choose the price and the photos": "Escolhes o preço e as fotografias",
  "You get one picture": "Recebes uma só imagem",
  "Your browser encrypts them together. Save the picture, and attach it in the chat as a document.": "O teu navegador encripta tudo junto. Guarda a imagem, e anexa-a no chat como documento.",
- "in a picture. Attach it as a document: as a photo, what is inside is lost.": "numa imagem. Anexa-a como documento: como fotografia, perde-se o que tem dentro.",
  "whoever has the picture, and the chat service could too. For one customer alone, see More choices.": "quem tiver a imagem, e o serviço do chat também poderia. Só para um cliente, vê Mais escolhas."
 }
