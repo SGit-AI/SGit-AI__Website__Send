@@ -32,7 +32,7 @@ const linkTo = (send, address, key) => address.startsWith('g.') ? googleLink({ o
 
 /** sent: what the place gave, { address, place, until, note, locked, entry, label(how), back }. how: what was chosen before the sending. look: the small picture of the file, or nothing.
  *  whoBox: the box of who.js, which moves in here. again: the row with "Send another". It fills box, and gives { heading, feed, close }: feed(soon) after every change of who.js. */
-export async function handOver({ send, cfg, who, whoBox, file, look, how, box, sent: { address, place, until, note, locked, entry, label, back }, again }) {
+export async function handOver({ send, cfg, who, whoBox, file, look, how, box, sent: { address, place, until, note, locked, entry, label, back }, again, called = { name: file.name, one: true } }) {          // called: what it is, when it is words with files (#844), and not one file
     await styled()
     const part = await belongs(address), touch = matchMedia('(pointer: coarse)').matches, canCopy = !!(navigator.clipboard?.write && window.ClipboardItem), size = short(file.size)
     const payload = locked.payload.length < DEMO || how.opens === 'person' && testAgent(how.to.fingerprint) ? locked.payload : null
@@ -130,7 +130,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     const twoLink = h('div', { id: 'two-link' }, row(shareLink, copyLink), h('p', { class: 'link mono', id: 'address-link' }, link))
     const before = h('p', { id: 'gave-before', class: 'hidden', role: 'status' }), line = h('div', { id: 'give-who' }), whoNow = h('summary', {}), whoMore = h('details', { class: 'more', id: 'who-more', open: how.opens !== 'open' }, whoNow, h('div', { class: 'sg-form' }, whoBox)), sides = h('div'), withIt = h('div', { id: 'file-message' })
     const intro = h('span', { id: 'give-intro' }), heading = h('h2', { tabindex: '-1' }), drive = address.startsWith('g.')
-    const chat = inChat(), theirs = theirPage(look, file.name), opensAt = h('p', { id: 'opens-at' }), sentOne = sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, drive ? 'This page does not learn when they open it. Ask them, in the chat.' : 'Did they open it? The list of what you sent can ask the server.')
+    const chat = inChat(), theirs = theirPage(look, called.name), opensAt = h('p', { id: 'opens-at' }), sentOne = sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, drive ? 'This page does not learn when they open it. Ask them, in the chat.' : 'Did they open it? The list of what you sent can ask the server.')
     /** The three steps (#839). A new choice of who, or how, is a new picture, so it starts at the first step again. */
     let stepsFor = ''
     const steps = giveSteps((n, by) => { said(by); turn.classList.toggle('hidden', n !== 3); sentOne.classList.toggle('hidden', n === 3) })
@@ -195,7 +195,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         drive && h('p', { class: 'muted', id: 'in-drive' }, h('img', { class: 'g-drive', src: '/assets/google/drive.png', alt: '', width: '20', height: '20' }), ' ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(address.slice(2))}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'See the encrypted file in my Google Drive'), '. Google cannot show what is in it: it opens on our page, with the picture.'),
         h('p', { class: 'muted', id: 'sent-note' }, note, ' It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.'),
         h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), back))
-    box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', {}, drive ? 'is encrypted, and in your Google Drive.' : 'is encrypted, and on the server.'), ' ', intro))),
+    box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, called.name), ' ', h('span', {}, called.one ? drive ? 'is encrypted, and in your Google Drive.' : 'is encrypted, and on the server.' : drive ? 'are encrypted, and in your Google Drive.' : 'are encrypted, and on the server.'), ' ', intro))),
             before, steps.node, again, sides,
             h('div', { class: 'after-two' },
                 h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Change how it goes'), whoMore, handWays, h('details', { class: 'more', id: 'more-ways' }, h('summary', {}, 'Another drawing, or a link'), h('div', {}, drawings, oldLink))),

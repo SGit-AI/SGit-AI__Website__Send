@@ -2,7 +2,7 @@
 
 > Make an invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
 
-*Source: <https://send.sgit.ai/use-cases/send-an-invitation/> · send.sgit.ai v0.2.63 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-an-invitation/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

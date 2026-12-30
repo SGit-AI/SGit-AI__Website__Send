@@ -2,7 +2,7 @@
 
 > Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.63 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -49,6 +49,25 @@ Did you get only the address of a page? Look for a picture in the same chat. [Wh
 
 Who sent it?
 We cannot say. If you are not sure, call the person that you think sent it, before you open it.
+
+Can the file do harm on this page?
+Nothing in a file can run as a program here: this page allows only its own scripts. It looks at the first bytes of a file to see what it is, never at its name, and shows only a few kinds:
+
+- Pictures, films and sounds are shown and played by your browser.
+
+- Text is shown as plain letters. HTML and SVG are shown as text too.
+
+- Markdown is shown as a simple page, with the real address beside each link.
+
+- A zip is shown as a list, and each file in it by these same rules.
+
+- Everything else, a PDF too, shows only its name, size and kind.
+
+And after I save it?
+Then it is a file on your device, as the sender made it, and it can do there what any downloaded file can. We do not check files for viruses. If you did not expect it, or do not know who sent it, do not open what you saved. Ask them first.
+
+Does "signed" mean safe?
+No. It says who made the file, and that nobody changed it since. It does not say that the file is harmless.
 
 Where may a code on a picture lead?
 Only to send.sgit.ai/open/ or send.sgit.ai/secret/. If it leads anywhere else, the picture is not from us: type nothing there.

@@ -51,6 +51,7 @@ const tidy = text => { const link = text.replace(/^[^]*#/, '#').split(/\s/)[0].r
 let round = 0                                              // a slow answer for an earlier link says nothing any more
 let forget = () => {}                                      // takes an opened secret out of the page and out of memory, and gives the address of an opened picture back
 let wanted = null                                          // the address of the file whose link stands here and has no key: a picture brings it
+let forPerson = false                                       // the picture with the key of a file was sealed for a person: open-file.js shows the words that came along (#844)
 let record = null                                          // the record of a signed file, from its picture (issue 410): checked by open-file.js after the download
 let half = null                                            // the picture with the key came first, and its link did not come yet: { part, key, as, file }
 let pressed = false                                        // the next link was pasted here, and the person pressed Open
@@ -231,10 +232,11 @@ async function fileKey(sealed, file, want, mark = null) {
     forget(); about1(true); showGiven(file); newBadges(); status(el.prog, ''); head('Somebody sent you a file', ''); const place = h('div', { id: 'unlock' }); el.box.replaceChildren(place)
     /** The page as it was before this picture, with what was wrong. */
     const back = text => { if (kept) run(kept); else { about1(false); el.box.replaceChildren() } status(el.prog, text, 'error') }
+    let person = false; try { person = send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { /* damaged: readKey says so */ }          // the key of the file was sealed for a person, so a zip may hold their words (#844)
     const { readKey } = await import('./file-key.js'), current = () => mine === round, got = await readKey({ send, box: place, sealed, want, mark }); if (!current()) return
     if (got.wrong) return back(got.wrong)
-    if (got.address) { if (want && want !== got.address) history.replaceState(null, '', location.pathname); record = got.record; return run(`#${got.address}/${got.key}`, 'file', got.as) }
-    half = { ...got, file }; about1(false); el.form.classList.add('o-half')
+    if (got.address) { if (want && want !== got.address) history.replaceState(null, '', location.pathname); record = got.record; forPerson = person; return run(`#${got.address}/${got.key}`, 'file', got.as) }
+    half = { ...got, file, person }; about1(false); el.form.classList.add('o-half')
     el.box.replaceChildren(h('h2', {}, 'This is the key. Now the link'), h('p', {}, 'This picture opens a file, but only together with its link. The sender gave you the link another way. Paste it here. Or click it, and drop the picture there.')); el.manual.focus()
 }
 
@@ -247,7 +249,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     pressed = false; before = {}; missing(''); forget(); wanted = null
     if (alone && half) {                                     // the picture was here first
         const { part, key, as, file } = half, { belongs } = await import('../secret/file-card.mjs'), fits = await belongs(address) === part; if (!current()) return
-        if (fits) { record = half.record ?? null; half = null; showGiven(file); return run(`#${address}/${key}`, 'file', as) }
+        if (fits) { record = half.record ?? null; forPerson = !!half.person; half = null; showGiven(file); return run(`#${address}/${key}`, 'file', as) }
     }
     half = null; el.form.classList.remove('o-half'); if (alone) wanted = address
     if (noun !== 'picture' && noun !== 'example' && noun !== 'file') showGiven()
@@ -256,7 +258,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     el.box.replaceChildren(); newBadges()
     status(el.prog, '')
     const own = async fits => (await import('./open-mine.js')).mine(cfg.ring.list({ kind: send.KEYRING_KINDS.TRANSFER }).find(e => fits(e) && !e.revoked))          // loaded when a file is open
-    const card = { send, el, head, current, own, mine: () => own(e => parsed.kind === 'transfer' && e.transferId === parsed.transferId), keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null }; record = null
+    const card = { send, el, head, current, own, mine: () => own(e => parsed.kind === 'transfer' && e.transferId === parsed.transferId), keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null, forPerson: noun === 'file' && forPerson }; record = null; forPerson = false
     if (google) return import('./open-google.js').then(m => current() && m.openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
         broken: () => about1(false), opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.fileId === google.fileId, current) } })).catch(cannot)          // its code comes with such a link only: /open/ stays light (tools/budget.json)
     if (parsed.kind === 'empty') return
