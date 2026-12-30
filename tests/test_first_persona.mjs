@@ -6,7 +6,7 @@
  * test (localStorage send.sgit.ai.first.test), as first-persona.mjs asks. One test leaves that out, and gets nothing. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, go, lockSecret, WAIT } from './browser.mjs'
+import { start, end, visitor, go, lockSecret, look, noFault, WAIT } from './browser.mjs'
 
 const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
 const offered = page => page.waitForSelector('#first-line', { timeout: WAIT })
@@ -29,6 +29,14 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual(v.faults, [])
     })
 
+    test('the line moves nothing and hides no button of the page: below the bar, on a phone at the lower edge; its two buttons are large enough, axe', async () => {
+        for (const [width, height] of [[1280, 800], [390, 844], [320, 568]]) for (const colorScheme of ['light', 'dark']) {
+            const v = await visitor({ viewport: { width, height }, colorScheme }); await asTest(v); const { page } = v; await page.addInitScript(() => { window.moved = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) window.moved += e.value }).observe({ type: 'layout-shift', buffered: true }) }); await go(page, '/'); await offered(page); await page.waitForTimeout(200)
+            const r = await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), l = b('#first-line'), h = b('.sg-header'), m = b('main'); return { below: Math.abs(l.top - h.bottom) < 3, foot: Math.abs(l.bottom - innerHeight) < 2, main: Math.round(m.top - h.bottom), wide: document.documentElement.scrollWidth <= innerWidth, small: ['#first-change', '#first-close'].filter(s => b(s).height < 44 || b(s).width < 44), high: l.height / innerHeight, moved: window.moved } })
+            assert.ok(width > 760 ? r.below : r.foot, JSON.stringify(r)); assert.ok(r.main <= 1 && r.wide && r.high < .3 && r.moved < .02, JSON.stringify(r)); assert.deepEqual(r.small, []); await noFault(page, `first-line-${width}-${colorScheme}`); await look(page, `first-line-${width}-${colorScheme}`); await v.context.close()
+        }
+    })
+
     test('sending is the first act: the persona that was shown is kept, with its key and card, and the bar names it', async () => {
         const v = await visitor(); await asTest(v); const { page } = v
         await go(page, '/send/'); await offered(page); const name = await page.evaluate(() => globalThis.sendFirst.name())
@@ -49,6 +57,17 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         const w = await visitor(); await asTest(w); await w.context.addInitScript(() => { if (!localStorage.getItem('send.sgit.ai.keyring.v1')) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ entries: [{ kind: 'send-transfer' }] })) })
         await go(w.page, '/'); await w.page.waitForTimeout(4000); assert.equal(await w.page.locator('#first-line').count(), 0)
         await go(w.page, '/login/'); await w.page.waitForSelector('#start', { timeout: WAIT }); assert.deepEqual((await stored(w.page)).accounts, [], 'it asks, as before')
+    })
+
+    test('the page of the persona, as it was approved (#865): who one would be, where it is kept, what one has already; at 1280, 390 and 320, light and dark, English and Portuguese; the name that somebody types is the one that is kept', async () => {
+        for (const [width, height, scheme, at] of [[1280, 900, 'light', '/login/'], [1280, 900, 'dark', '/login/'], [390, 844, 'light', '/pt/login/'], [320, 640, 'dark', '/pt/login/']]) {
+            const v = await visitor({ viewport: { width, height }, colorScheme: scheme }); await asTest(v); const { page } = v; await go(page, at); await page.waitForSelector('#preview', { timeout: WAIT }); await page.waitForTimeout(500)
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: wider than the window`); assert.equal(await page.locator('.me-two > section').count(), 2); assert.equal(await page.locator('h1:visible').count(), 1)
+            if (at.startsWith('/pt')) assert.doesNotMatch(await page.innerText('#preview'), /\b(you|your|the|and|with|keep|this|browser|have|from|only)\b/i)
+            await noFault(page, `persona-${width}-${scheme}`); await look(page, `persona-${width}-${scheme}`); assert.deepEqual((await stored(page)).accounts, [], 'looking keeps nothing')
+            if (width === 1280 && scheme === 'light') { await page.click('#preview-file'); assert.ok(await page.locator('#from-file').evaluate(d => d.open)); await go(page, at); await page.click('#preview-change'); await page.fill('#preview-field', 'Made Up'); await page.click('#preview-keep-name'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal((await stored(page)).accounts[0].name, 'Made Up') }
+            assert.deepEqual(v.faults, []); await v.context.close()
+        }
     })
 
     test('a driven browser that does not say it is a test, and ?via=synthetic-checks, are given nothing', async () => {

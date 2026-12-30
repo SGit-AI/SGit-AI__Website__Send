@@ -95,13 +95,27 @@ async function start() { return begin(box.querySelector('input[name=ends]:checke
 async function preview() {
     const name = (await import('./made-up-name.mjs')).madeUpName(), field = h('input', { id: 'preview-field', type: 'text', value: name, maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' })
     const renaming = h('p', { class: 'row-actions hidden', id: 'preview-rename' }, field, ' ', button('Keep this name', () => begin('never', field.value.trim() || name), '', { id: 'preview-keep-name' }))
-    box.replaceChildren(h('div', { class: 'login-area', id: 'preview' },
-        h('h1', { id: 'this-is-you', tabindex: '-1' }, 'This is you, here'),
-        h('p', { class: 'persona-name', id: 'preview-name', translate: 'no' }, name),
-        h('p', { id: 'preview-says' }, 'You need no account. Nothing is kept yet: when you keep it, a key of your own is made here, and it stays in this browser.'),
-        h('p', { class: 'row-actions' }, button('Keep it', () => begin('never', name), 'big', { id: 'keep-it' }), button('Change the name', () => { renaming.classList.remove('hidden'); field.focus(); field.select() }, 'secondary', { id: 'preview-change' })),
-        renaming,
-        h('p', {}, h('a', { href: '#', id: 'preview-other', onclick: e => { e.preventDefault(); ways() } }, 'I have one already, or want another way'), ' · ', h('a', { href: at('/send/') }, 'I only want to send something'))))
+    const keep = (more = {}) => button('Keep this one', () => begin('never', name), more.id ? 'big' : 'secondary', more), other = file => { ways(); const d = file && box.querySelector('#from-file'); if (d) { d.open = true; d.querySelector('summary').focus() } else box.querySelector('#hello')?.scrollIntoView({ block: 'nearest' }) }, drive = await driveOn(), toDrive = `${HERE_LANG}/login/drive/`
+    // the drawing that Dinis Cruz approved on 29 December 2026 (#865), with words that are true before anything is kept
+    box.replaceChildren(h('div', { class: 'login-area me', id: 'preview' },
+        h('div', { class: 'login-stage me-top' }, h('div', { class: 'me-who' }, h('span', { class: 'me-mark', 'aria-hidden': 'true', translate: 'no' }, letters(name)), h('div', {},
+            h('h1', { id: 'this-is-you', tabindex: '-1' }, 'This is you, here'),
+            h('p', { class: 'me-name', id: 'preview-name', translate: 'no' }, name),
+            h('p', { id: 'preview-says' }, 'You need no account. Nothing is kept yet: when you keep it, a key of your own is made here, and it stays in this browser.'),
+            h('p', { class: 'row-actions' }, keep({ id: 'keep-it' }), button('Change the name', () => { renaming.classList.remove('hidden'); field.focus(); field.select() }, 'secondary', { id: 'preview-change' })),
+            renaming)),
+        h('div', { class: 'me-key' }, h('span', { class: 'login-icon' }, icon('key')), h('div', {}, h('h2', {}, 'Your public key'), h('p', {}, 'You give it to somebody, and they can write to you alone. It is made when you keep this.')))),
+        h('h2', { id: 'me-where' }, 'Where is it kept?'),
+        h('div', { class: 'me-two' },
+            h('section', { 'aria-labelledby': 'me-browser' }, h('div', { class: 'me-head' }, h('span', { class: 'login-icon' }, icon('browser')), h('div', {}, h('h3', { id: 'me-browser' }, 'In this browser'), h('p', {}, 'Only on this device'))),
+                h('ul', {}, h('li', { class: 'care' }, 'Clearing this browser loses it, for good.'), h('li', {}, 'You can take it with you as a file, at any time.')), h('p', { class: 'row-actions' }, keep())),
+            h('section', { 'aria-labelledby': 'me-drive' }, h('div', { class: 'me-head' }, h('span', { class: 'login-icon' }, driveLogo()), h('div', {}, h('h3', { id: 'me-drive' }, 'In your Google Drive'), h('p', {}, 'On every device where you sign in'))),
+                h('ul', {}, h('li', {}, 'No new account and no new password.'), h('li', { class: 'care' }, 'The file has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.')),
+                h('div', { class: 'me-go' }, drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google' }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/google-drive/` }, 'Why Google Drive?')))),
+        h('section', { class: 'me-have', 'aria-labelledby': 'me-have' }, h('div', {}, h('h2', { id: 'me-have' }, 'I have one already'), h('p', {}, 'From another browser or device.')),
+            h('p', { class: 'row-actions' }, button('From a file', () => other(true), 'secondary', { id: 'preview-file' }), drive && h('a', { class: 'btn secondary', href: toDrive, id: 'preview-drive' }, 'From Google Drive'), button('Another way', () => other(false), 'secondary', { id: 'preview-other' }))),
+        h('section', { class: 'me-know', 'aria-labelledby': 'me-know' }, h('div', {}, h('h2', { id: 'me-know' }, 'Good to know'), h('ul', {}, h('li', {}, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'), h('li', {}, 'Whoever has the file of your persona is you: they can read what was sent to you and sign as you.'))),
+            h('p', {}, h('a', { class: 'btn secondary', href: at('/send/') }, 'I only want to send something')))))
     box.querySelector('#this-is-you').focus()
 }
 
@@ -251,5 +265,5 @@ const gone = endedBefore(), swept = sweptBefore()
 const fresh = new URLSearchParams(location.search).get('new')          // "A new persona" (?new) or "Bring one in from a file" (?new=file) in the menu of the bar (#665): the ways in, also with a persona in this tab
 if (fresh !== null) { history.replaceState(null, '', location.pathname); ways(); const d = fresh === 'file' && box.querySelector('details[id="from-file"]'); if (d) { d.open = true; d.querySelector('summary')?.focus() } }
 else if (current()) await area()
-else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await preview()          // opening the page of the persona is a first act: a browser with nothing of Send gets its persona here at once (#843)
+else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await preview()          // a browser with nothing of Send sees here who it would be; it is kept only at a press (#843)
 else ways(swept === 'gone' ? 'This tab\'s persona was removed in another page of it, so this page stopped. What was made in it is gone.' : swept ? 'This tab\'s persona was removed after 14 days unused. What was made in it is gone.' : gone ? `A persona of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

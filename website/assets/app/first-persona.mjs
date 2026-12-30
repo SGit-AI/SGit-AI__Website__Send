@@ -37,7 +37,7 @@ export async function nothingBefore(win = globalThis) {
 let made = null, kept = false, line = null
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
-    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Change the name', close: 'Close' },
+    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
@@ -48,11 +48,15 @@ export async function offer({ loadApi } = {}) {
     const [{ makeInMemory }, api] = await Promise.all([import('./persona-keys.mjs'), loadApi ? { loadApi } : import('./api.js')])
     made = await makeInMemory(await api.loadApi(), { name })
     if (!mayOffer()) { made = null; return null }          // another tab kept one while the keys were made
+    await dressed(); if (!mayOffer()) { made = null; return null }
     show()
     globalThis.sendFirst = { pending: true, keep, name: () => made?.name }
     addEventListener('storage', e => { if (!kept && (e.key === ACCOUNTS || e.key === HERE)) { made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false } })          // kept in another tab: that one is ours now
     return made.name
 }
+
+/** Its look comes with it, and nobody else waits for that (cl-1.send.design). */
+const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/first-line.css', onload: ok, onerror: ok })) })
 
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
@@ -63,7 +67,7 @@ function show() {
     words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line
     change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // the page of the persona: it shows who one would be, and keeps it at a press there
     x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', hide)          // closed for this page; it stores nothing
-    p.append(words, ' ', change, ' ', x); document.querySelector('nav.site').after(p); line = p
+    p.append(words, ' ', change, ' ', x); if (matchMedia('(max-width: 760px)').matches) document.body.append(p); else document.querySelector('nav.site').after(p); line = p          // on a phone at the lower edge of the window, which nothing inside of the header can reach (site.css)
 }
 function hide() { line?.remove(); line = null }
 
