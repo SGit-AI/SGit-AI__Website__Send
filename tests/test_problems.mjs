@@ -161,14 +161,16 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await told(page, '#no-key', 'This file is encrypted for one person, and their key is not in this browser.', 'other-key'); await told(page, '#unlock', 'Bring my key back', 'other-key', false)
     })
     test('checking a download needs no detour through stopping a file (#222)', async () => {
+        const pt = Object.assign({}, ...await Promise.all(['problems-both', 'problems-you'].map(async f => JSON.parse(await readFile(path.join(WWW, `../website/lang/pt/${f}.json`), 'utf8')))))
         for (const prefix of ['', '/pt']) {
             const doc = prefix ? await readFile(path.join(WWW, 'pt/learn/problems/index.html'), 'utf8') : html
             const section = doc.split('<h3 id="opened">')[1].split(/<h[23] /)[0]
             assert.ok(section.includes(`href="${prefix}/sent/"`))
             assert.ok(!section.includes('href="#wrong-person"'))
-            for (const words of prefix
-                ? ['Ver se ainda funcionam', 'quem leu o ficheiro', 'podes não ver o total']
-                : ['Check if they still work', 'who read the file', 'you may see no count']) assert.ok(section.includes(words), words)
+            const text = section.replace(/<[^>]+>/g, '').replaceAll('&quot;', '"').replaceAll('&#x27;', "'")          // no Portuguese stands in a test: it comes from the files of the translation
+            for (const en of ['Press "Check if they still work". For a working link, "Nobody opened it yet" means zero downloads. A download cannot tell you who read the file.', 'If the link has ended, you may see no count. Ask the recipient to confirm they read the file.']) {
+                const words = prefix ? pt[en] : en; assert.ok(words && text.includes(words), words ?? `no translation: ${en}`)
+            }
         }
     })
     test('the questions of a new visitor (#951): "Not signed", my name on the card, a persona, from one browser to another: each step of the page is there, with its words, and the persona opens in the other browser what was encrypted for it', { timeout: 240000 }, async () => {
