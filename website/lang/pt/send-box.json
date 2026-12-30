@@ -53,7 +53,7 @@
  "They make it once, in their own browser, and the page gives them a picture for you: their public key. Send them this:": "Essa pessoa faz a chave uma vez, no navegador dela, e a página dá-lhe uma imagem para ti: a chave pública. Envia-lhe isto:",
  "This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.": "Esta caixa precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página outra vez.",
  "Through Send": "Pelo Send",
- "To send a file you need an access key.": "Para enviar um ficheiro precisas de uma chave de acesso.",
+ "To send a file via the Send server, you need an access key.": "Para enviar um ficheiro pelo servidor do Send, precisas de uma chave de acesso.",
  "Two pictures, for two different chats": "Duas imagens, para duas conversas diferentes",
  "Type or paste a password": "Escreve ou cola uma palavra-passe",
  "Use this key": "Usar esta chave",

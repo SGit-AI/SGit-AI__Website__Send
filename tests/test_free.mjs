@@ -78,11 +78,11 @@ async function nowhere(v) {
 }
 
 describe('with no free key in the data', { concurrency: 2 }, () => {
-    test('it is off: no line, no request, and to send a file you need an access key', async () => {
+    test('it is off: no line, no request, and sending via the Send server requires an access key', async () => {
         const v = await visitor({ site: 'off' }), { page } = v; await toSend(page)
         assert.equal(await page.locator('#free-note').count(), 0); assert.ok(!await page.isVisible('#token-notice'), 'the key is asked for after the file (#385)')
         await page.setInputFiles('#file', plan); await viaSend(page); assert.match(await page.innerText('#token-notice'),      // with no key Google is chosen; through our server a key is asked for (#385)
-             /^To send a file you need an access key\.\s+I have a key\s+Share a secret instead/); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#goes'), /^To send a file you need an access key\. Put it in Settings$/); assert.equal(await page.inputValue('#expires'), '7')
+             /^To send a file via the Send server, you need an access key\.\s+I have a key\s+Share a secret instead/); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#goes'), /^To send a file via the Send server, you need an access key\. Put it in Settings$/); assert.equal(await page.inputValue('#expires'), '7')
         await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); await page.waitForFunction(() => /files\.zip/.test(document.querySelector('#picked').textContent)); assert.ok(await page.isChecked('input[name=where][value=transfer]')); assert.ok(await page.isDisabled('#go'))
         await page.waitForTimeout(300); assert.deepEqual(v.asked, []); assert.deepEqual(v.faults, [])
         assert.match(await file('off', 'assets/app/free.js'), /export const FREE = null\n$/)

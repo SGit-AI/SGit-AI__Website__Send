@@ -1,0 +1,96 @@
+/* app/signed.js, with its comments: website/assets/app/signed.js of github.com/SGit-AI/SGit-AI__Website__Send */
+import { contacts, myKeys } from './keystore.js'
+
+export const TEMPLATE = 'signed'
+const enc = s => new TextEncoder().encode(s)
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+const card = () => import('../secret/key-card.mjs')
+export function cutName(name, most = 255) { let s = String(name ?? ''); while (enc(s).length > most) s = [...s].slice(0, -1).join(''); return s }
+const mineWithCards = async () => (await myKeys.list()).filter(k => k.signingKey && k.card)
+
+export const cardId = async cardB64 => [...(await (await card()).readCard(fromB64(cardB64))).id].map(x => x.toString(16).padStart(2, '0')).join('')
+async function mineFor(c, write) {
+    const all = await mineWithCards().catch(() => []), ids = await Promise.all(all.map(k => cardId(k.card).catch(() => null)))
+    if (c.mineCard) return { mine: all[ids.indexOf(c.mineCard)] }
+    if (all.length > 1) return { several: all }
+    if (all[0] && write) { c.mineCard = ids[0]; await contacts.put({ ...c }).catch(() => {}) }          // c too: fileRecord puts it again after
+    return { mine: all[0] }
+}
+export async function comparing(r, contact) {
+    const kc = await card(), theirs = await kc.readCard(fromB64(contact.card)), { mine, several } = await mineFor(contact), over = async k => (await kc.pairCompare(await kc.readCard(fromB64(k.card)), theirs)).join(' ')
+    if (theirs.fingerprint !== r.fingerprint) return {}
+    if (several) return { compare: (await Promise.all(several.map(async k => `with your key ${k.fingerprint}: ${await over(k)}`))).join('; '), pair: true }          // one number for each key of mine, and none is picked
+    return mine ? { compare: await over(mine), pair: true } : { compare: theirs.compare }
+}
+const gone = name => `The key that you swapped with ${name} is not in this browser any more. So it goes out without your signature. Swap keys with them again to sign it.`
+const unsure = (n, name) => `You have ${n} keys, and this browser does not know which one you swapped with ${name}. So it goes out without your signature. Swap keys with them again to sign it.`
+
+export async function signerFor(send, fingerprint) {
+    const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
+    if (several) return { say: unsure(several.length, c.name) }
+    if (c?.mineCard && !mine) return { say: gone(c.name) }          // the key of the swap was removed here: said, as for several          // send.js says it, and the secret goes unsigned: never a guess
+    if (!c?.card || !mine) return null
+    const kc = await card(), to = await kc.readCard(fromB64(c.card)).catch(() => null), me = await kc.readCard(fromB64(mine.card)).catch(() => null)
+    if (!to || !me) return null
+    return {
+        async wrap(text, template = '') {
+            const now = await contacts.get(fingerprint), { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: enc(`${template}\n${text}`), purpose: 'secret', echo: now?.echo ? fromB64(now.echo) : null })
+            if (now) contacts.put({ ...now, expect: b64(ask) }).catch(() => {})          // the number that their next message gives back
+            return { text: `${b64(bytes)}\n${template}\n${text}`, template: TEMPLATE }
+        },
+    }
+}
+
+export async function fileRecord(send, fingerprint, { stored, name, kind }) {
+    const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
+    if (several) throw Object.assign(new Error(unsure(several.length, c.name)), { code: 'EUNSIGNED' })
+    if (c?.mineCard && !mine) throw Object.assign(new Error(gone(c.name)), { code: 'EUNSIGNED' })          // hand-over.js says that it goes without your signature
+    if (!c?.card || !mine) return null
+    const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
+    const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: cutName(name, 255), kind: cutName(kind, 100), echo: c.echo ? fromB64(c.echo) : null })
+    await contacts.put({ ...c, expect: b64(ask) }).catch(() => {})
+    return b64(bytes)
+}
+export async function checkFile(send, record, { stored, name }) {
+    const kc = await card(); let bytes; try { bytes = fromB64(record) } catch { return { state: 'bad', problem: kc.SAY.record } }
+    const s = await verify(send, bytes, stored, 'file')
+    if (s.state !== 'bad' && s.state !== 'unknown' && s.got.name !== cutName(name, 255)) return { state: 'bad', problem: 'The name of this file is not the one that was signed.' }
+    return s
+}
+async function verify(send, bytes, content, purpose) {
+    const kc = await card(); if (bytes.length < 22) return { state: 'bad', problem: kc.SAY.record }
+    const signer = bytes.subarray(6, 22); let from = null, contact = null
+    for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
+    if (!from) return { state: 'unknown' }
+    let got = null, problem = kc.SAY.record
+    for (const k of await mineWithCards().catch(() => [])) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
+    if (!got) return { state: 'bad', problem }
+    const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
+    const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
+    await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
+    const compared = !!contact.compared && contact.comparedCard === [...from.id].map(x => x.toString(16).padStart(2, '0')).join('')          // "compared" belongs to a card: only the card that was compared
+    return { state: compared ? 'compared' : 'named', name: contact.name, contact, together, repeat, odd, got }
+}
+
+export async function unwrap(send, sealedText) {
+    const [record, template = '', ...rest] = sealedText.split('\n'), text = rest.join('\n'), kc = await card()
+    let bytes; try { bytes = fromB64(record) } catch { return { text, template, state: 'bad', problem: kc.SAY.record } }
+    return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`), 'secret') }
+}
+
+export function writeBack(h, send, { state, contact }) {
+    if (state !== 'named' && state !== 'compared') return ''
+    const place = h('div', { class: 'letter-place' }), go = h('button', { type: 'button', class: 'btn secondary', id: 'secret-back' }, `Write back to ${contact.name}`)
+    go.addEventListener('click', () => { go.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place, contact })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, e.message)) }) })
+    return h('div', {}, h('p', { class: 'row-actions' }, go), place)
+}
+export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too
+    const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? 'Signed by a key that is not in your contacts. If you know who it is, swap keys with them again.' : `Not signed. ${s.problem ?? ''}`
+    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
+        s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
+        s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
+        (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
+            s.state === 'compared' ? 'You compared the key with them.' : 'Compare the number beside their name in your contacts with them, on a call or in person, to be sure that it is them.')))
+}

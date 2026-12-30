@@ -186,6 +186,34 @@ describe('home: what you give to the home page, and where it sends you', { concu
             await v.context.close()
         }
     })
+    test('Portuguese examples keep the selected route and language for every reader (#581, #496)', async () => {
+        const v = await open(), { page } = v
+        try {
+            await page.goto(origin + '/pt/')
+            await page.waitForSelector('#x-count b', { timeout: WAIT })
+            const cards = page.locator('#x-small button'), tabs = page.locator('#x-tabs button')
+            const count = await cards.count()
+            assert.equal(count, 9)
+            assert.equal(await tabs.count(), count)
+            const destination = async (id, route, label) => {
+                assert.match(route, /^\/use-cases\/[\w-]+\/$/, label)
+                const expected = '/pt' + route
+                assert.equal(await page.getAttribute(id, 'href'), expected, label)
+                assert.ok(existsSync(path.join(WWW, expected, 'index.html')), expected)
+            }
+            for (let i = 0; i < count; i++) {
+                const card = cards.nth(i), name = await card.getAttribute('data-x')
+                const to = await card.getAttribute('data-to'), one = await card.getAttribute('data-one')
+                await card.click()
+                await destination('#x-how', to, name + ' carousel')
+                await tabs.nth(i).click()
+                for (const who of ['open', 'person', 'several', 'open']) {
+                    await page.locator('#x-who input[value=' + who + ']').check()
+                    await destination('#x-like', who === 'open' ? to : one, name + ' ' + who)
+                }
+            }
+        } finally { await v.context.close() }
+    })
     test('the examples: nine, one at a time, flipped by hand alone; each opens in its place with all its pages; another one at each load, and nothing is kept (#496)', async () => {
         for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
             const v = await open({ viewport }), { page } = v, now = () => page.innerText('#x-count'), whole = s => page.waitForFunction(s => { const i = document.querySelector(s); return i.complete && i.naturalWidth > 100 }, s, { timeout: WAIT }); await page.waitForSelector('#x-count b'); const first = await now(); assert.match(first, /Example [1-9] of 9$/); await page.waitForTimeout(1500); assert.equal(await now(), first, 'nothing moves by itself')

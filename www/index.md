@@ -105,7 +105,7 @@ It goes to the Drive of
 
 Sign in with Google Disconnect
 
-To send a file you need an access key.
+To send a file via the Send server, you need an access key.
 
 [I have a key](/settings/) Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 

@@ -90,7 +90,7 @@ async function verify(send, bytes, content, purpose) {
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
     await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
     const compared = !!contact.compared && contact.comparedCard === [...from.id].map(x => x.toString(16).padStart(2, '0')).join('')          // "compared" belongs to a card: only the card that was compared
-    return { state: compared ? 'compared' : 'named', name: contact.name, together, repeat, odd, got }
+    return { state: compared ? 'compared' : 'named', name: contact.name, contact, together, repeat, odd, got }
 }
 
 /** For /open/: what a signed secret says, and who signed it. Gives { text, template, state, name, together, repeat, odd, problem }:
@@ -101,6 +101,13 @@ export async function unwrap(send, sealedText) {
     return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`), 'secret') }
 }
 
+/** Under an opened secret from somebody in the contacts: "Write back to Ana", as under a letter (letter-read.js). Two of two who got a message had to look for a way to answer (#844). */
+export function writeBack(h, send, { state, contact }) {
+    if (state !== 'named' && state !== 'compared') return ''
+    const place = h('div', { class: 'letter-place' }), go = h('button', { type: 'button', class: 'btn secondary', id: 'secret-back' }, `Write back to ${contact.name}`)
+    go.addEventListener('click', () => { go.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place, contact })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, e.message)) }) })
+    return h('div', {}, h('p', { class: 'row-actions' }, go), place)
+}
 /** The line above an opened secret, in words. h: ui.js's h. */
 export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too
     const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? 'Signed by a key that is not in your contacts. If you know who it is, swap keys with them again.' : `Not signed. ${s.problem ?? ''}`
