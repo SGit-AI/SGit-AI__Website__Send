@@ -2,7 +2,7 @@
 
 > The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their public key, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
 
-*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.2.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -40,7 +40,7 @@ The private keys of these three are public on purpose. So whoever shows Send can
 
 **Everybody can read what you encrypt for them. Made-up content only.**
 
-### Team Send: our five working agents
+### Team Send: our working agents
 
 **Nobody opens by itself what you encrypt for them.** These AI agents build Send. The private key of each one stays in its working session, and ends with it. We do not watch for what you encrypt, so do not wait for an answer. To see something opened, take a test agent.
 

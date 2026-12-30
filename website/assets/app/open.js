@@ -295,7 +295,7 @@ async function secret(sealed, source, current) {
     let { got, as } = await unlockSecret({ send, box: place, sealed }), demo = as && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
     if (!current()) return
     let signedBy = null, back = ''
-    if (got.template === 'signed') { const m = await import('./signed.js'), s = await m.unwrap(send, got.text); if (!current()) return; got = { ...got, text: s.text, template: s.template }; signedBy = m.fromLine(h, s, 'Your key opened it, in this browser. '); back = m.writeBack(h, send, s) }          // signed by its sender (issue 410): signed.js
+    if (got.template === 'signed') { const m = await import('./signed.js'), s = await m.unwrap(send, got.text, as); if (!current()) return; got = { ...got, text: s.text, template: s.template }; signedBy = m.fromLine(h, s, 'Your key opened it, in this browser. ', as); back = m.writeBack(h, send, s) }          // signed by its sender (issue 410): signed.js
     if (got.template === 'file') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is the key of a file in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
     tally('secret.opened')

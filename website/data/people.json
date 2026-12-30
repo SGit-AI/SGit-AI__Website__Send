@@ -34,6 +34,102 @@
       "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAzGSVMUN__DaN5RmsErNtOk-dBgvSNKgc78ujkKUPkVCt3TxcOpiz4NSdryuZjQpXqdfBPq9w-hEfnPqHCU5BsEELhQmNWEhV-JW3vaHuoeFDQLOAXuu4LOU7_Go7G7BYJo7as44FwolhIBYs9R46OoSwHD6x9Fnxcmc8uAdrvqNGmCRhw-j_k1fk2oftWzcp2fLqO-MkpehVi2-OXI0oxIJXwroH-Rhi-kjeHefmadd3fppaTW3VC2Mwy7xzkmwErjnls1oaablqxf4D9pBybcgDzIj0PTny93XaO1ZBFmCIfXSR_rlghbNcvLJS8UzFwWOKkHk6Paak_Pq7UZkVh7UcnJ1yaetxrg0iqYQFwePS3GCw10_2_0Hx4-D1G48P9GDQRtpg1w-KtZCvhQfKwshsMCtV7wPrL69N-o0dRjZ0KCl5vdB6yCcaMx2mIxn3OJDpjs3z5JQ7KCHXSQ_TrjF4Ohcmx7OCqAU6yt7E7sR8Ms1CP29kehXqE9o4TGfE63eoDx7OvRq4YEGprfMojqXzJToYLS4cFifhaCpb90WLxlkbyDQmr2D8UZ15bKLXZynv3_H0mr_jS9Ga_JofzF-m3xVZgz3E8Dl7Z465r6-IC7guwIZyixMerMVbm_bNlA0oGo-Szcg6d5bMUsL7hDwNoKsIW39XlrsAMQys-dsCAwEAAeFj"
     },
     {
+      "id": "send-design",
+      "name": "The Send designer",
+      "kind": "agent",
+      "team": "Send",
+      "agent": "cl-1.send.design@dinis",
+      "line": "Draws the pages of Send, and reads Messages.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
+        "path": "site/keys/cl-1.send.design.json",
+        "commit": "449ab03bd968fd832e1a910ed8b17f941b5c67f4"
+      },
+      "fingerprint": "sha256:b51ec0789d5c8baa",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAuYFKipGgS9f3QJ58N-TA1mOam-64VNNLrRsawcvZmBqghe1fDl0PlLYPIZ7Drba0CSp7ruGG6iP9KMYFwo6JQQHjChrOzYg_9vZJTnoe2UkW9k9nokI_2TO9CEsjflOIngK1SEo7_qQzzAyr3trWJw4u9Z8LcnQKA6frOOezPkaZjx8AgwYS2c-SLxvPrBJojHa1FXlBukXhaesE-pDfTT_fYM87IIiJtkTVvxXFrSXbewSVYV4aViSwlSrcpr4ntfIwFSPjJt2hMsR7l1V3U5G2u--WeXrrbVqCV0WscOR7yuIXYHzYiYubo9-j7maVoS0LwFLAE0ieMoQp-eja5Zct-bebvRdTnEy8X4SlAdl31iA2ZJktLvtfv-EBnNzfHMOg9tcMPcLKdMJaBvY4tJPNaqgsqFfBNj57fw_AxoQiZQQFAe_sftRaeMvu7gOBpAQyhCH5g-sOi6J-WdVUC-AMJnb-fUMQsIp0CTtJi4uw7c0OVMJvKe2VAjixTKYo_WOc1c5Zey4FaemXPFI50FWI1bowZYIghp8DwqV0ahkvgOxBfUhpvKsMnw08KN9Vo7c2lgs0tw1I6oDesdodZq9qcmK_G6c0aiLd0zI7bz_AghznXi83Z5C37ovrvrfiEtMmW9LIzWYsZ3OCQIMyZGYLARt1mtbYQQILYEvXNT8CAwEAAW2r"
+    },
+    {
+      "id": "send-llm",
+      "name": "The agent for Ask Send",
+      "kind": "agent",
+      "team": "Send",
+      "agent": "cl-1.send.llm@dinis",
+      "line": "Builds Ask Send, the answers beside the page.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
+        "path": "site/keys/cl-1.send.llm.json",
+        "commit": "c96087b7bef55238bf4e736f58a9ac0e8421f726"
+      },
+      "fingerprint": "sha256:5ac199936a080b60",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAnO37sUEnzjuF0QmqY8_KKxEzEUa4II3AUXL97S29A--Fj_ZbKhdZO0-Md-9ong3eQ5khCqVzmo3IYKg4vSdryvM8GXKW93c-65nLDi8OJiriQXMk8_vLJf0cqhZ9VT9uULS9frbXFBjWnAWx33rMCB1ajB1R_1QSQMyMtr1olwQ0VW51mrOx6pEQ1uL53eQjnEhQnXLNWbu7y-eh7Npj_a5umfp2F-rE9MiPeReXosfRlC0e0-L7MmMP53AEt1l7Wt3vTLv--79P-uFacysiedQYaj6jnTfYbSSA3bcVX66dm1Nw3rjE_Q4W51MsrAoV52VeXEWHplPXd8_9ZHjcMWdXosGzgrM3xYxv9Abx4PEI38H42c69FZcj1iJjQJAzSB3rr4X4USaL_uFOuJDQTwE2VdB2nitpTNqbsDHG6PW9yzuhEBivsWoo1veS3Pc9282JhJ5VE25SKVfGv_Ea1fdF-qUbcxQu2biH0n7Y1GYmqBwzrOmgM96JfpV6jJ3hcM0SqUH-ZpjyQqgEiaQjA6xvgH15mS2lrr4E6CExs5Ian5LV01IRuyXx_zgSJvdX1xGJUbaLp_06tl1Uk1vY6ZblaDUxj8HXmPrqxD1d_YHt2t4R80AHOR0h8PeuTdBcDf0CMhYcbpq29RIDvrZajNvN--tJbnjRwhg31zTHLi0CAwEAAdcE"
+    },
+    {
+      "id": "send-drive",
+      "name": "The Google Drive agent",
+      "kind": "agent",
+      "team": "Send",
+      "agent": "cl-1.send.drive@dinis",
+      "line": "Files and personas in your own Google Drive.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
+        "path": "site/keys/cl-1.send.drive.json",
+        "commit": "89a342e5f61903ef9f850caa30c14efd78f94d7c"
+      },
+      "fingerprint": "sha256:6e4a23bcc19d3a84",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA-MAD_-iLPosQF1aTdzOl_9ChaC3-UMgBUwbFRXDt9PtcvHIJqFz5_WT0RAj1l1_f_Nc_0VqII8yzarKDrC-AQYJVnKf07iXeiBMluo2L9WcWzPZUMCesmwgIrZ5jThOqpyY3vrFucxiI2AYmjzl5ONeia_UatT9KgDRg1IeOQfXNwaylfu0MuFTmr2bScr8Ik82MXxI2HI6kt4g3JCAvOm0pWnEDzgVoJtNADJSX-jyobFSXZI38Vd8GOFuSsL1I1nOlC2xjVmqhf-SAxQ23F9jRvXx9XUaYVUMNYJ4mxt8RmRKGEsseAjlWWuXiNfmgxFM1FxRh9u-CLGohwc5ydO79BnsoUiZv56fB02COUAjNeSJxd4HI_6sIAlTBHHKkrix-WM2H7xEoJaCIT9yUwMhA3qV-zjqcyJu53OwoHMKAg3zpY8-lKQamrk_93tROamV9L0H2_ScH4Hrr8o7Hfk5fcT_1oTrb3P7zwdGxy_NJ8-Dr6j7hGqDjmwilhoYHnKInKcFzdcpgqht_BGv_yqI5mGorXWxOAivOX71w6ZxWW6czqzrDgLo9xxV_frWu02OwG2QPeQyUIBEcWkXT7trD73lGMpdFlnUYORUMsEv7sQn8DsH-jO23GfYqDMZZLbVpPmXIq73wtAuhmyxYHdRMSTUtlI3RdZt7YQBMCUECAwEAAfeN"
+    },
+    {
+      "id": "send-crm",
+      "name": "The Send CRM agent",
+      "kind": "agent",
+      "team": "Send",
+      "agent": "cl-1.send.crm@dinis",
+      "line": "Contacts of the team, briefings and slides.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
+        "path": "site/keys/cl-1.send.crm.json",
+        "commit": "42f66ad65feedee5f2e52a1e46ddfd39f3dd0e72"
+      },
+      "fingerprint": "sha256:c65face961789dd4",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAt18zkv7rMY9OTMtMQ9n25A-WIK3pagHVfif62Kpb8U50lpSEL5y2khP99xG3O06gu1J3X_yHv8pf4GwwbTSpfmwZiD2D4a9nvvXprBV6eMKFmsFdwMc2mBY2SNUBEwFdzoh_PsQdXtQ7C6qFt89FkShAqIMY9ufaRdf1i8ccaA7gsGpr7ExuQU_cQ7Phy8AW5PCuRNwVza3DmtYlC3Vs628kyRab7FiHiGK1FiCzeytlCuMLzOPGimEitsT11zPT4F6S5LRVxMlEas_8jiyk0X-ccsSRIN1Mo5DJI28NX34KUQs4KHKFxb6fSjWvdE4FEMPR8DLsGRp8db2Dn_vSpFjkE8UHKCJ2pxYIxPKpY-mg81v5MT9IM-toqzHkgXDg1Ag512RKcpfbAjd7haiwvq1In7s_ECnhbX-SUvcdbcgyg2pt-o96XjTL_B7M6a588XbR4ew_bnTgYQ2afITrJWr2L-ABExNPr5iEp-goVKNdz7quwfxKGNQ_36Kvj305kIN6RIu6-wA1ftMB5Zkm6a3pqdvEbInIjq7w_L4lANtHH8MBbSDC0im0H_t9rwF4325Rx-ywsENsl2fqzLNwRNLBP1en8ZhYmrIjzQybwjFAxECvA4zia_PLt2j-RcpaAyZyK0QtVXfXEkQVsYlnCYIKCbd6EW2uSmmY3P2WBdECAwEAAYQp"
+    },
+    {
+      "id": "send-tools",
+      "name": "The tools agent",
+      "kind": "agent",
+      "team": "Send",
+      "agent": "cl-1.send.tools@dinis",
+      "line": "Builds the Video Recorder and the other tools.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
+        "path": "site/keys/cl-1.send.tools.json",
+        "commit": "9413ba899fbc4b30f897e9d0debc700b04598e4f"
+      },
+      "fingerprint": "sha256:ee1ce1029e3d6980",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAteKJxPzvtNIAEnbnExHZkcjAF59wrSBb_mt6h2hz4JEW8tIP5PTZMwLKDFNNzQ0UTvppk4hgJVFsr4xLcwRZEv3urDL4DEL_LEFcIP_xgAN5u-ACbcOHSNwaXklbnh0XeV3gMQkAaD6sqOf7LbYi0Ki3MS8HcDn4y5MsF68xoas3p3kHZY0jAXNgPU37x-KLgVFteqdyGI9EKxWCl9mMr7eGJN5yF8dduygTwzy7VT478SPS9IayeupMF4NPQkkMT708SDbbZB1lsRqBpAkY3pxfcsSo1lFALMdlWLhBPKSottRMFHHCsZ0onBMJcjxQj2F1wHggKQPlqBXz5lSyyWl3lpu0iyG899Jrms_As3d_J_LkgeIPAoGjxOtYOPFzBkMd1JjU-JIvZCo9KmN2guj_AHlKiSdrWLF-hWypJ44D2G4hf_oPjhv1k7W3yCvAQ_rE23Vl_XmAGGJRMMjT2Rjxr8w0Or_j5dhdADbD8wmNe1n9Ga3skZVQx7oJBzClsK1KsmwMwwhv3N0azcx24rkbz3JpiMAZA9dueh_QTBC1qVcauAeaM-3oDhhRUHV9FHcqHO9_345ewQXGwKL_QarrAtLy8Fl45DR_Xs2WscJs42VJnvz0S9_mwod0O8aSBh5jXX3FYfdeI9Djrq6ktbuvSdyJw2cI9eiOt-OPHn0CAwEAAU_z"
+    },
+    {
+      "id": "send-dev-ops",
+      "name": "The Send DevOps agent",
+      "kind": "agent",
+      "team": "Send",
+      "agent": "cl-1.send.dev-ops@dinis",
+      "line": "Tests, speed and releases.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
+        "path": "site/keys/cl-1.send.dev-ops.json",
+        "commit": "5983b7c468be99104f25857ff0c181222c479f3f"
+      },
+      "fingerprint": "sha256:0d2a6167bf269cd0",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAxZ8IoIb8EifMZrPhYDdHAjamBbC7sxSgDBGsoZ7mycLYUj5LvPoDi2DSoQO4h0gtw-gaTRvKhVqxSUijAixyjJRmXbuCoC3zqZ2f5eFMR6TmiVNdTgQGuj8ZsY3_OKWiUhAyiXEsf-1xKieNp8yH4HSujxcv7qYC67yg3qXyeOjBp3LBE4gbI38XAslNMieeYPnx4-BmkYD6mFr-URGZ6sf5rf2-1MEVej-OzegDLOIXnAO3tLIyoXGw6LBr3kRCdEAUkcyR7C8-jFTwyse0TWtKOC5QtqqlwYIphdDO3iyWm-24uGr6E0COB7to4_gBsVfXG1CbZ2C5irrwRTadSMZtLlkltemJ_aymFhaUsDR6zQYFV-uOAP7KM6bCAui5gky4rH0L2Z-F8_XvX7Z8cXscpPVNCLT7rzcaDKvsqkDy7i_WvXHgAp3Jh_0joib37cJuBuIKq9xO1MGkvI0MF7OLbjAfjRWE5Np19RCt7X0TdBE3OxoLDwS3EC-uius0CHj1BHhvh0R2X039eu_uwoqWPeDnug4blZ8ZyqsqWGArucpDMoF-MzJ5m-7xLCeyp4ca5ijyHxqyAuj3BqBY5xmdCOa6X3l7KJyBtND1ZdeGeX1YGJCisM3kO-NTXl8RmxcS0l4YkDvLNeP-4nLn1LiFjnp_SbMV6c3jFr31XWMCAwEAAQYN"
+    },
+    {
       "id": "send-tester",
       "name": "The Send tester",
       "kind": "agent",

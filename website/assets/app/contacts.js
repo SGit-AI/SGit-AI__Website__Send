@@ -157,6 +157,7 @@ function offer(r, from, { name: theirs = '', card = null } = {}) {
 
 // ---------- the people and agents that anybody can add ----------
 /** Their public keys came with this page. The same rules as for every other contact, and adding one is not comparing. */
+let addedAt = -1e9          // the second press of a double click falls on "Send something", which stands there then: it is not meant
 function ready(p, all, test) {
     const here = all.find(c => c.fingerprint === p.fingerprint), says = h('div', { class: 'field-says', role: 'alert' })
     const add = async (instead = null, both = false) => {
@@ -172,9 +173,9 @@ function ready(p, all, test) {
             if (e.code === 'ENAME') return field(says, 'error', conflict(e, r, p.name, p.kind === 'person' ? 'We changed nothing. Look at their key on GitHub first, and ask them. You can also keep both.' : 'We changed nothing. An agent gets a new key when it starts again, so look at its key on GitHub first. You can also keep both.', add))
             if (e.code !== 'EKNOWN') return field(says, 'error', errorText(e))                    // added in another tab: then it is here, as they wanted
         }
-        await draw(); $(`[data-ready="${p.fingerprint}"] .btn`)?.focus()
+        addedAt = performance.now(); await draw(); $(`[data-ready="${p.fingerprint}"] .btn`)?.focus()
     }
-    const press = here ? button('Send something', () => sendTo(p.fingerprint), 'secondary', { 'aria-label': `Send something to ${here.name}` })
+    const press = here ? button('Send something', () => { if (performance.now() - addedAt > 500) sendTo(p.fingerprint) }, 'secondary', { 'aria-label': `Send something to ${here.name}` })
         : button('Add to my contacts', () => add(), '', { 'aria-label': `Add to my contacts: ${p.name}` })
     return h('div', { class: 'card', 'data-ready': p.fingerprint }, h('h4', {}, p.name), h('p', { class: 'agent-name' }, test ? 'A test agent' : KIND[p.kind], p.agent && [': ', h('span', { class: 'mono' }, p.agent)]), h('p', {}, p.line),
         h('p', { class: 'kv-line' }, 'Fingerprint: ', h('span', { class: 'mono' }, p.fingerprint)), p.file && h('p', {}, h('a', { href: p.file, 'aria-label': `The key of ${p.name} on GitHub` }, p.kind === 'person' ? 'Their key on GitHub' : 'Its key on GitHub')),

@@ -49,9 +49,9 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
             if (!current()) return
             let signed = null
             if (record) {          // a record that does not fit means that something was changed: the file is not shown
-                const m = await import('./signed.js'), s = await m.checkFile(send, record, { stored: plain ? got.bytes : got.stored, name: got.filename }); if (!current()) return          // plain: signed as it is, inside the seal of its picture (#882)
+                const m = await import('./signed.js'), s = await m.checkFile(send, record, { stored: plain ? got.bytes : got.stored, name: got.filename, as: agent }); if (!current()) return          // plain: signed as it is, inside the seal of its picture (#882)
                 if (s.state === 'bad') throw Object.assign(new Error(`This file is not shown. ${s.problem} Something was changed on its way: ask the sender for it again.`), { code: 'ESIGNED' })
-                signed = m.fromLine(h, s, 'Your key opened it, in this browser. ')
+                signed = m.fromLine(h, s, 'Your key opened it, in this browser. ', agent)
             } else if (unsigned && needsWho) signed = h('div', { id: 'signed-by', 'data-state': 'none', class: 'sg-warn' }, h('p', {}, h('strong', {}, 'Not signed: anybody who has your key card could have made this.')))          // a file inside a picture, for one person: what the page says is what is signed
             const name = plainName(got.filename), look = await lookAt(got.bytes, name, { forOne: needsWho || forPerson }),          // sealed for a person: a zip may hold their words (#844)
                 demo = agent && await import('./as-agent.js')          // the two sides of a demo, only for a test agent

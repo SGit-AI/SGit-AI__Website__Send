@@ -16,7 +16,7 @@ export const PAGES = {
     '/settings/': { ...w('Settings'), holds: true }, '/learn/': w('How it works'), '/learn/security/': w('Security'), '/learn/problems/': w('When something goes wrong'),
     '/learn/google-drive/': w('Google Drive'), '/use/pricing/': w('Prices'), '/use/credit/': w('The number at the top'), '/use/with-your-agent/': w('With your agent'),
     '/answers/': w('Short answers'), '/about/privacy/': { ...w('What this site counts'), one: true }, '/secret/share/': { ...w('A secret as a picture'), closed: true, one: true },
-    '/use-cases/send-a-password/': { ...w('Send a password'), closed: true }, '/tools/photo-data/': { ...w('What a photo says'), closed: true }, '/contacts/': { ...w('Contacts'), closed: true },
+    '/use-cases/ask-for-a-secret/': { ...w('Ask for a secret'), closed: true }, '/use-cases/send-a-password/': { ...w('Send a password'), closed: true }, '/tools/photo-data/': { ...w('What a photo says'), closed: true }, '/contacts/': { ...w('Contacts'), closed: true },
 }
 /** Parts of a page that can be shown, by a name of ours. `at` is for the page alone. */
 export const PLACES = {

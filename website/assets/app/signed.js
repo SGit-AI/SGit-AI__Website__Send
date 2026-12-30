@@ -72,38 +72,41 @@ export async function fileRecord(send, fingerprint, { stored, name, kind }) {
 }
 /** For /open/: a file whose key came with a record. stored: what was downloaded, before it was opened; name: the name inside it, after.
  *  The same answer as unwrap(); 'bad' means that something was changed, and the page does not show the file. */
-export async function checkFile(send, record, { stored, name }) {
+export async function checkFile(send, record, { stored, name, as = null }) {
     const kc = await card(); let bytes; try { bytes = fromB64(record) } catch { return { state: 'bad', problem: kc.SAY.record } }
-    const s = await verify(send, bytes, stored, 'file')
+    const s = await verify(send, bytes, stored, 'file', as)
     if (s.state !== 'bad' && s.state !== 'unknown' && s.got.name !== cutName(name, 255)) return { state: 'bad', problem: 'The name of this file is not the one that was signed.' }
     return s
 }
-async function verify(send, bytes, content, purpose) {
+/** as: the test agent whose key opened it, in a demo (as-agent.js). Then it is for the card of that agent and not for one of mine; with no card of it here, for whom it is cannot be said. */
+async function verify(send, bytes, content, purpose, as = null) {
     const kc = await card(); if (bytes.length < 22) return { state: 'bad', problem: kc.SAY.record }
+    const own = as ? [await contacts.get(as).catch(() => null)].filter(c => c?.card) : await mineWithCards().catch(() => [])
     const signer = bytes.subarray(6, 22); let from = null, contact = null
     for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
+    if (as && !own.length) from = null
     if (!from) {          // a key that is not in the contacts: its signature cannot be checked here, but what it says is for whom and of what is, and a record for another card, or of other content, is refused (security, #882: the same key sealed again to a third person)
-        const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), mine = await Promise.all((await mineWithCards().catch(() => [])).map(k => cardId(k.card).catch(() => null)))
-        if (bytes.length < 70 || !mine.includes(hex(bytes.subarray(22, 38)))) return { state: 'bad', problem: kc.SAY.notForMe }
+        const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), mine = await Promise.all(own.map(k => cardId(k.card).catch(() => null)))
+        if (bytes.length < 70 || !(as && !own.length) && !mine.includes(hex(bytes.subarray(22, 38)))) return { state: 'bad', problem: kc.SAY.notForMe }
         if (hex(bytes.subarray(38, 70)) !== hex(new Uint8Array(await crypto.subtle.digest('SHA-256', content)))) return { state: 'bad', problem: kc.SAY.content }
     }
     if (!from) return { state: 'unknown', short: [...signer.subarray(0, 4)].map(x => x.toString(16).padStart(2, '0')).join('').replace(/^(.{4})/, '$1 ') }          // the start of the card's id, to say which key (security, #882)
     let got = null, problem = kc.SAY.record
-    for (const k of await mineWithCards().catch(() => [])) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
+    for (const k of own) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
     if (!got) return { state: 'bad', problem }
     const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
-    await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
+    if (!as) await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
     const compared = !!contact.compared && contact.comparedCard === [...from.id].map(x => x.toString(16).padStart(2, '0')).join('')          // "compared" belongs to a card: only the card that was compared
     return { state: compared ? 'compared' : 'named', name: contact.name, contact, together, repeat, odd, got }
 }
 
 /** For /open/: what a signed secret says, and who signed it. Gives { text, template, state, name, together, repeat, odd, problem }:
  *  state is 'compared', 'named' (calls themselves, not compared yet), 'unknown' (a key that is not in the contacts) or 'bad'. */
-export async function unwrap(send, sealedText) {
+export async function unwrap(send, sealedText, as = null) {
     const [record, template = '', ...rest] = sealedText.split('\n'), text = rest.join('\n'), kc = await card()
     let bytes; try { bytes = fromB64(record) } catch { return { text, template, state: 'bad', problem: kc.SAY.record } }
-    return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`), 'secret') }
+    return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`), 'secret', as) }
 }
 
 /** Under an opened secret from somebody in the contacts: "Write back to Ana", as under a letter (letter-read.js). Two of two who got a message had to look for a way to answer (#844). */
@@ -113,8 +116,9 @@ export function writeBack(h, send, { state, contact }) {
     go.addEventListener('click', () => { go.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place, contact })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, e.message)) }) })
     return h('div', {}, h('p', { class: 'row-actions' }, go), place)
 }
-/** The line above an opened secret, in words. h: ui.js's h. */
-export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too
+/** The line above an opened secret, in words. h: ui.js's h. as: opened by a test agent, in a demo: mostly by whoever made it, so that their own key is no contact says nothing. */
+export function fromLine(h, s, opened = '', as = null) {          // opened: how it was opened, which goes under "What this means" too
+    if (as && s.state === 'unknown') return null
     const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
     return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),

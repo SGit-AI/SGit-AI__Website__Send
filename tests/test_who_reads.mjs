@@ -28,3 +28,9 @@ test('no page tells somebody to say six words for what they send: old pictures w
     for (const f of files) assert.doesNotMatch(read(f), /say the (words that open it|passphrase)|the words that open it on a call|A file inside a picture asks for six words/i, f)
 })
 function words() { const dir = path.join(import.meta.dirname, '../website/lang/pt'); return readdirSync(dir).filter(f => f.endsWith('.json')).flatMap(f => Object.entries(JSON.parse(readFileSync(path.join(dir, f), 'utf8')))) }
+test('the drawings of a picture for one key say that only their key opens it, and none says "whoever has this" (Issues__Send #950)', () => {
+    for (const page of ['use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'use-cases/brief-a-board']) for (const lang of ['', 'pt/']) {
+        const f = `${lang}${page}/index.html`, html = read(f); assert.ok(!html.includes('Whoever has this can read it.'), `${f}: a drawing says whoever has it can read it`)
+        if (!lang) assert.ok(html.includes('For one person. Only their key opens it.'), `${f}: the drawing says who opens it`)
+    }
+})

@@ -7,7 +7,8 @@ const arrow = (x, y, w = 40) => `<path d="M${x} ${y}h${w}m-10-10l11 10-11 10" fi
 const says = (x, y, w, h, words, size = 17) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${G}"/><g font-weight="800" font-size="${size}" fill="${N}">${words.map((t, i) => `<text x="${x + 16}" y="${y + 28 + i * (size + 8)}">${t}</text>`).join('')}</g>`;
 const paper = (x, y, w, h, small, big) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${P}"/><text x="${x + 16}" y="${y + 28}" font-size="14" fill="#4B5468">${small}</text><text x="${x + 16}" y="${y + 58}" font-size="18" font-weight="800" fill="${N}">${big}</text>`;
 /** The picture, small: the ring in it is the locked secret. */
-const box = (x, y) => card(x + 14, y - 12, -4, .6, BRANDS.send, 'A secret for you');
+const box = (x, y, who) => card(x + 14, y - 12, -4, .6, BRANDS.send, 'A secret for you', who);
+const boxFor = (x, y) => box(x, y, 'For one person. Only their key opens it.');          // a picture for one key says so, as the real one does (Issues__Send #950)
 const cross = (x, y) => `<path d="M${x - 11} ${y - 11}l22 22m0-22l-22 22" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`;
 /** The picture goes to one person. */
 const sent = (l) => step(l, `${card(44, 26, -5, .74, BRANDS.send, 'A secret for you')}${arrow(182, 116, 34)}${person(288, 182, P, 2.4)}`);
@@ -45,15 +46,15 @@ export const STEPS = {
   'send-a-password': (s) => says3(s, only('logins-words', 0), sent, only('logins-words', 3)),
   'for-one-person': (s) => says3(s,
     (l) => step(l, `${person(74, 178, G, 2.3)}${person(290, 178, P, 2.3)}${open(152, 84, 1.3)}${arrow(150, 178, 56)}`),
-    (l) => step(l, `${paper(26, 72, 128, 78, 'Your secret', 'Door 2580')}${arrow(168, 112, 28)}${box(226, 62)}${lock(300, 112, 1.05)}`),
-    (l) => step(l, `${box(128, 34)}${lock(202, 80, 1.05)}${person(64, 180, P, 2.2)}${key(96, 146, .8)}${person(296, 180, '#9DB4BE', 2.2)}${cross(296, 104)}`)),
+    (l) => step(l, `${paper(26, 72, 128, 78, 'Your secret', 'Door 2580')}${arrow(168, 112, 28)}${boxFor(226, 62)}${lock(300, 112, 1.05)}`),
+    (l) => step(l, `${boxFor(128, 34)}${lock(202, 80, 1.05)}${person(64, 180, P, 2.2)}${key(96, 146, .8)}${person(296, 180, '#9DB4BE', 2.2)}${cross(296, 104)}`)),
   'ask-for-a-secret': (s) => says3(s,
     (l) => step(l, `${person(66, 184, P, 2.1)}${key(98, 150, .8)}${says(118, 44, 214, 74, ['Send me the', 'password here.'], 19)}<path fill="${G}" d="M136 112l-26 26 46-22z"/>`),
     only('logins-words', 0),
-    (l) => step(l, `${box(28, 64)}${key(108, 118, 1)}${arrow(178, 108, 22)}${paper(216, 68, 126, 78, 'Only for you', 'Tulip-42')}`)),
+    (l) => step(l, `${boxFor(28, 64)}${key(108, 118, 1)}${arrow(178, 108, 22)}${paper(216, 68, 126, 78, 'Only for you', 'Tulip-42')}`)),
   'brief-a-board': (s) => says3(s,          // four people, one picture each; who carries it cannot read it; two of four can open it
     (l) => step(l, `${[52, 136, 222, 308].map((x, i) => person(x, 186, [G, P, A, '#9DB4BE'][i], 1.7)).join('')}${says(92, 34, 176, 56, ['One truth, four people'], 14)}`),
-    (l) => step(l, `${person(70, 184, '#9DB4BE', 2.2)}${box(128, 40)}${lock(204, 84, 1.05)}${cross(96, 96)}${person(300, 184, P, 2.2)}${key(262, 138, .75)}`),
+    (l) => step(l, `${person(70, 184, '#9DB4BE', 2.2)}${boxFor(128, 40)}${lock(204, 84, 1.05)}${cross(96, 96)}${person(300, 184, P, 2.2)}${key(262, 138, .75)}`),
     (l) => step(l, `<rect x="86" y="24" width="188" height="118" rx="10" fill="#0B2836" stroke="${P}" stroke-width="4"/>${cells(112, 44, 8, 8, 14, 8, SQ, .1)}${[60, 140, 220, 300].map((x, i) => person(x, 206, i % 2 ? '#9DB4BE' : G, 1.35)).join('')}${lock(160, 62, .95)}`)),
   'send-a-film': (s) => says3(s,
     (l) => step(l, film(96, 44)),
@@ -93,7 +94,7 @@ export const STEPS = {
     (l) => step(l, `${box(24, 70)}${arrow(112, 120, 30)}<rect x="154" y="20" width="128" height="200" rx="18" fill="${N}" stroke="${P}" stroke-width="4"/><rect x="164" y="40" width="108" height="148" rx="6" fill="${P}"/>${wifi(218, 96, .42)}<text x="174" y="128" font-size="11" fill="#4B5468">Harbour-Guest</text><text x="174" y="148" font-size="12" font-weight="800" fill="${N}">Seagull-Tea-7</text><rect x="174" y="158" width="50" height="20" rx="6" fill="${G}"/><text x="182" y="173" font-size="12" font-weight="800" fill="${N}">Copy</text>${person(314, 182, G, 2)}`)),
   'between-agents': (s) => says3(s,
     (l) => step(l, `${bot(290, 128, A, 1.15)}${bot(70, 128, G, 1.15)}${open(154, 58, 1.2)}<path d="M208 142h-54m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
-    (l) => step(l, `${bot(72, 128, G, 1.15)}${arrow(124, 112, 40)}${box(200, 62)}${lock(276, 112, 1.1)}`),
+    (l) => step(l, `${bot(72, 128, G, 1.15)}${arrow(124, 112, 40)}${boxFor(200, 62)}${lock(276, 112, 1.1)}`),
     (l) => step(l, `${bot(78, 128, A, 1.15)}${key(124, 104, .95)}<rect x="206" y="50" width="130" height="116" rx="14" fill="${N}"/><g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#8FEBDC"><text x="222" y="80">log</text><text x="222" y="110" font-weight="700" fill="#fff">opened</text></g><path d="M222 134h70" stroke="#1F6A70" stroke-width="7" stroke-linecap="round"/>`)),
 };
 /** One small drawing for each case on /use-cases/. */
@@ -107,7 +108,7 @@ export const SMALL = {
   'send-a-film': (l) => STEPS['send-a-film'](['', '', ''])[2].replace('A drawing: .', l),
   'send-something-to-read': (l) => STEPS['send-something-to-read'](['', '', ''])[0].replace('A drawing: .', l),
   'send-pictures': (l) => STEPS['send-pictures'](['', '', ''])[2].replace('A drawing: .', l),
-  'between-agents': (l) => step(l, `${bot(70, 128, G, 1.15)}${bot(290, 128, A, 1.15)}${box(128, 52)}${lock(204, 96, 1)}`),
+  'between-agents': (l) => step(l, `${bot(70, 128, G, 1.15)}${bot(290, 128, A, 1.15)}${boxFor(128, 52)}${lock(204, 96, 1)}`),
   'wifi-for-a-guest': (l) => STEPS['wifi-for-a-guest'](['', '', ''])[0].replace('A drawing: .', l),
   'login-for-a-client': only('logins-words', 3),
   'file-for-one-person': (l) => step(l, `${sheet(58, 46, -5, 1.05)}${lock(126, 108, 1.1)}<path d="M184 116h42" stroke="${P}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>${person(284, 172, P, 2.4)}${key(222, 146, .75)}`),

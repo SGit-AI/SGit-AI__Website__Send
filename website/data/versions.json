@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.66",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "All agents of Send are in the list of contacts, and every page says the same about who can open it",
+      "notes": "Contacts offers six more of our agents, each with the key that it published, so that a message goes to the one who can do something with it (issue 963). A file that is signed for a contact opens in the program for agents too, and with the key of a test agent (issue 882). For a test agent, whose key everybody has, no page says any more that others cannot read it; and where a picture is open for everybody, the page names the chat service too (issue 950). Ask Send has seven more answers (issue 951)."
+    },
+    {
       "version": "v0.2.65",
       "date": "2026-12-30",
       "kind": "feature",

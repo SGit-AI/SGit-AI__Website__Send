@@ -23,6 +23,18 @@ const box = $('#feedback'), send = await loadApi(), at = new URLSearchParams(loc
 const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
 const DB = 'feedback', FIRST = 'send.sgit.ai.feedback-sent'
+/** The one who reads, and the lane: this page writes to nobody else. The name is ours, never the one in a picture. key and signs: the whole SHA-256 of the two public keys in site/keys/cl-1.send.design.json of Site__Agent__Conductor; the short form, their first 16 letters, is only for the screen.
+ *  A new key comes with a release; while it changes, the list may hold two. On one line: the tests put a made-up reader in its place (tests/reader.mjs). */
+const READERS = [{ name: 'cl-1.send.design', key: 'sha256:b51ec0789d5c8baad0cc2a9716e83bc5bc76227baa0214a82aa93cf742d45465', signs: 'sha256:b343d4491b820de2ac04863ebb07277976a24edc28ffb73acbe559fbf384079d' }]
+const LANE = { endpoint: 'https://dev.send.sgraph.ai', vault: 'lryfuxhaazw6' }, ONLY = `This page writes only to ${READERS[0].name}`
+/** setup: what read() gave. The reader, by our name for it; with another reader or another lane it throws. */
+const wholeOf = async key => `sha256:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', await crypto.subtle.exportKey('spki', key)))].map(b => b.toString(16).padStart(2, '0')).join('')}`
+async function readerOf({ to, endpoint, vault }) {
+    const key = await wholeOf(to.encryptKey), signs = await wholeOf(to.signKey), r = READERS.find(r => r.key === key && r.signs === signs)
+    if (!r) throw new Error(`${ONLY}, and this picture is for another reader: ${to.fingerprint}. Nothing was kept or changed.`)
+    if (endpoint !== LANE.endpoint || vault !== LANE.vault) throw new U.SetupError('host')
+    return r.name
+}
 
 /** The device's own key for signing, in the account's database: made once, never taken out. */
 function db(name) { return new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(DB); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) }) }
@@ -64,8 +76,8 @@ const keptOf = account => { try { return JSON.parse(account.storage.getItem(U.KE
 
 /** "Set up feedback on this device?": the reader, and one press that also starts an account of this browser when there is none. The key of the reader is folded: nobody can judge it by looking (issue 653). */
 async function offer(setup) {
-    const says = h('p', { class: 'progress', role: 'status', id: 'fb-says' }), was = current() && keptOf(current()), change = !!was && was.to?.fingerprint !== setup.to.fingerprint
-    const yes = button(change ? 'Change it' : 'Set it up', async () => {
+    const says = h('p', { class: 'progress', role: 'status', id: 'fb-says' }), who = await readerOf(setup), was = current() && keptOf(current()), other = !!was && was.to?.fingerprint !== setup.to.fingerprint, change = other || !!was && was.token !== setup.token
+    const yes = button(other ? 'Change it' : change ? 'Use the new picture' : 'Set it up', async () => {
             try {
                 let account = current()
                 if (account && !account.keys) return status(says, 'A persona of this tab cannot keep the key of this device. Start a persona that stays, in the User area, and give the picture again.', 'error')
@@ -75,10 +87,9 @@ async function offer(setup) {
                 write(account)
             } catch (e) { status(says, e.message, 'error') }
         }, change ? 'secondary' : '', { id: 'fb-yes' }), no = button('No', () => { box.replaceChildren(h('p', {}, change ? 'Nothing was changed.' : 'Nothing was kept.')) }, change ? '' : 'secondary', { id: 'fb-no' })
-    // whoever made the picture, in their own words, and never as us: nothing in it can be checked by this page
-    box.replaceChildren(h('h2', {}, change ? `Change it to ${setup.to.label || 'a reader with no name'}?` : 'Set up feedback on this device?'),
-        change ? h('p', { id: 'fb-was' }, 'What you write now goes to ', h('strong', {}, was.to?.label || 'a reader with no name'), ', with the key ', h('code', {}, String(was.to?.fingerprint ?? '')), '.') : '',
-        h('p', { id: 'fb-to' }, 'What you write goes to whoever made this picture. ', setup.to.label ? ['They call themselves ', h('strong', {}, setup.to.label), '. '] : 'They give no name. ', 'We cannot check that. It is encrypted for their key alone: ', h('code', { id: 'fb-key' }, setup.to.fingerprint), '.'),
+    box.replaceChildren(h('h2', {}, other ? `Change it to ${who}?` : change ? 'Use this new picture from now on?' : 'Set up feedback on this device?'),
+        other ? h('p', { id: 'fb-was' }, 'This device is set up for another reader: ', h('strong', {}, was.to?.label || 'a reader with no name'), ', with the key ', h('code', {}, String(was.to?.fingerprint ?? '')), '.') : change ? h('p', { id: 'fb-was' }, 'The reader and the lane stay the same. Only the access to the lane is another one.') : '',
+        h('p', { id: 'fb-to' }, 'What you write goes to ', h('strong', {}, who), ', who reads the messages for this site, and to nobody else. It is encrypted for this key alone: ', h('code', { id: 'fb-key' }, setup.to.fingerprint), '.'),
         h('p', { class: 'row-actions' }, ...change ? [no, ' ', yes] : [yes, ' ', no]), says,
         h('details', { class: 'under' }, h('summary', {}, 'About this'), h('p', {}, current() ? 'It is kept in a persona of this browser.' : 'This starts a persona of this browser, with one press, and keeps it there.')))
     ;(change ? no : yes).focus?.()
@@ -107,10 +118,10 @@ async function memory(account) {
 /** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
 async function fit(file) {
-    if (file.type === 'image/png' && file.size > E.LIMITS.image && await (await import('../secret/photo-data.mjs')).carries(file)) throw new Error('This picture has files in it and is larger than 3 MB, the most that a message takes. Made smaller, it would lose them. Send it on the page Send.')
+    if (file.type === 'image/png' && file.size > E.LIMITS.image && await (await import('../secret/photo-data.mjs')).carries(file)) throw new Error('This picture has files in it and is larger than 1.75 MB, the most that a message takes. Made smaller, it would lose them. Send it on the page Send.')
     if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) { const r = await (await import('../secret/photo-data.mjs')).strip(file).catch(() => null), clean = r?.carries ? file : r && !r.unchanged ? r.removed?.length ? r.blob : file : null; if (clean) return { type: file.type, bytes: new Uint8Array(await clean.arrayBuffer()) } }
     const map = await createImageBitmap(file).catch(() => { throw new Error('This is not a picture that this browser can read.') }), c = document.createElement('canvas')
-    for (const longest of [4000, 2600, 1600]) {
+    for (const longest of [4000, 3200, 2600, 1600]) {
         const k = Math.min(1, longest / Math.max(map.width, map.height)); c.width = Math.round(map.width * k); c.height = Math.round(map.height * k); c.getContext('2d').drawImage(map, 0, 0, c.width, c.height)
         const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .88)); if (b && b.size <= E.LIMITS.image) { map.close(); return { type: b.type, bytes: new Uint8Array(await b.arrayBuffer()) } }
     }
@@ -126,7 +137,7 @@ async function small(image) {
 /** The small copies are kept as text. The policy of this page shows a picture from this site or from an address that this browser made (blob:), and never from text (data:), so each gets such an
  *  address when it is drawn. where: 'log' or 'next'; what was drawn there before gives its addresses back. */
 const made = { log: [], next: [] }
-const fresh = where => { for (const u of made[where]) URL.revokeObjectURL(u); made[where] = [] }
+const fresh = where => { const old = made[where]; made[where] = []; if (old.length) setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 5000) }          // not at once: a large one may still be loading when the next drawing takes its place
 function shownFrom(where, text) { const u = URL.createObjectURL(fromData(text) ?? new Blob()); made[where].push(u); return u }
 
 /** The conversation with the one who reads (issue 654): what one sent, each with what is known of it, and the box to write in. A message is
@@ -136,7 +147,11 @@ const STATE = { sending: 'Sending\u2026', failed: 'Not sent. It is still here', 
 async function write(account) {
     const kept = keptOf(account), me = kept && await signer(account)
     if (!kept || !me) return box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.'))
-    const setup = await U.read(U.text({ ...kept, bundle: { ...kept.to } })), who = setup.to.label || 'A reader with no name', device = await E.signerOf(me.publicKey), mem = await memory(account), store = await pictureStore(account).catch(() => null)          // with no store everything works as before, but a picture is only small
+    let setup, who; try { setup = await U.read(U.text({ ...kept, bundle: { ...kept.to } })); who = await readerOf(setup) } catch (e) {          // a device that was set up for somebody else, or whose set-up was changed
+        const other = kept.to?.fingerprint && !READERS.some(r => r.key.startsWith(kept.to.fingerprint))
+        return box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong', role: 'alert' }, other ? `${ONLY}, and this device is set up for another reader: ${kept.to.fingerprint}. So it sends nothing. Give the picture from ${READERS[0].name} again to change it.` : `What this device keeps to write to ${READERS[0].name} is damaged or was changed, so it sends nothing. Give the picture again.`), h('p', {}, 'What you wrote before is still kept in this browser.'))
+    }
+    const device = await E.signerOf(me.publicKey), mem = await memory(account), store = await pictureStore(account).catch(() => null)          // with no store everything works as before, but a picture is only small
     const text = h('textarea', { id: 'fb-text', rows: '3', maxlength: String(E.LIMITS.text - 2500), placeholder: 'Write, or paste a picture', 'aria-label': 'Your message' }), says = h('p', { class: 'progress', role: 'status', id: 'fb-says' })
     const log = h('div', { id: 'fb-log', class: 'fb-log', role: 'log', 'aria-label': `What you wrote to ${who}`, tabindex: '0' }), whole = new Map(), shown = new Map()          // whole: the pictures of what is not sent yet, in this page only; shown: which details are open
     text.value = mem.has.draft; let soon = 0
@@ -337,6 +352,6 @@ async function write(account) {
 }
 
 const note = drawer ? null : takeNote(['feedback'])          // the drawer shares the notes of this tab with the page beside it: one that is there is for that page
-if (note) { try { offer(await U.read(note.sealed)) } catch (e) { box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong' }, e.message)) } }
+if (note) { try { await offer(await U.read(note.sealed)) } catch (e) { box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong' }, e.message)) } }
 else { const account = current(); if (account) await write(account); else box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.')) }
 if (drawer) tell('fb-ready')
