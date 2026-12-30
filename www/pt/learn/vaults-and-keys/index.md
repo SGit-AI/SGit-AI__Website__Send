@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/vaults-and-keys/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/learn/vaults-and-keys/> · send.sgit.ai v0.2.71*
 
 # Cofres e chaves, send.sgit.ai
 

@@ -85,7 +85,7 @@ def signing_from(text):
 def shown(data):
     """The entries that are on the page, with only what the page needs. One that waits for its key is not among them, and neither is its name."""
     at = lambda p: 'https://github.com/{repository}/blob/{branch}/'.format(**p['published']) + urllib.parse.quote(p['published']['path'])
-    return [{**{k: p[k] for k in ('name', 'kind', 'team', 'agent', 'line', 'fingerprint', 'key', 'card') if k in p}, 'file': at(p)} for p in data['people'] if p['key']]
+    return [{**{k: p[k] for k in ('name', 'kind', 'team', 'agent', 'line', 'fingerprint', 'key', 'card', 'signing') if k in p}, 'file': at(p)} for p in data['people'] if p['key']]
 
 
 def place_wrong(p):

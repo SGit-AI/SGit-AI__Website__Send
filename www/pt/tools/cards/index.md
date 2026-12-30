@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/cards/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/tools/cards/> · send.sgit.ai v0.2.71*
 
 # Fazer um cartão com a tua mensagem dentro, send.sgit.ai
 

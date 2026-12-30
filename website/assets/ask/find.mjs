@@ -31,3 +31,11 @@ function ranking(text, lang) {
 export const find = (text, lang) => ranking(text, lang).map(x => x.hit)
 /** The id of the one ready answer that this question clearly asks for, or null. */
 export const clear = (text, lang) => { const [a, b] = ranking(text, lang); return a?.hit.answer && a.hasTopic && (a.own || a.share >= CLEAR && !(b?.share > a.share / 2)) ? a.hit.answer : null }
+/** The parts of a long page that a question is about, for a model: the beginning, the parts under the headings that fit best, up to `most` letters, in the order of the page, and the names of the others. A page that is not longer than that comes whole. Each part is as it stands; nothing is written anew. */
+export function part(text, asked, lang, { most = 10000 } = {}) {
+    if (text.length <= most) return text
+    const cut = text.split(/^(?=#{2,4} )/m), all = cut.slice(1).map((t, at) => { const end = t.indexOf('\n'), name = t.slice(0, end < 0 ? t.length : end).replace(/^#+ /, '').replace(/\s*\{#[\w-]+\}\s*$/, ''); return { at, t, name, head: words(name, lang), body: words(t, lang) } }), ask = words(asked, lang)
+    const rare = w => Math.log(1 + all.length / (1 + all.filter(p => p.body.some(b => same(w, b))).length)), points = p => ask.reduce((n, w) => n + (p.head.some(h => same(w, h)) ? 2 : p.body.some(b => same(w, b)) ? 1 : 0) * rare(w), 0)
+    let left = most - cut[0].length; const best = all.map(p => ({ ...p, n: points(p) })).filter(p => p.n > 0).sort((a, b) => b.n - a.n).slice(0, 8).filter((p, i) => (left -= p.t.length) >= 0 || i === 0).sort((a, b) => a.at - b.at), rest = all.filter(p => !best.some(b => b.at === p.at))
+    return [cut[0].slice(0, 2500), ...best.map(p => p.t), `[This page has more parts. Ask for it again with other words to read them: ${rest.map(p => p.name).join(' · ')}]`].join('\n\n')
+}

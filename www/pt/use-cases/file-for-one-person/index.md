@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/file-for-one-person/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/use-cases/file-for-one-person/> · send.sgit.ai v0.2.71*
 
 # Enviar um ficheiro que só uma pessoa consegue abrir, com a chave pública dela, send.sgit.ai
 

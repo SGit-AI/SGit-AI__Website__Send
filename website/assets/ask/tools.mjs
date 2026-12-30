@@ -57,7 +57,7 @@ export const TOOLS = [
 ]
 /** What a model may ask for, and no more: these three read. It asks for them at ask.send.sgit.ai, and model.mjs answers. */
 export const MODEL = [
-    TOOLS.find(t => t.name === 'docs.search'), { name: 'docs.page', kind: 'read', input: { page: Object.keys(PAGES) }, leaves: w('the text of this page of ours'), says: w('Read one of our pages') }, TOOLS.find(t => t.name === 'page.look'),
+    TOOLS.find(t => t.name === 'docs.search'), { name: 'docs.page', kind: 'read', input: { page: Object.keys(PAGES), about: 'text' }, leaves: w('the text of this page of ours'), says: w('Read one of our pages') }, TOOLS.find(t => t.name === 'page.look'),
 ]
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k)
 /** Is there no panel on this page? */

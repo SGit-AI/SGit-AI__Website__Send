@@ -5,7 +5,7 @@
  * Nothing of the fields of this page goes there, not even that something is in them: "unsent" is a word of the list. */
 import { ANSWERS } from './answers.mjs'
 import { PAGES, MODEL, mayAsk, may, address } from './tools.mjs'
-import { find } from './find.mjs'
+import { find, part } from './find.mjs'
 const AT = 'https://ask.send.sgit.ai', LONG = 200000
 const SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox'          // another address, so it reads nothing here; the window is for the sign-in
 
@@ -23,7 +23,7 @@ export function openModel({ pane, page, lang, theme, title, run, back, close }) 
         if (!here || !m || typeof m !== 'object') return
         if (m.close) return close(); if (m.back) { end(); return back() } if (!m.call || !Number.isInteger(m.id)) return
         const go = m.call.name === 'page.go' && m.pressed === true, { no } = go ? may(m.call, { page }) : may(m.call, { page, tools: MODEL }); if (no) return say({ id: m.id, no })
-        if (m.call.name === 'docs.page') { const p = m.call.input.page, text = await words(p, lang); return say({ kind: 'page-text', path: p, text }) }
+        if (m.call.name === 'docs.page') { const p = m.call.input.page, text = await words(p, lang); return say({ kind: 'page-text', path: p, text: part(text, m.call.input.about, lang) }) }          // of a long page only the parts that the question is about: it costs less, and less goes out (cl-2.send.conductor, #951, part 9)
         if (m.call.name === 'docs.search') return say({ id: m.id, came: found(m.call.input.words, lang) }); say({ id: m.id, ...run({ name: m.call.name, input: m.call.input, pressed: go, leave: m.leave === true }) })
     }
     frame.addEventListener('load', () => { if (port) { end(); return back() } const c = new MessageChannel(); port = c.port1; port.onmessage = told; frame.contentWindow.postMessage('ask-port', AT, [c.port2]) }); frame.src = `${AT}/`; pane.append(frame)          // a second load means that it went somewhere: it is taken away

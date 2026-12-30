@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/sent/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/sent/> · send.sgit.ai v0.2.71*
 
 # O que enviaste, send.sgit.ai
 
