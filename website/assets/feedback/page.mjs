@@ -170,7 +170,7 @@ async function write(account) {
     const draft = () => { clearTimeout(soon); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
     const chip = h('p', { class: 'fb-for', id: 'fb-for', hidden: true })
     const drawFor = () => { const re = mem.has.re; chip.hidden = !re; chip.replaceChildren(...re ? [h('span', {}, forWords(re)), button('\u2715', () => { mem.save({ re: null }); drawFor(); text.focus() }, 'fb-link', { 'aria-label': `Not for ${re.to}` })] : []) }
-    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) return; if (a.agent) return toAgent(a); if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; draft(); drawFor(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } })
+    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) { if (e.data?.fb === 'about' && 'picture' in e.data) tell({ fb: 'to-agent', state: 'refused', name: '' }); return } if (a.agent) return toAgent(a); if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; draft(); drawFor(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } })
     text.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(draft, 300) }); addEventListener('visibilitychange', () => { if (document.hidden && text.value !== mem.has.draft) draft() })
     text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click() } })
     for (const m of mem.has.sent) if (m.state === 'sending') { m.state = 'failed'; m.why = 'The page was closed while it was on its way.' }
@@ -240,7 +240,7 @@ async function write(account) {
     // ---------- on its way ----------
     async function part(m, words, image) {
         const step = (words, more) => { const s = [words, 0, more]; m.steps.push(s); draw(m.id); return s }, done = (s, more) => { s[1] = Date.now(); if (more) s[2] = more; draw(m.id) }
-        const r = E.record({ on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: words, image, ...m.agent ? { to: m.agent } : {}, ...m.sent || m.agent ? {} : { id: m.id, now: m.at, answers: mem.has.read ? null : await answerKeys(account).then(k => A.publicText(k.publicKey), () => null), choice: m.choice ?? null, reply: m.reply ? A.cleanReply(m.reply) : null } }), first = !account.storage.getItem(FIRST)
+        const r = E.record({ on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: words, image, ...m.agent ? { to: m.agent } : {}, ...m.sent ? {} : m.agent ? { id: m.id, now: m.at } : { id: m.id, now: m.at, answers: mem.has.read ? null : await answerKeys(account).then(k => A.publicText(k.publicKey), () => null), choice: m.choice ?? null, reply: m.reply ? A.cleanReply(m.reply) : null } }), first = !account.storage.getItem(FIRST)
         const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
         const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
         done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
@@ -252,10 +252,11 @@ async function write(account) {
     /** A picture for one of our agents, from the box (#963): one message in the conversation, sent at once, the picture as it came (no fit()). One at a time. */
     let carrying = false
     async function toAgent({ agent, picture }) {
-        if (carrying) return; carrying = true
+        if (carrying) return tell({ fb: 'to-agent', state: 'refused', name: '' }); carrying = true
         try {
             const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, agent, text: `A picture closed for ${agent.name}. Only they can open it.`, thumbs: [await small(picture).catch(() => '')].filter(Boolean), sent: 0, state: 'sending', steps: [] }
             whole.set(m.id, [picture]); if (store) await store.put(`${m.id}-0`, picture).catch(() => {})
+            for (const old of mem.has.sent.slice(MOST_SENT - 1)) store?.drop(old.id)          // as every message: the pictures of those that are no longer kept go
             await mem.save({ sent: [m, ...mem.has.sent] }); await post(m)
             tell({ fb: 'to-agent', state: m.state, name: agent.name })
         } finally { carrying = false }
