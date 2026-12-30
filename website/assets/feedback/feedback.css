@@ -42,6 +42,9 @@
 .fb-pick { background: var(--sg-bg); border: 1px solid var(--sg-control-border); border-radius: 99px; color: var(--sg-text-heading); cursor: pointer; font: inherit; min-height: 34px; padding: 4px 14px; }
 .fb-pick[aria-pressed=true] { background: var(--sg-accent); border-color: var(--sg-accent); color: var(--sg-on-accent); }
 #feedback .fb-write textarea { min-height: 4.6rem; }
+#feedback .fb-for { align-items: center; background: var(--sg-tint); border-left: 4px solid var(--sg-accent); border-radius: 8px; display: flex; gap: 10px; justify-content: space-between; margin: 0 0 10px; overflow-wrap: anywhere; padding: 6px 12px; }
+#feedback .fb-for[hidden] { display: none; }
+#feedback .fb-for .fb-link { min-width: 44px; min-height: 44px; text-decoration: none; }
 #feedback .fb-write .row-actions { align-items: center; margin: 10px 0 0; }
 #feedback .fb-write .fb-pictures:not(:empty) { margin-bottom: 10px; }
 /* in the drawer beside a page: the conversation alone, over the whole height */

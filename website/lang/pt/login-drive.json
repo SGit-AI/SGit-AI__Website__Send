@@ -3,9 +3,11 @@
  "/ Your persona in Google Drive": "/ A tua persona no Google Drive",
  "A key in this persona is already in this browser, in the persona {}. Keep a second copy of it, in a new persona?": "Uma chave desta persona já está neste navegador, na persona {!}. Guardar uma segunda cópia dela, numa nova persona?",
  "A key in this persona is already in this browser, in what it kept outside of a persona. Keep a second copy of it, in a new persona?": "Uma chave desta persona já está neste navegador, no que ele guardava fora de uma persona. Guardar uma segunda cópia dela, numa nova persona?",
+ "A name for a new one": "Um nome para uma nova",
  "Back to your persona": "Voltar à tua persona",
  "Bring it in step now": "Pô-la a par agora",
  "Bringing it in step with your Google Drive…": "A pô-la a par com o teu Google Drive…",
+ "Choose a Google account in the window of Google. If it is closed, press Continue with Google here.": "Escolhe uma conta Google na janela da Google. Se está fechada, carrega aqui em Continuar com o Google.",
  "Delete this persona from your Google Drive? It stays in this browser. Other devices that use it from Drive keep their own copy, and are no longer in step. Copies already synced to a disk, or shared, stay.": "Apagar esta persona do teu Google Drive? Continua neste navegador. Outros aparelhos que a usem a partir do Drive ficam com a sua própria cópia, e deixam de estar a par. As cópias já passadas para um disco, ou partilhadas, ficam.",
  "Delete this persona here and in your Google Drive? Nothing of it can be brought back. Copies already synced to a disk, or shared, stay.": "Apagar esta persona aqui e no teu Google Drive? Nada dela pode voltar. As cópias já passadas para um disco, ou partilhadas, ficam.",
  "Deleted from your Google Drive. It is kept only in this browser now.": "Apagada do teu Google Drive. Agora só está guardada neste navegador.",
@@ -19,6 +21,7 @@
  "Keeping a persona in Google Drive is switched off.": "Guardar uma persona no Google Drive está desligado.",
  "Kept in your Google Drive too. On another device, choose \"Keep it in my Google Drive\" on the first page of your persona.": "Guardada também no teu Google Drive. Noutro aparelho, escolhe \"Guardá-la no meu Google Drive\" na primeira página da tua persona.",
  "Looking in your Google Drive…": "A ver no teu Google Drive…",
+ "Make a new persona": "Fazer uma persona nova",
  "Making your persona…": "A fazer a tua persona…",
  "Nothing was deleted: {}": "Nada foi apagado: {}",
  "One persona in your Google Drive.": "Uma persona no teu Google Drive.",
@@ -44,5 +47,6 @@
  "Your persona in Google Drive": "A tua persona no Google Drive",
  "Your persona in Google Drive was changed on another device in the meantime.": "Entretanto, a tua persona no Google Drive foi mudada noutro aparelho.",
  "Your persona in Google Drive, send.sgit.ai": "A tua persona no Google Drive, send.sgit.ai",
+ "since {}": "desde {}",
  "{} personas in your Google Drive.": "{} personas no teu Google Drive."
 }

@@ -1,13 +1,12 @@
 /* google.js: a locked file in a person's own Google Drive. Sign in, save, share, fetch, take back. No script of Google is loaded, and nothing goes through a server of ours. The one permission
  * is drive.file: the files that Send makes. The token is in this module's memory, and encrypted in this browser until it ends (google-keep.mjs, #658): never in a log or an address. The bytes are locked already: this file knows no key and no file name.
  * It follows our own module, drive.google.tool.sovereignweb.site/api/v0.5.0/drive.mjs, with a small window in place of a redirect, and an upload that carries on. */
-import { GOOGLE } from './google-config.js'
+import { GOOGLE, openGoogle, SCOPE, PATIENCE } from './google-config.js'
+export { SCOPE }
 
-export const SCOPE     = 'https://www.googleapis.com/auth/drive.file'
 export const MAX_BYTES = 100 * 1024 * 1024                    // of the person's file; the envelope and the lock add a little
 const ROOM     = 1024 * 1024                                  // for that little
 const CHUNK    = 8 * 256 * 1024                               // Google wants multiples of 256 KB
-const PATIENCE = 10 * 60 * 1000                               // how long a sign-in may take
 const TRIES    = 8                                            // failures in a row, with no byte saved between them
 const FILE_ID  = /^[A-Za-z0-9_-]{20,80}$/
 
@@ -76,20 +75,19 @@ if (configured() && mayKeep) addEventListener('storage', e => { if (e.newValue &
  * Call it straight from a click: a browser blocks a window that opens later. Google's page can cut the tie between the
  * two windows, so the answer comes over a BroadcastChannel whose name holds the random state: only the page that asked
  * hears it. So a window can look closed while the person still types in it: onClosed is a hint, and the answer still counts.
- * another: Google asks which account.
+ * another: Google asks which account. ahead: the state of a window that the page before opened (google-ahead.mjs): then none opens here, and nobody knows if it is closed.
+ * keep: false when it is not yet known which persona it belongs to (#937): then it is in this page alone, until keepSignIn().
  */
-export function signIn({ onClosed = () => {}, another = false } = {}) {
+export function signIn({ onClosed = () => {}, another = false, ahead = null, keep: keeps = true } = {}) {
     if (!configured()) return Promise.reject(new GoogleError('off', 'Google Drive is not switched on here yet.'))
     if (waiting) waiting(new GoogleError('again', 'A newer sign-in took over.'))
-    const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope: SCOPE, state, ...another && { prompt: 'select_account' } })
-    const win = window.open(`${GOOGLE.signIn}?${ask}`, 'send-google', 'popup,width=520,height=680')
-    if (!win) return Promise.reject(new GoogleError('blocked', 'Your browser blocked the Google window. Allow pop-up windows for this site, then sign in again.'))
+    const { state, win } = ahead ? { state: ahead, win: null } : openGoogle({ another })
+    if (!win && !ahead) return Promise.reject(new GoogleError('blocked', 'Your browser blocked the Google window. Allow pop-up windows for this site, then sign in again.'))
     return new Promise((resolve, reject) => {
         const channel = new BroadcastChannel('send.sgit.ai.google.' + state)
-        const look = setInterval(() => { if (win.closed) { clearInterval(look); onClosed() } }, 700)
+        const look = setInterval(() => { if (win?.closed) { clearInterval(look); onClosed() } }, 700)
         const late = setTimeout(() => end(new GoogleError('late', 'Google did not answer in time. Sign in again.')), PATIENCE)
-        const end = err => { clearInterval(look); clearTimeout(late); channel.close(); waiting = null; if (err) return reject(err); const mine = token; (mayKeep ? keeper().then(k => k.save({ token, ends })) : Promise.resolve(null)).catch(() => null).then(id => { if (token === mine) kept = id; else if (id) store.drop(id); resolve() }) }          // signed out in the meantime: then it is not kept
+        const end = err => { clearInterval(look); clearTimeout(late); channel.close(); waiting = null; if (err) return reject(err); const mine = token; (mayKeep && keeps ? keeper().then(k => k.save({ token, ends })) : Promise.resolve(null)).catch(() => null).then(id => { if (token === mine) kept = id; else if (id) store.drop(id); resolve() }) }          // signed out in the meantime: then it is not kept
         waiting = end
         channel.onmessage = e => {
             const m = e.data || {}
@@ -99,6 +97,9 @@ export function signIn({ onClosed = () => {}, another = false } = {}) {
         }
     })
 }
+
+/** With the persona of this tab, from now on: for a sign-in that began before there was one (#937). */
+export async function keepSignIn() { const mine = live(); if (!mine || !mayKeep) return; const id = await (await keeper()).save({ token, ends }).catch(() => null); if (token === mine) kept = id; else if (id) store.drop(id) }
 
 function keep(m) {
     if (m.error === 'access_denied') fail('denied', 'You did not agree in the Google window, so nothing was sent. You can sign in again.')
@@ -141,16 +142,6 @@ export const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of
 
 // --- the sender's side -----------------------------------------------------------------------------------------------
 
-/** Every file in this Drive that was made with this sign-in, the newest first, all pages of it: { id, name, size, createdTime, shared, appProperties }. drive.file shows only those, and also those of
- *  other sites of ours that share the sign-in: which are of Send is for drive-list.mjs to say (#657). */
-export async function listMine() {
-    const all = []; let page = ''
-    do {
-        const r = await (await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'nextPageToken,files(id,name,size,createdTime,shared,appProperties)', orderBy: 'createdTime desc', pageSize: '1000', ...page && { pageToken: page } }))).json()
-        all.push(...r.files ?? []); page = r.nextPageToken ?? ''
-    } while (page)
-    return all.filter(f => isFileId(f.id))
-}
 /** Who is signed in (issue 385): { name, email, photo }. Drive's about.get needs no more than drive.file. It stays in this module's memory, as the
  *  token does: never in storage, a log or an address. */
 let me = null

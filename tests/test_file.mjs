@@ -129,7 +129,7 @@ if (part('look')) {
         await page.click('#go'); await page.waitForSelector('#send-form[data-sending]'); assert.ok(await page.isVisible('#look img')); assert.match(await page.innerText('#look'), /harbour-at-dusk\.jpg/); assert.equal(await page.innerText('#stage-title'), 'Sending')
         for (const at of ['#go', '#more', '#via-box', '#picked', '#start-again', '#signed-as', '#goes', '#google-what']) assert.ok(await page.isHidden(at), at + ' is out of the way')
         assert.deepEqual(await page.$$eval('#send-form button, #send-form a, #send-form input', all => all.filter(x => x.checkVisibility()).map(x => x.id)), ['send-cancel'], 'one button, and it is Cancel')
-        await card(page); assert.ok(await page.isVisible('#result #look img')); const says = await alt(page); assert.match(says, /A file for you, \d+ KB\. Whoever has this picture can open the file\. .* Open this picture at send\.sgit\.ai\. Encrypted, in the Google Drive of the sender\. It works until the sender takes it back\. Beta\./); assert.ok(!/harbour/.test(says))
+        await card(page); assert.ok(await page.isVisible('#result #look img')); const says = await alt(page); assert.match(says, /A photo for you\. .* 20\d\d\. \d+ KB\. In Google Drive, encrypted\. Anyone with this picture can open it, at send\.sgit\.ai\./); assert.ok(!/harbour/.test(says))
         await page.click('#again'); assert.equal(await page.locator('#look').count(), 0, 'and it goes with the next one'); assert.deepEqual(v.faults, [])
     })
     test('a text as its first lines, a movie as its first image, a folder as its first pictures; and a sign with the kind for everything else, also for a photo that this browser cannot show', async () => {
@@ -215,7 +215,7 @@ if (part('going')) {
             await page.click('#go'); await came; if (step === 'upload') await says(page, '#progress', /^(Sending, [\d.]+ of 3\.0 MB|Almost there)$/); await page.click('#send-cancel'); setTimeout(free, 300); await page.waitForSelector('#send-form:not([data-sending])', { timeout: WAIT }); assert.equal(await page.innerText('#progress'), 'Stopped. Nothing was sent.', step); await v.context.unroute(`**/api/transfers/${step}**`); assert.equal(left(), 0, step); assert.match(await page.innerText('#picked'), /plan\.bin/)
         }
         await v.context.route('**/api/transfers/upload/**', r => r.abort()); await page.click('#go'); await says(page, '#progress', /No connection to the server\. The sending was not finished/); await v.context.unroute('**/api/transfers/upload/**')
-        await page.click('#go'); await card(page); assert.match(await alt(page), /A file for you, 3 MB\..*Encrypted, at Send\. It works until \d/); assert.ok(!v.faults.some(f => /Policy|TypeError/.test(f)), String(v.faults))
+        await page.click('#go'); await card(page); assert.match(await alt(page), /A file for you\..* 3 MB\. At Send, encrypted\. It works until \d/); assert.ok(!v.faults.some(f => /Policy|TypeError/.test(f)), String(v.faults))
     })
 }
 if (part('ways')) {

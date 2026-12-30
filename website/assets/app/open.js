@@ -9,8 +9,6 @@ import { parseGoogleLink } from './google.js'
 import { openFile } from './open-file.js'
 import { isPicture, inPicture, ask, about } from './picture.js'
 import { unread } from './picture-wrong.js'
-import { earn } from './badge-keep.js'
-import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
 import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
 import { given as inside, filesIn, fromData, mayHold, ADDRESS_SAYS } from '../secret/given.mjs'
@@ -44,9 +42,10 @@ async function showGiven(file) {
     const k = Math.min(1, 900 / picture.width); given.width = Math.round(picture.width * k); given.height = Math.round(picture.height * k)
     given.getContext('2d').drawImage(picture, 0, 0, given.width, given.height); picture.close(); given.hidden = another.hidden = false; el.form.classList.add('o-has')
 }
-const newBadges = quietLine(el.box)
+const badgeLine = h('p', { class: 'badge-line', role: 'status' }); el.box.after(badgeLine)          // there and empty from the start, for a screen reader; the badges come only when one is earned (as on /send/)
+const newBadges = ids => ids?.length ? import('./badge-shelf.js').then(m => m.quietLine(el.box, { line: badgeLine })(ids)) : badgeLine.replaceChildren()
 /** A badge for a file that somebody sent. What this browser sent itself does not count. Never for a secret: there this page says that it keeps nothing. */
-const openedFile = (own, current) => { if (current() && !cfg.ring.list().some(own)) newBadges(earn('opened-one')) }
+const openedFile = (own, current) => { if (current() && !cfg.ring.list().some(own)) import('./badge-keep.js').then(m => newBadges(m.earn('opened-one'))).catch(() => {}) }
 /** What a person means: a link from a chat often has a full stop or a bracket at its end, or words around it. No link of ours ends in such a sign, but for "g.", a link to Google with nothing after it. */
 const tidy = text => { const link = text.replace(/^[^]*#/, '#').split(/\s/)[0].replace(/(?:%[0-9a-f]{2}|[^\w-])+$/i, ''); return link === '#g' ? '#g.' : link }
 let round = 0                                              // a slow answer for an earlier link says nothing any more

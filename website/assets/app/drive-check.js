@@ -2,6 +2,7 @@
  * Send made on another one? It signs in (google.js, the token kept as google-keep.mjs says) and lists them, joined with what this identity sent (drive-list.mjs). It changes nothing in
  * Drive. A name is shown to the person and goes nowhere else. A file that Send did not make is only named, apart. */
 import * as google from './google.js'
+import { listMine } from './google-identity.mjs'
 import { loadApi, settings } from './api.js'
 import { h, status, button, bytesLabel } from './ui.js'
 import { leaveNote } from '../secret/pass-on.mjs'
@@ -33,7 +34,7 @@ async function show(signIn) {
     go.disabled = true; status(says, signIn ? 'Signing in with Google…' : 'Looking in your Drive…')
     try {
         if (signIn) await google.signIn({ onClosed: () => status(says, 'The Google window looks closed. If you closed it, press the button again.') })
-        const files = await google.listMine(), entries = await sent; if (google.isSignedIn()) draw(files, entries)
+        const files = await listMine(), entries = await sent; if (google.isSignedIn()) draw(files, entries)
     } catch (e) { list.replaceChildren(); status(says, e.message, 'error') }
     finally { go.disabled = false }
 }

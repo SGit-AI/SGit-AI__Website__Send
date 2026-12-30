@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.61",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "The picture says what is inside, a message goes along with a file, and a new persona with Google",
+      "notes": "The picture for a file shows what it is, a film or photos or a document, with your name, the day and the size; each comes off with one press, and a title, the time or three stills of a film can be added (issue 935). Words and a file go to one person in one picture, and open together (issue 844). From A new persona, Continue with Google makes a new persona in the account that you choose, and the page says which account it is (issue 937). A Google Drive that is connected is chosen first (issue 936). One's own name in the menu leads to the user area (issue 934), and Messages opens in a small window of its own beside the user area (issue 934). In Admin a question can be answered beside it (issue 228), and the timeline shows every visit on one line, the slow things first (issue 655). The link to the Video Recorder leads to its version 0.2.1 (issue 821)."
+    },
+    {
       "version": "v0.2.60",
       "date": "2026-12-30",
       "kind": "feature",
@@ -16,6 +23,7 @@
     {
       "version": "v0.2.59",
       "date": "2026-12-30",
+      "released": "2026-12-30T11:31Z",
       "kind": "feature",
       "title": "The number at the top: use it for free, and pay if it is worth something to you",
       "notes": "Everybody starts with £5.00, and each thing that is sent takes a little off: a file 5p, a password or a short text 2p (issue 82). Cards, letters, tools and opening what you got are always free. Nothing stops at zero. The page behind the number says what was counted, and one press takes a line off (issue 82). The number is kept in this browser only, and nobody checks it. Paying is not open yet; the page that a payment comes back to is there, and adds £5.00 once for each payment (issue 82). Pages where sending takes something off say Free with a star, and what the star means (issue 82)."
