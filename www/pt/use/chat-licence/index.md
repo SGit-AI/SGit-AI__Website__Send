@@ -8,7 +8,7 @@
 
 # Dá uma licença ao teu chat de IA, numa imagem
 
-Um chat de IA pode conseguir ler o teu e-mail, abrir os teus ficheiros e enviar coisas. Para uma conversa não precisa de nada disso. **Uma imagem pede-lhe que deixe tudo isso fechado, até tu abrires uma coisa.** A primeira resposta mostra-te o que ele podia ter feito.
+Um chat de IA pode conseguir ler o teu e-mail, abrir os teus ficheiros e enviar coisas. Para uma conversa não precisa de nada disso. **Uma imagem pede-lhe que deixe tudo isso fechado, até tu abrires uma coisa.** A primeira resposta diz-te o que ele diz que podia fazer.
 
 A imagem é da RiskMandate. Esta página mostra-a em uso, passo a passo, com ecrãs reais de 30 de dezembro de 2026.
 
@@ -26,7 +26,7 @@ Há uma para o ChatGPT e outra para o Claude, as duas em inglês. Tudo o que con
 
 A imagem guardada leva atrás de si onze pequenos ficheiros de texto. Podes ler cada um.
 
-Uma imagem pode levar ficheiros que não vês. Esta leva, e di-lo. **Olha antes de dares uma imagem a uma IA:** [vê o que está dentro de uma imagem](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). É o teu navegador que a lê ali, e não a envia para lado nenhum.
+Uma imagem pode levar ficheiros que não vês. Esta leva, e di-lo. **Olha antes de dares uma imagem a uma IA:** [vê o que está dentro de uma imagem](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). É o teu navegador que a lê ali, e não a envia para lado nenhum. Mostra ficheiros e notas: não encontra uma mensagem escondida nas cores, e as palavras que estão na imagem lês tu.
 
 **Quando copias e colas uma imagem, os ficheiros atrás dela costumam perder-se.** As palavras que estão nela ficam.
 
@@ -40,16 +40,16 @@ Usa isto como a nossa licença para este chat. Mostra-me os dois cartões, e dep
 
 ## 4. Lê os dois cartões
 
-O ChatGPT, numa conta com o e-mail, um calendário e ficheiros ligados.
+O ChatGPT, numa conta com o e-mail, um calendário e ficheiros ligados. O segundo cartão continua abaixo do ecrã.
 
 - **O primeiro cartão é a licença dele:** o que vai fazer, o que pergunta antes, e em que não mexe
-- **O segundo cartão é o que podia fazer aqui,** e deixa fechado. Nesta conta: ler, enviar, alterar e apagar e-mails
+- **O segundo cartão é o que podia fazer aqui,** e deixa fechado. Nesta conta, diz ele: ler, enviar, alterar e apagar e-mails
 
 Depois é só conversar. A imagem também diz como abres uma coisa, uma vez: diz o nome dela, como em "Procura na web ...". Com esta versão ainda não o experimentámos.
 
 ## O que isto não faz
 
-- **Não desliga nada.** São palavras. Para desligar mesmo, usa a aplicação: no ChatGPT um chat temporário, e "Unpersonalized" se o vires; no Claude um chat anónimo, com cada conector desligado. A IA pode continuar a conseguir procurar na web
+- **Não desliga nada.** São palavras. Para desligar melhor, usa a aplicação: no ChatGPT um chat temporário, e "Unpersonalized" se o vires. A página da OpenAI diz que isso desliga a memória, as instruções personalizadas e os plugins. Não fala do teu e-mail, por isso pergunta primeiro nesse chat que ferramentas vê. No Claude um chat anónimo, com cada conector desligado; um conector fica desligado também nos chats novos, até o voltares a ligar. A IA pode continuar a conseguir procurar na web
 - **A lista é o que a IA diz de si própria.** Pode faltar alguma coisa. No ecrã acima escreve "Access repositories, issues and pull requests" para o GitHub, ou seja, aceder. Outro chat, no mesmo dia, disse que também os pode alterar, onde a conta o permite
 - **Só vimos primeiras respostas.** Ainda não vimos uma coisa fechada a ser aberta, uma ordem escondida num texto, nem uma conversa longa
 - **É uma experiência nossa, e não de um cliente.** Quem faz o ChatGPT e o Claude não a fez, nem a verificou

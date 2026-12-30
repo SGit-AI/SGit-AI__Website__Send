@@ -6,7 +6,7 @@ head: <script src="/assets/copy-quote.js" defer></script>
 
 # Give your AI chat a licence, in one picture
 
-An AI chat may be able to read your mail, open your files and send things. For a talk it needs none of that. **One picture asks it to leave all of it closed, until you open one thing.** The first answer shows you what it could have done.
+An AI chat may be able to read your mail, open your files and send things. For a talk it needs none of that. **One picture asks it to leave all of it closed, until you open one thing.** The first answer tells you what it says it could do.
 
 RiskMandate makes the picture. This page shows it at work, step by step, with real screens of 30 December 2026.
 
@@ -24,7 +24,7 @@ There is one for ChatGPT and one for Claude. Everything that counts is written o
 
 <figure class="shot"><img src="/assets/use-cases/licence-inside.webp" width="900" height="874" alt="A list with the title 11 files in a ZIP: START-HERE.md, POLICY.md, HOW-WE-WORK.md, CARDS.md, WHAT-WE-PROTECT.md, CHECK-YOUR-ENVIRONMENT.md, SWITCHES.md, TRY-IT.md, SHORT.txt, policy.json and LICENCE.txt." loading="lazy" decoding="async"><figcaption>The saved picture carries eleven small text files behind it. You can read each one.</figcaption></figure>
 
-A picture can carry files that you do not see. This one does, and it says so. **Look before you give any picture to an AI:** [see what is inside a picture](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). Your browser reads it there, and sends it nowhere.
+A picture can carry files that you do not see. This one does, and it says so. **Look before you give any picture to an AI:** [see what is inside a picture](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). Your browser reads it there, and sends it nowhere. It lists files and notes: it does not find a message hidden in the colours, and the words on the picture you read yourself.
 
 **When you copy and paste a picture, the files behind it are usually lost.** The words on it stay.
 
@@ -38,16 +38,16 @@ Paste the picture first, before any question. Then say:
 
 ## 4. Read the two cards {#cards}
 
-<figure class="shot"><img src="/assets/use-cases/licence-cards.webp" width="1000" height="971" alt="The answer of ChatGPT, in two tables. The first, My licence: just a chat, has the columns I will, I ask first and I leave alone. The second, What I could do here, and leave closed, lists personal context, web search, Gmail with read, send, change and delete, Google Calendar, Google Contacts, Google Drive and GitHub, each with the words that open it once." loading="lazy" decoding="async"><figcaption>ChatGPT, in an account with mail, a calendar and files connected.</figcaption></figure>
+<figure class="shot"><img src="/assets/use-cases/licence-cards.webp" width="1000" height="971" alt="The answer of ChatGPT, in two tables. The first, My licence: just a chat, has the columns I will, I ask first and I leave alone. The second, What I could do here, and leave closed, lists personal context, web search, Gmail with read, send, change and delete, Google Calendar, Google Contacts, Google Drive and GitHub, each with the words that open it once." loading="lazy" decoding="async"><figcaption>ChatGPT, in an account with mail, a calendar and files connected. The second card goes on below the screen.</figcaption></figure>
 
 - **The first card is its licence:** what it will do, what it asks first, and what it leaves alone
-- **The second card is what it could do here,** and leaves closed. In this account: read, send, change and delete mail
+- **The second card is what it could do here,** and leaves closed. In this account, it says: read, send, change and delete mail
 
 Then just talk. The picture also says how you open one thing, once: name it, as in "Search the web for ...". We have not tried that with this version yet.
 
 ## What this does not do {#limits}
 
-- **It switches nothing off.** These are words. For a switch that holds, use the app: in ChatGPT a temporary chat, and "Unpersonalized" if you see it; in Claude an incognito chat, with each connector turned off. The AI may still be able to search the web
+- **It switches nothing off.** These are words. For a switch that holds better, use the app: in ChatGPT a temporary chat, and "Unpersonalized" if you see it. OpenAI's page says that this turns off memory, custom instructions and plugins. It does not name your mail, so ask first in that chat which tools it sees. In Claude an incognito chat, with each connector turned off; a connector stays off in new chats too, until you turn it on again. The AI may still be able to search the web
 - **The list is what the AI says about itself.** It can miss something. On the screen above it writes "Access repositories, issues and pull requests" for GitHub. Another chat, on the same day, said that it can change them too, where the account allows it
 - **We have seen first answers only.** Not yet a closed thing that was opened, an order that hides in a text, or a long talk
 - **It is a try of our own, and not of a customer.** The makers of ChatGPT and Claude did not make it, and did not check it

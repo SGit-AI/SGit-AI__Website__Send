@@ -134,6 +134,7 @@
   {"file": "secret", "part": "reading", "where": "/use-cases/send-a-password/", "seconds": 22},
   {"file": "secret", "part": "back", "where": "/use-cases/send-a-password/", "seconds": 28},
   {"file": "watch", "seconds": 40},
+  {"file": "chat_licence", "seconds": 10, "about": "/use/chat-licence/: a licence for an AI chat in one picture (Issues__Send #978)"},
   {"file": "answers", "seconds": 15, "about": "/answers/: what people search for, answered first (Issues__Send #224)"},
   {"file": "pair", "part": "all", "seconds": 1, "about": "a secret in two pictures: split, joined strictly, the mark checked (Issues__Send #522)"},
   {"file": "letter", "part": "all", "seconds": 2, "about": "a letter there and back, and every attack of its format refused (Issues__Send #574)"},
