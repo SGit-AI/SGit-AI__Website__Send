@@ -1,9 +1,11 @@
 {
  "A picture with several files in it": "Uma imagem com vários ficheiros lá dentro",
  "Send it on as a file": "Enviar como ficheiro",
+ "Show what is in it": "Mostrar o que está lá dentro",
  "Somebody sent you this picture, or do you want to send it on?": "Enviaram-te esta imagem, ou queres enviá-la a alguém?",
  "The briefing in the picture": "O relatório na imagem",
  "The page that shows a briefing did not come. Check the connection, and give the picture again.": "A página que mostra um relatório não chegou. Vê a ligação, e dá a imagem outra vez.",
  "They are signed, and not encrypted. They are shown on a page that can talk to nobody.": "Estão assinados, e não encriptados. São mostrados numa página que não pode falar com ninguém.",
- "This is the front of a picture that had files in it, but it came as a photo, so the files are gone. Ask the sender to send the same picture once more, as a file or a document, not as a photo.": "Isto é a frente de uma imagem que tinha ficheiros lá dentro, mas chegou como fotografia, por isso os ficheiros perderam-se. Pede a quem te enviou que mande a mesma imagem outra vez, como ficheiro ou documento, e não como fotografia."
+ "This is the front of a picture that had files in it, but it came as a photo, so the files are gone. Ask the sender to send the same picture once more, as a file or a document, not as a photo.": "Isto é a frente de uma imagem que tinha ficheiros lá dentro, mas chegou como fotografia, por isso os ficheiros perderam-se. Pede a quem te enviou que mande a mesma imagem outra vez, como ficheiro ou documento, e não como fotografia.",
+ "This picture has several signed files in it.": "Esta imagem tem vários ficheiros assinados lá dentro."
 }

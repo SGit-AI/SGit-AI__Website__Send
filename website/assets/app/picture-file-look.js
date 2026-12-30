@@ -119,6 +119,17 @@ async function briefing({ file, current, under, place, hold, back }) {
     ask(under, 'Somebody sent you this picture, or do you want to send it on?', [['Send it on as a file', () => { place.replaceChildren(); place.classList.add('hidden'); under.replaceChildren(); back() }]])
     return true
 }
+/** A file that somebody sent is open, and it is a picture with a briefing in it (photo-said.js): it is shown here on a press, and nobody has to save it and give it to the page again.
+ *  The same frame as for a picture that is given. blob: the opened file. row: with "Save the file", which stays. box: the card. Nothing is counted: the file was counted when it opened. */
+export function offer(blob, row, box) {
+    const make = (tag, more) => Object.assign(document.createElement(tag), more), says = make('p', { id: 'inside-says', textContent: 'This picture has several signed files in it.' }), go = make('button', { type: 'button', className: 'btn', id: 'show-inside', textContent: 'Show what is in it' }), place = make('div', { id: 'inside' }); says.setAttribute('role', 'status')
+    go.addEventListener('click', async () => {
+        go.disabled = true
+        try { const f = await (await import('../briefing/in-frame.mjs')).inFrame(place, blob); go.remove(); says.textContent = 'They are signed, and not encrypted. They are shown on a page that can talk to nobody.'; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }) }
+        catch (e) { go.disabled = false; says.textContent = e instanceof TypeError ? 'The page that shows a briefing did not come. Check the connection, and give the picture again.' : e.message }
+    })
+    row.before(says); row.prepend(go); row.querySelector('#save-file')?.classList.add('secondary'); box.append(place)
+}
 /** For the box that sends (send.js): a picture that was given is a file picture? Then it opens there, by the rules of /open/, and true
  *  comes back. box: for a line under the box. open(): the box is about opening now. hold() and back(): it is about nothing else than the line, and about sending again. place: where the card goes. */
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {

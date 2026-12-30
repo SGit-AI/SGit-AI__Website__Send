@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.55",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "A new home page: a picture, and everything is inside it",
+      "notes": "The home page begins with nine made-up examples to flip through: what somebody sends, and what the other person sees (issue 496). Then you say what you want to send and who should read it, and the box below takes your choice along. Each example leads to the use case that it shows. A debrief says under its headline how many questions it has for you, and goes there with one press (issue 857). A debrief that somebody sent you as a file is shown with one press, and need not be saved and given to the page again (issue 857)."
+    },
+    {
       "version": "v0.2.54",
       "date": "2026-12-30",
       "kind": "fix",
