@@ -9,6 +9,7 @@
 .fb-pane__bar { align-items: center; border-bottom: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 8px 6px 18px; }
 .fb-pane__bar strong { color: var(--sg-text-heading); flex: 1; }
 .fb-pane__bar a { align-items: center; display: flex; min-height: 44px; }
+@media (max-width: 899px) { .fb-pane__bar a { display: none; } }
 .fb-x { background: none; border: 0; border-radius: var(--sg-radius); color: var(--sg-text-heading); cursor: pointer; font: inherit; min-height: 44px; min-width: 44px; }
 .fb-pane iframe { border: 0; grid-area: 2 / 1; height: 100%; width: 100%; }
 .fb-pane iframe.fb-waits { visibility: hidden; }
