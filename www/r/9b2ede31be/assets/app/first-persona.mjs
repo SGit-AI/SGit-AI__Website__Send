@@ -56,7 +56,7 @@ export async function offer({ loadApi } = {}) {
     return made.name
 }
 
-const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/193c2a21d6/assets/first-line.css', onload: ok, onerror: ok })) })
+const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/9b2ede31be/assets/first-line.css', onload: ok, onerror: ok })) })
 
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
@@ -80,7 +80,7 @@ export async function begin(name = '') {
     if (globalThis.sendFirst?.pending) { const a = await keep(); if (a && name && a.name !== name) { (await import('./accounts.mjs')).rename(a.id, name); globalThis.sendBar?.(name) } await bringKept(); return a }
     return navigator.locks.request(LOCK, async () => {
         const A = await import('./accounts.mjs'); if (A.current()) return A.current()
-        const a = A.start('never', { name: name || made?.name || madeUpName() })          // one name for the persona and its card, also when the press comes before the persona in memory is ready (cl-2, 30 Dec)
+        const a = A.start('never', { name: name || made?.name || 'You' })          // one name for the persona and its card: the one typed, or the one the page showed, else "You", never a random name nobody saw (cl-2, 30 Dec; security)
         const api = await import('./api.js'); await api.rebind(); (await import('./keystore.js')).reopen()
         kept = true; made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false
         globalThis.sendBar?.(a.name); await bringKept(); return A.current()

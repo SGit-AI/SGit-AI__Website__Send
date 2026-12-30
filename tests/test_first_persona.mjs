@@ -249,10 +249,10 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual([...v.faults, ...w.faults], [])
     })
 
-    test('Make my key pressed before the persona in memory is ready, and on Ask for a secret: one name, at the top and on the card, never none', async () => {
+    test('Make my key pressed with no name typed and no persona shown, on Keys and on Ask for a secret: "You", at the top and on the card, never none and never a random one', async () => {
         for (const at of ['/keys/', '/use-cases/ask-for-a-secret/']) {
             const v = await visitor(), { page } = v; await go(page, at); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#file-offer', { timeout: WAIT })
-            const [acct] = (await stored(page)).accounts; assert.match(acct?.name ?? '', /\S/, `${at}: the persona has a name`)
+            const [acct] = (await stored(page)).accounts; assert.equal(acct?.name, 'You', `${at}: no name typed and none shown: "You", never a random name`)
             assert.equal(await page.textContent('a.nl.sign'), acct.name, `${at}: at the top`)
             await go(page, '/keys/'); await page.waitForSelector('#named-picture #swap-card-name', { timeout: WAIT }); assert.match(await page.innerText('#swap-card-name'), new RegExp(`^It says ${acct.name}\\.`), `${at}: on the card`)
             await go(page, '/login/'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal(await page.locator('#before-not-in').count(), 0, 'no key from before, no line')
