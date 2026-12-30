@@ -33,6 +33,9 @@ export async function oldHere(win = globalThis) {
 function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
 
 let made = null, kept = false, line = null
+const HERE_KEPT = new Set()          // contacts that this page kept outside a persona (a friend's card, before any key of this browser): they do not count as from before, and go into the persona with the first key
+export function keptHere(print) { HERE_KEPT.add(print) }
+async function bringKept() { if (!HERE_KEPT.size) return; try { await (await import('./identity-store.mjs')).moveContactsIn([...HERE_KEPT]); HERE_KEPT.clear() } catch { /* the old copy stays, and the persona keeps its own at the press */ } }
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
     en: { mark: 'You', line: 'Your own key is ready, with no account. Kept here once you use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
@@ -53,7 +56,7 @@ export async function offer({ loadApi } = {}) {
     return made.name
 }
 
-const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/0b5693c973/assets/first-line.css', onload: ok, onerror: ok })) })
+const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/6b95c9f6e6/assets/first-line.css', onload: ok, onerror: ok })) })
 
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
@@ -74,13 +77,13 @@ const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
 
 export async function begin(name = '') {
     if (!await fresh()) return null          // things of Send from before (an access key, vaults, a list, keys, contacts): the persona would hide them, so the key is made as before and Welcome back offers to bring all in
-    if (globalThis.sendFirst?.pending) { const a = await keep(); if (a && name && a.name !== name) { (await import('./accounts.mjs')).rename(a.id, name); globalThis.sendBar?.(name) } return a }
+    if (globalThis.sendFirst?.pending) { const a = await keep(); if (a && name && a.name !== name) { (await import('./accounts.mjs')).rename(a.id, name); globalThis.sendBar?.(name) } await bringKept(); return a }
     return navigator.locks.request(LOCK, async () => {
         const A = await import('./accounts.mjs'); if (A.current()) return A.current()
-        const a = A.start('never', { name })
+        const a = A.start('never', { name: name || made?.name || madeUpName() })          // one name for the persona and its card, also when the press comes before the persona in memory is ready (cl-2, 30 Dec)
         const api = await import('./api.js'); await api.rebind(); (await import('./keystore.js')).reopen()
         kept = true; made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false
-        globalThis.sendBar?.(a.name); return A.current()
+        globalThis.sendBar?.(a.name); await bringKept(); return A.current()
     })
 }
 
@@ -89,7 +92,7 @@ async function fresh(win = globalThis) {
         const { localStorage: L, sessionStorage: S } = win; if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
         let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }; if (ring.length) return false
         L.setItem('send.sgit.ai.first.probe', '1'); L.removeItem('send.sgit.ai.first.probe')
-        const I = await import('./identity-store.mjs'); return !await I.keysCount('send.sgit.ai.keys') && !(await I.contactsIn('send.sgit.ai.keys')).length          // a page may have opened the old store empty: what counts is what is in it
+        const I = await import('./identity-store.mjs'); return !await I.keysCount('send.sgit.ai.keys') && !(await I.contactsIn('send.sgit.ai.keys')).filter(c => !HERE_KEPT.has(c.fingerprint)).length          // a page may have opened the old store empty: what counts is what is in it
     } catch { return false }
 }
 

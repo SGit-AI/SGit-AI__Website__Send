@@ -55,6 +55,20 @@ export async function moveKeysIn({ send }) {
     const o = await db(OLD); if (o) try { const t = o.transaction('mine', 'readwrite'); for (const k of old) t.objectStore('mine').delete(k.fingerprint); await done(t) } finally { o.close() }
     return moved
 }
+/** Contacts that this page kept outside a persona just before its first key started one (a friend's card given to a new browser, cl-2 30 Dec): they go into
+ *  the persona, are read back there, and only then leave the old store. A contact that the persona has already is its own and stays as it is. */
+export async function moveContactsIn(prints) {
+    const to = current()?.keys; if (!to || !prints.length) return 0
+    const old = (await contactsIn(OLD)).filter(c => prints.includes(c.fingerprint)); if (!old.length) return 0
+    const d = await db(to, true)
+    try {
+        const there = new Set(await ask(d.transaction('contacts').objectStore('contacts').getAllKeys())), put = old.filter(c => !there.has(c.fingerprint))
+        if (put.length) { const t = d.transaction('contacts', 'readwrite'); for (const c of put) t.objectStore('contacts').put(c); await done(t) }
+        for (const c of old) if (!await ask(d.transaction('contacts').objectStore('contacts').get(c.fingerprint))) throw new Error('read back')
+    } finally { d.close() }
+    const o = await db(OLD); if (o) try { const t = o.transaction('contacts', 'readwrite'); for (const c of old) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { o.close() }
+    return old.length
+}
 /** A key as it is kept in the persona: the public key of its card (or of its text) has its fingerprint, what that public key locks its private key opens, and what its signing key signs the card's signing key checks. */
 async function checked(send, k, print) {
     if (!k?.privateKey || k.fingerprint !== print) throw new Error('read back')
