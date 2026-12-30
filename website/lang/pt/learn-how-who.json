@@ -30,7 +30,6 @@
  "Sending into a vault instead": "Enviar antes para um cofre",
  "Steps 1 to 3 are the same, per file. Instead of one transfer, the files are committed into a vault: each file becomes an encrypted object, the folder listing is itself encrypted entry by entry, a commit points at the tree, and the whole thing is published with a compare-and-swap so that two devices never overwrite each other. The link carries the": "Os passos 1 a 3 são os mesmos, para cada ficheiro. Em vez de um só envio, os ficheiros são juntos a um cofre: cada ficheiro passa a ser um objeto encriptado, a própria lista da pasta é encriptada entrada a entrada, um commit aponta para a árvore, e tudo é publicado com um compare-and-swap, para que dois aparelhos nunca escrevam um por cima do outro. O link leva a",
  "The pages are this site's. The code that encrypts and decrypts is": "As páginas são deste site. O código que encripta e desencripta é",
- "Two pictures": "Duas imagens",
  "Ways to hand over": "Maneiras de entregar",
  "We never put a secret in a link.": "Nunca pomos um segredo num link.",
  "What runs where": "O que corre onde",
