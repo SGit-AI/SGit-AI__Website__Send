@@ -2,7 +2,7 @@
 
 > Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.61 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.62 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -61,6 +61,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 |---|---|---|---|
 | Send one file as a transfer: envelope, encrypt here, upload; handed over as a picture, as a link and a picture, or as the link from before with the key and a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
 | Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then | trial | v0.1.59 | `assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried |
+| A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
 | The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so | trial | v0.2.55 | `assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496) |
 | To one person, one thing at a time: a key that comes to Contacts takes the page, with the name that came with it; once it is kept, one large button writes to them; and Send says at the end in whose chat to paste the picture | trial | v0.2.56 | `assets/app/contacts.js`, `tests/test_contacts.mjs` (Issues__Send #844) |
 | A persona with a key of its own from the first visit, with no account: it is in the memory of the page only, and is kept in this browser at the first press that needs it. The page of the persona shows it before it is kept, and a browser with contacts from before is welcomed back | trial | v0.2.57 | `assets/app/first-persona.mjs`, `tests/test_first_persona.mjs`, `tests/test_login.mjs` in Chromium; no real phone was tried (Issues__Send #843, #865) |
@@ -300,6 +301,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A text for one person, since v0.2.50: kept when one starts again, and never sent to everybody without a question that names the person | shipped | v0.2.50 | `tests/test_swap.mjs`, `tests/test_contacts.mjs` (Issues__Send #844) |
 | Messages, since v0.2.41: a conversation with the team, on a page of its own and beside every page, for a device that is set up for it | trial | v0.2.41 | `website/assets/feedback/`, `tests/test_feedback_page.mjs` (Issues__Send #654) |
 | Admin, since v0.2.61: a question that waits is answered in Messages beside the page, for the agent who asked, and one can write to an agent by name | trial | v0.2.61 | `website/assets/app/admin.js`, `website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228) |
+| Your own Send, since v0.2.62: one command builds these pages for an address and a server of your own, and a page says how to run both | trial | v0.2.62 | `tools/own.mjs`, `/use/your-own/`, `tests/test_own.mjs` (Issues__Send #882) |
 | The timeline in Admin, since v0.2.61: every visit on one line, and each press with what came of it, the slow things first | trial | v0.2.61 | `website/assets/recorder/`, `tests/test_timeline.mjs` (Issues__Send #655) |
 
 ### Counting
@@ -312,4 +314,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 56 shipped, 108 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 56 shipped, 110 trial.

@@ -73,7 +73,7 @@ const live = keepCard({ image: $('card'), limit: MOST, name: NAME, pause: 900, g
     if (now !== told || state !== 'making') say($('says'), now); told = now          // once, and not again at each letter
 } })
 /** What is written in large letters: capitals, one line with a drawing and up to three alone. When there is nothing, the word of the occasion. */
-function lines(mode) { const all = text => text.toUpperCase().split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), own = all($('word').value), l = own.length ? own : all(given.word); return mode === 1 ? [l.join(' ')] : l }
+function lines(mode) { const all = text => text.toUpperCase().normalize('NFC').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), own = all($('word').value), l = own.length ? own : all(given.word); return mode === 1 ? [l.join(' ')] : l }
 /** The same card, with its message in words. `as` is what live.mjs takes for a card of another kind. The drawing is made when it is needed, and kept until something else is chosen. */
 function inWords(as, mode, { drawing, mood }) {
     const text = lines(mode), d = DRAWINGS[drawing]; let art = null
@@ -145,6 +145,14 @@ if (options) {
     const form = $('languages').parentElement
     options.append(...['languages', 'events', 'modes', 'word-box', 'drawings', 'moods'].map(id => $(id)))
     form.append(options)
+    if (canCopy) {
+        const hint = Object.assign(document.createElement('p'), {
+            id: 'paste-first', className: 't-note',
+            textContent: 'If you copied the picture, paste it into the chat before you copy this line.'
+        })
+        $('line').after(hint)
+        $('copy-line').setAttribute('aria-describedby', hint.id)
+    }
     options.hidden = false
 }
 $('languages').addEventListener('change', () => language(chosen('language')))

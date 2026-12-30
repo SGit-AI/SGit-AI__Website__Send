@@ -30,7 +30,7 @@ Use it for free. If it is worth something to you, pay for it. The number at the 
 
 ## Without us {#today}
 
-- **Your own server:** run the open-source SG/Send API, and point [Settings](/settings/) at it. No access key from us, no bill from us.
+- **Your own server:** run the server and these pages yourself, at your own address. No access key from us, no bill from us. [Run your own Send](/use/your-own/).
 - **The code in your own site:** embedding api.send.sgit.ai is free, under Apache-2.0.
 
 ## What will not be charged for {#never}

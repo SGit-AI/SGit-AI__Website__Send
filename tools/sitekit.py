@@ -521,7 +521,7 @@ class Site:
 
     def credit_html(self, page):
         """The number of the honesty box (Issues__Send #82), beside one's own name; and in the menu, on the line of Prices, for a narrow screen, where the bar has no room; nav.js puts the number of this browser there. Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""
-        if not self.counted(page) or page['url'] in ('/open/', '/briefing/', '/feedback/', '/404.html'): return ''
+        if self.copied() or not self.counted(page) or page['url'] in ('/open/', '/briefing/', '/feedback/', '/404.html'): return ''          # and what somebody else runs is not paid to us
         return '<a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a>\n'
 
     def yours_html(self, page):
@@ -534,6 +534,11 @@ class Site:
                  f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div>')
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it, nor the designs
         return f'<div class="ni ni-has ni-you"><a class="nl sign" href="/login/">User area</a><div class="sub">{links}{theme}</div></div>'
+
+    def copied(self):
+        """In a copy that tools/own.mjs builds for somebody's own address, and nowhere else: whose site it is not. It stands in the foot of every page, and at the top of each one that is not the tool itself,
+        because those speak of send.sgit.ai, its privacy and its prices (security, 30 December 2026)."""
+        return f'This is a copy of SGit Send at {html.escape(self.cfg["cname"])}, and SGit does not run it. What these pages say of this site, its privacy and its prices, SGit says of send.sgit.ai alone.' if self.cfg.get('copy') else ''
 
     def foot_html(self):
         return ''.join(f'<div><h2>{html.escape(col["title"])}</h2><ul>' + ''.join(f'<li><a href="{html.escape(i["href"])}">{html.escape(i["title"])}</a></li>' for i in col['items']) + '</ul></div>\n' for col in self.cfg['foot'])
@@ -686,11 +691,12 @@ class Site:
         admin = page['url'].startswith('/admin/')               # the menu of Admin stays beside every page of it (Issues__Send #521)
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
+        if self.copied() and not page['url'].strip('/').split('/')[0] in c['copy']['tool']: main = f'<aside class="sg-warn copy-says" aria-label="Whose site this is"><p>{self.copied()}</p></aside>\n{main}'
         if admin: main = f'<div class="a-frame">\n{self.admin_menu(page["url"])}\n<div class="a-in">\n{main}\n</div>\n</div>'
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
         counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
-        counts = ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         wide = '\n<script src="/assets/wide.js" defer></script>' if re.search(r'<(table|pre)[ >]', body_html) and not page['url'].startswith(('/open/', '/secret/')) else ''          # a table or some code that is wider than the screen, with the keyboard. On those two what they have fits, and tests/test_pages.mjs says when it does not
@@ -735,7 +741,7 @@ class Site:
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
-        counts = ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
@@ -859,7 +865,7 @@ class Site:
         for page, body, headings in rendered:
             (out / page['out']).parent.mkdir(parents=True, exist_ok=True)
             (out / page['out']).write_text(versions.rewrite(self.chrome(page, body, headings), rid, previews), encoding='utf-8')
-            twin = self.twin_text(page, body)
+            twin = (f'> {self.copied()}\n\n' if self.copied() else '') + self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
             if page['url'] not in self.SILENT: full.append(twin)
         for page in self.pages:

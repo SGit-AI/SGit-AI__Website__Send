@@ -29,6 +29,7 @@
   "/use-cases/send-an-invitation/": ["every-*", "tools-every", "tools-cards", "shared-drawings", "use-every", "use-invitation", "shared-examples"],
   "/use-cases/wifi-for-a-guest/": ["every-*", "shared*", "secret-*", "use-password", "use-wifi", "use-every"],
   "/use-cases/for-one-person/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "open-more", "send-*", "home-page", "use-person", "use-every"],
+  "/take/": ["every-*", "shared*", "open-briefing", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "open-more", "send-*", "home-page", "take"],
   "/use-cases/send-a-film/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "open-more", "send-*", "home-page", "use-film", "use-every"],
   "/use-cases/send-pictures/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "open-more", "send-*", "home-page", "use-pictures", "use-every"],
   "/use-cases/send-something-to-read/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "open-more", "send-*", "home-page", "use-read", "use-every"],
