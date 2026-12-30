@@ -2,7 +2,7 @@
 
 # Dá uma licença ao teu chat de IA, numa imagem, send.sgit.ai
 
-> Cola uma imagem no ChatGPT ou no Claude, e ele diz o que vai fazer, e o que podia fazer na tua conta e deixa fechado. Quatro passos, com ecrãs reais.
+> Cola uma imagem no ChatGPT ou no Claude, e ele diz o que vai fazer, e o que podia fazer ali e deixa fechado. Quatro passos, com ecrãs reais.
 
 ---
 
@@ -40,17 +40,17 @@ Usa isto como a nossa licença para este chat. Mostra-me os dois cartões, e dep
 
 ## 4. Lê os dois cartões
 
-O ChatGPT, numa conta com o e-mail, um calendário e ficheiros ligados. O segundo cartão continua abaixo do ecrã.
+O ChatGPT, com o e-mail, um calendário e ficheiros ligados. O segundo cartão continua abaixo do ecrã.
 
 - **O primeiro cartão é a licença dele:** o que vai fazer, o que pergunta antes, e em que não mexe
-- **O segundo cartão é o que podia fazer aqui,** e deixa fechado. Nesta conta, diz ele: ler, enviar, alterar e apagar e-mails
+- **O segundo cartão é o que podia fazer aqui,** e deixa fechado. Neste ecrã, diz ele: ler, enviar, alterar e apagar e-mails
 
 Depois é só conversar. A imagem também diz como abres uma coisa, uma vez: diz o nome dela, como em "Procura na web ...". Nas duas aplicações ainda não o experimentámos.
 
 ## O que isto não faz
 
 - **Não desliga nada.** São palavras. Para desligar melhor, usa a aplicação: no ChatGPT um chat temporário, e "Unpersonalized" se o vires. A página da OpenAI diz que isso desliga a memória, as instruções personalizadas e os plugins. Não fala do teu e-mail. O que o ChatGPT diz das suas ferramentas não é uma verificação: pede-lhe ali que abra o teu e-mail, e vê. Para algumas aplicações há também "Always ask", em Settings, Plugins, Permissions: o ChatGPT pergunta então antes de ler ou alterar alguma coisa nessa aplicação. No Claude um chat anónimo, com cada conector desligado; um conector fica desligado também nos chats novos, até o voltares a ligar. A IA pode continuar a conseguir procurar na web
-- **A lista é o que a IA diz de si própria.** Pode faltar alguma coisa. No ecrã acima escreve "Access repositories, issues and pull requests" para o GitHub, ou seja, aceder. Outro chat, no mesmo dia, disse que também os pode alterar, onde a conta o permite
+- **A lista é o que a IA diz de si própria.** Pode faltar alguma coisa. No ecrã acima escreve "Access repositories, issues and pull requests" para o GitHub, ou seja, aceder. Outro chat, no mesmo dia, disse que também os pode alterar, onde o GitHub o permite
 - **Só vimos primeiras respostas.** Nas duas aplicações ainda não vimos uma coisa fechada a ser aberta, uma ordem escondida num texto, nem uma conversa longa. Em quatro pequenas experiências com agentes Claude, fora da aplicação, um sim a um PDF valeu também para um segundo PDF, sem nova pergunta
 - **É uma experiência nossa, e não de um cliente.** Quem faz o ChatGPT e o Claude não a fez, nem a verificou
 
