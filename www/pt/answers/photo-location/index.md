@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/photo-location/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/answers/photo-location/> · send.sgit.ai v0.2.65*
 
 # Como tirar a localização de uma fotografia antes de a enviares, send.sgit.ai
 
@@ -32,7 +32,7 @@ Um telemóvel escreve em cada fotografia onde ela foi tirada, se a câmara puder
 
 ## Quando envias fotografias com o Send
 
-Sai sozinha, antes de a fotografia ser encriptada: em JPEG, PNG e WebP, numa fotografia ou em muitas. Se houver uma que não se consegue limpar, a página avisa antes de enviares. **Um filme também pode ter o lugar, e ainda não o conseguimos tirar de um filme.**
+Sai sozinha, antes de a fotografia ser encriptada: em JPEG, PNG, WebP e HEIC, o formato que um iPhone faz, numa fotografia ou em muitas. Se houver uma que não se consegue limpar, a página avisa antes de enviares. **Um filme também pode ter o lugar, e ainda não o conseguimos tirar de um filme.**
 
 - [Enviar uma fotografia](/pt/send/)
 - [Enviar várias fotografias](/pt/use-cases/send-pictures/)

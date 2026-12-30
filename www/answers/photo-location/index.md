@@ -2,7 +2,7 @@
 
 > On an iPhone, press Options while you share, and switch Location off. On any phone or computer, a free page takes it off in your browser. The steps for both.
 
-*Source: <https://send.sgit.ai/answers/photo-location/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/photo-location/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -32,7 +32,7 @@ A phone writes into each photo where it was taken, if the camera may know the pl
 
 ## When you send photos with Send
 
-It is taken off by itself, before the photo is encrypted: from JPEG, PNG and WebP, for one photo or many. For a photo that it cannot clean, the page says so before you send. **A film can hold the place too, and we cannot take it off a film yet.**
+It is taken off by itself, before the photo is encrypted: from JPEG, PNG, WebP and HEIC, the kind that an iPhone makes, for one photo or many. For a photo that it cannot clean, the page says so before you send. **A film can hold the place too, and we cannot take it off a film yet.**
 
 - [Send a photo](/send/)
 - [Send a set of pictures](/use-cases/send-pictures/)

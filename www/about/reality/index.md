@@ -2,7 +2,7 @@
 
 > Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -302,6 +302,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Before the download, since v0.2.50: a link to a file in Google Drive shows its name, its size and an encrypted preview, then a bar with Stop | shipped | v0.2.50 | `tests/test_google.mjs` (Issues__Send #840) |
 | A text for one person, since v0.2.50: kept when one starts again, and never sent to everybody without a question that names the person | shipped | v0.2.50 | `tests/test_swap.mjs`, `tests/test_contacts.mjs` (Issues__Send #844) |
 | Messages, since v0.2.41: a conversation with the team, on a page of its own and beside every page, for a device that is set up for it | trial | v0.2.41 | `website/assets/feedback/`, `tests/test_feedback_page.mjs` (Issues__Send #654) |
+| Ask Send, since v0.2.65: beside Messages, ready answers in the words of our own pages, a search, and steps that one can open. No model, and nothing leaves the browser | trial | v0.2.65 | `website/assets/ask/`, `tests/test_ask.mjs`, `tests/test_ask_panel.mjs` (Issues__Send #933, #951) |
 | Admin, since v0.2.61: a question that waits is answered in Messages beside the page, for the agent who asked, and one can write to an agent by name | trial | v0.2.61 | `website/assets/app/admin.js`, `website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228) |
 | Your own Send, since v0.2.62: one command builds these pages for an address and a server of your own, and a page says how to run both | trial | v0.2.62 | `tools/own.mjs`, `/use/your-own/`, `tests/test_own.mjs` (Issues__Send #882) |
 | The timeline in Admin, since v0.2.61: every visit on one line, and each press with what came of it, the slow things first | trial | v0.2.61 | `website/assets/recorder/`, `tests/test_timeline.mjs` (Issues__Send #655) |
@@ -316,4 +317,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 56 shipped, 112 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 56 shipped, 113 trial.

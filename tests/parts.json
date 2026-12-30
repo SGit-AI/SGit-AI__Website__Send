@@ -148,6 +148,8 @@
   {"file": "identity_file", "part": "all", "seconds": 10, "about": "an identity leaves as one file and another browser takes it in; a damaged or strange file is refused whole (the principles of Send, 7; Issues__Send #605 piece F)"},
   {"file": "backup_restore", "part": "all", "seconds": 15, "about": "a backup saved in a swap comes back on /keys/ and opens what was sent to that key (Issues__Send #574)"},
   {"file": "feedback_page", "part": "all", "seconds": 7, "about": "feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)"},
+  {"file": "ask_panel", "part": "all", "seconds": 12, "about": "Ask Send in the drawer: the sandboxed frame, who gets an answer from the page, the steps, and a phone (Issues__Send #951)"},
+  {"file": "ask", "part": "all", "seconds": 1, "about": "Ask Send, step 1: the ready answers against our own pages, the list of tools, and the search. No browser and no model (Issues__Send #951)"},
   {"file": "answers_back", "part": "all", "seconds": 40, "about": "the way back of Messages: a private vault, the read key as a picture for one browser, and what is not believed (Issues__Send #654)"},
   {"file": "credit", "seconds": 40, "about": "the number at the top: what it keeps, where, and that nothing of it leaves the browser (Issues__Send #82)"},
   {"file": "briefing", "seconds": 5, "about": "a picture with several signed files in it: read strictly, and the reply that comes out (Issues__Send #857)"},

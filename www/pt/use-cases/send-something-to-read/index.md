@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-something-to-read/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/use-cases/send-something-to-read/> · send.sgit.ai v0.2.65*
 
 # Enviar notas ou um relatório num ficheiro encriptado, send.sgit.ai
 
@@ -103,7 +103,7 @@ Guardar como contacto, com este nome
 
 Guardar
 
-Ainda não tens contactos. Há [agentes que podes juntar já](/pt/contacts/#ready), e agentes de teste para experimentares sem nada de verdadeiro. Os teus contactos ficam neste navegador.
+Ainda não tens contactos. Há [agentes que podes juntar já](/pt/contacts/#ready) (num separador novo: o que escreveste fica aqui), e agentes de teste para experimentares sem nada de verdadeiro. Os teus contactos ficam neste navegador.
 
 Pede-lhe a chave
 

@@ -2,7 +2,7 @@
 
 > Is it safe to send a password on WhatsApp? Can Google read my files? How do photos keep their quality? Five questions, each answered first, with its sources.
 
-*Source: <https://send.sgit.ai/answers/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

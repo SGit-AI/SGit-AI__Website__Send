@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.65*
 
 # Quando alguma coisa corre mal, send.sgit.ai
 
@@ -26,6 +26,7 @@ Procura o que vês. Cada resposta diz porque acontece e o que fazer. Às vezes n
 - [O link acabou, ou já foi todo usado](#ended)
 - [Pede uma chave, ou a chave está errada](#key)
 - [É para mim, e este navegador não tem a minha chave](#other-key)
+- [Diz "Não assinado"](#not-signed)
 
 **Envias alguma coisa**
 
@@ -36,11 +37,15 @@ Procura o que vês. Cada resposta diz porque acontece e o que fazer. Às vezes n
 - [O Google diz que não, ou agora não](#google)
 - [Perdi a imagem ou o link](#lost-link)
 - [Enviei à pessoa errada](#wrong-person)
+- [Já a abriram?](#opened)
 
 **Dos dois lados**
 
 - [Sem ligação](#connection)
 - [Limpei o meu navegador](#cleared)
+- [O meu cartão não tem o meu nome](#my-name)
+- [O que é uma persona?](#persona)
+- [Do telemóvel para o computador](#move)
 
 ## Recebeste alguma coisa
 
@@ -177,6 +182,16 @@ Sem a chave ninguém consegue abrir o ficheiro. Nós não a temos.
 **A cópia de segurança não abre?** "Não abriu. Confirma cada palavra, e a ordem." é sobre as palavras que guardaste com a cópia. "Este ficheiro não é a cópia de uma chave." quer dizer que escolheste outro ficheiro: o nosso é um ficheiro de texto, e o nome começa por `send-key-backup`.
 
 Se a chave desapareceu e não tens cópia de segurança, não há nada a fazer. Ninguém o consegue abrir, e nós também não. [Faz uma chave nova](/pt/keys/), dá a imagem dela a quem enviou, e pede que envie outra vez.
+
+### Diz "Não assinado"
+
+**Vês:** "Não assinado: qualquer pessoa que tenha o teu cartão com a chave podia ter feito isto."
+
+**Porquê:** foi encriptado para a tua chave, e só tu o consegues abrir. Mas o teu cartão com a chave não é segredo: deste-o a alguém, numa imagem. Quem tiver essa imagem consegue encriptar alguma coisa para ti. Uma assinatura diria que chave o fez, e este não a tem.
+
+É frequente, e não quer dizer que haja algo de errado. Um navegador só assina para quem tem o cartão com a chave nos contactos dele.
+
+**O que fazer:** pergunta à pessoa se foi ela que o enviou, numa chamada ou noutro chat. Se não foi, não confies no que lá está.
 
 ## Envias alguma coisa
 
@@ -318,6 +333,14 @@ Para isso é precisa a tua chave de acesso no mesmo navegador. Sem ela esse bot�
 
 **Estava encriptado para uma pessoa, e enviaste-o a outra:** a outra pessoa não o consegue abrir sem essa chave.
 
+### Já a abriram?
+
+**Um ficheiro no nosso servidor:** podes perguntar. É o passo 2 em [Enviei à pessoa errada](#wrong-person).
+
+**Um ficheiro dentro de uma imagem, ou no teu próprio Google Drive:** ninguém te pode dizer. Quando a outra pessoa o abre, nada volta a esta página nem a nós. Pergunta-lhe.
+
+**Uma palavra-passe ou um texto curto numa imagem:** é igual. Abre no navegador da outra pessoa, e nós não ficamos a saber.
+
 ## Dos dois lados
 
 ### Sem ligação
@@ -351,9 +374,47 @@ Se a página não mostra nenhum link depois de carregares em "Encriptar e enviar
 
 **O que fazer:**
 
-- **A tua própria chave:** em [Chaves](/pt/keys/), escolhe "Tenho uma cópia de segurança da minha chave". Precisas do ficheiro da cópia e das palavras dela. Sem cópia de segurança a chave desapareceu, e o que foi encriptado para ela fica encriptado.
+- **A tua persona, com a chave e os contactos dela:** guardaste-a com "Levar comigo", ou tem-la no teu Google Drive? Então vai à tua [Persona](/pt/login/). Em "Já tenho uma", escolhe "De um ficheiro" ou "Do Google Drive". Se não fizeste nenhuma das duas coisas, perdeu-se, e o que foi encriptado para a chave dela continua encriptado.
+- **Uma chave de antes de teres uma persona:** em [Chaves](/pt/keys/), escolhe "Tenho uma cópia de segurança da minha chave". Precisas do ficheiro da cópia e das palavras dela. Sem cópia de segurança a chave desapareceu, e o que foi encriptado para ela fica encriptado.
 - **A lista do que enviaste, e as chaves dos teus cofres:** se as guardaste antes com "Exportar em JSON", escolhe "Importar um JSON exportado" em [Chaves](/pt/keys/). Se não, desapareceram. Já não podes parar esses links, e já não podes pôr nada nesses cofres.
 - **Os teus contactos:** se os guardaste num ficheiro, trá-los de volta em [Contactos](/pt/contacts/). Se não, pede outra vez a cada pessoa a imagem com a sua chave pública.
 - **A tua chave de acesso:** cola-a outra vez em [Definições](/pt/settings/). Se já não a tens, [escreve-nos](/pt/use/pricing/#get-a-key).
 
 Os links que deste a outras pessoas não precisam do teu navegador. Limpá-lo não os para.
+
+### O meu cartão não tem o meu nome
+
+**Vês** "Diz You." por baixo da imagem da tua chave, ou um nome que não escolheste.
+
+**Porquê:** o teu navegador fez a chave antes de escreveres um nome. A outra pessoa lê então "Diz chamar-se You", e não sabe quem é.
+
+**O que fazer:**
+
+- Em [Chaves](/pt/keys/), escreve o teu nome por cima da imagem, e carrega em "Pôr o meu nome".
+- Não há nenhum campo? Vai à tua [Persona](/pt/login/) e carrega no teu nome, em cima. Muda-o ali, e carrega em "Guardar o nome".
+- Envia a imagem nova. É a mesma chave com outro nome, por isso o que já tinha sido encriptado para ela continua a abrir.
+
+Quem já te tem nos contactos fica com o nome que te deu.
+
+### O que é uma persona?
+
+Uma persona és tu, neste navegador: um nome, a tua chave, os teus contactos e a lista do que enviaste.
+
+Não precisas de nenhuma para abrir o que te enviaram. Na primeira vez que envias alguma coisa ou fazes uma chave, é feita uma para ti, sem conta e sem palavra-passe. Podes ter mais do que uma, por exemplo uma para o trabalho.
+
+Fica guardada neste navegador. Nós não sabemos que a tens, e não a conseguimos recuperar.
+
+### Do telemóvel para o computador
+
+A tua chave está no navegador que a fez. Por isso, o que foi encriptado para ela abre ali, e noutro aparelho só se levares a tua persona contigo.
+
+**Num ficheiro:**
+
+- No telemóvel, vai à tua [Persona](/pt/login/), e carrega em "Levar comigo". Fica guardado um ficheiro.
+- Leva o ficheiro para o computador, por exemplo com um cabo, ou num chat contigo.
+- No computador, vai à tua [Persona](/pt/login/). Em "Já tenho uma", escolhe "De um ficheiro", e depois escolhe o ficheiro.
+- Apaga o ficheiro em todos os sítios por onde passou. Não está encriptado: quem o tiver é como se fosse tu.
+
+**Ou no teu Google Drive:** na tua Persona, carrega em "Guardá-la no meu Google Drive". Depois escolhe "Do Google Drive" no outro aparelho. O ficheiro também não fica encriptado lá, [por isso lê isto primeiro](/pt/learn/security/).
+
+Uma chave de antes de teres uma persona não vai com ela. Fica no navegador onde está.

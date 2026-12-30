@@ -2,7 +2,7 @@
 
 > A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 
-*Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -96,7 +96,7 @@ Keep them as a contact, with this name
 
  Keep them
 
-You have no contacts yet. There are [agents that you can add now](/contacts/#ready), and test agents to try it with nothing real. Your contacts stay in this browser.
+You have no contacts yet. There are [agents that you can add now](/contacts/#ready) (in a new tab: what you typed stays here), and test agents to try it with nothing real. Your contacts stay in this browser.
 
         Ask them for their key
 

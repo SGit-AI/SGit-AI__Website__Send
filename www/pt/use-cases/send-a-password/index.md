@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-password/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/use-cases/send-a-password/> · send.sgit.ai v0.2.65*
 
 # Enviar uma palavra-passe em segurança, a um cliente ou a outra pessoa, send.sgit.ai
 
@@ -9,6 +9,8 @@
 # Enviar uma palavra-passe a alguém
 
 Põe-na dentro de uma imagem, e envia a imagem num chat que só a pessoa certa lê. Quem a tiver consegue ler a palavra-passe.
+
+[Ou encripta-a para uma só pessoa, com a chave dela](/pt/use-cases/for-one-person/)
 
 Grátis. Sem conta, nem para ti nem para a outra pessoa.
 

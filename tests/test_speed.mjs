@@ -57,7 +57,7 @@ test('the head of each page names every module that the page loads by itself, an
     for (const f of pages) {
         const text = await readFile(path.join(WWW, f), 'utf8'), list = await named(f); if (!text.includes('type="module"')) { assert.deepEqual(list, [], f); continue }
         with_modules++; v.asked.length = 0; await page.goto(`${SITE}/${f.replace('index.html', '')}`); if (f !== 'index.html') await page.waitForLoadState('networkidle')      // the home page loads its box a second after the load, on purpose (#385)
-        const plain = new Set([...text.matchAll(/<script(?![^>]*type="module")[^>]* src="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)), asked = new Set(v.asked.filter(u => /\.m?js$/.test(u) && !plain.has(u) && !LATER.test(u) && !u.includes('/obs/config.js') && !u.includes('/obs/sg-obs.js')))
+        const plain = new Set([...text.matchAll(/<script(?![^>]*type="module")[^>]* src="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)), asked = new Set(v.asked.filter(u => /\.m?js$/.test(u) && !plain.has(u) && !LATER.test(u) && !u.includes('/obs/config.js') && !u.includes('/obs/count-config.js') && !u.includes('/obs/sg-obs.js')))
         assert.deepEqual([...asked].sort(), [...list].sort(), f)
     }
     assert.ok(with_modules > 25); await v.context.close()

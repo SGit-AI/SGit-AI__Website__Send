@@ -16,6 +16,7 @@
     "description": "Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.",
     "h1": "Send a password to somebody",
     "lead": "Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.",
+    "or": { "text": "Or encrypt it for one person with their key", "href": "/use-cases/for-one-person/" },
     "free": "Free. No account, for you or for them.",
     "product": "secret",
     "note": "We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.",
@@ -473,7 +474,7 @@
     "questions": [
      [
       "Do the photos keep their quality?",
-      "The photos inside are not made smaller. What a photo says about its place and time is another matter: look at it with Photo, under Tools, before you send it."
+      "The photos inside are not made smaller. Where and when a photo was taken is taken off before it is encrypted, unless you choose to send it as it is."
      ],
      [
       "Which kinds are shown?",
@@ -798,7 +799,11 @@
     "product": "file",
     "way": "picture",
     "box": "Choose the price and the photos, all at once",
-    "sizes": [["Who can open it:", "whoever has the picture, and the chat service could too. For one customer alone, see More choices."]],
+    "sizes": [
+     ["Who can open it:", "whoever has the picture, and the chat service could too. For one customer alone, see More choices.", "open"],
+     ["Two pictures", "Send the file picture in one chat and the key picture in another. Both are needed to open the quote.", "pair"],
+     ["One customer", "Use the customer’s public key. They need the matching private key to open the quote.", "person"]
+    ],
     "note": "Up to 20 MB, all together, fit in a picture. Attach it as a document: as a photo, what is inside is lost. More, up to 100 MB, goes through your own Google Drive. We cannot read the price or the photos.",
     "steps_title": "What happens",
     "steps": [["You choose the price and the photos", "Write the price as you always do, and take a photo or a screenshot of it. Then choose it together with your photos.", "a page with a price, and two photos"], ["You get one picture", "Your browser encrypts them together. Save the picture, and attach it in the chat as a document.", "one picture made of them, in a message with a paper clip"], ["They see the price and the photos", "Side by side on our page. They press one to see it large, and save one or all.", "a screen with the price beside the photos"]],

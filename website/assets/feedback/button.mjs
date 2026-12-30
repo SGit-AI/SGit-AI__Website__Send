@@ -13,7 +13,7 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
     await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
     const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, rel: 'noreferrer', textContent: 'Messages' }); document.body.append(open)
     if (can) {
-        let pane, frame, about = null
+        let pane, frame, whole, ask, about = null
         const hand = () => { if (about && frame && !frame.className) { frame.contentWindow.postMessage({ fb: 'about', ...about }, location.origin); about = null } }
         const into = () => { frame.focus(); frame.contentDocument?.getElementById('fb-text')?.focus() }          // while it was hidden, nothing in it could have the focus
         // ---------- its width: from 320 pixels, and the page keeps 320 too ----------
@@ -25,13 +25,14 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
         for (const end of ['pointerup', 'pointercancel']) edge.addEventListener(end, () => { if (!root.classList.contains('fb-moving')) return; root.classList.remove('fb-moving'); keep({ width: now() }) })
         edge.addEventListener('keydown', e => { const by = { ArrowLeft: 40, ArrowRight: -40 }[e.key], to = e.key === 'Home' ? LEAST : e.key === 'End' ? most() : by && now() + by; if (!to) return; e.preventDefault(); keep({ width: wide(to) }) })
         edge.addEventListener('dblclick', () => keep({ width: wide(430) })); addEventListener('resize', () => { if (pane) wide(look().width || 430) })
-        const close = () => { if (!root.classList.contains('fb-open')) return; keep({ open: false }); root.classList.remove('fb-open'); pane.hidden = true; open.setAttribute('aria-expanded', 'false'); open.focus() }
+        const close = () => { if (!root.classList.contains('fb-open')) return; keep({ open: false }); root.classList.remove('fb-open'); pane.hidden = true; open.setAttribute('aria-expanded', 'false'); open.focus(); ask?.closed() }
         const show = quiet => {
             if (!pane) {
                 frame = make('iframe', { referrerPolicy: 'no-referrer', src: FRAME + here + '&in=drawer', title: 'Messages', className: 'fb-waits' })
                 const x = make('button', { type: 'button', className: 'fb-x', textContent: '\u2715', onclick: close }); x.setAttribute('aria-label', 'Close Messages')
-                pane = make('aside', { id: 'fb-pane', className: 'fb-pane' }, make('div', { className: 'fb-pane__bar' }, make('strong', { textContent: 'Messages' }), make('a', { href: FRAME + here, rel: 'noreferrer', textContent: 'Whole window' }), x), make('p', { className: 'fb-pane__wait', textContent: 'Opening your messages\u2026' }), frame, edge)
+                pane = make('aside', { id: 'fb-pane', className: 'fb-pane' }, make('div', { className: 'fb-pane__bar' }, make('strong', { textContent: 'Messages' }), whole = make('a', { href: FRAME + here, rel: 'noreferrer', textContent: 'Whole window' }), x), make('p', { className: 'fb-pane__wait', textContent: 'Opening your messages\u2026' }), frame, edge)
                 pane.setAttribute('aria-label', 'Messages'); document.body.append(pane)
+                if (/\/ask\/panel\.htm/.test(rule ?? '/ask/panel.htm')) import('/assets/ask/page.mjs').then(m => { ask = m.beside({ pane, messages: [frame, whole], close, tab: look().tab, keep: tab => keep({ tab }) }) }, () => {})          // Ask Send, the second tab (issue 951)
                 addEventListener('message', e => { if (e.source !== frame.contentWindow || e.origin !== location.origin) return; if (e.data === 'fb-ready') { frame.className = ''; hand(); if (!pane.hidden && !quiet) into(); quiet = false } else if (e.data === 'fb-close') close(); else if (e.data?.fb === 'went') document.dispatchEvent(new CustomEvent('messages-went', { detail: String(e.data.title) })) })
             }
             wide(look().width || 430); keep({ open: true }); pane.hidden = false; root.classList.add('fb-open'); open.setAttribute('aria-expanded', 'true'); if (!frame.className) into()
@@ -39,7 +40,7 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
         open.setAttribute('role', 'button'); open.setAttribute('aria-expanded', 'false')
         open.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); show() })
         open.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); show() } })
-        document.addEventListener('messages-about', e => { e.preventDefault(); about = e.detail; show(); hand() })
+        document.addEventListener('messages-about', e => { e.preventDefault(); about = e.detail; show(); ask?.messages(); hand() })
         addEventListener('keydown', e => { if (e.key === 'Escape' && pane?.contains(document.activeElement)) close() })
         if (look().open === true && innerWidth > SMALL) show(true)          // it was open on the page before. Where it takes the whole screen it waits for a press, and it never takes the cursor by itself
     } else {

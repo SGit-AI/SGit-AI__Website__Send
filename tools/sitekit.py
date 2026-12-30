@@ -583,6 +583,16 @@ class Site:
                 f'<title>Counting: {html.escape(page["url"])}</title>\n'
                 '<script src="/assets/obs/count-config.js"></script>\n<script src="/assets/obs/sg-obs.js"></script>\n</head><body></body></html>\n')
 
+    ASK = "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+    def ask_frame(self):
+        """The panel of Ask Send (Issues__Send #951): a frame that the page beside it opens in a sandbox without allow-same-origin, so that it can read nothing of the site, and whose policy
+        lets it reach nothing at all: its answers are in its own code. .htm, not .html: a frame, and not a page of the site. website/assets/ask/page.mjs makes the frame."""
+        return ('<!doctype html>\n<html lang="en-GB" class="product"><head><meta charset="utf-8">\n'
+                f'<meta http-equiv="Content-Security-Policy" content="{self.ASK}">\n'
+                '<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                '<title>Ask Send</title>\n<link rel="stylesheet" href="/assets/themes.css"><link rel="stylesheet" href="/assets/ask/panel.css">\n'
+                '<script type="module" src="/assets/ask/panel.mjs"></script>\n</head><body></body></html>\n')
+
     def counted(self, page):
         """Counting (Issues__Send #206): every page but the closed ones under QUIET. A design inside a frame counts nothing (assets/obs/config.js)."""
         if page['url'] == '/secret/done/': return True                                  # the one page after /secret/ that counts its step, once
@@ -635,7 +645,7 @@ class Site:
             else: rules[at] += ' ' + self.cfg['host'] + '/briefing/'
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
         elif (server or page['url'] in self.DRAWER) and not strict and page['url'] not in {'/feedback/', '/admin/drive-check/'}:          # the drawer of messages (Issues__Send #654): a frame of /feedback/ and nothing else, only where the page may talk to any server already, so that it adds no reach (security round 277), and on the pages of Admin that DRAWER names, where Dinis answers (#228, 30 December 2026). Not on Drive check: it holds a key of Google in memory, which the drawer could read
-            drawer, at = self.cfg['host'] + '/feedback/', next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
+            drawer, at = f"{self.cfg['host']}/feedback/" + (f" {self.cfg['host']}/ask/panel.htm" if server else ''), next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
             if at is None: rules.insert(-4, 'frame-src ' + drawer)
             else: rules[at] += ' ' + drawer
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
@@ -875,6 +885,7 @@ class Site:
         self.other_twins(out, other)
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
+        (out / 'ask').mkdir(exist_ok=True); (out / 'ask/panel.htm').write_text(versions.rewrite(self.ask_frame(), rid), encoding='utf-8')          # the panel of Ask Send (Issues__Send #951)
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
         (out / 'llms-full.txt').write_text(self.llms_txt() + '\n\n' + ('\n\n' + '=' * 78 + '\n\n').join(full), encoding='utf-8')

@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT } from './browser.mjs'
 
-export const LANG = path.join(ROOT, 'website/lang/pt'), OTHER = ['settings.json', 'card.json', 'terms.json'], FILES = (await readdir(LANG)).filter(f => !OTHER.includes(f)), WORDS = Object.assign({}, ...await Promise.all(FILES.map(async f => JSON.parse(await readFile(path.join(LANG, f), 'utf8')))))
+export const LANG = path.join(ROOT, 'website/lang/pt'), OTHER = ['settings.json', 'card.json', 'terms.json', 'ask.json'], FILES = (await readdir(LANG)).filter(f => !OTHER.includes(f)), WORDS = Object.assign({}, ...await Promise.all(FILES.map(async f => JSON.parse(await readFile(path.join(LANG, f), 'utf8')))))
 /** What the list has for an English sentence, with these in its places. So no test holds a word of a translation. */
 export const pt = (en, ...x) => { assert.ok(WORDS[en], en); return WORDS[en].replace(/\{[\d!]?\}/g, () => x.shift()) }
 /** What may stand there in any language: names, addresses, code, numbers. */

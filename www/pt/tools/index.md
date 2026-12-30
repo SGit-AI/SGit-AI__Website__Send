@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.65*
 
 # Ferramentas grátis para fotografias, palavras-passe e chaves, send.sgit.ai
 
@@ -28,6 +28,8 @@ O que queres fazer?
 
 - [**Gravar um vídeo** O teu ecrã, a câmara e o som, num site à parte. Testado só no Chromium](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
+- [**Comentar um ecrã em voz alta** Ficas com as imagens e com o que disseste sobre cada uma, num site próprio. Experimentado só no Chromium](https://narrated-review.tool.sovereignweb.site/v0.1.1/)
+
 ## Tudo feito no teu navegador. Nada do que escreves ou fazes é enviado, nada fica guardado, e não há anúncios.
 
 Não tens de acreditar. Verifica:
@@ -36,6 +38,6 @@ Não tens de acreditar. Verifica:
 
 - **Vê o código da página.** No topo de cada uma destas páginas está uma regra para o teu navegador, `Content-Security-Policy`. Começa por `default-src 'none'`. A página pode carregar o seu próprio código, o seu estilo e as suas imagens dos nossos dois endereços, e uma pequena moldura nossa que conta a visita e não consegue ler a página. O teu navegador recusa todas as outras ligações.
 
-O gravador de vídeo está num site à parte, porque um navegador dá acesso à câmara a um site inteiro. A regra dele não permite à página nenhuma ligação, e não conta visitas. Até agora só foi testado no Chromium, a base do Chrome e do Edge.
+As duas últimas estão em sites próprios, porque um navegador dá a câmara, o ecrã e o microfone a um site inteiro. A regra delas não permite a estas páginas nenhuma ligação, e não contam visitas. Até agora só foram experimentadas no Chromium, a base do Chrome e do Edge.
 
 Uma nota diz que a página foi aberta e fechada. Diz qual foi a página, e nada do que escreves ou fazes. O GitHub aloja este site e o código dele, e vê o teu endereço de internet, como qualquer serviço de alojamento.

@@ -45,12 +45,15 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
 
     const opens = () => $('input[name=who]:checked').value
     function draw() {
+        // Keep the quote notice above the chooser in step with More choices, even when folded.
+        for (const note of $$('[data-quote-for]')) note.hidden = note.dataset.quoteFor !== opens()
         for (const name of ['open', 'passphrase', 'person']) $(`#who-${name}`).classList.toggle('hidden', opens() !== name)
         if (opens() === 'passphrase' && !words.value) make()
         if (opens() === 'person') loaded ??= loadPeople()                       // not before: a visit that needs no contacts leaves nothing in the browser
         onChange()
     }
     $$('input[name=who]').forEach(r => r.addEventListener('change', draw))
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && loaded && opens() === 'person') loaded = loadPeople() })          // back from adding somebody in the other tab (Issues__Send #950): they are in the list, and what was typed here is still here
 
     const say = (field, out, kind, ...what) => {
         out.replaceChildren(...what); out.className = 'field-says ' + kind
@@ -87,8 +90,9 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
 
     /** The contacts come first, when there are any. Without a place to keep them, pasting a key still works. */
     async function loadPeople() {
-        people = await allContacts().catch(() => [])
+        people = await allContacts().catch(() => []); const was = pick.value
         pick.replaceChildren(h('option', { value: '' }, 'Choose somebody'), ...people.map(c => h('option', { value: c.fingerprint }, lookAlikes(people, c).length ? `${c.name} (${c.fingerprint})` : c.name)))
+        if (people.some(c => c.fingerprint === was)) pick.value = was          // read again: the one who was chosen stays chosen
         $('#contact-row').classList.toggle('hidden', !people.length); $('#no-contacts').classList.toggle('hidden', !!people.length)
         $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their public key' : 'The picture with their public key'
     }

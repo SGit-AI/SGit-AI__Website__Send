@@ -121,7 +121,7 @@ async function numberOf(send, k) {
             go.disabled = true
             status(progress, 'Making your key. This can take a few seconds…')
             try {
-                if (!identity && !leaves() && await (await import('./first-persona.mjs')).begin(name).catch(() => null)) { identity = true; if (!(await myKeys.list().catch(() => [])).length) await firstKey(send); await draw(); return box.append(fileOffer()) }          // else as before: things from before, or a browser that keeps nothing          // a first key starts the persona at this press, and is made in it (#843 c, security 30 Dec)
+                if (!identity && !leaves() && await (await import('./first-persona.mjs')).begin(name).catch(() => null)) { identity = true; if (!(await myKeys.list().catch(() => [])).length) await firstKey(send); await draw(); const came = (await import('./first-persona.mjs')).broughtIn(); return box.append(...came.length ? [h('p', { class: 'muted', id: 'brought-in' }, came.length === 1 ? 'This contact came into your persona with your key: ' : 'These contacts came into your persona with your key: ', h('span', { translate: 'no' }, came.join(', ')), '.')] : [], fileOffer()) }          // who came in with it (security, #843)          // else as before: things from before, or a browser that keeps nothing          // a first key starts the persona at this press, and is made in it (#843 c, security 30 Dec)
                 const pair = await send.keys.makeKeyPair()
                 making = { pair, print: await send.keys.fingerprint(pair.publicKey), words: send.friendly.randomWords(8).join(' ') }
                 await keep(!identity)          // the key at once, also outside an identity; a backup is offered, never asked for (#605)

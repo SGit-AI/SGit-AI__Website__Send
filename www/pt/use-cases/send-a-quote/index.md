@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-quote/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/use-cases/send-a-quote/> · send.sgit.ai v0.2.65*
 
 # Enviar um orçamento com fotografias numa só imagem, send.sgit.ai
 
@@ -15,6 +15,8 @@ Um chat reduz as fotografias, e elas perdem-se entre as mensagens. Aqui o preço
 ## Escolhe o preço e as fotografias, tudo de uma vez
 
 - **Quem a pode abrir:** quem tiver a imagem, e o serviço do chat também poderia. Só para um cliente, vê Mais escolhas.
+- **Duas imagens** Envia a imagem com o ficheiro por um chat e a imagem com a chave por outro. São precisas as duas para abrir o orçamento.
+- **Um cliente** Usa a chave pública do cliente. Para abrir o orçamento, o cliente precisa da chave privada correspondente.
 
 Esta página precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página de novo.
 
@@ -102,7 +104,7 @@ Guardar como contacto, com este nome
 
 Guardar
 
-Ainda não tens contactos. Há [agentes que podes juntar já](/pt/contacts/#ready), e agentes de teste para experimentares sem nada de verdadeiro. Os teus contactos ficam neste navegador.
+Ainda não tens contactos. Há [agentes que podes juntar já](/pt/contacts/#ready) (num separador novo: o que escreveste fica aqui), e agentes de teste para experimentares sem nada de verdadeiro. Os teus contactos ficam neste navegador.
 
 Pede-lhe a chave
 

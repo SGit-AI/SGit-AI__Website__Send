@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.65*
 
 # Enviar muitas fotografias numa galeria que só essa pessoa pode abrir, send.sgit.ai
 
@@ -103,7 +103,7 @@ Guardar como contacto, com este nome
 
 Guardar
 
-Ainda não tens contactos. Há [agentes que podes juntar já](/pt/contacts/#ready), e agentes de teste para experimentares sem nada de verdadeiro. Os teus contactos ficam neste navegador.
+Ainda não tens contactos. Há [agentes que podes juntar já](/pt/contacts/#ready) (num separador novo: o que escreveste fica aqui), e agentes de teste para experimentares sem nada de verdadeiro. Os teus contactos ficam neste navegador.
 
 Pede-lhe a chave
 
@@ -199,7 +199,7 @@ Uma fotografia, ou todas num zip.
 ## Perguntas
 
 As fotografias ficam com a mesma qualidade?
-As fotografias que estão dentro da imagem não ficam mais pequenas. O que uma fotografia diz sobre o lugar e a hora é outra coisa: vê-o em Fotografia, nas Ferramentas, antes de a enviares.
+As fotografias que estão dentro da imagem não ficam mais pequenas. O lugar e a hora em que uma fotografia foi tirada saem antes de ela ser encriptada, a não ser que escolhas enviá-la como está.
 Que tipos se conseguem ver?
 JPEG, PNG, WebP e GIF. HEIC, de um iPhone, vê-se quando o navegador o consegue mostrar. Os outros estão na lista, com Guardar.
 Quantas posso enviar?

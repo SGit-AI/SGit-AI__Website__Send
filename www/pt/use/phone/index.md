@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/phone/> · send.sgit.ai v0.2.64*
+*<https://send.sgit.ai/pt/use/phone/> · send.sgit.ai v0.2.65*
 
 # O Send como um ícone no teu telemóvel, send.sgit.ai
 

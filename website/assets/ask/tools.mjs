@@ -1,0 +1,64 @@
+/* tools.mjs: the tools of Ask Send as data (Issues__Send #933, #951, step 1): the panel, the page beside it, the tests, and later a model read this one list.
+ *
+ * kind: read (it runs), undo (it runs, and can be undone), press (the person presses, each time: none yet). Another page opens by itself when nothing is unsent (Dinis, 30 December 2026). leaves: what goes out of the browser. In step 1 nothing does.
+ * The page asks may() again before each call: a tool that is off, or that is not for this page, is refused there, and not only hidden in the panel.
+ * What the page answers is always made of this list: an entry of PLACES or DID, never what stands on the page, a file, a name or what somebody typed (cl-1.security.semgrep, 30 December 2026). */
+import { ANSWERS } from './answers.mjs'
+import { w } from './words.mjs'
+export const VERSION = 1
+/** Can the panel, or a tool of it, reach anything outside this browser: a model, a search on a server, a sign-in? The day it can, this is true, and tests/test_ask.mjs is red until it is. */
+export const REACHES = false
+
+/** The pages that the panel can lead to: every address has to be there in both languages, but for `one`, which has one address for both. `closed` has to agree with website/data/page-kinds.json (tests/test_ask.mjs). On a closed page there is no panel.
+ * `holds`: there can be a field on it for a key, a passphrase or the words of a backup. From the step on where anything leaves the browser there is no panel there either (cl-1.security.semgrep, 30 December 2026): see REACHES. */
+export const PAGES = {
+    '/': { ...w('Home'), holds: true }, '/send/': { ...w('Send'), holds: true }, '/sent/': w('What you sent'), '/open/': { ...w('Open'), one: true, holds: true }, '/keys/': { ...w('Keys'), holds: true }, '/vaults/': w('Vaults'),
+    '/settings/': { ...w('Settings'), holds: true }, '/learn/': w('How it works'), '/learn/security/': w('Security'), '/learn/problems/': w('When something goes wrong'),
+    '/learn/google-drive/': w('Google Drive'), '/use/pricing/': w('Prices'), '/use/credit/': w('The number at the top'), '/use/with-your-agent/': w('With your agent'),
+    '/answers/': w('Short answers'), '/about/privacy/': { ...w('What this site counts'), one: true }, '/secret/share/': { ...w('A secret as a picture'), closed: true, one: true },
+    '/use-cases/send-a-password/': { ...w('Send a password'), closed: true }, '/tools/photo-data/': { ...w('What a photo says'), closed: true }, '/contacts/': { ...w('Contacts'), closed: true },
+}
+/** Parts of a page that can be shown, by a name of ours. `at` is for the page alone. */
+export const PLACES = {
+    '/send/': { 'choose-a-file': { at: '#drop', ...w('the box for a file') }, 'type-a-secret': { at: '#or-type', ...w('the box for a secret') } },
+    '/sent/': { 'two-ways': { at: '#two-things', ...w('forget it here, or stop it for everybody') }, 'not-here': { at: '#not-here', ...w('what is not in the list') } },
+}
+/** What was done on this page a moment ago. The page sends one of these words, and nothing else. */
+export const DID = { nothing: w('Nothing was made on this page yet'), unsent: w('Something here is not sent yet') }
+
+const NONE = w('nothing')
+export const TOOLS = [
+    { name: 'docs.search', kind: 'read', input: { words: 'text' }, leaves: NONE, says: w('Looked in the pages of Send') },
+    { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: w('Read what our page says') },
+    { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: w('Looked at this page') },
+    { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: w('Showed where it is') },
+    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page') },
+    { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down') },
+]
+const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k)
+/** Is there no panel on this page? */
+const none = (page, reaches) => !own(PAGES, page) || !!PAGES[page].closed || reaches && !!PAGES[page].holds
+
+/** May this call run on this page? { tool } or { no: 'unknown' | 'off' | 'page' | 'input' | 'press' }. `off`: the names that are switched off. `pressed`: a person pressed for exactly this. */
+export function may(call, { page, off = [], pressed = false, reaches = REACHES } = {}) {
+    const tool = TOOLS.find(t => t.name === call?.name); if (!tool) return { no: 'unknown' }
+    if (off.includes(tool.name)) return { no: 'off' }
+    if (none(page, reaches) || tool.pages && !tool.pages.includes(page)) return { no: 'page' }
+    const given = call.input ?? {}, wanted = Object.keys(tool.input); if (typeof given !== 'object' || Array.isArray(given) || Object.keys(given).length !== wanted.length) return { no: 'input' }
+    for (const k of wanted) {
+        const rule = tool.input[k], v = Object.hasOwn(given, k) ? given[k] : undefined; if (typeof v !== 'string') return { no: 'input' }
+        if (rule === 'text' ? !v.trim() || v.length > 300 : rule === 'place' ? !own(PLACES[page], v) : !rule.includes(v)) return { no: 'input' }
+    }
+    return tool.kind === 'press' && !pressed ? { no: 'press', tool } : { tool }
+}
+/** What this page offers, for the panel, and later for a model: a tool that is off is not in it at all. */
+export const listed = (page, off = [], reaches = REACHES) => none(page, reaches) ? [] : TOOLS.filter(t => !off.includes(t.name) && (!t.pages || t.pages.includes(page)))
+/** "/docs.search photo" as a call, or null when it is a question. A tool with one input takes the rest of the line. */
+export function typed(text) {
+    const m = /^\/([a-z]+\.[a-z]+)(?:\s+([^]*))?$/.exec(text.trim()); if (!m) return null
+    const tool = TOOLS.find(t => t.name === m[1]), key = tool && Object.keys(tool.input)[0], rest = (m[2] ?? '').trim(); return { name: m[1], input: key ? { [key]: rest } : rest ? { rest } : {} }
+}
+/** The path that a browser is on, as a page of the list, or null: "/pt/sent/" is "/sent/". */
+export const pageOf = (path, reaches = REACHES) => { const p = path.replace(/^\/pt(?=\/)/, '').replace(/index\.html$/, ''); return none(p, reaches) ? null : p }
+/** The address of a page in a language. */
+export const address = (page, lang) => lang === 'pt' && !PAGES[page].one ? '/pt' + page : page

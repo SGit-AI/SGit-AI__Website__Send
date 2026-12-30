@@ -2,7 +2,7 @@
 
 > Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 
-*Source: <https://send.sgit.ai/use-cases/send-pictures/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-pictures/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -67,7 +67,7 @@ One photo, or all of them as a zip.
 ## Questions
 
 Do the photos keep their quality?
-The photos inside are not made smaller. What a photo says about its place and time is another matter: look at it with Photo, under Tools, before you send it.
+The photos inside are not made smaller. Where and when a photo was taken is taken off before it is encrypted, unless you choose to send it as it is.
 Which kinds are shown?
 JPEG, PNG, WebP and GIF. HEIC, from an iPhone, is shown where the browser can draw it. The others are in the list, with Save.
 How many can I send?

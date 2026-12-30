@@ -2,7 +2,7 @@
 
 > Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-quote/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-quote/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -15,6 +15,8 @@ A chat makes photos smaller, and they get lost between the messages. Here the pr
 ## Choose the price and the photos, all at once
 
 - **Who can open it:** whoever has the picture, and the chat service could too. For one customer alone, see More choices.
+- **Two pictures** Send the file picture in one chat and the key picture in another. Both are needed to open the quote.
+- **One customer** Use the customer’s public key. They need the matching private key to open the quote.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

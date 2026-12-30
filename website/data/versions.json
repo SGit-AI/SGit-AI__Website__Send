@@ -7,8 +7,16 @@
   },
   "versions": [
     {
+      "version": "v0.2.65",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "Ask Send, a first step, and contacts that come along say so",
+      "notes": "Beside Messages stands a second tab, Ask Send: sixteen ready answers in the words of our own pages, in English and in Portuguese, with the steps it took and a way to the page, which may open by itself, but never while something is unsent. It has no model, asks no other address, and reaches nothing outside its own frame. For now only a browser that is set up for Messages has it (issue 951). When the first key is made, the page says which contacts came into the persona with it, and only one that was kept on the same day comes along without a question (issue 843). On the page for a password, the way to encrypt it for one person stands at the top, and what was typed stays when a contact is added (issue 950). When something goes wrong has five new answers: \"Not signed\", if somebody opened it, your own name on your card, what a persona is, and from the phone to the computer (issue 951). On the page for a quote, the line above the chooser says who can open it as it is chosen, also when More choices is folded (issue 303). In Admin, Debriefs leads to the numbered ones too. Tools leads to a new one, Narrated Review: talk through a screen, and get the pictures with what you said (issue 821). Whoever has only a contact in this browser, and no key, is asked to start with a key, and not welcomed back (issue 843)."
+    },
+    {
       "version": "v0.2.64",
       "date": "2026-12-30",
+      "released": "2026-12-30T15:45Z",
       "kind": "feature",
       "title": "A line that goes along with a file, and what is safe to open",
       "notes": "When a file goes to one person, a field right under that person takes a line that they read above the file; without a line the file goes as before (issue 844). Words that go with a file through our server arrive as words: since v0.2.61 they came as one more file (issue 844). Open says what this page does with a file, what changes once it is saved, and that signed does not mean harmless. Whoever only looked at Keys is offered a persona again on every page: an empty store of keys was taken for keys from before (issue 843). Each Portuguese page has its own text for agents, and /pt/llms.txt lists them (issue 951)."

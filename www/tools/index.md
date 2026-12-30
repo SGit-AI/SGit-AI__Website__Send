@@ -2,7 +2,7 @@
 
 > Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.
 
-*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -28,6 +28,8 @@ What do you want to do?
 
 - [**Record a video** Your screen, camera and sound, on a site of its own. Tried in Chromium only](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
+- [**Talk through a screen** Get the pictures, with what you said about each, on a site of its own. Tried in Chromium only](https://narrated-review.tool.sovereignweb.site/v0.1.1/)
+
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
 
 You do not have to believe that. Check it:
@@ -36,6 +38,6 @@ You do not have to believe that. Check it:
 
 - **Look at the source.** At the top of each of these pages stands a rule for your browser, `Content-Security-Policy`. It begins with `default-src 'none'`. The page may load its own code, its style and its pictures from our two addresses, and one small frame of ours that counts the visit, which cannot read the page. Your browser refuses every other connection.
 
-The video recorder stands on a site of its own, because a browser gives the camera to a whole site. Its rule allows the page no connection, and it counts no visit. So far it was tried only in Chromium, which Chrome and Edge are built on.
+The last two stand on sites of their own, because a browser gives the camera, the screen and the microphone to a whole site. Their rule allows these pages no connection, and they count no visit. So far they were tried only in Chromium, which Chrome and Edge are built on.
 
 One note says that the page was opened and left. It holds which page, and nothing that you type or make. GitHub hosts this site and its code, and sees your internet address, as every host does.
