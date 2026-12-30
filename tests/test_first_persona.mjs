@@ -6,7 +6,7 @@
  * test (localStorage send.sgit.ai.first.test), as first-persona.mjs asks. One test leaves that out, and gets nothing. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, go, lockSecret, look, noFault, WAIT } from './browser.mjs'
+import { start, end, visitor, go, lockSecret, look, noFault, saved, WAIT } from './browser.mjs'
 
 const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
 const offered = page => page.waitForSelector('#first-line', { timeout: WAIT })
@@ -132,6 +132,20 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         await go(page, '/login/'); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal(await page.locator('#welcome-back').count(), 0, 'the ways of before')
         assert.deepEqual((await stored(page)).accounts, [])
         assert.deepEqual(v.faults, [])
+    })
+
+    test('a message and a file for the key from before, opened in a persona: the page says that the key is here and how to reach it, never that it is not; after Sign out both open, in English and Portuguese', { timeout: 240000 }, async () => {
+        const you = await visitor({ viewport: { width: 390, height: 844 } }), them = await visitor(), P = you.page, Q = them.page, pic = b => ({ name: 'p.png', mimeType: 'image/png', buffer: b }), give = async (page, b, at = '/open/') => { await go(page, at); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', pic(b)) }, kept = async (page, s) => (await saved(page, () => page.click(s))).body
+        await go(P, '/use-cases/write-to-each-other/'); await P.click('#letter-start'); await P.fill('#swap-first-name', 'Elsa', { timeout: WAIT }); await P.click('#swap-make'); await P.waitForSelector('#swap-picture img', { timeout: WAIT }); const card = await kept(P, '#save-card')          // before personas: this browser is not offered one yet
+        const toElsa = async () => { await give(Q, card); await Q.click('#swap-write', { timeout: WAIT }); await Q.waitForURL('**/send/', { timeout: WAIT }); await Q.waitForFunction(() => /Elsa/.test(document.querySelector('#to-notice')?.textContent ?? ''), null, { timeout: WAIT }) }
+        await give(Q, card); await Q.fill('#swap-my-name', 'Bo', { timeout: WAIT }); await Q.click('#swap-answer'); await Q.waitForSelector('#save-answer', { timeout: WAIT })
+        await toElsa(); await Q.fill('#start-text', 'a message for Elsa'); await Q.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT }); const message = await kept(Q, '#live-save')
+        await toElsa(); await Q.setInputFiles('#file', { name: 'list.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await Q.check('input[name=via][value=picture]'); await Q.click('#go'); await Q.waitForSelector('#give-save', { timeout: WAIT }); const file = await kept(Q, '#give-save')
+        await go(P, '/login/'); await P.click('#start', { timeout: WAIT }); const leave = P.locator('#leave'); await P.waitForSelector('#mine, #leave', { timeout: WAIT }); if (await leave.count()) await leave.click(); await P.waitForSelector('#mine', { timeout: WAIT })
+        for (const at of ['/open/', '/open/?lang=pt']) for (const b of [message, file]) { await give(P, b, at); await P.waitForSelector('#key-before', { timeout: WAIT }); assert.equal(await P.locator('#no-key').count(), 0, 'it never says that the key is not here'); if (at !== '/open/') assert.doesNotMatch(await P.innerText('#key-before'), /\b(your|key|the|and|this)\b/i) }
+        await go(P, '/login/'); await P.click('#sign-out', { timeout: WAIT }); await P.waitForSelector('#start, #welcome-back', { timeout: WAIT })
+        await give(P, message); await P.waitForSelector('#secret-text', { timeout: WAIT }); assert.equal(await P.innerText('#secret-text'), 'a message for Elsa'); await give(P, file); await P.waitForSelector('#save-file', { timeout: WAIT })
+        assert.deepEqual([...you.faults, ...them.faults], []); await you.context.close(); await them.context.close()
     })
 
     test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {
