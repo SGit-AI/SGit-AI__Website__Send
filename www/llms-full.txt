@@ -10430,11 +10430,10 @@ Free. No account, for you or for them.
 
 A chat makes photos smaller, and they get lost between the messages. Here the price and the photos stay together, in full quality. For one photo, the chat alone is enough.
 
-## Choose the price and the photos
+## Choose the price and the photos, all at once
 
-- **Choose all of them at once.** The price can be a photo or a screenshot of your quote.
+- **Who can open it:** whoever has the picture, and the chat service could too. For one customer alone, choose one person under More choices.
 - **Up to 20 MB, all together:** in a picture, with no account. In the chat, attach it as a document. Sent as a photo, what is inside is lost.
-- **Up to 100 MB, all together:** in your own Google Drive. You sign in with Google.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -10447,7 +10446,7 @@ Whoever has the picture can open it, and so could the chat service. For one cust
 
 The customer gives the picture to [Open](/open/) and sees the price and the photos side by side, in the order of their names. The answer comes in the chat: Send has no button for a yes, and this is not a signature.
 
-Whoever has the picture can open it, and the chat service could too. For one customer alone, choose one person under More choices.
+We cannot read the price or the photos. With a picture, nothing leaves this browser until you send it. More than 20 MB, up to 100, goes through your own Google Drive.
 
 ## What happens
 

@@ -75,6 +75,7 @@ function replaced([, title, , , text, word]) {
     }
     const now = { title, text, word: word.replace('{year}', YEAR) }
     for (const id of ['title', 'text', 'word']) if ($(id).value === given[id]) $(id).value = now[id]
+    if (given.title === null) now.title = null
     now.line = words.line(sample ? cardTitle() : title)
     if ($('line').value === given.line) $('line').value = now.line
     else if (sample) now.line = null // A later suggestion may happen to match a line the sender wrote.
@@ -112,6 +113,7 @@ $('moods').addEventListener('change', () => make(true))
 $('modes').addEventListener('change', mode)
 for (const id of ['title', 'text', 'word']) $(id).addEventListener('input', () => make(false))
 if ($('invitation-example')) $('title').addEventListener('input', () => {
+    given.title = null
     if ($('line').value === given.line) {
         given.line = words.line(cardTitle())
         $('line').value = given.line

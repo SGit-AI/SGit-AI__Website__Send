@@ -274,6 +274,14 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                 await choose(5)
                 assert.equal(await page.inputValue('#title'), title)
                 assert.ok((await page.inputValue('#line')).startsWith(title))
+                // A host can type the exact words of the next occasion (#909).
+                await page.fill('#title', birthday)
+                const typedLine = await page.inputValue('#line')
+                assert.ok(typedLine.startsWith(birthday))
+                await choose(1)
+                await choose(5)
+                assert.equal(await page.inputValue('#title'), birthday)
+                assert.equal(await page.inputValue('#line'), typedLine)
                 await page.fill('#title', 'Picnic')
                 assert.match(await page.inputValue('#line'), /^Picnic/)
                 for (const occasion of [1, 5]) {
