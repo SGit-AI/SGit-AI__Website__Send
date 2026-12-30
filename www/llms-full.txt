@@ -125,6 +125,8 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Send a security test report that only your client can open](/use-cases/security-report/index.md): Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with two pictures or with their own key.
 - [Send a film that only they can watch, up to 100 MB](/use-cases/send-a-film/index.md): Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
+- [Send a quote with photos in one picture](/use-cases/send-a-quote/index.md): Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.
+- [Invite friends to dinner with a picture](/use-cases/send-an-invitation/index.md): Make a dinner invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
 - [Send many photos as a gallery that only they can open](/use-cases/send-pictures/index.md): Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send notes or a report in an encrypted file](/use-cases/send-something-to-read/index.md): Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send several files or a folder as one zip](/use-cases/several-files/index.md): Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
@@ -164,8 +166,8 @@ A trip, a contract, a film, a whole report. It goes in any chat, and opens in th
 [Send a file](#start)[Send a password](/use-cases/send-a-password/)[Open what I got](/open/)
 
 - **A trip** The plan, 8 photos, a map and what it costs[Send several files together](/use-cases/several-files/)
-- **An invitation** When, and where on the map[Send several files together](/use-cases/several-files/)
-- **A quote** Three colours, and the price[Send something to read](/use-cases/send-something-to-read/)
+- **An invitation** When, and where on the map[Invite friends to dinner](/use-cases/send-an-invitation/)
+- **A quote** Three colours, and the price[Send a quote with photos](/use-cases/send-a-quote/)
 - **Photos** Eight photos, as large as they were taken[Send a set of pictures](/use-cases/send-pictures/)
 - **A password** The words that you typed[Send a password to somebody](/use-cases/send-a-password/)
 - **A letter** A letter that only one person can read[Write to each other](/use-cases/write-to-each-other/)
@@ -2845,7 +2847,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-5995afba88dbdd9524097776abd7b6320610fdfd
+fc5facdd2a9757704d23dd496e92912d708aef9c
 beea9125df96a777c190d51d054b0b6ed9bd87b8
 f265c4016933457bd8bb570a0339884121a6a4ec
 27f7e7c7d9c1baccd2cce1d67ac688aa3866c18f
@@ -9552,6 +9554,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
+- [**Send a dinner invitation**A card for the chat. Open the picture to find out when and where.*Free*](/use-cases/send-an-invitation/)
+
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 
 ## Send a file
@@ -9569,6 +9573,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
 - [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/use-cases/several-files/)
+
+- [**Send a quote with photos**The price and the photos stay together. The customer opens one picture and sees them side by side.*Free*](/use-cases/send-a-quote/)
 
 ## Work with AI agents
 
@@ -10408,6 +10414,193 @@ Who can open it, what a server gets, and what has been reviewed.
 
 ==============================================================================
 
+# Send a quote with photos in one picture
+
+> Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.
+
+*Source: <https://send.sgit.ai/use-cases/send-a-quote/> · send.sgit.ai v0.2.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send a quote, with photos
+
+Free. No account, for you or for them.
+
+A chat makes photos smaller, and they get lost between the messages. Here the price and the photos stay together, in full quality. For one photo, the chat alone is enough.
+
+## Choose the price and the photos
+
+- **Choose all of them at once.** The price can be a photo or a screenshot of your quote.
+- **Up to 20 MB, all together:** in a picture, with no account. In the chat, attach it as a document. Sent as a photo, what is inside is lost.
+- **Up to 100 MB, all together:** in your own Google Drive. You sign in with Google.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+1. Write the price as you always do, and make a photo or a screenshot of it. A plain text works too. A PDF or a Word file goes along, and can only be saved.
+2. Press `Choose a file` and select the price and the photos at once. Your browser makes one zip. Open `What is in it` to check it.
+3. Choose `In a picture`: up to 20 MB, no account, and nothing leaves the browser. Press the button, and then `Save the picture`.
+4. In the chat, attach the picture as a document or a file. As a photo the chat makes it smaller, and what is inside is lost.
+
+Whoever has the picture can open it, and so could the chat service. For one customer alone, choose one person under `More choices`, with their public key.
+
+The customer gives the picture to [Open](/open/) and sees the price and the photos side by side, in the order of their names. The answer comes in the chat: Send has no button for a yes, and this is not a signature.
+
+Whoever has the picture can open it, and the chat service could too. For one customer alone, choose one person under More choices.
+
+## What happens
+
+The price and the photos go into one picture. Your customer opens it and sees all of them.
+
+- ### 1 You choose the price and the photos
+
+Write the price as you always do, and take a photo or a screenshot of it. Then choose it together with your photos.
+
+- ### 2 You get one picture
+
+Your browser encrypts them together. Save the picture, and attach it in the chat as a document.
+
+- ### 3 They see the price and the photos
+
+Side by side on our page. They press one to see it large, and save one or all.
+
+## What your customer does
+
+They get your picture, and a line such as this one.
+
+### In the chat
+
+Here is the quote for your kitchen, with three drawings. Save this picture, then open it here: [https://send.sgit.ai/open/](/open/)
+
+- 1
+**They give the picture to our page**
+They choose it, drop it or paste it. They need no account and no app.
+
+- 2
+**They see all of it**
+The price, and each photo in full size. Nothing to unpack.
+
+- 3
+**They answer in the chat**
+As always. Send has no button for a yes, and this is not a signature.
+
+What your customer sees: a made-up quote, opened on our page.
+
+## Questions
+
+Can the price be a PDF or a Word file?
+Yes, and they get it whole. But our page does not show those kinds: your customer has to save the file and open it. A photo, a screenshot or a plain text shows at once.
+Can I put the price first?
+The files stand in the order of their names. If you can rename them, let the name of the price begin with 1.
+Does a photo say where I took it?
+The place and the time come off a JPEG, PNG or WebP before it goes, and the page says what came off.
+What if the price changes?
+Make a new picture, and say in the chat that it takes the place of the first. The first one still opens: a picture that you sent cannot be taken back.
+What if the picture will not open?
+Often the chat made it smaller. Send it once more, as a document or a file, and not as a photo.
+
+## What next?
+
+[*The next use case***Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
+
+- **More choices**
+A folder of a made-up company: a list of prices, a plan, photos and a contract.
+[Open an example](/examples/#x-folder)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
+# Invite friends to dinner with a picture
+
+> Make a dinner invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
+
+*Source: <https://send.sgit.ai/use-cases/send-an-invitation/> · send.sgit.ai v0.2.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send a dinner invitation
+
+Your guests see the title in the chat. They open the picture to read the time and address.
+
+Anyone with this picture can read the invitation, including the chat service. No account needed.
+
+Keep a private door code off the card. [Send it just to one guest](/use-cases/for-one-person/)
+
+## Try this made-up invitation
+
+**Dinner on Saturday** Saturday at 7 pm. 8 Moonbeam Lane, Cloud Town. Ring the blue bell.
+
+1. The invitation is ready to try. Press `Open it as your friend will` and read the made-up dinner plans in the new tab. Return to this tab to write your own.
+2. Leave `My own words` selected. Replace the title and message. The title shows in the chat. Put the time and address inside only if anyone with a copy, including the chat service, may read them.
+3. Leave a private door code out. For each guest use https://send.sgit.ai/use-cases/for-one-person/ with that guest's public key.
+4. Check the card and the line to send with it. Press `Save the picture`. Attach the original as a document in the chat and send the line with it.
+5. The guest saves that attachment and chooses it at https://send.sgit.ai/open/ to read the invitation.
+
+Replace the example before you send the picture. Check the line that goes with it too.
+
+## From the kitchen to the chat
+
+- ### 1 Write the invitation
+
+Leave “My own words” selected. Give the card a short title. Put the time, address and directions in the message.
+
+- ### 2 Read it as a guest
+
+Choose “Open it as your friend will”. Check the message in the new tab, then come back here.
+
+- ### 3 Put the card in the chat
+
+Choose “Save the picture”. Attach the saved image as a file or document to keep the drawing intact. Send the line with it.
+
+## Your guest opens the invitation
+
+The card above is ready to try. The example below shows what to send with it.
+
+### In the chat
+
+Come to dinner! Save this picture and open it here [https://send.sgit.ai/open/](/open/)
+
+- 1
+**Save the original**
+Download the attachment from the chat. A screenshot may lose the message.
+
+- 2
+**Choose the saved picture**
+Follow the link above. On a phone, choose the image from your files. On a computer, you can drag it onto the page.
+
+- 3
+**Read the dinner plans**
+Saturday at 7 pm. 8 Moonbeam Lane, Cloud Town. Ring the blue bell.
+
+## Questions
+
+Where should I put the door code?
+Only include it in the message if everyone with a copy may know it. Otherwise leave it out and send it separately to each guest with their public key.
+Can a guest forward the invitation?
+Yes. The card carries everything needed to read it. Anyone who gets a copy can open it.
+
+## What next?
+
+[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, and only they can open it.](/use-cases/for-one-person/)
+
+- **More choices**
+Try a birthday greeting or a thank you.
+[Make another kind of card](/tools/cards/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
 # Send many photos as a gallery that only they can open
 
 > Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
@@ -10680,7 +10873,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
+[*The next use case***Send a quote with photos**The price and the photos stay together. The customer opens one picture and sees them side by side.](/use-cases/send-a-quote/)
 
 - **More choices**
 See how a folder opens before sending your own.
@@ -10772,7 +10965,7 @@ Not with Send. Once they have read the password, they know it. Change the Wi-Fi 
 
 ## What next?
 
-[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, and only they can open it.](/use-cases/for-one-person/)
+[*The next use case***Send a dinner invitation**A card for the chat. Open the picture to find out when and where.](/use-cases/send-an-invitation/)
 
 - **More choices**
 1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures.

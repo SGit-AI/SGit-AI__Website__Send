@@ -75,6 +75,11 @@ const moods = (on = 0) => choices('moods', 'mood', DRAWINGS[chosen('drawing')].m
 
 /** What came from an occasion is replaced by the next one, or by the same one in another language. What the person wrote never is. */
 function replaced([, title, , , text, word]) {
+    const sample = $('invitation-example')
+    if (sample && !text) {
+        title = sample.querySelector('b').textContent
+        text = sample.querySelector('span').textContent
+    }
     const now = { title, text, line: words.line(title), word: word.replace('{year}', YEAR) }
     for (const id of ['title', 'text', 'line', 'word']) if ($(id).value === given[id]) $(id).value = now[id]
     given = now
@@ -92,7 +97,10 @@ async function language(i) {
 function begin() {
     const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === (/^(?!en)\w\w/.exec(document.documentElement.lang)?.[0] ?? navigator.language.slice(0, 2))))          // a page in another language makes its cards in that one
     given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('word-box').hidden = true; $('drawings').hidden = false
-    choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine); events(); occasion(); if (mine) language(mine); else make(true)
+    choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine)
+    events($('invitation-example') ? EVENTS.findIndex(e => e[0] === 'My own words') : 0)
+    occasion()
+    if (mine) language(mine); else make(true)
 }
 
 $('languages').addEventListener('change', () => language(chosen('language')))
@@ -101,6 +109,13 @@ $('drawings').addEventListener('change', () => { moods(); make(true) })
 $('moods').addEventListener('change', () => make(true))
 $('modes').addEventListener('change', mode)
 for (const id of ['title', 'text', 'word']) $(id).addEventListener('input', () => make(false))
+// A guest gets this line alongside the invitation. Keep a line the sender has edited.
+if ($('invitation-example')) $('title').addEventListener('input', () => {
+    if ($('line').value === given.line) {
+        given.line = words.line($('title').value.trim() || words.TITLE)
+        $('line').value = given.line
+    }
+})
 $('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.') })
 $('copy').hidden = !canCopy; if (!canCopy) $('save').classList.remove('secondary')
 $('copy').addEventListener('click', async () => {

@@ -78,7 +78,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send the result of a security test**A report for your client, in two pictures or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
+[*The next use case***Send a quote with photos**The price and the photos stay together. The customer opens one picture and sees them side by side.](/use-cases/send-a-quote/)
 
 - **More choices**
 See how a folder opens before sending your own.

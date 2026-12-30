@@ -22,6 +22,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
+- [**Send a dinner invitation**A card for the chat. Open the picture to find out when and where.*Free*](/use-cases/send-an-invitation/)
+
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 
 ## Send a file
@@ -39,6 +41,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
 - [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/use-cases/several-files/)
+
+- [**Send a quote with photos**The price and the photos stay together. The customer opens one picture and sees them side by side.*Free*](/use-cases/send-a-quote/)
 
 ## Work with AI agents
 

@@ -13,8 +13,8 @@ A trip, a contract, a film, a whole report. It goes in any chat, and opens in th
 [Send a file](#start)[Send a password](/use-cases/send-a-password/)[Open what I got](/open/)
 
 - **A trip** The plan, 8 photos, a map and what it costs[Send several files together](/use-cases/several-files/)
-- **An invitation** When, and where on the map[Send several files together](/use-cases/several-files/)
-- **A quote** Three colours, and the price[Send something to read](/use-cases/send-something-to-read/)
+- **An invitation** When, and where on the map[Invite friends to dinner](/use-cases/send-an-invitation/)
+- **A quote** Three colours, and the price[Send a quote with photos](/use-cases/send-a-quote/)
 - **Photos** Eight photos, as large as they were taken[Send a set of pictures](/use-cases/send-pictures/)
 - **A password** The words that you typed[Send a password to somebody](/use-cases/send-a-password/)
 - **A letter** A letter that only one person can read[Write to each other](/use-cases/write-to-each-other/)

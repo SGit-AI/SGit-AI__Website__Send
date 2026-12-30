@@ -212,6 +212,39 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await v.context.close()
         }
     })
+    for (const [prefix, width] of [['', 390], ['/pt', 390], ['', 1280], ['/pt', 1280]]) {
+        test(`a dinner invitation, from the example to the guest (${prefix || 'en'}, ${width}px, #887)`, async () => {
+            const v = await visitor({ viewport: { width, height: 844 }, colorScheme: prefix ? 'dark' : 'light', reducedMotion: 'reduce' })
+            const { page, context } = v
+            try {
+                await go(page, prefix + at('send-an-invitation'))
+                await page.waitForSelector('#try:enabled', { timeout: WAIT })
+                const sample = await page.innerText('#invitation-example span')
+                assert.match(sample, prefix ? /Travessa do Luar/ : /Moonbeam Lane/)
+                assert.equal(await page.inputValue('#text'), sample)
+                assert.equal(await page.locator('#try').count(), 1)
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                assert.ok(await page.isVisible('a[href$="/use-cases/for-one-person/"]:not(.u-next)'))
+                const read = async expected => {
+                    const [guest] = await Promise.all([context.waitForEvent('page'), page.locator('#try').press('Enter')])
+                    await guest.waitForSelector('#read:not([hidden])', { timeout: WAIT })
+                    assert.equal(await guest.textContent('#read-text'), expected)
+                    await guest.close()
+                }
+                await read(sample)
+                await page.fill('#title', 'Picnic')
+                assert.match(await page.inputValue('#line'), /^Picnic/)
+                await page.fill('#line', 'Join us')
+                await page.fill('#title', 'Lunch')
+                assert.equal(await page.inputValue('#line'), 'Join us')
+                const previous = await page.getAttribute('#card', 'src')
+                await page.fill('#text', 'By the blue tree at noon')
+                await page.waitForFunction(old => document.querySelector('#card').getAttribute('src') !== old && !document.querySelector('#try').disabled, previous)
+                await read('By the blue tree at noon')
+                assert.deepEqual(v.faults, [])
+            } finally { await context.close() }
+        })
+    }
     test('there is one source of each product: the same markup on its own page and here, and only the level of the titles differs', async () => {
         const html = async p => (await readFile(path.join(WWW, p, 'index.html'), 'utf8')), down = t => t.replace(/(<\/?h)([1-5])\b/g, (_, a, n) => a + (+n + 1))
         for (const [part, home, ...others] of [['secret', 'secret', 'send-a-password', 'wifi-for-a-guest'], ['send', 'send', 'for-one-person', 'between-agents'], ['who', 'keys/access-card', 'for-one-person', 'between-agents'], ['key', 'keys', 'ask-for-a-secret']]) {
