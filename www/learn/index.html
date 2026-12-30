@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/873aa601a5/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/24cf18cf26/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works: your file is encrypted in your browser, send.sgit.ai</title>
 <meta name="description" content="What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.">
@@ -27,20 +27,20 @@
 <meta name="twitter:description" content="What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/873aa601a5/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/873aa601a5/assets/theme.js"></script>
-<script src="/r/873aa601a5/assets/persona-paint.js"></script>
+<script src="/r/24cf18cf26/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/24cf18cf26/assets/theme.js"></script>
+<script src="/r/24cf18cf26/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/">
-<script src="/r/873aa601a5/assets/lang.js"></script>
+<script src="/r/24cf18cf26/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/873aa601a5/assets/themes.css">
-<link rel="stylesheet" href="/r/873aa601a5/assets/site.css">
-<script src="/r/873aa601a5/assets/nav.js" defer></script>
-<script src="/r/873aa601a5/assets/obs/config.js" defer></script>
-<script src="/r/873aa601a5/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/24cf18cf26/assets/themes.css">
+<link rel="stylesheet" href="/r/24cf18cf26/assets/site.css">
+<script src="/r/24cf18cf26/assets/nav.js" defer></script>
+<script src="/r/24cf18cf26/assets/obs/config.js" defer></script>
+<script src="/r/24cf18cf26/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/873aa601a5/assets/wide.js" defer></script>
+<script src="/r/24cf18cf26/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/learn/">
@@ -69,7 +69,7 @@
 <p>Four parties: <strong>you</strong>, in your browser; <strong>the recipient</strong>, in theirs; <strong>the server</strong>, which stores encrypted data; and <strong>this site</strong>, which serves pages and code and receives nothing. Here is what each holds at every step.</p>
 <h2 id="ways">Sending a file: three ways</h2>
 <p>Your browser encrypts the file first, whichever way you choose. Then it goes:</p>
-<table><thead><tr><th>Way</th><th>Who keeps the encrypted file</th><th>You need</th><th>Up to</th></tr></thead><tbody><tr><td><strong>In a picture</strong></td><td>whoever carries the picture. No server of ours gets anything</td><td>nothing</td><td>20 MB</td></tr><tr><td><strong>Your own Google Drive</strong>: <a href="/learn/google-drive/">why</a></td><td>your Drive, until you remove it. Google cannot read it</td><td>a Google account</td><td>100 MB</td></tr><tr><td><strong>Through our server</strong></td><td>the server, until the end date. It cannot read it</td><td>an access key</td><td>under 4 MB</td></tr></tbody></table>
+<table><thead><tr><th>Way</th><th>Who keeps the encrypted file</th><th>You need</th><th>Up to</th></tr></thead><tbody><tr><td><strong>In a picture</strong></td><td>whoever carries the picture. No server of ours gets anything</td><td>nothing</td><td>20 MB</td></tr><tr><td><strong>Your own Google Drive</strong>: <a href="/learn/google-drive/">Why use Google Drive?</a></td><td>your Drive, until you remove it. Google cannot read it</td><td>a Google account</td><td>100 MB</td></tr><tr><td><strong>Through our server</strong></td><td>the server, until the end date. It cannot read it</td><td>an access key</td><td>under 4 MB</td></tr></tbody></table>
 <p><strong>A file in a picture</strong> is really in there: the small dots of the picture are the encrypted file. So send it as a file or a document. A chat that makes a photo of it makes it smaller, and then the file is lost.</p>
 <h2 id="transfer">Through our server, step by step</h2>
 <table><thead><tr><th>Step</th><th>Where it happens</th><th>You hold</th><th>The server holds</th></tr></thead><tbody><tr><td>1. You drop a file</td><td>your browser</td><td>the file</td><td>nothing</td></tr><tr><td>2. The name is wrapped in front of the file in an envelope</td><td>your browser</td><td>file and name, as one buffer</td><td>nothing</td></tr><tr><td>3. A fresh AES-256-GCM key is made and the buffer is encrypted</td><td>your browser</td><td>the key, the ciphertext</td><td>nothing</td></tr><tr><td>4. The ciphertext is uploaded: create, upload, complete</td><td>your browser to the server</td><td>the key</td><td>the ciphertext, its size, the time, a hashed IP, a file type that is the same for every file</td></tr><tr><td>5. A picture is drawn with the address of the file and its key. A link with both is made only when you ask for it</td><td>your browser</td><td>the picture</td><td>nothing</td></tr><tr><td>6. You hand the picture over, by any channel</td><td>you to the recipient</td><td>the picture, and the key in your keys</td><td>the ciphertext</td></tr><tr><td>7. The recipient opens it: download, decrypt, unwrap</td><td>their browser</td><td></td><td>the ciphertext, and a download count</td></tr></tbody></table>
@@ -87,6 +87,7 @@
 <h2 id="sending-into-a-vault-instead">Sending into a vault instead</h2>
 <p>Steps 1 to 3 are the same, per file. Instead of one transfer, the files are committed into a vault: each file becomes an encrypted object, the folder listing is itself encrypted entry by entry, a commit points at the tree, and the whole thing is published with a compare-and-swap so that two devices never overwrite each other. The link carries the <strong>read key</strong>, derived one way from the vault key: it opens every file and every version, and can change nothing. The <strong>vault key</strong> stays in <a href="/keys/">your keys</a>. <a href="/learn/vaults-and-keys/">Vaults and keys</a> has the rest.</p>
 <h2 id="ways-to-hand-over">Ways to hand over</h2>
+<p><a href="/secret/share/">Sending a password?</a> Under “More choices”, pick a template and how long the page will open the picture.</p>
 <table><thead><tr><th>Form</th><th>Carries</th><th>Good for</th></tr></thead><tbody><tr><td>The picture</td><td>the address and the key, or the file or secret itself</td><td>any chat. It is what the page gives you</td></tr><tr><td>A link with the key</td><td><code>#id/key</code>, a 43-character random key</td><td>a link in a message; a QR code on a screen</td></tr><tr><td>A friendly token</td><td><code>river-cloud-3847</code>: the id and the key both derive from it</td><td>opening what was sent before 23 December 2026. The Send page makes no new ones</td></tr><tr><td>A link with an encrypted key</td><td><code>#id/s.…</code>: the key, encrypted to one person, or with a passphrase before v0.2.46</td><td>when the link may be seen by others; <a href="#who">who can open it</a></td></tr><tr><td>A link and a key, separately</td><td><code>#id</code> by one channel, the key by another</td><td>when one channel alone should not be enough</td></tr></tbody></table>
 <p><a href="/learn/qr-codes/">QR codes and friendly tokens</a> explains the trade each makes.</p>
 <h2 id="what-runs-where">What runs where</h2>

@@ -16,6 +16,7 @@
     {
       "version": "v0.2.59",
       "date": "2026-12-30",
+      "released": "2026-12-30T11:31Z",
       "kind": "feature",
       "title": "The number at the top: use it for free, and pay if it is worth something to you",
       "notes": "Everybody starts with £5.00, and each thing that is sent takes a little off: a file 5p, a password or a short text 2p (issue 82). Cards, letters, tools and opening what you got are always free. Nothing stops at zero. The page behind the number says what was counted, and one press takes a line off (issue 82). The number is kept in this browser only, and nobody checks it. Paying is not open yet; the page that a payment comes back to is there, and adds £5.00 once for each payment (issue 82). Pages where sending takes something off say Free with a star, and what the star means (issue 82)."

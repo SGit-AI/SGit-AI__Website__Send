@@ -8,7 +8,7 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 - **Opening is free.** You need no account and no access key.
 - **Sending a secret is [free*](/use/credit/),** in [a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
 {{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
-- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is [free*](/use/credit/),** up to 20 MB: no account, no server. [For one person too](/use-cases/file-for-one-person/).
+- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is [free*](/use/credit/),** up to 20 MB: no account, no server.
 - **Sending a file through your own Google Drive is [free*](/use/credit/),** up to 100 MB: no access key.
 - **Sending a file under 4 MB through our server needs an access key.**}}
 
@@ -25,6 +25,8 @@ An access key has a use limit and can be revoked. It belongs to one server. Your
 ## Free* {#free}
 
 Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
+
+[Send a file to one person using their public key](/use-cases/file-for-one-person/): that is free* in the same way.
 
 ## Without us {#today}
 
