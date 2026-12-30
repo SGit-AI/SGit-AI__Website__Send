@@ -2,7 +2,7 @@
 
 > What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 
-*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.2.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.2.60 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -27,7 +27,7 @@ Your browser encrypts the file first, whichever way you choose. Then it goes:
 | Way | Who keeps the encrypted file | You need | Up to |
 |---|---|---|---|
 | **In a picture** | whoever carries the picture. No server of ours gets anything | nothing | 20 MB |
-| **Your own Google Drive**: [why](/learn/google-drive/) | your Drive, until you remove it. Google cannot read it | a Google account | 100 MB |
+| **Your own Google Drive**: [Why use Google Drive?](/learn/google-drive/) | your Drive, until you remove it. Google cannot read it | a Google account | 100 MB |
 | **Through our server** | the server, until the end date. It cannot read it | an access key | under 4 MB |
 
 **A file in a picture** is really in there: the small dots of the picture are the encrypted file. So send it as a file or a document. A chat that makes a photo of it makes it smaller, and then the file is lost.
@@ -78,6 +78,8 @@ Nobody can take a secret back. You can choose an end date, and our page refuses 
 Steps 1 to 3 are the same, per file. Instead of one transfer, the files are committed into a vault: each file becomes an encrypted object, the folder listing is itself encrypted entry by entry, a commit points at the tree, and the whole thing is published with a compare-and-swap so that two devices never overwrite each other. The link carries the **read key**, derived one way from the vault key: it opens every file and every version, and can change nothing. The **vault key** stays in [your keys](/keys/). [Vaults and keys](/learn/vaults-and-keys/) has the rest.
 
 ## Ways to hand over
+
+[Sending a password?](/secret/share/) Under “More choices”, pick a template and how long the page will open the picture.
 
 | Form | Carries | Good for |
 |---|---|---|

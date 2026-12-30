@@ -26,6 +26,8 @@ An access key has a use limit and can be revoked. It belongs to one server. Your
 
 Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
 
+[Send a file to one person using their public key](/use-cases/file-for-one-person/): that is free* in the same way.
+
 ## Without us {#today}
 
 - **Your own server:** run the open-source SG/Send API, and point [Settings](/settings/) at it. No access key from us, no bill from us.
@@ -38,7 +40,7 @@ Use it for free. If it is worth something to you, pay for it. The number at the 
 - Exporting your keys, or leaving: there is no account to close and nothing of yours on this site.
 - The code: api.send.sgit.ai is open source and stays so.
 
-## Plans {#proposed}
+## Ideas for later {#proposed}
 
 These are ideas from [our brief](/about/brief/#memo-02) for a usage-based model. None of them exists on this site today, and none is a promise.
 

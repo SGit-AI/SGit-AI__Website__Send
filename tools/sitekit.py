@@ -283,6 +283,9 @@ class Site:
             text = self.words(f).strip('\n')
             if twin and f.suffix == '.md': return hold(text)
             if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
+            # These two guides start by choosing several files together (#303, #888).
+            if m.group(1) == 'send' and more.get('text') in ('several-files', 'send-a-quote'):
+                text = text.replace('>Choose a file</span>', '>Choose files</span>')
             if f.suffix == '.md': text = md_to_html(text)[0]
             text = re.sub(PART, put, text, flags=re.M)              # a part can have a part in it
             for n in range(5, 0, -1) if more.get('level') == '2' else (): text = re.sub(rf'(</?h){n}\b', rf'\g<1>{n + 1}', text)
@@ -555,7 +558,7 @@ class Site:
              'admin-data':    'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/',   # the files of what waits, who works and the numbers, to read, on five pages of Admin only (Issues__Send #521)
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6',   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)
              'answers':       'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/'}   # the vault with the answers, to read, on /feedback/ alone (Issues__Send #654)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
-    QUIET = ('/secret/', '/briefing/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/', '/use/credit/thanks/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+    QUIET = ('/secret/', '/briefing/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/', '/use-cases/send-an-invitation/', '/use/credit/thanks/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
     SILENT = ('/use/credit/thanks/',)          # closed, and not even counted: its address comes with the id of a payment (Issues__Send #82, security 30 Dec)
 
     def closed(self, page):
@@ -809,7 +812,7 @@ class Site:
         """Chats want a JPEG of 1200 by 630, and give up on a heavy one."""
         f = self.root / 'website' / p['image'].lstrip('/')
         if not f.exists():
-            tool = 'preview-pt' if p['image'] == p.get('local', {}).get('pt') else 'preview'
+            tool = 'preview-pt' if 'letters-pt' in p['image'] else 'preview'
             return f'{p["image"]} is missing: node tools/{tool}.mjs'
         b, at = f.read_bytes(), 2
         if b[:2] != b'\xff\xd8': return f'{p["image"]} is not a JPEG'

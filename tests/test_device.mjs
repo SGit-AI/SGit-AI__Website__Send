@@ -4,7 +4,7 @@
  *   node --test tests/test_device.mjs          The settings are those of browser.mjs: SEND_API, AXE, SHOTS */
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { WAIT, start, end, visitor, saved, look, go, toSend, says, origin, agents, lockSecret, api } from './browser.mjs'
+import { WAIT, start, end, visitor, saved, look, go, toSend, says, origin, agents, lockSecret, api, keyFromBackup } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 before(start, { timeout: WAIT }); after(end)
 
@@ -28,7 +28,7 @@ async function person(options) {
 /** A browser that was used: a key, a file, a vault that was opened, a contact, a badge, the colours, another server, and a note. */
 async function used() {
     const v = await person(), { page } = v
-    await go(page, '/keys/'); await page.click('#make-key'); await saved(page, async () => { await page.click('#backup-offer summary', { timeout: WAIT }); await page.locator('#save-backup').waitFor({ timeout: WAIT }); await page.click('#save-backup') }); await page.waitForSelector('#copy-public-picture', { timeout: WAIT })
+    await keyFromBackup(page); await page.waitForSelector('#copy-public-picture', { timeout: WAIT })          // a key outside of a persona, from its backup (#843 c)
     await toSend(page); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); await oldLink(page)
     await go(page, '/vaults/'); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: WAIT }); await page.setInputFiles('#add-files', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }); await page.click('#add'); await page.waitForFunction(() => /Committed/.test(document.querySelector('#progress').textContent), null, { timeout: WAIT })
     const read = await page.$eval('#vault-box .link a', a => new URL(a.href).hash); await go(page, '/open/' + read); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#files li button', { timeout: WAIT }); await saved(page, () => page.click('#files li button'))

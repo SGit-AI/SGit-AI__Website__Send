@@ -65,7 +65,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     function facts(k, offered = false) {
         return h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k.fingerprint), h('dt', {}, 'In this browser since'), h('dd', {}, String(k.created).slice(0, 10)),
-            h('dt', {}, 'Backup'), h('dd', { 'data-backup': k.fingerprint }, k.backup === false ? offered ? NOW : tabOnly ? 'None' : identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : NEVER : SAVED))          // a key from "Swap keys" (issue 410) is made with no backup first
+            h('dt', {}, 'Backup'), h('dd', { 'data-backup': k.fingerprint }, k.before ? 'From before, in this browser only. It is not in the file of your persona, nor in Google Drive.' : k.backup === false ? offered ? NOW : tabOnly ? 'None' : identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : NEVER : SAVED))          // a key from "Swap keys" (issue 410) is made with no backup first
     }
 
     const numbers = k => [compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
@@ -120,6 +120,7 @@ async function numberOf(send, k) {
             go.disabled = true
             status(progress, 'Making your key. This can take a few seconds…')
             try {
+                if (!identity && !leaves() && await (await import('./first-persona.mjs')).begin(name).catch(() => null)) { identity = true; if (!(await myKeys.list().catch(() => [])).length) await firstKey(send); await draw(); return box.append(fileOffer()) }          // else as before: things from before, or a browser that keeps nothing          // a first key starts the persona at this press, and is made in it (#843 c, security 30 Dec)
                 const pair = await send.keys.makeKeyPair()
                 making = { pair, print: await send.keys.fingerprint(pair.publicKey), words: send.friendly.randomWords(8).join(' ') }
                 await keep(!identity)          // the key at once, also outside an identity; a backup is offered, never asked for (#605)
@@ -129,6 +130,11 @@ async function numberOf(send, k) {
             row(go), identity ? [h('p', { id: 'key-leaves' }, LEAVES, ' ', CODE), h('p', { class: 'muted', id: 'key-loss' }, LOSS)] : '', progress, restore('I have a backup of my key'))
     }
 
+    /** After a first key, which starts the persona (#843 c): the file of the persona, offered where the backup of a key was, so that nobody loses that step (the conductor). */
+    function fileOffer() {
+        const says = h('p', { class: 'progress', role: 'status', id: 'file-offer-says' }), save = button('', 'Save it as a file', async () => { save.disabled = true; if (await (await import('./persona-save.mjs')).saveFile(says)) saved(); save.disabled = false }, { id: 'save-persona-file' })
+        return h('details', { class: 'under', id: 'file-offer' }, h('summary', {}, 'Save it as a file'), h('p', {}, 'Your key is kept in your persona. Saved as a file, it outlives this browser. Whoever has the file is you: keep it to yourself.'), h('p', { class: 'row-actions' }, save), says)
+    }
     /** A backup, offered once after the key is made, as something small that one can leave (#605): it can be made only now, from this tab. */
     function offerBackup(fingerprint) {
         const offer = h('details', { class: 'under', id: 'backup-offer' }, h('summary', {}, 'Save a backup of this key')), state = text => box.querySelector(`[data-backup="${fingerprint}"]`)?.replaceChildren(text)
@@ -136,9 +142,8 @@ async function numberOf(send, k) {
             save.disabled = true
             try {
                 const sealed = await send.keys.backupKey({ privateKey: making.pair.privateKey, passphrase: making.words })
-                const text = ['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${making.print}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
-                    'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n')
-                saveAs(new TextEncoder().encode(text), `send-key-backup-${making.print.slice(7)}.txt`, 'text/plain')
+                const { backupText, backupName } = await import('./key-backup.mjs')
+                saveAs(new TextEncoder().encode(backupText(making.print, sealed)), backupName(making.print), 'text/plain')
                 const k = await myKeys.get(fingerprint); if (k) await myKeys.put({ ...k, backup: true })
                 making = null; saved(); state(SAVED); box.querySelector('#if-lost')?.replaceChildren(AGAIN); offer.replaceChildren(h('p', { id: 'backup-saved' }, 'Saved. Keep the words apart from the file.'))
             } catch (e) { failed(e); save.disabled = false }

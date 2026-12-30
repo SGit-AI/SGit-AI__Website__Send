@@ -1,3 +1,12 @@
+/* sg-obs v1.6.4: as v1.6.3, with a sign of a person on reads and steps (Dinis Cruz, 29 Dec 2026, in cl-1.observability's
+ * session: "is there a way that you can try to identify the difference between ... a human and a bot").
+ *
+ * Change from v1.6.3 (cl-1.observability@dinis): read notes and steps carry input: "yes" once this page load has had a
+ * trusted pointer, key, touch or wheel event from the person (event.isTrusted), else "no". Only that one word: never
+ * where, what or when. Scripts that drive a page without input, and crawlers, stay at "no".
+ *
+ * v1.6.3's header follows.
+ *
 /* sg-obs v1.6.3: as v1.6.2, with SGObs.alone(name, value) for counts that must not be joined to a visit (Issues__Send #853,
  * files sent as a KPI: Dinis Cruz, 29 Dec 2026; four separate events, decided by cl-1.security.semgrep; asked by cl-1.send.dev).
  *
@@ -64,7 +73,7 @@
  */
 (function () {
   'use strict'
-  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.3' }
+  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.4' }
   window.SGObs = api
   try {
     var el = document.getElementById('sg-obs-config')
@@ -195,13 +204,17 @@
     window.addEventListener('scroll', scrolled, { passive: true })
     var readNote = function () {
       var ms = visibleMs + (since !== null ? performance.now() - since : 0)
-      var ev = common('read'); ev.visible_s = Math.min(3600, Math.round(ms / 1000)); ev.scroll = step(maxScroll)
+      var ev = common('read'); ev.visible_s = Math.min(3600, Math.round(ms / 1000)); ev.scroll = step(maxScroll); ev.input = input
       if (reading) { ev.scrolled = reading.scrolled; ev.read = reading.read }
       var s = sectionsRead(); if (s) ev.sections = s
       if (Object.keys(meter).length) ev.meter = JSON.parse(JSON.stringify(meter))
       return ev
     }
     var viewed = false, finished = false
+    var input = 'no'                                         // v1.6.4: a trusted input on this page load, as one word
+    ;['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (t) {
+      window.addEventListener(t, function f(e) { if (e && e.isTrusted) { input = 'yes'; window.removeEventListener(t, f, true) } }, { capture: true, passive: true })
+    })
     var view = function () { if (viewed) return; viewed = true; send(common('view')) }
     var finish = function () {
       if (since !== null) { visibleMs += performance.now() - since; since = null }
@@ -228,7 +241,7 @@
       if (value != null && (typeof value !== 'string' || !/^[a-z0-9_.-]{1,24}$/.test(value))) return false
       if (events >= ecap) return false
       events++
-      var ev = common('event'); ev.name = name; if (value != null) ev.value = value
+      var ev = common('event'); ev.name = name; if (value != null) ev.value = value; ev.input = input
       return send(ev)
     }
 
@@ -241,7 +254,7 @@
       if (c.version) ev.ver = String(c.version).slice(0, 20)
       if (via) ev.via = via
       if (agent) ev.agent = agent
-      ev.name = name; if (value != null) ev.value = value
+      ev.name = name; if (value != null) ev.value = value; ev.input = input
       return send(ev)
     }
 

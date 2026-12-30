@@ -394,11 +394,32 @@ class Gate:
             try: json.loads(f.read_text(encoding='utf-8'))
             except ValueError: self.fail(f'{f.relative_to(ROOT)}: not JSON')
 
+    def case_preview(self, rel, text, address):
+        """A copied link must describe and lead to this page, including its language (#224)."""
+        head = text.partition('</head>')[0]
+        canonical = re.findall(r'<link rel="canonical" href="([^"]*)"', head)
+        if canonical != [address]: self.fail(f'{rel}: expected one canonical link to {address}')
+        fields = {}
+        for key, value in re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]*)"', head):
+            fields.setdefault(key, []).append(html.unescape(value))
+        if fields.get('og:url') != [address]: self.fail(f'{rel}: expected one og:url for {address}')
+        description = fields.get('description', [])
+        if len(description) != 1 or not description[0].strip():
+            self.fail(f'{rel}: expected one page description')
+        for prefix in ('og', 'twitter'):
+            if fields.get(prefix + ':description') != description:
+                self.fail(f'{rel}: {prefix}:description differs from the page description')
+            for suffix in ('title', 'image', 'image:alt'):
+                key = f'{prefix}:{suffix}'
+                if len(fields.get(key, [])) != 1: self.fail(f'{rel}: expected one {key}')
+
     def previews(self):
         import lang
         print('== the preview of a link, and code shown as text')
         c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8'))
         addresses = {}
+        first = re.search(r'<h1>([^<]+)</h1>', (ROOT / 'website' / 'pages' / 'index.html').read_text(encoding='utf-8'))[1]
+        if not c['preview']['alt'].startswith(first): self.fail(f'the preview picture of the home page does not say "{first}", as the page does: node tools/preview.mjs, and its alt in website/site.json')
         for pic in [c['preview'], *c.get('previews', [])]:
             for image in [pic['image'], *pic.get('local', {}).values()]:
                 path = WWW / image.lstrip('/')
@@ -412,13 +433,18 @@ class Gate:
             p = dict(p, image=addresses.get(image, image))
             return {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:site_name': c['name'], 'og:title': '', 'og:description': '',
                     'twitter:card': 'summary_large_image', 'twitter:title': '', 'twitter:description': '', 'twitter:image': c['host'] + p['image'], 'twitter:image:alt': p['alt']}
+        owners = {}
         for q in c.get('previews', []):
             for url in q['pages']:
+                if url in owners: self.fail(f"site.json: {url} has two previews, {owners[url]} and {q['image']}")
+                owners[url] = q['image']
                 if not (WWW / url.strip('/') / 'index.html').is_file(): self.fail(f'site.json: a preview for {url}, and there is no such page')
         for page in WWW.rglob('*.html'):
             text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); url = '/' + rel.as_posix().removesuffix('index.html'); code = next((x for x in lang.languages() if url.startswith(f'/{x}/')), ''); want = wanted(url[len(code) + 1:] if code else url, code)
             if code: want = {k: lang.in_words(code, url[len(code) + 1:], v) if k.endswith(':alt') else v for k, v in want.items()}
             got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
+            if (url[len(code) + 1:] if code else url).startswith('/use-cases/'):
+                self.case_preview(rel, text, c['host'] + url)
             title = re.search(r'<title>(.*?)</title>', text, re.S)
             if title:
                 want['og:title'] = html.unescape(title[1]).removesuffix(', ' + c['name'])
@@ -573,10 +599,10 @@ class Gate:
     NOTE = 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'   # the one address a counted page may send to: the write-only box of assets/obs/config.js, not the host
 
     def obs_pin(self):
-        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.3, byte for byte. Pages that hold keys or secrets, and
+        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.4, byte for byte. Pages that hold keys or secrets, and
         strict ones, load nothing of it; a counted page with a policy names the note address in it."""
         print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
-        want = 'f020bb5042da996caccbad1b2619d8ccfd43c22b26fa41bc91014afbd939413c'   # Site__Template__Observability client/v1.6.3/sg-obs.js (dev 0a0db75): v1.6.2 with alone(), Issues__Send #853
+        want = '0ef4920145d375fda6552ba9a49c862bb0d7a6a53b08624373e1deadb1003f09'   # Site__Template__Observability client/v1.6.4/sg-obs.js (dev 042f8a1): v1.6.3 with one word, input yes or no, on reads and steps; v1.6.3 was v1.6.2 with alone(), Issues__Send #853
         got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
         conf = (ROOT / 'website' / 'assets' / 'obs' / 'config.js').read_text(encoding='utf-8')
         about = (ROOT / 'website' / 'pages' / 'about' / 'privacy' / 'index.html').read_text(encoding='utf-8')
@@ -591,7 +617,7 @@ class Gate:
         if not forever_ok: self.fail('how long the notes are kept: assets/obs/config.js (retain) and /about/privacy/ do not say the same')
         endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
         if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
-        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.3 ({got[:16]})')
+        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.4 ({got[:16]})')
         import ast
         closed = re.search(r'QUIET = (\([^)]*\))', (ROOT / 'tools/sitekit.py').read_text(encoding='utf-8'))          # one list, in sitekit.py, so that the two cannot differ (security round 230)
         quiet = tuple(u.strip('/') + '/' for u in ast.literal_eval(closed[1]))   # the closed pages (group B)

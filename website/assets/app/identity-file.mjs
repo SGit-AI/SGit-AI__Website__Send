@@ -68,7 +68,7 @@ const lookOf = l => Object.fromEntries(['colour', 'mode', 'band', 'tab'].map(k =
 /** The file of the identity of this page. keys and contacts: as keystore.js lists them; ring: the keyring of the identity ({ entries }). */
 export async function write({ send, account, keys, contacts, ring, removed = [], now = Date.now() }) {          // removed: the markers of what was removed, for a Drive identity (piece E)
     const out = []
-    for (const k of keys.filter(k => !k.until)) {          // a key for one exchange never leaves (#574 A3)
+    for (const k of keys.filter(k => !k.until && !k.before)) {          // a key for one exchange never leaves (#574 A3), nor a key from before that came in (#843 B: this browser only)
         const { publicKey } = await send.keys.readPublicKey(k.publicText)
         out.push({ fingerprint: k.fingerprint, created: k.created ?? null,
             encrypt: { private: b64u(await subtle().exportKey('pkcs8', k.privateKey)), public: b64u(await subtle().exportKey('spki', publicKey)) },

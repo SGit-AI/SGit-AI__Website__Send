@@ -40,20 +40,17 @@ export async function oldHere(win = globalThis) {
         const { localStorage: L, sessionStorage: S } = win
         if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
         let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }
-        if (await keyBefore(win)) return false          // a key of its own from before: as v0.2.56 did, until it can come into the persona (cl-2's fault 1)
         return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')          // a list of what was sent, alone, is not it
     } catch { return false }
-}
-/** A key of its own in the store from before personas. When it cannot be read, as if there were one: then nothing is offered. */
-async function keyBefore(win) {
-    try { if (!(await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')) return false; return (await (await import('./identity-store.mjs')).keysIn('send.sgit.ai.keys')).length > 0 } catch { return true }
 }
 function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
 
 let made = null, kept = false, line = null
+/** The contacts that this browser kept before it had a persona (a friend's card, on this page or on an earlier visit: early, keystore.js) do not count as from before: they go in with the first key. */
+const bringKept = async () => { try { await (await import('./identity-store.mjs')).moveContactsIn() } catch { /* the old copy stays, and the persona keeps its own at the press */ } }
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
-    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
+    en: { mark: 'You', line: 'Your own key is ready, with no account. Kept here once you use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
@@ -91,6 +88,33 @@ function hide() { line?.remove(); line = null }
 
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
+
+/**
+ * #843 (c), cl-1.security.semgrep 30 Dec 2026: a first key made on any page (Keys, Ask for a secret, Write to each other, Open) starts the persona at that
+ * press, with the name typed there, and the key is then made in it. Nothing is stored before the press, and nothing is left to finish on another page. The
+ * persona that this page shows from memory is the one, when there is one: then it is kept with its key, and the page makes no second one.
+ */
+export async function begin(name = '') {
+    if (!await fresh()) return null          // things of Send from before (an access key, vaults, a list, keys, contacts): the persona would hide them, so the key is made as before and Welcome back offers to bring all in
+    if (globalThis.sendFirst?.pending) { const a = await keep(); if (a && name && a.name !== name) { (await import('./accounts.mjs')).rename(a.id, name); globalThis.sendBar?.(name) } await bringKept(); return a }
+    return navigator.locks.request(LOCK, async () => {
+        const A = await import('./accounts.mjs'); if (A.current()) return A.current()
+        const a = A.start('never', { name: name || made?.name || 'You' })          // one name for the persona and its card: the one typed, or the one the page showed, else "You", never a random name nobody saw (cl-2, 30 Dec; security)
+        const api = await import('./api.js'); await api.rebind(); (await import('./keystore.js')).reopen()
+        kept = true; made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false
+        globalThis.sendBar?.(a.name); await bringKept(); return A.current()
+    })
+}
+
+/** Nothing of Send in this browser yet, and storage that works: only then does a first key start a persona by itself. */
+async function fresh(win = globalThis) {
+    try {
+        const { localStorage: L, sessionStorage: S } = win; if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
+        let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }; if (ring.length) return false
+        L.setItem('send.sgit.ai.first.probe', '1'); L.removeItem('send.sgit.ai.first.probe')
+        const I = await import('./identity-store.mjs'); return !await I.keysCount('send.sgit.ai.keys') && !(await I.contactsIn('send.sgit.ai.keys')).some(c => !c.early)          // a page may have opened the old store empty: what counts is what is in it
+    } catch { return false }
+}
 
 /**
  * The first act: the persona in memory is kept, as "Start" on /login/ keeps one: a persona until removed, with its key and its card. One tab at a time

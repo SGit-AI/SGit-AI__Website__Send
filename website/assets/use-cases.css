@@ -52,6 +52,9 @@
 .u-does p { color: var(--sg-text-muted); }
 .u-link { overflow-wrap: anywhere; }
 @media (min-width: 900px) { .u-other { gap: 64px; grid-template-columns: .8fr 1.2fr; } }
+.u-seen { margin: 40px auto 0; max-width: 24rem; }
+.u-seen img { border: 1px solid var(--sg-border); border-radius: 18px; box-shadow: var(--sg-lift); display: block; height: auto; width: 100%; }
+.u-seen figcaption { color: var(--sg-text-muted); margin-top: 12px; text-align: center; }
 /* the next one, at the end */
 .u-next { background: var(--sg-panel); border: 1px solid var(--sg-border); border-radius: 24px; color: var(--sg-text-muted); display: grid; gap: 22px; overflow: hidden; padding: 20px; text-decoration: none; }
 .u-next:hover, .u-cards a:hover { border-color: var(--sg-accent); }

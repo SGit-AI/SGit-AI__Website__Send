@@ -6,7 +6,7 @@
 // set it up for the job; secret.mjs, send.js and ask.js say which there are.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { STEPS, SMALL, picture, message, filePicture, lockCard, envelope } from './draw.mjs';
+import { STEPS, SMALL, picture, invitation, message, filePicture, lockCard, envelope } from './draw.mjs';
 const root = join(import.meta.dirname, '..', '..'), rd = (...p) => readFileSync(join(root, ...p), 'utf8');
 const { groups, cases } = JSON.parse(rd('website', 'data', 'use-cases.json')), crumb = JSON.parse(rd('website', 'data', 'agents.json')).agents.find((a) => a.id === 'crumb');
 const status = Object.fromEntries(JSON.parse(rd('website', 'data', 'features.json')).sections.flatMap((s) => s.features).filter((f) => f.id).map((f) => [f.id, f.status]));
@@ -19,7 +19,16 @@ const NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, beca
 
 /** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret does not come to us. */
 const FREE = 'policy: []\napi: yes\n';
+// Use the same form and reader as the card tool. The invitation supplies a translated example.
 const PRODUCTS = {
+  invitation: { wide: true, front: 'strict: yes\npictures: own\napi: yes\n', script: '/assets/tools/start.mjs',
+    css: '<link rel="stylesheet" href="/assets/tools/tools.css"><link rel="stylesheet" href="/assets/tools/cards.css">',
+    html: g => `<div class="t t--wide">
+<div class="u-panel"><p>Keep a private door code off the card. <a href="/use-cases/for-one-person/">Send it just to one guest</a></p></div>
+<div id="invitation-example" hidden><b>${esc(g.sample[0])}</b> <span>${esc(g.sample[1])}</span></div>
+<details id="invitation-options" hidden><summary>Change how it looks</summary></details>
+<!-- part: card-creator text=send-an-invitation -->
+</div>` },
   secret: { front: 'boot: yes\nstrict: yes\npictures: own\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs', last: '/assets/secret/next.mjs',
     html: (g, id) => `<div class="job sealed" data-first="make" data-field="${esc(g.field ?? 'The password')}" data-decided="template days art kind">\n<!-- part: secret level=2 text=${id} -->\n</div>` },          // field: the label of the box, for the job of the page
   person: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
@@ -53,7 +62,7 @@ const limits = presets('expires', 'Days:', 'no end date') + presets('downloads',
 /** A file, both ways: in a picture, and in the person's own Google Drive. So this page can reach the servers that /send/ can, and no other of the use cases can. size: which way for which size, said before the choice. who: who can open it first, 'open' unless the job says otherwise; with 'person' the job has decided it, and the field for their key comes right after the file. */
 PRODUCTS.file = { front: 'policy: [server, vault-files, drive, drive-sign-out, drive-photo]\npictures: blob\n', script: '/assets/app/send.js', html: (g, id) => `<h2>${esc(g.box)}</h2>
 <ul class="u-size">${g.sizes.map(([b, t, extra]) => `<li><b>${esc(b)}</b> ${esc(t)}${extra === 'presets' ? limits : ''}</li>`).join('')}</ul>
-<div class="job" data-who="${esc(g.who ?? 'open')}" data-decided="file${g.who === 'person' ? ' who' : ''}">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
+<div class="job" data-who="${esc(g.who ?? 'open')}"${g.way ? ` data-way="${esc(g.way)}"` : ''} data-decided="file${g.who === 'person' ? ' who' : ''}">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,
   'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
@@ -68,13 +77,15 @@ const EXTRA = {
 </div></div></section>`,
 };
 /** picture: 'file' for a file, 'card' for the one of /secret/, 'message' for the one of /send/, 'lock' for a public key, and answer: { picture, message } from the other person. */
-const PIC = { envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], file: [filePicture, 'A drawing: the picture, with the words A file for you.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
+const PIC = { invitation: [() => invitation(22, 18), 'A drawing of the invitation in the chat, with Saturn on the front.'], envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], file: [filePicture, 'A drawing: the picture, with the words A file for you.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, other, answer }) => {
   const say = (t) => esc(t).replace(/https:\/\/send\.sgit\.ai(\/[\w\/-]+)/g, (u, p) => `<a href="${p}">${u}</a>`).replace(/\n/g, '<br>');          // an address with a page in an example is a link (#601); the bare address stays text, so that no page sends a person to the home page
   return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${other ? `<p class="g-call"><b>In another chat</b>"${esc(other)}"</p>` : ''}</div>`;
 };
 
+/** The size of page.seen, what the other person sees: a real one, made by quote.mjs. */
+const SEEN = { width: 672, height: 825 };
 /** A page with a "when" (issue 362) keeps that sentence near the top and gives its lead to its steps, so that the field of the product stays in the first screen of a phone (issue 620). */
 function page(c) {
   const g = c.page, product = PRODUCTS[g.product], next = cases.find((x) => x.id === g.next), pics = STEPS[c.id](g.steps.map((s) => esc(s[2])));
@@ -83,7 +94,7 @@ function page(c) {
   return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
 <section class="h-stage u-top${product.wide ? ' u-wide' : ''}">${hills}<div class="h-wrap">
 <div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}<p class="u-free">${esc(g.free).replace(/^Free\*/, STAR)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
-<div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="try">
+<div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="${g.product === 'invitation' ? 'invitation' : 'try'}">
 ${product.html(g, c.id)}
 </div>
 <p class="u-more">${esc(g.note)}</p></div>
@@ -93,7 +104,7 @@ ${product.html(g, c.id)}
 ${g.extra ? EXTRA[g.extra]() : ''}
 ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.other_title)}</h2><p class="h-lead">${esc(g.other_lead)}</p></div>
 <div class="u-other">${chat(g.chat)}
-<ol class="u-does">${g.does.map(([t, p], i) => `<li><span aria-hidden="true">${i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p></div></li>`).join('\n')}</ol></div></div></section>` : ''}
+<ol class="u-does">${g.does.map(([t, p], i) => `<li><span aria-hidden="true">${i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p></div></li>`).join('\n')}</ol></div>${g.seen ? `<figure class="u-seen"><img src="${g.seen.image}" alt="${esc(g.seen.alt)}" width="${SEEN.width}" height="${SEEN.height}" loading="lazy"><figcaption>${esc(g.seen.says)}</figcaption></figure>` : ''}</div></section>` : ''}
 <section class="h-sec" id="help"><div class="h-wrap h-help"><div class="h-sec__head"><h2>Questions</h2></div><div>${g.questions.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
 <section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>What next?</h2></div>
 <a class="u-next" href="${address(next)}">${small(next)}<span><i>The next use case</i><b>${esc(next.name)}</b>${esc(next.text)}</span></a>
