@@ -131,7 +131,7 @@ export function fromLine(h, s, opened = '', as = null) {          // opened: how
     const top = s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `Signed by ${s.name}, another persona of this browser.` : 'Signed by another persona of this browser, without a name.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
     return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' || s.state === 'own' && s.here ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
-        s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
+        s.odd && h('p', {}, s.state === 'own' ? 'The time in it is not right: later than now.' : 'The time in it is not right: later than now, or before their last message.'),          // a persona has no last message here (security)
         (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
             s.state === 'compared' ? 'You compared the key with them.' : 'Compare the number beside their name in your contacts with them, on a call or in person, to be sure that it is them.')))
 }
