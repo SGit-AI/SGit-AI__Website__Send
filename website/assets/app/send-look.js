@@ -149,7 +149,8 @@ export async function movie(bytes, name, url) {
     } finally { x.onerror = null; x.removeAttribute('src'); x.load() }
 }
 /** When the image that was asked for is there to draw. "seeked" can come a moment before that, and then nothing is drawn. Some browsers have no such signal, and it does not come when the image stays the same: SOON is enough then. */
-const SOON = 500, frame = x => new Promise(ok => {
+const SOON = 500
+export const frame = x => new Promise(ok => {
     setTimeout(ok, SOON); const each = (_, now) => now.mediaTime > 0 || !x.seeking ? ok() : x.requestVideoFrameCallback(each)
     x.requestVideoFrameCallback?.(each)
 })

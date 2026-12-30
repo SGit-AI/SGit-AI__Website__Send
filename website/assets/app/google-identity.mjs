@@ -34,3 +34,16 @@ export async function writeIdentity(fileId, text, revision) {
     if (now !== revision) fail('changed', 'Your persona in Google Drive was changed on another device in the meantime.')
     return content(fileId, text)
 }
+
+// --- the files, for a page that lists them (#657): here too, so that a page that sends does not carry it ----
+
+/** Every file in this Drive that was made with this sign-in, the newest first, all pages of it: { id, name, size, createdTime, shared, appProperties }. drive.file shows only those, and also those of
+ *  other sites of ours that share the sign-in: which are of Send is for drive-list.mjs to say (#657). */
+export async function listMine() {
+    const all = []; let page = ''
+    do {
+        const r = await (await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'nextPageToken,files(id,name,size,createdTime,shared,appProperties)', orderBy: 'createdTime desc', pageSize: '1000', ...page && { pageToken: page } }))).json()
+        all.push(...r.files ?? []); page = r.nextPageToken ?? ''
+    } while (page)
+    return all.filter(f => isFileId(f.id))
+}

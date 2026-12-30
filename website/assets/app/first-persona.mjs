@@ -96,7 +96,7 @@ const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
  */
 export async function begin(name = '') {
     if (!await fresh()) return null          // things of Send from before (an access key, vaults, a list, keys, contacts): the persona would hide them, so the key is made as before and Welcome back offers to bring all in
-    if (globalThis.sendFirst?.pending) { const a = await keep(); if (a && name && a.name !== name) { (await import('./accounts.mjs')).rename(a.id, name); globalThis.sendBar?.(name) } await bringKept(); return a }
+    if (globalThis.sendFirst?.pending) { const a = await keep(), said = name || (NAME_FOR_THE_TAB ? '' : 'You'); if (a && said && a.name !== said) { (await import('./accounts.mjs')).rename(a.id, said); await (await import('./api.js')).rebind(); globalThis.sendBar?.(said) } await bringKept(); return a }          // the made-up name was in this page's memory only and nobody saw it: "You", as without it (#210)
     return navigator.locks.request(LOCK, async () => {
         const A = await import('./accounts.mjs'); if (A.current()) return A.current()
         const a = A.start('never', { name: name || made?.name || 'You' })          // one name for the persona and its card: the one typed, or the one the page showed, else "You", never a random name nobody saw (cl-2, 30 Dec; security)

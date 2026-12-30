@@ -2,7 +2,7 @@
 
 > Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.
 
-*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.60 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.61 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

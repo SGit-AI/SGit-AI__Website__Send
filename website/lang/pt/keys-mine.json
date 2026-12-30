@@ -1,4 +1,5 @@
 {
+ ". They see the same one.": ". Essa pessoa vê o mesmo.",
  "1. Send them your public key": "1. Envia a tua chave pública",
  "1. Write these words down,": "1. Escreve estas palavras num papel,",
  "2. Save the backup file,": "2. Guarda o ficheiro da cópia de segurança,",
@@ -27,6 +28,7 @@
  "Only now, from this tab. Write these words down, or put them in a password manager: they open the backup file.": "Só agora, a partir deste separador. Escreve estas palavras, ou guarda-as num gestor de palavras-passe: elas abrem o ficheiro da cópia de segurança.",
  "Open the answer in this browser: your key is here.": "Abre a resposta neste navegador: a tua chave está aqui.",
  "Passkey of this device": "Chave-passe deste aparelho",
+ "Put my name on it": "Pôr o meu nome",
  "Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else's.": "Lê isto a quem te envia alguma coisa, numa chamada por exemplo. Se vir o mesmo, tem a tua chave e não a de outra pessoa.",
  "Save a backup of this key": "Guardar uma cópia de segurança desta chave",
  "Save this picture: it is my public key. Then choose it on this page:": "Guarda esta imagem: é a minha chave pública. Depois escolhe-a nesta página:",
@@ -34,6 +36,7 @@
  "Show my card for swapping keys": "Mostrar o meu cartão para trocar chaves",
  "The backup can no longer be made from this tab.": "A cópia de segurança já não pode ser feita a partir deste separador.",
  "The message to send": "A mensagem para enviar",
+ "The picture still says You. Put your name on it first, so that people know whose key it is.": "A imagem ainda diz You. Põe primeiro o teu nome, para as pessoas saberem de quem é a chave.",
  "The same key, with your name on it and a key that signs, so that what you send later can be checked as yours.": "A mesma chave, com o teu nome e uma chave que assina, para se poder confirmar que é teu o que enviares mais tarde.",
  "This is the only moment when you can. Without a backup, clearing this browser loses the key, and nobody can open what was encrypted for it any more. Not you, and not us. Some browsers clear by themselves: Safari does it when you do not use a site for 7 days.": "Este é o único momento em que podes. Sem uma cópia de segurança, limpar este navegador perde a chave, e ninguém mais consegue abrir o que foi encriptado para ela. Nem tu, nem nós. Alguns navegadores limpam sozinhos: o Safari fá-lo quando não usas um site durante 7 dias.",
  "This is the same key as text. It can only encrypt too.": "Esta é a mesma chave em texto. Também só serve para encriptar.",

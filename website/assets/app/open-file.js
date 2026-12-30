@@ -53,7 +53,8 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
                 if (s.state === 'bad') throw Object.assign(new Error(`This file is not shown. ${s.problem} Something was changed on its way: ask the sender for it again.`), { code: 'ESIGNED' })
                 signed = m.fromLine(h, s, 'Your key opened it, in this browser. ')
             } else if (unsigned && needsWho) signed = h('div', { id: 'signed-by', 'data-state': 'none', class: 'sg-warn' }, h('p', {}, h('strong', {}, 'Not signed: anybody who has your key card could have made this.')))          // a file inside a picture, for one person: what the page says is what is signed
-            const name = plainName(got.filename), look = await lookAt(got.bytes, name), demo = agent && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
+            const name = plainName(got.filename), look = await lookAt(got.bytes, name, { forOne: needsWho }),          // sealed for a person: a zip may hold their words (#844)
+                demo = agent && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
             if (!current()) return look.close()
             const area = agent ? null : await mine().catch(() => null); if (!current()) return look.close()          // a file opens without that line too
             show(got, name, look, demo, area); if (signed) el.box.prepend(signed)

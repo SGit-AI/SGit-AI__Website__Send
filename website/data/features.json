@@ -49,6 +49,27 @@
           "evidence": "`assets/app/credit.mjs`, `assets/app/credit-thanks.mjs`, `tests/test_credit.mjs` in Chromium; no real payment was tried (Issues__Send #82)"
         },
         {
+          "feature": "The picture for a file that goes through Google Drive or with an access key says what is inside (not yet for a file inside the picture itself): a film, photos, a document, for one person. The name of the persona, the day and the size stand on it, and each comes off with one press; a title, the time and stills of a film can be added",
+          "status": "trial",
+          "since": "v0.2.61",
+          "counted": "no: what somebody puts on a picture is theirs; the file is counted as any other one",
+          "evidence": "`assets/secret/says-inside.mjs`, `assets/app/says-picture.js`, `tests/test_says_inside.mjs` in Chromium; no real chat and no real phone was tried (Issues__Send #935)"
+        },
+        {
+          "feature": "Words and a file go to one person in one picture: they open together, with the person's own key",
+          "status": "trial",
+          "since": "v0.2.61",
+          "counted": "file.sent, file.size, file.type, file.way",
+          "evidence": "`assets/app/words.mjs`, `assets/app/with-files.js`, `tests/test_words.mjs` in Chromium (Issues__Send #844)"
+        },
+        {
+          "feature": "A new persona with Google is a new one: it is made in the Google account that one chooses, or one takes a persona that is there, and the page says which account it is. A Google Drive that is connected is chosen first on Send",
+          "status": "trial",
+          "since": "v0.2.61",
+          "counted": "no: it says something about who uses an account, and that is not counted",
+          "evidence": "`assets/app/login-drive.js`, `assets/app/google-ahead.mjs`, `tests/test_google.mjs` with a made-up Google; no real account was tried (Issues__Send #937, #936)"
+        },
+        {
           "feature": "Two use cases with a page of their own: a quote, with the price and the photos in one picture, and an invitation, a card that a friend opens. The home page leads to both",
           "status": "trial",
           "since": "v0.2.60",
@@ -1280,7 +1301,9 @@
           "status": "trial",
           "since": "v0.2.41",
           "evidence": "`website/assets/feedback/`, `tests/test_feedback_page.mjs` (Issues__Send #654)"
-        }
+        },
+        {"feature": "Admin, since v0.2.61: a question that waits is answered in Messages beside the page, for the agent who asked, and one can write to an agent by name", "status": "trial", "since": "v0.2.61", "counted": "no: it shows only in a browser that is set up for Messages, and there are few of them", "evidence": "`website/assets/app/admin.js`, `website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228)"},
+        {"feature": "The timeline in Admin, since v0.2.61: every visit on one line, and each press with what came of it, the slow things first", "status": "trial", "since": "v0.2.61", "counted": "no: it is for whoever builds Send, and it promises that nothing leaves the browser", "evidence": "`website/assets/recorder/`, `tests/test_timeline.mjs` (Issues__Send #655)"}
       ]
     },
     {

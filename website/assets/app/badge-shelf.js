@@ -11,9 +11,8 @@ const date = day => new Date(`${day}T12:00:00`).toLocaleDateString('en-GB', { da
 /** A place for the line, right after `after`: below what the person made, and never in front of it. It is there and empty from the start, so that
  *  a screen reader says the words when they come, and does not stop for them. Gives a function: a list of new badges, or nothing to empty it.
  *  shelf: where the shelf is. On another page it opens in a new tab, because what stands on this one could be lost. */
-export function quietLine(after, { shelf = '/keys/#badges' } = {}) {
-    const line = h('p', { class: 'badge-line', role: 'status' }), here = shelf.startsWith('#')
-    after.after(line)
+export function quietLine(after, { shelf = '/keys/#badges', line = null } = {}) {          // line: one that the page put there itself, so that this file comes only when it is needed
+    const here = shelf.startsWith('#'); if (!line) { line = h('p', { class: 'badge-line', role: 'status' }); after.after(line) }
     return (ids = []) => {
         const got = ids.map(badge)
         line.replaceChildren(...!got.length ? [] : [drawing(got[0]),
