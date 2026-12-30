@@ -50,9 +50,9 @@ function whole(print, number = false) {
     moment(''); const at = print && document.querySelector(`[data-contact="${print}"]`); if (!at) return $('#list').scrollIntoView({ block: 'start' })
     at.scrollIntoView({ block: 'nearest' }); if (number) { at.querySelector('.about-key').open = true; at.querySelector('.about-key .compare').focus() } else at.querySelector('h3').focus({ preventScroll: true })
 }
-function isSaved(c, all) {
-    const n = all.length, test = testAgent(c.fingerprint), title = h('h1', { tabindex: '-1', id: 'saved-title' }, `${c.name} is in your contacts`), quiet = (text, id, go) => h('button', { type: 'button', class: 'link', id, onclick: go }, text)
-    saved.replaceChildren(h('div', { class: 'one-who' }, h('span', { class: 'one-face', 'aria-hidden': 'true', 'data-letter': [...c.name.trim()][0]?.toUpperCase() ?? '?' }), h('div', {}, title, test ? testWarning(c.fingerprint) : h('p', {}, 'What you send them now opens only for them.'))),
+async function isSaved(c, all) {
+    const sure = c.compared || (await ours).has(c.fingerprint), n = all.length, test = testAgent(c.fingerprint), title = h('h1', { tabindex: '-1', id: 'saved-title' }, `${c.name} is in your contacts`), quiet = (text, id, go) => h('button', { type: 'button', class: 'link', id, onclick: go }, text)
+    saved.replaceChildren(h('div', { class: 'one-who' }, h('span', { class: 'one-face', 'aria-hidden': 'true', 'data-letter': [...c.name.trim()][0]?.toUpperCase() ?? '?' }), h('div', {}, title, test ? testWarning(c.fingerprint) : h('p', { id: 'saved-says' }, sure ? 'What you send them now opens only for them.' : 'What you send now opens only for this key. Compare the number with them once, to know that it is theirs.'))),
         alikeWarning(c, lookAlikes(all, c)) || '',          // a name that looks like another one: said here too, before anything is written
         row(button(`Write to ${c.name}`, () => sendTo(c.fingerprint), 'big', { id: 'write-to' })),
         h('p', { class: 'one-quiet' }, h('a', { href: '/keys/' }, 'Give them your key'), !test && quiet('Compare the number', 'saved-number', () => whole(c.fingerprint, true)), quiet(n === 1 ? 'All contacts (1)' : `All contacts (${n})`, 'saved-all', () => whole(c.fingerprint))))
@@ -139,7 +139,7 @@ function offer(r, from, { name: theirs = '', card = null } = {}) {
             const c = await keepContact(send, r, { name: name.value, from, instead, both, card })
             el.text.value = ''; clear(); $('#by-text').open = false
             await draw(); status(el.list, `${c.name} is in your contacts now.`, 'ok')
-            isSaved(c, await allContacts())
+            await isSaved(c, await allContacts())
         } catch (e) {
             if (e.code !== 'ENAME') return field(says, 'error', errorText(e.code === 'ENONAME' || e.code === 'EKNOWN' ? { code: 'ENOKEY', message: e.message } : e))
             field(says, 'error', conflict(e, r, name.value, 'We changed nothing. Do you want both? It is clearer when this one has another name. You can also keep both as they are.', keep, { id: 'replace' }))
