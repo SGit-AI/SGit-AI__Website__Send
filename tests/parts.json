@@ -157,6 +157,7 @@
   {"file": "stored", "part": "all", "seconds": 26, "about": "no stored picture and no stored text has an end that is still to come, so that no test runs out in the middle of a release (Issues__Send #534)"},
   {"file": "files_count", "part": "all", "seconds": 1, "about": "what is counted when files are sent: four events apart, each from a fixed list, each at its own moment; never a name, an ending or a size (Issues__Send #853)"},
   {"file": "persona_keys", "part": "all", "seconds": 3, "about": "the keys of a persona made in memory, with nothing stored and nothing sent while they are made (Issues__Send #843)"},
+  {"file": "words", "part": "all", "seconds": 15, "about": "words and files in one zip for one person: the words first, by security's rules; hostile zips give none (Issues__Send #844)"},
   {"file": "first_persona", "part": "all", "seconds": 40, "about": "a persona with a key from the first visit, in memory and kept only at the first act; nothing stored or sent before; none for robots or things from before; one for two tabs (Issues__Send #843)"},
   {"file": "counted", "part": "all", "seconds": 1, "about": "a new feature that does not say what is counted stops the gate, and so does a step that the page about the counting does not say (Issues__Send #855)"},
   {"file": "letters", "part": "all", "seconds": 20, "about": "a card that says itself where its marks are (#555)"}

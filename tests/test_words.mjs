@@ -1,0 +1,88 @@
+/* test_words.mjs (Issues__Send #844): words and files in one zip, for one person (words.mjs), with cl-1.security.semgrep's rules and the zips that it asked for.
+ *
+ *   node --test tests/test_words.mjs
+ *
+ * Every zip is made here, by hand or by our own writer, with made-up words. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { crc32, deflateRawSync } from 'node:zlib'
+import { start, end, visitor, go, WAIT } from './browser.mjs'
+
+const NAME = 'send-message-v1.txt', MOST = 16384
+/** A zip by hand, as test_viewers.mjs makes them: each file may lie about its name (inside), its size, its packing or its check. */
+function zip(files) {
+    const parts = [], list = []; let at = 0
+    for (const { name, data = '', deflate = false, raw, flags = 0x800, method = deflate ? 8 : 0, crc, size, inside } of files) {
+        const plain = Buffer.from(data), packed = raw ?? (deflate ? deflateRawSync(plain) : plain), title = Buffer.from(name), here = Buffer.from(inside ?? name), hd = Buffer.alloc(30), c = Buffer.alloc(46), check = crc ?? crc32(plain), full = size ?? plain.length
+        hd.writeUInt32LE(0x04034b50, 0); hd.writeUInt16LE(20, 4); hd.writeUInt16LE(flags, 6); hd.writeUInt16LE(method, 8); hd.writeUInt32LE(check, 14); hd.writeUInt32LE(packed.length, 18); hd.writeUInt32LE(full, 22); hd.writeUInt16LE(here.length, 26)
+        c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 6); c.writeUInt16LE(flags, 8); c.writeUInt16LE(method, 10); c.writeUInt32LE(check, 16); c.writeUInt32LE(packed.length, 20); c.writeUInt32LE(full, 24); c.writeUInt16LE(title.length, 28); c.writeUInt32LE(at, 42)
+        parts.push(hd, here, packed); list.push(c, title); at += 30 + here.length + packed.length
+    }
+    const dir = Buffer.concat(list), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(dir.length, 12); e.writeUInt32LE(at, 16)
+    return Buffer.concat([...parts, dir, e])
+}
+const photo = { name: 'beach.txt', data: 'a made-up file beside the words' }
+
+/** In a page of the site: the words that words.mjs finds in this zip, or null. */
+const wordsOf = (page, bytes) => page.evaluate(async b => {
+    const z = await import('/assets/app/zip.js'), w = await import('/assets/app/words.mjs'), bytes = Uint8Array.from(b)
+    return w.wordsIn(bytes, z.readZip(bytes).first)
+}, [...bytes])
+/** What the zip view shows of it: the words box, and the names in the list. */
+const viewOf = (page, bytes, forOne) => page.evaluate(async ([b, forOne]) => {
+    const { zipLook } = await import('/assets/app/zip-look.js'), { lookAt } = await import('/assets/app/file-look.js'), got = await zipLook(Uint8Array.from(b), 'x.zip', lookAt, { forOne })
+    document.body.replaceChildren(got.node ?? ''); const box = document.querySelector('#zip-words-text')
+    return { words: box?.textContent ?? null, codes: [...document.querySelectorAll('#zip-words-text .hidden-sign')].map(c => c.textContent), dir: box?.getAttribute('dir') ?? null,
+        links: document.querySelectorAll('#zip-words a').length, save: document.querySelector('#zip-words-save')?.textContent ?? null, kind: got.kind,
+        listed: [...document.querySelectorAll('.zip-files button strong')].map(s => s.textContent) }
+}, [[...bytes], forOne])
+
+describe('words and files in one zip, for one person (#844)', () => {
+    let v, page
+    before(async () => { await start(); v = await visitor(); page = v.page; await go(page, '/404.html') }, { timeout: WAIT }); after(end)
+
+    test('our writer puts the words first, and the reader finds them; too many bytes are refused before anything is made', async () => {
+        const r = await page.evaluate(async () => {
+            const z = await import('/assets/app/zip.js'), w = await import('/assets/app/words.mjs'), text = 'Olá Rui,\r\nthe photo of the made-up beach.\tÉ tua.'
+            const bytes = new Uint8Array(await (await z.writeZip(w.withWords(text, [{ path: 'beach.jpg', file: new File(['not a real photo'], 'beach.jpg') }]))).arrayBuffer()), list = z.readZip(bytes)
+            let refused = null; try { w.withWords('é'.repeat(8193), []) } catch (e) { refused = [e.code, e.over] }
+            return { text, got: await w.wordsIn(bytes, list.first), paths: list.files.map(f => f.path), first: list.files[0].first === true, nfc: w.wordsToSend('e\u0301').text, most: [w.MOST_WORDS, w.MESSAGE], refused, fits: !w.wordsToSend('a'.repeat(16384)).why }
+        })
+        assert.equal(r.got, r.text); assert.deepEqual(r.paths, [NAME, 'beach.jpg']); assert.ok(r.first); assert.equal(r.nfc, '\u00e9', 'NFC, and nothing taken away')
+        assert.deepEqual(r.most, [MOST, NAME]); assert.deepEqual(r.refused, ['long', 2]); assert.ok(r.fits, '16384 bytes go')
+    })
+
+    test('the zips that security asked for give no words: the name second, another name at the file, 16385 bytes, faulty UTF-8, a bomb that says 16 KB, encrypted, another packing', async () => {
+        assert.equal(await wordsOf(page, zip([{ name: NAME, data: 'hello' }, photo])), 'hello', 'the good one, for comparison')
+        assert.equal(await wordsOf(page, zip([{ name: NAME, data: 'hello', deflate: true }, photo])), 'hello', 'deflated too')
+        const no = {
+            second: zip([photo, { name: NAME, data: 'hello' }]),
+            otherAtFile: zip([{ name: NAME, data: 'hello', inside: 'send-message-v2.txt' }, photo]),
+            tooLong: zip([{ name: NAME, data: 'a'.repeat(MOST + 1) }, photo]),
+            utf8: zip([{ name: NAME, data: Buffer.from([0x68, 0xc3, 0x28, 0x69]) }, photo]),
+            bomb: zip([{ name: NAME, raw: deflateRawSync(Buffer.alloc(1 << 22)), method: 8, size: MOST, crc: 0 }, photo]),
+            encrypted: zip([{ name: NAME, data: 'hello', flags: 0x801 }, photo]),
+            method: zip([{ name: NAME, data: 'hello', method: 12 }, photo]),
+            folder: zip([{ name: 'x/' + NAME, data: 'hello' }, photo]),
+            capital: zip([{ name: 'Send-message-v1.txt', data: 'hello' }, photo]),
+            oldName: zip([{ name: 'message.txt', data: 'hello' }, photo]),
+        }
+        for (const [why, bytes] of Object.entries(no)) assert.equal(await wordsOf(page, bytes), null, why)
+    })
+
+    test('the zip view: words only for a zip sealed for a person, as plain text, hidden signs shown, not listed again, and Save the words', async () => {
+        const text = 'Hi Rui. Pay \u202eexe.pdf\u202c or visit https://example.invalid/<b>x</b> \u200b'
+        const one = await viewOf(page, zip([{ name: NAME, data: text }, photo]), true)
+        assert.equal(one.words, 'Hi Rui. Pay U+202Eexe.pdfU+202C or visit https://example.invalid/<b>x</b> U+200B'); assert.deepEqual(one.codes, ['U+202E', 'U+202C', 'U+200B'])
+        assert.equal(one.dir, 'auto'); assert.equal(one.links, 0, 'nothing made a link'); assert.equal(one.save, 'Save the words'); assert.deepEqual(one.listed, ['beach.txt'], 'the words are not a file of the list')
+        const link = await viewOf(page, zip([{ name: NAME, data: text }, photo]), false)
+        assert.equal(link.words, null, 'with a link or a password: no words'); assert.deepEqual(link.listed.sort(), ['beach.txt', NAME].sort(), 'shown as a file')
+        const second = await viewOf(page, zip([photo, { name: NAME, data: 'hello' }]), true)
+        assert.equal(second.words, null); assert.deepEqual(second.listed.sort(), ['beach.txt', NAME].sort())
+        const twice = await viewOf(page, zip([{ name: NAME, data: 'hello' }, { name: NAME, data: 'another' }, photo]), true)
+        assert.equal(twice.words, 'hello'); assert.deepEqual(twice.listed.sort(), ['beach.txt', 'send-message-v1 (2).txt'].sort(), 'a second one with the name stays a file')
+        const alone = await viewOf(page, zip([{ name: NAME, data: 'only words' }]), true)
+        assert.equal(alone.words, 'only words'); assert.deepEqual(alone.listed, [])
+        assert.deepEqual(v.faults, [])
+    })
+})

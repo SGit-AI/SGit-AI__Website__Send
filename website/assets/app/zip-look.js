@@ -22,14 +22,15 @@ const plain = s => s.replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/g, 
 let chosen = null          // list or gallery, as the person chose it: remembered only while this page is open
 
 /** The same as lookAt gives, for a whole zip: { node, kind, all, close }. all: true, because Save gives everything. */
-export async function zipLook(bytes, name, lookAt) {
+export async function zipLook(bytes, name, lookAt, { forOne = false } = {}) {          // forOne: its key was sealed for a person, so it may hold their words (#844)
     let zip; try { zip = readZip(bytes) } catch (e) { if (e.name !== 'ZipError') throw e; return { node: null, kind: `ZIP file, ${NO_LIST[e.code] ?? 'damaged'}`, close() {} } }
-    const all = zip.files.map(f => ({ ...f, folder: f.path.slice(0, -f.name.length - 1) })).sort((a, b) => inOrder(a.folder, b.folder) || inOrder(a.name, b.name))
+    const says = h('p', { class: 'progress', id: 'zip-says', role: 'status' }), say = (text, bad) => { says.textContent = text; says.className = `progress${bad ? ' error' : ''}` }
+    const W = forOne ? await import('./words.mjs') : null, words = W ? await W.wordsIn(bytes, zip.first) : null, told = words === null ? null : wordsOf(words, W, say)
+    const all = zip.files.filter(f => !(told && f.first)).map(f => ({ ...f, folder: f.path.slice(0, -f.name.length - 1) })).sort((a, b) => inOrder(a.folder, b.folder) || inOrder(a.name, b.name))
     const count = all.length + zip.more, kind = count ? `ZIP file with ${files(count)}` : 'ZIP file with nothing in it', pictures = all.filter(f => !f.stuck && PICTURE.test(ends(f.name)))
-    if (!count) return { node: null, kind, all: true, empty: true, close() {} }
+    if (!count) return told ? { node: h('div', { class: 'zip', id: 'zip' }, told, says), kind: 'Words', all: true, close() {} } : { node: null, kind, all: true, empty: true, close() {} }
 
     let turn = 0, shown = null, from = null, small = null, at = -1        // turn: a slow file says nothing any more when another one was asked for. from: the button that opened this one. at: which picture, or -1 when it came from the list
-    const says = h('p', { class: 'progress', id: 'zip-says', role: 'status' }), say = (text, bad) => { says.textContent = text; says.className = `progress${bad ? ' error' : ''}` }
     const title = h('h2', { id: 'zip-name', tabindex: '-1' }), stage = h('div', { id: 'zip-stage' }), back = button('Back', leave, 'secondary', { id: 'zip-back' })
     const place = h('span', { id: 'zip-place', role: 'status' }), around = h('span', { class: 'zip-around' }, button('‹', () => step(-1), 'secondary', { id: 'zip-before', 'aria-label': 'Previous file' }), place, button('›', () => step(1), 'secondary', { id: 'zip-next', 'aria-label': 'Next file' }))
     const one = h('div', { id: 'zip-one', hidden: true }, h('p', { class: 'row-actions' }, back, around), title, stage)
@@ -38,7 +39,7 @@ export async function zipLook(bytes, name, lookAt) {
     const first = readme && button(`Read this first: ${plain(readme.name)}`, () => show(readme, first), '', { id: 'zip-readme' })
     const other = button('', () => { chosen = grid.hidden; see(chosen) }, 'secondary', { id: 'zip-other' }), both = h('div', { id: 'zip-list' }, count > 1 && h('p', { class: 'muted', id: 'zip-how' }, 'Press a file to see it, or save them all.'), (first || count > 1) && h('p', { class: 'row-actions' }, first, count > 1 && other), grid, list,
         zip.helpers > 0 && h('p', { class: 'muted', id: 'zip-helpers' }, `${files(zip.helpers)} that a program added by itself ${zip.helpers === 1 ? 'is' : 'are'} not shown. Save all has ${zip.helpers === 1 ? 'it' : 'them'}.`))
-    const node = h('div', { class: 'zip', id: 'zip' }, both, one, says), put = () => { shown?.close(); shown = null; stage.replaceChildren() }
+    const node = h('div', { class: 'zip', id: 'zip' }, told || '', both, one, says), put = () => { shown?.close(); shown = null; stage.replaceChildren() }
 
     /** For a Markdown file (#467): a picture of this zip by its exact path, and a link to another file of it. Nothing outside the zip. */
     const byPath = path => all.find(f => f.path === path && !f.stuck)
@@ -103,4 +104,15 @@ function listOf(all, show) {
     const draw = at => [at.files.length > 0 && rows(at.files), ...[...at.folders].map(([name, sub]) => { const open = first || all.length <= OPEN_ALL; first = false; return h('details', { open, class: 'zip-folder' }, h('summary', {}, h('strong', {}, plain(name).replaceAll('/', ' / ')), ' ', h('span', { class: 'muted' }, files(sub.count))), ...draw(sub)) })].filter(Boolean)
     if (!document.getElementById('zip-look-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('zip-look.css', import.meta.url).href, id: 'zip-look-css' }))
     return draw(root)
+}
+
+/** Their words, above the files (#844): plain text, in the direction of its letters, nothing made a link, and signs that hide or turn letters round shown as
+ *  signs (words.mjs). They are not listed again among the files, so Save the words is here: nothing of the zip is hidden. */
+function wordsOf(words, W, say) {
+    const bytes = new TextEncoder().encode(words)
+    return h('section', { id: 'zip-words', 'aria-labelledby': 'zip-words-title' },
+        h('h2', { id: 'zip-words-title' }, 'Their words'),
+        h('div', { class: 'zip-words', id: 'zip-words-text', dir: 'auto', translate: 'no', tabindex: '0', role: 'region', 'aria-labelledby': 'zip-words-title' }, ...W.shown(words, h)),
+        h('p', { class: 'muted', id: 'zip-words-who' }, 'The sender wrote these words, not us.'),
+        saveRow({ bytes, file: W.MESSAGE, type: 'text/plain', say, label: 'Save the words', ids: ['zip-words-save', 'zip-words-share'] }))
 }

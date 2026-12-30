@@ -1,3 +1,6 @@
 /* zip-look.css: the tree of folders in the list of a zip (Issues__Send #467, step 3), loaded with zip-look.js */
 .zip-folder .zip-folder { margin-left: var(--sg-sp-4); }
 .zip-folder > summary { cursor: pointer; padding: var(--sg-sp-1) 0; }
+/* their words above the files (Issues__Send #844) */
+.zip-words { background: var(--sg-bg-secondary); border-radius: var(--sg-radius); margin: var(--sg-sp-2) 0; max-height: 24em; overflow: auto; overflow-wrap: anywhere; padding: var(--sg-sp-3); white-space: pre-wrap; }
+.zip-words .hidden-sign { border: 1px dashed currentColor; border-radius: 3px; font-size: 0.8em; padding: 0 2px; }
