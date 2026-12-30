@@ -26,7 +26,7 @@ What do you want to do?
 
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
-- [**Record a video** Your screen, camera and sound, on a site of its own. Tried in Chromium only](https://video-recorder.tool.sovereignweb.site/v0.2.1/)
+- [**Record a video** Your screen, camera and sound, on a site of its own. Tried in Chromium only](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
 
