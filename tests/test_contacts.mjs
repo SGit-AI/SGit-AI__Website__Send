@@ -13,6 +13,15 @@ import { noFault, start, end, visitor, says, picture, agentFile, saved, look, go
 import { oldLink } from './old-link.mjs'
 import { CODE } from './code.mjs'
 import { pt } from './lang.mjs'
+import { readBy } from './reader.mjs'
+/** A made-up picture that sets up Messages, and the made-up reader that it names (as in test_feedback_page). */
+async function setupPicture() {
+    const T = await import(path.join(ROOT, 'tools/feedback.mjs')), U = await import(path.join(ROOT, 'website/assets/feedback/setup.mjs'))
+    const pem = async k => `-----BEGIN PUBLIC KEY-----\n${Buffer.from(await crypto.subtle.exportKey('spki', k)).toString('base64').match(/.{1,64}/g).join('\n')}\n-----END PUBLIC KEY-----\n`, fp = async k => 'sha256:' + Buffer.from(await crypto.subtle.digest('SHA-256', await crypto.subtle.exportKey('spki', k))).subarray(0, 8).toString('hex')
+    const reader = await crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['encrypt', 'decrypt']), sign = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
+    const bundle = { label: 'Made-up Reader', encrypt: await pem(reader.publicKey), sign: await pem(sign.publicKey), fingerprint: await fp(reader.publicKey), signing_fingerprint: await fp(sign.publicKey) }
+    return { bundle, picture: await T.drawSetup(U.text({ endpoint: 'https://dev.send.sgraph.ai', vault: 'lryfuxhaazw6', token: 'made-up-append-token-0123456789abcdef', bundle }), WWW) }
+}
 
 const NAME = 'Maren Tulipfield', [lamp, crumb] = agents, all = JSON.stringify
 let maren, second                                                       // two keys that are not of a test agent
@@ -312,7 +321,10 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.waitForSelector('#contact-row:not(.hidden)', { timeout: WAIT }); assert.equal(await page.locator(`[data-agent="${conductor.fingerprint}"]`).count(), 0, 'a contact now: in the list, not twice')
         assert.equal(await page.locator(`#contact option[value="${conductor.fingerprint}"]`).count(), 1)
         assert.deepEqual(v.faults, []); await v.context.close()
-        const m = await visitor(); await m.context.addInitScript(() => localStorage.setItem('send.sgit.ai.feedback', '{"made-up":true}')); await toSend(m.page)          // a browser set up for Messages (only the key is looked at here)
+        const m = await visitor(), F = await setupPicture(); await readBy(m.context, F.bundle); await m.context.route('https://dev.send.sgraph.ai/**', r => r.abort())         // Messages set up as people do it: its picture, given to /secret/, and "Set it up" (cl-1.send.design)
+        await go(m.page, '/secret/'); await m.page.locator('input[type=file]').first().setInputFiles({ name: 'setup.png', mimeType: 'image/png', buffer: F.picture }); await m.page.click('#to-feedback', { timeout: WAIT }); await m.page.waitForURL('**/feedback/', { timeout: WAIT })
+        await m.page.click('#fb-yes', { timeout: WAIT }); await m.page.waitForSelector('#fb-text', { timeout: WAIT })
+        assert.equal(await m.page.evaluate(() => localStorage.getItem('send.sgit.ai.feedback')), null, 'kept in the persona, not in the browser: what was looked at before'); await toSend(m.page)
         await m.page.evaluate(() => { const r = document.querySelector('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#more').open = true }); await m.page.check('input[name=who][value=person]')
         await m.page.waitForSelector('#our-agents:not(.hidden)', { timeout: WAIT }); assert.equal(await m.page.evaluate(() => document.querySelector('#our-agents').open), true, 'open where Messages is set up'); await m.context.close()
     })
