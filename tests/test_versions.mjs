@@ -50,6 +50,15 @@ describe('one version of the code for each page', () => {
         }
         assert.ok(n > 100 && smaller > n / 2, `${n} copies, ${smaller} smaller`)
     })
+    test('every style sheet without comments has exactly the rules of its readable file, in a real browser, and travels with no comment but the first line', async () => {
+        const rid = await ridOf(), at = path.join(M.WWW, 'r', rid, 'assets'), from = path.join(M.WWW, '../website/assets'), { page } = await visitor(); await go(page, '/about/'); let n = 0, rules = 0
+        for (const f of (await readdir(at, { recursive: true })).filter(f => f.endsWith('.css') && !f.split(path.sep).includes('vendor'))) {
+            const [copy, source] = await Promise.all([at, from].map(d => readFile(path.join(d, f), 'utf8'))); if (copy === source) continue
+            const both = await page.evaluate(all => all.map(t => { const s = new CSSStyleSheet(); s.replaceSync(t); return [...s.cssRules].map(r => r.cssText) }), [copy.replaceAll(`/r/${rid}/assets/`, '/assets/'), source]); assert.deepEqual(both[0], both[1], f); n++; rules += both[0].length
+            const ends = copy.split('\n').slice(1).filter(l => /^[^"]*\/\*(?:(?!\*\/).)*\*\/\s*$/.test(l) && !/[0-9a-f]{64}/.test(l)); assert.deepEqual(ends, [], f)
+        }
+        assert.ok(n > 10 && rules > 1000, `${n} sheets, ${rules} rules`)
+    })
     test('every copy without comments has the syntax tree of its readable file: no line of code was taken for a comment (security round 168)', async () => {
         const { parse } = await import('./vendor/acorn/8.19.2/acorn.mjs'), rid = await ridOf(), base = path.join(M.WWW, 'r', rid, 'assets'), src = path.join(M.ROOT, 'website/assets')
         const walk = async d => (await Promise.all((await readdir(d, { withFileTypes: true })).map(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))).flat()

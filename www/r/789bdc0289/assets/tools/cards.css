@@ -6,7 +6,7 @@
 .c-chips label:has(:checked) { background: var(--sg-tint); border-color: var(--sg-accent); }
 .c-chips input { accent-color: var(--sg-accent); height: 20px; margin: 0; width: 20px; }
 .t .c-text { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; font-family: inherit; padding: 10px 14px; width: 100%; }
-.c-card .t-says, .c-card .t-says:empty { min-height: 1.55em; text-align: center; }          /* also between two messages: what stands under it does not move */
+.c-card .t-says, .c-card .t-says:empty { min-height: 1.55em; text-align: center; }
 .c-pic { margin: 0 auto; max-width: 420px; position: relative; width: 100%; }
 .c-pic img { aspect-ratio: 4 / 5; display: block; height: auto; width: 100%; }
 .c-chips label, .c-pic, .c-card .t-says { -webkit-user-select: none; user-select: none; }
@@ -14,4 +14,4 @@
 .c-pic img.c-press { cursor: pointer; }
 .c-try { border-top: 1px solid var(--sg-border); padding-top: var(--sg-sp-4); }
 .c-try .t-label { margin: 0 0 var(--sg-sp-2); }
-.t #word { min-height: 0; }          /* one line for a word, and three for words alone: the rows say it */
+.t #word { min-height: 0; }

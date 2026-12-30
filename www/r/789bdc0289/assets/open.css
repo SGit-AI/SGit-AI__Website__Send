@@ -26,9 +26,9 @@
 .h .o-safe svg { color: var(--sg-accent); flex: none; width: 22px; }
 .o-given { border-radius: 4.5% / 3.6%; box-shadow: var(--sg-lift); display: block; height: auto; margin: 6px auto 18px; max-width: min(100%, 230px); width: 100%; }
 @media (min-width: 700px) { .o-given { max-width: 320px; } }
-.o-panel > .o-print { color: var(--sg-text-muted); font-size: .9rem; margin: 18px 0 0; }          /* anybody can print a card that looks like ours (#722): one quiet line, with a picture that says something */
+.o-panel > .o-print { color: var(--sg-text-muted); font-size: .9rem; margin: 18px 0 0; }
 .o-panel > .o-given[hidden] ~ .o-print, .o-panel > #open-box:empty + .o-print { display: none; }
-.o-has .o-drop, .o-has label[for=manual], .o-has .o-line, .o-text .o-drop, .o-has .o-none, .o-text .o-none { display: none; }          /* .o-none: the line for somebody with nothing to open (#606) */
+.o-has .o-drop, .o-has label[for=manual], .o-has .o-line, .o-text .o-drop, .o-has .o-none, .o-text .o-none { display: none; }
 .o-top:has(.o-has) .o-pics { visibility: hidden; }
 .o-panel .opened { background: var(--sg-tint); border: 0; border-radius: 14px; color: var(--sg-text-heading); padding: 18px 20px; }
 .o-panel #secret-text { font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); font-weight: 700; }
@@ -55,14 +55,14 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
 .o-link .o-panel :is(#get, #get-early, #unlock > .ask .btn) { width: 100%; }
 .o-panel > .badge-line:not(:empty) { font-size: .95rem; margin: 14px 0 0; }
 .o-link .o-panel #get-row { margin: 0; }
-.o-link .o-panel #early { margin-top: 22px; }          /* where #open-box puts the real one */
+.o-link .o-panel #early { margin-top: 22px; }
 .o-panel #unlock:empty { display: none; }
 .o-panel #unlock-phrase { font-size: 1.15rem; min-height: 54px; }
 .o-hide { clip-path: inset(50%); height: 1px; margin: 0 !important; overflow: hidden; position: absolute; width: 1px; }
 .o-panel #how-often { margin-top: 12px; width: 100%; }
 .o-link .o-top:has(.send-one, #files) .o-card h1 { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.8rem); }
 .o-link .o-panel #open-box:has(.send-one) { margin-top: 14px; }
-.o-link .o-panel #open-box:has(.send-one, #files) ~ .progress.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }      /* the card shows it. A screen reader hears it */
+.o-link .o-panel #open-box:has(.send-one, #files) ~ .progress.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 .o-panel:has(#next-back:not([hidden])) .send-one { display: none; }
 .o-panel .send-one { border-top: 1px solid var(--sg-border); margin: 18px 0 0; padding-top: 14px; }
 @media (max-width: 480px) { .o-link .o-top .h-wrap { padding-bottom: 28px; padding-top: 16px; } .o-link .o-panel :is(#save-file, #share-file, #zip-save, #zip-share) { flex: 1 1 8rem; } }
@@ -81,7 +81,7 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
     .o-link .o-panel:has(.o-given:not([hidden])) > .o-given { grid-column: 1; grid-row: 1 / 7; margin: 0; max-width: 100%; }
 }
 .u-free a{color:inherit;margin-left:.5em}
-.o-agents{margin:.4em 0 0;font-size:.95rem}.o-agents a{color:inherit}          /* for an agent that came by the address on a picture (Issues__Send #683, part 6) */
+.o-agents{margin:.4em 0 0;font-size:.95rem}.o-agents a{color:inherit}
 #secret-frame.shown { border: 0; display: block; height: calc(100vh - 4rem); width: 100%; }
 
 #about-file > p { display: grid; gap: 2px; margin: 0 0 16px; overflow-wrap: anywhere; }
@@ -89,13 +89,13 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
 .o-panel #about-file > .o-small { font-size: .9rem; }
 .o-preview { background: var(--sg-tint); border: 1px solid var(--sg-border); border-radius: 14px; display: block; margin: 0 auto 14px; max-height: 38svh; max-width: 100%; }
 .o-going #get-row, .o-going #about-file > .o-small { display: none; }
-.o-link .h-scene circle { transform: translateY(calc(var(--got, 0) * -470px)); transition: transform .6s ease-out; }          /* the sun comes up behind the card while the file comes */
+.o-link .h-scene circle { transform: translateY(calc(var(--got, 0) * -470px)); transition: transform .6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .o-link .h-scene circle { transform: none; transition: none; } }
 
-.o-link #offline-ready { display: none; }          /* it is about the box for a picture, which is not here */
+.o-link #offline-ready { display: none; }
 .o-panel #mine { border-top: 1px solid var(--sg-border); display: grid; gap: 8px; margin-top: 18px; padding-top: 14px; }
 .o-panel #mine p { margin: 0; }
-.o-panel:has(#mine-sent) #next-back { display: none; }          /* one's own file: there is nobody to answer */
+.o-panel:has(#mine-sent) #next-back { display: none; }
 .o-ways { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 @media (min-width: 1000px) {
     .o-link .o-top .u-side:has(#open-box .o-opened) { max-width: 76rem; }

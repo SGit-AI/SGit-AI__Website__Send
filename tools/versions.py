@@ -42,10 +42,12 @@ HASH = re.compile(r'\b[0-9a-f]{64}\b')
 
 QUOTED = re.compile(r'''\'(?:\\.|[^\'\\\n])*\'|"(?:\\.|[^"\\\n])*"''')
 
+TAIL = re.compile(r'\s*/\*(?:(?!\*/).)*\*/\s*$')          # a comment that ends a line of CSS
+
 
 def lean(text, rel, css=False):
-    """The copy without its comments: the block at the top and every line that is only a comment (also a block of such lines), and nothing
-    inside a line. A line inside a template literal stays as it is. One line says where the readable file is (Issues__Send, v0.2.15)."""
+    """The copy without its comments: the block at the top and every line that is only a comment (also a block of such lines), in CSS also the
+    comment at the end of a line, and nothing else inside a line. A line inside a template literal stays as it is. One line says where the readable file is (Issues__Send, v0.2.15)."""
     out, block, tick, held = [], False, False, []
     for line in text.split('\n'):
         bare = line.strip()
@@ -61,6 +63,7 @@ def lean(text, rel, css=False):
             if bare.startswith('/*') and '*/' not in bare: block, held = True, [line]
             elif bare.startswith('/*') and bare.split('*/', 1)[1].strip(): out.append(line)          # code after the comment: kept as it is
             continue
+        if css and not HASH.search(line) and (tail := TAIL.search(line)) and line[:tail.start()].count('"') % 2 == 0: line = line[:tail.start()]
         out.append(line)
         if not css and (QUOTED.sub('', line.replace('\\`', '')).count('`') % 2): tick = not tick
     head = f'/* {rel}, with its comments: website/assets/{rel} of github.com/SGit-AI/SGit-AI__Website__Send */'
