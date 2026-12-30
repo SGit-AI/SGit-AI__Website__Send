@@ -130,7 +130,7 @@ async function draw({ said = '' } = {}) {
     const part = !anew && account && account.ends !== 'tab' ? await drivePart(account) : null
     box.replaceChildren(
         part || h('section', { id: 'from-drive-part' }, h('h2', {}, TO_DRIVE), says, h('ul', { id: 'drive-files' }), risk(),
-            h('h3', {}, 'Start a new persona there'), h('p', {}, googleButton('Continue with Google', () => enter(), { id: 'start-drive' })),
+            h('h3', {}, 'Start a new persona there'), h('p', { id: 'drive-makes' }, 'This makes a new persona, kept in your Google Drive. If one is there already, you choose.'), h('p', {}, googleButton('Continue with Google', () => enter(), { id: 'start-drive' })),
             h('h3', {}, 'I have one there already'), h('p', {}, googleButton('Sign in with Google', () => enter({ have: true }), { id: 'from-drive' })),
             h('h3', {}, 'Or keep it in this browser'), h('p', {}, 'Then no other site and nobody at Google can read it. It is only on this device.'), h('p', { class: 'row-actions' }, h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/${anew && account ? '?new' : ''}`, id: 'browser-instead' }, 'Keep it in this browser instead')),
             h('p', {}, h('a', { href: `${HERE_LANG}/learn/google-drive/`, id: 'why-google' }, 'Why Google Drive?'))),

@@ -58,7 +58,7 @@ function ways(said = '') {
             h('p', {}, h('a', { href: at('/send/'), id: 'only-send' }, 'I only want to send something'))),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
-    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(googleButton('Continue with Google', null, { href: `${HERE_LANG}/login/drive/?new`, id: 'from-drive', onclick: ahead() })); if (go) box.querySelector('#google-says')?.remove() }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
+    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(googleButton('Continue with Google', null, { href: `${HERE_LANG}/login/drive/?new`, id: 'from-drive', onclick: ahead() })); const says = go && box.querySelector('#google-says'); if (says) { says.textContent = MAKES; says.id = 'google-makes'; says.after(box.querySelector('#from-drive')) } }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
 }
 
 /** What this browser kept before accounts, outside of any account: the list of what was sent, and the contacts (read without opening a store
@@ -113,11 +113,13 @@ async function preview({ leave = false } = {}) {          // leave: from "Welcom
                 h('ul', {}, h('li', { class: 'care' }, 'Clearing this browser loses it, for good.'), h('li', {}, 'You can take it with you as a file, at any time.')), h('p', { class: 'row-actions' }, keep())),
             h('section', { 'aria-labelledby': 'me-drive' }, h('div', { class: 'me-head' }, h('span', { class: 'login-icon' }, driveLogo()), h('div', {}, h('h3', { id: 'me-drive' }, 'In your Google Drive'), h('p', {}, 'On every device where you sign in'))),
                 h('ul', {}, h('li', {}, 'No new account and no new password.'), h('li', { class: 'care' }, 'The file has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.')),
-                h('div', { class: 'me-go' }, drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google', onclick: ahead({ name }) }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'preview-means' }, 'What it means to keep it there')))),
+                h('div', { class: 'me-go' }, drive && h('p', { id: 'preview-makes' }, MAKES), drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google', onclick: ahead({ name }) }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'preview-means' }, 'What it means to keep it there')))),
         ...rest(drive)))
     box.querySelector('#this-is-you').focus()
 }
 
+/** Beside each press that begins at Google: what follows it, before Google opens (cl-1.security.semgrep, 30 Dec 2026). */
+const MAKES = 'This makes a new persona, kept in your Google Drive. If one is there already, you choose.'
 /** To a new persona, or one that is in Drive already: the window of Google opens in this press, and the page that the link leads to hears its answer (#937). This page never does. */
 const ahead = note => e => { if (!(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) askAhead(note) }
 /** On the band, in the first screen of a laptop: who came for that need not read on (cg-1.send.design's visitors, #917). */
