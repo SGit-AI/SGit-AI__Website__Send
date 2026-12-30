@@ -5,7 +5,7 @@ import { read, undo, clear, money, KEY } from './credit.mjs'
 const $ = id => document.getElementById(id), SAYS = { file: 'A file, sent in a picture', drive: 'A file through your Google Drive', secret: 'A password or a short text', paid: 'You paid. Thank you.' }
 const day = at => new Date(`${at}T12:00:00Z`).toLocaleDateString(document.documentElement.lang.startsWith('pt') ? 'pt-PT' : 'en-GB', { day: 'numeric', month: 'long' })
 function draw() {
-    const { left, list } = read(); $('credit-left').textContent = money(left); $('credit-left').classList.toggle('minus', left < 0); $('credit-says').textContent = left < 0 ? 'below zero. Nothing stops: everything works as before.' : 'left of the £5.00 that you start with'
+    const { left, list, seen } = read(); $('credit-left').textContent = money(left); $('credit-left').classList.toggle('minus', left < 0); $('credit-says').textContent = left < 0 ? 'below zero. Nothing stops: everything works as before.' : seen.length ? 'left, with what you paid. Thank you.' : 'left of the £5.00 that you start with'
     $('credit-list').replaceChildren(...list.map((x, i) => h('li', x.off ? { class: 'off' } : {}, h('span', {}, SAYS[x.kind], ' ', h('small', {}, day(x.at))), h('b', {}, x.kind === 'paid' ? `+${money(x.pence)}` : money(-x.pence)),
         x.off || x.kind === 'paid' ? '' : h('button', { type: 'button', class: 'link', 'aria-label': `Do not count this: ${SAYS[x.kind]}, ${day(x.at)}`, onclick: () => { undo(i); draw(); $('credit-list').children[i]?.setAttribute('tabindex', '-1'); $('credit-list').children[i]?.focus() } }, 'Do not count this'))))
     $('credit-none').hidden = !!list.length; $('credit-clear').hidden = !list.length
