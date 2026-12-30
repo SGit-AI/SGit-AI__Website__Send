@@ -44,7 +44,7 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
         open.addEventListener('click', e => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || innerWidth <= SMALL) return
             const width = Math.max(LEAST, look().width || 430), left = Math.max(screen.availLeft ?? 0, Math.min(screenX + outerWidth, (screen.availLeft ?? 0) + screen.availWidth - width))
-            e.preventDefault(); window.open(open.href, '_blank', `popup,noopener,width=${width},height=${innerHeight},left=${left},top=${screenY}`)
+            e.preventDefault(); window.open(open.href, '_blank', `popup,noopener,noreferrer,width=${width},height=${innerHeight},left=${left},top=${screenY}`)
         })
     }
 }

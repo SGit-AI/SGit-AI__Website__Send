@@ -5,7 +5,7 @@ const FRAME = '/feedback/', here = '?on=' + encodeURIComponent(location.pathname
 if (location.pathname !== FRAME && window.top === window && !document.getElementById('fb-button')) {
     const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, can = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)
     const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
-    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/9b873e732b/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
+    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/39a40f568a/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
     const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, textContent: 'Messages' }); document.body.append(open)
     if (can) {
         let pane, frame
@@ -39,7 +39,7 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
         open.addEventListener('click', e => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.button || innerWidth <= SMALL) return
             const width = Math.max(LEAST, look().width || 430), left = Math.max(screen.availLeft ?? 0, Math.min(screenX + outerWidth, (screen.availLeft ?? 0) + screen.availWidth - width))
-            e.preventDefault(); window.open(open.href, '_blank', `popup,noopener,width=${width},height=${innerHeight},left=${left},top=${screenY}`)
+            e.preventDefault(); window.open(open.href, '_blank', `popup,noopener,noreferrer,width=${width},height=${innerHeight},left=${left},top=${screenY}`)
         })
     }
 }
