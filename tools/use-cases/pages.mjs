@@ -61,7 +61,10 @@ const limits = presets('expires', 'Days:', 'no end date') + presets('downloads',
 
 /** A file, both ways: in a picture, and in the person's own Google Drive. So this page can reach the servers that /send/ can, and no other of the use cases can. size: which way for which size, said before the choice. who: who can open it first, 'open' unless the job says otherwise; with 'person' the job has decided it, and the field for their key comes right after the file. */
 PRODUCTS.file = { front: 'policy: [server, vault-files, drive, drive-sign-out, drive-photo]\npictures: blob\n', script: '/assets/app/send.js', html: (g, id) => `<h2>${esc(g.box)}</h2>
-<ul class="u-size">${g.sizes.map(([b, t, extra]) => `<li><b>${esc(b)}</b> ${esc(t)}${extra === 'presets' ? limits : ''}</li>`).join('')}</ul>
+<ul class="u-size">${g.sizes.map(([b, t, extra]) => {
+    const audience = id === 'send-a-quote' ? ` data-quote-for="${esc(extra)}"${extra === 'open' ? '' : ' hidden'}` : ''
+    return `<li${audience}><b>${esc(b)}</b> ${esc(t)}${extra === 'presets' ? limits : ''}</li>`
+}).join('')}</ul>
 <div class="job" data-who="${esc(g.who ?? 'open')}"${g.way ? ` data-way="${esc(g.way)}"` : ''} data-decided="file${g.who === 'person' ? ' who' : ''}">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,

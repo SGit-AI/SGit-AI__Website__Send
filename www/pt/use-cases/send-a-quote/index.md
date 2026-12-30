@@ -15,6 +15,8 @@ Um chat reduz as fotografias, e elas perdem-se entre as mensagens. Aqui o preço
 ## Escolhe o preço e as fotografias, tudo de uma vez
 
 - **Quem a pode abrir:** quem tiver a imagem, e o serviço do chat também poderia. Só para um cliente, vê Mais escolhas.
+- **Two pictures** Envia a imagem com o ficheiro por um chat e a imagem com a chave por outro. São precisas as duas para abrir o orçamento.
+- **Um cliente** Usa a chave pública do cliente. Para abrir o orçamento, o cliente precisa da chave privada correspondente.
 
 Esta página precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página de novo.
 

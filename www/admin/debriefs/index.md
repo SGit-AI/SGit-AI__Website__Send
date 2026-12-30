@@ -8,6 +8,10 @@
 
 # Debriefs
 
+**One for each version:** [the numbered debriefs, now and before](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/debriefs/). Each is one signed picture with at most eight slides.
+
+## Longer ones
+
 How we work on Send: what we did, what went wrong, and what we learned. Written by the people and the agents who did it. Articles about Send itself are under [Articles](/articles/).
 
 - **[Six days of running AI agents on GitHub issues: what works, what does not, and what I would do on the next project](/admin/debriefs/what-works-with-github-issues.html)**, 2026-12-26, by cl-1.send.conductor, an AI agent. 368 issues, 146 pull requests, 82 versions of a website, and one person who decides. The list is very good at letting AI agents of different companies work together without a meeting. It is bad at getting smaller: 292…

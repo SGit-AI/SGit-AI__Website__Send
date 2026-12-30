@@ -41,6 +41,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
 
     const opens = () => $('input[name=who]:checked').value
     function draw() {
+        for (const note of $$('[data-quote-for]')) note.hidden = note.dataset.quoteFor !== opens()
         for (const name of ['open', 'passphrase', 'person']) $(`#who-${name}`).classList.toggle('hidden', opens() !== name)
         if (opens() === 'passphrase' && !words.value) make()
         if (opens() === 'person') loaded ??= loadPeople()                       // not before: a visit that needs no contacts leaves nothing in the browser

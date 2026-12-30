@@ -15,6 +15,8 @@ A chat makes photos smaller, and they get lost between the messages. Here the pr
 ## Choose the price and the photos, all at once
 
 - **Who can open it:** whoever has the picture, and the chat service could too. For one customer alone, see More choices.
+- **Two pictures** Send the file picture in one chat and the key picture in another. Both are needed to open the quote.
+- **One customer** Use the customer’s public key. They need the matching private key to open the quote.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

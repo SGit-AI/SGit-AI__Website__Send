@@ -204,7 +204,8 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             assert.equal(await page.locator('#file').evaluate(input => input.multiple), true)
             if (id === 'send-a-quote') {
                 const route = prefix + at(id)
-                const first = cases.find(item => item.id === id).page.sizes[0]
+                const notices = cases.find(item => item.id === id).page.sizes
+                const first = notices[0].slice(0, 2)
                 assert.match(first[1], /the chat service could too/, route)
                 await page.evaluate(() => document.fonts.ready.then(() => true))
                 const warning = page.locator('.u-size li').first()
@@ -216,6 +217,19 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                 assert.ok(line.y >= 0 && line.y + line.height <= drop.y, route + ' reader notice before the drop area')
                 assert.ok(choose.y >= 0 && choose.y + choose.height <= 780 &&
                     choose.x >= 0 && choose.x + choose.width <= 390, route + ' whole chooser in the first 390 by 780')
+                const more = page.locator('#more > summary')
+                for (const choice of ['person', 'pair', 'open']) {
+                    await more.press('Enter')
+                    await page.check(`input[name=who][value=${choice}]`)
+                    await more.press('Enter')
+                    assert.equal(await page.locator('#more').evaluate(el => el.open), false)
+                    const visible = page.locator('[data-quote-for]:visible')
+                    assert.equal(await visible.count(), 1)
+                    assert.equal(await visible.getAttribute('data-quote-for'), choice)
+                    const [heading, sentence] = notices.find(row => row[2] === choice)
+                    assert.equal((await visible.innerText()).trim().replace(/\s+/g, ' '),
+                        [heading, sentence].map(word => prefix ? pt(word) : word).join(' '), route)
+                }
             }
             const names = ['boat.txt', 'pier.txt']
             await page.setInputFiles('#file', names.map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })))
