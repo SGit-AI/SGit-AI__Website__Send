@@ -7,6 +7,7 @@ import { read, mayBe, LIMITS } from '../website/assets/briefing/read.mjs'
 import { strip } from '../website/assets/secret/photo-data.mjs'
 import { check, idOf, MOST } from '../website/assets/briefing/reply.mjs'
 import { signerOf, numberOf, pretends, SIGNERS } from '../website/assets/briefing/signers.mjs'
+import { linkOf } from '../website/assets/briefing/links.mjs'
 import { crc32 } from '../website/assets/app/zip.js'
 import { parcel, zip, PNG, P, te, sha } from './parcel.mjs'
 
@@ -85,4 +86,12 @@ test('a name of one of our agents, or one that looks like it, without the key of
     for (const x of ['cl-1.send.design@dinis', 'cl-1.maestro', 'CL-2 . somebody', 'cg-1.send.design', 'cl-14.later', '\u0441l-3.new', 'cl\u201112.x', 'c\u200bl-4.send', 'anybody@dinis', 'newsroom.sgit.ai', 'The desk of sovereignweb.site']) assert.equal(pretends(null, ['Ana', x])?.maker, true, `an agent of ours: ${x}`)
     for (const x of ['Clara', 'cl. 2 of the contract', 'Class 3b', 'ana@example.org', 'Dinis', 'Cla. Moreau', 'CG Smith', 'clo.e', 'Denise', 'ada@dinner.example']) assert.equal(pretends(null, [x]), null, `nobody of ours: ${x}`)
     for (const x of ['Send team photos', 'Can you send team photos?', 'What the team sends']) assert.equal(pretends(null, ['Ana'], [x]), null, `a good title: ${x}`); assert.equal(pretends(null, ['Send team'])?.maker, true)
+})
+
+test('an address of a briefing (#931): https alone, and the site as the browser reads it; ours is from our own list; one that carries a key is told', () => {
+    assert.deepEqual(linkOf('https://send.sgit.ai/login/'), { href: 'https://send.sgit.ai/login/', host: 'send.sgit.ai', ours: true, key: false })
+    for (const x of ['https://github.com/SovereignWebsite/Issues__Send/issues/931', 'https://example.com/a?b=c#part-2', 'https://example.com/2026-12-30__notes-and-links-for-slides.md']) { const l = linkOf(x); assert.equal(l.ours, false, x); assert.equal(l.key, false, x) }
+    for (const x of ['http://example.com/', 'javascript:alert(1)', 'data:text/html,x', 'blob:https://send.sgit.ai/x', '//example.com/', 'example.com', 'https://send.sgit.ai@example.com/', 'https://a:b@example.com/', 'https://@example.com/', 'https:\\\\example.com', 'https://send.sgit.ai\\@example.com/', 'https://example.com:8443/', 'https://localhost/', 'https://exa mple.com/', 'https://exam\u202eple.com/', 'https://example.com/\n', ' https://example.com/', '', null, 5, {}, 'https://example.com/' + 'a'.repeat(300)]) assert.equal(linkOf(x), null, String(x).slice(0, 60))
+    for (const x of ['https://send.sgit.ai.example.com/', 'https://xsend.sgit.ai/', 'https://s\u0435nd.sgit.ai/']) assert.equal(linkOf(x).ours, false, x); assert.match(linkOf('https://s\u0435nd.sgit.ai/').host, /^xn--/)
+    for (const x of ['https://send.sgit.ai/open/#1a2B3c4D5e6F7g8H9i0J1k2L', 'https://example.com/?token=abcdef123', 'https://example.com/x?a=1&api_key=abcdef']) assert.equal(linkOf(x).key, true, x)
 })

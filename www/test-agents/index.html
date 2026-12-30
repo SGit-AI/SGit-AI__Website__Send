@@ -2,8 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7+UyWG7/7y3aZqt47zfHnwjLTEjy9YLIJ4UM6y0ajuE=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
-<script type="importmap">{"imports":{"/assets/":"/r/550acb5cfb/assets/"}}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-d0IPu/rCmoro8XYhm0lRrI8HFwTIqAhFBpDGh4KndGk=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"imports":{"/assets/":"/r/d52684698d/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test agents, send.sgit.ai</title>
 <meta name="description" content="Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.">
@@ -152,16 +152,16 @@
 ;
 </script>
 
-<link rel="stylesheet" href="/r/550acb5cfb/assets/themes.css">
-<link rel="stylesheet" href="/r/550acb5cfb/assets/site.css">
-<script src="/r/550acb5cfb/assets/nav.js" defer></script>
-<script src="/r/550acb5cfb/assets/obs/config.js" defer></script>
-<script src="/r/550acb5cfb/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/d52684698d/assets/themes.css">
+<link rel="stylesheet" href="/r/d52684698d/assets/site.css">
+<script src="/r/d52684698d/assets/nav.js" defer></script>
+<script src="/r/d52684698d/assets/obs/config.js" defer></script>
+<script src="/r/d52684698d/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/550acb5cfb/assets/wide.js" defer></script>
+<script src="/r/d52684698d/assets/wide.js" defer></script>
 
-<link rel="modulepreload" href="/r/550acb5cfb/assets/copy-text.js">
-<link rel="modulepreload" href="/r/550acb5cfb/assets/for.js">
+<link rel="modulepreload" href="/r/d52684698d/assets/copy-text.js">
+<link rel="modulepreload" href="/r/d52684698d/assets/for.js">
 </head>
 <body data-page="/test-agents/">
 <a class="sg-skip" href="#main">Skip to the page</a>
@@ -408,15 +408,16 @@ def read(x):
 class Known(ValueError): pass  # whole, and no key or message
 HALF = &#x27;This is one of two halves, and it is whole. The other picture is needed too: send.sgit.ai/open/ and send.mjs open both.&#x27;
 OTHERS = {&#x27;part.&#x27;: HALF, &#x27;key.&#x27;: HALF, &#x27;letter.&#x27;: &#x27;This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json&#x27;, &#x27;file.&#x27;: &#x27;This picture opens a file that somebody sent. send.sgit.ai/open/ takes it.&#x27;,
-  &#x27;card.&#x27;: &#x27;This is a key card: a public key, with a name that its owner chose. send.mjs makes a secret for it.&#x27;, &#x27;answer.&#x27;: &#x27;This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.&#x27;, &#x27;access.&#x27;: &#x27;This is an access key, encrypted. send.sgit.ai/open/ takes it.&#x27;}
+  &#x27;answer.&#x27;: &#x27;This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.&#x27;, &#x27;access.&#x27;: &#x27;This is an access key, encrypted. send.sgit.ai/open/ takes it.&#x27;}
 def mark(b):  # a message starts with no mark
   for m, says in OTHERS.items():
     if b.startswith(m.encode()): raise Known(says)
-  for m in (&#x27;to&#x27;, &#x27;private&#x27;):
+  for m in (&#x27;to&#x27;, &#x27;private&#x27;, &#x27;card&#x27;):
     if b.startswith(m.encode() + b&#x27;.&#x27;): return m, b[len(m) + 1:]
   return &#x27;s&#x27;, b
 
 def sort(m, b):
+  if m == &#x27;card&#x27; and b[0] == 2: return &#x27;public&#x27;, ser.load_der_public_key(b[4:4 + int.from_bytes(b[2:4], &#x27;big&#x27;)])
   if len(b) &lt; 30 or crc_hqx(b, 0xffff): raise ValueError(&#x27;damaged or incomplete&#x27;)
   if m == &#x27;s&#x27;: return &#x27;message&#x27;, b
   if m == &#x27;to&#x27;: return &#x27;public&#x27;, ser.load_der_public_key(b[:-2])
@@ -703,8 +704,8 @@ python3 agent.py lock my-public-key.png answer.txt</code></pre>
 <h2 id="others">Real people</h2>
 <p>For a person you know, make <a href="/keys/">your own key</a>, and keep theirs in <a href="/contacts/">your contacts</a>. Their private key stays with them.</p>
 <p>All of this as data: <a href="/test-agents/agents.json">agents.json</a>.</p>
-<script type="module" src="/r/550acb5cfb/assets/copy-text.js"></script>
-<script type="module" src="/r/550acb5cfb/assets/for.js"></script>
+<script type="module" src="/r/d52684698d/assets/copy-text.js"></script>
+<script type="module" src="/r/d52684698d/assets/for.js"></script>
 
 </main>
 

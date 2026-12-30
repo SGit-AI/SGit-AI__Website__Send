@@ -1,6 +1,6 @@
 /* briefing.css: /briefing/, on top of product.css. Every class starts with b-, every colour is a token from themes.css. The width that counts is that of the briefing and not of the window:
  * in the panel of Messages it is narrow on a wide screen. */
-.b-page { --b-blocked: #96281b; --b-blocked-soft: #fde8e4; --b-next: #2f4a96; --b-next-soft: #e6ebfb; --b-stage: #0b1522; --b-arrow: #0a192d9e; --b-on-stage: #fff; }          /* the slides stand on a dark stage in both themes */
+.b-page { --b-blocked: #96281b; --b-blocked-soft: #fde8e4; --b-next: #2f4a96; --b-next-soft: #e6ebfb; --b-stage: #0a1f33; --b-on-stage: #fff; --b-soft: #c3d5dd; --b-mint: #7fe3d2; --b-on-mint: #06281f; --b-line: #35536a; --b-card: #122c44; }          /* the slides stand on a dark stage in both themes */
 html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c; --b-next: #b9c8ff; --b-next-soft: #24335f; }
 .b-page { --b-ask: 84px; padding-bottom: 60px; padding-top: clamp(16px, 3vw, 40px); }
 .b-page:lang(pt) { --b-ask: 146px; }          /* the room of the word on the button: Perguntar */
@@ -29,22 +29,46 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
 #b-needs:focus { outline: none; }
 .b-page .b-asks-you { margin-top: 10px; }
 .b-asks-you .btn { min-height: 44px; padding: 4px 16px; }
-/* the slides */
-.b-stage { background: var(--b-stage); border-radius: 16px; overflow: hidden; position: relative; }
-.b-stage img { display: block; height: auto; margin: auto; max-height: 78vh; object-fit: contain; width: 100%; }
-.b-stage:fullscreen { align-content: center; border-radius: 0; display: grid; }
-.b-stage:fullscreen img { height: 100vh; max-height: 100vh; }
-.b-arrow { background: var(--b-arrow); border: 0; border-radius: 12px; bottom: 10px; cursor: pointer; display: grid; height: 46px; padding: 0; place-items: center; position: absolute; width: 52px; }
-.b-arrow.left { left: 10px; } .b-arrow.right { right: 10px; }
-.b-arrow svg { fill: none; height: 24px; stroke: var(--b-on-stage); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 24px; }
-.b-arrow:focus-visible { outline: 3px solid var(--b-on-stage); outline-offset: -6px; }
-.b-beneath { align-items: center; display: flex; flex-wrap: wrap; gap: 2px 14px; justify-content: space-between; margin-top: 6px; }
-.b-beneath p { color: var(--sg-text-muted); flex: 1 1 160px; font-size: .92rem; }
-.b-dots { display: flex; flex-wrap: wrap; }
-.b-dots button { background: none; border: 0; cursor: pointer; height: 32px; padding: 0; width: 30px; }
-.b-dots button::before { background: var(--sg-control-border); border-radius: 50%; content: ""; display: block; height: 10px; margin: auto; width: 10px; }
-.b-dots [aria-current=true]::before { background: var(--sg-accent); border-radius: 6px; width: 24px; }
-.b-full { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; min-height: 44px; padding: 0; text-decoration: underline; }
+/* the slides: a dark stage in both themes, the slide first, and nothing over it (Issues__Send #931) */
+.b-short { gap: 12px; margin-bottom: 14px; }
+.b-page .b-short h1 { font-size: 1.4rem; }
+.b-short .b-face { border-radius: 13px; font-size: 1.1rem; height: 42px; width: 42px; }
+.b-page .b-short .b-check { margin-top: 4px; }
+.b-deck { background: var(--b-stage); border-radius: 20px; box-sizing: border-box; color: var(--b-on-stage); display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); min-width: 0; padding: 16px; }
+.b-first, .b-beside { min-width: 0; }
+.b-stage { border-radius: 12px; cursor: default; overflow: hidden; }
+.b-stage:focus-visible, .b-deck button:focus-visible { outline: 3px solid var(--b-on-stage); outline-offset: 3px; }
+.b-stage img { display: block; height: auto; margin: auto; max-height: max(260px, calc(100vh - 15rem)); object-fit: contain; width: 100%; }
+.b-dots { display: flex; flex-wrap: wrap; gap: 0 4px; margin-top: 4px; }
+.b-dots button { background: none; border: 0; cursor: pointer; flex: 1 1 24px; height: 28px; min-width: 24px; padding: 0; }
+.b-dots button::before { background: var(--b-line); border-radius: 9px; content: ""; display: block; height: 6px; }
+.b-dots [data-seen]::before { background: var(--b-mint); }
+.b-dots button:hover::before { height: 10px; }
+.b-beneath { align-items: center; display: grid; gap: 10px 12px; grid-template-areas: "back where on whole"; grid-template-columns: auto minmax(0, 1fr) auto auto; margin-top: 6px; min-height: 48px; }
+.b-beneath:has(.b-arrow.left[hidden]) { grid-template-areas: "where where on whole"; }
+.b-page .b-where { display: grid; grid-area: where; line-height: 1.35; }
+.b-where span { color: var(--b-soft); font-size: .92rem; order: 2; }
+.b-beneath button { align-items: center; background: var(--b-card); border: 1.5px solid var(--b-line); border-radius: 14px; color: var(--b-on-stage); cursor: pointer; display: flex; font: inherit; font-weight: 650; gap: 8px; justify-content: center; min-height: 48px; min-width: 48px; padding: 0 16px; }
+.b-beneath button:hover { border-color: var(--b-mint); }
+.b-arrow.left { grid-area: back; } .b-arrow.right { grid-area: on; }
+.b-beneath .b-arrow.right { background: var(--b-mint); border-color: var(--b-mint); color: var(--b-on-mint); }
+.b-arrow svg { fill: none; height: 20px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; width: 20px; }
+.b-full { grid-area: whole; }
+.b-show:fullscreen { align-content: center; background: var(--b-stage); box-sizing: border-box; color: var(--b-on-stage); display: grid; padding: 12px 20px; }
+.b-show:fullscreen img { max-height: calc(100vh - 120px); }
+/* beside a slide: its notes and links, by beside.mjs */
+.b-beside { align-self: start; background: var(--b-card); border: 1px solid var(--b-line); border-radius: 16px; box-sizing: border-box; padding: 16px; }
+.b-page .b-beside h2 { color: var(--b-on-stage); margin: 0 0 8px; }
+.b-page .b-beside h3 { color: var(--b-mint); font-size: 1rem; margin: 18px 0 8px; }
+.b-beside p { line-height: 1.55; white-space: pre-wrap; }
+.b-beside ul { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.b-beside li { margin: 0; }
+.b-link { background: none; border: 1.5px solid var(--b-line); border-radius: 14px; box-sizing: border-box; color: var(--b-on-stage); cursor: pointer; font: inherit; min-height: 48px; overflow-wrap: anywhere; padding: 10px 14px; text-align: start; width: 100%; }
+.b-link:hover { border-color: var(--b-mint); }
+.b-link b { color: var(--b-mint); display: block; text-decoration: underline; }
+.b-link small { color: var(--b-soft); font-size: .92rem; }
+.b-under .b-need { color: var(--sg-text); margin-top: 16px; }
+.b-under .b-need:focus { outline: none; }
 /* what is needed */
 .b-need { background: var(--sg-bg-secondary); border: 2px solid var(--sg-accent); border-radius: 18px; padding: 18px; }
 .b-need article { display: grid; gap: 8px; }
@@ -97,15 +121,19 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
 .b-answers > button { font-size: 1.05rem; min-height: 50px; }
 @container deb (min-width: 820px) {
     .b-main[data-two=yes] { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
-    .b-asks-you { display: none; }
+    .b-asks-you:not([data-under]) { display: none; }
     .b-main[data-two=yes]:has(> .b-coverbox) { grid-template-columns: 260px minmax(0, 1fr); }
 }
+@container deb (min-width: 980px) { .b-deck[data-full] { grid-template-columns: minmax(0, 1fr) 320px; } }
 @container deb (max-width: 520px) {
     .b-page h1 { font-size: 1.4rem; }
     .b-head { gap: 12px; }
     .b-face { border-radius: 13px; height: 42px; width: 42px; }
     .b-rows > li:has(.b-tag) { grid-template-columns: minmax(0, 1fr); }
-    .b-arrow { bottom: 6px; height: 44px; width: 46px; }
+    .b-deck { border-radius: 16px; padding: 10px; }
+    .b-beneath { grid-template-areas: "back where on" "whole whole whole"; grid-template-columns: auto minmax(0, 1fr) auto; }
+    .b-beneath:has(.b-arrow.left[hidden]) { grid-template-areas: "where where on" "whole whole whole"; }
+    .b-arrow span { display: none; }
     .b-answers { column-gap: 10px; padding: 6px 6px 6px 12px; }
     .b-answers > :is(p, details) { flex-basis: 90px; font-size: .92rem; line-height: 1.3; }
     .b-page .b-answers > .btn { font-size: 1rem; min-height: 46px; padding: 6px 14px; }

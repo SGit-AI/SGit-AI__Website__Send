@@ -46,7 +46,7 @@ It has to say exactly these four lines, for `app`, `secret`, `api` and `test-age
 795bb837f694347721adc49ba54958ff84b012b7
 bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
 f265c4016933457bd8bb570a0339884121a6a4ec
-c3b2aad36f844e231829367764512504b4e3c8e1
+d4458b1893a62ba22c1f245d1cac4958d23a4410
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
