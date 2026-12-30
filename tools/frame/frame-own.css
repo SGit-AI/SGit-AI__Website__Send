@@ -12,3 +12,6 @@
 .sg-header nav.site .ni-go a.nl.go-send:hover{filter:brightness(1.1)}
 .sg-header nav.site .ni-go{margin-inline-start:6px}
 @media(max-width:480px){.sg-header nav.site .ni-go{display:none}}
+.at-in b,.at-made b{color:inherit;font-weight:700}
+.sg-logo svg{width:132px;height:23px}
+@media(max-width:379.9px){.sg-logo svg{width:108px;height:auto}}

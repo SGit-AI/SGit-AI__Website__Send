@@ -115,3 +115,8 @@ nav.sf-site .sf-nav-toggle { font-size: 0; padding: 0; width: 44px; }
 @media(max-width:480px) {
 .sf-sg-header nav.sf-site .sf-ni-go { display:none }
 }
+.sf-at-in b,.sf-at-made b { color:inherit;font-weight:700 }
+.sf-sg-logo svg { width:132px;height:23px }
+@media(max-width:379.9px) {
+.sf-sg-logo svg { width:108px;height:auto }
+}
