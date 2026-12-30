@@ -236,7 +236,7 @@ details + .row-actions { margin-top: var(--sg-sp-3); }
 .sbx-more { color: var(--sg-text-muted); font-size: var(--sg-fs-small); text-align: center; }
 .sbx-cover { display: block; position: relative; border: 1px solid var(--sg-border); border-radius: var(--sg-radius); overflow: hidden; background: #fbf7ee; }
 .sbx-cover svg, .sbx-strip svg, .sbx-start-strip svg { display: block; width: 100%; height: auto; aspect-ratio: 1.6; background: #fbf7ee; }
-.sbx-tag { position: absolute; top: var(--sg-sp-2); left: var(--sg-sp-2); background: var(--sg-accent); color: var(--sg-on-accent); border-radius: var(--sg-radius-pill); font-family: var(--sg-font-mono); font-size: var(--sg-fs-xs); font-weight: 700; padding: 1px var(--sg-sp-2); }
+.sbx-tag { position: absolute; top: var(--sg-sp-2); right: var(--sg-sp-2); background: var(--sg-accent); color: var(--sg-on-accent); border-radius: var(--sg-radius-pill); font-family: var(--sg-font-mono); font-size: var(--sg-fs-xs); font-weight: 700; padding: 1px var(--sg-sp-2); }
 .sbx-tag-big { position: static; display: inline-block; margin-bottom: var(--sg-sp-2); }
 .sbx-shelf { margin: var(--sg-sp-6) 0; }
 .sbx-head p { color: var(--sg-text-muted); }
