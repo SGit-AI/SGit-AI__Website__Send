@@ -59,9 +59,9 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 
 What is good about Google Drive for this, and how to protect your Google account: [Why Google Drive?](/learn/google-drive/)
 
-The other sites of ours that are set up for this sign-in: [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/), [`mykneescore.com`](https://mykneescore.com/), [`test.mykneescore.com`](https://test.mykneescore.com/).
+The other sites of ours that are set up for this sign-in: [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/).
 
-There can be more addresses in the same Google project than these.
+Two more sites of ours use it too. There can be more addresses in the same Google project than these.
 
 ### A persona that you keep in Google Drive {#persona-in-drive}
 
