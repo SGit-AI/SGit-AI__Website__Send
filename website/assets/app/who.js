@@ -41,7 +41,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
     const words = $('#phrase'), shown = $('#phrase-show'), note = $('#phrase-note'), box = $('#their-key'), said = $('#their-key-says')
     const pick = $('#contact'), keepBox = $('#keep-them'), keepName = $('#keep-name'), keepSays = $('#keep-says'), picture = $('#their-picture')
     const chosen = $('#to-chosen'), ways = [$('#key-ways'), $('#key-ways-more')]
-    let made = '', recipient = null, latest = 0, refused = false, waiting = null, people = [], from = '', loaded = null
+    let made = '', recipient = null, latest = 0, refused = false, waiting = null, people = [], ours = [], from = '', loaded = null
 
     const opens = () => $('input[name=who]:checked').value
     function draw() {
@@ -94,6 +94,9 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         pick.replaceChildren(h('option', { value: '' }, 'Choose somebody'), ...people.map(c => h('option', { value: c.fingerprint }, lookAlikes(people, c).length ? `${c.name} (${c.fingerprint})` : c.name)))
         if (people.some(c => c.fingerprint === was)) pick.value = was          // read again: the one who was chosen stays chosen
         $('#contact-row').classList.toggle('hidden', !people.length); $('#no-contacts').classList.toggle('hidden', !!people.length)
+        ours = (await import('./people-to-add.js').then(m => m.PEOPLE, () => [])).filter(p => p.team === 'Send' && p.key && !people.some(c => c.fingerprint === p.fingerprint))          // our agents, each with the key that it published: no need to add them first (Issues__Send #963)
+        $('#our-agents-list').replaceChildren(...ours.map(p => button(p.name, () => { waiting = chooseAgent(p) }, 'secondary', { 'data-agent': p.fingerprint })))
+        $('#our-agents').classList.toggle('hidden', !ours.length)
         $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their public key' : 'The picture with their public key'
     }
     /** Words in the box for a key are somebody's message more often than a key: they are never thrown away, they go to the message (Issues__Send #844). */
@@ -112,6 +115,11 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         return recipient
     }
     pick.addEventListener('change', () => { waiting = choosePerson(pick.value) })
+    /** One press on one of our agents: its published key goes the way of a pasted key, and the question closes with its name. */
+    async function chooseAgent(p) {
+        rescue(); box.value = p.key; await take('our agents'); if (recipient?.fingerprint === p.fingerprint) shut(true, p.name)
+        return recipient
+    }
 
     /** The picture of their key: chosen, dropped, or pasted anywhere on the page. A picture of a private one is not kept, as a pasted text is not. */
     fileDrop($('#their-picture-button'), picture, lookAt)
