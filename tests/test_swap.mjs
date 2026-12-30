@@ -437,3 +437,30 @@ describe('with no contacts (a first-time visitor, 29 Dec)', () => {
         assert.deepEqual(v.faults, []); await v.context.close()
     })
 })
+
+describe('two personas in one browser (#966): what one sends the other opens as from "your other persona", by its name, when it is no contact', () => {
+    let v, ana, ben, answer, secret
+    const persona = async (page, name) => { await page.goto(origin + '/'); await page.evaluate(async name => (await import('/assets/app/accounts.mjs')).start('never', { name }), name); await home(page) }
+    before(async () => { v = await visitor(); ana = await v.context.newPage(); ben = await v.context.newPage(); await persona(ana, 'Ana Made-Up'); await persona(ben, 'Ben Made-Up') })
+    after(async () => { await v?.context.close() })
+    test('Ana and Ben swap in their two tabs, and Ana writes to Ben', async () => {
+        await ana.click('#swap-keys'); await named(ana, 'Ana Made-Up'); await ana.waitForSelector('#swap-picture img', { timeout: WAIT }); const card = await saved(ana, '#save-card')
+        await give(ben, 'my-key-card.png', card); await ben.waitForSelector('#swap-answer', { timeout: WAIT }); await ben.click('#swap-answer'); await ben.waitForSelector('#save-answer', { timeout: WAIT }); answer = await saved(ben, '#save-answer')
+        await home(ana); await give(ana, 'my-answer.png', answer); await ana.waitForSelector('#swap-keep', { timeout: WAIT }); await ana.click('#swap-keep')
+        await ana.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
+        await ana.fill('#start-text', SECRET); await ana.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT })
+        secret = await saved(ana, '#live-save')
+    })
+    test('Ben keeps her as a contact: the contact speaks, as before', async () => {
+        await home(ben); await give(ben, 'send-secret.png', secret); await ben.waitForSelector('#signed-by', { timeout: WAIT })
+        assert.match(await ben.innerText('#signed-by'), /^From somebody who calls themselves Ana Made-Up, not compared yet\./)
+    })
+    test('with no contact for her, Ben is told it is his other persona, by its name, and who sent it is said', async () => {
+        await ben.evaluate(async () => { const { contacts } = await import('/assets/app/keystore.js'); for (const c of await contacts.list()) await contacts.remove(c.fingerprint) })
+        await home(ben); await give(ben, 'send-secret.png', secret); await ben.waitForSelector('#signed-by', { timeout: WAIT })
+        assert.equal(await ben.innerText('#signed-by'), 'From your other persona Ana Made-Up, in this browser.'); assert.equal(await ben.getAttribute('#signed-by', 'class'), 'sg-note')
+        assert.ok(!(await ben.innerText('#open-box')).includes('We cannot say who the sender is')); assert.equal(await ben.innerText('#secret-text'), SECRET)
+        assert.equal((await ben.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list())).length, 0, 'and nobody is kept for it')
+        await checkAxe(ben, 'from the other persona'); assert.deepEqual(v.faults, [])
+    })
+})
