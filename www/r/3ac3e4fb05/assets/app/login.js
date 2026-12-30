@@ -88,7 +88,7 @@ async function preview({ leave = false } = {}) {          // leave: from "Welcom
             h('p', { class: 'me-name', id: 'preview-name', translate: 'no' }, name),
             h('p', { id: 'preview-says' }, 'You need no account. Nothing is kept yet: when you keep it, a key of your own is made here, and it stays in this browser.'),
             h('p', { class: 'row-actions' }, keep({ id: 'keep-it' }), button('Change the name', () => { renaming.classList.remove('hidden'); field.focus(); field.select() }, 'secondary', { id: 'preview-change' })),
-            renaming)),
+            renaming, only())),
         h('div', { class: 'me-key' }, h('span', { class: 'login-icon' }, icon('key')), h('div', {}, h('h2', {}, 'Your public key'), h('p', {}, 'You give it to somebody, and they can write to you alone. It is made when you keep this.')))),
         h('h2', { id: 'me-where' }, 'Where is it kept?'),
         h('div', { class: 'me-two' },
@@ -96,17 +96,17 @@ async function preview({ leave = false } = {}) {          // leave: from "Welcom
                 h('ul', {}, h('li', { class: 'care' }, 'Clearing this browser loses it, for good.'), h('li', {}, 'You can take it with you as a file, at any time.')), h('p', { class: 'row-actions' }, keep())),
             h('section', { 'aria-labelledby': 'me-drive' }, h('div', { class: 'me-head' }, h('span', { class: 'login-icon' }, driveLogo()), h('div', {}, h('h3', { id: 'me-drive' }, 'In your Google Drive'), h('p', {}, 'On every device where you sign in'))),
                 h('ul', {}, h('li', {}, 'No new account and no new password.'), h('li', { class: 'care' }, 'The file has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.')),
-                h('div', { class: 'me-go' }, drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google' }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/google-drive/` }, 'Why Google Drive?')))),
+                h('div', { class: 'me-go' }, drive ? googleButton('Continue with Google', null, { href: toDrive, id: 'preview-google' }) : h('p', { class: 'muted', id: 'preview-google-off' }, 'Keeping a persona there is switched off at the moment. Sending a file with your Google Drive works.'), h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'preview-means' }, 'What it means to keep it there')))),
         ...rest(drive)))
     box.querySelector('#this-is-you').focus()
 }
 
+const only = () => h('p', { class: 'me-only' }, h('a', { href: at('/send/') }, 'I only want to send something'))
 function rest(drive) {
     const other = file => { ways(); const d = file && box.querySelector('#from-file'); if (d) { d.open = true; d.querySelector('summary').focus() } else box.querySelector('#hello')?.scrollIntoView({ block: 'nearest' }) }, toDrive = `${HERE_LANG}/login/drive/`
     return [h('section', { class: 'me-have', 'aria-labelledby': 'me-have' }, h('div', {}, h('h2', { id: 'me-have' }, 'I have one already'), h('p', {}, 'From another browser or device.')),
             h('p', { class: 'row-actions' }, button('From a file', () => other(true), 'secondary', { id: 'preview-file' }), drive && h('a', { class: 'btn secondary', href: toDrive, id: 'preview-drive' }, 'From Google Drive'), button('Another way', () => other(false), 'secondary', { id: 'preview-other' }))),
-        h('section', { class: 'me-know', 'aria-labelledby': 'me-know' }, h('div', {}, h('h2', { id: 'me-know' }, 'Good to know'), h('ul', {}, h('li', {}, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'), h('li', {}, 'Whoever has the file of your persona is you: they can read what was sent to you and sign as you.'))),
-            h('p', {}, h('a', { class: 'btn secondary', href: at('/send/') }, 'I only want to send something')))]
+        h('section', { class: 'me-know', 'aria-labelledby': 'me-know' }, h('div', {}, h('h2', { id: 'me-know' }, 'Good to know'), h('ul', {}, h('li', {}, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.'), h('li', {}, 'Whoever has the file of your persona is you: they can read what was sent to you and sign as you.'))))]
 }
 
 const KEY_IN = 'Your key from before comes in too, and then stays in this browser only: it cannot be saved as a file or to Google Drive.'          // said beside each press that brings it in (security, 30 Dec)
@@ -138,7 +138,7 @@ async function back(old) {
         h('h1', { id: 'welcome-back', tabindex: '-1' }, 'Welcome back'),
         h('p', { id: 'back-says' }, 'This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.'),
         old.mine ? h('p', { id: 'back-key' }, KEY_IN) : '', old.mine ? await saveFirst() : '',          // beside the press, before it (security, 30 Dec)
-        h('p', { class: 'row-actions' }, button('Bring them in', () => { box.querySelector('#bring-in').disabled = true; return begin('never', '', { old: 'bring' }) }, 'big', { id: 'bring-in' }), button('Start with a new one', () => preview({ leave: true }), 'secondary', { id: 'back-new' }))))), ...rest(drive)))
+        h('p', { class: 'row-actions' }, button('Bring them in', () => { box.querySelector('#bring-in').disabled = true; return begin('never', '', { old: 'bring' }) }, 'big', { id: 'bring-in' }), button('Start with a new one', () => preview({ leave: true }), 'secondary', { id: 'back-new' })), only()))), ...rest(drive)))
     box.querySelector('#welcome-back').focus()
 }
 
