@@ -1,6 +1,6 @@
 {
+ "\"Encrypted for your key. It is not signed, so it does not prove who sent it.\"": "\"Encriptado para a tua chave. Não está assinado, por isso não prova quem o enviou.\"",
  "\"It says You.\" under the picture of your key, or a name that you did not choose.": "\"Diz You.\" por baixo da imagem da tua chave, ou um nome que não escolheste.",
- "\"Not signed: anybody who has your key card could have made this.\"": "\"Não assinado: qualquer pessoa que tenha o teu cartão com a chave podia ter feito isto.\"",
  ", and press \"Take it with you\". It saves a file.": ", e carrega em \"Levar comigo\". Fica guardado um ficheiro.",
  ", type your name above the picture, and press \"Put my name on it\".": ", escreve o teu nome por cima da imagem, e carrega em \"Pôr o meu nome\".",
  ". Under \"I have one already\", choose \"From a file\" or \"From Google Drive\". If you did neither, it is gone, and what was encrypted for its key stays encrypted.": ". Em \"Já tenho uma\", escolhe \"De um ficheiro\" ou \"Do Google Drive\". Se não fizeste nenhuma das duas coisas, perdeu-se, e o que foi encriptado para a chave dela continua encriptado.",

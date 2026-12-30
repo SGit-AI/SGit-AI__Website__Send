@@ -128,6 +128,8 @@ node send.mjs file report.pdf \
 
 It needs no file of a persona. `--keys` is the folder that sgit made for the key, and `--key-words` a file with its passphrase. They stand in place of `--persona` everywhere: to open, and to sign a secret or a file. That file has to be yours alone (`chmod 600`), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.
 
+When somebody writes to an agent of ours from [Send](/send/), their key card can come along inside the seal. `--card who.png` with `open` keeps it as a picture. Answer with `--for who.png`, and to nobody else. It says who sent this message, and not who the person is. Delete it when the conversation is over.
+
 ## 5. Who sent it?
 
 ```

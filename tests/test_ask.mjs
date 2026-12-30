@@ -137,6 +137,17 @@ describe('Ask Send: the search', () => {
     })
     test('a ready question finds its own answer first, in both languages', () => { for (const a of ANSWERS) for (const l of LANGS) assert.equal(find(a.q[l], l)[0]?.answer, a.id, `${a.id} ${l}`) })
     test('words that our pages do not use find the page all the same', () => { for (const [q, l, id] of [['how much money is it', 'en', 'price'], ['remove the gps location', 'en', 'photo-place'], ['quanto dinheiro', 'pt', 'price'], ['localizacao da fotografia', 'pt', 'photo-place']]) assert.ok(find(q, l).some(h => h.answer === id), q) })
+    test('Send alone or with a word from the empty page notice does not choose an answer (#983)', () => {
+        // The Portuguese notice contains the word for "made" from the reported question.
+        for (const lang of LANGS) {
+            assert.ok(find('Send', lang).length, lang)
+            assert.equal(clear('Send', lang), null, lang)
+            for (const word of DID.nothing[lang].split(/\s+/)) {
+                const q = word + ' Send'
+                assert.equal(clear(q, lang), null, q)
+            }
+        }
+    })
     test('a clear question has one answer, and what is not clear has none', () => {
         for (const a of ANSWERS) for (const l of LANGS) assert.equal(clear(a.q[l], l), a.id, `${a.id} ${l}`); for (const [q, id] of [['how do i send a password', 'password'], ['how large can it be', 'how-large']]) assert.equal(clear(q, 'en'), id, q)
         for (const q of ['How do I know that it is really from the person who says so?', 'Can I send ten photos at once, and to three people?', 'Who can open the picture that I just made?', 'giraffe', '']) assert.equal(clear(q, 'en'), null, q)

@@ -3,7 +3,7 @@
  * The private key is made so that it can be copied out only for the backup, in this page's memory. What is kept (keystore.js)
  * is the same key in a form that no page can take out again, outside an identity; in one, it can leave as a file (#605). The backup is locked with a passphrase before it is saved as a
  * file. The private half and the words are never in storage as text, in an address, in a request or in a log. */
-import { h, saveAs, copy, errorText, status, sure, forFriend, ourPage } from './ui.js'
+import { h, saveAs, copy, errorText, status, sure, forFriend } from './ui.js'
 import { myKeys, leaves } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
@@ -31,7 +31,7 @@ export async function firstKey(send) {
     return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
 }
 export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false, tabOnly = false, name = '' }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
-    const page = job.page ?? '/send/', address = () => location.origin + ourPage(page)          // in the language of this page, when the message is made
+    const page = job.page ?? '/send/', address = () => location.origin + page          // with no language: the page follows the browser of whoever gets the message (#988)
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
     const failed = e => status(progress, errorText(e), 'error')

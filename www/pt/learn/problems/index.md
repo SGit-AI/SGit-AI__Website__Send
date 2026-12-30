@@ -185,7 +185,7 @@ Se a chave desapareceu e não tens cópia de segurança, não há nada a fazer. 
 
 ### Diz "Não assinado"
 
-**Vês:** "Não assinado: qualquer pessoa que tenha o teu cartão com a chave podia ter feito isto."
+**Vês:** "Encriptado para a tua chave. Não está assinado, por isso não prova quem o enviou."
 
 **Porquê:** foi encriptado para a tua chave, e só tu o consegues abrir. Mas o teu cartão com a chave não é segredo: deste-o a alguém, numa imagem. Quem tiver essa imagem consegue encriptar alguma coisa para ti. Uma assinatura diria que chave o fez, e este não a tem.
 

@@ -33,7 +33,7 @@ Enviar um ficheiro
 Partilhar um segredo
 
 Larga ou cola aqui o que quiseres
-Escolher um ficheiro Colar ou uma pasta
+Escolher ficheiros Colar ou uma pasta
 Um ficheiro, vários ficheiros ou uma pasta.
 
 O texto que escreveste continua aqui. Recuperar

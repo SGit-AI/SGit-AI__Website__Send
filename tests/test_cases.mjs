@@ -197,7 +197,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const [i, file] of files.entries()) assert.equal(new TextDecoder().decode(await unpack(bytes, file)), bits[i])
     })
     test('several files: choose two at once and inspect the zip before sending', async () => {
-        for (const id of ['several-files', 'send-a-quote']) for (const prefix of ['', '/pt']) {
+        for (const id of ['several-files', 'send-a-quote', 'send-pictures']) for (const prefix of ['', '/pt']) {
             const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v
             await go(page, prefix + at(id))
             assert.equal(await page.innerText('#send-form .drop-btn'), prefix ? pt('Choose files') : 'Choose files')

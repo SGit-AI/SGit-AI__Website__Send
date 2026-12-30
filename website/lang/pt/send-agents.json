@@ -15,5 +15,8 @@
  "The Send security agent": "O agente de segurança do Send",
  "The Send tester": "O que testa o Send",
  "The agent for Ask Send": "O agente da Pergunta ao Send",
- "The tools agent": "O agente das ferramentas"
+ "The tools agent": "O agente das ferramentas",
+ "They will also know a later message from this persona. With a text of more than 800 bytes it does not fit.": "Também vão reconhecer uma mensagem mais tarde desta persona. Com um texto de mais de 800 bytes não cabe.",
+ "This browser could not make a key for you, so none went with it, and they cannot answer you here.": "Este navegador não conseguiu fazer uma chave para ti, por isso não foi nenhuma junto, e não te podem responder aqui.",
+ "Your key goes with it, so they can answer": "A tua chave vai junto, para que possam responder"
 }

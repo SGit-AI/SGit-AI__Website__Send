@@ -19,9 +19,15 @@ function ranking(text, lang) {
     const whole = 2 * asked.reduce((n, w) => n + rare(w), 0)
     const ranked = all.map(x => ({ ...x, n: asked.reduce((n, w) => n + (x.strong.some(y => same(w, y)) ? 2 : x.weak.some(y => same(w, y)) ? 1 : 0) * rare(w), 0) })).filter(x => x.n > 0 && x.n >= FITS * whole).sort((a, b) => b.n - a.n), out = []
     for (const x of ranked) if (out.length < 3 && x.n >= ranked[0].n / 3 && !(x.hit.page && out.some(o => o.page === x.page))) out.push(x)
-    return out.map(x => ({ hit: x.hit, share: x.n / whole, own: x.strong.length === asked.length && asked.every(w => x.strong.includes(w)) }))
+    // The name Send can rank a suggestion. An automatic reply needs
+    // a match in the ready question beyond the name, even when its answer shares other words.
+    return out.map(x => ({
+        hit: x.hit, share: x.n / whole,
+        hasTopic: x.strong.some(w => w !== 'send' && asked.some(q => q !== 'send' && same(w, q))),
+        own: x.strong.length === asked.length && asked.every(w => x.strong.includes(w))
+    }))
 }
 /** Up to three: { answer } or { page }, the best first. [] when no word fits: then the panel says that no page says this. */
 export const find = (text, lang) => ranking(text, lang).map(x => x.hit)
 /** The id of the one ready answer that this question clearly asks for, or null. */
-export const clear = (text, lang) => { const [a, b] = ranking(text, lang); return a?.hit.answer && (a.own || a.share >= CLEAR && !(b?.share > a.share / 2)) ? a.hit.answer : null }
+export const clear = (text, lang) => { const [a, b] = ranking(text, lang); return a?.hit.answer && a.hasTopic && (a.own || a.share >= CLEAR && !(b?.share > a.share / 2)) ? a.hit.answer : null }

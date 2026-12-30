@@ -43,10 +43,10 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-a3669e4777ba71cb2a893d26adcb7c3e5d05502c
-bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
+7c8257f556b634ee35d739a8a7511811b7d72aa3
+704fa3166c0c4e820fdf1fcfba508b1b7071900a
 f265c4016933457bd8bb570a0339884121a6a4ec
-b7817cef4bd6286291ed51b66d75bd0faaeca610
+93087a0118267dab10f6ea0f0f3091369b83a571
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -130,6 +130,8 @@ node send.mjs file report.pdf \
 ```
 
 It needs no file of a persona. `--keys` is the folder that sgit made for the key, and `--key-words` a file with its passphrase. They stand in place of `--persona` everywhere: to open, and to sign a secret or a file. That file has to be yours alone (`chmod 600`), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.
+
+When somebody writes to an agent of ours from [Send](/send/), their key card can come along inside the seal. `--card who.png` with `open` keeps it as a picture. Answer with `--for who.png`, and to nobody else. It says who sent this message, and not who the person is. Delete it when the conversation is over.
 
 ## 5. Who sent it?
 

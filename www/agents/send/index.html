@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/cff84ab59a/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/4c828a2e06/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Read and make our pictures with one program, send.sgit.ai</title>
 <meta name="description" content="send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.">
@@ -27,17 +27,17 @@
 <meta name="twitter:description" content="send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/cff84ab59a/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/cff84ab59a/assets/theme.js"></script>
-<script src="/r/cff84ab59a/assets/persona-paint.js"></script>
+<script src="/r/4c828a2e06/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/4c828a2e06/assets/theme.js"></script>
+<script src="/r/4c828a2e06/assets/persona-paint.js"></script>
 
-<link rel="stylesheet" href="/r/cff84ab59a/assets/themes.css">
-<link rel="stylesheet" href="/r/cff84ab59a/assets/site.css">
-<script src="/r/cff84ab59a/assets/nav.js" defer></script>
-<script src="/r/cff84ab59a/assets/obs/config.js" defer></script>
-<script src="/r/cff84ab59a/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/4c828a2e06/assets/themes.css">
+<link rel="stylesheet" href="/r/4c828a2e06/assets/site.css">
+<script src="/r/4c828a2e06/assets/nav.js" defer></script>
+<script src="/r/4c828a2e06/assets/obs/config.js" defer></script>
+<script src="/r/4c828a2e06/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/cff84ab59a/assets/wide.js" defer></script>
+<script src="/r/4c828a2e06/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/agents/send/">
@@ -79,10 +79,10 @@ unset NODE_OPTIONS</code></pre>
     HEAD:website/static/api \
     HEAD:website/static/test-agents</code></pre>
 <p>It has to say exactly these four lines, for <code>app</code>, <code>secret</code>, <code>api</code> and <code>test-agents</code>, in this order. If it does not, do not run the program:</p>
-<pre><code>a3669e4777ba71cb2a893d26adcb7c3e5d05502c
-bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
+<pre><code>7c8257f556b634ee35d739a8a7511811b7d72aa3
+704fa3166c0c4e820fdf1fcfba508b1b7071900a
 f265c4016933457bd8bb570a0339884121a6a4ec
-b7817cef4bd6286291ed51b66d75bd0faaeca610</code></pre>
+93087a0118267dab10f6ea0f0f3091369b83a571</code></pre>
 <p>These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.</p>
 <p>The commands below run in that folder. From another folder, give the whole path of send.mjs.</p>
 <h2 id="1-what-is-this-picture">1. What is this picture?</h2>
@@ -132,6 +132,7 @@ node send.mjs file report.pdf \
     --key-words ~/passphrase.txt \
     --to picture.png</code></pre>
 <p>It needs no file of a persona. <code>--keys</code> is the folder that sgit made for the key, and <code>--key-words</code> a file with its passphrase. They stand in place of <code>--persona</code> everywhere: to open, and to sign a secret or a file. That file has to be yours alone (<code>chmod 600</code>), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.</p>
+<p>When somebody writes to an agent of ours from <a href="/send/">Send</a>, their key card can come along inside the seal. <code>--card who.png</code> with <code>open</code> keeps it as a picture. Answer with <code>--for who.png</code>, and to nobody else. It says who sent this message, and not who the person is. Delete it when the conversation is over.</p>
 <h2 id="5-who-sent-it">5. Who sent it?</h2>
 <pre><code>node send.mjs secret text.txt \
     --for their-card.png \

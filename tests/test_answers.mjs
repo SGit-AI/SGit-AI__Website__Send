@@ -21,6 +21,19 @@ describe('short answers', { concurrency: 3 }, () => {
             const sources = text.split(/\n## Sources, read on \d{1,2} [A-Z][a-z]+ 20\d\d\n/)[1]; assert.ok(sources, p + ' has sources, with a day'); assert.match(sources, /\]\(https:\/\//, p); assert.doesNotMatch(text, /six words|passphrase|recovery/i, p); assert.ok(list.includes(`(/answers/${p}/)`), p + ' is on the list')
         }
     })
+    test('the gallery has its own limits beside its button, before the WhatsApp steps (#224)', async () => {
+        for (const lang of ['', '/pt']) {
+            const doc = await readFile(path.join(WWW, lang, 'answers/photos-without-losing-quality/index.html'), 'utf8')
+            const step = doc.split('<h2 id="the-steps">')
+            assert.equal(step.length, 2)
+            const row = step[0].match(/<p [^>]*><a [^>]*data-next[^>]*>([^<]+)<\/a>([^]*?)<\/p>/)
+            assert.ok(row, lang)
+            assert.ok(row[0].includes('href="' + lang + '/use-cases/send-pictures/"'))
+            assert.match(row[1], lang ? /galeria.*Send/ : /gallery.*Send/)
+            assert.match(row[2], /20 MB.*100 MB.*Google Drive/)
+            assert.ok(step[1].split('</h2>')[0].includes('WhatsApp'))
+        }
+    })
     test('every page of the site map has a title and a description of its own', async () => {
         const seen = {}; for (const [, u] of (await readFile(path.join(WWW, 'sitemap.xml'), 'utf8')).matchAll(/<loc>https:\/\/send\.sgit\.ai(\/[^<]*)<\/loc>/g)) {
             const html = await readFile(path.join(WWW, u.endsWith('/') ? u + 'index.html' : u), 'utf8'), title = /<title>([^<]*)<\/title>/.exec(html)?.[1], said = /<meta name="description" content="([^"]*)"/.exec(html)?.[1]; assert.ok(title && said, u); assert.match(html, /<meta property="og:image" content="https:\/\/send\.sgit\.ai\/assets\//, u)

@@ -248,7 +248,7 @@ for (const [lang, options] of [['English', {}], ['Portuguese', { locale: 'pt-PT'
     })
     await go(page, '/open/'); await page.setInputFiles('#open-picture', picture(Buffer.from(png), 'file.png'))
     const line = page.locator('#signed-by[data-state=none]'); await line.waitFor({ timeout: WAIT })
-    assert.equal(await line.innerText(), lang === 'English' ? 'Not signed: anybody who has your key card could have made this.' : pt('Not signed: anybody who has your key card could have made this.'))
+    assert.equal(await line.innerText(), lang === 'English' ? 'Encrypted for your key. It is not signed, so it does not prove who sent it.' : pt('Encrypted for your key. It is not signed, so it does not prove who sent it.'))
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 

@@ -21,6 +21,13 @@
           "evidence": "`assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried"
         },
         {
+          "feature": "Write to one of our agents, and it can answer: the key card of the persona goes along inside the seal, and can be left out with one press. Open says \"Signed by one of our agents\", only for a key card in the list that comes with the page",
+          "status": "working",
+          "since": "v0.2.70",
+          "counted": "no: the send is counted as any other, and not that it went to an agent",
+          "evidence": "`assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963)"
+        },
+        {
           "feature": "A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again",
           "status": "trial",
           "since": "v0.2.69",

@@ -10,9 +10,9 @@
 
 **Send them as a document.** As a photo it loses quality: "media files are usually compressed when shared", says WhatsApp. As a document the file itself goes, up to 2 GB.
 
-<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Send one or more photos</a></p>
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Make a gallery with Send</a> <span>Up to 20 MB in total without an account, or 100 MB with your own Google Drive.</span></p>
 
-## The steps
+## The steps in WhatsApp {#the-steps}
 
 1. Open the chat, and press the sign for attaching something
 2. Choose **Document**

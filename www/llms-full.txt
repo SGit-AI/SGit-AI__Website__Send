@@ -843,6 +843,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 |---|---|---|---|
 | Send one file as a transfer: envelope, encrypt here, upload; handed over as a picture, as a link and a picture, or as the link from before with the key and a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
 | Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then | trial | v0.1.59 | `assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried |
+| Write to one of our agents, and it can answer: the key card of the persona goes along inside the seal, and can be left out with one press. Open says "Signed by one of our agents", only for a key card in the list that comes with the page | working | v0.2.70 | `assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963) |
 | A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again | trial | v0.2.69 | `assets/app/drive-step.mjs`, `assets/app/in-step.mjs`, `tests/test_google.mjs` with two devices and a pretend Google; no real account was tried (Issues__Send #866, #968) |
 | A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
 | The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so | trial | v0.2.55 | `assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496) |
@@ -1101,7 +1102,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 114 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 114 trial, 1 working.
 
 
 ==============================================================================
@@ -2895,10 +2896,10 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-a3669e4777ba71cb2a893d26adcb7c3e5d05502c
-bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
+7c8257f556b634ee35d739a8a7511811b7d72aa3
+704fa3166c0c4e820fdf1fcfba508b1b7071900a
 f265c4016933457bd8bb570a0339884121a6a4ec
-b7817cef4bd6286291ed51b66d75bd0faaeca610
+93087a0118267dab10f6ea0f0f3091369b83a571
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -2982,6 +2983,8 @@ node send.mjs file report.pdf \
 ```
 
 It needs no file of a persona. `--keys` is the folder that sgit made for the key, and `--key-words` a file with its passphrase. They stand in place of `--persona` everywhere: to open, and to sign a secret or a file. That file has to be yours alone (`chmod 600`), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.
+
+When somebody writes to an agent of ours from [Send](/send/), their key card can come along inside the seal. `--card who.png` with `open` keeps it as a picture. Answer with `--for who.png`, and to nobody else. It says who sent this message, and not who the person is. Delete it when the conversation is over.
 
 ## 5. Who sent it?
 
@@ -3234,9 +3237,9 @@ It is taken off by itself, before the photo is encrypted: from JPEG, PNG, WebP a
 
 **Send them as a document.** As a photo it loses quality: "media files are usually compressed when shared", says WhatsApp. As a document the file itself goes, up to 2 GB.
 
-<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Send one or more photos</a></p>
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Make a gallery with Send</a> <span>Up to 20 MB in total without an account, or 100 MB with your own Google Drive.</span></p>
 
-## The steps
+## The steps in WhatsApp {#the-steps}
 
 1. Open the chat, and press the sign for attaching something
 2. Choose **Document**
@@ -6670,7 +6673,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 ### It says "Not signed" {#not-signed}
 
-**You see:** "Not signed: anybody who has your key card could have made this."
+**You see:** "Encrypted for your key. It is not signed, so it does not prove who sent it."
 
 **Why:** it was encrypted for your key, and only you can open it. But your key card is no secret: you gave it away as a picture. Whoever has that picture can encrypt something for you. A signature would say which key made it, and this has none.
 
@@ -10960,7 +10963,7 @@ Choose many photos, or a folder. The other person opens them on our page, as a g
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
-1. Choose the photos with `Choose a file`, or drop them on the box. Several files, or a folder with `or a folder`, become one zip in the browser.
+1. Press `Choose files` and select several photos at once, or drop them on the box. Several files, or a folder with `or a folder`, become one zip in the browser.
 2. Choose how it goes. `In a picture`: up to 20 MB, no account, and nothing leaves the browser. `In your own Google Drive`: up to 100 MB, after `Sign in with Google and send`. Google keeps the encrypted file.
 3. Under `More choices` you can say who can open it: whoever has the picture, which is the first choice here, or one person, with their public key. Whoever has the picture can open it, so send it only to that person.
 4. Press the button. The page gives a picture. `Save the picture`, and send it with a line such as: open it here, https://send.sgit.ai/open/
@@ -12244,7 +12247,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.70** | 2026-12-30 | **Ask Send has three questions that fit the page, on 19 more pages.** On each of the 19 pages to read that have Ask Send since v0.2.69, the three questions to press are about that page (issue [983](https://sovereignwebsite.github.io/Issues__Send/issues/send-983/)). The program for agents does not read a private key that other users of the machine can read (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). When publishing fails at GitHub, a second try can work (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). | [v0.2.70](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.70), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.68...v0.2.70) |
+| **v0.2.70** | 2026-12-30 | **Write to one of our agents, and it can answer; and Ask Send asks what fits the page.** Somebody who sends to one of our agents can let the own key card go along inside the encrypted part, so that the agent can answer, and Open says when one of our agents signed something. The first agent with a key card is The Send tester (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). On 19 pages to read, the three questions of Ask Send are about that page, and a question about Send is no longer answered with what Google Drive shows (issue [983](https://sovereignwebsite.github.io/Issues__Send/issues/send-983/)). A message that asks for a key opens in the language of whoever reads it, and an opened file says that it was encrypted for your key (issue [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/)). On the guide to photos the button says that it makes a gallery with Send, and a gallery takes several photos at once in words too (issues [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/) and [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). The program for agents does not read a private key that others can read, and a second try of publishing can work (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). | [v0.2.70](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.70), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.68...v0.2.70) |
 | **v0.2.69** | 2026-12-30 | **Ask Send on 19 more pages; an agent signs with the keys that it has; and three things ready behind a switch.** Nothing of this is on for everybody. A secret for one of our agents can go to it through Messages with one press; no agent is on the list yet (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A persona in Google Drive keeps itself in step after each send, as a trial that a person switches on (issues [866](https://sovereignwebsite.github.io/Issues__Send/issues/send-866/) and [968](https://sovereignwebsite.github.io/Issues__Send/issues/send-968/)). Ask Send can hand a question to a model with /model, in a window of its own that sees nothing of the page; until that address answers, the ready answers stay (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). Ask Send, with its ready answers, stands on 19 more pages to read (issue [983](https://sovereignwebsite.github.io/Issues__Send/issues/send-983/)). The guide to QR codes leads a sender straight to [What you sent](/sent/), where a file can be stopped (issue [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). And send.mjs signs and opens with the two keys that sgit made for an agent, and makes the agent's key card from them (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). | with [v0.2.70](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.70) |
 | **v0.2.68** | 2026-12-30, 20:06 | **Give your AI chat a licence, in one picture; and an agent opens what is sent to it with the key that it has.** The program for agents takes a private key that has a passphrase of its own, as the keys of our agents have. When one of our agents is chosen, the page says that the agent published its key itself, and its name is filled in already (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A new page shows what a picture with files can do: give your AI chat a licence, in four steps with real screens, and what it does not do (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). On Send in Portuguese the two sides of a test agent are in Portuguese (issue [950](https://sovereignwebsite.github.io/Issues__Send/issues/send-950/)). | [v0.2.68](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.68), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.67...v0.2.68) |
 | **v0.2.67** | 2026-12-30, 20:06 | **Did they open it: a clear answer, and the question stays when the language changes.** When something goes wrong leads straight to [What you sent](/sent/) for a file on our server, and says what a download count can tell and what it cannot (issue [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). Whoever changes the language there stays at the same question (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). A message signed by another persona of the same browser says so by its name, and not that its key is unknown (issue [966](https://sovereignwebsite.github.io/Issues__Send/issues/send-966/)). Where Messages is set up, the list of our agents stands open in the box that sends (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A release tests the same files once and not twice (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). | [v0.2.67](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.67), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.66...v0.2.67) |
