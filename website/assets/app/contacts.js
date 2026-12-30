@@ -52,7 +52,7 @@ function whole(print, number = false) {
 }
 function isSaved(c, all) {
     const n = all.length, test = testAgent(c.fingerprint), title = h('h1', { tabindex: '-1', id: 'saved-title' }, `${c.name} is in your contacts`), quiet = (text, id, go) => h('button', { type: 'button', class: 'link', id, onclick: go }, text)
-    saved.replaceChildren(h('div', { class: 'one-who' }, h('span', { class: 'one-face', 'aria-hidden': 'true', 'data-letter': [...c.name.trim()][0]?.toUpperCase() ?? '?' }), h('div', {}, title, test ? testWarning(c.fingerprint) : h('p', {}, 'What you send them now opens only for them.'))),
+    saved.replaceChildren(h('div', { class: 'one-who' }, h('span', { class: 'one-face', 'aria-hidden': 'true', 'data-letter': [...c.name.trim()][0]?.toUpperCase() ?? '?' }), h('div', {}, title, test ? testWarning(c.fingerprint) : h('p', {}, c.compared ? 'What you send them now opens only for them.' : 'What you send now opens only for this key. Compare the number with them once, to know that it is theirs.'))),
         alikeWarning(c, lookAlikes(all, c)) || '',          // a name that looks like another one: said here too, before anything is written
         row(button(`Write to ${c.name}`, () => sendTo(c.fingerprint), 'big', { id: 'write-to' })),
         h('p', { class: 'one-quiet' }, h('a', { href: '/keys/' }, 'Give them your key'), !test && quiet('Compare the number', 'saved-number', () => whole(c.fingerprint, true)), quiet(n === 1 ? 'All contacts (1)' : `All contacts (${n})`, 'saved-all', () => whole(c.fingerprint))))
