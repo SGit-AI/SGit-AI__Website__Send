@@ -113,9 +113,9 @@ export function current({ local = globalThis.localStorage, session = globalThis.
 }
 
 /** A new identity, for this tab, with a name (#605: many identities, one per tab; its id is random and never made from a name or a mail, security). */
-export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
+export function start(ends = 'never', { name = '', unnamed = false, local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
-    const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
+    const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null, ...unnamed && { unnamed: true } }          // unnamed: the name was made up, and the person has not chosen one yet. rename() takes it off
     session.removeItem(OUT); before(local, idb)
     if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); local.setItem(TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })); return a }
     sweep({ local, now }); session.removeItem(TAB)
@@ -164,8 +164,8 @@ export function startNext(id, { local = globalThis.localStorage } = {}) {
 /** The name of an identity, changed in place. */
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
     const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
-    const tab = read(session, TAB, null); if (tab?.id === id) { session.setItem(TAB, JSON.stringify({ ...tab, name: n })); return n }
-    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, name: n } : a))); return n
+    const tab = read(session, TAB, null); if (tab?.id === id) { session.setItem(TAB, JSON.stringify({ ...tab, name: n, unnamed: undefined })); return n }
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, name: n, unnamed: undefined } : a))); return n
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {

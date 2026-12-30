@@ -10,10 +10,11 @@
  * The key part is never put in an address or in storage, and the words on the card are never trusted: what the page says comes from
  * what it read and opened. The name inside the file is a stranger's text: open-file.js shows it as text. */
 import { h, bytesLabel, button, row, status, saveAs, askFirst } from './ui.js'
-import { lockFile } from './lock.js'
+import { lockFile, lockSecret } from './lock.js'
 import { orStop } from './wire.js'
 import { whoLine } from './who.js'
 import { styled } from './send-look.js'
+import { pictureSays } from './says-picture.js'
 import { giveSteps, inChat, theirPage, sentIt, fileBox } from './after-steps.js'
 import { makePicture, sizeFor, LIMITS } from '../secret/file-picture.mjs'
 import { pictureCard, pictureAlt } from '../secret/file-picture-card.mjs'
@@ -23,21 +24,26 @@ export const MOST = LIMITS.file, NAME = 'a-file-for-you.png'
 /** For the card: as a person says it, 1.8 MB or 14 MB. */
 const short = n => n < 1024 ? `${n} bytes` : n < 1000 * 1024 ? `${Math.ceil(n / 1024)} KB` : `${n < 10 * 1048576 ? (n / 1048576).toFixed(1).replace(/\.0$/, '') : Math.round(n / 1048576)} MB`
 
-/** view: watch() of send.js, with step(name), made(fraction) and signal. Gives { png, alt, again(design) }: png is a File, and again() gives a new one with another design. */
+/** view: watch() of send.js, with step(name), made(fraction) and signal. Gives { png, alt, again(design), says }: png is a File, again() gives a new one with another design and with what stands on it now, and says is the row that decides that (#935): says.changed is for after(). */
 export async function make({ send, file, how, view }) {
     if (file.size > MOST) throw Object.assign(new Error(`This file is ${bytesLabel(file.size)}. A picture takes up to ${bytesLabel(MOST)}.`), { code: 'ELARGE' })
     const title = document.querySelector('#stage-title'); if (title) title.textContent = 'Making the picture'          // nothing is sent: watch() of send.js says "Sending"
     const pair = how.opens === 'pair', locked = await orStop(view.signal, lockFile(send, file, pair ? { opens: 'open' } : how, { onProgress: view.step })), size = short(file.size)
-    let keyPart = locked.keyPart, key = null
+    let keyPart = locked.keyPart, key = null, unsigned = ''
+    if (how.opens === 'person') {          // signed for a contact with a key card (#882, security 30 Dec): the record of the file as it is, for their card, goes inside the seal with the key
+        let record = null; try { record = await (await import('./signed.js')).fileRecord(send, how.to.fingerprint, { stored: new Uint8Array(await file.arrayBuffer()), name: file.name, kind: file.type }) } catch (e) { if (e.code !== 'EUNSIGNED') throw e; unsigned = e.message }
+        if (record) { const C = await import('../secret/file-card.mjs'); keyPart = await orStop(view.signal, lockSecret(send, C.pack({ where: C.IN, key: locked.keyString, record }), how, null, C.TEMPLATE)) }
+    }
     if (pair) {          // #522 b: the 43 characters sealed as a secret of the open kind whose name ends in a fresh mark. The picture carries the data half; the key half is a picture of its own, and the bare key goes nowhere
         const { makePair } = await import('../secret/live.mjs')
         const made = await orStop(view.signal, makePair({ text: locked.keyPart, template: { id: 'key' }, days: 0, artwork: { drawing: 0, mood: 0 } }, () => !view.signal.aborted, '', ['key']))
         if (!made) throw Object.assign(new Error('Stopped. Nothing was made.'), { why: 'stopped' })
         keyPart = send.secret.toText(made.data); key = made.key
     }
+    const about = { changed: null, later: false }, says = await pictureSays({ file, size, drive: false, until: '', seed: '', plain: true, changed: soon => { if (about.changed) about.changed(soon); else about.later = true } }), lines = () => ({ size, opens: how.opens, says: says.lines({ opens: how.opens }) })
     const at = sizeFor(new TextEncoder().encode(keyPart).length + locked.payload.length)
-    const again = async (design, { signal, progress } = {}) => new File([await makePicture({ keyPart, payload: locked.payload, card: pictureCard({ width: at.width, look: design.look, size, opens: how.opens }), art: design.art(), signal, progress })], NAME, { type: 'image/png' })
-    return { png: await again(DESIGNS[0], { signal: view.signal, progress: view.made }), alt: `The picture to send. ${pictureAlt({ size, opens: how.opens })}`, again, key }
+    const again = async (design, { signal, progress } = {}) => new File([await makePicture({ keyPart, payload: locked.payload, card: pictureCard({ width: at.width, look: design.look, ...lines() }), art: design.art(), signal, progress })], NAME, { type: 'image/png' })
+    return { png: await again(DESIGNS[0], { signal: view.signal, progress: view.made }), get alt() { return `The picture to send. ${pictureAlt(lines())}` }, again, key, unsigned, says: Object.assign(about, { node: says.node }) }
 }
 
 /** make() and after(), and what send.js keeps of it: { heading, close, feed }. */
@@ -94,7 +100,14 @@ export async function after({ box, file, how, made, look, again, called = { name
         } catch (e) { status(did, e.name === 'AbortError' ? 'Nothing was shared.' : `Not ${by === 'copy' ? 'copied' : 'shared'}. Save the picture, and send it as a file.`, 'error') }
     }
     const shown = h('img', { src: url, alt: made.alt, id: 'file-picture', class: 'file-picture' }), note = h('p', { class: 'muted', id: 'picture-note' }), sized = () => { note.textContent = `The picture is ${bytesLabel(made.png.size)}. A chat that makes pictures smaller, or turns them into photos, loses the file. Nothing left this browser: no server has the file or its key.` }
-    const other = made.again && designs(async d => { made.png = await made.again(d); const old = url; shown.src = chat.img.src = url = URL.createObjectURL(made.png); URL.revokeObjectURL(old); taken = false; sized(); status(did, ''); steps.to(1) })
+    let design = DESIGNS[0], drawing = 0, soon = 0
+    /** Drawn again, with another design or other words. Until it is there nothing can be taken: the picture of before may have a name on it that was just taken off. */
+    const redraw = async (d = design) => {
+        const mine = ++drawing, takes = () => box.querySelectorAll('#give-save, #give-copy, #give-share'); clearTimeout(soon); for (const b of takes()) b.disabled = true; shown.classList.add('making')
+        try { const png = await made.again(d); if (mine !== drawing) return; design = d; made.png = png; const old = url; shown.src = chat.img.src = url = URL.createObjectURL(png); URL.revokeObjectURL(old); shown.alt = made.alt; taken = false; sized(); status(did, ''); if (steps.now !== 1) steps.to(1) } finally { if (mine === drawing) { for (const b of takes()) b.disabled = false; shown.classList.remove('making') } }
+    }
+    const other = made.again && designs(redraw)
+    if (made.says) made.says.changed = now => { if (now) return void redraw().catch(() => {}); drawing++; for (const b of box.querySelectorAll('#give-save, #give-copy, #give-share')) b.disabled = true; clearTimeout(soon); soon = setTimeout(() => redraw().catch(() => {}), 700) }          // while a title is typed, only the last one is drawn
     sized()
     const buttons = row(button('Save the picture', () => give('save'), '', { id: 'give-save' })), asFile = h('p', { class: 'as-file', id: 'as-file' }, h('strong', {}, 'Send it as a file, not as a photo.'), ' A photo is made smaller, and then your file is gone. In a chat, look for "Document" or "File" where you attach something.')
     // Many chats make a photo of a picture that is pasted or shared, and then the file in it is gone. So these two do not stand beside Save
@@ -105,12 +118,13 @@ export async function after({ box, file, how, made, look, again, called = { name
         row(button('Save the key picture', () => { saveAs(made.key.file, made.key.file.name, 'image/png'); keyTaken = true; handed(); status(did, '') }, 'secondary', { id: 'save-pair-key' }))) : ''
     const who = made.key ? h('p', { class: 'sg-warn', id: 'pair-who' }, h('strong', {}, '1. In one chat: this picture, as a document.'), ' 2. In another chat: the key picture below. Each alone opens nothing. Whoever has both can open the file, so never send them together.') : how.opens === 'open' ? h('p', { class: 'sg-warn', id: 'anyone' }, h('strong', {}, 'Anyone who has this picture can open the file, for ever.'), ' It cannot be ended or taken back. Give it only to the right person.') : whoLine(how, 'picture')
     const chat = inChat(url, NAME), yours = fileBox(file, [['Where it is', 'In the picture, encrypted'], ['Size', bytesLabel(file.size)]], note)
-    if (made.key) { steps.fill(1, 'Save this picture, for one chat', shown, buttons, asFile, did, others); steps.fill(2, 'Send the key picture in another chat', keyBox, sentOne) }
-    else { steps.fill(1, 'Save the picture', shown, buttons, asFile, did, others); steps.fill(2, 'Send it as a file, not as a photo', chat.node, h('p', { id: 'as-document' }, 'Attach it with "Document" or "File", and not with "Photo".'), sentOne) }
+    if (made.key) { steps.fill(1, 'Save this picture, for one chat', shown, buttons, asFile, did, made.says?.node ?? '', others); steps.fill(2, 'Send the key picture in another chat', keyBox, sentOne) }
+    else { steps.fill(1, 'Save the picture', shown, buttons, asFile, did, made.says?.node ?? '', others); steps.fill(2, 'Send it as a file, not as a photo', chat.node, h('p', { id: 'as-document' }, 'Attach it with "Document" or "File", and not with "Photo".'), sentOne) }
     steps.fill(3, 'They open it', theirPage(look, called.name), h('p', { id: 'opens-at' }, !called.one ? 'They give the picture to the page Open, in the browser that has their key. All of it opens there.' : how.opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'), turn)
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, called.name), ' ', h('span', {}, !called.one ? 'are encrypted, and in this picture.' : 'is encrypted, and in this picture.')))),
         steps.node, again, h('div', { class: 'after-two' }, h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Who can open it'), who, other || ''), yours.node))
-    steps.to(1)
+    if (made.unsigned) box.prepend(h('p', { class: 'sg-warn', id: 'sent-unsigned' }, made.unsigned))          // signed was meant, and could not be: said, never a guess (#882)
+    steps.to(1); if (made.says?.later) made.says.changed(true)          // the length of a film came while the picture was made
     askFirst(heading, () => taken && keyTaken)          // a picture that nobody took is nowhere else
-    return { heading, close() { yours.close(); URL.revokeObjectURL(url); if (keyUrl) URL.revokeObjectURL(keyUrl) } }
+    return { heading, close() { clearTimeout(soon); drawing++; yours.close(); URL.revokeObjectURL(url); if (keyUrl) URL.revokeObjectURL(keyUrl) } }
 }

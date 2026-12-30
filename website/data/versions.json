@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.63",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "Every picture for a file says what is inside, and a message with a file can be signed",
+      "notes": "A file that is inside its picture says what it is too: a photo, a film, a document, with your name, the day and the size, and each comes off with one press (issue 935). A name that nobody chose is not on a picture. Words and a file for a contact go signed, and Open says in one line who signed them, or nothing when it is not for you (issue 882). For our other sites there is one folder with the bar, the foot and the colours of Send, which they take in when they are built (issue 941)."
+    },
+    {
       "version": "v0.2.62",
       "date": "2026-12-30",
       "kind": "feature",

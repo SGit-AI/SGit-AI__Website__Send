@@ -26,8 +26,8 @@ export async function lockFile(send, file, how, { friendlyToken = null, onProgre
 /** The key of a file as a link may carry it, and as the keyring keeps it: the 43 characters, or the locked key "s.…". */
 export const lockKey = async (send, keyString, how) => how.opens === 'pair' ? null : how.opens === 'open' ? keyString : send.secret.sealKey({ keyString, ...opener(how) })
 
-export async function lockSecret(send, text, how, endsAt) {
-    return send.secret.toText(await send.secret.seal({ text, endsAt, ...opener(how) }))
+export async function lockSecret(send, text, how, endsAt, template = '') {
+    return send.secret.toText(await send.secret.seal({ text, template, endsAt, ...opener(how) }))
 }
 
 const opener = how => { if (how.opens === 'pair') throw new TypeError('pair'); return openerOf(how) }          // never one secret that opens alone

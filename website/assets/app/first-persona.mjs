@@ -125,7 +125,7 @@ export async function keep() {
     return navigator.locks.request(LOCK, async () => {
         const A = await import('./accounts.mjs')
         if (A.current() || kept) { kept = true; made = null; hide(); return A.current() }
-        const now = made, a = A.start('never', { name: now.name })
+        const now = made, a = A.start('never', { name: now.name, unnamed: !NAME_FOR_THE_TAB })
         try {
             const api = await import('./api.js'); await api.rebind(); const send = await api.loadApi(), K = await import('./keystore.js'); K.reopen()
             const out = K.leaves(), key = await send.keys.importPrivateKey(await send.keys.privateKeyPem(now.pair.privateKey), { extractable: out })
