@@ -24,7 +24,6 @@
  "Making your key. This can take a few seconds…": "A fazer a tua chave. Pode demorar uns segundos…",
  "None, and it cannot get one any more. If this browser is cleared, it is lost, with everything encrypted for it. To have a key with a backup: make a new key here, and swap keys again.": "Nenhuma, e já não se pode fazer. Se este navegador for limpo, perde-se, com tudo o que foi encriptado para ela. Para teres uma chave com cópia de segurança: faz aqui uma chave nova, e troca outra vez de chaves.",
  "None. If this browser is cleared, this key is lost, with everything encrypted for it.": "Nenhuma. Se este navegador for limpo, perde-se esta chave, com tudo o que foi encriptado para ela.",
- "Not now": "Agora não",
  "Only now, from this tab. Write these words down, or put them in a password manager: they open the backup file.": "Só agora, a partir deste separador. Escreve estas palavras, ou guarda-as num gestor de palavras-passe: elas abrem o ficheiro da cópia de segurança.",
  "Open the answer in this browser: your key is here.": "Abre a resposta neste navegador: a tua chave está aqui.",
  "Passkey of this device": "Chave-passe deste aparelho",
