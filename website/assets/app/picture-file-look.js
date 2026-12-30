@@ -31,12 +31,31 @@ export const LOST = 'This looks like one of our file pictures, but it came as a 
  *  height of the card. That height is 560/1500 of the width, and less only for a picture wider than 2100 dots. */
 const LOOKS = [[[243, 239, 230], [37, 79, 102]], [[11, 32, 54], [246, 166, 35]]], WIDTH = 320, NEAR = 40
 const MOST_DOTS = 12000000          // as the reader of file pictures: a small file can claim a huge size, so nothing is decoded before its header was read
-export async function lost(file) {
-    const { sizeOf } = await import('../secret/picture.mjs'), size = sizeOf(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer().catch(() => new ArrayBuffer(0))))
-    if (!size || size.width * size.height > MOST_DOTS || size.height < size.width * 1.3 || size.height > size.width * 1.53) return false
-    const whole = await createImageBitmap(file).catch(() => null); if (!whole) return false
+/** The sentence to show, or ''. sending: somebody only sends a photo, so the reader of codes is not fetched for it; it is here already when the photo looked like it has one. */
+export async function lost(file, sending = false) {
+    const { sizeOf } = await import('../secret/picture.mjs'), size = sizeOf(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer().catch(() => new ArrayBuffer(0)))), codes = !sending || !!self.jsQR
+    if (!size || size.width * size.height > MOST_DOTS || size.height * 2 < size.width || !codes && !cardShape(size)) return ''          // before anything is decoded, and for both questions
+    const whole = await createImageBitmap(file).catch(() => null); if (!whole) return ''
+    try { return cardShape(size) && cardOnly(whole) ? LOST : codes && await briefingOnly(whole) ? LOST_FILES : '' } finally { whole.close() }
+}
+const cardShape = ({ width, height }) => height >= width * 1.3 && height <= width * 1.53
+/** A debrief that came as a photo (#857): its cover has a code with the address of the page that opens such pictures. The files that stood behind it are gone. */
+export const LOST_FILES = 'This is the front of a picture that had files in it, but it came as a photo, so the files are gone. Ask the sender to send the same picture once more, as a file or a document, not as a photo.'
+const OPENS = /^https:\/\/(send\.sgit\.ai\/briefing\/|conductor\.agents\.sovereignweb\.site\/[\w./-]+\/debriefs?\/)/
+async function briefingOnly(whole) {
+    try {
+        await import('../secret/vendor/jsqr/1.4.0/jsQR.js')
+        for (const [x, y, k] of [[.5, .7, 2], [0, 0, 1]]) {          // the corner where our covers have it, twice as large; then all of it
+            const w = Math.round(whole.width * (1 - x) * k), t = Math.round(whole.height * (1 - y) * k); if (w * t > MOST_DOTS) continue
+            const c = Object.assign(document.createElement('canvas'), { width: w, height: t }), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(whole, whole.width * x, whole.height * y, whole.width * (1 - x), whole.height * (1 - y), 0, 0, w, t)
+            if (OPENS.test(self.jsQR(g.getImageData(0, 0, w, t).data, w, t, { inversionAttempts: 'dontInvert' })?.data ?? '')) return true
+        }
+    } catch { /* the reader did not come: the sentence of before */ }
+    return false
+}
+function cardOnly(whole) {
     const shape = whole.height / whole.width, c = Object.assign(document.createElement('canvas'), { width: WIDTH, height: Math.round(WIDTH * .4) }), x = c.getContext('2d', { willReadFrequently: true })
-    x.imageSmoothingQuality = 'high'; x.drawImage(whole, 0, 0, whole.width, whole.width * .4, 0, 0, c.width, c.height); whole.close(); if (shape < 1.3 || shape > 1.53) return false
+    x.imageSmoothingQuality = 'high'; x.drawImage(whole, 0, 0, whole.width, whole.width * .4, 0, 0, c.width, c.height); if (shape < 1.3 || shape > 1.53) return false
     const dots = x.getImageData(0, 0, c.width, c.height).data, at = (px, py) => { const i = 4 * (Math.min(c.height - 1, Math.round(py)) * c.width + Math.min(c.width - 1, Math.round(px))); return [dots[i], dots[i + 1], dots[i + 2]] }
     const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < NEAR
     for (let tall = 560 / 1500; tall > .19; tall -= .006) {
@@ -99,6 +118,17 @@ async function briefing({ file, current, under, place, hold, back }) {
     try { const f = await m.inFrame(place, file); if (!current()) return true; import('../obs/count.js').then(m => m.count('secret.read'), () => {}); f.focus({ preventScroll: true }) } catch (e) { if (!current()) return true; place.replaceChildren(e.message) }
     ask(under, 'Somebody sent you this picture, or do you want to send it on?', [['Send it on as a file', () => { place.replaceChildren(); place.classList.add('hidden'); under.replaceChildren(); back() }]])
     return true
+}
+/** A file that somebody sent is open, and it is a picture with a briefing in it (photo-said.js): it is shown here on a press, and nobody has to save it and give it to the page again.
+ *  The same frame as for a picture that is given. blob: the opened file. row: with "Save the file", which stays. box: the card. Nothing is counted: the file was counted when it opened. */
+export function offer(blob, row, box) {
+    const make = (tag, more) => Object.assign(document.createElement(tag), more), says = make('p', { id: 'inside-says', textContent: 'This picture has several signed files in it.' }), go = make('button', { type: 'button', className: 'btn', id: 'show-inside', textContent: 'Show what is in it' }), place = make('div', { id: 'inside' }); says.setAttribute('role', 'status')
+    go.addEventListener('click', async () => {
+        go.disabled = true
+        try { const f = await (await import('../briefing/in-frame.mjs')).inFrame(place, blob); go.remove(); says.textContent = 'They are signed, and not encrypted. They are shown on a page that can talk to nobody.'; f.scrollIntoView({ block: 'start' }); f.focus({ preventScroll: true }) }
+        catch (e) { go.disabled = false; says.textContent = e instanceof TypeError ? 'The page that shows a briefing did not come. Check the connection, and give the picture again.' : e.message }
+    })
+    row.before(says); row.prepend(go); row.querySelector('#save-file')?.classList.add('secondary'); box.append(place)
 }
 /** For the box that sends (send.js): a picture that was given is a file picture? Then it opens there, by the rules of /open/, and true
  *  comes back. box: for a line under the box. open(): the box is about opening now. hold() and back(): it is about nothing else than the line, and about sending again. place: where the card goes. */

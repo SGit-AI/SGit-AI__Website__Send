@@ -3,6 +3,8 @@
  * Behind personasInDrive(), one switch. What passes between this page and /login/ goes by this browser's own stores of the
  * identity (identity-store.mjs, accounts.mjs), never by an address; this page never writes an identity to a file. */
 import { h, button, status, sure } from './ui.js'
+import * as base from './google.js'
+import { madeUpName } from './made-up-name.mjs'
 import { googleButton } from './google-button.js'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { current, start, end, setDrive, RING, REMOVED } from './accounts.mjs'
@@ -13,10 +15,13 @@ const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''        
 const DRIVE_RISK = 'The file has your keys in it, and it is not encrypted. Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in. Whoever reads it can be you. The Drive app on a computer can copy it to its disk as a plain file, and a file in Drive can be shared by mistake.'
 const risk = () => h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK, ' ', h('a', { href: `${HERE_LANG}/learn/security/#persona-in-drive`, id: 'which-sites' }, 'Which sites, and how to take it back'))
 const driveOn = async () => personasInDrive()
+/** Safari opens the window of Google only in the press itself, not after anything was waited for. So google.js comes with the page, draw() waits for a sign-in that this browser kept (#658), and asking is the first thing that a press does. */
+let begun = null
+const askGoogle = () => { const p = base.signIn({ onClosed: () => { const at = box.querySelector('#drive-says'); if (at) status(at, 'The Google window looks closed. If you closed it, press the button again.') } }); p.catch(() => {}); return p }
 async function driveTools() {
-    const [base, own, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./google-identity.mjs'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')]), google = { ...base, ...own }
-    await google.ready          // a sign-in that this browser kept: then no window opens (#658)
-    if (!google.isSignedIn()) await google.signIn({})
+    const asked = begun ?? (base.isSignedIn() ? null : askGoogle()); begun = null
+    const [own, F, D, { loadApi }] = await Promise.all([import('./google-identity.mjs'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')]), google = { ...base, ...own }
+    await asked
     return { google, F, D, send: await loadApi() }
 }
 /** This identity as a file, with the markers of what was removed in it. */
@@ -68,12 +73,12 @@ async function drivePart(account) {
 async function startInDrive() {
     const tell = (t, kind = 'error') => status(box.querySelector('#drive-says'), t, kind), press = box.querySelector('#start-drive'); press.disabled = true
     try {
-        tell('Making your persona…', 'ok'); const [{ madeUpName }, { firstKey }, { loadApi }] = await parts(), send = await loadApi()
-        start('never', { name: madeUpName() }); await firstKey(send)
-    } catch (e) { press.disabled = false; return tell(e.message) }
+        tell('Making your persona…', 'ok'); start('never', { name: madeUpName() }); begun = askGoogle()          // the persona first, so that the sign-in is kept with it
+        const [{ firstKey }, { loadApi }] = await parts(); await firstKey(await loadApi())
+    } catch (e) { begun = null; press.disabled = false; return tell(e.message) }
     await draw(); box.querySelector('#to-drive')?.click()
 }
-const parts = () => Promise.all([import('./swap.js'), import('./mykey.js'), import('./api.js')])
+const parts = () => Promise.all([import('./mykey.js'), import('./api.js')])
 
 /** The first page: an identity of this person from their Google Drive, as a new identity of this browser that stays in step with it. */
 async function fromDrive() {
@@ -104,7 +109,7 @@ async function bothGone(account, tell) {
 }
 
 async function draw({ said = '' } = {}) {
-    const on = await driveOn(), account = current(), says = h('p', { class: 'progress', role: 'status', id: 'drive-says' })
+    const on = await driveOn(); if (on) await base.ready; const account = current(), says = h('p', { class: 'progress', role: 'status', id: 'drive-says' })
     if (!on) return box.replaceChildren(h('p', { id: 'drive-off' }, 'Keeping a persona in Google Drive is switched off.'),
         account?.drive ? h('p', { id: 'drive-left' }, 'The file of this persona is still in your Google Drive, with its keys. ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(account.drive.fileId)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'Open it there, and delete it'), '. The persona stays in this browser.') : '', h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
     const part = account && account.ends !== 'tab' ? await drivePart(account) : null

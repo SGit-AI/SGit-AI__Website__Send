@@ -82,7 +82,7 @@ export async function after({ box, file, how, made, look, again }) {
     const steps = giveSteps((n, by) => {
         heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 1 ? made.key ? 'One thing left: give them the two pictures' : 'One thing left: give them the picture' : made.key ? 'Now send the key picture in another chat' : by === 'copy' ? 'Now paste it in your e-mail' : 'Now send it, as a file'
         sentOne.classList.toggle('hidden', n === 3); turn.classList.toggle('hidden', n !== 3)
-    }), given = by => { if (steps.now === 1) steps.to(by === 'share' ? 3 : 2, by) }
+    }), given = by => { if (steps.now === 1) steps.to(by === 'share' && !made.key ? 3 : 2, by) }
     const sentOne = sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, 'This page does not learn when they open it. Ask them, in the chat.')
     let taken = false
     async function give(by) {

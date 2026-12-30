@@ -21,6 +21,13 @@
           "evidence": "`assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried"
         },
         {
+          "feature": "The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so",
+          "status": "trial",
+          "since": "v0.2.55",
+          "counted": "no: which example was opened and which choice was made are to be counted, once security has read the names of the steps (Issues__Send #496)",
+          "evidence": "`assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496)"
+        },
+        {
           "id": "home-box",
           "feature": "The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box",
           "status": "trial",

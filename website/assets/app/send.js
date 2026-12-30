@@ -164,8 +164,8 @@ async function lookAt(file, mine, before) {
     if (found) tally('secret.read')          // one of ours was read; a photo with nothing in it is only a file to send (#574)
     looking = null
     if (!found) {                                            // nothing in it. A file picture that a chat made a photo of is no file to send either: whoever got it is told what to ask for
-        const way = await import('./picture-file-look.js').catch(() => null); if (!await way?.lost(file) || mine !== latest) return false
-        toStage('open'); ask(el.picture, way.LOST, [['Send it as a file anyway', () => { ask(el.picture, '', []); toStage('file') }]]); return true
+        const way = await import('./picture-file-look.js').catch(() => null); const gone = await way?.lost(file, true); if (!gone || mine !== latest) return false
+        toStage('open'); ask(el.picture, gone, [['Send it as a file anyway', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
     if (found.kind === 'letter') { el.input.value = ''; list([]); el.picture.replaceChildren(); toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./letter-read.js').then(m => m.letterGiven({ send, bytes: found.letter, place: openCard })).catch(e => failed(el.prog, e)); return true }          // a letter (#574)
     if (found.kind === 'card' || found.kind === 'answer') { el.input.value = ''; list([]); el.picture.replaceChildren(); swapOpen(m => m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place: openCard, sendTo })); return true }
@@ -352,7 +352,7 @@ async function swapGiven(file) {
 function forContact(to) {
     if (!to?.known) return; const line = $('#to-notice')
     if (testAgent(to.fingerprint) || $('#their-key-says .sg-warn, #their-key-says .sg-danger')) { shut = false; more.open = true }
-    line.replaceChildren(h('strong', {}, `For ${to.label}.`), testAgent(to.fingerprint) ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Type a secret or choose a file. Only they can open it.', ' ', button('Change', () => { line.classList.add('hidden'); shut = false; more.open = true; $('#to-change').click() }, 'secondary', { id: 'for-change' }))          // the name is the contact's own: h() makes text of it
+    line.replaceChildren(h('strong', {}, to.compared || testAgent(to.fingerprint) ? `For ${to.label}.` : `For ${to.label} (not compared).`), testAgent(to.fingerprint) ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Type a secret or choose a file. Only they can open it.', ' ', button('Change', () => { line.classList.add('hidden'); shut = false; more.open = true; $('#to-change').click() }, 'secondary', { id: 'for-change' }))          // the name is the contact's own: h() makes text of it
     line.classList.remove('hidden')
     const still = () => { if ($('#contact').value === to.fingerprint && $('input[name=who][value=person]').checked) return; line.classList.add('hidden'); el.form.removeEventListener('change', soon) }, soon = () => setTimeout(still, 50); el.form.addEventListener('change', soon)          // also when another contact is chosen: never a wrong name over the box
 }

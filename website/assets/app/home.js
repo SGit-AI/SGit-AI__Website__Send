@@ -24,6 +24,8 @@ if (!navigator.connection?.saveData) { if (document.readyState === 'complete') l
 document.addEventListener('send-stage', e => {
     const k = e.detail; document.documentElement.dataset.stage = k
     for (const x of document.querySelectorAll('.h-hero__w [data-start]')) x.textContent = x.dataset[k] || x.dataset.start
+    // the box stands below the examples since #496: what opens in it, or is asked in it, is brought in sight, wherever on the page it was given
+    const top = document.getElementById('start')?.getBoundingClientRect().top; if (k !== 'start' && (top < 0 || top > innerHeight * .6)) document.getElementById('start').scrollIntoView({ block: 'start' })
     place()
 })
 /** For a secret, the picture that is sent stands where the example cards were on a wide screen, and under the field on a phone. It is the real one, all the time: send.js makes it (issue 406). */
@@ -56,7 +58,7 @@ async function take(files) {
     tally(found.ours ? 'secret.read' : 'picture.unread')          // only the step's name (#574)
     if (found.kind === 'secret' && await passOn(found.bytes, files[0]) || found.kind === 'file' && await passOn(found.sealed, files[0], 'file')) return
     if (found.ours) { const [text, go] = about(found); say(text, [go, another]) }
-    else if (await import('./picture-file-look.js').then(m => m.lost(files[0]).then(x => x && m.LOST), () => '').then(text => text && (mine === latest && say(text, [another]), true))) return
+    else if (await import('./picture-file-look.js').then(m => m.lost(files[0])).catch(() => '').then(text => text && (mine === latest && say(text, [another]), true))) return
     else say(`${found.text} Do you want to send it as a file? This page did not keep it, and nothing was sent. Go to the page that sends files, and choose it there.`, [TO_SEND, another])
 }
 function say(text, actions) {

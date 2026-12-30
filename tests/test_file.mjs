@@ -169,7 +169,7 @@ if (part('look')) {
     })
     test('"Paste" and "or a folder" are there before the code is, paler and in their place; a press before that goes on when it is', async () => {
         const v = await visitor(), { page } = v; let free; const held = new Promise(ok => { free = ok }); await v.context.route('**/assets/app/send.js', async r => { await held; return r.continue() }); await go(page, '/')
-        const at = () => page.evaluate(() => ['.drop-btn', '#paste-button', '#choose-folder'].map(s => { const { x, y, width } = document.querySelector(s).getBoundingClientRect(); return [x, y, width].map(Math.round) })), pale = () => page.$eval('#paste-button', b => getComputedStyle(b).visibility + ' ' + getComputedStyle(b).opacity)
+        const at = () => page.evaluate(() => ['.drop-btn', '#paste-button', '#choose-folder'].map(s => { const { x, y, width } = document.querySelector(s).getBoundingClientRect(); return [x, y + scrollY, width].map(Math.round) })), pale = () => page.$eval('#paste-button', b => getComputedStyle(b).visibility + ' ' + getComputedStyle(b).opacity)
         assert.equal(await pale(), 'visible 0.7'); const before = await at(); await page.evaluate(() => navigator.clipboard.writeText('a made-up secret')); await page.click('#paste-button', { force: true }); assert.equal(await page.inputValue('#start-text'), ''); free()
         await page.waitForFunction(() => document.querySelector('#secret-text').value === 'a made-up secret', null, { timeout: WAIT }); await page.click('#start-again'); assert.equal(await pale(), 'visible 1'); await page.waitForTimeout(200); assert.deepEqual(await at(), before); assert.deepEqual(v.faults, [])
     })

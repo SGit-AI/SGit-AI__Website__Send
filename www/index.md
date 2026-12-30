@@ -2,13 +2,65 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.53 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.55 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Send a file, a folder or a password, encrypted
+# Send a picture. Everything is inside it.
 
-You get a picture to send to them. It opens what you sent.
+A trip, a contract, a film, a whole report. It goes in any chat, and opens in the browser. Nothing to install. No account, up to 20 MB in the picture.
+
+[Send a file](#start)[Send a password](/use-cases/send-a-password/)[Open what I got](/open/)
+
+- **A trip** The plan, 8 photos, a map and what it costs[Send several files together](/use-cases/several-files/)
+- **An invitation** When, and where on the map[Send several files together](/use-cases/several-files/)
+- **A quote** Three colours, and the price[Send something to read](/use-cases/send-something-to-read/)
+- **Photos** Eight photos, as large as they were taken[Send a set of pictures](/use-cases/send-pictures/)
+- **A password** The words that you typed[Send a password to somebody](/use-cases/send-a-password/)
+- **A letter** A letter that only one person can read[Write to each other](/use-cases/write-to-each-other/)
+- **A film** A film, and it plays on the page[Send a film](/use-cases/send-a-film/)
+- **A report** The pages, and the numbers[Send something to read](/use-cases/send-something-to-read/)
+- **A contract** One page to read, for one person[Send a file that only one person can open](/use-cases/file-for-one-person/)
+
+[](/use-cases/several-files/)
+
+- They save the picture
+- They go to send.sgit.ai/open/
+- They choose it there
+
+Open this picture[Send something like it](/use-cases/)
+
+## What do you want to send?
+
+It becomes one picture, and you send it in your chat. Several files go into one picture.
+
+What you send
+
+What they see
+
+These are drawn for this page. On yours stands: A file for you.
+
+Who should read it?
+
+Whoever has the picture
+
+One person
+
+Several people
+
+Quick, and not secret: the chat app could open it too.
+
+Only that person can open it: not the chat app, and not us. They give you their key first, as a picture. They do that once.
+
+Make one picture for each of them, with their key. Nobody else can open it.
+
+[Send something like it](/use-cases/)
+
+## Or drop it here, now
+
+A file, a folder or a password. You get a picture to send in your chat.
+
+**** Change
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -197,55 +249,42 @@ At send.sgit.ai/open/, choose the PNG. When Cat.jpg appears, choose **Save the f
 
 **Who can open it?** Whoever has the picture can open it.
 
-## A password, inside a picture
+## Choose how it looks
 
-Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
+These are real pictures from Send, and what is in them is made up. The pattern in each one is a message, encrypted. Press one, and it opens.
 
-[Put a password in a picture](/secret/share/)[Make a card with a message](/tools/cards/)
+- [](/open/?example=letters)**Letters**
+- [](/open/?example=monarch)**Monarch**
+- [](/open/?example=saturn)**Saturn**
+- [](/open/?example=alpine)**Alpine**
+- [](/open/?example=balloon)**Balloon**
+- [](/open/?example=blossom)**Blossom**
+- [](/open/?example=helix)**Helix**
+- [](/open/?example=liftoff)**Lift-off**
 
-A birthday, the new year, a thank-you: your friend opens the picture, and reads what you wrote.
+[Put a password in a picture](/use-cases/send-a-password/)[Make a card with a message](/tools/cards/)[More examples, also with files](/examples/)
 
-These six are real, and what is in them is made up. Press one, or drag it to [Open](/open/). The key is in the picture, so no words are needed. [More examples, also with files](/examples/).
+## You choose who can open it
 
-- [](/open/?example=saturn)
+We get nothing and keep nothing. Whoever gets the picture can read it. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups. To keep it from them, send two pictures in two different chats, or encrypt it for one person with their key.
 
-- [](/open/?example=monarch)
+- [**One picture**Quick, and not secret: the chat app could open it too. Up to 20 MB in the picture, no account. Send it as a file, not as a photo.](/use-cases/several-files/)
+- [**Several people**One picture for each of them, made with their key. Nobody else can open it.](/use-cases/for-one-person/)
+- [**One person**Only they can open it: not the chat, and not us. They give you their key first.](/use-cases/file-for-one-person/)
+- [**Your own Google Drive**For large files, up to 100 MB, with your Google account. Google cannot read what you send.](/use-cases/send-a-film/)
 
-- [](/open/?example=blossom)
+## For one person alone
 
-- [](/open/?example=helix)
+Give each other your key once, as a picture. After that, what you write opens only for the two of you.
 
-- [](/open/?example=liftoff)
+[Give each other your keys](/use-cases/write-to-each-other/)
 
-- [](/open/?example=alpine)
+## Before you send it
 
-## An easy way for people and agents to swap files and secrets, encrypted
-
-All of this is on the site today.
-
-- ### In any chat
-
-You get one picture. Send it where you talk already, and it opens what you sent.
-
-- ### Nothing to join
-
-No account and nothing to install, for you or for them. A browser is enough.
-
-- ### For one person only
-
-Swap keys once, and then you can send that person things that only they can open. [See how](/use-cases/for-one-person/)
-
-- ### For your agents too
-
-An agent opens the same picture, or uses a few lines of code. [For agents](/use/agents/)
-
-- ### We cannot read it
-
-It is encrypted on your device before it leaves. We never get the key.
-
-- ### Stop it later, sometimes
-
-A file on our server or in your own Google Drive: yes. What is whole inside a picture stays with whoever has it.
+- [**Clean a photo**It takes off the place and the time.](/tools/photo-data/)
+- [**Send a film**Up to 100 MB through your own Google Drive. It plays on our page.](/use-cases/send-a-film/)
+- [**Make a card**With a message inside.](/tools/cards/)
+- [**Let your agent do it**Say it to ChatGPT or Claude.](/use/with-your-agent/)
 
 ## We cannot read it. Here is what that looks like
 

@@ -133,7 +133,7 @@ export async function noFault(page, name, rules) {
     try { assert.deepEqual(found(await ask({ runOnly: { type: 'rule', values: ['color-contrast'] } })), [], 'with the decorations off') } finally { await page.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== window.__plain); delete window.__plain }) }
 }
 /** Goes to a page as a new visit, also when only the part after # differs. */
-export const go = async (page, to) => { await page.goto('about:blank'); await page.goto(to.startsWith('http') ? to : origin + to) }
+export const go = async (page, to) => { await page.goto('about:blank').catch(e => { if (!/interrupted by another navigation/.test(e.message)) throw e }); await page.goto(to.startsWith('http') ? to : origin + to) }
 /** /send/ when its code runs. */
 export const toSend = async (page, hash = '') => { await go(page, '/send/' + hash); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0 && document.querySelector('#ask-text').value, null, { timeout: WAIT }) }
 /** Locks a made-up secret on /send/ for the person who is chosen already, and gives the locked text: the same as is in the picture. */

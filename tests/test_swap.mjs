@@ -45,7 +45,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.fill('#swap-first-name', ''); await page.click('#swap-make'); assert.match(await page.innerText('#swap-name-says'), /Type a name/)
         const offered = 'Quiet Heron'; await page.fill('#swap-first-name', offered); await page.click('#swap-make'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
         assert.equal(await page.inputValue('#swap-name'), offered, 'the name that was chosen first is on the card')
-        assert.equal(await page.innerText('#stage-title'), 'Swap keys'); assert.equal(await page.innerText('.swap-steps .now'), '1 Your key'); assert.equal(await page.innerText('h1'), 'Swap keys with somebody', 'the title of the home page says it too')
+        assert.equal(await page.innerText('#stage-title'), 'Swap keys'); assert.equal(await page.innerText('.swap-steps .now'), '1 Your key'); assert.equal(await page.innerText('.h-hero__w h2'), 'Swap keys with somebody', 'the title of the home page says it too')
         await page.fill('#swap-name', 'Ana Made-Up'); await page.waitForSelector('#swap-picture img[alt*="Ana Made-Up"]', { timeout: WAIT })
         await shot(page, '1280-1-card'); await checkAxe(page, 'the card')
         card = await saved(page, '#save-card')
@@ -67,7 +67,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.click('#swap-call summary'); await page.fill('#swap-call-them', 'Ana Made-Up'); await page.click('#swap-call-save'); await page.waitForSelector('text=You call them Ana Made-Up', { timeout: WAIT })
         const offered = await page.inputValue('#swap-my-name'); await page.click('#swap-my-name'); await page.keyboard.type('B'); assert.equal(await page.inputValue('#swap-my-name'), 'B', 'what is typed takes the place of the made-up name (#649)'); await page.click('#swap-my-name'); await page.keyboard.type('en'); assert.equal((await page.inputValue('#swap-my-name')).length, 3, 'and a second press only puts the cursor'); await page.fill('#swap-my-name', offered)
         await shot(page, '1280-2-their-card'); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT })
-        assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); benPair = await page.textContent('.swap-compare'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer'); assert.match(await page.innerText('.h-lead'), /^Answer with your key/)
+        assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); benPair = await page.textContent('.swap-compare'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer'); assert.match(await page.innerText('.h-hero__w .h-lead'), /^Answer with your key/)
         assert.equal(await page.innerText('#swap-letter'), 'Write a letter to Ana Made-Up', 'and the way on to step 3 is on this screen too (#649)'); await page.click('#swap-next'); await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await page.innerText('#swap-next'), '3 Write to them')
         assert.ok(!(await page.locator('#swap-same').isVisible()), 'comparing is folded, and never a step (#649)'); await page.click('.swap-compare-box .quiet-line'); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'The number to compare')
         await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await page.locator('.swap-compare-box .quiet-line').count(), 0, 'compared: nothing more to say')          // they read the text to each other on a call
@@ -87,7 +87,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
         await page.fill('#start-text', SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
         await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT })
-        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName}\\.`)); assert.ok(await mineCardOf(page, benName), 'Ana keeps with Ben the card of hers that she swapped with'); assert.equal(await page.evaluate(() => document.querySelector('#more').open), false, 'More choices stays closed: the line above the box says for whom')
+        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName} \\(not compared\\)\\.`), 'kept from his answer, not compared yet'); assert.ok(await mineCardOf(page, benName), 'Ana keeps with Ben the card of hers that she swapped with'); assert.equal(await page.evaluate(() => document.querySelector('#more').open), false, 'More choices stays closed: the line above the box says for whom')
         secret = await saved(page, '#live-save')
     })
     test('Ben opens it: "From Ana Made-Up, compared" (he pressed "It is the same"), and the secret', async () => {
@@ -135,7 +135,7 @@ describe('two browsers side by side: three messages, two drags', () => {
     test('his whole way (Issues__Send #844): Ana chooses Ben, writes, turns to everybody and back, starts again, and the text that Ben opens is hers and only his', async () => {
         const { page } = ana, TEXT = 'A made-up note for Ben: the door code is 4071.'
         await page.goto(origin + '/contacts/'); await page.click(`button[aria-label="Send to ${benName}"]`, { timeout: WAIT }); await page.waitForSelector('#for-change', { timeout: WAIT })
-        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName}\\.`)); assert.equal(await page.textContent('#to-name'), benName); for (const s of ['#their-key', '#their-picture-button']) assert.ok(await page.isHidden(s), s)
+        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName} \\(not compared\\)\\.`)); assert.equal(await page.textContent('#to-name'), benName); for (const s of ['#their-key', '#their-picture-button']) assert.ok(await page.isHidden(s), s)
         await page.fill('#start-text', TEXT); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
         await page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })
         await page.waitForSelector('#for-whom:not(.hidden)', { timeout: WAIT }); assert.match(await page.innerText('#for-whom'), new RegExp(`This was for ${benName} only`)); assert.equal(await page.inputValue('#secret-text'), TEXT)
@@ -264,16 +264,16 @@ describe('two browsers side by side: three messages, two drags', () => {
         assert.match(wanted, /^(\d{5} ){7}\d{5}$/); assert.equal(await number(ana, benName), wanted); assert.equal(await number(ben, 'Ana Made-Up'), wanted)
         await ana.page.click(`button[aria-label="Send to ${benName}"]`); await ana.page.waitForFunction(w => document.querySelector('#their-key-says .compare')?.textContent === w, wanted, { timeout: WAIT })
         await home(ana.page); await give(ana.page, 'my-answer.png', answer); await ana.page.click('#swap-keep', { timeout: WAIT })
-        await ana.page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); assert.equal(await ana.page.innerText('#to-notice'), `For ${benName}. Type a secret or choose a file. Only they can open it.`)
+        await ana.page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); assert.equal(await ana.page.innerText('#to-notice'), `For ${benName} (not compared). Type a secret or choose a file. Only they can open it.`)
         await ana.page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) }); await ana.page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // the line goes with the person
     })
     test('the backup is offered with the card already, and stays when the name changes; a name that is too long says so; a key card given to another page is named', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await home(page); await page.click('#swap-keys'); await named(page); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
-        assert.equal(await page.innerText('h1'), 'Swap keys with somebody'); const at = await page.locator('#swap-picture ~ .swap-side .row-actions .btn').first().boundingBox(); assert.ok(at.y + at.height <= 844, `the first button is on the first screen: ${at.y + at.height}`)
+        assert.equal(await page.innerText('.h-hero__w h2'), 'Swap keys with somebody'); const at = await page.locator('#swap-picture ~ .swap-side .row-actions .btn').first().boundingBox(); assert.ok(at.y + at.height <= 844, `the first button is on the first screen: ${at.y + at.height}`)
         await page.fill('#swap-name', 'ж'.repeat(40)); await page.waitForFunction(() => /too long/.test(document.querySelector('#swap-says')?.textContent), null, { timeout: WAIT })
         await page.click('#swap-save-backup'); await page.waitForSelector('#swap-backup .words', { timeout: WAIT }); const words = await page.innerText('#swap-backup .words')
         await page.fill('#swap-name', 'Dora Made-Up'); await page.waitForSelector('#swap-picture img[alt*="Dora Made-Up"]', { timeout: WAIT }); assert.equal(await page.innerText('#swap-backup .words'), words)
-        await page.click('#start-again'); assert.notEqual(await page.innerText('h1'), 'Swap keys with somebody')
+        await page.click('#start-again'); assert.notEqual(await page.innerText('.h-hero__w h2'), 'Swap keys with somebody')
         await page.goto(origin + '/contacts/'); await page.setInputFiles('#key-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForFunction(() => document.querySelector('#new-name')?.value === 'Ana Made-Up', null, { timeout: WAIT })          // /contacts/ takes it, with the name on it (issue 649)
         await page.goto(origin + '/secret/'); await page.waitForLoadState('networkidle'); await page.locator('input[type=file]').first().setInputFiles({ name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForFunction(() => /This is a key card/.test(document.querySelector('main').innerText), null, { timeout: WAIT })
         await page.goto(origin + '/open/'); await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForSelector('#swap-answer', { timeout: WAIT })          // the swap on /open/ itself, with no change of page (Dinis, 26 Dec)
@@ -412,7 +412,7 @@ describe('Alex on a computer, Bea on a phone: the answer dropped where step 1 sa
         const { page } = alex; await home(page); await give(page, 'my-answer.png', answer); await page.click('#swap-keep', { timeout: WAIT })          // given to the box, so that this step stands alone
         await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea: a secret or a file', null, { timeout: WAIT })
         assert.ok(await page.isChecked('input[name=who][value=person]'), 'one person, with their key'); assert.equal(await page.inputValue('#contact'), await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).find(c => c.name === 'Bea')?.fingerprint), 'and that person is Bea')
-        assert.ok(await page.isVisible('#to-notice')); assert.match(await page.innerText('#to-notice'), /^For Bea\./)
+        assert.ok(await page.isVisible('#to-notice')); assert.match(await page.innerText('#to-notice'), /^For Bea \(not compared\)\./)
         await page.fill('#start-text', BEA_SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT }); assert.equal(await page.innerText('#stage-title'), 'Write to Bea: a secret or a file', 'while she stays chosen')
         await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT }); secret = await saved(page, '#live-save')
         await home(bea.page); await give(bea.page, 'send-secret.png', secret); await bea.page.waitForSelector('#secret-text', { timeout: WAIT }); assert.equal(await bea.page.innerText('#secret-text'), BEA_SECRET)
@@ -422,7 +422,7 @@ describe('Alex on a computer, Bea on a phone: the answer dropped where step 1 sa
         const { page } = alex; await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: 'my-answer.png', mimeType: 'image/png', buffer: answer })
         await page.click('#swap-keep', { timeout: WAIT }); await page.waitForURL('**/send/', { timeout: WAIT })
         await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea: a secret or a file', null, { timeout: WAIT })
-        assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(await page.isVisible('#to-notice'), 'the line is in sight, and not only on the page'); assert.match(await page.innerText('#to-notice'), /^For Bea\. Type a secret or choose a file\. Only they can open it\./)
+        assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(await page.isVisible('#to-notice'), 'the line is in sight, and not only on the page'); assert.match(await page.innerText('#to-notice'), /^For Bea \(not compared\)\. Type a secret or choose a file\. Only they can open it\./)
         await page.evaluate(() => { const c = document.querySelector('#contact'); c.dataset.bea = c.value; c.value = ''; c.dispatchEvent(new Event('change', { bubbles: true })) }); await page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // nobody, or somebody else: never the name of Bea over the box
         await page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })
         await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent !== 'Write to Bea: a secret or a file', null, { timeout: WAIT }); await page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // another way: the title and the line go with her
