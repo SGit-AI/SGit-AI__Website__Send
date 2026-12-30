@@ -6,9 +6,11 @@ import { h, button, status, sure } from './ui.js'
 import * as base from './google.js'
 import { googleButton } from './google-button.js'
 import { personasInDrive } from './personas-in-drive.mjs'
-import { current, start, end, list, use, setDrive, RING, REMOVED } from './accounts.mjs'
+import { current, start, end, list, use, setDrive } from './accounts.mjs'
 import { takeAsked } from './google-ahead.mjs'
-import { TO_DRIVE, db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
+import { tools, mineNow, step } from './drive-step.mjs'
+import { offered, isOn, turn, lastStep } from './in-step.mjs'
+import { TO_DRIVE, keysIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 
 const box = document.getElementById('drive-page')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/drive/: the way back stays in the language of this page (#637)
@@ -17,23 +19,7 @@ const risk = () => h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK, ' ',
 const driveOn = async () => personasInDrive()
 /** Safari opens the window of Google only in the press itself, not after anything was waited for. So google.js comes with the page, draw() waits for a sign-in that this browser kept (#658), and asking is the first thing that a press does. */
 const askGoogle = () => { const p = base.signIn({ onClosed: () => { const at = box.querySelector('#drive-says'); if (at) status(at, 'The Google window looks closed. If you closed it, press the button again.') } }); p.catch(() => {}); return p }
-async function driveTools() {
-    const asked = base.isSignedIn() ? null : askGoogle()
-    const [own, F, D, { loadApi }] = await Promise.all([import('./google-identity.mjs'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')]), google = { ...base, ...own }
-    await asked
-    return { google, F, D, send: await loadApi() }
-}
-/** This identity as a file, with the markers of what was removed in it. */
-async function mineNow(t, account) {
-    let ring = { entries: [] }, gone = []; try { ring = JSON.parse(account.storage.getItem(RING)) ?? ring; gone = JSON.parse(account.storage.getItem(REMOVED)) ?? [] } catch { /* nothing */ }
-    return t.F.write({ send: t.send, account, keys: await keysIn(account.keys), contacts: await contactsIn(account.keys).catch(() => []), ring, removed: gone })
-}
-/** What a sync gives back, kept here: only what read() gives back of it (security round 250). The keys are this browser's, never Drive's. */
-async function keepFromDrive(t, account, file) {
-    const got = await t.F.read({ send: t.send, text: await t.F.asText(file) }), d = await db(account.keys, true)
-    try { const tx = d.transaction('contacts', 'readwrite'), c = tx.objectStore('contacts'); c.clear(); for (const one of got.contacts) c.put(one); await done(tx) } finally { d.close() }
-    account.storage.setItem(RING, JSON.stringify({ version: 1, entries: [...got.sent, ...got.other] })); account.storage.setItem(REMOVED, JSON.stringify(got.removed))
-}
+async function driveTools() { const asked = base.isSignedIn() ? null : askGoogle(), t = await tools(base); await asked; return t }
 /** Which account, for this browser to show: the first letter and the domain, and no more of it is kept (cl-1.security.semgrep, 30 Dec 2026). '' when Google does not say. */
 const whose = t => t.google.whoAmI().then(({ email }) => /^[^@\s]+@[^@\s]+$/.test(email) ? `${[...email][0]}…${email.slice(email.lastIndexOf('@'))}` : '', () => '')
 /** The first time: its file, put in Drive. */
@@ -42,6 +28,14 @@ async function keepIt(t, account) {
     setDrive(account.id, { ...await t.D.keepInDrive({ send: t.send, google: t.google, mine, name }), who: await whose(t) })
     await import('./badge-keep.js').then(m => m.earn('key-holder')).catch(() => {})          // kept in Drive, the key would outlive this browser: Key holder (the conductor)
 }
+/** In step by itself (#866, step 2): the person's own switch, with what it does beside it. */
+function itself(account, now) {
+    const on = isOn(account), last = lastStep(account), tick = h('input', { type: 'checkbox', id: 'in-step', checked: on, 'aria-describedby': 'in-step-says' })
+    tick.addEventListener('change', () => { turn(account, tick.checked); if (tick.checked) now(); else draw() })          // in the press: it may have to sign in
+    return h('div', { id: 'itself' }, h('p', {}, h('label', {}, tick, ' Keep it in step by itself')),
+        h('p', { class: 'muted', id: 'in-step-says' }, 'After each send, and when you open Send: what you sent, your contacts and your other keys go to your Google Drive, and what another device added comes here. It needs you to be signed in with Google. Whoever can change the file there can change your contacts here, and which ones say that you compared them.'),
+        on && last ? h('p', { class: 'muted', id: 'in-step-last' }, `Last in step on ${new Date(last.at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '')
+}
 async function drivePart(account) {
     if (account.ends === 'tab' || !await driveOn()) return ''
     const says = h('p', { class: 'progress', role: 'status', id: 'drive-says' }), tell = (t, kind = 'error') => status(says, t, kind)
@@ -49,8 +43,7 @@ async function drivePart(account) {
         tell('Putting it in your Google Drive…', 'ok'); await keepIt(await driveTools(), account); await draw({ said: `Kept in your Google Drive too. On another device, choose "${TO_DRIVE}" on the first page of your persona.` }); if ((await keysIn(account.keys)).some(k => k.before)) box.querySelector('#drive-says')?.append(' ', 'Your key from before is not in it: it stays in this browser only.')          // #843 B: never in Drive (security)
     } catch (e) { tell(e.message) } }
     const inStep = async () => { try {
-        tell('Bringing it in step with your Google Drive…', 'ok'); const t = await driveTools(), r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
-        await keepFromDrive(t, account, r.file); setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: 'In step with your Google Drive.' })
+        tell('Bringing it in step with your Google Drive…', 'ok'); await step(await driveTools(), account); await draw({ said: 'In step with your Google Drive.' })
     } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose()) } }
     /** The keys in Drive are not this browser's: never merged, so the person chooses, and both ways say what they cost (conductor, after security). */
     const choose = () => h('div', { id: 'keys-choice' }, h('p', {}, 'The persona in your Google Drive has other keys than this one. Choose which to keep:'),
@@ -71,7 +64,7 @@ async function drivePart(account) {
     } catch (e) { tell(e.message) } }
     return h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'),
         account.drive ? h('p', { id: 'drive-kept' }, 'Kept in your Google Drive too.') : h('p', {}, 'Keep this persona in your own Google Drive too, to use it on your other devices.'),
-        risk(),
+        risk(), account.drive && offered() ? itself(account, inStep) : '',
         h('p', { class: 'row-actions' }, ...(account.drive ? [button('Bring it in step now', inStep, 'secondary', { id: 'drive-sync' }), button('Keep it only in this browser', offDrive, 'secondary', { id: 'off-drive' })] : [button(TO_DRIVE, toDrive, 'secondary', { id: 'to-drive' })])), says)
 }
 /** The way in (#937): Google first, and then who one is. The sign-in stays in this page alone until that is known, so the persona in use keeps its own and is not touched. Google always asks

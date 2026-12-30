@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/answers/> · send.sgit.ai v0.2.69*
 
 # Respostas curtas sobre enviar coisas em segurança, send.sgit.ai
 

@@ -11,6 +11,7 @@ const LIVE = {
     apiKey: 'AIzaSyBgjap_NzXVDCplmb4_w44HniI5yYuWMuU',
     everybody: true,       // sending through Google Drive. false switches it off again, except in a tab that was opened with /send/#try-drive
     identities: true,      // a persona kept in Drive (#605 piece E), for everybody (Dinis Cruz, 29 December 2026). false switches it off: personas-in-drive.mjs
+    inStep: false,         // a persona in Drive that is kept in step by itself (#866 step 2). false: offered only in a browser that was opened at /login/drive/?try=in-step: in-step.mjs
     signIn: 'https://accounts.google.com/o/oauth2/v2/auth',
     revoke: 'https://oauth2.googleapis.com/revoke',
     drive:  'https://www.googleapis.com/drive/v3',

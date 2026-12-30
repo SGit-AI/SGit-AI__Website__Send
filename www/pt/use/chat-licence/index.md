@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/chat-licence/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/use/chat-licence/> · send.sgit.ai v0.2.69*
 
 # Dá uma licença ao teu chat de IA, numa imagem, send.sgit.ai
 

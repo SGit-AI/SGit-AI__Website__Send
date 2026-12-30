@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/examples/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/examples/> · send.sgit.ai v0.2.69*
 
 # Exemplos para abrir, send.sgit.ai
 

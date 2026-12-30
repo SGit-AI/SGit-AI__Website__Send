@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.69*
 
 # Informar uma administração sobre segurança, num jogo com encriptação a sério, send.sgit.ai
 

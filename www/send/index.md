@@ -2,7 +2,7 @@
 
 > Encrypt a file or secret in your browser for anyone with the picture or one person with their key. For a file, you can also send two pictures in separate chats.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.69 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -138,7 +138,7 @@ The Send server is set. You can change it in [Settings](/settings/).
 
 It is the address of SG/Send, the service that this site grew from, and both use its server. [Where this site comes from](/learn/from-sgraph/)
 
-Encrypt and send Share the picture Save the picture
+Send it in Messages Encrypt and send Share the picture Save the picture
 
 Cancel
 

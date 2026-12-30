@@ -3,7 +3,7 @@
  * It can read nothing of the page beside it, and its policy lets it reach nothing. What acts on the page goes through the channel to page.mjs, which asks may() again and answers with words of our lists.
  * What is shown is built of nodes, never of HTML. The steps are shown as they are: a tick stands there when the answer came, and nothing waits to look busy. */
 import { ANSWERS, offered, said } from './answers.mjs'
-import { PAGES, PLACES, DID, TOOLS, may, listed, typed } from './tools.mjs'
+import { PAGES, PLACES, DID, TOOLS, may, mayAsk, listed, typed } from './tools.mjs'
 import { find, clear } from './find.mjs'
 import { w } from './words.mjs'
 const WORDS = {
@@ -75,7 +75,7 @@ async function tool(call, q) {
     const b = begin(q ?? T.show(place(call.input.place))), r = await step(b.steps, call, { me: b.me })
     if (r.no === 'unsent') return done(b, el('p', { textContent: T.anyway }), way(call.input.page)); if (call.name === 'page.show' && r.came) { line = T.shown(place(call.input.place)); undo = true; draw() } done(b, el('p', { textContent: r.text ?? '' }))
 }
-const send = box => { const q = box.value.trim(); if (!q) return box.focus(); box.value = ''; const call = typed(q); call ? tool(call, q) : search(q) }
+const send = box => { const q = box.value.trim(); if (!q) return box.focus(); box.value = ''; if (q === '/model') return mayAsk(page) ? port.postMessage({ model: 1 }) : log.append(el('p', { className: 'low', textContent: T.no.page })); const call = typed(q); call ? tool(call, q) : search(q) }
 const stop = () => { run++; busy = false; log.append(el('p', { className: 'low', textContent: T.stopped })); draw(); say(T.stopped) }
 
 /** The foot is drawn once, and then changed in place, so that what somebody writes and the cursor stay. */
