@@ -797,7 +797,7 @@ class Site:
         """Chats want a JPEG of 1200 by 630, and give up on a heavy one."""
         f = self.root / 'website' / p['image'].lstrip('/')
         if not f.exists():
-            tool = 'preview-pt' if p['image'] == p.get('local', {}).get('pt') else 'preview'
+            tool = 'preview-pt' if 'letters-pt' in p['image'] else 'preview'
             return f'{p["image"]} is missing: node tools/{tool}.mjs'
         b, at = f.read_bytes(), 2
         if b[:2] != b'\xff\xd8': return f'{p["image"]} is not a JPEG'

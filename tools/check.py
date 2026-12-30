@@ -417,6 +417,8 @@ class Gate:
         print('== the preview of a link, and code shown as text')
         c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8'))
         addresses = {}
+        first = re.search(r'<h1>([^<]+)</h1>', (ROOT / 'website' / 'pages' / 'index.html').read_text(encoding='utf-8'))[1]
+        if not c['preview']['alt'].startswith(first): self.fail(f'the preview picture of the home page does not say "{first}", as the page does: node tools/preview.mjs, and its alt in website/site.json')
         for pic in [c['preview'], *c.get('previews', [])]:
             for image in [pic['image'], *pic.get('local', {}).values()]:
                 path = WWW / image.lstrip('/')
