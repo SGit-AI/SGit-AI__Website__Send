@@ -4,7 +4,7 @@ import { plainName } from './file-look.js'
 import { MOST_WORDS, withWords, reserved } from './words.mjs'
 
 export function start(place, changed) {
-    if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/r/213e426c4e/assets/with-files.css', id: 'with-files-css' }))
+    if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/r/c9d3e319a4/assets/with-files.css', id: 'with-files-css' }))
     let files = [], urls = []
     const list = h('ul', { class: 'added-files', id: 'added-files' }), says = h('p', { class: 'muted', id: 'with-files-says', hidden: '' }, 'Your words and these files go in one picture, and open only for them.')
     const small = f => { if (!/^image\/(png|jpeg|webp|gif|avif)$/.test(f.type)) return h('i', { 'aria-hidden': 'true', translate: 'no' }, /\.([a-z0-9]{1,4})$/i.exec(f.name)?.[1].toUpperCase() ?? '?'); const url = URL.createObjectURL(f); urls.push(url); return h('img', { src: url, alt: '', width: '64', height: '52' }) }

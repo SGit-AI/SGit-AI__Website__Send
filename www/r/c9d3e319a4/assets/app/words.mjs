@@ -22,8 +22,13 @@ export async function wordsIn(bytes, first) {
 }
 
 const HIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}\u{e0100}-\u{e01ef}]/gu          // all but a new line, a return and a tab; the tags and the selectors of variation can carry whole hidden sentences (security)
+const PICTURE = /\p{Extended_Pictographic}$/u, PICTURE_TONE = /\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]?$/u, NEXT_PICTURE = /^\p{Extended_Pictographic}/u
+function ofEmoji(sign, before, after) {
+    if (sign === '\uFE0F' || sign === '\uFE0E') return PICTURE.test(before) || after.startsWith('\u20E3') && !/[\uFE00-\uFE0F]$/.test(before)
+    return sign === '\u200D' && PICTURE_TONE.test(before) && NEXT_PICTURE.test(after)
+}
 export function shown(text, h) {
     const out = []; let at = 0
-    for (const m of text.matchAll(HIDDEN)) { out.push(text.slice(at, m.index), h('code', { class: 'hidden-sign', title: 'A sign that is not shown' }, `U+${m[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`)); at = m.index + m[0].length }
+    for (const m of text.matchAll(HIDDEN)) { if (ofEmoji(m[0], text.slice(0, m.index), text.slice(m.index + m[0].length))) continue; out.push(text.slice(at, m.index), h('code', { class: 'hidden-sign', title: 'A sign that is not shown' }, `U+${m[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`)); at = m.index + m[0].length }
     out.push(text.slice(at)); return out.filter(x => x !== '')
 }

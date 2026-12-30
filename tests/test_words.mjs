@@ -111,6 +111,14 @@ describe('words and files in one zip, for one person (#844)', () => {
         await p.waitForFunction(() => /Tirar/.test(document.querySelector('#made-up-box').innerText), null, { timeout: WAIT }); assert.doesNotMatch(await p.innerText('#made-up-box'), /\b(Remove|your|words|these|picture)\b/i); assert.match(await p.getAttribute('#made-up-box .btn', 'aria-label'), /^Tirar plano\.txt$/); assert.deepEqual(w.faults, []); await w.context.close()
     })
 
+    test('the signs that an emoji is made of stay as they are, narrowly; every other selector, joiner and tag is shown', async () => {
+        const codes = async text => (await viewOf(page, zip([{ name: NAME, data: text }, photo]), true)).codes
+        assert.deepEqual(await codes('a red heart \u2764\ufe0f and a family \u{1f468}\u200d\u{1f469}\u200d\u{1f467}, a wave \u{1f44b}\u{1f3fd}\u200d\u{1f642}, a key cap 1\ufe0f\u20e3'), [], 'shown as they are')
+        assert.deepEqual(await codes('a\ufe0f'), ['U+FE0F']); assert.deepEqual(await codes('\u2764\ufe0f\ufe0f'), ['U+FE0F'], 'a second selector is shown')
+        assert.deepEqual(await codes('a\u200db'), ['U+200D']); assert.deepEqual(await codes('\u2764\u{e0101}'), ['U+E0101'])
+        assert.deepEqual(await codes('\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}'), ['U+E0067', 'U+E0062', 'U+E0065', 'U+E006E', 'U+E0067', 'U+E007F'], 'tags always, even in a flag')
+    })
+
     test('the whole way: words and two files for one person go as one picture, and the person whose key it is reads the words above the files', { timeout: 200000 }, async () => {
         const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
         const a = await visitor(), { page } = a; await toSend(page)
