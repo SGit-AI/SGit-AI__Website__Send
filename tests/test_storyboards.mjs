@@ -69,6 +69,7 @@ try {
     await page.goto(`${origin}/storyboards/`)
     await page.waitForFunction(() => document.querySelectorAll('.sbx-cover svg path, .sbx-cover svg g *').length > 20, null, { timeout: 30000 })
     check(await page.$$eval('.sbx-card', els => els.length) === boards.length, `the shelf shows ${boards.length} cards, drawn live`)
+    check((await page.$$eval('.sbx-cover .sbx-tag', els => els.map(e => e.getBoundingClientRect().width / e.parentElement.getBoundingClientRect().width))).every(w => w > 0 && w < .3), 'the number of a board is a small mark in a corner, and covers no title')
     check(await page.$$eval('.sbx-person', els => els.length) === cast.characters.length, `the cast section shows ${cast.characters.length} people`)
     for (const f of boards) {
         const sb = JSON.parse(fs.readFileSync(path.join(ROOT, 'website/storyboards', f), 'utf8'))

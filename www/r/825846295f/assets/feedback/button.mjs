@@ -5,7 +5,7 @@ const FRAME = '/feedback/', here = '?on=' + encodeURIComponent(location.pathname
 if (location.pathname !== FRAME && window.top === window && !document.getElementById('fb-button')) {
     const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, can = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)
     const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
-    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/588724d83e/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
+    await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/r/825846295f/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
     const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, rel: 'noreferrer', textContent: 'Messages' }); document.body.append(open)
     if (can) {
         let pane, frame, whole, ask, about = null
@@ -26,7 +26,7 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
                 const x = make('button', { type: 'button', className: 'fb-x', textContent: '\u2715', onclick: close }); x.setAttribute('aria-label', 'Close Messages')
                 pane = make('aside', { id: 'fb-pane', className: 'fb-pane' }, make('div', { className: 'fb-pane__bar' }, make('strong', { textContent: 'Messages' }), whole = make('a', { href: FRAME + here, rel: 'noreferrer', textContent: 'Whole window' }), x), make('p', { className: 'fb-pane__wait', textContent: 'Opening your messages\u2026' }), frame, edge)
                 pane.setAttribute('aria-label', 'Messages'); document.body.append(pane)
-                if (/\/ask\/panel\.htm/.test(rule ?? '/ask/panel.htm')) import('/r/588724d83e/assets/ask/page.mjs').then(m => { ask = m.beside({ pane, messages: [frame, whole], close, tab: look().tab, keep: tab => keep({ tab }) }) }, () => {})          // Ask Send, the second tab (issue 951)
+                if (/\/ask\/panel\.htm/.test(rule ?? '/ask/panel.htm')) import('/r/825846295f/assets/ask/page.mjs').then(m => { ask = m.beside({ pane, messages: [frame, whole], close, tab: look().tab, keep: tab => keep({ tab }) }) }, () => {})          // Ask Send, the second tab (issue 951)
                 addEventListener('message', e => { if (e.source !== frame.contentWindow || e.origin !== location.origin) return; if (e.data === 'fb-ready') { frame.className = ''; hand(); if (!pane.hidden && !quiet) into(); quiet = false } else if (e.data === 'fb-close') close(); else if (e.data?.fb === 'to-agent') document.dispatchEvent(new CustomEvent('messages-to-agent', { detail: { state: String(e.data.state), name: String(e.data.name) } })); else if (e.data?.fb === 'went') document.dispatchEvent(new CustomEvent('messages-went', { detail: String(e.data.title) })) })
             }
             wide(look().width || 430); keep({ open: true }); pane.hidden = false; root.classList.add('fb-open'); open.setAttribute('aria-expanded', 'true'); if (!frame.className) into()
