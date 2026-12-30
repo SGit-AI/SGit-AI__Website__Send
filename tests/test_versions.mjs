@@ -57,6 +57,8 @@ describe('one version of the code for each page', () => {
             const both = await page.evaluate(all => all.map(t => { const s = new CSSStyleSheet(); s.replaceSync(t); return [...s.cssRules].map(r => r.cssText) }), [copy.replaceAll(`/r/${rid}/assets/`, '/assets/'), source]); assert.deepEqual(both[0], both[1], f); n++; rules += both[0].length
             const ends = copy.split('\n').slice(1).filter(l => /^[^"]*\/\*(?:(?!\*\/).)*\*\/\s*$/.test(l) && !/[0-9a-f]{64}/.test(l)); assert.deepEqual(ends, [], f)
         }
+        const lean = text => execFileSync('python3', ['-c', 'import sys; sys.path.insert(0, "tools"); import versions; sys.stdout.write(versions.lean(sys.argv[1], "x.css", True).split("\\n", 1)[1])', text], { cwd: path.join(M.WWW, '..'), encoding: 'utf8' })
+        for (const q of ['"', "'"]) for (const kept of [`a::before { content: ${q}/* x */`, `a { background: url(${q}/* x */`]) assert.equal(lean(kept), kept, 'inside a string nothing is a comment'); assert.equal(lean("a { content: 'x'; }   /* gone */"), "a { content: 'x'; }")
         assert.ok(n > 10 && rules > 1000, `${n} sheets, ${rules} rules`)
     })
     test('every copy without comments has the syntax tree of its readable file: no line of code was taken for a comment (security round 168)', async () => {

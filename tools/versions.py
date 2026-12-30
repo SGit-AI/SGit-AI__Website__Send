@@ -63,7 +63,7 @@ def lean(text, rel, css=False):
             if bare.startswith('/*') and '*/' not in bare: block, held = True, [line]
             elif bare.startswith('/*') and bare.split('*/', 1)[1].strip(): out.append(line)          # code after the comment: kept as it is
             continue
-        if css and not HASH.search(line) and (tail := TAIL.search(line)) and line[:tail.start()].count('"') % 2 == 0: line = line[:tail.start()]
+        if css and not HASH.search(line) and (tail := TAIL.search(line)) and all(line[:tail.start()].count(q) % 2 == 0 for q in '"\''): line = line[:tail.start()]
         out.append(line)
         if not css and (QUOTED.sub('', line.replace('\\`', '')).count('`') % 2): tick = not tick
     head = f'/* {rel}, with its comments: website/assets/{rel} of github.com/SGit-AI/SGit-AI__Website__Send */'
