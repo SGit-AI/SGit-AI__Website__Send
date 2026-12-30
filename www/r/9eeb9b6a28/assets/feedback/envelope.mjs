@@ -1,5 +1,5 @@
 /* feedback/envelope.mjs, with its comments: website/assets/feedback/envelope.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
-export const V = 1, DOMAIN = 'send.sgit.ai feedback v1\n'
+export const V = 1, V2 = 2, DOMAIN = 'send.sgit.ai feedback v1\n'
 export const LIMITS = { text: 20_000, image: 1_750_000, payload: 4_400_000, future: 2 * 86_400_000, past: 30 * 86_400_000 }
 export const SIGN = { name: 'ECDSA', hash: 'SHA-256' }          // these few are for answers.mjs too
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, IMAGES = ['image/png', 'image/jpeg', 'image/webp']
@@ -23,15 +23,19 @@ export const SAY = {
 
 export const signerOf = async publicKey => `sha256:${hex((await sha256(join(SPKI_P256, new Uint8Array(await subtle().exportKey('raw', publicKey))))).subarray(0, 8))}`
 
-export function record({ on, version, w, h, text, image = null, answers = null, choice = null, reply = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
+export function record({ on, version, w, h, text, image = null, answers = null, choice = null, reply = null, to = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
     if (typeof text !== 'string' || !text.trim() || text.length > LIMITS.text) throw new TypeError('text: 1 to 20,000 letters')
     if (typeof on !== 'string' || !on.startsWith('/') || /[?#]/.test(on) || on.length > 300) throw new TypeError('on: the path of a page, without ? or #')
     if (image && (!IMAGES.includes(image.type) || !(image.bytes instanceof Uint8Array) || image.bytes.length > LIMITS.image)) throw new TypeError('image: png, jpeg or webp, up to 1.75 MB')
-    return { v: V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(reply ? { reply } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}) }
+    if (to && !forWhom(to)) throw new TypeError('to: { name, fingerprint }, the whole SHA-256 of the SPKI of one of our agents')
+    if (to && !image) throw new TypeError('to: only with the picture that is closed for them')
+    return { v: to ? V2 : V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(reply ? { reply } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}), ...(to ? { for: { name: to.name, fingerprint: to.fingerprint } } : {}) }
 }
+export const forWhom = f => !!f && typeof f === 'object' && Object.keys(f).sort().join() === 'fingerprint,name' && typeof f.name === 'string' && f.name.trim().length > 0 && f.name.length <= 100 && /^sha256:[0-9a-f]{64}$/.test(f.fingerprint)
 
 export async function seal({ send, record: r, signer, to, card = null }) {
-    const head = join(Uint8Array.of(V), await send.crypto.fingerprintBytes(to.encryptKey)), body = encode(canonical(r))
+    if (r?.v !== V && r?.v !== V2) throw new TypeError('record: version 1 or 2')
+    const head = join(Uint8Array.of(r.v), await send.crypto.fingerprintBytes(to.encryptKey)), body = encode(canonical(r))
     const sig = new Uint8Array(await subtle().sign(SIGN, signer.privateKey, join(encode(DOMAIN), head, body)))
     const inner = encode(JSON.stringify({ r: b64(body), s: b64(sig), k: await signerOf(signer.publicKey), ...(card ? { c: b64(card) } : {}) }))
     const key = await send.crypto.generateKey(), raw = send.crypto.base64urlToBytes(await send.crypto.exportKey(key))
@@ -44,7 +48,7 @@ export async function open({ send, payload, privateKey, me, signers, now = Date.
     if (typeof payload !== 'string' || payload.length > LIMITS.payload) throw new EnvelopeError('big')
     const bytes = unb64(payload), W = send.crypto.WRAPPED_BYTES
     if (bytes.length < 9 + W + send.crypto.OVERHEAD) throw new EnvelopeError('damaged')
-    if (bytes[0] !== V) throw new EnvelopeError(bytes[0] > V && bytes[0] < 32 ? 'newer' : 'damaged')
+    if (bytes[0] !== V && bytes[0] !== V2) throw new EnvelopeError(bytes[0] > V2 && bytes[0] < 32 ? 'newer' : 'damaged')
     const head = bytes.subarray(0, 9); if (!same(head.subarray(1), await send.crypto.fingerprintBytes(me))) throw new EnvelopeError('forOther')
     let inner
     try {
@@ -56,7 +60,8 @@ export async function open({ send, payload, privateKey, me, signers, now = Date.
     if (!signKey) throw Object.assign(new EnvelopeError('unknown'), { signer: inner.k, card })
     if (!await subtle().verify(SIGN, signKey, unb64(inner.s), join(encode(DOMAIN), head, body)).catch(() => false)) throw new EnvelopeError('unsigned')
     let r; try { r = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) } catch { throw new EnvelopeError('damaged') }
-    if (r?.v !== V || !/^[0-9a-f]{32}$/.test(r.id) || typeof r.text !== 'string' || typeof r.on !== 'string' || !Number.isFinite(r.at)) throw new EnvelopeError('damaged')
+    if (r?.v !== bytes[0] || !/^[0-9a-f]{32}$/.test(r.id) || typeof r.text !== 'string' || typeof r.on !== 'string' || !Number.isFinite(r.at)) throw new EnvelopeError('damaged')
+    if (r.v === V2 ? !forWhom(r.for) || !r.image : 'for' in r) throw new EnvelopeError('damaged')          // version 2 is a picture for somebody, and only version 2 says for whom
     if (canonical(r) !== new TextDecoder().decode(body)) throw new EnvelopeError('damaged')          // one way to write one record: nothing hidden beside it
     if (r.at > now + LIMITS.future || r.at < now - LIMITS.past) throw new EnvelopeError('time')
     return { record: r, signer: inner.k, card }

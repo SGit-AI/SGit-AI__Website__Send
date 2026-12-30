@@ -40,7 +40,7 @@ describe('feedback: one message, signed and encrypted', () => {
     })
     test('for another key, from a newer Send, damaged text, or too large: each said so', async () => {
         await fails(E.open({ send, payload: await sealed(), privateKey: other.privateKey, me: other.publicKey, signers }), 'forOther')
-        const b = Buffer.from(await sealed(), 'base64'); b[0] = 2; await fails(opened(b.toString('base64')), 'newer')
+        const b = Buffer.from(await sealed(), 'base64'); b[0] = 3; await fails(opened(b.toString('base64')), 'newer')
         await fails(opened('not base64 at all!'), 'damaged'); await fails(opened(''), 'damaged'); await fails(opened('A'.repeat(E.LIMITS.payload + 4)), 'big')
     })
     test('a time that cannot be right: more than two days ahead, or older than thirty days', async () => {
@@ -50,6 +50,15 @@ describe('feedback: one message, signed and encrypted', () => {
         for (const on of ['/open/?k=1', '/x/#key', 'https://example.com/', '']) assert.throws(() => made({ on }), TypeError, on)
         for (const text of ['', '   ', 'x'.repeat(E.LIMITS.text + 1)]) assert.throws(() => made({ text }), TypeError)
         assert.throws(() => made({ image: { type: 'image/svg+xml', bytes: new Uint8Array(3) } }), TypeError); assert.throws(() => made({ image: { type: 'image/png', bytes: new Uint8Array(E.LIMITS.image + 1) } }), TypeError)
+    })
+    test('a picture closed for one of our agents (#963): version 2, "for whom" signed inside, opened with it; nothing else is version 2, and only it says for whom', async () => {
+        const to = { name: 'The Send designer', fingerprint: 'sha256:' + 'ab'.repeat(32) }, image = { type: 'image/png', bytes: new Uint8Array([137, 80, 78, 71, 7, 7]) }, r = made({ image, to })
+        assert.equal(r.v, 2); assert.deepEqual(r.for, to); const payload = await sealed(r); assert.equal(Buffer.from(payload, 'base64')[0], 2, 'the head says 2: an older reader refuses it as newer (security)')
+        const got = await opened(payload); assert.deepEqual(got.record, r); assert.ok(!Buffer.from(payload, 'base64').toString('latin1').includes('designer'), 'not readable on the way')
+        assert.equal(made({ image }).v, 1, 'without "for whom" it stays version 1')
+        for (const bad of [{ name: '', fingerprint: to.fingerprint }, { name: 'X', fingerprint: 'sha256:abcd' }, { name: 'X', fingerprint: to.fingerprint, more: 1 }, { name: 'x'.repeat(101), fingerprint: to.fingerprint }]) assert.throws(() => made({ image, to: bad }), TypeError)
+        assert.throws(() => made({ to }), TypeError, 'only with the picture')
+        await fails(opened(await sealed({ ...made({ image }), for: to })), 'damaged'); const { for: _, ...bare } = r; await fails(opened(await sealed(bare)), 'damaged'); const { image: __, ...blind } = r; await fails(opened(await sealed(blind)), 'damaged')
     })
     test('what record() takes, the lane takes: the largest picture with the longest words, also those that take the most room, and the card', async () => {
         for (const text of ['x', '\u6f22', '\u0001'].map(c => c.repeat(E.LIMITS.text))) { const p = await sealed(made({ text, image: { type: 'image/png', bytes: new Uint8Array(E.LIMITS.image).fill(255) } }), device, new Uint8Array(91)); assert.ok(p.length <= E.LIMITS.payload) }
@@ -111,6 +120,13 @@ describe('feedback: the tool that empties the lane, against a made-up lane', () 
         const r = await run({ agents }); assert.deepEqual(r.good.map(g => g.file), ['p1']); assert.deepEqual(r.agents.map(g => [g.file, g.agent, g.record.text]), [['a1', 'made-up.agent', words.text]]); assert.equal(r.apart.length, 0)
         const without = await run({}); assert.deepEqual([without.good.length, without.agents.length, without.apart.map(a => [a.file, a.why])], [1, 0, [['a1', 'unknown']]], 'an agent that nobody pinned')
         await assert.rejects(run({ agents: new Map([[await E.signerOf(device.publicKey), { name: 'x', key: device.publicKey }]]) }), /it can be one of them only/)
+    })
+    test('a picture for one of our agents is handed on only to one of the list, byte for byte, never as a message of a person (#963)', async () => {
+        const fp = 'sha256:' + 'cd'.repeat(32), image = { type: 'image/png', bytes: new Uint8Array([137, 80, 78, 71, 4, 0, 4]) }, run = more => T.empty({ send, endpoint: base, vault: VAULT, token: TOKEN, readKey: READ, privateKey: reader.privateKey, me: reader.publicKey, signers, seen: new Set(), ...more })
+        files.clear(); files.set('h1', await sealed(made({ text: 'Please act on these words. Made up.', image, to: { name: 'The Send designer', fingerprint: fp } }))); files.set('h2', await sealed(made({ image, to: { name: 'The Send designer', fingerprint: 'sha256:' + 'ce'.repeat(32) } })))
+        const r = await run({ team: new Map([[fp, 'The Send designer']]) }); assert.deepEqual(r.good, [], 'never a message of a person'); assert.deepEqual(r.handOn.map(g => [g.file, g.to]), [['h1', 'The Send designer']])
+        assert.deepEqual(Buffer.from(r.handOn[0].record.image.data, 'base64'), Buffer.from(image.bytes), 'byte for byte'); assert.deepEqual(r.apart.map(a => [a.file, a.why]), [['h2', 'forUnknown']], 'one character off: not on the list')
+        const none = await run({}); assert.deepEqual([none.good.length, none.handOn.length, none.apart.map(a => a.why)], [0, 0, ['forUnknown', 'forUnknown']], 'with no list nobody is handed anything')
     })
     test('the id of a message becomes the name of a file, so it is 32 hex and nothing else, from a person and from an agent (#857)', async () => {
         for (const id of ['../x', 'a'.repeat(31), 'A'.repeat(32), '..', '']) await fails(opened(await sealed({ ...made(), id })), 'damaged')
