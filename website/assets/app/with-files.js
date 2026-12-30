@@ -8,10 +8,14 @@ import { MOST_WORDS, withWords, reserved } from './words.mjs'
 
 /** place: the box under the words, with Add a file in it. changed: called when files come or go. */
 export function start(place, changed) {
-    let files = []
+    if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/assets/with-files.css', id: 'with-files-css' }))
+    let files = [], urls = []
     const list = h('ul', { class: 'added-files', id: 'added-files' }), says = h('p', { class: 'muted', id: 'with-files-says', hidden: '' }, 'Your words and these files go in one picture, and open only for them.')
+    /** A small picture of a photo, and of anything else the end of its name. */
+    const small = f => { if (!/^image\/(png|jpeg|webp|gif|avif)$/.test(f.type)) return h('i', { 'aria-hidden': 'true', translate: 'no' }, /\.([a-z0-9]{1,4})$/i.exec(f.name)?.[1].toUpperCase() ?? '?'); const url = URL.createObjectURL(f); urls.push(url); return h('img', { src: url, alt: '', width: '64', height: '52' }) }
     const draw = () => {
-        list.replaceChildren(...files.map((f, i) => h('li', {}, h('span', { translate: 'no' }, plainName(f.name)), ' ', h('span', { class: 'muted' }, bytesLabel(f.size)), ' ',
+        for (const u of urls.splice(0)) URL.revokeObjectURL(u)
+        list.replaceChildren(...files.map((f, i) => h('li', {}, small(f), h('span', {}, h('span', { translate: 'no' }, plainName(f.name)), ' ', h('span', { class: 'muted' }, bytesLabel(f.size))), ' ',
             button('Remove', () => { files.splice(i, 1); draw(); changed() }, 'secondary', { 'aria-label': `Remove ${plainName(f.name)}`, 'data-remove': String(i) }))))
         says.hidden = !files.length
     }
@@ -21,6 +25,8 @@ export function start(place, changed) {
         room: () => MOST_WORDS,
         add(more) { files.push(...more); draw(); changed() },
         clear() { files = []; draw() },
+        /** What goes, in words for the page after. */
+        called: text => { const n = files.length; return !text.trim() && n === 1 ? { name: plainName(files[0].name), one: true } : { name: !text.trim() ? `Your ${n} files` : n === 1 ? 'Your words and one file' : `Your words and ${n} files` } },
         /** The words and the files, as one zip for this person. Gives { file, inPicture }: inPicture when it fits in one picture. */
         async zip(text, most) {
             const items = files.map(file => ({ path: file.name, file })), all = text.trim() ? withWords(text, items) : reserved(items)          // the name of the words is never a chosen file's
