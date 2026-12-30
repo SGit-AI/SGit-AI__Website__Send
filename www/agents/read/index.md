@@ -2,7 +2,7 @@
 
 > How an agent, or a program in any language, reads the pictures of Send: what the first bytes say, the drawing and the strip, the formats of a secret, a key card, an answer and a letter, and pictures to test with.
 
-*Source: <https://send.sgit.ai/agents/read/> · send.sgit.ai v0.2.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/read/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

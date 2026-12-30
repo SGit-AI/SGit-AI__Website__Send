@@ -147,8 +147,9 @@ async function begin(ends, given = '', { old: then = 'ask' } = {}) {          //
 /** #843: what this browser has from before, with no persona: its own keys, the keys of vaults or servers, its contacts. null when there are none of
  *  those: a list of what was sent, alone, keeps today's question after "Start" (cl-1.send.conductor). */
 async function fromBefore() {
-    const old = await before(), mine = (await keysIn(OLD).catch(() => [])).length
-    return old.contacts || old.other || mine ? { ...old, mine } : null
+    const old = await before(), mine = await keysIn(OLD).then(l => l.length, () => 1)
+    if (mine) return null          // a key of its own from before: as v0.2.56 did, until it can come into the persona (cl-2's fault 1, the conductor 30 Dec)
+    return old.contacts || old.other ? { ...old, mine } : null
 }
 /** #843 "Welcome back" (the drawing that Dinis Cruz approved, state "old"): one press brings in what is here; a new one deletes nothing. */
 async function back(old) {
@@ -177,7 +178,8 @@ async function area({ fresh = false, said = '' } = {}) {
     bar(account.name)
     if (!account.look) account.look = looks(account)          // an identity from before #665: its look once, at the first visit here
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this persona in your own Google Drive too, to use it on your other devices.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
-    const old = account.ends === 'never' ? await before().catch(() => null) : null, still = old?.contacts || old?.other ? h('p', { class: 'muted', id: 'still-old' }, 'This browser still has keys and contacts from before.', ' ', button('Bring them in', bring, 'secondary', { id: 'bring-in' })) : ''          // after "Start with a new one" (#843): into this persona, at a press
+    const old = account.ends === 'never' && !await keysIn(OLD).then(l => l.length, () => 1) ? await before().catch(() => null) : null, still = old?.contacts || old?.other ?          // not while a key of its own from before stays outside: its letters would be refused (cl-2's fault 1)
+        h('p', { class: 'muted', id: 'still-old' }, 'This browser still has keys and contacts from before.', ' ', button('Bring them in', bring, 'secondary', { id: 'bring-in' })) : ''          // after "Start with a new one" (#843): into this persona, at a press
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
         account.ends === 'tab' ? h('p', {}, 'Only in this tab, across its pages. Another tab does not see it. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.')

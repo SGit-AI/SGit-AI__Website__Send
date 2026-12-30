@@ -5,10 +5,18 @@
  * page as text, and no address in it becomes a link. No link to /learn/letters/: that page is about the cards of 555 (until the help page of #576). */
 import { h, status } from './ui.js'
 import { myKeys, contacts } from './keystore.js'
+import { accountNow } from './api.js'
 import { styled } from './send-look.js'
 import { keepAs, about, replaceBox, compareBox, hexOf, b64, fromB64 } from './swap.js'
 
 /** "What you can do": the part of /learn/problems/letter/ for what went wrong (#576). */
+/** In a persona, with a key of its own from before still outside of it: that key may be the one, and the page says how to reach it (cl-2's fault 1, the conductor 30 Dec). */
+async function before() {
+    if (!accountNow()) return ''
+    const there = await import('./identity-store.mjs').then(m => m.keysIn('send.sgit.ai.keys')).then(l => l.length > 0, () => false); if (!there) return ''
+    return h('p', { class: 'sg-note', id: 'letter-before' }, 'You have another key here, from before. It is outside of your persona: sign out, and open the letter again.', ' ', h('a', { href: (/^pt/.test(document.documentElement.lang) ? '/pt' : '') + '/login/', id: 'letter-before-way' }, 'The page of your persona'))
+}
+
 const HELP = { forOther: 'other', damaged: 'picture', newer: 'picture', changed: 'check', broken: 'check', notForCard: 'gone' }
 const help = part => h('p', {}, h('a', { href: `/learn/problems/letter/#${part}`, class: 'help', id: 'letter-help' }, 'What you can do'))
 /** The pattern of the writer's key, drawn here again from the key that was checked, never taken from the picture (security, #574), and what it is worth. */
@@ -34,14 +42,14 @@ export async function letterGiven({ send, bytes, place }) {
     const says = h('p', { class: 'progress', role: 'status', id: 'letter-says' }); place.replaceChildren(says); status(says, 'Opening the letter, in this browser…')
     const [L, kc, { drawPattern }] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs'), import('../secret/drawn/stamp.mjs')])
     const keys = (await myKeys.list().catch(() => [])).filter(k => k.card && k.privateKey)
-    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser. This letter may be for somebody else. If it is for you, try the browser that holds the right key.'),
+    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser. This letter may be for somebody else. If it is for you, try the browser that holds the right key.'), await before(),
         h('p', { id: 'letter-no-backup' }, 'If the key for this letter has gone from every device, only a backup can bring it back. Without one, nobody can open this letter.'), h('p', {}, h('a', { href: '/keys/?backup', id: 'letter-backup' }, 'I have a backup of my key')), help('browser'))
     let got = null, me = null, opened = null, wrong = L.SAY.forOther, code = 'forOther'
     for (const k of keys) {
         try { me = await kc.readCard(fromB64(k.card)); got = await L.readLetter({ send, kc, bytes, me, privateKey: k.privateKey }); opened = k; break }
         catch (e) { if (e.code === 'forOther') continue; wrong = e.name === 'LetterError' || e.name === 'CardError' ? e.message : L.SAY.damaged; code = e.name === 'LetterError' ? e.code : 'damaged'; break }
     }
-    if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong), help(HELP[code] ?? 'picture'))
+    if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong), code === 'forOther' ? await before() : '', help(HELP[code] ?? 'picture'))
     const { text, card, cardBytes, record } = got, was = (await contacts.list().catch(() => [])).find(c => c.fingerprint === card.fingerprint)
     const sameCard = !!was?.card && await kc.readCard(fromB64(was.card)).then(r => hexOf(r.id) === hexOf(card.id), () => false)
     const again = sameCard && (was.seen ?? []).includes(record.hash), late = sameCard && !again && record.time < (was.last ?? 0)

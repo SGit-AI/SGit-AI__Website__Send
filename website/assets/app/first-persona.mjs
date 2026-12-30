@@ -40,8 +40,13 @@ export async function oldHere(win = globalThis) {
         const { localStorage: L, sessionStorage: S } = win
         if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
         let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }
+        if (await keyBefore(win)) return false          // a key of its own from before: as v0.2.56 did, until it can come into the persona (cl-2's fault 1)
         return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')          // a list of what was sent, alone, is not it
     } catch { return false }
+}
+/** A key of its own in the store from before personas. When it cannot be read, as if there were one: then nothing is offered. */
+async function keyBefore(win) {
+    try { if (!(await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')) return false; return (await (await import('./identity-store.mjs')).keysIn('send.sgit.ai.keys')).length > 0 } catch { return true }
 }
 function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
 
