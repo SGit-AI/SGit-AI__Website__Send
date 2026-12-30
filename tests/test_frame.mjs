@@ -45,14 +45,14 @@ describe('one bar for all sites of Send (#941)', () => {
     })
     test('a skill in both languages: the place marked, the line under the bar, the switch to the same page; again changes nothing; --check is up to date', () => {
         const dir = site({ kind: 'skill', name: { en: 'Meeting notes, made up', pt: 'Notas inventadas' }, address: 'made-up.skill.send.sgit.ai', here: 'https://send.sgit.ai/skills/', langs: ['en', 'pt'] },
-            { 'index.html': page('en', 'Made up'), 'pt/index.html': page('pt', 'Inventado'), 'plain.html': '<!DOCTYPE html><html><body>no marks</body></html>' })
-        let r = put(dir); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /in 2 page\(s\)/)
+            { 'index.html': page('en', 'Made up'), 'pt/index.html': page('pt', 'Inventado').replace('lang="pt"', 'lang=pt'), 'plain.html': '<!DOCTYPE html><html><body>no marks</body></html>' })
+        let r = put(dir); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /in 2 page\(s\) of .*, 2 changed/)
         const en = readFileSync(path.join(dir, 'index.html'), 'utf8'), pt = readFileSync(path.join(dir, 'pt/index.html'), 'utf8')
         assert.match(en, /<a class="sf-nl sf-here" href="https:\/\/send.sgit.ai\/skills\/">Skills/); assert.equal((en.match(/sf-here/g) ?? []).length, 2, 'the group and its entry'); assert.match(en, /<span class="sf-at-kind">Skill<\/span> <b>Meeting notes, made up<\/b>/)
         assert.match(en, new RegExp(`<link rel="stylesheet" href="/_send-frame/${latest.version}/frame.css">`)); assert.ok(existsSync(path.join(dir, '_send-frame', latest.version, 'menu.js')))
-        assert.match(en, /<a href="\/pt\/" lang="pt"/); assert.match(pt, /<a href="\/" lang="en"/); assert.match(pt, /Todas as skills/); assert.match(pt, /Abrir o Send/)
+        assert.match(en, /<a href="\/pt\/" lang="pt"/); assert.match(pt, /<a href="\/" lang="en"/); assert.match(pt, /aria-label="Todas as skills"><span class="sf-at-all-s">Todas<\/span><span class="sf-at-all-l">Todas as skills<\/span>/, 'lang=pt with no quotes is Portuguese too; on a phone the first word'); assert.match(pt, /Abrir o Send/)
         assert.ok(!en.includes('at-made'), 'only a demo says that all in it is made up'); assert.ok(!en.includes('sf-dark'), 'light, unless the site says it has a dark look'); assert.equal(readFileSync(path.join(dir, 'plain.html'), 'utf8'), '<!DOCTYPE html><html><body>no marks</body></html>')
-        r = put(dir); assert.match(r.stdout, /in 0 page\(s\)/, 'a second run writes the same'); assert.equal(put(dir, '--check').status, 0)
+        r = put(dir); assert.match(r.stdout, /in 2 page\(s\) of .*, 0 changed/, 'a second run writes the same'); assert.equal(put(dir, '--check').status, 0)
     })
     test('a demo in one language: the notice above the bar, no switch; a frame that does not match the pinned hash is refused, and nothing is written', () => {
         const dir = site({ kind: 'demo', name: 'Two rooms, made up', address: 'made-up.demo.send.sgit.ai' }, { 'index.html': page('en', 'Two rooms') })
