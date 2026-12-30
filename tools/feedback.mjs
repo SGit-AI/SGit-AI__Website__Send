@@ -71,6 +71,9 @@ export async function empty({ send, endpoint, vault, token, readKey, privateKey,
     return { good, agents: fromAgents, handOn, apart, again, ids, deferred: todo }
 }
 
+/** What goes with a picture that is handed on: these fields of the record only, so no words, answers, choice or reply of a person go to an agent (security, #963). */
+export const handOnFile = g => ({ file: g.file, to: g.to, signer: g.signer, record: Object.fromEntries(['v', 'id', 'at', 'on', 'version', 'w', 'h', 'for'].map(k => [k, g.record[k]])) })
+
 /** The picture, drawn by the site's own modules in a page of www/ served on this machine. to: the public key (SPKI, base64) of the one browser that it is for: tools/answers.mjs. */
 export async function drawSetup(text, www = path.join(ROOT, 'www'), to = null) {
     const { createRequire } = await import('node:module'), http = await import('node:http'), { existsSync } = await import('node:fs')
@@ -104,7 +107,7 @@ async function main() {
         const seenFile = need('seen'), seen = new Set(await json(seenFile, [])), out = need('out')
         const r = await empty({ send, endpoint, vault, token, readKey, privateKey, me, signers, agents, team, seen })
         if (r.agents.length) { await mkdir(path.join(out, 'agents'), { recursive: true }); for (const g of r.agents) await writeFile(path.join(out, 'agents', `${g.record.id}.json`), JSON.stringify({ file: g.file, agent: g.agent, signer: g.signer, record: g.record }, null, 1) + '\n') }
-        if (r.handOn.length) { await mkdir(path.join(out, 'hand-on'), { recursive: true }); for (const g of r.handOn) { const { image, text: _, ...rest } = g.record; await writeFile(path.join(out, 'hand-on', `${g.record.id}.json`), JSON.stringify({ file: g.file, to: g.to, signer: g.signer, record: rest }, null, 1) + '\n'); await writeFile(path.join(out, 'hand-on', `${g.record.id}.${{ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[image.type]}`), Buffer.from(image.data, 'base64')) } }
+        if (r.handOn.length) { await mkdir(path.join(out, 'hand-on'), { recursive: true }); for (const g of r.handOn) { const { image } = g.record; await writeFile(path.join(out, 'hand-on', `${g.record.id}.json`), JSON.stringify(handOnFile(g), null, 1) + '\n'); await writeFile(path.join(out, 'hand-on', `${g.record.id}.${{ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[image.type]}`), Buffer.from(image.data, 'base64')) } }
         await mkdir(path.join(out, 'apart'), { recursive: true })
         for (const g of r.good) await writeFile(path.join(out, `${g.record.id}.json`), JSON.stringify({ file: g.file, signer: g.signer, record: g.record }, null, 1) + '\n')
         for (const a of r.apart) await writeFile(path.join(out, 'apart', `${a.file.replace(/[^A-Za-z0-9_.-]/g, '_')}.json`), JSON.stringify(a, null, 1) + '\n')

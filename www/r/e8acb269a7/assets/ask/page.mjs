@@ -36,7 +36,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
     let frame, port, size = 'half'
     const wait = pane.querySelector('.fb-pane__wait'), bar = pane.querySelector('.fb-pane__bar'), tabs = [W.messages, W.ask].map((t, i) => { const b = make('button', { type: 'button', textContent: t, id: i ? 'ask-tab' : 'fb-tab', className: 'ask-tab' }); b.setAttribute('role', 'tab'); return b })
     const list = make('div', { className: 'ask-tabs' }, ...tabs); list.setAttribute('role', 'tablist'); list.setAttribute('aria-label', W.messages); const tall = make('button', { type: 'button', className: 'ask-tall', onclick: () => { heights(size === 'whole' ? 'half' : 'whole'); sized() } }); bar.querySelector('strong').replaceWith(list, tall)
-    document.head.append(make('link', { rel: 'stylesheet', href: '/r/9eeb9b6a28/assets/ask/beside.css' }))
+    document.head.append(make('link', { rel: 'stylesheet', href: '/r/e8acb269a7/assets/ask/beside.css' }))
     const heights = s => { size = s; tall.hidden = on !== 1; tall.textContent = s === 'whole' ? '\u2304' : '\u2303'; tall.setAttribute('aria-label', s === 'whole' ? W.half : W.whole); for (const x of ['half', 'whole', 'line']) root.classList.toggle(`ask-${x}`, on === 1 && !pane.hidden && s === x) }, say = m => port?.postMessage(m), small = matchMedia('(max-width: 899px)'), sized = () => say({ size: small.matches ? size : 'beside' })
     const drop = () => { port?.close(); port = null }, gone = () => { drop(); removeEventListener('message', hear); frame?.remove(); frame = null }
     let loaded = false

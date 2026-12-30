@@ -31,6 +31,12 @@ export function record({ on, version, w, h, text, image = null, answers = null, 
     if (to && !image) throw new TypeError('to: only with the picture that is closed for them')
     return { v: to ? V2 : V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(reply ? { reply } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}), ...(to ? { for: { name: to.name, fingerprint: to.fingerprint } } : {}) }
 }
+const MAGIC = { 'image/png': [[0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]]], 'image/jpeg': [[0, [0xff, 0xd8, 0xff]]], 'image/webp': [[0, [0x52, 0x49, 0x46, 0x46]], [8, [0x57, 0x45, 0x42, 0x50]]] }
+export function picture(image) {
+    if (!image || typeof image !== 'object' || Object.keys(image).sort().join() !== 'data,type' || !IMAGES.includes(image.type) || typeof image.data !== 'string' || image.data.length > Math.ceil(LIMITS.image / 3) * 4) return false
+    let bytes; try { bytes = unb64(image.data) } catch { return false }
+    return bytes.length <= LIMITS.image && MAGIC[image.type].every(([at, m]) => m.every((x, i) => bytes[at + i] === x))
+}
 export const forWhom = f => !!f && typeof f === 'object' && Object.keys(f).sort().join() === 'fingerprint,name' && typeof f.name === 'string' && f.name.trim().length > 0 && f.name.length <= 100 && /^sha256:[0-9a-f]{64}$/.test(f.fingerprint)
 
 export async function seal({ send, record: r, signer, to, card = null }) {
@@ -61,7 +67,7 @@ export async function open({ send, payload, privateKey, me, signers, now = Date.
     if (!await subtle().verify(SIGN, signKey, unb64(inner.s), join(encode(DOMAIN), head, body)).catch(() => false)) throw new EnvelopeError('unsigned')
     let r; try { r = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) } catch { throw new EnvelopeError('damaged') }
     if (r?.v !== bytes[0] || !/^[0-9a-f]{32}$/.test(r.id) || typeof r.text !== 'string' || typeof r.on !== 'string' || !Number.isFinite(r.at)) throw new EnvelopeError('damaged')
-    if (r.v === V2 ? !forWhom(r.for) || !r.image : 'for' in r) throw new EnvelopeError('damaged')          // version 2 is a picture for somebody, and only version 2 says for whom
+    if (r.v === V2 ? !forWhom(r.for) || !picture(r.image) : 'for' in r) throw new EnvelopeError('damaged')          // version 2 is a picture for somebody, and only version 2 says for whom
     if (canonical(r) !== new TextDecoder().decode(body)) throw new EnvelopeError('damaged')          // one way to write one record: nothing hidden beside it
     if (r.at > now + LIMITS.future || r.at < now - LIMITS.past) throw new EnvelopeError('time')
     return { record: r, signer: inner.k, card }
