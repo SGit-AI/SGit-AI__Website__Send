@@ -14,7 +14,7 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
         inside.replaceChildren(h('h2', { id: 'persona-title' }, 'You have something half done'), h('p', {}, half, ' ', 'A change here lets go of it.'), h('div', { class: 'persona-ways' }, first || '', let1, stay)); (first || stay).focus()
     }
     const one = p => h('li', { ...(p.id === current ? { class: 'here' } : {}) },
-        h('button', { type: 'button', class: 'persona-one', 'data-persona-id': p.id, ...(p.id === current ? { 'aria-current': 'true' } : {}), onclick: p.id === current ? () => shut(box) : guard(p, () => go('change', p.id)) },
+        h(p.id === current ? 'a' : 'button', { class: 'persona-one', 'data-persona-id': p.id, ...(p.id === current ? { 'aria-current': 'true', href: area, onclick: e => { if (new URL(area, location.href).pathname === location.pathname) { e.preventDefault(); shut(box) } } } : { type: 'button', onclick: guard(p, () => go('change', p.id)) }) },          // one's own name leads to one's own area (Dinis, 30 December 2026)
             mark(p.name === NONE ? { ...p, name: '' } : p), h('span', {}, h('b', p.name === NONE ? {} : { translate: 'no' }, p.name), ' ', h('small', {}, p.id === current ? 'You, in this tab' : p.kept)), p.id === current ? icon('check') : ''),
         p.alone ? '' : h('button', { type: 'button', class: 'persona-tab', 'aria-label': `Open ${p.name} in a new tab`, title: 'Open in a new tab', onclick: () => go('newTab', p.id) }, icon('tab')))
     const does = (id, draw, words, act) => h('li', {}, h('button', { type: 'button', class: 'persona-do', id, onclick: act }, icon(draw), h('span', {}, words)))
