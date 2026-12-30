@@ -1,9 +1,9 @@
 ---
-title: Reality, what exists
-description: The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
+title: What can I do with SGit Send today?
+description: Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 head: <link rel="stylesheet" href="/assets/reality.css">
 ---
 
-# Reality: what exists
+# What can I do with SGit Send today?
 
 <!-- reality -->

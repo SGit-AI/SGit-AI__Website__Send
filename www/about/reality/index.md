@@ -1,12 +1,12 @@
-# Reality, what exists
+# What can I do with SGit Send today?
 
-> The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
+> Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 
 *Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Reality: what exists
+# What can I do with SGit Send today?
 
 What you can do with Send, and what you cannot, in three short lists. Under them is every single thing, with its evidence. **If it is not listed on this page, it does not exist.**
 
@@ -14,7 +14,7 @@ What you can do with Send, and what you cannot, in three short lists. Under them
 
 It has been here for a while, and it has tests.
 
-- [Send a file under 4 MB through our server, with an access key. You say when it ends](/send/)
+- [Send a file under 4 MB through our server, with a key, for 1, 7 or 30 days or longer](/send/)
 - [Open a file that somebody sent you, with no account](/open/)
 - [Keep files in a vault, and give others a key that can only read](/vaults/)
 - [Stop a file that you sent through our server](/keys/)

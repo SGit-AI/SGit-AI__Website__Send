@@ -15,7 +15,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [What needs a human](/about/needs/index.md): The steps only the project lead can take for this site to be live and for the proposed rows to move, in order, with what each unblocks.
 - [Participant disclosure](/about/participant/index.md): Who publishes this site, what they are building, and why that matters when reading its claims.
 - [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
-- [Reality, what exists](/about/reality/index.md): The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
+- [What can I do with SGit Send today?](/about/reality/index.md): Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 - [The team](/about/team/index.md): Who builds send.sgit.ai. One person decides, AI agents on several accounts do the work, and each of them has a name, a task and rules.
 - [Admin](/admin/index.md): What waits for Dinis, and how Send is today: on one screen.
 - [Agents](/admin/agents/index.md): Every account and agent that works on Send, and what each one does.

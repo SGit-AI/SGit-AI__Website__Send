@@ -30,4 +30,8 @@ h1{font-size:64px;line-height:1.05;letter-spacing:-.035em;font-weight:800;text-w
 }
 await draw('preview.jpg', 'Send a file or a secret, encrypted before it leaves you', '', await image('monarch', 'width:330px;left:640px;top:150px;transform:rotate(-9deg)') + await image('saturn', 'width:412px;left:756px;top:52px;transform:rotate(4deg)'))
 await draw('preview-open.jpg', 'There is a message for you inside the picture', '<p>Open it here. Free, with no account.</p>', await image('liftoff', 'width:408px;left:700px;top:44px;transform:rotate(-4deg)') + '<div class="note"><b>Opened</b>Hello! This was inside the picture.</div>')
+const { featureCard } = await import('./feature-card.mjs')
+await page.setContent('<!doctype html><style>body{margin:0}canvas{display:block}</style><canvas width="1200" height="630"></canvas>')
+await page.evaluate(featureCard)
+await page.screenshot({ path: path.join(ROOT, 'website/assets/preview-reality.jpg'), type: 'jpeg', quality: 84 })
 await browser.close()

@@ -191,6 +191,13 @@
   },
   "previews": [
     {
+      "pages": ["/about/reality/"],
+      "image": "/assets/preview-reality.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "What can I do today? SGit Send groups its features into Works today, On trial and Not there."
+    },
+    {
       "pages": ["/use-cases/send-an-invitation/"],
       "image": "/assets/preview-invitation.jpg",
       "width": 1200,
