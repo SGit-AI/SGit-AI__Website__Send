@@ -267,6 +267,16 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual(v.faults, [])
     })
 
+    test('an empty store of keys, which /keys/ makes by a look, is nothing from before: the persona is offered there when its code comes late, on the next page and on /login/, and nobody without anything reads "Log in"', async () => {
+        const v = await visitor(), { page } = v; await asTest(v); await v.context.route('**/app/first-persona.mjs', async r => { await page.waitForFunction(async () => (await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys'), null, { timeout: WAIT }); await r.continue() }, { times: 1 })
+        const bar = () => page.textContent('a.nl.sign'); await go(page, '/keys/'); await offered(page); assert.equal(await bar(), 'You'); for (const at of ['/keys/', '/']) { await go(page, at); await offered(page); assert.equal(await bar(), 'You', at) }
+        await go(page, '/login/'); await page.waitForLoadState('networkidle'); assert.doesNotMatch(await page.innerText('main'), /Welcome back/); assert.deepEqual((await stored(page)).accounts, [], 'and nothing is kept')
+        // one contact in it is something, as before; and a store that does not open here is taken for full
+        await page.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'), d = await I.db('send.sgit.ai.keys'), w = d.transaction('contacts', 'readwrite'); w.objectStore('contacts').put({ fingerprint: 'sha256:0123456789abcdef', name: 'Made up' }); await I.done(w); d.close() }); await go(page, '/'); await page.waitForFunction(() => document.querySelector('a.nl.sign').textContent === 'Log in', null, { timeout: WAIT }); assert.equal(await page.locator('#first-line').count(), 0)
+        await page.evaluate(async () => { const { db } = await import('/assets/app/identity-store.mjs'); (await db('send.sgit.ai.keys'))?.close(); await new Promise(ok => { const r = indexedDB.deleteDatabase('send.sgit.ai.keys'); r.onsuccess = r.onblocked = ok }); await new Promise(ok => { const r = indexedDB.open('send.sgit.ai.keys', 1); r.onupgradeneeded = () => r.result.createObjectStore('mine', { keyPath: 'fingerprint' }); r.onsuccess = () => { r.result.close(); ok() } }) }); await go(page, '/'); await page.waitForFunction(() => document.querySelector('a.nl.sign').textContent === 'Log in', null, { timeout: WAIT })
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+
     test('the card says "You" when nobody typed a name, also after a longer look at the page, so Keys asks for the name before the picture goes out: then the card, its file and the bar have it, and the question is gone', async () => {
         for (const look of [false, true]) {
             const v = await visitor(), { page } = v; if (look) await asTest(v); await go(page, '/keys/'); if (look) await offered(page)          // the persona is ready in memory, with a made-up name that the page never showed

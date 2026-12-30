@@ -13,6 +13,12 @@ export async function keysIn(name) { const d = name && await db(name); if (!d) r
 export async function contactsIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('contacts') ? await ask(d.transaction('contacts').objectStore('contacts').getAll()) : [] } finally { d.close() } }
 export async function keysCount(name) { const d = name && await db(name); if (!d) return 0; try { return d.objectStoreNames.contains('mine') ? await ask(d.transaction('mine').objectStore('mine').count()) : 0 } finally { d.close() } }
 
+export async function oldIsFull() {
+    if (!(await indexedDB.databases()).some(d => d.name === OLD)) return false
+    const d = await db(OLD); if (!d) return true
+    try { for (const s of STORES) if (d.objectStoreNames.contains(s) && await ask(d.transaction(s).objectStore(s).count())) return true; return false } finally { d.close() }
+}
+
 export async function nameBefore() {
     for (const k of await keysIn(OLD).catch(() => [])) {
         if (k.card) try { const kc = await import('../secret/key-card.mjs'); return (await kc.readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).name } catch { /* then its own */ }
