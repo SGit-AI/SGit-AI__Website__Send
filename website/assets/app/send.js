@@ -55,6 +55,9 @@ const what = () => $('input[name=what]:checked').value
 const startText = $('#start-text'), openCard = $('#open-card'), pasteButton = $('#paste-button'), pasteSays = $('#paste-says'), startAgain = $('#start-again')
 let shut = false          // the swap chose the person, and the line above the box says so: More choices stays closed
 const TITLES = { start: 'Start here', file: 'Send a file', secret: 'Share a secret', open: 'Open what you got' }
+let added = null          // words and files in one picture, for one person (Issues__Send #844): with-files.js, once files are added
+function withFiles() { try { return what() === 'secret' && who.opens() === 'person' } catch { return false } }          // who is made below, and may draw while it is made
+function both() { return withFiles() && !!added && added.files().length > 0 }
 let writing = null          // a contact chosen by the swap, or by a note from /open/: { name, print }. The title says "Write to …" while they are chosen (a visitor saw no sign of them)
 const titleOf = to => writing && to !== 'open' ? `Write to ${writing.name}: a secret or a file` : TITLES[to]          // text, never HTML: the name is the contact's own
 /** start: only the box. file, secret: that journey and nothing of the others. open: what was given is ours, and opens elsewhere. */
@@ -221,6 +224,7 @@ function freeLife(free) {
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
     signFor()          // who can open it may be another person now: signed.js
+    $('#with-files')?.classList.toggle('hidden', !withFiles()); $('#live')?.classList.toggle('with-files-on', both())          // #844
     const secret = what() === 'secret', pic = !secret && pictureWay.checked, free = freeKey(cfg), apart = bundle && vault.checked ? bundle.items.map(i => i.file) : files, large = pic ? files.find(f => f.size > 20971520) : google.radio.checked ? files.find(f => f.size > google.MOST) : tooLarge(send, apart, !free ? undefined : free.megabytes * 1024 * 1024), open = who.opens() === 'open'
     freeLife(free)
     for (const [id, on] of [['#via-google', google.canSend()], ['#via-transfer', cfg.token || free], ['#have-key', !cfg.token], ['#a-file', !secret], ['#file-look', !secret], ['#where-box', !secret], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open || free]]) $(id).classList.toggle('hidden', !on)
@@ -312,6 +316,8 @@ function giveBack(t) {
     const r = $('input[name=what][value=secret]'); if (!r.checked) { r.checked = true; r.dispatchEvent(new Event('change')) }
     el.secret.value = el.secret.value.trim() ? el.secret.value.replace(/\s*$/, '\n') + t : t; count(); draw(); toStage('secret'); el.secret.focus()
 }
+$('#add-file')?.addEventListener('click', () => $('#add-file-input').click())
+$('#add-file-input')?.addEventListener('change', async e => { const got = [...e.target.files]; e.target.value = ''; try { added ??= (await import('./with-files.js')).start($('#with-files'), () => { count(); draw() }); added.add(got) } catch (x) { failed(el.prog, x) } })          // the code comes with the first file (#844)
 $('#kept-back').addEventListener('click', () => { const t = kept; keep(''); giveBack(t) })
 /** Whom the text is for now: the person, when one is chosen. Changing the person changes it; going to everybody asks first. */
 function remember() {
@@ -333,7 +339,7 @@ $$('input[name=who]').forEach(r => r.addEventListener('change', () => { if (r.ch
 /** Start again: everything goes, and only the box is there. A text that was typed and not sent waits beside the box (Issues__Send #844). */
 function begin() {
     if (el.secret.value.trim() && el.result.classList.contains('hidden')) keep(kept ? kept + '\n' + el.secret.value : el.secret.value)
-    counted = false; writing = null; whoBack(); maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
+    counted = false; writing = null; added?.clear?.(); whoBack(); maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
     newBadges(); bundle = null; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
     el.secret.value = ''; startText.value = ''; count(); access.classList.add('hidden'); access.replaceChildren(); el.result.classList.add('hidden'); el.result.replaceChildren(); el.form.classList.remove('hidden'); status(el.prog, '')
     const r = $(`input[name=what][value=${job.what || 'file'}]`); r.checked = true; r.dispatchEvent(new Event('change')); toStage(job.what === 'secret' ? 'secret' : 'start'); fill(); draw()      // a page for one job starts where it started
@@ -393,10 +399,10 @@ $('#try-secret').addEventListener('click', toSecret)
 $('#try-google').addEventListener('click', () => { google.radio.checked = true; more.open = true; draw(); $('#google-sign-in').focus() })
 /** The count goes along while the person types. What is wrong is said once, and stays until it fits. */
 function count() {
-    const n = new TextEncoder().encode(el.secret.value).length, over = n - ROOM
-    el.count.textContent = `${number(n)} of ${number(ROOM)} bytes${over > 0 ? `: ${number(over)} too many` : ''}`
+    const room = both() ? added.room() : ROOM, n = new TextEncoder().encode(el.secret.value.normalize('NFC')).length, over = n - room          // with files, the words go in a zip and may be longer (#844)
+    el.count.textContent = `${number(n)} of ${number(room)} bytes${over > 0 ? `: ${number(over)} too many` : ''}`
     el.count.classList.toggle('error', over > 0)
-    const near = n > ROOM * 0.8; el.count.classList.toggle('hidden', !near); $('#secret-note').classList.toggle('hidden', !near)      // only near the limit (issue 385)
+    const near = n > room * 0.8; el.count.classList.toggle('hidden', !near); $('#secret-note').classList.toggle('hidden', !near)      // only near the limit (issue 385)
     if (over <= 0) { el.secretSays.textContent = ''; el.secret.removeAttribute('aria-invalid') }
     else if (el.secretSays.dataset.long !== 'yes' || !el.secretSays.textContent) {
         el.secretSays.replaceChildren('This is too long for a picture. Make it shorter, or ', job.what ? h('a', { href: '/send/' }, 'send it as a file') : 'send it as a file', '.')
@@ -443,7 +449,7 @@ el.form.addEventListener('submit', async e => {
     if (busy || el.go.disabled || !secretFits()) return
     if (globalThis.sendFirst?.pending) { try { await globalThis.sendFirst.keep(); Object.assign(cfg, settings(send)) } catch { /* sent without a persona, as before */ } }          // sending is a first act: the persona in memory is kept now (#843)
     if (!askFirstForWhom()) return                                                          // from one person to everybody: never without a question that names them (Issues__Send #844)
-    const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && start(to)
+    const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && !both() && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
     busy = true; begun = usedFree = false; draw(); newBadges(); let view = null
     el.result.classList.add('hidden')
@@ -459,7 +465,12 @@ el.form.addEventListener('submit', async e => {
         const how = await who.read()                                                        // who can open it, for lock.js
         const where = $('input[name=where]:checked').value
         const secret = what() === 'secret'
-        if (secret) { if (await makeSecret(how, gone) === false) return }
+        if (secret && both()) {          // words and files in one picture, for one person (#844): one zip, as a file for one person goes
+            view = watch(); const P = await import('./picture-file.js'), { file, inPicture } = await added.zip(el.secret.value, P.MOST), counts = { files: [...added.files()], bytes: file.size, kind: 'archive' }
+            if (inPicture) { over = await P.sent({ send, file, how, view, box: el.result, look: null, again: againRow() }); status(el.prog, ''); showIt(over.heading); counted853({ ...counts, way: 'picture' }) }
+            else { const next = handCode(), sent = await sendTransfer(file, how, view); await handOverFile(file, how, sent, await next) }
+        }
+        else if (secret) { if (await makeSecret(how, gone) === false) return }
         else {
             view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : handCode()          // most often it is here already: fileStage()
             if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading); counted853({ files: bundle ? bundle.items.map(i => i.file) : [file], bytes: file.size, way: 'picture', kind: bundle ? 'archive' : undefined }) }
@@ -549,7 +560,7 @@ async function noteIt(secret, how) {
 function secretFits() {
     if (what() !== 'secret') return true
     if (count() <= 0) {
-        if (el.secret.value.trim()) return true
+        if (el.secret.value.trim() || both()) return true
         el.secretSays.textContent = 'Type or paste your secret first.'
     }
     el.secret.setAttribute('aria-invalid', 'true'); el.secret.focus()

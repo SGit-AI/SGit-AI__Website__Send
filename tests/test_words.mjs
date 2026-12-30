@@ -6,7 +6,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { crc32, deflateRawSync } from 'node:zlib'
-import { start, end, visitor, go, WAIT } from './browser.mjs'
+import { start, end, visitor, go, WAIT, toSend, saved, give, picture } from './browser.mjs'
 
 const NAME = 'send-message-v1.txt', MOST = 16384
 /** A zip by hand, as test_viewers.mjs makes them: each file may lie about its name (inside), its size, its packing or its check. */
@@ -84,5 +84,25 @@ describe('words and files in one zip, for one person (#844)', () => {
         const alone = await viewOf(page, zip([{ name: NAME, data: 'only words' }]), true)
         assert.equal(alone.words, 'only words'); assert.deepEqual(alone.listed, [])
         assert.deepEqual(v.faults, [])
+    })
+
+    test('the whole way: words and two files for one person go as one picture, and the person whose key it is reads the words above the files', { timeout: 200000 }, async () => {
+        const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
+        const a = await visitor(), { page } = a; await toSend(page)
+        await page.evaluate(() => { const r = document.querySelector('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#more').open = true })
+        assert.ok(await page.isHidden('#with-files'), 'no files beside the words before a person is chosen')
+        await page.check('input[name=who][value=person]'); await page.fill('#their-key', theirs); await page.waitForSelector('#their-print', { timeout: WAIT })
+        await page.waitForSelector('#add-file', { timeout: WAIT }); const text = 'Olá! The made-up plan and the list, for you alone.\n' + 'x'.repeat(2000)
+        await page.fill('#secret-text', text); await page.setInputFiles('#add-file-input', [{ name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up plan') }, { name: 'list.txt', mimeType: 'text/plain', buffer: Buffer.from('one, two') }]); await page.waitForSelector('#added-files li:nth-child(2)', { timeout: WAIT })          // the code comes with the first file
+        assert.deepEqual(await page.locator('#added-files li span[translate]').allTextContents(), ['plan.txt', 'list.txt']); assert.ok(await page.isVisible('#with-files-says'))
+        assert.match(await page.innerText('#secret-count'), /of 16,384 bytes/, 'with files the words may be longer than a picture holds')
+        await page.click('#go'); await page.waitForSelector('#give-save', { state: 'attached', timeout: WAIT })
+        if (!await page.isVisible('#give-save')) await page.locator('.give-steps li', { has: page.locator('#give-save') }).locator('.step-title').click()
+        const pic = (await saved(page, () => page.click('#give-save'))).body
+        await go(owner, '/open/'); await owner.waitForLoadState('networkidle'); await give(owner, 'drop', picture(pic, 'for-you.png'), 'main'); await owner.waitForSelector('#zip-words-text', { timeout: WAIT })
+        assert.equal(await owner.textContent('#zip-words-text'), text); assert.deepEqual((await owner.locator('.zip-files button strong').allTextContents()).sort(), ['list.txt', 'plan.txt'])
+        assert.ok(await owner.isVisible('#signed-by'), 'the line about who it is from stands above, as for the files')
+        const w = await visitor(), stranger = w.page; await go(stranger, '/open/'); await stranger.waitForLoadState('networkidle'); await give(stranger, 'drop', picture(pic, 'for-you.png'), 'main'); await stranger.waitForSelector('#no-key', { timeout: WAIT }); assert.equal(await stranger.locator('#zip-words').count(), 0, 'nobody else reads it')
+        assert.deepEqual([...a.faults, ...b.faults, ...w.faults], [])
     })
 })

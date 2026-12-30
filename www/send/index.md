@@ -60,6 +60,8 @@ To send a file via the Send server, you need an access key.
 Your secret
  0 of 1,500 bytes
 
+Add a file
+
 It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.
 
     More choices
