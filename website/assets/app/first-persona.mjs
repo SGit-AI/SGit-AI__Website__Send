@@ -2,7 +2,7 @@
  *
  * Dinis, 29 Dec 2026: everybody has a persona with a key from the first visit, sees that it is there, and then chooses. cl-1.send.conductor's rule until
  * Dinis says otherwise: nothing is stored before the person acts. The first acts: changing the name, sending something, copying or sharing the key,
- * opening the page of the persona, "Keep it". Looking around stores nothing. nav.js loads this once the page is quiet, and only when mayOffer() is true.
+ * "Keep it" on the page of the persona (which shows it first, and keeps nothing for a look). Looking around stores nothing. nav.js loads this once the page is quiet, and only when mayOffer() is true.
  *
  * Until the first act the persona is in this page's memory only: the keys (persona-keys.mjs), a made-up name and nothing else. The bar shows a neutral
  * "Your persona" (form b), because a name kept nowhere would change from page to page. NAME_FOR_THE_TAB is form a, behind one switch that is off: then the
@@ -35,10 +35,9 @@ export async function nothingBefore(win = globalThis) {
 }
 
 let made = null, kept = false, line = null
-const pt = () => /^pt/.test(document.documentElement.lang)
+const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
     en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Change the name', close: 'Close' },
-    pt: { mark: 'Tu', line: 'Não precisas de conta. Uma chave tua está pronta para ti aqui. Fica guardada neste navegador quando a usares pela primeira vez.', kept: 'Isto és tu, neste navegador. A tua chave está guardada aqui, e em mais lado nenhum.', named: n => `Aqui és ${n}. A tua chave fica guardada neste navegador quando a usares pela primeira vez.`, change: 'Mudar o nome', close: 'Fechar' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
@@ -56,13 +55,13 @@ export async function offer({ loadApi } = {}) {
 }
 
 function show() {
-    const w = SAYS[pt() ? 'pt' : 'en'], bar = document.querySelector('a.nl.sign')
+    const w = SAYS.en, bar = document.querySelector('a.nl.sign')
     if (bar && !bar.hasAttribute('data-identity')) bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark
     if (line || !document.querySelector('nav.site')) return
     const p = document.createElement('p'), words = document.createElement('span'), change = document.createElement('a'), x = document.createElement('button')
     p.id = 'first-line'; p.className = 'first-line'; p.setAttribute('role', 'status')
     words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line
-    change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // opening the page of the persona is a first act: it keeps it there
+    change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // the page of the persona: it shows who one would be, and keeps it at a press there
     x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', hide)          // closed for this page; it stores nothing
     p.append(words, ' ', change, ' ', x); document.querySelector('nav.site').after(p); line = p
 }
@@ -88,7 +87,7 @@ export async function keep() {
             await K.myKeys.put({ fingerprint: key.fingerprint, privateKey: key.privateKey, publicText: now.publicText, created: new Date().toISOString(), backup: false, signingKey, signingPublic: now.signing.publicKey, name: now.name, card: b64(now.card) })
         } catch (e) { A.end(a.id); throw e }          // no persona without its key
         kept = true; made = null; try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
-        if (line) { const w = SAYS[pt() ? 'pt' : 'en']; line.querySelector('span').textContent = w.kept; line.querySelector('#first-change')?.remove() }          // now true: it is kept (cl-1.send.design's words)
+        if (line) { const w = SAYS.en; line.querySelector('span').textContent = w.kept; line.querySelector('#first-change')?.remove() }          // now true: it is kept (cl-1.send.design's words)
         if (globalThis.sendFirst) globalThis.sendFirst.pending = false
         globalThis.sendBar?.(a.name)
         return A.current()

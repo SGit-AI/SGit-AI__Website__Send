@@ -90,11 +90,26 @@ function looks(a, look = null) {
 }
 async function start() { return begin(box.querySelector('input[name=ends]:checked')?.value ?? 'never') }
 
-async function begin(ends) {
+/** #843: a browser with nothing of Send sees who it would be, before anything is kept. Nothing is stored until a press here: "Keep it", or a name typed
+ *  and kept. "I have one already" leads to the other ways. The name is made up in this page only, and the key is made at the press (cl-1.send.conductor). */
+async function preview() {
+    const name = (await import('./made-up-name.mjs')).madeUpName(), field = h('input', { id: 'preview-field', type: 'text', value: name, maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your name' })
+    const renaming = h('p', { class: 'row-actions hidden', id: 'preview-rename' }, field, ' ', button('Keep this name', () => begin('never', field.value.trim() || name), '', { id: 'preview-keep-name' }))
+    box.replaceChildren(h('div', { class: 'login-area', id: 'preview' },
+        h('h1', { id: 'this-is-you', tabindex: '-1' }, 'This is you, here'),
+        h('p', { class: 'persona-name', id: 'preview-name', translate: 'no' }, name),
+        h('p', { id: 'preview-says' }, 'You need no account. Nothing is kept yet: when you keep it, a key of your own is made here, and it stays in this browser.'),
+        h('p', { class: 'row-actions' }, button('Keep it', () => begin('never', name), 'big', { id: 'keep-it' }), button('Change the name', () => { renaming.classList.remove('hidden'); field.focus(); field.select() }, 'secondary', { id: 'preview-change' })),
+        renaming,
+        h('p', {}, h('a', { href: '#', id: 'preview-other', onclick: e => { e.preventDefault(); ways() } }, 'I have one already, or want another way'), ' · ', h('a', { href: at('/send/') }, 'I only want to send something'))))
+    box.querySelector('#this-is-you').focus()
+}
+
+async function begin(ends, given = '') {          // given: the name that the page showed before (#843)
     const b = box.querySelector('#start'); if (b) b.disabled = true
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }
-        const name = (await import('./made-up-name.mjs')).madeUpName(), a = startAccount(ends, { name }); looks(a)
+        const name = given || (await import('./made-up-name.mjs')).madeUpName(), a = startAccount(ends, { name }); looks(a)
         { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
         if (!old.files && !old.other && !old.contacts) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).flatMap((x, i, all) => i ? [i === all.length - 1 ? [' ', 'and', ' '] : ', ', x] : [x])
@@ -236,5 +251,5 @@ const gone = endedBefore(), swept = sweptBefore()
 const fresh = new URLSearchParams(location.search).get('new')          // "A new persona" (?new) or "Bring one in from a file" (?new=file) in the menu of the bar (#665): the ways in, also with a persona in this tab
 if (fresh !== null) { history.replaceState(null, '', location.pathname); ways(); const d = fresh === 'file' && box.querySelector('details[id="from-file"]'); if (d) { d.open = true; d.querySelector('summary')?.focus() } }
 else if (current()) await area()
-else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await begin('never')          // opening the page of the persona is a first act: a browser with nothing of Send gets its persona here at once (#843)
+else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await preview()          // opening the page of the persona is a first act: a browser with nothing of Send gets its persona here at once (#843)
 else ways(swept === 'gone' ? 'This tab\'s persona was removed in another page of it, so this page stopped. What was made in it is gone.' : swept ? 'This tab\'s persona was removed after 14 days unused. What was made in it is gone.' : gone ? `A persona of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

@@ -40,10 +40,12 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual(v.faults, [])
     })
 
-    test('opening the page of the persona is a first act: /login/ keeps one at once; and a browser with things from before gets none by itself', async () => {
+    test('the page of the persona shows who one would be and keeps it at the first press, with that name; a browser with things from before gets none by itself', async () => {
         const v = await visitor(); await asTest(v); const { page } = v
-        await go(page, '/login/'); await page.waitForSelector('#mine', { timeout: WAIT })
-        assert.equal((await stored(page)).accounts.length, 1)
+        await go(page, '/login/'); await page.waitForSelector('#preview', { timeout: WAIT }); const name = await page.innerText('#preview-name')
+        assert.deepEqual((await stored(page)).accounts, [], 'looking at the page of the persona keeps nothing'); assert.deepEqual((await stored(page)).dbs, [])
+        await page.click('#keep-it'); await page.waitForSelector('#mine', { timeout: WAIT })
+        const s = await stored(page); assert.equal(s.accounts.length, 1); assert.equal(s.accounts[0].name, name, 'the name it showed')
         const w = await visitor(); await asTest(w); await w.context.addInitScript(() => { if (!localStorage.getItem('send.sgit.ai.keyring.v1')) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ entries: [{ kind: 'send-transfer' }] })) })
         await go(w.page, '/'); await w.page.waitForTimeout(4000); assert.equal(await w.page.locator('#first-line').count(), 0)
         await go(w.page, '/login/'); await w.page.waitForSelector('#start', { timeout: WAIT }); assert.deepEqual((await stored(w.page)).accounts, [], 'it asks, as before')
