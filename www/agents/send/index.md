@@ -2,7 +2,7 @@
 
 > send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.
 
-*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.69 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,10 +14,10 @@ It needs git, and Node 20.19 or newer, or 22.7 or newer. It needs no packages an
 
 ## Get the code, once
 
-The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.69:
+The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.70:
 
 ```
-git clone --depth 1 --branch v0.2.69 \
+git clone --depth 1 --branch v0.2.70 \
     --filter=blob:none --sparse \
     https://github.com/SGit-AI/SGit-AI__Website__Send \
     send-site
@@ -46,7 +46,7 @@ It has to say exactly these four lines, for `app`, `secret`, `api` and `test-age
 a3669e4777ba71cb2a893d26adcb7c3e5d05502c
 bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
 f265c4016933457bd8bb570a0339884121a6a4ec
-2b76f66e907720812b0a7c71712890fada666b9d
+b7817cef4bd6286291ed51b66d75bd0faaeca610
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/passphrase/> · send.sgit.ai v0.2.69*
+*<https://send.sgit.ai/pt/tools/passphrase/> · send.sgit.ai v0.2.70*
 
 # Fazer palavras secretas: palavras ao acaso que consegues decorar, send.sgit.ai
 

@@ -2,7 +2,7 @@
 
 > Paste one picture into ChatGPT or Claude, and it says what it will do, and what it could do there and leaves closed. Four steps, with real screens.
 
-*Source: <https://send.sgit.ai/use/chat-licence/> · send.sgit.ai v0.2.69 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/chat-licence/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

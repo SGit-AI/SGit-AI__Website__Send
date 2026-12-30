@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/several-files/> · send.sgit.ai v0.2.69*
+*<https://send.sgit.ai/pt/use-cases/several-files/> · send.sgit.ai v0.2.70*
 
 # Enviar vários ficheiros ou uma pasta num só zip, send.sgit.ai
 

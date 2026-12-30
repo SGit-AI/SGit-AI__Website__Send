@@ -27,6 +27,33 @@ describe('Ask Send: the lists', () => {
         for (const [p, x] of Object.entries(PAGES)) { for (const l of LANGS) assert.ok(x[l] && existsSync(file(p, l)), `${p} ${l}`); assert.equal(!!x.closed, CLOSED.includes(p.slice(1, -1)) || CLOSED.some(c => c && p.startsWith(`/${c}/`) && !KINDS[p.slice(1, -1)]), p) }
     })
     test('every place that can be shown is on its page', () => { for (const [p, all] of Object.entries(PLACES)) for (const [k, x] of Object.entries(all)) for (const l of LANGS) { assert.ok(x[l], k); assert.ok(raw(file(p, l)).includes(`id="${x.at.slice(1)}"`), `${x.at} on ${address(p, l)}`) } })
+    test('the 19 reading pages offer their own three questions in order, without a Home fallback (#983)', () => {
+        const choices = {
+            '/learn/start/': ['you-read', 'as-file', 'persona'],
+            '/learn/vaults-and-keys/': ['where-file', 'cleared', 'key-safe'],
+            '/learn/letters/': ['safe-to-open', 'not-signed', 'as-file'],
+            '/learn/what-a-letter-proves/': ['numbers-differ', 'not-signed', 'key-safe'],
+            '/learn/qr-codes/': ['safe-to-open', 'does-not-open', 'as-file'],
+            '/answers/can-google-read-my-drive/': ['where-file', 'how-large', 'why-google'],
+            '/answers/password-on-whatsapp/': ['you-read', 'take-back', 'as-file'],
+            '/answers/photo-location/': ['you-read', 'photo-place', 'as-file'],
+            '/answers/photos-without-losing-quality/': ['how-large', 'photo-place', 'as-file'],
+            '/answers/send-an-api-key/': ['take-back', 'opened-yet', 'my-agent'],
+            '/use/': ['where-file', 'price', 'my-agent'],
+            '/use/agents/': ['safe-to-open', 'key-safe', 'my-agent'],
+            '/use/phone/': ['does-not-open', 'other-device', 'as-file'],
+            '/use/chat-licence/': ['safe-to-open', 'price', 'my-agent'],
+            '/use-cases/': ['price', 'how-large', 'password'],
+            '/for/': ['you-read', 'where-file', 'price'],
+            '/for/ai-agents/': ['opened-yet', 'key-safe', 'my-agent'],
+            '/for/handing-over-logins/': ['take-back', 'password', 'opened-yet'],
+            '/for/msps/': ['take-back', 'where-file', 'opened-yet'],
+        }
+        for (const [page, ids] of Object.entries(choices)) {
+            assert.deepEqual(offered(page).map(a => a.id), ids, page)
+            assert.deepEqual(ANSWERS.filter(a => a.on.includes(page)).map(a => a.id), ids, page)
+        }
+    })
     test('three questions for each page, its own first', () => { for (const p of Object.keys(PAGES).filter(p => !PAGES[p].closed)) assert.equal(offered(p).length, 3, p); assert.ok(offered('/sent/').every((a, i) => i > 2 || a.on.includes('/sent/') || a.on.includes('/'))); assert.notDeepEqual(offered('/sent/').map(a => a.id), offered('/send/').map(a => a.id)) })
 })
 describe('Ask Send: who may do what', () => {
@@ -62,7 +89,7 @@ describe('Ask Send: who may do what', () => {
     const built = { panel: PANEL, page: raw(path.join(own, 'ask/page.mjs')), tools: TOOLS }, HOLDS = Object.keys(PAGES).filter(p => PAGES[p].holds)
     test('the pages where a key, a passphrase or backup words can be typed are marked, and no others', () => { assert.deepEqual(HOLDS, Object.keys(PAGES).filter(p => !PAGES[p].closed && asksForOne(p))); for (const p of ['/keys/', '/settings/']) assert.ok(HOLDS.includes(p), p) })
     test('Ask Send with a model may stand on the pages that security has read for it, one by one, and only there may a page frame it', () => {
-        const may = Object.keys(PAGES).filter(mayAsk); assert.deepEqual(may, ['/', '/send/', '/sent/', '/open/', '/vaults/', '/learn/', '/learn/security/', '/learn/problems/', '/learn/google-drive/', '/use/pricing/', '/use/credit/', '/use/with-your-agent/', '/answers/', '/about/privacy/'], 'a page that is new here first goes to cl-1.security.semgrep: never: true until then'); assert.ok(!mayAsk('/nowhere/') && !mayAsk('constructor') && !mayAsk('/contacts/'))
+        const may = Object.keys(PAGES).filter(mayAsk); assert.deepEqual(may, ['/', '/send/', '/sent/', '/open/', '/vaults/', '/learn/', '/learn/security/', '/learn/problems/', '/learn/google-drive/', '/use/pricing/', '/use/credit/', '/use/with-your-agent/', '/answers/', '/about/privacy/', '/learn/start/', '/learn/what-a-letter-proves/', '/learn/qr-codes/', '/learn/vaults-and-keys/', '/use-cases/', '/use/', '/use/agents/', '/use/phone/', '/use/chat-licence/', '/for/', '/for/handing-over-logins/', '/for/ai-agents/', '/answers/password-on-whatsapp/', '/answers/photos-without-losing-quality/', '/answers/can-google-read-my-drive/', '/answers/send-an-api-key/', '/answers/photo-location/'], 'a page that is new here first goes to cl-1.security.semgrep: never: true until then'); assert.ok(!mayAsk('/nowhere/') && !mayAsk('constructor') && !mayAsk('/contacts/'))
         const holds = readdirSync(WWW, { recursive: true }).filter(f => f.endsWith('.html') && raw(path.join(WWW, f)).includes('https://ask.send.sgit.ai')).map(f => `/${f.replace(/index\.html$/, '')}`).sort(); const drawer = [...new Set(Object.keys(PAGES).flatMap(p => LANGS.map(l => address(p, l))))].filter(p => raw(path.join(WWW, p, 'index.html')).includes('/ask/panel.htm')); assert.ok(holds.length >= 9); assert.deepEqual(holds, drawer.filter(p => may.some(m => LANGS.some(l => address(m, l) === p))).sort())
     })
     test('a model may ask for three things that read, and for nothing that acts', () => { assert.deepEqual(MODEL.map(t => [t.name, t.kind]), [['docs.search', 'read'], ['docs.page', 'read'], ['page.look', 'read']]); const at = { page: '/send/', tools: MODEL }; for (const [name, input] of [['page.go', { page: '/sent/' }], ['page.show', { place: 'choose-a-file' }], ['debug.read', {}], ['docs.page', { page: 'https://example.com/' }], ['docs.page', { page: '/secret/' }], ['docs.page', { page: '//example.com/' }]]) assert.ok(may({ name, input }, at).no, name); assert.ok(may({ name: 'docs.page', input: { page: '/learn/' } }, at).tool); assert.equal(may({ name: 'docs.page', input: { page: '/learn/' } }, { page: '/send/' }).no, 'unknown', 'the panel without a model does not have it') })

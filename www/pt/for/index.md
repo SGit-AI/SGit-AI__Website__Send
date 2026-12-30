@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/> · send.sgit.ai v0.2.69*
+*<https://send.sgit.ai/pt/for/> · send.sgit.ai v0.2.70*
 
 # Para quem é, send.sgit.ai
 
