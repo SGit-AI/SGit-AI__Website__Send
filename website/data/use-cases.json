@@ -245,7 +245,7 @@
     "description": "Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.",
     "h1": "Send a film",
     "lead": "Your browser encrypts the film. The other person opens it on our page, and it plays there.",
-    "free": "Free. For the Google Drive way you sign in with Google.",
+    "free": "Free* For the Google Drive way you sign in with Google.",
     "product": "file",
     "box": "Choose the film",
     "sizes": [
@@ -341,7 +341,7 @@
     "description": "Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.",
     "h1": "Send a set of pictures",
     "lead": "Choose many photos, or a folder. The other person opens them on our page, as a gallery.",
-    "free": "Free. For the Google Drive way you sign in with Google.",
+    "free": "Free* For the Google Drive way you sign in with Google.",
     "product": "file",
     "box": "Choose the photos",
     "sizes": [
@@ -437,7 +437,7 @@
     "description": "Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.",
     "h1": "Send something to read",
     "lead": "Your browser encrypts the file. The other person can read text and Markdown here. They save PDF and Word files to open on their device.",
-    "free": "Free. For the Google Drive way you sign in with Google.",
+    "free": "Free* For the Google Drive way you sign in with Google.",
     "product": "file",
     "box": "Choose the file",
     "sizes": [
@@ -528,7 +528,7 @@
     "description": "Encrypt a file in your browser with somebody's public key. Only they can open it. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB.",
     "h1": "Send a file that only one person can open",
     "lead": "Your browser encrypts the file with their public key. Only they can open it: not the chat, and not us.",
-    "free": "Free in a picture or in your own Google Drive. Through our server you need an access key.",
+    "free": "Free* in a picture or in your own Google Drive. Through our server you need an access key.",
     "product": "file",
     "who": "person",
     "box": "Choose the file",
@@ -575,7 +575,7 @@
     "description": "Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with two pictures or with their own key.",
     "h1": "Send the result of a security test",
     "lead": "Your browser encrypts the report before it leaves your computer. Your client opens it with two pictures that you send in two different chats, or with their own key.",
-    "free": "Free in a picture or in your own Google Drive. Through our server you need an access key.",
+    "free": "Free* in a picture or in your own Google Drive. Through our server you need an access key.",
     "product": "file",
     "who": "pair",
     "box": "Choose the report",
@@ -627,7 +627,7 @@
     "description": "Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.",
     "h1": "Send several files together",
     "lead": "Select the files together or drop a folder here. Your browser makes one zip.",
-    "free": "Free. Anyone with the picture can open it by default.",
+    "free": "Free* Anyone with the picture can open it by default.",
     "product": "file",
     "box": "Choose files or a folder",
     "sizes": [

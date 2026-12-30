@@ -426,7 +426,9 @@ function feed(soon) { if (!finding && live && what() === 'secret' && !el.form.cl
 if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
 let taken = false          // did the picture that stands there leave this page, copied, shared, saved or dragged?
-const out = () => { taken = true; if (!counted) { counted = true; tally('secret.made') } }
+const out = () => { taken = true; if (!counted) { counted = true; tally('secret.made'); used('secret') } }
+/** The number at the top (#82). */
+const used = kind => { import('./credit.mjs').then(m => m.note(kind)).catch(() => {}) }
 /** What starts in the press itself, because some browsers only allow it there. The picture may still be on its way: then a promise goes in. */
 function start(way) {
     const card = live?.now() ? Promise.resolve(live.now()) : wake().then(l => l.ready()), file = live?.now()?.file; card.catch(() => {})
@@ -462,7 +464,7 @@ el.form.addEventListener('submit', async e => {
         if (secret) { if (await makeSecret(how, gone) === false) return }
         else {
             view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : handCode()          // most often it is here already: fileStage()
-            if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading); counted853({ files: bundle ? bundle.items.map(i => i.file) : [file], bytes: file.size, way: 'picture', kind: bundle ? 'archive' : undefined }) }
+            if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading); counted853({ files: bundle ? bundle.items.map(i => i.file) : [file], bytes: file.size, way: 'picture', kind: bundle ? 'archive' : undefined }); used('file') }
             else if (where === 'vault') await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })), view)
             else { const sent = await (where === 'google' ? google.send(file, how, view) : sendTransfer(file, how, view)); await handOverFile(file, how, sent, await next) }
         }

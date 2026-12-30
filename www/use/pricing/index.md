@@ -2,19 +2,19 @@
 
 > Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Prices
 
 - **Opening is free.** You need no account and no access key.
-- **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
-- **Sending a file inside a picture is free,** up to 20 MB: no account, no server.
-- **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
+- **Sending a secret is [free*](/use/credit/),** in [a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
+- **Sending a file inside a picture is [free*](/use/credit/),** up to 20 MB: no account, no server.
+- **Sending a file through your own Google Drive is [free*](/use/credit/),** up to 100 MB: no access key.
 - **Sending a file under 4 MB through our server needs an access key.**
 
-<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Send something now, free</a></p>
+<p class="row-actions"><a class="btn" id="next-step" href="/send/" data-next>Send something, free*</a></p>
 
 ## How to get an access key {#get-a-key}
 
@@ -23,6 +23,10 @@
 We make each access key by hand, so it does not come at once. Do not tell us what is in your file. When you have your access key, put it in [Settings](/settings/). It can come as a picture: then choose the picture there, or on [Send](/send/).
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
+
+## Free* {#free}
+
+Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
 
 ## Without us {#today}
 
