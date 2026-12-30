@@ -16,6 +16,7 @@
     {
       "version": "v0.2.54",
       "date": "2026-12-30",
+      "released": "2026-12-30T00:24Z",
       "kind": "fix",
       "title": "A debrief on one page, and plainer words on who can read what",
       "notes": "A debrief opens as one page: the slides beside what is asked, one list with the blocked things first, and the files folded away; press Ask on any line (issue 857). A debrief that came as a photo says that its files are gone, and to ask for it again as a file (issue 857). Both pages that make a password say who can read the picture or the file (issue 821). Your first five minutes says who can open a file before the picture is made (issue 749). The preview of /send/ names the two pictures for a file (issue 224). On a phone, sharing the first of two pictures leads to the second one (issue 881). A contact whose key was never compared says so in the line of Send to them (issue 844). The page about security says to send a new key to one's contacts after a persona was taken out of Google Drive (issue 866). A debrief that uses our name with a key that is not ours says so in a warning at the top (issue 857). On an iPad and an iPhone, the window of Google opens at the first press on the page of a persona in Google Drive (issue 866)."
