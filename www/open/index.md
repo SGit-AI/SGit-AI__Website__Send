@@ -57,7 +57,7 @@ Nothing in a file can run as a program here: this page allows only its own scrip
 
 - Text is shown as plain letters. HTML and SVG are shown as text too.
 
-- Markdown is shown as a simple page, with the real address beside each link.
+- Markdown is shown as a simple page, with the real site name beside each link.
 
 - A zip is shown as a list, and each file in it by these same rules.
 

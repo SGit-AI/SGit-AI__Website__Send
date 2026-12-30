@@ -21,7 +21,7 @@
  "It may look like one of these": "Pode ser parecida com uma destas",
  "It opens in your browser. We cannot read it. Open our pictures only at https://send.sgit.ai/": "Abre no teu navegador. Nós não o conseguimos ler. Abre as nossas imagens só em https://send.sgit.ai/",
  "Make a greeting card and send it": "Fazer um cartão de felicitações e enviá-lo",
- "Markdown is shown as a simple page, with the real address beside each link.": "O Markdown aparece como uma página simples, com o endereço verdadeiro ao lado de cada link.",
+ "Markdown is shown as a simple page, with the real site name beside each link.": "O Markdown aparece como uma página simples, com o nome verdadeiro do site ao lado de cada link.",
  "No. It says who made the file, and that nobody changed it since. It does not say that the file is harmless.": "Não. Diz quem fez o ficheiro, e que ninguém o alterou desde então. Não diz que o ficheiro é inofensivo.",
  "Nothing in a file can run as a program here: this page allows only its own scripts. It looks at the first bytes of a file to see what it is, never at its name, and shows only a few kinds:": "Nada num ficheiro pode correr aqui como um programa: esta página só permite o seu próprio código. Vê o que um ficheiro é pelos seus primeiros bytes, nunca pelo nome, e só mostra alguns tipos:",
  "Nothing to open?": "Nada para abrir?",
