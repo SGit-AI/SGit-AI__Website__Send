@@ -12,7 +12,7 @@
 import { madeUpName } from './made-up-name.mjs'
 
 export const NAME_FOR_THE_TAB = false
-export const DECLINED = 'send.sgit.ai.first.no', TEST = 'send.sgit.ai.first.test', TAB_NAME = 'send.sgit.ai.first.name', LOCK = 'send.sgit.ai.first-persona'
+export const DECLINED = 'send.sgit.ai.first.no', TEST = 'send.sgit.ai.first.test', TAB_NAME = 'send.sgit.ai.first.name', CLOSED = 'send.sgit.ai.first.closed', LOCK = 'send.sgit.ai.first-persona'
 const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', RING = 'send.sgit.ai.keyring.v1'
 const NOT_HERE = /^\/(?:[a-z]{2}\/)?(?:login|open|secret)\//          // /login/ makes its own at once; /open/ and /secret/ read keys first (security)
 
@@ -74,12 +74,13 @@ function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
     if (bar && !bar.hasAttribute('data-identity')) bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark
     if (line || !document.querySelector('nav.site')) return
+    try { if (sessionStorage.getItem(CLOSED)) return } catch { /* then it shows */ }
     const p = document.createElement('p'), words = document.createElement('span'), change = document.createElement('a'), x = document.createElement('button')
     p.id = 'first-line'; p.className = 'first-line'; p.setAttribute('role', 'status')
     words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line
     change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // the page of the persona: it shows who one would be, and keeps it at a press there
-    x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', hide)          // closed for this page; it stores nothing
-    p.append(words, ' ', change, ' ', x); if (matchMedia('(max-width: 760px)').matches) document.body.append(p); else document.querySelector('nav.site').after(p); line = p          // on a phone at the lower edge of the window, which nothing inside of the header can reach (site.css)
+    x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', () => { hide(); try { sessionStorage.setItem(CLOSED, '1') } catch { /* then for this page */ } })          // closed in this tab: it does not come back on the next page. A 1, and nothing of the persona
+    p.append(words, ' ', change, ' ', x); document.body.append(p); line = p          // at the lower edge of the window: below the bar it lay over the first words of the page
 }
 function hide() { line?.remove(); line = null }
 

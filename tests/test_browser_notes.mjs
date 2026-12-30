@@ -107,6 +107,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and
         ['sessionStorage', 'send.sgit.ai.acct.swept', 'Notice that a temporary persona was removed'],
         ['localStorage', 'send.sgit.ai.api-base', 'Alternative source for the Send API'],
         ['localStorage', 'send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
+        ['sessionStorage', 'send.sgit.ai.first.closed', 'The line about your key was closed in this tab'],
         ['sessionStorage', 'send.sgit.ai.contact', 'Contact chosen for the next send'],
         ['sessionStorage', 'send.sgit.ai.for', 'Public key chosen for the next send'],
         ['sessionStorage', 'send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
