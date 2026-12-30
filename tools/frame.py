@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""frame.py (Issues__Send #941): the bar, the foot and their colours of send.sgit.ai, as a small folder that the other sites of Send take at their
+own build, so that a skill, a demo or a tool looks like a part of Send. Nothing is loaded from send.sgit.ai when somebody reads such a site.
+
+tools/build.py calls write() on every build, after the pages are written, so the folder comes from the same pages and the same styles as this site
+(cl-1.send.design's drawing: issues/send-941/work/cl-1.send.design/ in Issues__Send). It writes, in www/frame/:
+
+  <version>/bar.en.inc, bar.pt.inc   the header of a page of Send, every link absolute, without what needs Send's own storage (the user area, the
+                                       number of the honesty box) and without Send's version; "Open Send" where the user area was; and three marks
+                                       that frame-put.mjs fills for each site: <!--send:made--> (a demo says that all in it is made up),
+                                       <!--send:lang--> (the switch, only on a site in both languages) and <!--send:site--> (the line under the bar)
+  <version>/foot.en.inc, foot.pt.inc the columns of the foot and its last line, absolute links, without what this site counts
+  <version>/frame.css                  only the rules of the bar, the foot, the colours and the focus (class names of a site would collide with
+                                       .row, .card, .btn: cl-1.send.ambassador), and the two themes following the device
+  <version>/menu.js                    the menu alone (tools/frame/menu.js): it loads nothing, stores nothing and knows no persona
+  <version>/frame-put.mjs              the one command for the other site (tools/frame/frame-put.mjs)
+  <version>/manifest.json              { version, files: { name: sha256 }, hash }: a site pins the version and the hash, and frame-put.mjs refuses what does not match
+  latest.json                          { version, hash, at }: only says that something newer is there
+
+A version that is out never changes (cl-1.send.conductor): website/frames/<version>/ holds each one that was released (python3 tools/frame.py
+--freeze, at a release), and write() puts those into www/frame/ as they are. If the frame of the current version differs from a frozen copy of
+the same version, the build fails: the version has to move first."""
+import hashlib
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HOST = 'https://send.sgit.ai'
+SOURCE = ROOT / 'tools' / 'frame'          # menu.js, frame-put.mjs and frame-own.css (cl-1.send.design's rules of the line under the bar)
+FROZEN = ROOT / 'website' / 'frames'
+GO = {'en': 'Open Send', 'pt': 'Abrir o Send'}          # cl-1.send.design's words
+FILES = ('bar.en.inc', 'bar.pt.inc', 'foot.en.inc', 'foot.pt.inc', 'frame.css', 'menu.js', 'frame-put.mjs')
+
+# The parts of site.css that the frame takes: a rule goes along only when each of its selectors names one of these.
+BAR = re.compile(r'\.sg-header|nav\.site|\.nav-items|\.nav-toggle|\.sg-logo|\.sg-lang|\.sg-footer|\.sg-foot|\.sg-skip')
+ALSO = {':root'}          # its tokens only: the rules for every element (*, a, body) are the site's own, and stand below for the frame alone
+
+
+def items(css):
+    """The top-level parts of a style sheet, without comments: (prelude, body, nested), where nested is True for an @-block whose body is rules."""
+    css, out, i = re.sub(r'/\*.*?\*/', '', css, flags=re.S), [], 0
+    while True:
+        start = css.find('{', i)
+        if start < 0: return out
+        prelude, depth, j = css[i:start].strip(), 1, start + 1
+        while depth:
+            depth += {'{': 1, '}': -1}.get(css[j], 0); j += 1
+        body = css[start + 1:j - 1]
+        out.append((prelude, body, prelude.startswith('@') and '{' in body)); i = j
+
+
+def wanted(prelude):
+    parts = [p.strip() for p in prelude.split(',')]
+    return all(BAR.search(p) or p in ALSO for p in parts) and not re.search(r'\.cr\b|\.ni-you|\.sign\b|\.ni-theme|data-persona|\.product|\.sg-badge', prelude)
+
+
+def cut(css):
+    """Only the rules of the bar and the foot, with the @media and @container blocks around them."""
+    out = []
+    for prelude, body, nested in items(css):
+        if nested:
+            inner = cut(body)
+            if inner: out.append(f'{prelude} {{\n{inner}\n}}')
+        elif not prelude.startswith('@') and wanted(prelude):
+            out.append(f'{prelude} {{ {" ".join(body.split())} }}')
+    return '\n'.join(out)
+
+
+def themes(css):
+    """The day and the night of themes.css, following the device: day on :root, night inside prefers-color-scheme: dark. No switch (cl-1.send.design)."""
+    got = {}
+    for prelude, body, _ in items(css):
+        m = re.fullmatch(r'(?::root,\s*)?html\[data-theme="(day|night)"\]', prelude)
+        if m: got[m[1]] = ' '.join(body.split())
+    if set(got) != {'day', 'night'}: raise SystemExit('frame.py: themes.css has no plain day and night block')
+    return f':root {{ {got["day"]} }}\n@media (prefers-color-scheme: dark) {{ :root {{ {got["night"]} }} }}'
+
+
+def absolute(part):
+    return re.sub(r'(href|src)="/(?!/)', rf'\1="{HOST}/', part)
+
+
+def block(text, start, end):
+    i = text.index(start); return text[i:text.index(end, i) + len(end)]
+
+
+def enclosing_div(text, at):
+    """The whole <div> that starts at `at`, with the divs inside it."""
+    depth, i = 0, at
+    for m in re.finditer(r'<div\b|</div>', text[at:]):
+        depth += 1 if m[0] == '<div' else -1
+        if not depth: return text[at:at + m.end()]
+    raise SystemExit('frame.py: a div of the bar is not closed')
+
+
+def bar(page, lang):
+    head = block(page, '<header class="sg-header">', '</header>')
+    you = head.index('<div class="ni ni-has ni-you">'); head = head.replace(enclosing_div(head, you), f'<div class="ni ni-go"><a class="nl go-send" href="/send/">{html.escape(GO[lang])}</a></div>')
+    switch = head.index('<div class="sg-lang"'); head = head.replace(enclosing_div(head, switch), '<!--send:lang-->')
+    head = re.sub(r'<a class="sg-badge ver"[^>]*>.*?</a>', '', head, flags=re.S)          # Send's version: these sites have their own
+    head = re.sub(r'<a class="cr"[^>]*>.*?</a>\n?', '', head, flags=re.S)                 # the number of the honesty box needs Send's storage
+    head = re.sub(r'(class="(?:nl|sl)) here"', r'\1"', head)                               # frame-put.mjs marks the place of each site
+    head = head.replace('<header class="sg-header">', '<header class="sg-header">\n<!--send:made-->', 1).replace('</nav>\n</header>', '</nav>\n<!--send:site-->\n</header>', 1)
+    if '<!--send:site-->' not in head: raise SystemExit('frame.py: the bar does not end in </nav></header>')
+    return absolute(head) + '\n'
+
+
+def foot(page):
+    f = block(page, '<footer class="sg-footer">', '</footer>')
+    f = re.sub(r'<p class="counts">.*?</p>\n?', '', f, flags=re.S)                         # what Send counts: each site says its own
+    f = re.sub(r'<p>(?:(?!</p>).)*This page as markdown(?:(?!</p>).)*</p>\n?', '', f, flags=re.S)          # the twin of a page of Send
+    return absolute(f) + '\n'
+
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+
+
+def make(www, version):
+    """The files of the frame of this build, as {name: bytes}."""
+    en, pt = (www / 'tools' / 'index.html').read_text(encoding='utf-8'), (www / 'pt' / 'tools' / 'index.html').read_text(encoding='utf-8')          # a page of both languages with the whole bar
+    assets = ROOT / 'website' / 'assets'
+    css = ('/* frame.css (Issues__Send #941): the bar, the foot and the colours of send.sgit.ai ' + version + ', cut from site.css and themes.css by tools/frame.py. Do not edit: take a newer frame. */\n'
+           + themes((assets / 'themes.css').read_text(encoding='utf-8')) + '\n' + cut((assets / 'site.css').read_text(encoding='utf-8')) + '\n'
+           + '.sg-header, .sg-footer, .at-made, .at-site { font-family: var(--sg-font); line-height: 1.6; }\n'
+           + ':is(.sg-header, .sg-footer) *, .at-made { box-sizing: border-box; }\n'
+           + ':is(.sg-footer, .at-site) a { color: var(--sg-accent); text-decoration-thickness: 1px; text-underline-offset: 2px; } :is(.sg-footer, .at-site) a:hover { color: var(--sg-accent-hover); }\n'
+           + ':is(.sg-header, .sg-footer, .at-site) :focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }\n' + (SOURCE / 'frame-own.css').read_text(encoding='utf-8'))
+    return {'bar.en.inc': bar(en, 'en').encode(), 'bar.pt.inc': bar(pt, 'pt').encode(), 'foot.en.inc': foot(en).encode(), 'foot.pt.inc': foot(pt).encode(),
+            'frame.css': css.encode(), 'menu.js': (SOURCE / 'menu.js').read_bytes(), 'frame-put.mjs': (SOURCE / 'frame-put.mjs').read_bytes()}
+
+
+def manifest(version, files):
+    sums = {n: sha(b) for n, b in sorted(files.items())}
+    return {'version': version, 'files': sums, 'hash': sha(''.join(f'{n} {s}\n' for n, s in sums.items()).encode())}
+
+
+def write(www):
+    version = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))['version']
+    files, out = make(www, version), www / 'frame'
+    for old in sorted(FROZEN.iterdir()) if FROZEN.exists() else []:
+        shutil.copytree(old, out / old.name)
+    here = out / version
+    if here.exists():          # released already: what this build makes has to be the same, byte for byte
+        if json.loads((here / 'manifest.json').read_text(encoding='utf-8')) != manifest(version, files):
+            raise SystemExit(f'frame.py: the frame of {version} was released and is different now. Move the version before the frame changes.')
+    else:
+        here.mkdir(parents=True)
+        for n, b in files.items(): (here / n).write_bytes(b)
+        (here / 'manifest.json').write_text(json.dumps(manifest(version, files), indent=1) + '\n', encoding='utf-8')
+    m = json.loads((here / 'manifest.json').read_text(encoding='utf-8'))
+    (out / 'latest.json').write_text(json.dumps({'version': version, 'hash': m['hash'], 'at': f'{HOST}/frame/{version}/'}, indent=1) + '\n', encoding='utf-8')
+    shutil.copyfile(SOURCE / 'frame-put.mjs', out / 'frame-put.mjs')          # the newest command, beside latest.json
+    return version
+
+
+def freeze():
+    """At a release: the frame of this version, as www/ has it, is kept in website/frames/ for good."""
+    www = ROOT / 'www'; version = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))['version']
+    to = FROZEN / version
+    if to.exists(): sys.exit(f'{version} is frozen already')
+    shutil.copytree(www / 'frame' / version, to); print(f'frozen: website/frames/{version}/')
+
+
+if __name__ == '__main__':
+    if '--freeze' in sys.argv: freeze()
+    else: print(__doc__)
