@@ -28,7 +28,7 @@ O que queres fazer?
 
 - [**Gravar um vídeo** O teu ecrã, a câmara e o som, num site à parte. Testado só no Chromium](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
-- [**Comentar um ecrã em voz alta** Ficas com as imagens e com o que disseste sobre cada uma, num site próprio. Experimentado só no Chromium](https://narrated-review.tool.sovereignweb.site/v0.1.0/)
+- [**Comentar um ecrã em voz alta** Ficas com as imagens e com o que disseste sobre cada uma, num site próprio. Experimentado só no Chromium](https://narrated-review.tool.sovereignweb.site/v0.1.1/)
 
 ## Tudo feito no teu navegador. Nada do que escreves ou fazes é enviado, nada fica guardado, e não há anúncios.
 

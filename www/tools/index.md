@@ -28,7 +28,7 @@ What do you want to do?
 
 - [**Record a video** Your screen, camera and sound, on a site of its own. Tried in Chromium only](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
-- [**Talk through a screen** Get the pictures, with what you said about each, on a site of its own. Tried in Chromium only](https://narrated-review.tool.sovereignweb.site/v0.1.0/)
+- [**Talk through a screen** Get the pictures, with what you said about each, on a site of its own. Tried in Chromium only](https://narrated-review.tool.sovereignweb.site/v0.1.1/)
 
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
 
