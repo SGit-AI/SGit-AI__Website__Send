@@ -47,9 +47,12 @@ export function handOn(place, { name = 'send-secret.png', back = () => {} } = {}
         if (forOne) await (looked ??= fillContacts())
         feed()
     })
+    let bound = null
+    const persona = () => bound ??= import('../app/api.js').then(async api => { await api.rebind(); try { return api.accountNow() } catch { return null } }).catch(() => null)
     async function fillContacts() {
         contact.replaceChildren(h('option', { value: '' }, 'Choose a contact'))
-        const kept = (await indexedDB.databases?.().catch(() => []))?.some(d => d.name === 'send.sgit.ai.keys')          // a browser with no contacts gets no place made for them here: the tools keep nothing
+        const a = await persona(), store = a ? a.keys : 'send.sgit.ai.keys'          // the persona that is current, or what was kept before personas
+        const kept = !store || (await indexedDB.databases?.().catch(() => []))?.some(d => d.name === store)          // a browser with no contacts gets no place made for them here: the tools keep nothing (a tab's persona keeps them in memory)
         const all = kept ? await import('../app/keystore.js').then(m => m.contacts.list()).catch(() => null) : []          // null: we could not look, which is not the same as none
         for (const c of (all ?? []).sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))) contact.append(h('option', { value: c.fingerprint, translate: 'no' }, c.name))
         contact.hidden = contactLabel.hidden = !all?.length          // nothing to choose from is not shown (issue 476)
@@ -73,14 +76,14 @@ export function handOn(place, { name = 'send-secret.png', back = () => {} } = {}
         const mine = ++round; person = null; sign = null; feed(); personSays.textContent = 'Reading their key…'
         try {
             const { publicText, name, itself } = await get(); if (mine !== round) return
-            const { publicKey, fingerprint } = await keys.readPublicKey(publicText), signer = await import('../app/signed.js').then(m => m.signerFor(SEND, fingerprint)).catch(() => null); if (mine !== round) return
+            await persona(); const { publicKey, fingerprint } = await keys.readPublicKey(publicText), signer = await import('../app/signed.js').then(m => m.signerFor(SEND, fingerprint)).catch(() => null); if (mine !== round) return
             person = { to: publicKey, print: fingerprint, name: '' }; sign = signer?.wrap ? (t, tpl) => signer.wrap(t, tpl) : null
             const contactNow = await import('../app/keystore.js').then(m => m.contacts.get(fingerprint)).catch(() => null)
             personSays.replaceChildren(...name ? ['For ', h('b', { translate: 'no' }, name), itself ? ', who calls themselves so.' : '.'] : ['For the owner of this key.'], ' ', sign ? 'Signed by you, because you swapped keys.' : signer?.say ?? 'Not signed: you have not swapped keys with them.', ...contactNow && !contactNow.compared ? [' ', 'Not compared yet.'] : [])          // each part by itself: a name is never changed by a translation
         } catch (e) { if (mine === round) personSays.textContent = e.message || 'We could not read a key there.' }
         feed()
     }
-    contact.addEventListener('change', () => { keyFile.value = ''; if (!contact.value) { person = null; personSays.textContent = ''; return feed() } choose(async () => { const c = await (await import('../app/keystore.js')).contacts.get(contact.value); return { publicText: c.publicText, name: c.name } }) })
+    contact.addEventListener('change', () => { keyFile.value = ''; if (!contact.value) { person = null; personSays.textContent = ''; return feed() } choose(async () => { await persona(); const c = await (await import('../app/keystore.js')).contacts.get(contact.value); return { publicText: c.publicText, name: c.name } }) })
     keyFile.addEventListener('change', () => { const f = keyFile.files[0]; if (!f) return; contact.value = ''; choose(() => keyOf(f)) })
 
     function feed() { if (text) live.set(forOne ? { text, words: null, person, sign, days: DAYS, template: { id: '' }, kind: KIND, artwork: ART } : { text, words: null, days: DAYS, template: { id: '' }, kind: KIND, artwork: ART }, { soon: true }) }
