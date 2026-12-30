@@ -23,7 +23,8 @@ test('/send/: the page, a secret and a file', async () => {
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('/keys/: a key is made, its persona saved as a file, and the key deleted; badges; and everything removed', async () => {
-    const v = await visit('/keys/'), { page } = v; await unfold(page); await none(page, 'no key yet'); await page.click('#make-key'); await page.click('#file-offer summary', { timeout: WAIT }); await none(page, 'the file of the persona'); await saved(page, () => page.click('#save-persona-file'));          // a first key starts the persona, and its file is offered (#843 c) await page.waitForTimeout(800); await unfold(page); await none(page, 'the key')
+    const v = await visit('/keys/'), { page } = v; await unfold(page); await none(page, 'no key yet'); await page.click('#make-key'); await page.click('#file-offer summary', { timeout: WAIT }); await none(page, 'the file of the persona'); await saved(page, () => page.click('#save-persona-file'));          // a first key starts the persona, and its file is offered (#843 c)
+        await page.waitForTimeout(800); await unfold(page); await none(page, 'the key')
     await page.click('#remove-all'); await page.waitForTimeout(500); await none(page, 'what will be gone'); await page.click('#remove-no'); await page.waitForTimeout(300)
     await page.getByRole('button', { name: pt('Delete this key') }).click(); await page.waitForTimeout(800); assert.ok(v.asked.startsWith(pt('Delete the key {} from this browser?', '\u0000').split('\u0000')[0]), v.asked); await none(page, 'deleted')
     await page.click('#remove-all'); await page.waitForTimeout(300); if (await page.isVisible('#remove-yes')) await page.click('#remove-yes'); await page.waitForTimeout(1500); await none(page, 'everything removed'); assert.deepEqual(v.faults, []); await v.context.close()
