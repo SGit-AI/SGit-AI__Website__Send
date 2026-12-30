@@ -4,6 +4,18 @@
     'use strict'
     var nav = document.querySelector('nav.site')
     if (!nav) return
+    if (document.body.dataset.page === '/learn/problems/') {
+        // Only carry a question the page actually lists, never the rest of the address.
+        const topics = new Set(Array.from(document.querySelectorAll('main h3[id]'), h => '#' + h.id))
+        const links = document.querySelectorAll('.sg-lang a[hreflang], footer a[data-other][hreflang]')
+        function keepTopic() {
+            const topic = topics.has(location.hash) ? location.hash : ''
+            links.forEach(a => a.setAttribute('href', a.getAttribute('href').split('#')[0] + topic))
+        }
+        keepTopic()
+        window.addEventListener('hashchange', keepTopic)
+        window.addEventListener('pageshow', keepTopic)
+    }
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
     document.addEventListener('touchstart', e => import('/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })

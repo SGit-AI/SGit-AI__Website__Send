@@ -2,7 +2,7 @@
 
 > Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-quote/> · send.sgit.ai v0.2.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-quote/> · send.sgit.ai v0.2.67 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

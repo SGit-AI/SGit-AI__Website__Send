@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.67",
+      "date": "2026-12-30",
+      "kind": "fix",
+      "title": "Did they open it: a clear answer, and the question stays when the language changes",
+      "notes": "When something goes wrong leads straight to What you sent for a file on our server, and says what a download count can tell and what it cannot (issue 222). Whoever changes the language there stays at the same question (issue 581)."
+    },
+    {
       "version": "v0.2.66",
       "date": "2026-12-30",
       "kind": "feature",

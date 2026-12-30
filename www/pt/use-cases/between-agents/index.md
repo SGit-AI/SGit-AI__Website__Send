@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.66*
+*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.67*
 
 # Fazer com que dois agentes de IA partilhem um segredo, send.sgit.ai
 

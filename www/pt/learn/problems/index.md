@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.66*
+*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.67*
 
 # Quando alguma coisa corre mal, send.sgit.ai
 
@@ -314,7 +314,7 @@ Isto é sobre um ficheiro no Google Drive de alguém.
 **Um ficheiro no nosso servidor: podes pará-lo.**
 
 - Vai a [O que enviaste](/pt/sent/) no navegador que usaste.
-- Queres saber se alguém o abriu? Carrega em "Ver se ainda funcionam". Diz "Ainda ninguém o abriu", ou quantas vezes foi aberto.
+- Carrega em "Ver se ainda funcionam". Se o link ainda funcionar, "Ainda ninguém o abriu" significa que houve zero transferências. Uma transferência não te diz quem leu o ficheiro.
 - Carrega em "Parar para toda a gente". O servidor apaga o ficheiro encriptado. Depois disso, quem abrir a imagem ou o link vê "O servidor não tem este ficheiro. O link tem um erro, ou alguém o terminou. ENOTFOUND".
 
 Para isso é precisa a tua chave de acesso no mesmo navegador. Sem ela esse botão não está lá, e a página diz isso. "Esquecer aqui" não para nada: só tira o ficheiro da tua lista.
@@ -335,9 +335,13 @@ Para isso é precisa a tua chave de acesso no mesmo navegador. Sem ela esse bot�
 
 ### Já a abriram?
 
-**Um ficheiro no nosso servidor:** podes perguntar. É o passo 2 em [Enviei à pessoa errada](#wrong-person).
+**Um ficheiro no nosso servidor:** No navegador que usaste para enviar o ficheiro, abre [O que enviaste](/pt/sent/).
 
-**Um ficheiro dentro de uma imagem, ou no teu próprio Google Drive:** ninguém te pode dizer. Quando a outra pessoa o abre, nada volta a esta página nem a nós. Pergunta-lhe.
+Carrega em "Ver se ainda funcionam". Se o link ainda funcionar, "Ainda ninguém o abriu" significa que houve zero transferências. Uma transferência não te diz quem leu o ficheiro.
+
+Se o link já tiver terminado, podes não ver o total. Pede à outra pessoa que confirme se leu o ficheiro.
+
+**Um ficheiro dentro de uma imagem, ou no teu próprio Google Drive:** O Send não recebe confirmação quando se abre o ficheiro. Pergunta à outra pessoa.
 
 **Uma palavra-passe ou um texto curto numa imagem:** é igual. Abre no navegador da outra pessoa, e nós não ficamos a saber.
 

@@ -16,6 +16,8 @@
  "Delete the file in every place where it was. It is not encrypted: whoever has it is you.": "Apaga o ficheiro em todos os sítios por onde passou. Não está encriptado: quem o tiver é como se fosse tu.",
  "Did they open it?": "Já a abriram?",
  "From my phone to my computer": "Do telemóvel para o computador",
+ "If the link has ended, you may see no count. Ask the recipient to confirm they read the file.": "Se o link já tiver terminado, podes não ver o total. Pede à outra pessoa que confirme se leu o ficheiro.",
+ "In the browser you used to send the file, open": "No navegador que usaste para enviar o ficheiro, abre",
  "Is there no field? Go to your": "Não há nenhum campo? Vai à tua",
  "It is kept in this browser. We do not know that you have one, and we cannot bring it back.": "Fica guardada neste navegador. Nós não sabemos que a tens, e não a conseguimos recuperar.",
  "It says \"Not signed\"": "Diz \"Não assinado\"",
@@ -23,6 +25,7 @@
  "On the computer, go to your": "No computador, vai à tua",
  "On the phone, go to your": "No telemóvel, vai à tua",
  "Or in your Google Drive:": "Ou no teu Google Drive:",
+ "Send gets no confirmation when the file is opened. Ask the recipient.": "O Send não recebe confirmação quando se abre o ficheiro. Pergunta à outra pessoa.",
  "Send the new picture. It is the same key with another name, so what was encrypted for it before still opens.": "Envia a imagem nova. É a mesma chave com outro nome, por isso o que já tinha sido encriptado para ela continua a abrir.",
  "Somebody who has you in their contacts already keeps the name that they gave you.": "Quem já te tem nos contactos fica com o nome que te deu.",
  "That is common, and no sign that something is wrong. A browser signs only for somebody whose key card is in its contacts.": "É frequente, e não quer dizer que haja algo de errado. Um navegador só assina para quem tem o cartão com a chave nos contactos dele.",
@@ -35,9 +38,7 @@
  "did you save it with \"Take it with you\", or keep it in your Google Drive? Then go to your": "guardaste-a com \"Levar comigo\", ou tem-la no teu Google Drive? Então vai à tua",
  "in your User area, press \"Keep it in my Google Drive\". Then choose \"From Google Drive\" on the other device. The file there is not encrypted either,": "na tua Persona, carrega em \"Guardá-la no meu Google Drive\". Depois escolhe \"Do Google Drive\" no outro aparelho. O ficheiro também não fica encriptado lá,",
  "it was encrypted for your key, and only you can open it. But your key card is no secret: you gave it away as a picture. Whoever has that picture can encrypt something for you. A signature would say which key made it, and this has none.": "foi encriptado para a tua chave, e só tu o consegues abrir. Mas o teu cartão com a chave não é segredo: deste-o a alguém, numa imagem. Quem tiver essa imagem consegue encriptar alguma coisa para ti. Uma assinatura diria que chave o fez, e este não a tem.",
- "nobody can tell you. Nothing comes back to this page or to us when they open it. Ask them.": "ninguém te pode dizer. Quando a outra pessoa o abre, nada volta a esta página nem a nós. Pergunta-lhe.",
  "so read this first": "por isso lê isto primeiro",
  "the same. It opens in their browser, and we do not learn of it.": "é igual. Abre no navegador da outra pessoa, e nós não ficamos a saber.",
- "you can ask. It is step 2 under": "podes perguntar. É o passo 2 em",
  "your browser made the key before you typed a name. The other person then reads \"Calls themselves You\", and does not know who that is.": "o teu navegador fez a chave antes de escreveres um nome. A outra pessoa lê então \"Diz chamar-se You\", e não sabe quem é."
 }
