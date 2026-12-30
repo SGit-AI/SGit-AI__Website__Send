@@ -38,12 +38,27 @@ const conflict = (e, r, name, hint, again, more = {}) => [...changedKey(e, r.fin
     e.same && row(button(`Replace the old key of ${e.other.name}`, () => { if (sure(`Replace the key of ${e.other.name}?\n\nOld: ${e.other.fingerprint}\nNew: ${r.fingerprint}\n\nDo this only when you asked them, on a call or in person.`)) again(e.other.fingerprint) }, 'danger', more))]
 const sendTo = fingerprint => {
     try { sessionStorage.setItem('send.sgit.ai.contact', fingerprint) } catch { /* the page then opens with nobody chosen */ }     // not in the address, which a browser keeps
-    location.href = '/send/'
+    location.href = `${/^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''}/send/`          // in the language of this page
 }
 
 // ---------- add one ----------
 let latest = 0, refused = false                             // a slow answer for an earlier key says nothing any more
-function clear() { latest++; field(el.says, ''); el.text.removeAttribute('aria-invalid'); el.fresh.classList.add('hidden'); el.fresh.replaceChildren(); return latest }
+/** One thing at a time (Issues__Send #844, the drawing that Dinis Cruz approved on 29 December 2026): 'key', a key came and takes the page; 'saved', the contact itself with one large button; '', all of it (one-person.css). */
+const main = document.querySelector('main'), saved = $('#saved'), moment = m => { if (m) main.dataset.moment = m; else delete main.dataset.moment; saved.hidden = m !== 'saved' }
+/** All of the page again, at a contact when one is meant. */
+function whole(print, number = false) {
+    moment(''); const at = print && document.querySelector(`[data-contact="${print}"]`); if (!at) return $('#list').scrollIntoView({ block: 'start' })
+    at.scrollIntoView({ block: 'nearest' }); if (number) { at.querySelector('.about-key').open = true; at.querySelector('.about-key .compare').focus() } else at.querySelector('h3').focus({ preventScroll: true })
+}
+function isSaved(c, all) {
+    const n = all.length, test = testAgent(c.fingerprint), title = h('h1', { tabindex: '-1', id: 'saved-title' }, `${c.name} is in your contacts`), quiet = (text, id, go) => h('button', { type: 'button', class: 'link', id, onclick: go }, text)
+    saved.replaceChildren(h('div', { class: 'one-who' }, h('span', { class: 'one-face', 'aria-hidden': 'true', 'data-letter': [...c.name.trim()][0]?.toUpperCase() ?? '?' }), h('div', {}, title, test ? testWarning(c.fingerprint) : h('p', {}, 'What you send them now opens only for them.'))),
+        alikeWarning(c, lookAlikes(all, c)) || '',          // a name that looks like another one: said here too, before anything is written
+        row(button(`Write to ${c.name}`, () => sendTo(c.fingerprint), 'big', { id: 'write-to' })),
+        h('p', { class: 'one-quiet' }, h('a', { href: '/keys/' }, 'Give them your key'), !test && quiet('Compare the number', 'saved-number', () => whole(c.fingerprint, true)), quiet(n === 1 ? 'All contacts (1)' : `All contacts (${n})`, 'saved-all', () => whole(c.fingerprint))))
+    moment('saved'); scrollTo(0, 0); title.focus({ preventScroll: true })          // on the name, and not on a button: a second Enter must not leave the page
+}
+function clear() { moment(''); latest++; field(el.says, ''); el.text.removeAttribute('aria-invalid'); el.fresh.classList.add('hidden'); el.fresh.replaceChildren(); return latest }
 const wrong = text => { field(el.says, 'error', text); el.text.setAttribute('aria-invalid', 'true') }
 
 async function take(text, from) {
@@ -124,20 +139,20 @@ function offer(r, from, { name: theirs = '', card = null } = {}) {
             const c = await keepContact(send, r, { name: name.value, from, instead, both, card })
             el.text.value = ''; clear(); $('#by-text').open = false
             await draw(); status(el.list, `${c.name} is in your contacts now.`, 'ok')
-            const place = document.querySelector(`[data-contact="${c.fingerprint}"]`); place?.scrollIntoView({ block: 'nearest' }); place?.querySelector('h3')?.focus({ preventScroll: true })          // on the name, and not on a button: a second Enter must not leave the page
+            isSaved(c, await allContacts())
         } catch (e) {
             if (e.code !== 'ENAME') return field(says, 'error', errorText(e.code === 'ENONAME' || e.code === 'EKNOWN' ? { code: 'ENOKEY', message: e.message } : e))
             field(says, 'error', conflict(e, r, name.value, 'We changed nothing. Do you want both? It is clearer when this one has another name. You can also keep both as they are.', keep, { id: 'replace' }))
         }
     }
-    el.fresh.replaceChildren(testWarning(r.fingerprint) || '',
-        h('h3', { id: 'new-title' }, theirs ? `This is the key of ${theirs}` : 'We read the key'),
-        h('label', { for: 'new-name' }, theirs ? 'What do you call them? Keep their name, or type your own' : 'Whose key is it? Type a name'), name,
-        says, row(button('Save this contact', () => keep(), '', { id: 'keep' })),
-        h('details', { class: 'under', id: 'new-key' }, h('summary', {}, 'About this key'), h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono', id: 'new-print' }, r.fingerprint), h('dt', {}, 'The longer text'), h('dd', { class: 'mono compare' }, r.compare))))
+    el.fresh.replaceChildren(h('div', { class: 'one-card', 'aria-hidden': 'true', 'data-name': theirs }), h('div', { class: 'one-new' }, testWarning(r.fingerprint) || '',
+        h('h1', { id: 'new-title' }, theirs ? `A key from somebody who calls themselves ${theirs}` : 'We read the key'),
+        h('p', {}, 'Save it, and you can send to them whenever you like.'),
+        h('label', { for: 'new-name' }, theirs ? 'Your name for them' : 'Whose key is it? Type a name'), name,
+        says, row(button('Save this contact', () => keep(), 'big', { id: 'keep' }), button('Not now', () => { el.text.value = ''; clear(); $('#by-text').open = false; $('#key-choose').focus() }, 'secondary', { id: 'not-now' })),
+        h('details', { class: 'under', id: 'new-key' }, h('summary', {}, 'About this key'), h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono', id: 'new-print' }, r.fingerprint), h('dt', {}, 'The longer text'), h('dd', { class: 'mono compare' }, r.compare)))))
     name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); keep() } })
-    el.fresh.classList.remove('hidden'); if (!name.value) name.focus({ preventScroll: true })
-    el.fresh.scrollIntoView({ block: 'nearest' })
+    el.fresh.classList.remove('hidden'); const typing = document.activeElement === el.text; moment('key'); scrollTo(0, 0); if (!name.value || typing) name.focus({ preventScroll: true })
 }
 
 // ---------- the people and agents that anybody can add ----------
