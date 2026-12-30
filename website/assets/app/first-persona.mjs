@@ -29,9 +29,11 @@ export function mayOffer(win = globalThis, { here = false } = {}) {          // 
     } catch { return false }
 }
 
-/** No database of keys or contacts from before: those are a question only the person can answer ("Welcome back"). Without databases(), no. */
+/** No keys and no contacts from before: those are a question only the person can answer ("Welcome back"). An empty store is nothing: /keys/ makes one by a look, and whoever had been there once was told "Log in" and offered
+ *  no persona (30 December 2026). It is asked for a count, and only where it is there. Any other store of keys is one of a persona. Without databases(), no. */
+const OLD = 'send.sgit.ai.keys', oldIsFull = async () => (await import('./identity-store.mjs')).oldIsFull()
 export async function nothingBefore(win = globalThis) {
-    try { const all = await win.indexedDB.databases(); return !all.some(d => String(d.name).startsWith('send.sgit.ai.keys')) } catch { return false }
+    try { const all = await win.indexedDB.databases(); const has = all.map(d => String(d.name)).filter(n => n.startsWith(OLD)); return !has.some(n => n !== OLD) && !(has.length && await oldIsFull()) } catch { return false }
 }
 
 /** #843 "Welcome back": no persona, and keys, contacts or keys of vaults from before (cl-1.send.conductor). The bar then says "Log in", and /login/ the rest. */
@@ -40,7 +42,7 @@ export async function oldHere(win = globalThis) {
         const { localStorage: L, sessionStorage: S } = win
         if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
         let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }
-        return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')          // a list of what was sent, alone, is not it
+        return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === OLD) && await oldIsFull()          // a list of what was sent, alone, is not it
     } catch { return false }
 }
 function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
@@ -125,7 +127,7 @@ export async function keep() {
     return navigator.locks.request(LOCK, async () => {
         const A = await import('./accounts.mjs')
         if (A.current() || kept) { kept = true; made = null; hide(); return A.current() }
-        const now = made, a = A.start('never', { name: now.name })
+        const now = made, a = A.start('never', { name: now.name, unnamed: !NAME_FOR_THE_TAB })
         try {
             const api = await import('./api.js'); await api.rebind(); const send = await api.loadApi(), K = await import('./keystore.js'); K.reopen()
             const out = K.leaves(), key = await send.keys.importPrivateKey(await send.keys.privateKeyPem(now.pair.privateKey), { extractable: out })

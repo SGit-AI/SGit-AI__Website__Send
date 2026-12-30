@@ -1,0 +1,19 @@
+/* frame-own.css: the line under the bar, the notice of a demo and "Open Send" (cl-1.send.design, Issues__Send #941). Theirs to change. */
+/* what the folder adds to the styles of Send */
+.at-site{background:var(--sg-bg-secondary);border-bottom:1px solid var(--sg-border);color:var(--sg-text)}
+.at-in{max-width:var(--sg-max,1100px);margin:0 auto;padding:9px 20px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;box-sizing:border-box}
+.at-in b{overflow-wrap:anywhere}
+.at-kind{background:var(--sg-accent);color:var(--sg-bg);border-radius:99px;padding:1px 11px;font-weight:700;font-size:.9rem}
+.at-ad{color:var(--sg-text-muted);font-size:.95rem;overflow-wrap:anywhere}
+.at-in a{margin-inline-start:auto;min-height:32px;display:inline-flex;align-items:center}
+.at-made{background:var(--sg-amber,#f6a623);color:#1d1400;margin:0;padding:7px 16px;text-align:center;font-size:1rem;line-height:1.35}
+@media(max-width:559.9px){.at-ad{display:none}.at-in{flex-wrap:nowrap}.at-in b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.at-in a{flex:none}.at-kind{flex:none}}
+.sg-header nav.site .ni-go a.nl.go-send{background:var(--sg-accent);color:var(--sg-bg)!important;border-radius:12px;padding-inline:16px;font-weight:700}
+.sg-header nav.site .ni-go a.nl.go-send:hover{filter:brightness(1.1)}
+.sg-header nav.site .ni-go{margin-inline-start:6px}
+@media(max-width:480px){.sg-header nav.site .ni-go{display:none}}
+.at-in b,.at-made b{color:inherit;font-weight:700}
+.sg-logo svg{width:132px;height:23px}
+@media(max-width:379.9px){.sg-logo svg{width:108px;height:auto}}
+.at-all-s{display:none}
+@media(max-width:559.9px){.at-all-l{display:none}.at-all-s{display:inline}}

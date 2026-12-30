@@ -226,3 +226,7 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
 #result .chip[hidden] { display: none; }
 #result .chip[aria-pressed=true] { background: var(--sg-accent-subtle); border-color: var(--sg-accent); }
 #result .chip[aria-pressed=true]::before { content: '\2713\00a0'; }
+
+/* a line along with a file, for one person (#844) */
+#line-with-it { margin: var(--sg-sp-3) 0 0; max-width: 34rem; } #line-with-it[hidden] { display: none; }
+#line-text { box-sizing: border-box; font-family: inherit; font-size: 1rem; width: 100%; } #line-with-it label { display: block; margin-bottom: 6px; } #line-why { margin: 6px 0 0; }

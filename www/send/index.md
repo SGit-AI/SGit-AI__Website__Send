@@ -2,7 +2,7 @@
 
 > Encrypt a file or secret in your browser for anyone with the picture or one person with their key. For a file, you can also send two pictures in separate chats.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.62 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

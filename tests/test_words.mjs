@@ -141,6 +141,26 @@ describe('words and files in one zip, for one person (#844)', () => {
         assert.deepEqual(await codes('\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}'), ['U+E0067', 'U+E0062', 'U+E0065', 'U+E006E', 'U+E0067', 'U+E007F'], 'tags always, even in a flag')
     })
 
+    test('a line along with a file that was chosen first: offered once the person is known, for nobody else, and never needed; the person reads it above the file, one or several; without it the file goes as before', { timeout: 300000 }, async () => {
+        const b = await visitor(), max = b.page; await go(max, '/keys/'); await max.click('#make-key'); await max.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await max.textContent('#receive-key')
+        const plan = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up plan') }, list = { name: 'list.txt', mimeType: 'text/plain', buffer: Buffer.from('one, two') }, LINE = 'Olá Max, page 1 is the one.\nThe rest can wait.'
+        const a = await visitor(), ana = a.page
+        const choose = async files => { await toSend(ana); await ana.setInputFiles('#file', files); await ana.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await ana.check('input[name=via][value=picture]'); await ana.evaluate(() => { document.querySelector('#more').open = true }); await ana.check('input[name=who][value=person]') }
+        const send = async () => { await ana.click('#go'); await ana.waitForSelector('#file-picture', { timeout: WAIT }); return (await saved(ana, () => ana.click('#give-save'))).body }
+        const opened = async png => { await go(max, '/open/'); await max.setInputFiles('#open-picture', picture(png, 'a-file-for-you.png')) }
+        await choose([plan]); assert.equal(await ana.locator('#line-text').count(), 0, 'nobody is chosen yet'); await ana.fill('#their-key', theirs); await ana.waitForSelector('#line-text', { timeout: WAIT })
+        await ana.fill('#line-text', LINE); await ana.check('input[name=who][value=open]'); assert.ok(await ana.isHidden('#line-text'), 'only for one person'); await ana.check('input[name=who][value=person]'); assert.equal(await ana.inputValue('#line-text'), LINE, 'and it waits'); await noFault(ana, 'a line with a file'); await look(ana, 'line-with-a-file')
+        const one = await send(); assert.match(await ana.innerText('#sent-name'), /^Your words and one file are encrypted, and in this picture\./); assert.equal(await ana.locator('#line-text:visible').count(), 0)
+        await opened(one); await max.waitForSelector('#zip-words-text', { timeout: WAIT }); assert.equal(await max.textContent('#zip-words-text'), LINE); assert.match(await max.innerText('main'), /plan\.txt/)
+        await choose([plan, list]); await ana.fill('#their-key', theirs); await ana.waitForSelector('#line-text', { timeout: WAIT }); assert.equal(await ana.inputValue('#line-text'), '', 'nothing of the one before'); await ana.fill('#line-text', 'Two now.')
+        const two = await send(); assert.match(await ana.innerText('#sent-name'), /^Your words and 2 files /); await opened(two); await max.waitForSelector('#zip-words-text', { timeout: WAIT }); assert.equal(await max.textContent('#zip-words-text'), 'Two now.'); assert.match(await max.innerText('main'), /plan\.txt[\s\S]*list\.txt|list\.txt[\s\S]*plan\.txt/)
+        await choose([plan]); await ana.fill('#their-key', theirs); await ana.waitForSelector('#line-text', { timeout: WAIT }); await ana.fill('#line-text', '   '); const none = await send(); assert.match(await ana.innerText('#sent-name'), /^plan\.txt is encrypted/)
+        await opened(none); await max.waitForSelector('#save-file', { timeout: WAIT }); const back = await saved(max, () => max.click('#save-file')); assert.equal(back.name, 'plan.txt'); assert.equal(String(back.body), 'a made-up plan', 'the file itself, and no zip')
+        const c = await visitor({ token: true }), eva = c.page; await toSend(eva); await eva.setInputFiles('#file', plan); await eva.waitForSelector('#go:enabled', { timeout: WAIT }); await eva.evaluate(() => { document.querySelector('#more').open = true }); await eva.check('input[name=who][value=person]'); await eva.fill('#their-key', theirs); await eva.waitForSelector('#line-text', { timeout: WAIT }); await eva.fill('#line-text', 'By the server.')
+        await eva.click('#go'); await eva.waitForSelector('#file-card[data-state=ready]', { state: 'attached', timeout: WAIT }); assert.match(await eva.innerText('#sent-name'), /^Your words and one file are encrypted, and on the server\./); assert.doesNotMatch(await eva.innerText('#result'), /words-and-files/); assert.equal(await eva.locator('#line-text:visible').count(), 0, 'not beside Who can open it on the page after')
+        await opened((await saved(eva, () => eva.click('#give-save'))).body); await max.waitForSelector('#zip-words-text', { timeout: WAIT }); assert.equal(await max.textContent('#zip-words-text'), 'By the server.', 'the key came in a picture for one person: the words show there too'); assert.doesNotMatch(await max.innerText('main'), /send-message-v1/)
+        for (const x of [a, b, c]) { assert.deepEqual(x.faults, []); await x.context.close() }
+    })
     test('the whole way: words and two files for one person go as one picture, and the person whose key it is reads the words above the files', { timeout: 200000 }, async () => {
         const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
         const a = await visitor(), { page } = a; await toSend(page)
@@ -165,7 +185,45 @@ describe('words and files in one zip, for one person (#844)', () => {
         await go(owner, '/open/'); await owner.waitForLoadState('networkidle'); await give(owner, 'drop', picture(pic, 'for-you.png'), 'main'); await owner.waitForSelector('#zip-words-text', { timeout: WAIT })
         assert.equal(await owner.textContent('#zip-words-text'), text); assert.deepEqual((await owner.locator('.zip-files button strong').allTextContents()).sort(), ['list.txt', 'plan.txt'])
         assert.ok(await owner.isVisible('#signed-by'), 'the line about who it is from stands above, as for the files')
+        assert.equal(await owner.getAttribute('#signed-by', 'data-state'), 'none'); assert.equal(await owner.innerText('#signed-by'), 'Not signed: anybody who has your key card could have made this.', 'not a contact with a card: the key part is as before, and says so (#882)')
         const w = await visitor(), stranger = w.page; await go(stranger, '/open/'); await stranger.waitForLoadState('networkidle'); await give(stranger, 'drop', picture(pic, 'for-you.png'), 'main'); await stranger.waitForSelector('#no-key', { timeout: WAIT }); assert.equal(await stranger.locator('#zip-words').count(), 0, 'nobody else reads it')
         assert.deepEqual([...a.faults, ...b.faults, ...w.faults], [])
+    })
+
+    test('#882: words and files for a contact go signed, inside the seal; the contact reads them under one banner; sealed again for a third person, nothing is shown', { timeout: 400000 }, async () => {
+        const home = async p => { await go(p, '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
+        const cardOf = async (p, name) => { await home(p); await p.click('#swap-keys'); await p.waitForSelector('#swap-first-name', { timeout: WAIT }); await p.fill('#swap-first-name', name); await p.click('#swap-make'); await p.waitForSelector('#swap-picture img', { timeout: WAIT }); return (await saved(p, () => p.click('#save-card'))).body }
+        const contactsOf = p => p.evaluate(async () => { await (await import('/assets/app/api.js')).loadApi(); return (await (await import('/assets/app/keystore.js')).contacts.list()).map(c => ({ name: c.name, print: c.fingerprint, card: !!c.card })) })
+        const a = await visitor(), b = await visitor(), c = await visitor(), ana = a.page, ben = b.page, carl = c.page
+        const anaCard = await cardOf(ana, 'Ana Made-Up'); await cardOf(ben, 'Ben Made-Up')
+        await home(ben); await ben.setInputFiles('#file', { name: 'ana.png', mimeType: 'image/png', buffer: anaCard }); await ben.waitForSelector('#swap-answer', { timeout: WAIT }); await ben.click('#swap-answer'); await ben.waitForSelector('#save-answer', { timeout: WAIT })
+        const answer = (await saved(ben, () => ben.click('#save-answer'))).body
+        await home(ana); await ana.setInputFiles('#file', { name: 'answer.png', mimeType: 'image/png', buffer: answer }); await ana.waitForSelector('#swap-keep', { timeout: WAIT }); await ana.click('#swap-keep')
+        let them = []; for (let i = 0; i < 60 && !them.length; i++) { await ana.waitForTimeout(250); them = (await contactsOf(ana)).filter(x => x.card) }
+        assert.equal(them.length, 1, 'Ben is a contact of Ana, with his card')
+        await toSend(ana); await ana.evaluate(() => { const r = document.querySelector('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#more').open = true })
+        await ana.check('input[name=who][value=person]'); await ana.selectOption('#contact', them[0].print); await ana.waitForSelector('#add-file', { timeout: WAIT })
+        const text = 'Olá Ben, the made-up plan, signed.'; await ana.fill('#secret-text', text)
+        await ana.setInputFiles('#add-file-input', [{ name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up plan') }]); await ana.waitForSelector('#added-files li', { timeout: WAIT })
+        await ana.waitForSelector('#with-files-unsigned', { state: 'hidden', timeout: WAIT }); assert.ok(await ana.isVisible('#with-files-says'), 'signed: the line that they cannot see it is from you goes')
+        await ana.click('#go'); await ana.waitForSelector('#give-save', { state: 'attached', timeout: WAIT }); assert.equal(await ana.locator('#sent-unsigned').count(), 0)
+        if (!await ana.isVisible('#give-save')) await ana.locator('.give-steps li', { has: ana.locator('#give-save') }).locator('.step-title').click()
+        const pic = (await saved(ana, () => ana.click('#give-save'))).body
+        await go(ben, '/open/'); await ben.waitForLoadState('networkidle'); await give(ben, 'drop', picture(pic, 'for-you.png'), 'main'); await ben.waitForSelector('#zip-words-text', { timeout: WAIT })
+        assert.equal(await ben.textContent('#zip-words-text'), text); assert.equal(await ben.getAttribute('#signed-by', 'data-state'), 'named'); assert.equal(await ben.locator('#signed-by').count(), 1, 'one banner')
+        assert.match(await ben.innerText('#signed-by'), /^From somebody who calls themselves Ana Made-Up, not compared yet\./)
+        assert.ok(await ben.evaluate(() => { const s = document.querySelector('#signed-by'), w = document.querySelector('#zip-words'); return !!(s.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING) }), 'above the words and the files')
+        // Ben seals the same key again, for Carl: the record inside is for Ben's card, so Carl's page shows nothing of it
+        await go(carl, '/keys/'); await carl.click('#make-key', { timeout: WAIT }); await carl.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const carlKey = await carl.textContent('#receive-key')
+        const again = Buffer.from(await ben.evaluate(async ([png, to]) => {
+            const send = await (await import('/assets/app/api.js')).loadApi(), F = await import('/assets/secret/file-picture.mjs'), K = await import('/assets/app/keystore.js'), got = await F.readPicture(Uint8Array.from(png))
+            const sealed = send.link.parseKeyPart(got.keyPart).sealedKey, [k] = await K.myKeys.list(), opened = await send.secret.open(send.secret.fromText(sealed), { privateKey: k.privateKey })
+            const { publicKey } = await send.keys.readPublicKey(to), keyPart = send.secret.toText(await send.secret.seal({ text: opened.text, template: opened.template, opens: 'person', to: publicKey, endsAt: null }))
+            const out = await F.makePicture({ keyPart, payload: got.payload }); return [...(out instanceof Blob ? new Uint8Array(await out.arrayBuffer()) : out)]
+        }, [[...pic], carlKey]))
+        await go(carl, '/open/'); await carl.waitForLoadState('networkidle'); await give(carl, 'drop', picture(again, 'for-you.png'), 'main')
+        await carl.waitForFunction(() => /not shown/.test(document.querySelector('main')?.innerText ?? ''), null, { timeout: WAIT })
+        assert.equal(await carl.locator('#zip-words').count(), 0, 'nothing of it is shown'); assert.match(await carl.innerText('main'), /meant for somebody else/)
+        assert.deepEqual([...a.faults, ...b.faults, ...c.faults].filter(f => !/not shown|meant for somebody else/.test(f)), [])
     })
 })

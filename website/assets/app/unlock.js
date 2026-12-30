@@ -15,8 +15,10 @@ export async function unlockKeyPart({ send, box, keyPart }) {
     if (!part) throw damaged()
     if (part.key) return { keyString: part.key, asked: false }
     try {
-        const { got, asked, as } = await unlock({ send, box, sealed: part.sealedKey, noun: 'file', open: how => send.secret.openKey(part.sealedKey, how) })
-        return { keyString: got, asked, as }
+        const { got, asked, as } = await unlock({ send, box, sealed: part.sealedKey, noun: 'file', open: how => send.secret.open(send.secret.fromText(part.sealedKey), how) })
+        if (got.template === 'key' && /^[A-Za-z0-9_-]{43}$/.test(got.text)) return { keyString: got.text, asked, as }
+        if (got.template === 'file') { const c = (await import('../secret/file-card.mjs')).unpack(got); if (c.inPicture) return { keyString: c.key, record: c.record, plain: true, asked, as } }          // a file in its picture, signed: the record came inside the seal, and signs the file as it is (#882)
+        throw Object.assign(new Error('It opened, but it does not hold the key of a file.'), { code: 'ECONTENT' })
     } catch (e) { throw e.code === 'EDAMAGED' ? damaged() : e }
 }
 

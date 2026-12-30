@@ -871,7 +871,8 @@ class Site:
         for page in self.pages:
             f = out / page['out']; text = f.read_text(encoding='utf-8')
             if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
-        lang.write_pages(out, lambda t, images: versions.rewrite(t, rid, images), lambda t: modules.links(t, lambda a: (out / a).read_text(encoding='utf-8')), self.root)          # /pt/examples/ and the others
+        other = lang.write_pages(out, lambda t, images: versions.rewrite(t, rid, images), lambda t: modules.links(t, lambda a: (out / a).read_text(encoding='utf-8')), self.root)          # /pt/examples/ and the others
+        self.other_twins(out, other)
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
@@ -883,6 +884,23 @@ class Site:
         if self.cfg.get('cname'): (out / 'CNAME').write_text(self.cfg['cname'] + '\n', encoding='utf-8')
         return self.pages
 
+    def other_twins(self, out, made):
+        """Issues__Send #951: each page in another language has its own text copy beside it (/pt/tools/index.md), read from its own translated page, and that page
+        points to it, not to the English one; /pt/llms.txt lists them, and the llms.txt of the site names it. Nothing new to translate: the words are the page's own."""
+        c, v, by = self.cfg, self.version, {}
+        for url in made:
+            f = out / url.strip('/') / 'index.html'; t = f.read_text(encoding='utf-8'); code = url.split('/')[1]
+            main, en = re.search(r'<main\b[^>]*>(.*)</main>', t, re.S), re.search(r'<link rel="alternate" type="text/markdown" href="([^"]+)">', t)
+            if not main: continue
+            title, desc = html.unescape(re.search(r'<title>(.*?)</title>', t, re.S)[1]), html.unescape(re.search(r'<meta name="description" content="([^"]*)"', t)[1])
+            md = url + 'index.md'
+            (out / md.strip('/')).write_text(f"*<{c['host']}{url}> · {c['name']} {v['version']}*\n\n# {title}\n\n> {desc}\n\n---\n\n" + re.sub(r'\n{3,}', '\n\n', '\n'.join(l.strip() for l in html_to_md(main[1]).split('\n'))).strip() + '\n', encoding='utf-8')          # an app page indents its lines, which markdown would read as code
+            if en: f.write_text(t.replace(f'type="text/markdown" href="{en[1]}">', f'type="text/markdown" href="{md}">').replace(f'<a href="{en[1]}">', f'<a href="{md}">'), encoding='utf-8')
+            by.setdefault(code, []).append(f'- [{title}]({md}): {desc}')
+        for code, lines in by.items():
+            (out / code / 'llms.txt').write_text(f"# {c['name']} ({code})\n\n> {c['host']}/{code}/\n\nSite version: {v['version']} ({v['date']}). Every page below has its text copy at the same path, index.md in place of the page.\n\n## Pages\n\n" + '\n'.join(lines) + '\n', encoding='utf-8')
+        self.other_llms = sorted(by)
+
     def llms_txt(self):
         c, v = self.cfg, self.version
         lines = [f"# {c['name']}", '', f"> {c['description']}", '', f"Site version: {v['version']} ({v['date']}). {c['llms_intro']}", '',
@@ -893,6 +911,8 @@ class Site:
             lines.append(f"- [{p['title']}]({'/' + p['twin']}): {p['description']}")
         for extra in c.get('llms_extra', []):
             lines.append(f"- {extra}")
+        for code in getattr(self, 'other_llms', []):
+            lines.append(f"- [The pages in {code}](/{code}/llms.txt): each with its own text copy (#951)")
         return '\n'.join(lines) + '\n'
 
     def sitemap(self):

@@ -56,7 +56,14 @@
           "evidence": "`assets/app/credit.mjs`, `assets/app/credit-thanks.mjs`, `tests/test_credit.mjs` in Chromium; no real payment was tried (Issues__Send #82)"
         },
         {
-          "feature": "The picture for a file that goes through Google Drive or with an access key says what is inside (not yet for a file inside the picture itself): a film, photos, a document, for one person. The name of the persona, the day and the size stand on it, and each comes off with one press; a title, the time and stills of a film can be added",
+          "feature": "Words and files for a contact are signed inside the encrypted picture, and Open shows in one line who signed them",
+          "status": "trial",
+          "since": "v0.2.63",
+          "counted": "no: that something is signed is between the two people; the file is counted as any other one",
+          "evidence": "`assets/app/signed.js`, `assets/app/open-file.js`, `tests/test_words.mjs` in Chromium (Issues__Send #882)"
+        },
+        {
+          "feature": "The picture for a file says what is inside, in every way of sending it (since v0.2.63 also for a file inside the picture itself): a film, photos, a document, for one person. The name of the persona, the day and the size stand on it, and each comes off with one press; a title, the time and stills of a film can be added",
           "status": "trial",
           "since": "v0.2.61",
           "counted": "no: what somebody puts on a picture is theirs; the file is counted as any other one",
@@ -69,6 +76,7 @@
           "counted": "file.sent, file.size, file.type, file.way",
           "evidence": "`assets/app/words.mjs`, `assets/app/with-files.js`, `tests/test_words.mjs` in Chromium (Issues__Send #844)"
         },
+        {"feature": "A line along with a file that was chosen first, for one person: a field right under that person, never needed; they read it above the file", "status": "trial", "since": "v0.2.64", "counted": "file.sent, file.size, file.type, file.way", "evidence": "`assets/app/with-words.js`, `tests/test_words.mjs` in Chromium (Issues__Send #844)"},
         {
           "feature": "A new persona with Google is a new one: it is made in the Google account that one chooses, or one takes a persona that is there, and the page says which account it is. A Google Drive that is connected is chosen first on Send",
           "status": "trial",

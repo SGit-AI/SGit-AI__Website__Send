@@ -2,7 +2,7 @@
 
 > Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.
 
-*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.62 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,7 +26,7 @@ What do you want to do?
 
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
-- [**Record a video** Your screen, camera and sound, on a site of its own. Tried in Chromium only](https://video-recorder.tool.sovereignweb.site/v0.2.1/)
+- [**Record a video** Your screen, camera and sound, on a site of its own. Tried in Chromium only](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
 

@@ -18,7 +18,7 @@
  "Read with the key:": "Lido com a chave:",
  "Save again": "Guardar outra vez",
  "Select and copy": "Seleciona e copia",
- "Signed by a key that is not in your contacts. If you know who it is, swap keys with them again.": "Assinado por uma chave que não está nos teus contactos. Se sabes de quem é, troca outra vez de chaves com essa pessoa.",
+ "Signed by a key that is not in your contacts ({}). If you know who it is, swap keys with them again.": "Assinado por uma chave que não está nos teus contactos ({!}). Se sabes de quem é, troca outra vez de chaves com essa pessoa.",
  "The connection broke. This link opens only once, so it may be used up now. Try again, and if it has ended, ask the sender to send it once more.": "A ligação caiu. Este link só abre uma vez, por isso pode já estar gasto. Tenta outra vez e, se tiver acabado, pede a quem te enviou que o envie de novo.",
  "The key of {} opened it, a test agent. Everybody has that key.": "Foi aberto com a chave de {!}, um agente de teste. Toda a gente tem essa chave.",
  "The movie": "O filme",

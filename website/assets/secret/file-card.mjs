@@ -15,6 +15,8 @@ import { FILE, withMark } from './carry.mjs'
 
 export const TEMPLATE = 'file', VERSION = '1'
 const ADDRESS = /^(g\.[A-Za-z0-9_-]{20,80}|[a-z0-9]{8,32})$/i, PART = /^for\.[0-9a-f]{4}$/, KEY = /^[A-Za-z0-9_-]{43}$/
+/** where = IN: the file is in this very picture, and the key part of the picture is this sealed secret, with the record of the signed file (#882). Only signed. */
+export const IN = 'in.'
 const fail = code => { throw Object.assign(new Error('This is not the key of a file that our page can take.'), { code }) }
 
 /** What the picture of way B says about its file. address: as in the link, "g.…" or the id of a transfer. */
@@ -32,6 +34,7 @@ export function unpack({ text, template }) {
     const [version, where = '', key = '', ...more] = text.split('\n'), signed = version === SIGNED_VERSION, record = signed ? more.shift() ?? '' : null
     if (version !== VERSION && !signed) fail(/^\d{1,3}$/.test(version) ? 'EFILENEW' : 'EFILE')
     if (more.length || !KEY.test(key) || signed && !/^[\w-]{100,1200}$/.test(record)) fail('EFILE')
+    if (where === IN) { if (!signed) fail('EFILE'); return { inPicture: true, key, record } }
     if (PART.test(where)) return { part: where, key, record }
     if (!ADDRESS.test(where)) fail('EFILE')
     return { address: where, key, record }

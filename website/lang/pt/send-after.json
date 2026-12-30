@@ -64,6 +64,8 @@
  "Your words and {} files": "As tuas palavras e {} ficheiros",
  "Your {} files": "Os teus {} ficheiros",
  "are encrypted, and in this picture.": "estão encriptados, e nesta imagem.",
+ "are encrypted, and in your Google Drive.": "estão encriptados, e no teu Google Drive.",
+ "are encrypted, and on the server.": "estão encriptados, e no servidor.",
  "from {}": "de {!}",
  "is encrypted, and in this picture.": "está encriptado, e nesta imagem.",
  "is encrypted, and in your Google Drive.": "está encriptado, e no teu Google Drive.",
