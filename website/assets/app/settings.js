@@ -17,7 +17,7 @@ const known = offered.some(e => e.endpoint === cfg.endpoint)
 el.sel.value = known ? cfg.endpoint : 'custom'
 el.custom.value = known ? '' : cfg.endpoint
 el.custom.parentElement.classList.toggle('hidden', known)
-el.token.value = cfg.token
+if (cfg.token) el.token.value = cfg.token          // and what somebody pasted before this code came stays
 $('#pinned').textContent = PINNED
 $('#loaded').textContent = send.VERSION
 try { el.apiBase.value = localStorage.getItem(API_BASE_KEY) || '' } catch (e) { /* none */ }

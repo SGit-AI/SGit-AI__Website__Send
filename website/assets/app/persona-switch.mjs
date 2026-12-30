@@ -16,7 +16,7 @@ export const half = () => { try { const s = globalThis.sendHalf?.(); return type
 
 /** The personas, as the menu takes them: [{ id, name, look, kept, alone }]. Read now, and kept by nobody. */
 function personas(here) {
-    const all = list().map(a => ({ id: a.id, name: a.name || 'Without a name', look: tidyLook(a.look), kept: a.drive ? 'In this browser and in your Google Drive' : a.ends === 'day' ? 'In this browser, for one day' : 'In this browser', alone: false }))
+    const all = list().map(a => ({ id: a.id, name: a.name || 'Without a name', look: tidyLook(a.look), kept: a.drive ? 'In this browser and in your Google Drive' : a.ends === 'day' ? 'In this browser, for one day' : 'In this browser', alone: false, who: a.drive?.who ?? '' }))
     return here?.ends === 'tab' ? [{ id: here.id, name: here.name || 'Without a name', look: tidyLook(here.look), kept: 'Only in this tab', alone: true }, ...all] : all
 }
 

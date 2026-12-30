@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.62",
+      "date": "2026-12-30",
+      "kind": "feature",
+      "title": "A film from the Video Recorder goes straight to Send, and the user area shows the account",
+      "notes": "A page takes a film from the Video Recorder into the box that sends: it says where the film came from and which persona sends it, and nothing goes without a press (issue 866). In the user area a card shows where the persona is kept, and which Google account it belongs to, with a part of its name covered (issue 937). One command builds these pages for somebody's own address and server, and a page says how (issue 882). In Admin each agent says what it does, what it finished and what waits (issue 228). The page Settings keeps an access key that was pasted before the page was ready (issue 882). The security page says that two more sites of ours share our sign-in at Google."
+    },
+    {
       "version": "v0.2.61",
       "date": "2026-12-30",
       "kind": "feature",

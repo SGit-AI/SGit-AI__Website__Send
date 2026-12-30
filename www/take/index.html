@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gljAoopX/RMLtT1+r0qFuqUzbOCVSzlVyFQp746hvmg=' 'sha256-njRBMDuzItCe58fx7Ia+fHo9eJfUN5gAU5es9amH4N0='; style-src 'self'; img-src 'self' blob:; media-src blob:; manifest-src 'self'; connect-src https:; frame-src https://send.sgit.ai/feedback/; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types send-vault">
+<script type="importmap">{"imports":{"/assets/":"/r/3b3ed7b94e/assets/"},"integrity":{"/api/v0.1.3/send/send-api.js":"sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=","/api/v0.1.3/send/send-crypto.js":"sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=","/api/v0.1.3/send/send-envelope.js":"sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=","/api/v0.1.3/send/send-friendly.js":"sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=","/api/v0.1.3/send/send-keyring.js":"sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=","/api/v0.1.3/send/send-keys.js":"sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=","/api/v0.1.3/send/send-link.js":"sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=","/api/v0.1.3/send/send-qr.js":"sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=","/api/v0.1.3/send/send-secret.js":"sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=","/api/v0.1.3/send/send-transfers.js":"sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=","/api/v0.1.3/send/send-vault-expose.js":"sha256-yxQ/pnBLz6f4MW22zzDLasWmXMhoue5lvI4fn3XaMw0=","/api/v0.1.3/send/send-vault.js":"sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=","/api/v0.1.3/send/send-words.js":"sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=","/api/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs":"sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send-crypto.js":"sha256-LErxa7r09D5+sPgpipzYM4Qp+Zx77CDF1/TalsiOOc4=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send.js":"sha256-m8mOWA9fwa2/ji0nMYHmr6O9mjgT6oob8k3dB+G4tB4=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js":"sha256-vB7si7wjJqc+wYCe1YjSbz/nURvyS1LkdEDD2QUm89E=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--file-ops.js":"sha256-8RTbiXVGOLXkreHcP11HU6xnKkMjwoboyO0EEnYOaGE=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--folder-ops.js":"sha256-EP6hN3QixTaK6tBAUAwoE1+vy5GEJ5AadEg+I+GzbX8=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js":"sha256-JlshXichatJej6fIO0fIMHt5kKCj+4glTuIUnSg13S0=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--sync.js":"sha256-ufUh57cMpm9tEZc3gzf5VN7qTtNGhTXsMGQUnHzx/MY=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-commit.js":"sha256-5obeN1bq7tGFcIprqWGUQpr7MGfxRRCOdYDYdlmN2c4=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-crypto.js":"sha256-+NMTWSBKnjM9J0ROoqN8G7EbvHkNDPTPqV/p+SgtbmY=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-object-store.js":"sha256-pF160Pnb2RZ3eFwxKKgyLUIJyzWrXYFVUdy/Hs7tnJ4=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-ref-manager.js":"sha256-W46oes6D1Z6JVFEdmTK9OWgCDFcHA3UZTHQnoIP7cp8=","/api/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault.js":"sha256-AQiIT5uNU55MlFcZAybWStxaksgIgD8NqxS553KzrSY="}}</script>
+<script data-api="" data-server="https://send.sgraph.ai" data-connect="https://*.amazonaws.com https://www.googleapis.com https://oauth2.googleapis.com https://lh3.googleusercontent.com https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10">(function () {
+    'use strict'
+    var tag = document.currentScript.dataset, HERE = ['127.0.0.1', 'localhost']
+    function read(key) { try { return localStorage.getItem(key) } catch (e) { return null } }
+    function origin(address) { try { var u = new URL(address); return /^https?:$/.test(u.protocol) && /^[a-z0-9.:[\]-]+$/i.test(u.host) ? u.origin : '' } catch (e) { return '' } }
+
+    function accept(address) {
+        try {
+            var u = new URL(address)
+            if (u.username || u.password || u.search || u.hash) return ''
+            var here = /^https?:$/.test(u.protocol) && HERE.indexOf(u.hostname) >= 0 && HERE.indexOf(location.hostname) >= 0 && /^[\w./-]*$/.test(u.pathname)
+            return here ? (u.origin + u.pathname).replace(/\/+$/, '') : ''
+        } catch (e) { return '' }
+    }
+    var wanted = read('send.sgit.ai.api-base'), base = wanted ? accept(wanted) : ''
+    Object.defineProperty(window, 'SEND_CODE', { value: Object.freeze({ base: base, refused: !!wanted && !base, accept: accept }) })
+
+    var servers = [origin(read('send.sgit.ai.endpoint')) || origin(tag.server)]
+    if ('keyring' in tag) try {                                        // /keys/ can stop a transfer on every server that it has an access key for
+        JSON.parse(read('send.sgit.ai.keyring.v1')).entries.forEach(function (e) { if (e.kind === 'send-access-token' && origin(e.endpoint)) servers.push(origin(e.endpoint)) })
+    } catch (e) { /* no keyring */ }
+    var meta = document.createElement('meta')
+    meta.httpEquiv = 'Content-Security-Policy'
+    meta.content = "script-src 'self'" + (base ? ' ' + base + '/' : tag.api ? ' ' + tag.api : '') + '; connect-src ' + servers.join(' ') + ' ' + (tag.connect || '')
+    document.head.appendChild(meta)
+})()
+;
+(function () {
+    'use strict'
+    var tag = document.currentScript, KEY = tag.getAttribute('data-key'), OTHERS = tag.getAttribute('data-others').split(' '), root = document.documentElement
+    function picked() { try { var v = localStorage.getItem(KEY); return OTHERS.indexOf(v) >= 0 ? v : '' } catch (e) { return '' } }
+    function on(what, f) { window.addEventListener(what, f, true) }                  // before the page itself hears of it
+    function plain(e) { return !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey }
+    var frame = window.frameElement                                                 // null, also in a frame of somebody else
+
+    if (frame && frame.hasAttribute('data-design')) {
+        root.classList.add('d-shown')
+        var tell = function (what) { frame.dispatchEvent(new CustomEvent('design', { detail: what })) }
+        var stop = function (e) { e.preventDefault(); e.stopImmediatePropagation() }
+        on('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href], #choose, [type=file]')
+            if (a && !/^#/.test(a.getAttribute('href') || '')) { stop(e); tell('link') }
+        })
+        on('auxclick', function (e) { if (e.target.closest && e.target.closest('a[href]')) stop(e) })
+        on('dragover', stop)
+        on('drop', function (e) { stop(e); tell('link') })
+        on('paste', function (e) { if (e.clipboardData && e.clipboardData.files.length) stop(e) })
+        on('keydown', function (e) {
+            var what = { ArrowLeft: 'back', ArrowRight: 'next', Escape: 'out' }[e.key]
+            if (what && plain(e) && !e.target.closest('input, textarea, select')) { stop(e); tell(what) }
+        })
+        return
+    }
+
+    if (location.pathname === '/' && !location.hash && picked()) {
+        root.style.display = 'none'                                                 // nothing of this page is seen on the way
+        location.replace('/designs/' + picked() + '/' + location.search)
+        return
+    }
+    function usual() { document.querySelectorAll('a[data-design="1"]').forEach(function (a) { a.href = picked() ? '/index.html' : '/' }) }
+    document.addEventListener('DOMContentLoaded', function () {
+        usual()
+        document.querySelectorAll('a[data-designs]').forEach(function (a) { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog') })
+    })
+    window.addEventListener('design-picked', usual)
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-designs]')
+        if (!a || !plain(e) || e.button) return
+        e.preventDefault()
+        import('/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+    })
+    document.addEventListener('keydown', function (e) {                             // a button hears the space bar, a link does not
+        var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')
+        if (a) { e.preventDefault(); a.click() }
+    })
+}())
+;
+(function () {
+    'use strict'
+    var KEY = (document.currentScript && document.currentScript.getAttribute('data-theme-key')) || 'sgit.send.ui.theme'
+    var THEMES = ['night', 'day']
+    function current() {
+        try { var v = localStorage.getItem(KEY); if (THEMES.indexOf(v) >= 0) return v } catch (e) { /* no storage */ }
+        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'day' : 'night'
+    }
+    function apply(t) {
+        document.documentElement.setAttribute('data-theme', t)
+        var buttons = document.querySelectorAll('[data-theme-pick]')
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-pick') === t ? 'true' : 'false')
+    }
+    apply(current())
+    window.SGTheme = { browser: current }          // the look of the browser, for persona-paint.js when a tab has no persona any more (#665)
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(current()) })      // chosen in another tab, or in a design in the pop-up
+    document.addEventListener('DOMContentLoaded', function () {
+        apply(current())
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-theme-pick]')
+            if (!b) return
+            var t = b.getAttribute('data-theme-pick')
+            try { localStorage.setItem(KEY, t) } catch (err) { /* no storage */ }
+            apply(t)
+        })
+    })
+    window.addEventListener('storage', function (e) {
+        if (e.key !== null || !quiet(function () { return e.storageArea === localStorage })) return
+        quiet(function () { sessionStorage.clear() }); location.replace('/')
+    })
+    function quiet(f) { try { return f() } catch (e) { return null } }
+}())
+;
+(function () {
+    'use strict'
+    var READS = { tab: 'send.sgit.ai.acct.tab', chosen: 'send.sgit.ai.acct.chosen', out: 'send.sgit.ai.acct.out', here: 'send.sgit.ai.acct.here', look: 'send.sgit.ai.acct.{id}/look' }
+    var COLOURS = ['teal', 'amber', 'violet', 'blue', 'rose', 'green', 'slate'], MODES = ['day', 'night']
+    function get(store, key) { try { var v = store.getItem(key); return typeof v === 'string' ? v : null } catch (e) { return null } }
+    function json(text) { try { return JSON.parse(text) } catch (e) { return null } }
+    function fine(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null }
+    function short(text) { if (typeof text !== 'string' || text.length > 16) return ''; var all = Array.from(text); return all.length >= 1 && all.length <= 2 && all.every(function (c) { return /^\p{L}$|^\p{N}$/u.test(c) }) ? text : '' }
+    function which() {
+        var session = window.sessionStorage, local = window.localStorage, tab = json(get(session, READS.tab))
+        if (tab && fine(tab.id)) return { id: tab.id, store: session }
+        var id = fine(get(session, READS.chosen)) || (get(session, READS.out) ? null : fine(get(local, READS.here)))
+        return id ? { id: id, store: local } : null
+    }
+    function look() {
+        var who; try { who = which() } catch (e) { return null }
+        var l = who && json(get(who.store, READS.look.replace('{id}', who.id)))
+        if (!l || typeof l !== 'object' || COLOURS.indexOf(l.colour) < 0) return null
+        return { colour: l.colour, mode: MODES.indexOf(l.mode) >= 0 ? l.mode : '', letters: short(l.letters) }
+    }
+    var root = document.documentElement, now = null, mine = false          // mine: the mode on the page is the persona's, not the browser's
+    function back() { mine = false; var t = window.SGTheme && window.SGTheme.browser(); if (MODES.indexOf(t) >= 0) root.setAttribute('data-theme', t) }
+    function wear() {
+        now = look()
+        if (!now) { root.removeAttribute('data-persona'); if (mine) back(); return }
+        root.setAttribute('data-persona', now.colour); if (now.mode) { root.setAttribute('data-theme', now.mode); mine = true } else if (mine) back()
+    }
+    function letters() { var spots = document.querySelectorAll('[data-persona-letters]'); for (var i = 0; i < spots.length; i++) spots[i].textContent = now ? now.letters : '' }
+    var icon = null, plain = null
+    function tabIcon() {
+        icon = icon || document.querySelector('link[rel="icon"]'); if (!icon) return
+        if (plain === null) plain = icon.getAttribute('href')
+        icon.setAttribute('href', now ? '/assets/persona/icon-' + now.colour + '.svg' : plain)
+    }
+    wear()
+    document.addEventListener('DOMContentLoaded', function () { wear(); letters(); tabIcon() })          // after theme.js has put the look of the browser back
+    window.addEventListener('storage', function () { wear(); letters(); tabIcon() })          // a look changed in another tab, or a theme chosen there
+}())
+;
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send what a tool made, send.sgit.ai</title>
+<meta name="description" content="A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://send.sgit.ai/take/">
+<link rel="alternate" type="text/markdown" href="/take/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app-icon-180.png">
+<link rel="manifest" href="/assets/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Send what a tool made">
+<meta property="og:description" content="A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.">
+<meta property="og:url" content="https://send.sgit.ai/take/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Send what a tool made, send.sgit.ai">
+<meta name="twitter:description" content="A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
+<meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
+
+<link rel="stylesheet" href="/r/3b3ed7b94e/assets/themes.css">
+<link rel="stylesheet" href="/r/3b3ed7b94e/assets/site.css">
+<script src="/r/3b3ed7b94e/assets/nav.js" defer></script>
+<script src="/r/3b3ed7b94e/assets/obs/config.js" defer></script>
+<script src="/r/3b3ed7b94e/assets/obs/sg-obs.js" defer></script>
+
+
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/take.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/send.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/google.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/accounts.mjs">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/ui.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/api.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/size.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/wire.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/picture.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/for.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/secret/pass-on.mjs">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/lock.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/who.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/people.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/paper.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/secret/carry.mjs">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/send-google.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/keystore.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/obs/count.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/google-config.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/secret/name-rule.mjs">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/free.js">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-api.js" crossorigin integrity="sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/secret/given.mjs">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/picture-wrong.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/app/test-agents.js">
+<link rel="modulepreload" href="/r/3b3ed7b94e/assets/secret/drag.mjs">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-crypto.js" crossorigin integrity="sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-envelope.js" crossorigin integrity="sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-friendly.js" crossorigin integrity="sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-keys.js" crossorigin integrity="sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-link.js" crossorigin integrity="sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-qr.js" crossorigin integrity="sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-secret.js" crossorigin integrity="sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-vault.js" crossorigin integrity="sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-words.js" crossorigin integrity="sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-transfers.js" crossorigin integrity="sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=">
+<link rel="modulepreload" href="/api/v0.1.3/send/send-keyring.js" crossorigin integrity="sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=">
+<link rel="modulepreload" href="/api/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs" crossorigin integrity="sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=">
+</head>
+<body data-page="/take/">
+<a class="sg-skip" href="#main">Skip to the page</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<div class="sg-logo"><a class="brand" href="/" aria-label="SGit Send, home"><svg aria-hidden="true" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg></a><span class="sg-logo__line"><span class="sg-logo__site">send.sgit.ai</span><a class="sg-badge ver" href="/versions/" data-version="v0.2.62" title="released 2026-12-30">v0.2.62 <b>beta</b></a></span></div>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">A file, a folder or a password</a><a class="sl" href="/secret/share/">A secret as a picture</a><a class="sl" href="/use-cases/write-to-each-other/">A letter for one person</a><a class="sl" href="/tools/cards/">A card with a message inside</a><a class="sl" href="/vaults/">Vaults</a></div></div><div class="ni"><a class="nl" href="/open/">Open</a></div><div class="ni ni-has"><a class="nl" href="/use-cases/">Ideas<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use-cases/">Use cases</a><a class="sl" href="/examples/">Examples</a><a class="sl" href="/tools/">Tools</a><a class="sl" href="/answers/">Short answers</a><a class="sl" href="/for/">Who it is for</a></div></div><div class="ni ni-has"><a class="nl" href="/skills/">Skills<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/skills/">What your agent can do</a><a class="sl" href="/use/with-your-agent/">Do it with your agent</a><a class="sl" href="/use/agents/">For agents</a><a class="sl" href="/use/">Examples of code</a><a class="sl" href="/use/rest-api/">The REST API</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/test-agents/">Test agents, to try it</a><a class="sl" href="https://github.com/SGit-AI/SGit-AI__Website__Send">Open source, on GitHub</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/start/">Your first five minutes</a><a class="sl" href="/learn/">How it works</a><a class="sl" href="/learn/security/">Security</a><a class="sl" href="/learn/problems/">When something goes wrong</a><a class="sl" href="/#help">Questions people ask first</a></div></div><div class="ni"><a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a><a class="nl" href="/use/pricing/">Prices</a></div></div>
+<div class="sg-lang" role="group" aria-label="Language"><a href="?lang=en" lang="en" hreflang="en" translate="no" aria-label="English" title="English" aria-current="true">EN</a><a href="?lang=pt" lang="pt" hreflang="pt" translate="no" aria-label="Português" title="Português">PT</a></div>
+<a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a>
+<div class="ni ni-has ni-you"><a class="nl sign" href="/login/">User area</a><div class="sub"><a class="sl" href="/login/">User area</a><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/sent/">What you sent</a><a class="sl" href="/settings/">Settings</a><div class="ni-theme" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><a class="sl ni-designs" href="/designs/" data-designs>All designs</a><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
+</div>
+</nav>
+</header>
+<nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Send what a tool made</nav>
+<div class="sg-page">
+<main id="main" tabindex="-1">
+<h1>Send what a tool made</h1>
+<div id="take" class="take"><p class="progress" role="status" id="take-says">Waiting for the film…</p></div>
+<noscript><p class="sg-warn">This page needs JavaScript, because the film comes from another page of your browser. Switch it on, and send the film from the tool again.</p></noscript>
+<div class="job hidden" id="take-box">
+<div id="to-notice" class="sg-note hidden" role="status"></div>
+<noscript><p class="sg-warn">This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>
+
+<form id="send-form" class="sg-form" autocomplete="off" novalidate data-stage="start" data-empty="yes">
+  <div class="stage-bar"><p class="stage-title" id="stage-title">Start here</p><details id="signed-as" class="sign-in hidden"><summary>Drive connected</summary><div class="sign-menu"></div></details><button type="button" class="link hidden" id="start-again">Start again</button></div>
+  <fieldset id="what-box" class="tabs hidden">
+    <legend class="tabs-legend">What do you send?</legend>
+    <div class="tabs-row">
+      <label><input type="radio" name="what" value="file" checked><span>Send a file</span></label>
+      <label><input type="radio" name="what" value="secret"><span>Share a secret</span></label>
+    </div>
+  </fieldset>
+
+  <!-- what was chosen, to look at: before, and while it goes (issue 418): ../assets/app/send-look.js -->
+  <div id="file-look" class="file-look"></div>
+  <div id="sending" class="sending"><progress id="send-bar" max="1" aria-label="Sending the file"></progress></div>
+  <div id="a-file">
+    <label id="drop" class="drop" for="file" tabindex="0">
+      <input id="file" type="file" multiple>
+      <span class="big">Drop or paste anything here</span>
+      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary waits" id="paste-button" aria-disabled="true">Paste</button> <button type="button" class="link waits" id="choose-folder" aria-disabled="true">or a folder</button></span>
+      <span class="hint" id="drop-hint">A file, several files or a folder.</span>
+    </label>
+    <input type="file" id="folder" webkitdirectory multiple aria-label="Choose a folder" tabindex="-1" hidden>
+    <p id="paste-says" class="field-says" role="status"></p>
+    <p id="kept-text" class="sg-note hidden" role="status"><span>The text that you typed is still here.</span> <button type="button" class="btn secondary" id="kept-back">Put it back</button></p>
+    <div id="or-type" class="or-type"><label for="start-text">or type a secret</label>
+      <textarea id="start-text" rows="1" placeholder="or type a secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no"></textarea></div>
+    <!-- made-up files, for somebody who has none at hand (issue 605): ../assets/app/try-example.js -->
+    <div id="examples" class="examples" role="group" aria-labelledby="examples-says"><span id="examples-says">No file at hand? Try an example:</span> <span class="examples-row"><button type="button" class="btn secondary" data-try="card" data-early="try-card">Birthday card</button> <button type="button" class="btn secondary" data-try="photo" data-early="try-photo">Photo</button> <button type="button" class="btn secondary" data-try="text" data-early="try-text">Short text</button></span></div>
+    <p id="swap-line" class="swap-line"><button type="button" class="link" id="swap-keys" data-early="swap">Swap keys with somebody</button></p>
+    <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
+    <p id="example-note" class="sg-note hidden" tabindex="-1">This is an example, and not a file of yours. Everything in it is made up.</p>
+    <div id="several" class="several hidden"></div>
+    <fieldset id="via-box" class="cards hidden"><legend>How to send it</legend>
+      <label><input type="radio" name="via" value="picture"><span><b>In a picture</b> <small>no account, up to 20 MB: send it as a file</small></span></label>
+      <label id="via-google"><input type="radio" name="via" value="google"><span><b><img class="g-drive" src="/assets/google/drive.png" alt="" width="20" height="20" loading="lazy"> In your own Google Drive</b> <small>free, up to 100 MB</small></span></label>
+      <label id="via-transfer"><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
+      <p id="have-key" class="have-key-line"><a href="/settings/" data-key-here aria-controls="key-here">I have an access key</a></p>
+    </fieldset>
+    <div id="key-here" class="card key-here hidden"></div>
+    <div id="google-options" class="card hidden">
+        <p id="google-me" class="hidden">It goes to the Drive of <b id="google-mail" translate="no"></b></p>
+        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Disconnect</button></p>
+        <p id="google-says" class="progress" role="status"></p>
+      </div>
+    <div id="token-notice" class="sg-warn hidden">
+      <p>To send a file via the Send server, you need an access key.</p>
+      <div class="row-actions"><a class="btn secondary" href="/settings/" data-key-here aria-controls="key-here">I have a key</a> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></div>
+    </div>
+    <p id="many-note" class="muted hidden" role="status"></p>
+    <div id="picture" role="status"></div>
+    <div id="open-card" class="hidden" role="status"></div>
+    <div id="access" class="result hidden"></div>
+  </div>
+  <div id="a-secret" class="hidden">
+    <div class="counted"><label for="secret-text" class="tabs-legend">Your secret</label> <span id="secret-count" class="muted hidden">0 of 1,500 bytes</span></div>
+    <textarea id="secret-text" rows="3" placeholder="Type or paste a password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
+    <p id="secret-says" class="field-says error" role="alert"></p>
+    <p id="words-line" class="words-line hidden"></p>
+    <div id="with-files" class="with-files hidden"><p class="row-actions"><button type="button" id="add-file" class="btn secondary">Add a file</button><input type="file" id="add-file-input" multiple hidden></p></div>
+    <p id="secret-note" class="muted hidden">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
+  </div>
+  <!-- the picture that is sent, all the time while somebody types: ../assets/secret/live.mjs -->
+  <div id="live" class="live hidden"><img id="live-card" alt="" width="1200" height="1500"><p class="live-says" id="live-says"></p></div>
+
+  <details id="more" class="more">
+    <summary>More choices</summary>
+  <fieldset id="who-box">
+    <legend>Who can open it?</legend>
+    <div class="tiles">
+      <label><input type="radio" name="who" value="open" checked><span><span>Whoever has the picture</span> <small>the simplest way. Phones often keep pictures from a chat in the gallery and its backup</small></span></label>
+      <label><input type="radio" name="who" value="pair"><span><span>Two pictures, for two different chats</span> <small>one with the file, one with its key. In one chat, two pictures protect no more than one</small></span></label>
+      <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
+    </div>
+    <div id="who-open" class="hidden"></div>
+    <div id="for-whom" class="sg-warn hidden" role="alert" tabindex="-1"></div>
+    <div id="who-passphrase" class="under hidden">
+      <label for="phrase">The passphrase</label>
+      <input id="phrase" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="phrase-note phrase-how">
+      <p id="phrase-note" class="field-says" role="status"></p>
+      <p class="row-actions"><button type="button" class="btn secondary" id="phrase-show">Hide</button> <button type="button" class="btn secondary" id="phrase-make">Make other words</button></p>
+      <p id="phrase-how">Tell it to them another way, on a call or in person. <strong>Not in the same chat as the picture.</strong></p>
+    </div>
+    <div id="who-person" class="under hidden">
+      <p id="to-chosen" class="to-chosen hidden"><strong>To: <span id="to-name"></span></strong> <button type="button" class="btn secondary" id="to-change">Change</button></p>
+      <div id="key-ways">
+      <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
+        <select id="contact" aria-describedby="their-key-says"></select></div>
+      <p id="their-lock-label" class="as-label">The picture with their public key</p>
+      <div id="their-picture-button" class="drop drop--low" tabindex="0" role="button" aria-labelledby="their-lock-label their-lock-hint">
+        <input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="The picture with their public key" tabindex="-1">
+        <span class="hint" id="their-lock-hint">Drop it here, paste it, or click to choose. It stays in this browser.</span>
+      </div>
+      <label for="their-key">Or their key as text</label>
+      <textarea id="their-key" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
+      </div>
+      <div id="their-key-says" class="field-says" role="status"></div>
+      <div id="keep-them" class="hidden"><label for="keep-name">Keep them as a contact, with this name</label>
+        <div class="row-actions"><input id="keep-name" type="text" class="short" maxlength="60" autocomplete="off" aria-describedby="keep-says"> <button type="button" class="btn secondary" id="keep-button">Keep them</button></div>
+        <div id="keep-says" class="field-says" role="alert"></div></div>
+      <div id="key-ways-more">
+      <p id="no-contacts" class="muted">You have no contacts yet. There are <a href="/contacts/#ready">agents that you can add now</a>, and test agents to try it with nothing real. Your contacts stay in this browser.</p>
+      <details>
+        <summary>Ask them for their key</summary>
+        <p>They make it once, in their own browser, and the page gives them a picture for you: their public key. Send them this:</p>
+        <textarea id="ask-text" rows="4" readonly aria-label="A message that asks for their key"></textarea>
+        <p class="row-actions"><button type="button" class="btn secondary" id="ask-copy">Copy this message</button></p>
+        <p class="muted" id="ask-copied" role="status"></p>
+        <p>A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.</p>
+      </details>
+      </div>
+    </div>
+  </fieldset>
+    <div id="secret-options" class="hidden">
+      <label for="secret-days">Our page opens it for</label>
+      <select id="secret-days" aria-describedby="secret-end"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="0">no end date</option></select>
+      <p id="secret-end" class="muted">It is checked with the clock of their device only, so it is a help and not a guarantee.</p>
+    </div>
+    <div id="where-box" class="sg-form">
+      <div id="transfer-options" class="two">
+        <div><label for="expires">It works</label>
+          <select id="expires"><option value="1">for 1 day</option><option value="7" selected>for 7 days</option><option value="30">for 30 days</option><option value="0">with no end date</option></select></div>
+        <div><label for="downloads">It can be downloaded</label>
+          <select id="downloads"><option value="0" selected>as often as they like</option><option value="1">once</option><option value="5">five times</option></select></div>
+      </div>
+      <fieldset>
+        <legend>Where the encrypted file is kept</legend>
+        <div class="choice">
+          <label><input type="radio" name="where" value="transfer" checked> On the Send server, until it ends</label>
+          <input type="radio" name="where" value="picture" hidden>
+          <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip</label>
+          <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
+        </div>
+        <p id="vault-why" class="muted hidden">A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.</p>
+      </fieldset>
+      <div id="vault-options" class="two hidden">
+        <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
+        <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
+      </div>
+      <p class="muted">The Send server is <span id="endpoint-label">set</span>. You can change it in <a href="/settings/">Settings</a>.</p>
+      <p id="endpoint-why" class="muted hidden">It is the address of SG/Send, the service that this site grew from, and both use its server. <a href="/learn/from-sgraph/" target="_blank" rel="noopener">Where this site comes from</a></p>
+    </div>
+  </details>
+
+  <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <button type="button" class="btn secondary hidden" id="live-share">Share the picture</button> <button type="button" class="btn secondary hidden" id="live-save">Save the picture</button> <span class="muted" id="goes"></span></p>
+  <p id="progress" class="progress" role="status"></p>
+  <p class="row-actions" id="cancel-row"><button type="button" class="btn secondary" id="send-cancel">Cancel</button></p>
+  <div id="google-what" class="hidden"><p class="muted" id="google-shared">Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. <a href="/learn/security/#google-drive">More about this</a></p><details class="g-what"><summary>What Send can see</summary>
+        <p>Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.</p>
+        <p><strong>What Send can see in your Drive:</strong> only files that were made with this sign-in, and nothing else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.</p>
+        <p>For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p></details></div>
+  <p class="sealed-line"><span class="sealed-icon" aria-hidden="true"></span>Encrypted in your browser, before it leaves your device. <a href="https://github.com/SGit-AI/SGit-AI__Website__Send">Open source</a></p>
+</form>
+
+<div id="result" class="result hidden"></div>
+</div>
+<div id="take-after"></div>
+<script type="module" src="/r/3b3ed7b94e/assets/app/take.js"></script>
+
+</main>
+
+</div>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/use/with-your-agent/">Do it with your agent</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li><li><a href="/sent/">What you sent</a></li><li><a href="/settings/">Settings</a></li></ul></div>
+<div><h2>Understand it</h2><ul><li><a href="/learn/start/">Your first five minutes</a></li><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/for/">Who it is for</a></li><li><a href="/storyboards/">As drawings</a></li><li><a href="/learn/vaults-and-keys/">Vaults and keys</a></li><li><a href="/learn/qr-codes/">QR codes and friendly tokens</a></li><li><a href="/learn/letters/">The letters are the message</a></li></ul></div>
+<div><h2>Build with it</h2><ul><li><a href="/skills/">Skills</a></li><li><a href="/use/">Examples of code</a></li><li><a href="/use/rest-api/">The REST API</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
+<div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/about/team/">The team</a></li><li><a href="/policy/">How our agents are governed</a></li><li><a href="/about/needs/">What needs a human</a></li><li><a href="/designs/">All designs</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p class="counts">This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p>
+<p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is release v0.1.3 of the Send API from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, served from here byte for byte and checked by your browser against <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">its manifest</a>; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
+<p><a href="/take/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that encrypts and decrypts) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
+</div></footer>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 > Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.61 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.62 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -32,7 +32,7 @@ Use it for free. If it is worth something to you, pay for it. The number at the 
 
 ## Without us {#today}
 
-- **Your own server:** run the open-source SG/Send API, and point [Settings](/settings/) at it. No access key from us, no bill from us.
+- **Your own server:** run the server and these pages yourself, at your own address. No access key from us, no bill from us. [Run your own Send](/use/your-own/).
 - **The code in your own site:** embedding api.send.sgit.ai is free, under Apache-2.0.
 
 ## What will not be charged for {#never}

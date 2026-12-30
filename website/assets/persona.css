@@ -22,6 +22,7 @@
 .persona-one > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .persona-one :is(b, small) { display: block; line-height: 1.25; }
 .persona-one small { color: var(--sg-text-muted); font-size: .9rem; }
+.persona-one small.persona-who { align-items: center; display: flex; gap: 6px; margin-top: 3px; overflow-wrap: anywhere; }
 .persona-do { font-weight: 600; min-height: 46px; }
 .persona-do:hover { color: var(--sg-text-heading); }
 .persona-do .icon { margin: 0 8px; }
