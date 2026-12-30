@@ -9,7 +9,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
-import { WAIT, start, end, visitor, says, picture, saved, look, go, toSend, toOpen, give, openText, lockedText, send, agents, origin, choice, asSecret, ready, oldLock } from './browser.mjs'
+import { WAIT, start, end, visitor, says, picture, saved, look, go, toSend, toOpen, give, openText, lockedText, send, agents, origin, choice, asSecret, ready, oldLock, onClipboard } from './browser.mjs'
 import { parts } from './stop.mjs'
 import { lastDay } from '../website/assets/secret/carry.mjs'
 
@@ -101,7 +101,7 @@ describe('a secret goes as a picture', { concurrency: 1, skip: skip('ways') }, (
         const result = await page.textContent('#result'); assert.match(result, { open: /This picture is the secret/, passphrase: /not in the same chat as the picture/, person: /Only the owner of the key/ }[opens]); assert.match(result, /Nobody can take it back/); if (words) assert.ok(result.includes(words))      // how long it works is behind one line (#385)
         await noLink(page, text, opens); await pressAll(page, '#result', text, opens)
         await page.click('#copy-locked'); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text); await page.click('#copy-message'); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), message)
-        await page.click('#copy-picture'); await says(page, '#picture-says', /Picture copied/); assert.deepEqual(await page.evaluate(async () => (await navigator.clipboard.read()).flatMap(i => i.types)), ['image/png'])
+        await page.click('#copy-picture'); await says(page, '#picture-says', /Picture copied/); assert.deepEqual((await onClipboard(page)).types, ['image/png'])
         await page.evaluate(() => dispatchEvent(new Event('pagehide'))); assert.ok(!(await everything(page)).some(x => x.includes(text) && x !== text), 'gone when the page is left'); await quiet(v, 'tulip-ladder', words, text)
     })
     test('the pages for one job: for one person, asked for, and between agents', async () => {

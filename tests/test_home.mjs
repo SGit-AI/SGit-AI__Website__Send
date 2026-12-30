@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
-import { start, end, visitor as someone, saved, look, countSteps, pin, origin, ROOT, WWW, WAIT } from './browser.mjs'
+import { start, end, visitor as someone, saved, look, countSteps, pin, origin, ROOT, WWW, WAIT, onClipboard } from './browser.mjs'
 import { parts } from './stop.mjs'
 import { pt } from './lang.mjs'
 import { WIDE } from './page-kinds.mjs'
@@ -103,7 +103,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.match(await page.getAttribute('#live-card', 'alt'), /Whoever has this can read it/, 'one picture with its key first (#522 e)'); assert.equal(await page.locator('input[name=who][value=passphrase]').count(), 0, 'no passphrase to send'); assert.match(await page.innerText('#goes'), /Anyone who gets this picture can read it, also after \d+ \w+ \d{4}, when our pages stop opening it\. Send it only where the right person alone will see it\./); assert.ok(await page.locator('#words-line').isHidden()); assert.deepEqual(await steps(), [], 'a draft does not count')
             await page.fill('#secret-text', ''); await state('example'); assert.match(await page.getAttribute('#live-card', 'alt'), /^An example, with no message/); await page.click('#go'); assert.match(await page.innerText('#secret-says'), /Type or paste your secret first/); await page.fill('#secret-text', 'the last text'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT })
             assert.equal(await page.innerText('#picture-says'), 'Picture copied. Paste it in the chat.'); assert.equal(await page.innerText('#result h2'), 'Now paste it in your chat'); assert.deepEqual(await page.$$eval('.give-steps > li', l => l.map(e => e.className)), ['done', 'now', '']); assert.equal(await page.locator('#result .words').count(), 0); assert.deepEqual(await steps(), [['secret.made']]); if (!await page.isVisible('#save-picture')) await page.click('#step-1 .step-title'); await page.click('#save-picture'); if (!await page.isVisible('#copy-picture')) await page.click('#step-1 .step-title'); await page.click('#copy-picture'); await page.waitForTimeout(200); assert.deepEqual(await steps(), [['secret.made']], 'once')
-            const png = Buffer.from(await page.evaluate(async () => { const [i] = await navigator.clipboard.read(); return btoa(Array.from(new Uint8Array(await (await i.getType('image/png')).arrayBuffer()), c => String.fromCharCode(c)).join('')) }), 'base64'), o = await visitor(); await o.page.goto(origin + '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: png }); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await o.page.textContent('#read-text'), 'the last text')
+            const png = (await onClipboard(page)).png, o = await visitor(); await o.page.goto(origin + '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: png }); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await o.page.textContent('#read-text'), 'the last text')
             assert.ok(!(await page.content()).includes('the last text')); await page.click('#again'); assert.equal(await page.getAttribute('#send-form', 'data-stage'), 'start'); assert.ok(await page.isHidden('#live')); await v.context.close(); await o.context.close()
         }
     })
@@ -185,6 +185,34 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.equal(seen.size, 9); if (at === '/') assert.deepEqual(Object.fromEntries(seen), { 'A trip': '/use-cases/several-files/', 'An invitation': '/use-cases/several-files/', 'A quote': '/use-cases/send-something-to-read/', Photos: '/use-cases/send-pictures/', 'A password': '/use-cases/send-a-password/', 'A letter': '/use-cases/write-to-each-other/', 'A film': '/use-cases/send-a-film/', 'A report': '/use-cases/send-something-to-read/', 'A contract': '/use-cases/file-for-one-person/' })
             await v.context.close()
         }
+    })
+    test('Portuguese examples keep the selected route and language for every reader (#581, #496)', async () => {
+        const v = await open(), { page } = v
+        try {
+            await page.goto(origin + '/pt/')
+            await page.waitForSelector('#x-count b', { timeout: WAIT })
+            const cards = page.locator('#x-small button'), tabs = page.locator('#x-tabs button')
+            const count = await cards.count()
+            assert.equal(count, 9)
+            assert.equal(await tabs.count(), count)
+            const destination = async (id, route, label) => {
+                assert.match(route, /^\/use-cases\/[\w-]+\/$/, label)
+                const expected = '/pt' + route
+                assert.equal(await page.getAttribute(id, 'href'), expected, label)
+                assert.ok(existsSync(path.join(WWW, expected, 'index.html')), expected)
+            }
+            for (let i = 0; i < count; i++) {
+                const card = cards.nth(i), name = await card.getAttribute('data-x')
+                const to = await card.getAttribute('data-to'), one = await card.getAttribute('data-one')
+                await card.click()
+                await destination('#x-how', to, name + ' carousel')
+                await tabs.nth(i).click()
+                for (const who of ['open', 'person', 'several', 'open']) {
+                    await page.locator('#x-who input[value=' + who + ']').check()
+                    await destination('#x-like', who === 'open' ? to : one, name + ' ' + who)
+                }
+            }
+        } finally { await v.context.close() }
     })
     test('the examples: nine, one at a time, flipped by hand alone; each opens in its place with all its pages; another one at each load, and nothing is kept (#496)', async () => {
         for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {

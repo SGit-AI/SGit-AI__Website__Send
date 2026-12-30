@@ -21,8 +21,13 @@ export const leaves = () => !!acct()
 const ask = request => new Promise((ok, no) => { request.onsuccess = () => ok(request.result); request.onerror = () => no(request.error) })
 
 /** One of the stores above, as a place with four functions. */
+const opened = new Set()
+/** After a persona was kept on this page (#843): the next use opens the databases of the persona that is current now. */
+export function reopen() { for (const f of opened) f() }
+
 export function place(name) {
     let db = null, m = null
+    opened.add(() => { db?.then(d => d.close(), () => {}); db = null; m = null })
     const open = () => db ??= new Promise((ok, no) => {
         const cannot = () => { db = null; no(Object.assign(new Error('This browser does not let us keep a key. A private window can be the reason. Try a normal window.'), { code: 'ESTORE' })) }
         if (ended || !globalThis.indexedDB) return cannot()

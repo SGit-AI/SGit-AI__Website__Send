@@ -1,0 +1,111 @@
+/* first-persona.mjs (Issues__Send #843): a persona with a key of its own from the first visit, kept only when the person first acts.
+ *
+ * Dinis, 29 Dec 2026: everybody has a persona with a key from the first visit, sees that it is there, and then chooses. cl-1.send.conductor's rule until
+ * Dinis says otherwise: nothing is stored before the person acts. The first acts: changing the name, sending something, copying or sharing the key,
+ * "Keep it" on the page of the persona (which shows it first, and keeps nothing for a look). Looking around stores nothing. nav.js loads this once the page is quiet, when this browser has no persona; with keys from before, the bar says "Log in" (oldHere).
+ *
+ * Until the first act the persona is in this page's memory only: the keys (persona-keys.mjs), a made-up name and nothing else. The bar shows a neutral
+ * "Your persona" (form b), because a name kept nowhere would change from page to page. NAME_FOR_THE_TAB is form a, behind one switch that is off: then the
+ * made-up name, never a key, is kept in this tab's sessionStorage until the first act, and shown. Dinis decides between a and b.
+ *
+ * Nothing here is sent anywhere, and nothing is counted (#868: a persona that is only shown is not made). keep() writes the persona as /login/ does. */
+import { madeUpName } from './made-up-name.mjs'
+
+export const NAME_FOR_THE_TAB = false
+export const DECLINED = 'send.sgit.ai.first.no', TEST = 'send.sgit.ai.first.test', TAB_NAME = 'send.sgit.ai.first.name', LOCK = 'send.sgit.ai.first-persona'
+const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', RING = 'send.sgit.ai.keyring.v1'
+const NOT_HERE = /^\/(?:[a-z]{2}\/)?(?:login|open|secret)\//          // /login/ makes its own at once; /open/ and /secret/ read keys first (security)
+
+/** Whether this page may offer a persona, from names alone: nothing is read but whether a few entries exist. The same test stands in nav.js. */
+export function mayOffer(win = globalThis, { here = false } = {}) {          // here: /login/ asks for itself, where opening the page is the first act
+    try {
+        const { localStorage: L, sessionStorage: S, navigator: n, location: at, document: d } = win
+        if (win.top !== win.self || (!here && NOT_HERE.test(at.pathname))) return false
+        if ((n.webdriver || /HeadlessChrome|PhantomJS|Lighthouse|bot|crawl|spider|slurp/i.test(n.userAgent)) && !L.getItem(TEST)) return false          // robots and our own checks leave nothing; a test says so itself
+        if (/[?&]via=synthetic-checks\b/.test(at.search) || at.hash) return false          // a key in the address is never beside a key being made
+        if (d.querySelector('script[data-count]') || (!here && d.querySelector('meta[name="robots"][content*="noindex"]'))) return false          // closed pages; and the pages of errors, admin and designs (/login/ too, which asks for itself)
+        if (!n.locks || !win.indexedDB) return false
+        return !(L.getItem(DECLINED) || L.getItem(ACCOUNTS) || L.getItem(HERE) || S.getItem(TAB) || L.getItem(RING))
+    } catch { return false }
+}
+
+/** No database of keys or contacts from before: those are a question only the person can answer ("Welcome back"). Without databases(), no. */
+export async function nothingBefore(win = globalThis) {
+    try { const all = await win.indexedDB.databases(); return !all.some(d => String(d.name).startsWith('send.sgit.ai.keys')) } catch { return false }
+}
+
+/** #843 "Welcome back": no persona, and keys, contacts or keys of vaults from before (cl-1.send.conductor). The bar then says "Log in", and /login/ the rest. */
+export async function oldHere(win = globalThis) {
+    try {
+        const { localStorage: L, sessionStorage: S } = win
+        if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
+        let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }
+        return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')          // a list of what was sent, alone, is not it
+    } catch { return false }
+}
+function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
+
+let made = null, kept = false, line = null
+const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
+const SAYS = {
+    en: { mark: 'You', line: 'You need no account. A key of your own is ready for you here. It is kept in this browser when you first use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
+}
+
+/** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
+export async function offer({ loadApi } = {}) {
+    if (made) return made.name
+    if (!mayOffer() || !await nothingBefore()) { if (await oldHere()) loginBar(); return null }
+    let name = madeUpName()
+    if (NAME_FOR_THE_TAB) { try { name = sessionStorage.getItem(TAB_NAME) || name; sessionStorage.setItem(TAB_NAME, name) } catch { /* then only in memory */ } }
+    const [{ makeInMemory }, api] = await Promise.all([import('./persona-keys.mjs'), loadApi ? { loadApi } : import('./api.js')])
+    made = await makeInMemory(await api.loadApi(), { name })
+    if (!mayOffer()) { made = null; return null }          // another tab kept one while the keys were made
+    await dressed(); if (!mayOffer()) { made = null; return null }
+    show()
+    globalThis.sendFirst = { pending: true, keep, name: () => made?.name }
+    addEventListener('storage', e => { if (!kept && (e.key === ACCOUNTS || e.key === HERE)) { made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false } })          // kept in another tab: that one is ours now
+    return made.name
+}
+
+/** Its look comes with it, and nobody else waits for that (cl-1.send.design). */
+const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/first-line.css', onload: ok, onerror: ok })) })
+
+function show() {
+    const w = SAYS.en, bar = document.querySelector('a.nl.sign')
+    if (bar && !bar.hasAttribute('data-identity')) bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark
+    if (line || !document.querySelector('nav.site')) return
+    const p = document.createElement('p'), words = document.createElement('span'), change = document.createElement('a'), x = document.createElement('button')
+    p.id = 'first-line'; p.className = 'first-line'; p.setAttribute('role', 'status')
+    words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line
+    change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // the page of the persona: it shows who one would be, and keeps it at a press there
+    x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', hide)          // closed for this page; it stores nothing
+    p.append(words, ' ', change, ' ', x); if (matchMedia('(max-width: 760px)').matches) document.body.append(p); else document.querySelector('nav.site').after(p); line = p          // on a phone at the lower edge of the window, which nothing inside of the header can reach (site.css)
+}
+function hide() { line?.remove(); line = null }
+
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
+
+/**
+ * The first act: the persona in memory is kept, as "Start" on /login/ keeps one: a persona until removed, with its key and its card. One tab at a time
+ * (a Web Lock); a persona that another tab kept meanwhile is the one, and this one is dropped. Gives the persona (accounts.mjs current()).
+ */
+export async function keep() {
+    if (kept || !made) return (await import('./accounts.mjs')).current()
+    return navigator.locks.request(LOCK, async () => {
+        const A = await import('./accounts.mjs')
+        if (A.current() || kept) { kept = true; made = null; hide(); return A.current() }
+        const now = made, a = A.start('never', { name: now.name })
+        try {
+            const api = await import('./api.js'); await api.rebind(); const send = await api.loadApi(), K = await import('./keystore.js'); K.reopen()
+            const out = K.leaves(), key = await send.keys.importPrivateKey(await send.keys.privateKeyPem(now.pair.privateKey), { extractable: out })
+            const signingKey = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', now.signing.privateKey), P256, out, ['sign'])
+            await K.myKeys.put({ fingerprint: key.fingerprint, privateKey: key.privateKey, publicText: now.publicText, created: new Date().toISOString(), backup: false, signingKey, signingPublic: now.signing.publicKey, name: now.name, card: b64(now.card) })
+        } catch (e) { A.end(a.id); throw e }          // no persona without its key
+        kept = true; made = null; try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
+        if (line) { const w = SAYS.en; line.querySelector('span').textContent = w.kept; line.querySelector('#first-change')?.remove() }          // now true: it is kept (cl-1.send.design's words)
+        if (globalThis.sendFirst) globalThis.sendFirst.pending = false
+        globalThis.sendBar?.(a.name)
+        return A.current()
+    })
+}

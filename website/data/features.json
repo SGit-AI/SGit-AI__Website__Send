@@ -35,6 +35,13 @@
           "evidence": "`assets/app/contacts.js`, `tests/test_contacts.mjs` (Issues__Send #844)"
         },
         {
+          "feature": "A persona with a key of its own from the first visit, with no account: it is in the memory of the page only, and is kept in this browser at the first press that needs it. The page of the persona shows it before it is kept, and a browser with contacts from before is welcomed back",
+          "status": "trial",
+          "since": "v0.2.57",
+          "counted": "no: a persona that is only shown is not made; the ones that are kept are to be counted with the sign-ins (Issues__Send #868)",
+          "evidence": "`assets/app/first-persona.mjs`, `tests/test_first_persona.mjs`, `tests/test_login.mjs` in Chromium; no real phone was tried (Issues__Send #843, #865)"
+        },
+        {
           "id": "home-box",
           "feature": "The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box",
           "status": "trial",
