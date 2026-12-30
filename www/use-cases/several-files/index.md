@@ -10,7 +10,7 @@
 
 Select the files together or drop a folder here. Your browser makes one zip.
 
-Free. Anyone with the picture can open it by default.
+[Free*](/use/credit/) Anyone with the picture can open it by default.
 
 ## Choose files or a folder
 

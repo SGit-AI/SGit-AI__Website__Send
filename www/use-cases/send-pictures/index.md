@@ -10,7 +10,7 @@
 
 Choose many photos, or a folder. The other person opens them on our page, as a gallery.
 
-Free. For the Google Drive way you sign in with Google.
+[Free*](/use/credit/) For the Google Drive way you sign in with Google.
 
 ## Choose the photos
 

@@ -334,7 +334,7 @@ The code is open. Take it, change it and offer it to your customers. You pay us 
 
 ## Sending and opening are free
 
-The person who gets a file does not pay, and does not sign up.
+Use it for free. If it is worth something to you, pay for it: [the number at the top](/use/credit/) says how. The person who gets a file does not pay, and does not sign up.
 
 ### Open a file
 **Free**

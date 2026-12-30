@@ -10,7 +10,7 @@
 
 Your browser encrypts the file. The other person can read text and Markdown here. They save PDF and Word files to open on their device.
 
-Free. For the Google Drive way you sign in with Google.
+[Free*](/use/credit/) For the Google Drive way you sign in with Google.
 
 ## Choose the file
 

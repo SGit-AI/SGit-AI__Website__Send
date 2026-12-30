@@ -10,7 +10,7 @@
 
 Your browser encrypts the report before it leaves your computer. Your client opens it with two pictures that you send in two different chats, or with their own key.
 
-Free in a picture or in your own Google Drive. Through our server you need an access key.
+[Free*](/use/credit/) in a picture or in your own Google Drive. Through our server you need an access key.
 
 ## Choose the report
 

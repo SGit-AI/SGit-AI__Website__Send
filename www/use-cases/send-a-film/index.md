@@ -10,7 +10,7 @@
 
 Your browser encrypts the film. The other person opens it on our page, and it plays there.
 
-Free. For the Google Drive way you sign in with Google.
+[Free*](/use/credit/) For the Google Drive way you sign in with Google.
 
 ## Choose the film
 

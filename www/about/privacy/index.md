@@ -56,6 +56,10 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 **How long we keep it:** we keep the notes and the daily totals for as long as this site runs. Notes sent before 29 December 2026 are taken out of our records after 400 days, as this page promised then; the vault keeps a history, so older versions of it still hold them. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
 
+## The number at the top
+
+It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, take something off it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
+
 ## If you use your own Google Drive
 
 Your browser talks to Google itself. We get no sign-in, no file, no file name, and nothing about your Google account.

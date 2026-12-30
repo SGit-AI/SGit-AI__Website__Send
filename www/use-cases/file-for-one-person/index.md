@@ -10,7 +10,7 @@
 
 Your browser encrypts the file with their public key. Only they can open it: not the chat, and not us.
 
-Free in a picture or in your own Google Drive. Through our server you need an access key.
+[Free*](/use/credit/) in a picture or in your own Google Drive. Through our server you need an access key.
 
 ## Choose the file
 
