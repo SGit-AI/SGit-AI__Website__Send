@@ -44,6 +44,22 @@ export async function start({ asIs = false, hear } = {}) {
 }
 export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error(AGAIN) }
 
+/** What the clipboard of this page holds: how many items, their types, and the picture of the first one as bytes (empty when it has none). Chromium says
+ *  "Clipboard data has changed" when the clipboard moved between read() and getType() (run 52654494850): then it is read again, up to three times, and the
+ *  test checks what it finds exactly as before. Any other error ends the test. */
+export async function onClipboard(page) {
+    for (let i = 1; ; i++) {
+        const r = await page.evaluate(async () => {
+            try {
+                const items = await navigator.clipboard.read(), types = items.flatMap(x => x.types), first = items[0]?.types.includes('image/png') ? new Uint8Array(await (await items[0].getType('image/png')).arrayBuffer()) : new Uint8Array()
+                return { items: items.length, types, png: btoa(Array.from(first, c => String.fromCharCode(c)).join('')) }
+            } catch (e) { return { changed: e.name === 'InvalidStateError' && /changed/.test(e.message), error: `${e.name}: ${e.message}` } }
+        })
+        if (!r.error) return { ...r, png: Buffer.from(r.png, 'base64') }
+        if (!r.changed || i === 3) throw new Error(`the clipboard could not be read: ${r.error}`)
+        await page.waitForTimeout(250)
+    }
+}
 /** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
  *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. watch: when a wait fails and the page does not answer, say where its code stands (the debugger is on, so not for a test of speed). lost: requests get lost on purpose, and what the console says of them is no fault. */
 export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, watch = false, from = browser, ...options } = {}) {

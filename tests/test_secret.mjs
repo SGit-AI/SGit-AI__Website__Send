@@ -19,7 +19,7 @@ import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { parts } from './stop.mjs'
 import { CODE } from './code.mjs'
 import { chromium } from './chromium.mjs'
-import { start as begin, end, visitor as someone, choice, look as lookAt, pin, origin, send, ROOT, WWW, WAIT, oldLock } from './browser.mjs'
+import { start as begin, end, visitor as someone, choice, look as lookAt, pin, origin, send, ROOT, WWW, WAIT, oldLock, onClipboard } from './browser.mjs'
 const ASSETS = path.join(CODE, 'secret')
 const { seal, fromText, toText, checksum } = send.secret, { WORDS } = send.words, { modules } = send.qr
 const DAY = 86400000, LIMIT = 240, PHRASE = 'maple otter lemon ridge cobalt wind'
@@ -102,7 +102,7 @@ const dropAt = async (page, at, ...files) => { await page.evaluate(([at, files])
 }, [at, files.map(f => ({ name: 'picture.png', type: 'image/png', ...f, b64: f.data?.toString('base64') }))]) }
 const drop = (page, ...files) => dropAt(page, 'header', ...files)
 /** The one picture on the clipboard. */
-const clipboard = async page => Buffer.from(await page.evaluate(async () => { const i = await navigator.clipboard.read(); if (i.length !== 1 || i[0].types.join() !== 'image/png') return ''; return btoa(Array.from(new Uint8Array(await (await i[0].getType('image/png')).arrayBuffer()), c => String.fromCharCode(c)).join('')) }), 'base64')
+const clipboard = async page => { const c = await onClipboard(page); return c.items === 1 && c.types.join() === 'image/png' ? c.png : Buffer.alloc(0) }          // one item, a picture and nothing else
 const putOnClipboard = (page, png) => page.evaluate(b64 => navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'image/png' }) })]), png.toString('base64'))
 /** The clipboard is one for all tests in this browser, so only one test at a time may use it. */
 let queue = Promise.resolve()
