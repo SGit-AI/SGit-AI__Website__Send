@@ -42,25 +42,32 @@ export async function moveKeysIn({ send }) {
         if (k.signingKey?.extractable) entry.signingKey = await subtle.importKey('pkcs8', await subtle.exportKey('pkcs8', k.signingKey), P256, false, ['sign'])
         moved.push(entry)
     }
-    const d = await db(to, true)
+    const d = await db(to, true), put = []
     try {
-        const t = d.transaction('mine', 'readwrite'); for (const k of moved) t.objectStore('mine').put(k); await done(t)
-        for (const k of moved) await checked(send, await ask(d.transaction('mine').objectStore('mine').get(k.fingerprint)), k.fingerprint)
+        const there = new Set(await ask(d.transaction('mine').objectStore('mine').getAllKeys()))          // a key that the persona has already (a second press, or from its file) is its own: never written over, never taken out again (security, 30 Dec)
+        for (const k of moved) if (!there.has(k.fingerprint)) put.push(k)
+        if (put.length) { const t = d.transaction('mine', 'readwrite'); for (const k of put) t.objectStore('mine').put(k); await done(t) }
+        for (const k of moved) await checked(send, await ask(d.transaction('mine').objectStore('mine').get(k.fingerprint)), k.fingerprint)          // the copy in the persona, its own or the one put now, before the old copy goes
     } catch (e) {
-        try { const t = d.transaction('mine', 'readwrite'); for (const k of moved) t.objectStore('mine').delete(k.fingerprint); await done(t) } catch { /* it was not there */ }
+        try { const t = d.transaction('mine', 'readwrite'); for (const k of put) t.objectStore('mine').delete(k.fingerprint); await done(t) } catch { /* it was not there */ }          // only what this press put in
         throw Object.assign(new Error('Your key from before could not be brought in. Nothing was changed.'), { code: 'EMOVE', cause: e })
     } finally { d.close() }
     const o = await db(OLD); if (o) try { const t = o.transaction('mine', 'readwrite'); for (const k of old) t.objectStore('mine').delete(k.fingerprint); await done(t) } finally { o.close() }
     return moved
 }
-/** A key as it is kept in the persona: the public key of its card (or of its text) has its fingerprint, and what that public key locks, its private key opens. */
+/** A key as it is kept in the persona: the public key of its card (or of its text) has its fingerprint, what that public key locks its private key opens, and what its signing key signs the card's signing key checks. */
 async function checked(send, k, print) {
     if (!k?.privateKey || k.fingerprint !== print) throw new Error('read back')
-    let publicKey
-    if (k.card) { const kc = await import('../secret/key-card.mjs'), card = await kc.readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); if (card.fingerprint !== print) throw new Error('card'); publicKey = card.encryptKey }
+    let publicKey, signer = null
+    if (k.card) { const kc = await import('../secret/key-card.mjs'), card = await kc.readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); if (card.fingerprint !== print) throw new Error('card'); publicKey = card.encryptKey; signer = card.signKey }
     else { const got = await send.keys.readPublicKey(k.publicText); if (got.fingerprint !== print) throw new Error('public'); publicKey = got.publicKey }
     const probe = crypto.getRandomValues(new Uint8Array(32)), back = new Uint8Array(await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, k.privateKey, await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, publicKey, probe)))
     if (back.length !== probe.length || back.some((b, i) => b !== probe[i])) throw new Error('round')
+    if (k.signingKey) {          // the key that signs: one signature, checked with the signing key of its card, or with its own public half (security, 30 Dec)
+        const pub = signer ?? k.signingPublic; if (!pub) throw new Error('signing')
+        const ES = { name: 'ECDSA', hash: 'SHA-256' }, sig = await crypto.subtle.sign(ES, k.signingKey, probe)
+        if (!await crypto.subtle.verify(ES, pub, sig, probe)) throw new Error('signing')
+    }
 }
 
 /** Where a key of this browser is already, by its fingerprint: the name of an identity, or null. */
