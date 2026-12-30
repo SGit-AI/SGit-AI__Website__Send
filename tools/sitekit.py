@@ -283,6 +283,9 @@ class Site:
             text = self.words(f).strip('\n')
             if twin and f.suffix == '.md': return hold(text)
             if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
+            # These two guides start by choosing several files together (#303, #888).
+            if m.group(1) == 'send' and more.get('text') in ('several-files', 'send-a-quote'):
+                text = text.replace('>Choose a file</span>', '>Choose files</span>')
             if f.suffix == '.md': text = md_to_html(text)[0]
             text = re.sub(PART, put, text, flags=re.M)              # a part can have a part in it
             for n in range(5, 0, -1) if more.get('level') == '2' else (): text = re.sub(rf'(</?h){n}\b', rf'\g<1>{n + 1}', text)

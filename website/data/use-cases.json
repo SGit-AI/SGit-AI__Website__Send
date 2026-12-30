@@ -233,14 +233,14 @@
     "tool-cards"
    ],
    "free": true,
-   "name": "Send a dinner invitation",
+   "name": "Send an invitation",
    "text": "A card for the chat. Open the picture to find out when and where.",
    "page": {
-    "title": "Invite friends to dinner with a picture",
-    "description": "Make a dinner invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.",
-    "h1": "Send a dinner invitation",
+    "title": "Send an invitation",
+    "description": "Make an invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.",
+    "h1": "Send an invitation",
     "product": "invitation",
-    "lead": "Your guests see the title in the chat. They open the picture to read the time and address.",
+    "lead": "Replace the made-up plans below. Guests see the title in the chat and open the picture for the details.",
     "free": "Anyone with this picture can read the invitation, including the chat service. No account needed.",
     "sample": [
      "Dinner on Saturday",
@@ -251,7 +251,7 @@
     "steps": [
      [
       "Write the invitation",
-      "Leave “My own words” selected. Give the card a short title. Put the time, address and directions in the message.",
+      "Give the card a short title. Put the time and place in the message. To choose a drawing or another language, open “Change how it looks”.",
       "a table set for dinner"
      ],
      [

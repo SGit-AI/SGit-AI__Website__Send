@@ -1,25 +1,25 @@
-# Invite friends to dinner with a picture
+# Send an invitation
 
-> Make a dinner invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
+> Make an invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
 
 *Source: <https://send.sgit.ai/use-cases/send-an-invitation/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Send a dinner invitation
+# Send an invitation
 
-Your guests see the title in the chat. They open the picture to read the time and address.
+Replace the made-up plans below. Guests see the title in the chat and open the picture for the details.
 
 Anyone with this picture can read the invitation, including the chat service. No account needed.
 
 Keep a private door code off the card. [Send it just to one guest](/use-cases/for-one-person/)
 
-## Try this made-up invitation
-
 **Dinner on Saturday** Saturday at 7 pm. 8 Moonbeam Lane, Cloud Town. Ring the blue bell.
 
+Change how it looks
+
 1. The invitation is ready to try. Press `Open it as your friend will` and read the made-up dinner plans in the new tab. Return to this tab to write your own.
-2. Leave `My own words` selected. Replace the title and message. The title shows in the chat. Put the time and address inside only if anyone with a copy, including the chat service, may read them.
+2. Replace the title and message. To choose another drawing or language, open `Change how it looks`. The title shows in the chat. Put the time and address inside only if anyone with a copy, including the chat service, may read them.
 3. Leave a private door code out. For each guest use https://send.sgit.ai/use-cases/for-one-person/ with that guest's public key.
 4. Check the card and the line to send with it. Press `Save the picture`. Attach the original as a document in the chat and send the line with it.
 5. The guest saves that attachment and chooses it at https://send.sgit.ai/open/ to read the invitation.
@@ -30,7 +30,7 @@ Replace the example before you send the picture. Check the line that goes with i
 
 - ### 1 Write the invitation
 
-Leave “My own words” selected. Give the card a short title. Put the time, address and directions in the message.
+Give the card a short title. Put the time and place in the message. To choose a drawing or another language, open “Change how it looks”.
 
 - ### 2 Read it as a guest
 

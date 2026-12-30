@@ -75,7 +75,7 @@ Not with Send. Once they have read the password, they know it. Change the Wi-Fi 
 
 ## What next?
 
-[*The next use case***Send a dinner invitation**A card for the chat. Open the picture to find out when and where.](/use-cases/send-an-invitation/)
+[*The next use case***Send an invitation**A card for the chat. Open the picture to find out when and where.](/use-cases/send-an-invitation/)
 
 - **More choices**
 1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures.

@@ -24,9 +24,9 @@ const PRODUCTS = {
   invitation: { wide: true, front: 'strict: yes\npictures: own\napi: yes\n', script: '/assets/tools/start.mjs',
     css: '<link rel="stylesheet" href="/assets/tools/tools.css"><link rel="stylesheet" href="/assets/tools/cards.css">',
     html: g => `<div class="t t--wide">
-<div class="u-panel"><p>Keep a private door code off the card. <a href="/use-cases/for-one-person/">Send it just to one guest</a></p>
-<div id="invitation-example"><h2>Try this made-up invitation</h2><p><b>${esc(g.sample[0])}</b> <span>${esc(g.sample[1])}</span></p></div>
-</div>
+<div class="u-panel"><p>Keep a private door code off the card. <a href="/use-cases/for-one-person/">Send it just to one guest</a></p></div>
+<div id="invitation-example" hidden><b>${esc(g.sample[0])}</b> <span>${esc(g.sample[1])}</span></div>
+<details id="invitation-options" hidden><summary>Change how it looks</summary></details>
 <!-- part: card-creator text=send-an-invitation -->
 </div>` },
   secret: { front: 'boot: yes\nstrict: yes\npictures: own\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs', last: '/assets/secret/next.mjs',

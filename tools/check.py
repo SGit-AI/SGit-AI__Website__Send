@@ -393,6 +393,25 @@ class Gate:
             try: json.loads(f.read_text(encoding='utf-8'))
             except ValueError: self.fail(f'{f.relative_to(ROOT)}: not JSON')
 
+    def case_preview(self, rel, text, address):
+        """A copied link must describe and lead to this page, including its language (#224)."""
+        head = text.partition('</head>')[0]
+        canonical = re.findall(r'<link rel="canonical" href="([^"]*)"', head)
+        if canonical != [address]: self.fail(f'{rel}: expected one canonical link to {address}')
+        fields = {}
+        for key, value in re.findall(r'<meta (?:property|name)="([^"]+)" content="([^"]*)"', head):
+            fields.setdefault(key, []).append(html.unescape(value))
+        if fields.get('og:url') != [address]: self.fail(f'{rel}: expected one og:url for {address}')
+        description = fields.get('description', [])
+        if len(description) != 1 or not description[0].strip():
+            self.fail(f'{rel}: expected one page description')
+        for prefix in ('og', 'twitter'):
+            if fields.get(prefix + ':description') != description:
+                self.fail(f'{rel}: {prefix}:description differs from the page description')
+            for suffix in ('title', 'image', 'image:alt'):
+                key = f'{prefix}:{suffix}'
+                if len(fields.get(key, [])) != 1: self.fail(f'{rel}: expected one {key}')
+
     def previews(self):
         import lang
         print('== the preview of a link, and code shown as text')
@@ -411,13 +430,18 @@ class Gate:
             p = dict(p, image=addresses.get(image, image))
             return {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:site_name': c['name'], 'og:title': '', 'og:description': '',
                     'twitter:card': 'summary_large_image', 'twitter:title': '', 'twitter:description': '', 'twitter:image': c['host'] + p['image'], 'twitter:image:alt': p['alt']}
+        owners = {}
         for q in c.get('previews', []):
             for url in q['pages']:
+                if url in owners: self.fail(f"site.json: {url} has two previews, {owners[url]} and {q['image']}")
+                owners[url] = q['image']
                 if not (WWW / url.strip('/') / 'index.html').is_file(): self.fail(f'site.json: a preview for {url}, and there is no such page')
         for page in WWW.rglob('*.html'):
             text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); url = '/' + rel.as_posix().removesuffix('index.html'); code = next((x for x in lang.languages() if url.startswith(f'/{x}/')), ''); want = wanted(url[len(code) + 1:] if code else url, code)
             if code: want = {k: lang.in_words(code, url[len(code) + 1:], v) if k.endswith(':alt') else v for k, v in want.items()}
             got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
+            if (url[len(code) + 1:] if code else url).startswith('/use-cases/'):
+                self.case_preview(rel, text, c['host'] + url)
             title = re.search(r'<title>(.*?)</title>', text, re.S)
             if title:
                 want['og:title'] = html.unescape(title[1]).removesuffix(', ' + c['name'])

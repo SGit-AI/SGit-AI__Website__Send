@@ -197,9 +197,11 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const [i, file] of files.entries()) assert.equal(new TextDecoder().decode(await unpack(bytes, file)), bits[i])
     })
     test('several files: choose two at once and inspect the zip before sending', async () => {
-        for (const prefix of ['', '/pt']) {
+        for (const id of ['several-files', 'send-a-quote']) for (const prefix of ['', '/pt']) {
             const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v
-            await go(page, prefix + at('several-files'))
+            await go(page, prefix + at(id))
+            assert.equal(await page.innerText('#send-form .drop-btn'), prefix ? 'Escolher ficheiros' : 'Choose files')
+            assert.equal(await page.locator('#file').evaluate(input => input.multiple), true)
             const names = ['boat.txt', 'pier.txt']
             await page.setInputFiles('#file', names.map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })))
             await page.waitForSelector('#several summary', { timeout: WAIT })
@@ -212,6 +214,19 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await v.context.close()
         }
     })
+    test('the ordinary card tool still starts with its choices and a New Year card (#909)', async () => {
+        const { page, context } = await visitor()
+        try {
+            await go(page, '/tools/cards/')
+            await page.waitForSelector('#try:enabled', { timeout: WAIT })
+            assert.equal(await page.locator('#invitation-options').count(), 0)
+            assert.ok(await page.isVisible('#languages'))
+            assert.equal(await page.inputValue('#title'), 'Happy New Year!')
+            await page.check('input[name=event][value="1"]')
+            assert.equal(await page.inputValue('#title'), 'Happy Birthday!')
+            assert.match(await page.inputValue('#line'), /^Happy Birthday!/)
+        } finally { await context.close() }
+    })
     for (const [prefix, width] of [['', 390], ['/pt', 390], ['', 1280], ['/pt', 1280]]) {
         test(`a dinner invitation, from the example to the guest (${prefix || 'en'}, ${width}px, #887)`, async () => {
             const v = await visitor({ viewport: { width, height: 844 }, colorScheme: prefix ? 'dark' : 'light', reducedMotion: 'reduce' })
@@ -219,7 +234,17 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             try {
                 await go(page, prefix + at('send-an-invitation'))
                 await page.waitForSelector('#try:enabled', { timeout: WAIT })
-                const sample = await page.innerText('#invitation-example span')
+                const sample = await page.textContent('#invitation-example span')
+                const title = await page.textContent('#invitation-example b')
+                const summary = page.locator('#invitation-options summary')
+                assert.equal(await summary.textContent(), prefix ? 'Mudar o aspeto' : 'Change how it looks')
+                assert.equal(await page.isVisible('#languages'), false)
+                assert.ok(await page.evaluate(() => {
+                    const box = id => document.getElementById(id).getBoundingClientRect()
+                    return box('title').top < innerHeight && box('title').bottom <= box('text').top &&
+                        box('text').bottom <= box('invitation-options').top &&
+                        (innerWidth < 900 ? box('card').top >= box('invitation-options').bottom : box('card').left >= box('text').right)
+                }))
                 assert.match(sample, prefix ? /Travessa do Luar/ : /Moonbeam Lane/)
                 assert.equal(await page.inputValue('#text'), sample)
                 assert.equal(await page.locator('#try').count(), 1)
@@ -232,9 +257,41 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                     await guest.close()
                 }
                 await read(sample)
+                await summary.press('Enter')
+                assert.ok(await page.isVisible('#languages'))
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                const choose = value => page.check(`input[name=event][value="${value}"]`)
+                const language = async portuguese => {
+                    // The occasion inputs are rebuilt when the language has loaded.
+                    const old = await page.locator('#events input:checked').elementHandle()
+                    await page.check(portuguese ? '#languages label:has-text("Português") input' : '#languages input[value="0"]')
+                    await page.waitForFunction(input => !input.isConnected, old, { timeout: WAIT })
+                }
+                const birthday = prefix ? 'Feliz aniversário!' : 'Happy Birthday!'
+                await choose(1)
+                assert.equal(await page.inputValue('#title'), birthday)
+                assert.ok((await page.inputValue('#line')).startsWith(birthday))
+                await choose(5)
+                assert.equal(await page.inputValue('#title'), title)
+                assert.ok((await page.inputValue('#line')).startsWith(title))
                 await page.fill('#title', 'Picnic')
                 assert.match(await page.inputValue('#line'), /^Picnic/)
+                for (const occasion of [1, 5]) {
+                    await choose(occasion)
+                    assert.equal(await page.inputValue('#title'), 'Picnic')
+                    assert.match(await page.inputValue('#line'), prefix ? /^Picnic Há uma/ : /^Picnic\. There is/)
+                }
+                await language(!prefix)
+                assert.equal(await page.inputValue('#title'), 'Picnic')
+                assert.match(await page.inputValue('#line'), prefix ? /^Picnic\. There is/ : /^Picnic Há uma/)
                 await page.fill('#line', 'Join us')
+                await choose(1)
+                assert.equal(await page.inputValue('#line'), 'Join us')
+                await language(!!prefix)
+                assert.equal(await page.inputValue('#line'), 'Join us')
+                await choose(5)
+                await summary.press('Space')
+                assert.equal(await page.isVisible('#languages'), false)
                 await page.fill('#title', 'Lunch')
                 assert.equal(await page.inputValue('#line'), 'Join us')
                 const previous = await page.getAttribute('#card', 'src')

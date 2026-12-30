@@ -22,7 +22,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
-- [**Send a dinner invitation**A card for the chat. Open the picture to find out when and where.*Free*](/use-cases/send-an-invitation/)
+- [**Send an invitation**A card for the chat. Open the picture to find out when and where.*Free*](/use-cases/send-an-invitation/)
 
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 

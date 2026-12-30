@@ -21,7 +21,7 @@ A chat makes photos smaller, and they get lost between the messages. Here the pr
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 1. Write the price as you always do, and make a photo or a screenshot of it. A plain text works too. A PDF or a Word file goes along, and can only be saved.
-2. Press `Choose a file` and select the price and the photos at once. Your browser makes one zip. Open `What is in it` to check it.
+2. Press `Choose files` and select the price and the photos at once. Your browser makes one zip. Open `What is in it` to check it.
 3. Choose `In a picture`: up to 20 MB, no account, and nothing leaves the browser. Press the button, and then `Save the picture`.
 4. In the chat, attach the picture as a document or a file. As a photo the chat makes it smaller, and what is inside is lost.
 

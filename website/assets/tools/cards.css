@@ -19,3 +19,6 @@
 /* The invitation sits on the dark background of a use case. */
 #invitation .t-card { color: var(--sg-text); }
 #invitation .t { margin: auto; padding: 0; gap: 16px; }
+#invitation-options summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
+#invitation-options summary:focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+#invitation-options > :is(fieldset, #word-box) { margin-top: 16px; }

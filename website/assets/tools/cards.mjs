@@ -60,8 +60,9 @@ function inWords(as, mode, { drawing, mood }) {
         return yield* as.drawing(canvas, all)
     } }
 }
+const cardTitle = () => $('title').value.trim() || words.TITLE
 function make(soon) {
-    const title = $('title').value.trim() || words.TITLE, mode = chosen('mode'), took = bytes => { sealed = bytes }, artwork = { drawing: chosen('drawing'), mood: chosen('mood'), address: false }
+    const title = cardTitle(), mode = chosen('mode'), took = bytes => { sealed = bytes }, artwork = { drawing: chosen('drawing'), mood: chosen('mood'), address: false }
     let as = words.card?.(title, took); if (mode) as = inWords(as ?? { id: title, name: NAME, mark: sealed => { took(sealed); return sealed }, drawing: messageDrawing, alt: cardAlt }, mode, artwork)
     live.set({ text: $('text').value, words: null, days: 0, template: { ...CARD, title }, kind, artwork, as }, { soon })
 }
@@ -80,8 +81,12 @@ function replaced([, title, , , text, word]) {
         title = sample.querySelector('b').textContent
         text = sample.querySelector('span').textContent
     }
-    const now = { title, text, line: words.line(title), word: word.replace('{year}', YEAR) }
-    for (const id of ['title', 'text', 'line', 'word']) if ($(id).value === given[id]) $(id).value = now[id]
+    const now = { title, text, word: word.replace('{year}', YEAR) }
+    for (const id of ['title', 'text', 'word']) if ($(id).value === given[id]) $(id).value = now[id]
+    // On an invitation the line follows the title that stayed on the card (#909).
+    now.line = words.line(sample ? cardTitle() : title)
+    if ($('line').value === given.line) $('line').value = now.line
+    else if (sample) now.line = null // A later suggestion may happen to match a line the sender wrote.
     given = now
 }
 function occasion() {
@@ -103,6 +108,14 @@ function begin() {
     if (mine) language(mine); else make(true)
 }
 
+// Only the invitation has this disclosure. Move the existing controls before filling them in.
+const options = $('invitation-options')
+if (options) {
+    const form = $('languages').parentElement
+    options.append(...['languages', 'events', 'modes', 'word-box', 'drawings', 'moods'].map(id => $(id)))
+    form.append(options)
+    options.hidden = false
+}
 $('languages').addEventListener('change', () => language(chosen('language')))
 $('events').addEventListener('change', () => { occasion(); make(true) })
 $('drawings').addEventListener('change', () => { moods(); make(true) })
@@ -112,7 +125,7 @@ for (const id of ['title', 'text', 'word']) $(id).addEventListener('input', () =
 // A guest gets this line alongside the invitation. Keep a line the sender has edited.
 if ($('invitation-example')) $('title').addEventListener('input', () => {
     if ($('line').value === given.line) {
-        given.line = words.line($('title').value.trim() || words.TITLE)
+        given.line = words.line(cardTitle())
         $('line').value = given.line
     }
 })

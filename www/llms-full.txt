@@ -126,7 +126,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Send a film that only they can watch, up to 100 MB](/use-cases/send-a-film/index.md): Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 - [Send a quote with photos in one picture](/use-cases/send-a-quote/index.md): Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.
-- [Invite friends to dinner with a picture](/use-cases/send-an-invitation/index.md): Make a dinner invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
+- [Send an invitation](/use-cases/send-an-invitation/index.md): Make an invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
 - [Send many photos as a gallery that only they can open](/use-cases/send-pictures/index.md): Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send notes or a report in an encrypted file](/use-cases/send-something-to-read/index.md): Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send several files or a folder as one zip](/use-cases/several-files/index.md): Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
@@ -166,7 +166,7 @@ A trip, a contract, a film, a whole report. It goes in any chat, and opens in th
 [Send a file](#start)[Send a password](/use-cases/send-a-password/)[Open what I got](/open/)
 
 - **A trip** The plan, 8 photos, a map and what it costs[Send several files together](/use-cases/several-files/)
-- **An invitation** When, and where on the map[Invite friends to dinner](/use-cases/send-an-invitation/)
+- **An invitation** When, and where on the map[Make an invitation](/use-cases/send-an-invitation/)
 - **A quote** Three colours, and the price[Send a quote with photos](/use-cases/send-a-quote/)
 - **Photos** Eight photos, as large as they were taken[Send a set of pictures](/use-cases/send-pictures/)
 - **A password** The words that you typed[Send a password to somebody](/use-cases/send-a-password/)
@@ -9556,7 +9556,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
-- [**Send a dinner invitation**A card for the chat. Open the picture to find out when and where.*Free*](/use-cases/send-an-invitation/)
+- [**Send an invitation**A card for the chat. Open the picture to find out when and where.*Free*](/use-cases/send-an-invitation/)
 
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 
@@ -10439,7 +10439,7 @@ A chat makes photos smaller, and they get lost between the messages. Here the pr
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 1. Write the price as you always do, and make a photo or a screenshot of it. A plain text works too. A PDF or a Word file goes along, and can only be saved.
-2. Press `Choose a file` and select the price and the photos at once. Your browser makes one zip. Open `What is in it` to check it.
+2. Press `Choose files` and select the price and the photos at once. Your browser makes one zip. Open `What is in it` to check it.
 3. Choose `In a picture`: up to 20 MB, no account, and nothing leaves the browser. Press the button, and then `Save the picture`.
 4. In the chat, attach the picture as a document or a file. As a photo the chat makes it smaller, and what is inside is lost.
 
@@ -10517,28 +10517,28 @@ Who can open it, what a server gets, and what has been reviewed.
 
 ==============================================================================
 
-# Invite friends to dinner with a picture
+# Send an invitation
 
-> Make a dinner invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
+> Make an invitation. Put the time and address inside the picture and see what a guest will read. Anyone with the picture can open it.
 
 *Source: <https://send.sgit.ai/use-cases/send-an-invitation/> · send.sgit.ai v0.2.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Send a dinner invitation
+# Send an invitation
 
-Your guests see the title in the chat. They open the picture to read the time and address.
+Replace the made-up plans below. Guests see the title in the chat and open the picture for the details.
 
 Anyone with this picture can read the invitation, including the chat service. No account needed.
 
 Keep a private door code off the card. [Send it just to one guest](/use-cases/for-one-person/)
 
-## Try this made-up invitation
-
 **Dinner on Saturday** Saturday at 7 pm. 8 Moonbeam Lane, Cloud Town. Ring the blue bell.
 
+Change how it looks
+
 1. The invitation is ready to try. Press `Open it as your friend will` and read the made-up dinner plans in the new tab. Return to this tab to write your own.
-2. Leave `My own words` selected. Replace the title and message. The title shows in the chat. Put the time and address inside only if anyone with a copy, including the chat service, may read them.
+2. Replace the title and message. To choose another drawing or language, open `Change how it looks`. The title shows in the chat. Put the time and address inside only if anyone with a copy, including the chat service, may read them.
 3. Leave a private door code out. For each guest use https://send.sgit.ai/use-cases/for-one-person/ with that guest's public key.
 4. Check the card and the line to send with it. Press `Save the picture`. Attach the original as a document in the chat and send the line with it.
 5. The guest saves that attachment and chooses it at https://send.sgit.ai/open/ to read the invitation.
@@ -10549,7 +10549,7 @@ Replace the example before you send the picture. Check the line that goes with i
 
 - ### 1 Write the invitation
 
-Leave “My own words” selected. Give the card a short title. Put the time, address and directions in the message.
+Give the card a short title. Put the time and place in the message. To choose a drawing or another language, open “Change how it looks”.
 
 - ### 2 Read it as a guest
 
@@ -10816,7 +10816,7 @@ Free. Anyone with the picture can open it by default.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
-1. Press `Choose a file` and select several files at once. For a folder, use `or a folder` where available. You can also drop the files together.
+1. Press `Choose files` and select several files at once. For a folder, use `or a folder` where available. You can also drop the files together.
 2. Your browser makes one zip. Open `What is in it` to check the first 200 names. You can send up to 2,000 files together. If you missed a file, use `Change` and choose the full set again.
 3. The limit applies to the finished zip. Choose `In a picture` for up to 20 MB without an account. For up to 100 MB you can use your own Google Drive after signing in. If the zip is larger, send fewer files at a time.
 4. Anyone with the picture can open it by default. To send to one person, choose that option under `More choices` before sending.
@@ -10967,7 +10967,7 @@ Not with Send. Once they have read the password, they know it. Change the Wi-Fi 
 
 ## What next?
 
-[*The next use case***Send a dinner invitation**A card for the chat. Open the picture to find out when and where.](/use-cases/send-an-invitation/)
+[*The next use case***Send an invitation**A card for the chat. Open the picture to find out when and where.](/use-cases/send-an-invitation/)
 
 - **More choices**
 1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or two pictures.
