@@ -105,6 +105,10 @@ function browserNotes(counted, identity, tabOnly) {
         ['send.sgit.ai.contact', 'Contact chosen for the next send'],
         ['send.sgit.ai.for', 'Public key chosen for the next send'],
         ['send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
+        ['send.sgit.ai.feedback-on', 'Messages is set up'],
+        ['send.sgit.ai.messages-look', 'Messages beside the page: open or closed, and its width'],
+        ['send.sgit.ai.answered', 'Questions in Admin that were answered from here'],
+        ['send.sgit.ai.recorder', 'The timeline in Admin records'],
         ['send.secret.done', 'Step to count after making or opening a secret'],
         ['sg.obs.off', 'Pause for counting visits'],
         ['sg.obs.vid', 'Browser number for counting visits'],
@@ -114,6 +118,7 @@ function browserNotes(counted, identity, tabOnly) {
         const scoped = /^send\.sgit\.ai\.acct\.[A-Za-z0-9_-]{22}\/(.+)$/.exec(key)
         if (scoped?.[1] === 'send.sgit.ai.keyring.v1') return 'Keyring for one persona'
         if (scoped?.[1] === 'send.sgit.ai.removed') return 'Record of items removed from one persona'
+        if (/^send\.sgit\.ai\.rec\.\d+\.[a-z0-9]+$/.test(key)) return 'One visit of a page, for the timeline in Admin'
         return known.get(key) ?? 'Other entry'
     }
     function list(get) {

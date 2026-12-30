@@ -629,7 +629,7 @@ class Site:
             if at is None: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/briefing/')
             else: rules[at] += ' ' + self.cfg['host'] + '/briefing/'
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
-        elif (server or page['url'] in self.DRAWER) and not strict and page['url'] != '/feedback/':          # the drawer of messages (Issues__Send #654): a frame of /feedback/ and nothing else, only where the page may talk to any server already, so that it adds no reach (security round 277), and on the pages of Admin that DRAWER names, where Dinis answers (#228, 30 December 2026)
+        elif (server or page['url'] in self.DRAWER) and not strict and page['url'] not in {'/feedback/', '/admin/drive-check/'}:          # the drawer of messages (Issues__Send #654): a frame of /feedback/ and nothing else, only where the page may talk to any server already, so that it adds no reach (security round 277), and on the pages of Admin that DRAWER names, where Dinis answers (#228, 30 December 2026). Not on Drive check: it holds a key of Google in memory, which the drawer could read
             drawer, at = self.cfg['host'] + '/feedback/', next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
             if at is None: rules.insert(-4, 'frame-src ' + drawer)
             else: rules[at] += ' ' + drawer
