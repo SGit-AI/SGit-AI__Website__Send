@@ -21,6 +21,13 @@
           "evidence": "`assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried"
         },
         {
+          "feature": "A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder",
+          "status": "trial",
+          "since": "v0.2.61",
+          "counted": "no: the film is sent in the box of Send, and counted there as any other file",
+          "evidence": "`assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866)"
+        },
+        {
           "feature": "The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so",
           "status": "trial",
           "since": "v0.2.55",

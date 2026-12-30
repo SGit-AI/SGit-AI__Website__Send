@@ -709,7 +709,7 @@ function againRow() {
     const again = () => { begin(); (job.what ? el.secret : $('#drop')).focus() }      // the same as Start again; the person who was chosen stays (issue 385)
     return h('p', {}, button('Send another', again, 'secondary', { id: 'again' }))
 }
-function showIt(heading) { document.dispatchEvent(new CustomEvent('send-result')); $('#send-form').classList.add('hidden'); el.result.classList.remove('hidden'); heading.focus() }      // the result takes the place of the box (issue 385)
+function showIt(heading) { document.dispatchEvent(new CustomEvent('send-result', { detail: files[0] })); $('#send-form').classList.add('hidden'); el.result.classList.remove('hidden'); heading.focus() }      // the result takes the place of the box (issue 385)
 
 // ---------- arriving with somebody's public key: as a note from another page, or in an old link to receive, #to.… ----------
 async function arrive() {
