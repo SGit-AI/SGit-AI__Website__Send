@@ -1,7 +1,7 @@
 /* obs/sg-obs.js, with its comments: website/assets/obs/sg-obs.js of github.com/SGit-AI/SGit-AI__Website__Send */
 (function () {
   'use strict'
-  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.3' }
+  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.4' }
   window.SGObs = api
   try {
     var el = document.getElementById('sg-obs-config')
@@ -130,13 +130,17 @@
     window.addEventListener('scroll', scrolled, { passive: true })
     var readNote = function () {
       var ms = visibleMs + (since !== null ? performance.now() - since : 0)
-      var ev = common('read'); ev.visible_s = Math.min(3600, Math.round(ms / 1000)); ev.scroll = step(maxScroll)
+      var ev = common('read'); ev.visible_s = Math.min(3600, Math.round(ms / 1000)); ev.scroll = step(maxScroll); ev.input = input
       if (reading) { ev.scrolled = reading.scrolled; ev.read = reading.read }
       var s = sectionsRead(); if (s) ev.sections = s
       if (Object.keys(meter).length) ev.meter = JSON.parse(JSON.stringify(meter))
       return ev
     }
     var viewed = false, finished = false
+    var input = 'no'                                         // v1.6.4: a trusted input on this page load, as one word
+    ;['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (t) {
+      window.addEventListener(t, function f(e) { if (e && e.isTrusted) { input = 'yes'; window.removeEventListener(t, f, true) } }, { capture: true, passive: true })
+    })
     var view = function () { if (viewed) return; viewed = true; send(common('view')) }
     var finish = function () {
       if (since !== null) { visibleMs += performance.now() - since; since = null }
@@ -163,7 +167,7 @@
       if (value != null && (typeof value !== 'string' || !/^[a-z0-9_.-]{1,24}$/.test(value))) return false
       if (events >= ecap) return false
       events++
-      var ev = common('event'); ev.name = name; if (value != null) ev.value = value
+      var ev = common('event'); ev.name = name; if (value != null) ev.value = value; ev.input = input
       return send(ev)
     }
 
@@ -176,7 +180,7 @@
       if (c.version) ev.ver = String(c.version).slice(0, 20)
       if (via) ev.via = via
       if (agent) ev.agent = agent
-      ev.name = name; if (value != null) ev.value = value
+      ev.name = name; if (value != null) ev.value = value; ev.input = input
       return send(ev)
     }
 

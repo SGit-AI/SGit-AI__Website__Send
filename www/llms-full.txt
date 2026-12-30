@@ -698,6 +698,8 @@ When you open a page, your browser sends one note; when you leave it, one more. 
 
 The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other service is asked. It goes in the same note as the random number below, and our reports show countries only as totals, the small ones together. The pages in that sealed frame do not say it.
 
+The second note, and the notes of the steps and files below, also say in one word if anything on the page was pressed, touched, typed or scrolled by hand: `yes` or `no`. Never what, where or when. Programs that only fetch pages stay at `no`, and so we can leave them out.
+
 ## A random number for this browser
 
 The first time that a page sends a note, it draws a random number and keeps it in this browser for up to 30 days. Then it draws a new one. The number goes with each note, so that we can see that the same browser opened one page and then another, and where people give up.
