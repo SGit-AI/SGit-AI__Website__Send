@@ -109,7 +109,8 @@
     </div>
   </details>
 
-  <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <button type="button" class="btn secondary hidden" id="live-share">Share the picture</button> <button type="button" class="btn secondary hidden" id="live-save">Save the picture</button> <span class="muted" id="goes"></span></p>
+  <p class="row-actions" id="go-row"><button type="button" class="btn hidden" id="live-messages"></button> <button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <button type="button" class="btn secondary hidden" id="live-share">Share the picture</button> <button type="button" class="btn secondary hidden" id="live-save">Save the picture</button> <span class="muted" id="goes"></span></p>
+  <p class="muted hidden" id="live-messages-says" role="status"></p>
   <p id="progress" class="progress" role="status"></p>
   <p class="row-actions" id="cancel-row"><button type="button" class="btn secondary" id="send-cancel">Cancel</button></p>
   <div id="google-what" class="hidden"><p class="muted" id="google-shared">Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. <a href="/learn/security/#google-drive">More about this</a></p><details class="g-what"><summary>What Send can see</summary>

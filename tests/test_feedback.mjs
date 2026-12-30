@@ -63,6 +63,11 @@ describe('feedback: one message, signed and encrypted', () => {
         for (const img of [{ type: 'image/jpeg', data: b64([0xff, 0xd8, 0xff, 0xe0]) }, { type: 'image/webp', data: b64('RIFF\0\0\0\0WEBPVP8 ') }]) assert.deepEqual((await opened(await as(img))).record.image, img)
         await fails(opened(await sealed({ ...made({ image }), for: to })), 'damaged'); const { for: _, ...bare } = r; await fails(opened(await sealed(bare)), 'damaged'); const { image: __, ...blind } = r; await fails(opened(await sealed(blind)), 'damaged')
     })
+    test('reachable.mjs: every agent that a picture may go to is one of the team Send in people.json, by the whole fingerprint of its key, under its name; none yet (#963)', async () => {
+        const R = await import(path.join(ROOT, 'website/assets/feedback/reachable.mjs')), team = JSON.parse(await get(path.join(ROOT, 'website/data/people.json'), 'utf8')).people.filter(p => p.team === 'Send' && p.key)
+        for (const a of R.REACHABLE) { assert.ok(E.forWhom(a), a.name); const p = await Promise.all(team.map(async p => [await R.wholeOf((await send.keys.readPublicKey(p.key)).publicKey), p])).then(l => l.find(([f]) => f === a.fingerprint)?.[1]); assert.ok(p, `${a.name}: not one of the team`); assert.equal(a.name, p.name) }
+        assert.deepEqual(R.REACHABLE, [], 'off until an agent has its own lane (security)')
+    })
     test('what record() takes, the lane takes: the largest picture with the longest words, also those that take the most room, and the card', async () => {
         for (const text of ['x', '\u6f22', '\u0001'].map(c => c.repeat(E.LIMITS.text))) { const p = await sealed(made({ text, image: { type: 'image/png', bytes: new Uint8Array(E.LIMITS.image).fill(255) } }), device, new Uint8Array(91)); assert.ok(p.length <= E.LIMITS.payload) }
     })

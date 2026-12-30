@@ -9,7 +9,7 @@
  *   data-way="picture"             the way that is chosen first for a file, on a page that says "no account" (#888)
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
-import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
+import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey, accountNow } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs, forFriend } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
@@ -244,6 +244,7 @@ function draw() {
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     el.go.textContent = both() ? 'Make the picture' : secret ? canCopy ? 'Copy the picture' : 'Save the picture' : pic ? 'Make the picture' : 'Encrypt and send'
     $('#live-share').classList.toggle('hidden', !secret || !canShare); $('#live-save').classList.toggle('hidden', !secret || !canCopy); if (secret) feed(true)
+    messagesWay().catch(() => {})          // no button is the answer to anything that fails here
     if (writing && who.now().person?.print !== writing.print) { writing = null; if (!el.form.dataset.sending && stageNow() !== 'open') $('#stage-title').textContent = TITLES[stageNow()] }          // another person, or another way: the title goes with them
     const person = who.opens() === 'person'; if (!person) shut = false; else if (!shut) more.open = true      // somebody's key is chosen: it stays in sight, unless the swap chose them and says so above
     $('#send-form').dataset.empty = !secret && !files.length && (!person || shut) ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
@@ -447,6 +448,38 @@ function start(way) {
 }
 let way = null                                             // the press that goes on now
 function hand(to) { if (busy) return; way = to; el.form.requestSubmit() }
+/** #963: "Send it to <name> in Messages", first and filled, only for a picture for one of our agents that Messages can reach (feedback/reachable.mjs,
+ *  by the whole fingerprint of the key), where this persona has Messages set up and this page may open its frame. The picture goes as it is,
+ *  never made smaller: above the limit of a message there is no button, and the page says so. Messages itself sends it (security, design). */
+let messagesFor = null, messagesAsk = 0, carrying = false
+async function messagesWay() {
+    const ask = ++messagesAsk, b = $('#live-messages'), says = $('#live-messages-says'), person = what() === 'secret' && who.now().person
+    const off = (line = '') => { if (ask !== messagesAsk) return; messagesFor = null; b.classList.add('hidden'); el.go.classList.remove('secondary'); if (!carrying) { says.textContent = line; says.classList.toggle('hidden', !line) } }
+    if (!person?.to) return off()
+    const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, frame = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)          // as button.mjs: a page with no frame of /feedback/ has no such button
+    let on = false; try { on = frame && !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { /* no persona */ }
+    if (!on) return off()
+    const [{ reachable, wholeOf }, { LIMITS }] = await Promise.all([import('../feedback/reachable.mjs'), import('../feedback/envelope.mjs')]), agent = reachable(await wholeOf(person.to))
+    if (ask !== messagesAsk) return
+    if (!agent) return off()
+    const file = live?.now()?.file; if (file && file.size > LIMITS.image) return off(`The picture is ${bytesLabel(file.size)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
+    messagesFor = agent; b.textContent = `Send it to ${agent.name} in Messages`; b.classList.remove('hidden'); el.go.classList.add('secondary')
+}
+$('#live-messages').addEventListener('click', async e => {
+    if (!e.isTrusted || carrying || !messagesFor || busy) return          // only from a real press, and one press makes one message (security)
+    const agent = messagesFor, b = e.currentTarget, says = $('#live-messages-says'), tell = line => { says.textContent = line; says.classList.remove('hidden') }
+    carrying = true; b.disabled = true
+    try {
+        const file = live?.now()?.file ?? (await wake().then(l => l.ready())).file, bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
+        if (bytes.length > LIMITS.image) return tell(`The picture is ${bytesLabel(bytes.length)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
+        await import('/assets/feedback/button.mjs').catch(() => {})
+        const back = new Promise(ok => { document.addEventListener('messages-to-agent', ev => ok(ev.detail), { once: true }); setTimeout(() => ok({ state: 'failed' }), 120e3) })          // a frame that refused it says nothing
+        if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { agent: agent.fingerprint, picture: { type: 'image/png', bytes }, trusted: true } }))) return tell('It was not sent. The picture is still here: copy it, or try again.')          // nothing took it: no Messages on this page
+        tell('Sending it in Messages…'); out()
+        const got = await back
+        tell(got.state === 'server' ? `Sent in Messages. It is for ${agent.name} alone. cl-1.send.design passes it on, and cannot open it. When there is an answer, it comes in Messages.` : 'It was not sent. The picture is still here: copy it, or try again.')
+    } catch { tell('It was not sent. The picture is still here: copy it, or try again.') } finally { carrying = false; b.disabled = false }
+})
 $('#live-share').addEventListener('click', () => hand('share')); $('#live-save').addEventListener('click', () => hand('save'))
 
 el.form.addEventListener('submit', async e => {

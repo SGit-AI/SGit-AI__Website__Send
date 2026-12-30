@@ -3,6 +3,8 @@
  * may reach nothing new, and tells it the path of this page and nothing else. A page whose policy names no such frame, as the closed ones, opens /feedback/ in
  * a slim second window beside it, which knows nothing of the page that opened it (issue 934): a frame there could read what the closed page holds. On a phone it is a link. The frame can say three things: that it is ready, that it wants to be closed,
  * and that an answer went. A page of Admin can ask for it with an event, 'messages-about' { to, title, seen, item, text }: for whom a message is, and to what question. It goes into the frame, which checks it and shows it (#228).
+ * The box that sends asks the same way for a picture closed for one of our agents, { agent, picture, trusted } (#963); the frame sends it and says
+ * 'messages-to-agent' { state, name } back. Where there is no frame (a second window) there is no such button.
  * It stays open from page to page, also in a new tab, until it is closed, and its width can be changed (issue 848). Kept for that: { open, width }, and nothing of a message. */
 const LOOK = 'send.sgit.ai.messages-look', SMALL = 899, LEAST = 320
 const look = () => { try { return JSON.parse(localStorage.getItem(LOOK)) ?? {} } catch { return {} } }, keep = more => { try { localStorage.setItem(LOOK, JSON.stringify({ ...look(), ...more })) } catch { /* it opens as at first */ } }
@@ -33,7 +35,7 @@ if (location.pathname !== FRAME && window.top === window && !document.getElement
                 pane = make('aside', { id: 'fb-pane', className: 'fb-pane' }, make('div', { className: 'fb-pane__bar' }, make('strong', { textContent: 'Messages' }), whole = make('a', { href: FRAME + here, rel: 'noreferrer', textContent: 'Whole window' }), x), make('p', { className: 'fb-pane__wait', textContent: 'Opening your messages\u2026' }), frame, edge)
                 pane.setAttribute('aria-label', 'Messages'); document.body.append(pane)
                 if (/\/ask\/panel\.htm/.test(rule ?? '/ask/panel.htm')) import('/assets/ask/page.mjs').then(m => { ask = m.beside({ pane, messages: [frame, whole], close, tab: look().tab, keep: tab => keep({ tab }) }) }, () => {})          // Ask Send, the second tab (issue 951)
-                addEventListener('message', e => { if (e.source !== frame.contentWindow || e.origin !== location.origin) return; if (e.data === 'fb-ready') { frame.className = ''; hand(); if (!pane.hidden && !quiet) into(); quiet = false } else if (e.data === 'fb-close') close(); else if (e.data?.fb === 'went') document.dispatchEvent(new CustomEvent('messages-went', { detail: String(e.data.title) })) })
+                addEventListener('message', e => { if (e.source !== frame.contentWindow || e.origin !== location.origin) return; if (e.data === 'fb-ready') { frame.className = ''; hand(); if (!pane.hidden && !quiet) into(); quiet = false } else if (e.data === 'fb-close') close(); else if (e.data?.fb === 'to-agent') document.dispatchEvent(new CustomEvent('messages-to-agent', { detail: { state: String(e.data.state), name: String(e.data.name) } })); else if (e.data?.fb === 'went') document.dispatchEvent(new CustomEvent('messages-went', { detail: String(e.data.title) })) })
             }
             wide(look().width || 430); keep({ open: true }); pane.hidden = false; root.classList.add('fb-open'); open.setAttribute('aria-expanded', 'true'); if (!frame.className) into()
         }
