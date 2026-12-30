@@ -117,7 +117,7 @@ describe('signin: the sign-in with Google, kept in this browser (#658)', { concu
     for (const at of ['/learn/security/', '/pt/learn/security/']) test(`the page about security names each site that is set up for the same sign-in, once, with its address: ${at}`, async () => {
         const { page } = await visitor(await google()), names = ['', 'wellness.', 'mykneescore.', 'metrics.', 'supplements.'].map(s => `${s ? s : ''}health.sovereignweb.site`).concat('health-check.template.sovereignweb.site')
         await page.goto(origin + at); const links = await page.locator('main a[href*="sovereignweb.site/"]').evaluateAll((l, n) => l.map(a => [a.textContent, a.getAttribute('href')]).filter(x => n.includes(x[0])), names)
-        assert.deepEqual(links, names.map(n => [n, `https://${n}/`])); await page.waitForFunction(pt => new RegExp(pt ? 'preparados para esta entrada' : 'are set up for this sign-in').test(document.querySelector('main').textContent), at.startsWith('/pt'), T)
+        assert.deepEqual(links, names.map(n => [n, `https://${n}/`])); await page.waitForFunction(pt => new RegExp(pt ? 'preparados para esta entrada[\\s\\S]*Mais dois sites nossos também' : 'are set up for this sign-in[\\s\\S]*Two more sites of ours').test(document.querySelector('main').textContent), at.startsWith('/pt'), T)
     })
     test('no closed page, and none with keys, contacts or the persona file, loads the code for Google or can reach it', async () => {
         const g = await google(), v = await visitor(g), { page } = v; await toSend(page); await signIn(page); const tools = (await readdir(path.join(WWW, 'tools'), { withFileTypes: true })).filter(d => d.isDirectory()).map(d => `/tools/${d.name}/`)

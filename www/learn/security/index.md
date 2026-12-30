@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.61 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.62 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -64,7 +64,7 @@ What is good about Google Drive for this, and how to protect your Google account
 
 The other sites of ours that are set up for this sign-in: [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/).
 
-There can be more addresses in the same Google project than these.
+Two more sites of ours use it too. There can be more addresses in the same Google project than these.
 
 ### A persona that you keep in Google Drive {#persona-in-drive}
 
@@ -73,6 +73,12 @@ It is a file there, with its keys, its contacts and the list of what it sent, an
 To take it back, choose "Delete it here and in Google Drive" on [your persona in Google Drive](/login/drive/). Make a new persona if somebody else could have read it. Then send your new key to your contacts, because they still have the old one.
 
 The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this persona; at Google it ends by itself within the hour. "End the permission at Google" takes it from Send and from our other sites that use the same sign-in, on every device. Google may take a short while. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
+
+## A film that a tool gives to Send {#take}
+
+A tool of ours on a site of its own can give its film to Send, on [a page made for that](/take/). The film goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one film at a time, and looks at its size and its first bytes before anything else. Nothing is sent before you press the button on Send.
+
+The tool hears only if the film was taken, and if it was sent or not. It never hears who you are on Send, who it went to, the link or the key. On the list today: `video-recorder.tool.sovereignweb.site`.
 
 ## Two secrets that must not be confused
 

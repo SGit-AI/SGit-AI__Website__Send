@@ -28,6 +28,10 @@ const FORMS = {
     numbers: has({ v: x => x === 1, checked_at: maybe(time), numbers: all(has({ name: SHORT, meaning: LONG, today: LONG, issue, weeks: all(has({ week: time, value: count }), 600) })) })
 }
 
+/** What an agent says about itself: it comes from its own agent.json, by many hands. So a field of another form is left out alone, and the rest of the page stays. */
+const said = g => ({ now: LONG(g.now) && g.now, updated: time(g.updated) && g.updated, waits: (Array.isArray(g.waits_for_dinis) ? g.waits_for_dinis : []).slice(0, 5).filter(has({ what: LONG })), done: (Array.isArray(g.done) ? g.done : []).slice(0, 5).filter(has({ text: LONG })) })
+/** How long ago, in words. */
+function ago(stamp) { const m = Math.max(0, Math.round((Date.now() - new Date(stamp.replace('Z', ':00Z'))) / 60000)), h = Math.round(m / 60), d = Math.round(h / 24); return m < 2 ? 'just now' : m < 90 ? `${m} minutes ago` : h < 36 ? `${h} hours ago` : `${d} days ago` }
 /** An address that this page may link to, or null. */
 const safe = href => { try { const u = new URL(href); return u.protocol === 'https:' && !u.port && !u.username && !u.password && !u.search && !u.hash && Object.hasOwn(PLACES, u.host) && PLACES[u.host].test(u.pathname) ? u.href : null } catch { return null } }
 const brief = href => href.replace(/^https:\/\//, '').replace(/^([^/]+)\/.{24,}\/([^/]+)\/?$/, '$1/.../$2')
@@ -81,7 +85,10 @@ const draw = {
     },
     status: d => [from(d), el('ul', { className: 'a-list' }, ...d.working.map(w => el('li', {}, el('h2', {}, w.what), el('p', {}, ...lines(w.state)), el('small', {}, w.who, ' · ', ...issues([w.issue])), ask(w.who, null, 'Write to them', true))))],
     agents(d) {
-        const said = g => g.state !== undefined && el('span', { className: 'a-state', 'data-state': g.state }, Object.hasOwn(d.states, g.state) ? d.states[g.state] : g.state), them = all => el('ul', { className: 'a-list' }, ...all.map(g => el('li', {}, el('h3', {}, g.name, ' ', said(g)), el('p', {}, ...lines(g.does)), ask(g.name, null, 'Write to them', true))))
+        const state = g => g.state !== undefined && el('span', { className: 'a-state', 'data-state': g.state }, Object.hasOwn(d.states, g.state) ? d.states[g.state] : g.state), them = all => el('ul', { className: 'a-list' }, ...all.map(g => { const s = said(g); return el('li', {}, el('h3', {}, g.name, ' ', state(g)), el('p', {}, ...lines(g.does)), s.now && el('p', {}, el('b', {}, 'Now: '), ...lines(s.now)),
+            s.waits.length > 0 && el('div', { className: 'a-own a-waits' }, el('b', {}, 'Waits for you:'), el('ul', {}, ...s.waits.map(w => el('li', {}, ...lines(w.what), time(w.since) && el('small', {}, `, asked ${ago(w.since)}`))))),
+            s.done.length > 0 && el('details', { className: 'a-own' }, el('summary', {}, `Done lately (${s.done.length})`), el('ul', {}, ...s.done.map(x => el('li', {}, ...lines(x.text), ...safe(x.url) ? [' ', el('a', { href: safe(x.url) }, brief(safe(x.url)))] : [], time(x.when) && el('small', {}, ` ${ago(x.when)}`))))),
+            s.updated && el('small', { className: Date.now() - new Date(s.updated.replace('Z', ':00Z')) > 2 * DAY ? 'a-old' : '' }, `It said this ${ago(s.updated)}`), ask(g.name, null, 'Write to them', true)) }))
         return [from(d), ...d.accounts.map(a => el('section', {}, el('h2', {}, a.name), el('p', {}, [a.ai, a.job].filter(Boolean).join('. ')), them(a.agents))), el('section', {}, el('h2', {}, 'Who helps'), them(d.helpers))]
     },
     numbers: d => [from(d), el('ul', { className: 'a-list' }, ...d.numbers.map(n => { const w = n.weeks.at(-1); return el('li', {}, el('h2', {}, n.name), el('p', {}, n.meaning), el('strong', {}, w ? `${w.value} in the week of ${w.week}` : 'No number yet'), !w && el('p', {}, n.today), el('small', {}, ...issues([n.issue]))) }))]
