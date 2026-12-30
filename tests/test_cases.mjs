@@ -200,7 +200,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const id of ['several-files', 'send-a-quote']) for (const prefix of ['', '/pt']) {
             const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v
             await go(page, prefix + at(id))
-            assert.equal(await page.innerText('#send-form .drop-btn'), prefix ? 'Escolher ficheiros' : 'Choose files')
+            assert.equal(await page.innerText('#send-form .drop-btn'), prefix ? pt('Choose files') : 'Choose files')
             assert.equal(await page.locator('#file').evaluate(input => input.multiple), true)
             const names = ['boat.txt', 'pier.txt']
             await page.setInputFiles('#file', names.map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })))
@@ -220,6 +220,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await go(page, '/tools/cards/')
             await page.waitForSelector('#try:enabled', { timeout: WAIT })
             assert.equal(await page.locator('#invitation-options').count(), 0)
+            assert.equal(await page.locator('#edit-words').count(), 0)
             assert.ok(await page.isVisible('#languages'))
             assert.equal(await page.inputValue('#title'), 'Happy New Year!')
             await page.check('input[name=event][value="1"]')
@@ -228,6 +229,61 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         } finally { await context.close() }
     })
     for (const [prefix, width] of [['', 390], ['/pt', 390], ['', 1280], ['/pt', 1280]]) {
+        test(`return to the words on an invitation (${prefix || 'en'}, ${width}px, #919)`, async () => {
+            const { page, context, faults } = await visitor({ viewport: { width, height: 844 }, colorScheme: prefix ? 'dark' : 'light', reducedMotion: 'reduce' })
+            try {
+                await go(page, prefix + at('send-an-invitation'))
+                await ready(page)
+                const summary = page.locator('#invitation-options summary'), word = page.locator('#word'), edit = page.locator('#edit-words')
+                const title = await page.inputValue('#title'), message = await page.inputValue('#text')
+                await summary.press('Enter')
+                for (const mode of [2, 1]) {
+                    // The first choice loads the maker of words. Wait for its preview.
+                    const old = await page.getAttribute('#card', 'src')
+                    await page.check(`input[name=mode][value="${mode}"]`)
+                    await page.waitForFunction(src => {
+                        const img = document.querySelector('#card')
+                        return img.dataset.state === 'ready' && img.getAttribute('src') !== src
+                    }, old, { timeout: WAIT })
+                    await word.fill('ABCDEFGHIJKLM')
+                    // Fold before the error in one mode and after it in the other.
+                    if (mode === 1) await summary.press('Space')
+                    await edit.waitFor({ state: 'visible', timeout: WAIT })
+                    await says(page, '#says', prefix ? /As palavras que levam a tua mensagem.*12/ : /The words that carry your message.*12/)
+                    assert.equal(await edit.textContent(), prefix ? 'Editar palavras' : 'Edit words')
+                    assert.equal(await word.getAttribute('aria-invalid'), 'true')
+                    assert.ok(await page.isDisabled('#save') && await page.isDisabled('#try'))
+                    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                    if (mode === 2) {
+                        assert.ok(await page.isVisible('#word:focus'))
+                        await edit.press('Enter')
+                        assert.ok(await page.isVisible('#word:focus'))
+                        await summary.press('Space')
+                    }
+                    assert.ok(await word.isHidden())
+                    assert.ok(await page.isVisible('#invitation-options summary:focus'))
+                    await page.keyboard.press('Tab')
+                    assert.ok(await page.isVisible('#edit-words:focus'))
+                    await page.keyboard.press('Enter')
+                    assert.ok(await page.isVisible('#word:focus'))
+                    assert.equal(await word.inputValue(), 'ABCDEFGHIJKLM')
+                    await page.keyboard.press('End')
+                    await page.keyboard.press('Backspace')
+                    await ready(page)
+                    assert.equal(await word.inputValue(), 'ABCDEFGHIJKL')
+                    assert.equal(await word.getAttribute('aria-invalid'), null)
+                    assert.ok(await edit.isHidden())
+                    assert.ok(await page.isEnabled('#save') && await page.isEnabled('#try'))
+                    assert.equal(await page.inputValue('#title'), title)
+                    assert.equal(await page.inputValue('#text'), message)
+                }
+                await page.fill('#text', 'x'.repeat(1401))
+                await says(page, '#says', prefix ? /Esta mensagem é demasiado comprida/ : /This message is too long/)
+                assert.ok(await edit.isHidden())
+                assert.equal(await word.getAttribute('aria-invalid'), null)
+                assert.deepEqual(faults, [])
+            } finally { await context.close() }
+        })
         test(`a dinner invitation, from the example to the guest (${prefix || 'en'}, ${width}px, #887)`, async () => {
             const v = await visitor({ viewport: { width, height: 844 }, colorScheme: prefix ? 'dark' : 'light', reducedMotion: 'reduce' })
             const { page, context } = v
@@ -237,7 +293,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
                 const sample = await page.textContent('#invitation-example span')
                 const title = await page.textContent('#invitation-example b')
                 const summary = page.locator('#invitation-options summary')
-                assert.equal(await summary.textContent(), prefix ? 'Mudar o aspeto' : 'Change how it looks')
+                assert.equal(await summary.textContent(), prefix ? pt('Change how it looks') : 'Change how it looks')
                 assert.equal(await page.isVisible('#languages'), false)
                 assert.ok(await page.evaluate(() => {
                     const box = id => document.getElementById(id).getBoundingClientRect()

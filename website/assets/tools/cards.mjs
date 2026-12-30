@@ -40,13 +40,36 @@ function choices(box, name, rows, on = 0) {
         label.append(input, text); return label
     }))
 }
+const options = $('invitation-options')
+const editWords = options && Object.assign(document.createElement('button'), {
+    id: 'edit-words', type: 'button', className: 'btn', textContent: 'Edit words', hidden: true
+})
+// Only the invitation can hide this field. Leave the choices and focus alone until asked (#887, #919).
+function notice(state, card) {
+    if (editWords) {
+        const limit = state === 'error' && card?.code === 'ELONG'
+        editWords.hidden = !limit
+        if (limit) {
+            $('word').setAttribute('aria-invalid', 'true')
+            return chosen('mode') === 1
+                ? 'In “The words that carry your message”, use one line of up to 12 letters.'
+                : 'In “The words that carry your message”, use up to three lines with at most 12 letters each.'
+        }
+        $('word').removeAttribute('aria-invalid')
+    }
+    if (state !== 'error') return SAYS[state] ?? ''
+    if (card?.over) return chosen('mode') === 1
+        ? `This message is about ${card.over} letters too long for this card. Make it shorter, or take a shorter word.`
+        : `This message is about ${card.over} letters too long for this card. Make it shorter.`
+    return NOT[card?.code] || SAYS.error
+}
 const live = keepCard({ image: $('card'), limit: MOST, name: NAME, pause: 900, gap: 1000, still: true, changed(state, card) {
     made = state === 'ready' ? card : null; file = made?.file ?? null
     for (const id of ['copy', 'save', 'share', 'try']) $(id).disabled = !file
     if (file) $('share').hidden = !navigator.canShare?.({ files: [file] })
     $('card').classList.toggle('c-press', !!file && !$('share').hidden)
     $('copy').classList.toggle('secondary', !$('share').hidden)
-    const now = state === 'error' && card?.over ? chosen('mode') === 1 ? `This message is about ${card.over} letters too long for this card. Make it shorter, or take a shorter word.` : `This message is about ${card.over} letters too long for this card. Make it shorter.` : state === 'error' && NOT[card?.code] || (SAYS[state] ?? '')
+    const now = notice(state, card)
     if (now !== told || state !== 'making') say($('says'), now); told = now          // once, and not again at each letter
 } })
 /** What is written in large letters: capitals, one line with a drawing and up to three alone. When there is nothing, the word of the occasion. */
@@ -111,8 +134,14 @@ function begin() {
 }
 
 // Only the invitation has this disclosure. Move the existing controls before filling them in.
-const options = $('invitation-options')
 if (options) {
+    editWords.setAttribute('aria-controls', 'word')
+    editWords.setAttribute('aria-describedby', 'says')
+    editWords.addEventListener('click', () => {
+        options.open = true
+        $('word').focus()
+    })
+    $('save').parentElement.prepend(editWords)
     const form = $('languages').parentElement
     options.append(...['languages', 'events', 'modes', 'word-box', 'drawings', 'moods'].map(id => $(id)))
     form.append(options)

@@ -14,8 +14,8 @@ A chat makes photos smaller, and they get lost between the messages. Here the pr
 
 ## Choose the price and the photos, all at once
 
-- **Who can open it:** whoever has the picture, and the chat service could too. For one customer alone, choose one person under More choices.
-- **Up to 20 MB, all together:** in a picture, with no account. In the chat, attach it as a document. Sent as a photo, what is inside is lost.
+- **Who can open it:** whoever has the picture, and the chat service could too. For one customer alone, see More choices.
+- **Up to 20 MB, all together:** in a picture. Attach it as a document: as a photo, what is inside is lost.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
