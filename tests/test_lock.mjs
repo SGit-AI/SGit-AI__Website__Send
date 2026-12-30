@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { oldLink } from './old-link.mjs'
-import { start, end, visitor, send, api, origin, WAIT, choice, oldWords, asSecret, toSend, go, openAndSave as openIt, look as lookAt } from './browser.mjs'
+import { start, end, visitor, send, api, origin, WAIT, choice, oldWords, asSecret, toSend, go, openAndSave as openIt, look as lookAt, keyFromBackup } from './browser.mjs'
 
 const NAME = 'plan-for-maren.bin', TEXT = 'tulip-ladder-42 <b>&\nsecond line', BYTES = Buffer.from(Uint8Array.from({ length: 5000 }, (_, i) => i * 7 % 251)), PHRASE = 'Maple otter lemon ridge cobalt wind'
 const file = { name: NAME, mimeType: 'application/octet-stream', buffer: BYTES }
@@ -65,12 +65,9 @@ before(async () => {
     const pair = send.keys.makeKeyPair()
     // The owner makes a key in the browser, and saves the backup.
     owner = await visitor({ clipboard: true }); const { page } = owner
-    await page.goto(origin + '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT })
-    const words = await page.innerText('#backup-words')
-    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-backup')])
-    const backup = await readFile(await d.path()); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })
+    const { words, backup, name } = await keyFromBackup(page)          // a key outside of a persona, as Keys made it before #843 c, and as its backup brings it
     const whole = await send.keys.restoreKey(send.link.findSecret(backup.toString()), { passphrase: words, extractable: true })
-    mine = { words, backup, name: d.suggestedFilename(), link: `${origin}/send/#${await page.textContent('#receive-key')}`, print: whole.fingerprint, privateKey: whole.privateKey, short: await send.keys.privateKeyText(whole.privateKey), pem: await send.keys.privateKeyPem(whole.privateKey) }
+    mine = { words, backup, name, link: `${origin}/send/#${await page.textContent('#receive-key')}`, print: whole.fingerprint, privateKey: whole.privateKey, short: await send.keys.privateKeyText(whole.privateKey), pem: await send.keys.privateKeyPem(whole.privateKey) }
     const o = await pair
     other = { privateKey: o.privateKey, print: await send.keys.fingerprint(o.publicKey), pem: await send.keys.publicKeyPem(o.publicKey), text: await send.keys.publicKeyText(o.publicKey), backup: Buffer.from(await send.keys.backupKey({ privateKey: o.privateKey, passphrase: PHRASE })) }
 }, { timeout: WAIT })
@@ -277,6 +274,6 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
         await page.goto(origin + '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); await look('8-keys'); await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); await look('9-my-key')
         await go(page, link); await shown(page); await look('10-open')
         const { link: locked } = await make(v, 'file', 'passphrase'); await go(page, locked); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await look('11-ask')
-        if (width === 390) { const k = await visitor({ colorScheme, viewport: { width, height: 844 } }); await k.page.goto(origin + '/keys/'); await k.page.click('#make-key'); await k.page.click('#backup-offer summary', { timeout: WAIT }); if (process.env.SHOTS) await k.page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-12-backup.png`), fullPage: true }) }
+        if (width === 390) { const k = await visitor({ colorScheme, viewport: { width, height: 844 } }); await k.page.goto(origin + '/keys/'); await k.page.click('#make-key'); await k.page.click('#file-offer summary', { timeout: WAIT }); if (process.env.SHOTS) await k.page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-12-file.png`), fullPage: true }) }          // after a first key: its persona as a file (#843 c)
     })
 })

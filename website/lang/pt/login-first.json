@@ -1,13 +1,16 @@
 {
+ "After this it stays in this browser only and cannot be saved again. Write these words down, or put them in a password manager: they open the backup file.": "Depois disto fica só neste navegador e não pode voltar a ser guardada. Escreve estas palavras, ou põe-nas num gestor de palavras-passe: abrem o ficheiro da cópia de segurança.",
  "Another way": "De outra forma",
  "From Google Drive": "Do Google Drive",
  "From a file": "De um ficheiro",
  "From another browser or device.": "De outro navegador ou dispositivo.",
  "I have one already": "Já tenho uma",
+ "If you saved its backup when you made it, keep that file.": "Se guardaste a cópia de segurança quando a fizeste, guarda esse ficheiro.",
  "In your Google Drive": "No teu Google Drive",
  "Keep this one": "Guardar esta",
  "On every device where you sign in": "Em todos os dispositivos onde entrares",
  "Only on this device": "Só neste dispositivo",
+ "Save it as a file first": "Guarda-a num ficheiro primeiro",
  "Start with a new one": "Começar com uma nova",
  "The file has your keys in it, and it is not encrypted: Google can read it, and so can whoever gets into your Google account, and our other sites that share this sign-in.": "O ficheiro tem as tuas chaves e não está encriptado: a Google consegue lê-lo, e também quem entrar na tua conta Google, e os nossos outros sites que partilham esta entrada.",
  "This browser has keys and contacts from before. If they are yours, one press brings them into your persona. If not, start with a new one: it deletes nothing.": "Este navegador tem chaves e contactos de antes. Se são teus, carrega uma vez e passam para a tua persona. Se não são, começa com uma nova: não apaga nada.",
@@ -16,5 +19,7 @@
  "Where is it kept?": "Onde está guardada?",
  "Whoever has the file of your persona is you: they can read what was sent to you and sign as you.": "Quem tiver o ficheiro da tua persona é tu: pode ler o que te enviaram e assinar por ti.",
  "You can take it with you as a file, at any time.": "Podes levá-la contigo num ficheiro, quando quiseres.",
- "You give it to somebody, and they can write to you alone. It is made when you keep this.": "Dás a chave a alguém, e essa pessoa pode escrever só para ti. É feita quando guardares isto."
+ "You give it to somebody, and they can write to you alone. It is made when you keep this.": "Dás a chave a alguém, e essa pessoa pode escrever só para ti. É feita quando guardares isto.",
+ "Your key from before comes in too, and then stays in this browser only: it cannot be saved as a file or to Google Drive.": "A tua chave de antes vem também, e depois fica só neste navegador: não pode ser guardada num ficheiro nem no Google Drive.",
+ "Your key from before is not in it: it stays in this browser only.": "A tua chave de antes não está nele: fica só neste navegador."
 }

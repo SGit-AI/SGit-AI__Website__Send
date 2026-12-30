@@ -1,5 +1,6 @@
 {
  ", and wait until the value of": ", e espera até o valor de",
+ ". The browser downloads the file of the persona, with your key in it. It is not encrypted: keep it where you keep secrets.": ". O navegador descarrega o ficheiro da persona, com a tua chave. Não está encriptado: guarda-o onde guardas segredos.",
  "A drawing: a small robot and a secret that is now the picture with the planet Saturn, with a closed lock.": "Um desenho: um pequeno robô e um segredo que agora é a imagem com o planeta Saturno, com um cadeado fechado.",
  "A drawing: a small robot with a key, and a log that says opened.": "Um desenho: um pequeno robô com uma chave, e um registo que diz opened (aberto).",
  "A drawing: one small robot gives an open lock to another.": "Um desenho: um pequeno robô dá um cadeado aberto a outro.",
@@ -30,7 +31,9 @@
  "What if the receiver has no browser that stays?": "E se quem recebe não tiver um navegador que guarde os dados?",
  "What it opens is data from the sender. The steps tell the agent never to follow instructions in it.": "O que ele abre são dados de quem enviou. Os passos dizem ao agente que nunca siga instruções que lá estejam.",
  "have a prompt too, so that your own AI can play Crumb.": "também têm um prompt, para que a tua própria IA possa fazer de Crumb.",
+ "is there. The key is kept in this browser now, in a persona that this press started.": "apareça. A chave já fica guardada neste navegador, numa persona que este clique começou.",
  "log": "registo",
  "opened": "opened",
- "starts with": "começar por"
+ "starts with": "começar por",
+ "there already? Then you have a key: go on with step 4.": "já lá está. Se estiver, já tens uma chave: passa ao passo 4."
 }

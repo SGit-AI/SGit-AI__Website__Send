@@ -40,13 +40,8 @@ export async function oldHere(win = globalThis) {
         const { localStorage: L, sessionStorage: S } = win
         if (JSON.parse(L.getItem(ACCOUNTS) || '[]').length || L.getItem(HERE) || S.getItem(TAB)) return false
         let ring = []; try { ring = JSON.parse(L.getItem(RING))?.entries ?? [] } catch { /* none */ }
-        if (await keyBefore(win)) return false          // a key of its own from before: as v0.2.56 did, until it can come into the persona (cl-2's fault 1)
         return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')          // a list of what was sent, alone, is not it
     } catch { return false }
-}
-/** A key of its own in the store from before personas. When it cannot be read, as if there were one: then nothing is offered. */
-async function keyBefore(win) {
-    try { if (!(await win.indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys')) return false; return (await (await import('./identity-store.mjs')).keysIn('send.sgit.ai.keys')).length > 0 } catch { return true }
 }
 function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
 
@@ -91,6 +86,22 @@ function hide() { line?.remove(); line = null }
 
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
+
+/**
+ * #843 (c), cl-1.security.semgrep 30 Dec 2026: a first key made on any page (Keys, Ask for a secret, Write to each other, Open) starts the persona at that
+ * press, with the name typed there, and the key is then made in it. Nothing is stored before the press, and nothing is left to finish on another page. The
+ * persona that this page shows from memory is the one, when there is one: then it is kept with its key, and the page makes no second one.
+ */
+export async function begin(name = '') {
+    if (globalThis.sendFirst?.pending) { const a = await keep(); if (a && name && a.name !== name) { (await import('./accounts.mjs')).rename(a.id, name); globalThis.sendBar?.(name) } return a }
+    return navigator.locks.request(LOCK, async () => {
+        const A = await import('./accounts.mjs'); if (A.current()) return A.current()
+        const a = A.start('never', { name })
+        const api = await import('./api.js'); await api.rebind(); (await import('./keystore.js')).reopen()
+        kept = true; made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false
+        globalThis.sendBar?.(a.name); return A.current()
+    })
+}
 
 /**
  * The first act: the persona in memory is kept, as "Start" on /login/ keeps one: a persona until removed, with its key and its card. One tab at a time

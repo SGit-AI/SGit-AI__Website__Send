@@ -51,8 +51,8 @@ describe('two browsers side by side: three messages, two drags', () => {
         card = await saved(page, '#save-card')
     })
     test('/keys/ gives the card of the swap too: the same key, the name on it (#574 A1)', async () => {
-        const { page } = ana; await page.goto(origin + '/keys/'); await page.click('#show-card'); await page.waitForSelector('#swap-card-place #swap-picture img', { timeout: WAIT })
-        assert.match(await page.getAttribute('#swap-card-place #swap-picture img', 'alt'), /Ana Made-Up/); assert.match(await page.innerText('#swap-card-name'), /^It says Ana Made-Up\./)
+        const { page } = ana; await page.goto(origin + '/keys/'); await page.waitForSelector('#named-picture #swap-picture img', { timeout: WAIT })          // her first key started her persona (#843 c), so Keys shows its card at once
+        assert.match(await page.getAttribute('#named-picture #swap-picture img', 'alt'), /Ana Made-Up/); assert.match(await page.innerText('#swap-card-name'), /^It says Ana Made-Up\./)
         await home(page)
     })
     test('2. Ben: her card dropped on his home page, "calls themselves", the text to compare, and one button', async () => {

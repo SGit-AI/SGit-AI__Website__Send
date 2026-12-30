@@ -48,6 +48,7 @@
  "You are inside another app. Better in your browser": "Estás dentro de outra aplicação. É melhor no teu navegador",
  "You are inside {}. Better in Safari": "Estás dentro do {}. É melhor no Safari",
  "You are inside {}. Better in your browser": "Estás dentro do {}. É melhor no teu navegador",
+ "You have your own key, and it would outlive this browser.": "Tens a tua própria chave, e ela sobreviveria a este navegador.",
  "not delivered": "não entregue",
  "not delivered ({})": "não entregue ({})",
  "not delivered: every lane refused": "não entregue: nenhuma caixa a aceitou",

@@ -15,6 +15,54 @@ export async function db(name, make = false) {
 }
 export async function keysIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('mine') ? await ask(d.transaction('mine').objectStore('mine').getAll()) : [] } finally { d.close() } }
 export async function contactsIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('contacts') ? await ask(d.transaction('contacts').objectStore('contacts').getAll()) : [] } finally { d.close() } }
+/** How many keys of its own a store holds, without reading them: a count, so that no private part comes into the page for it (security, 30 Dec). */
+export async function keysCount(name) { const d = name && await db(name); if (!d) return 0; try { return d.objectStoreNames.contains('mine') ? await ask(d.transaction('mine').objectStore('mine').count()) : 0 } finally { d.close() } }
+
+/** The name of the key from before, for the persona that takes it in: the name on its card, or the one it was kept with (security, 30 Dec). */
+export async function nameBefore() {
+    for (const k of await keysIn(OLD).catch(() => [])) {
+        if (k.card) try { const kc = await import('../secret/key-card.mjs'); return (await kc.readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).name } catch { /* then its own */ }
+        if (k.name) return k.name
+    }
+    return ''
+}
+
+/** #843 step B, by cl-1.security.semgrep's rules (30 Dec 2026): at "Bring them in" only, the keys of its own from before MOVE into the persona that is
+ *  current. Each is kept as it is (a key from before cannot be taken out, and one that could is imported again so that it cannot), marked before: it
+ *  stays in this browser only, and no file and no Drive copy takes it. It is checked there before the old copy goes: its public key is the one of its card
+ *  from before (or of its public text), and one encryption goes round. On any fault nothing is changed: what was put in is taken out again, and it throws.
+ *  Gives the keys that came in. */
+export async function moveKeysIn({ send }) {
+    const to = current()?.keys; if (!to) throw new Error('There is no persona to take the key in.')
+    const old = await keysIn(OLD); if (!old.length) return []
+    const subtle = crypto.subtle, P256 = { name: 'ECDSA', namedCurve: 'P-256' }, moved = []
+    for (const k of old) {
+        const entry = { ...k, before: true }
+        if (k.privateKey?.extractable) entry.privateKey = (await send.keys.importPrivateKey(await send.keys.privateKeyPem(k.privateKey), { extractable: false })).privateKey
+        if (k.signingKey?.extractable) entry.signingKey = await subtle.importKey('pkcs8', await subtle.exportKey('pkcs8', k.signingKey), P256, false, ['sign'])
+        moved.push(entry)
+    }
+    const d = await db(to, true)
+    try {
+        const t = d.transaction('mine', 'readwrite'); for (const k of moved) t.objectStore('mine').put(k); await done(t)
+        for (const k of moved) await checked(send, await ask(d.transaction('mine').objectStore('mine').get(k.fingerprint)), k.fingerprint)
+    } catch (e) {
+        try { const t = d.transaction('mine', 'readwrite'); for (const k of moved) t.objectStore('mine').delete(k.fingerprint); await done(t) } catch { /* it was not there */ }
+        throw Object.assign(new Error('Your key from before could not be brought in. Nothing was changed.'), { code: 'EMOVE', cause: e })
+    } finally { d.close() }
+    const o = await db(OLD); if (o) try { const t = o.transaction('mine', 'readwrite'); for (const k of old) t.objectStore('mine').delete(k.fingerprint); await done(t) } finally { o.close() }
+    return moved
+}
+/** A key as it is kept in the persona: the public key of its card (or of its text) has its fingerprint, and what that public key locks, its private key opens. */
+async function checked(send, k, print) {
+    if (!k?.privateKey || k.fingerprint !== print) throw new Error('read back')
+    let publicKey
+    if (k.card) { const kc = await import('../secret/key-card.mjs'), card = await kc.readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); if (card.fingerprint !== print) throw new Error('card'); publicKey = card.encryptKey }
+    else { const got = await send.keys.readPublicKey(k.publicText); if (got.fingerprint !== print) throw new Error('public'); publicKey = got.publicKey }
+    const probe = crypto.getRandomValues(new Uint8Array(32)), back = new Uint8Array(await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, k.privateKey, await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, publicKey, probe)))
+    if (back.length !== probe.length || back.some((b, i) => b !== probe[i])) throw new Error('round')
+}
+
 /** Where a key of this browser is already, by its fingerprint: the name of an identity, or null. */
 export async function alreadyHere(prints) {
     if (!prints.length) return null

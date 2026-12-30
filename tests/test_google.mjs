@@ -17,7 +17,7 @@ import { pretend, SCOPE, CLIENT, KEY, UNIT } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
 import { CODE } from './code.mjs'
-import { start, end, visitor as someone, choice, openAndSave, look, countSteps, pin, origin, send as api, ROOT, WWW, stepsNow } from './browser.mjs'
+import { start, end, visitor as someone, choice, openAndSave, look, countSteps, pin, origin, send as api, ROOT, WWW, stepsNow, keyFromBackup } from './browser.mjs'
 
 process.env.LC_ALL ??= 'C.UTF-8'          // Chromium reads the names of files on the disk with it
 const LIVE = Object.fromEntries([...(await readFile(path.join(CODE, 'app/google-config.js'), 'utf8')).matchAll(/^    (clientId|apiKey): '([^']+)'/gm)].map(m => [m[1], m[2]]))      // both are public, see the threat model of issue 72
@@ -251,7 +251,8 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
     })
     test('for one person: it opens in the browser that has their key, and in no other', async () => {
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g), c = await visitor(g), { page } = b
-        await page.goto(origin + '/keys/'); await page.click('#make-key'); await page.click('#backup-offer summary', { timeout: 40000 }); await Promise.all([page.waitForEvent('download'), page.click('#save-backup')]); await page.waitForSelector('#receive-key', { state: 'attached' }); const theirs = await page.textContent('#receive-key'), compare = await page.innerText('.compare')
+        await keyFromBackup(page);          // a key outside of a persona, from its backup (#843 c)
+        await page.waitForSelector('#receive-key', { state: 'attached' }); const theirs = await page.textContent('#receive-key'), compare = await page.innerText('.compare')
         await a.page.goto(`${origin}/send/#${theirs}`); await a.page.waitForSelector('#their-print'); assert.equal(await a.page.innerText('#their-key-says .compare'), compare); await a.page.setInputFiles('#file', file); assert.ok(await a.page.isChecked('input[name=via][value=google]')); assert.ok(await a.page.isHidden('#token-notice')); await signIn(a); const link = await send(a); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
         assert.match(await a.page.innerText('#result'), /Only the owner of the key[\s\S]*Compare this/); await page.goto(link); await page.waitForSelector('#get-row:not(.hidden), #get:visible'); const d = await openAndSave(page); assert.ok(d.body.equals(file.buffer))
         await c.page.goto(link); await c.page.waitForSelector('#no-key'); assert.ok(await c.page.isHidden('#get')); assert.deepEqual(elsewhere(c), []); assert.deepEqual([...a.faults, ...b.faults, ...c.faults], [])

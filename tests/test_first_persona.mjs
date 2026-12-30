@@ -6,7 +6,7 @@
  * test (localStorage send.sgit.ai.first.test), as first-persona.mjs asks. One test leaves that out, and gets nothing. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, go, lockSecret, look, noFault, WAIT } from './browser.mjs'
+import { start, end, visitor, go, lockSecret, look, noFault, WAIT, keyFromBackup, saved } from './browser.mjs'
 
 const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
 const offered = page => page.waitForSelector('#first-line', { timeout: WAIT })
@@ -123,15 +123,75 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         }
     })
 
-    test('a key of its own from before: no Log in, no Welcome back, no line to bring things in, as before (cl-2: its letters would be refused in the persona)', async () => {
-        const v = await visitor(); await asTest(v); const { page } = v
-        await go(page, '/about/'); await page.evaluate(() => new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys', 2); r.onupgradeneeded = () => { for (const s of ['mine', 'contacts']) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onerror = no
-            r.onsuccess = () => { const t = r.result.transaction(['mine', 'contacts'], 'readwrite'); t.objectStore('mine').put({ fingerprint: 'sha256:00made0up0key00', name: 'Elsa' }); t.objectStore('contacts').put({ fingerprint: 'sha256:00made0up0000bo', name: 'Bo' }); t.oncomplete = () => { r.result.close(); ok() } } }))
-        await go(page, '/about/'); await page.waitForTimeout(4000)
-        assert.notEqual((await page.innerText('a.nl.sign')).trim(), 'Log in'); assert.equal(await page.locator('#first-line').count(), 0)
-        await go(page, '/login/'); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal(await page.locator('#welcome-back').count(), 0, 'the ways of before')
-        assert.deepEqual((await stored(page)).accounts, [])
+    /** A key of its own from before personas, as the pages before v0.2.58 kept it: outside of any persona, and it cannot be taken out. broken: its public text is of another key. */
+    const oldKey = (page, name, broken = false, extractable = false) => page.evaluate(async ([name, broken, extractable]) => {          // extractable: as older pages kept one, if any did
+        const send = await (await import('/assets/app/api.js')).loadApi(), K = await import('/assets/app/keystore.js')
+        const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable })
+        const publicText = await send.keys.publicKeyText(kept.publicKey), other = broken ? await send.keys.publicKeyText((await send.keys.makeKeyPair()).publicKey) : publicText
+        await K.myKeys.put({ fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: other, created: new Date().toISOString(), backup: false, name })
+        return { fingerprint: kept.fingerprint, publicText }
+    }, [name, broken, extractable])
+    /** The keys of the persona and those outside of it, and whether the persona's key opens what is locked for the key from before. */
+    const keysNow = (page, publicText) => page.evaluate(async publicText => {
+        const send = await (await import('/assets/app/api.js')).loadApi(), I = await import('/assets/app/identity-store.mjs'), A = await import('/assets/app/accounts.mjs'), a = A.current()
+        const mine = a ? await I.keysIn(a.keys) : [], outside = await I.keysIn('send.sgit.ai.keys')
+        let opens = false; if (mine[0]) { const { publicKey } = await send.keys.readPublicKey(publicText), probe = new Uint8Array([1, 2, 3]); opens = new Uint8Array(await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, mine[0].privateKey, await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, publicKey, probe))).join() === '1,2,3' }
+        return { name: a?.name ?? null, mine: mine.map(k => [k.fingerprint, !!k.before, k.privateKey.extractable]), outside: outside.map(k => k.fingerprint), opens }
+    }, publicText)
+
+    test('#843 B: Bring them in moves the key from before into the persona, checked; it takes the name of that key, opens what was for it, and is in no file', async () => {
+        const v = await visitor(); const { page } = v
+        await go(page, '/404.html'); const old = await oldKey(page, 'Elsa')
+        await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT })
+        assert.equal(await page.innerText('#back-key'), 'Your key from before comes in too, and then stays in this browser only: it cannot be saved as a file or to Google Drive.', 'said beside the press')
+        assert.deepEqual((await stored(page)).accounts, [], 'nothing before the press')
+        await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT })
+        const k = await keysNow(page, old.publicText)
+        assert.equal(k.name, 'Elsa', 'the name of the key from before'); assert.deepEqual(k.mine, [[old.fingerprint, true, false]], 'its only key, marked, and it cannot leave'); assert.deepEqual(k.outside, [], 'moved, not copied'); assert.ok(k.opens)
+        await go(page, '/keys/'); await page.waitForSelector(`[data-backup="${old.fingerprint}"]`, { state: "attached", timeout: WAIT }); assert.match(await page.textContent(`[data-backup="${old.fingerprint}"]`), /^From before, in this browser only\./)
+        const file = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), F = await import('/assets/app/identity-file.mjs'), I = await import('/assets/app/identity-store.mjs'), A = await import('/assets/app/accounts.mjs'), a = A.current(); return (await F.write({ send, account: a, keys: await I.keysIn(a.keys), contacts: [], ring: { entries: [] } })).keys.length })
+        assert.equal(file, 0, 'not in the file of the persona, nor in its Drive copy')
         assert.deepEqual(v.faults, [])
+    })
+
+    test('#843 B: a key from before that fails its check changes nothing: no persona, and the key stays where it was', async () => {
+        const v = await visitor(); const { page } = v
+        await go(page, '/404.html'); const old = await oldKey(page, 'Elsa', true)
+        await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT }); await page.click('#bring-in')
+        await page.waitForFunction(() => /could not be brought in\. Nothing was changed\./.test(document.querySelector('#progress')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.deepEqual((await stored(page)).accounts, [], 'the persona of the press is gone again'); assert.deepEqual((await keysNow(page, old.publicText)).outside, [old.fingerprint])
+    })
+
+    test('#843 B: a key from before that can still leave is offered as a file first; the backup brings it back in another browser after it came in, and opens what was for it', async () => {
+        const v = await visitor(); const { page } = v
+        await go(page, '/404.html'); const old = await oldKey(page, 'Elsa', false, true)
+        await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT }); await page.click('#before-file-offer summary')
+        const words = await page.innerText('#before-backup-words'), file = await saved(page, () => page.click('#save-before-backup')); assert.match(file.name, /^send-key-backup-[0-9a-f]{16}\.txt$/)
+        await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT }); const k = await keysNow(page, old.publicText); assert.deepEqual(k.mine, [[old.fingerprint, true, false]], 'it came in, and cannot leave any more')
+        const w = await visitor(), p = w.page; await go(p, '/keys/'); await p.waitForSelector('#make-key', { timeout: WAIT }); if (!await p.isVisible('#backup-file')) await p.click('#backup summary')
+        await p.setInputFiles('#backup-file', { name: file.name, mimeType: 'text/plain', buffer: file.body }); await p.fill('#backup-phrase', words); await p.click('.ask button[type=submit]'); await p.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })
+        const there = await p.evaluate(async publicText => { const send = await (await import('/assets/app/api.js')).loadApi(), K = await import('/assets/app/keystore.js'), [k] = await K.myKeys.list(), { publicKey } = await send.keys.readPublicKey(publicText)
+            return { print: k.fingerprint, opens: new Uint8Array(await crypto.subtle.decrypt({ name: 'RSA-OAEP' }, k.privateKey, await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, publicKey, new Uint8Array([7, 8])))).join() === '7,8' } }, old.publicText)
+        assert.deepEqual(there, { print: old.fingerprint, opens: true })
+        assert.deepEqual([...v.faults, ...w.faults], [])
+    })
+
+    test('#843 B: a key brought back from its backup is a key from before too, and Bring them in takes it', async () => {
+        const v = await visitor(); const { page } = v
+        const old = await keyFromBackup(page); await go(page, '/login/'); await page.waitForSelector('#welcome-back', { timeout: WAIT }); assert.equal(await page.locator('#before-file-offer').count(), 0, 'it cannot leave: no file first'); assert.equal(await page.innerText('#back-backup'), 'If you saved its backup when you made it, keep that file.')
+        await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT }); const k = await keysNow(page, old.publicText); assert.deepEqual(k.mine, [[old.print, true, false]]); assert.ok(k.opens); assert.deepEqual(k.outside, [])
+        assert.deepEqual(v.faults, [])
+    })
+
+    test('#843 C: a first key on Keys, and a first card on Write to each other, start the persona at that press; the key is made in it, and nothing is outside', async () => {
+        const v = await visitor(); const { page } = v
+        await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForFunction(() => document.querySelector('a.nl.sign')?.hasAttribute('data-identity'), null, { timeout: WAIT })
+        const s = await stored(page); assert.equal(s.accounts.length, 1, 'a persona'); assert.equal(s.dbs.filter(n => n !== 'send.sgit.ai.keys').length, 1)
+        const w = await visitor(), p = w.page
+        await go(p, '/use-cases/write-to-each-other/'); await p.click('#letter-start', { timeout: WAIT }); await p.fill('#swap-first-name', 'Nora'); await p.click('#swap-make'); await p.waitForSelector('#swap-picture img', { timeout: WAIT })
+        const t = await stored(p); assert.equal(t.accounts.length, 1); assert.equal(t.accounts[0].name, 'Nora', 'with the name typed there')
+        const out = await p.evaluate(async () => (await (await import('/assets/app/identity-store.mjs')).keysIn('send.sgit.ai.keys')).length); assert.equal(out, 0, 'no key outside of the persona')
+        assert.deepEqual([...v.faults, ...w.faults], [])
     })
 
     test('two tabs: one is kept, and the other then is the same persona, never a second one', async () => {

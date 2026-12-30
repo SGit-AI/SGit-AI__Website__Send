@@ -50,6 +50,7 @@ export async function letterGiven({ send, bytes, place }) {
         catch (e) { if (e.code === 'forOther') continue; wrong = e.name === 'LetterError' || e.name === 'CardError' ? e.message : L.SAY.damaged; code = e.name === 'LetterError' ? e.code : 'damaged'; break }
     }
     if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong), code === 'forOther' ? await before() : '', help(HELP[code] ?? 'picture'))
+    const withBefore = opened.before ? h('p', { class: 'muted', id: 'letter-with-before' }, 'Opened with your key from before.') : ''          // #843 B (security, 30 Dec)
     const { text, card, cardBytes, record } = got, was = (await contacts.list().catch(() => [])).find(c => c.fingerprint === card.fingerprint)
     const sameCard = !!was?.card && await kc.readCard(fromB64(was.card)).then(r => hexOf(r.id) === hexOf(card.id), () => false)
     const again = sameCard && (was.seen ?? []).includes(record.hash), late = sameCard && !again && record.time < (was.last ?? 0)
@@ -65,6 +66,7 @@ export async function letterGiven({ send, bytes, place }) {
         h('h2', { tabindex: '-1', id: 'letter-title' }, compared ? `A letter from ${r.contact.name}, compared` : `A letter from somebody who calls themselves ${card.name}`),
         warn || '', again ? h('p', { class: 'muted', id: 'letter-again' }, 'You opened this same letter before.') : '', late ? h('p', { class: 'sg-danger', id: 'letter-late' }, 'This letter is older than the last one from them. Somebody may have sent it again.') : '',
         h('div', { class: 'letter-text', id: 'letter-text' }, text),
+        withBefore,
         h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map((t, i) => h('li', r.contact && !was && i === ticks.length - 1 ? { 'data-until-compared': '' } : {}, t))),
         stamp(drawPattern, card),
         r.conflict ? replaceBox(r.conflict, cardBytes, extra, c => { kept = c }) : '',

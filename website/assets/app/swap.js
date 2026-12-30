@@ -29,6 +29,7 @@ addEventListener('pagehide', () => { fresh = null })
 
 /** My key with its card. Made now if there is none; a key of before gets its key that signs now, and keeps the key that encrypts. */
 export async function mine(send, name, once = false) {
+    if (!once && !accountNow() && !(await myKeys.list().catch(() => [])).length) await (await import('./first-persona.mjs')).begin(fits(name ?? '') || '')          // a first key starts the persona at this press, with the name typed there, and is made in it (#843 c, security 30 Dec)
     const [k] = await myKeys.list(), who = fits(accountNow()?.name ?? '') || null          // a name kept before the rule still makes a card (security round 233)          // in an identity the card takes its name, with no question (#605, principles 2 and 4)
     if (k?.signingKey && k.card) return who && k.name !== who && !k.until ? named(send, k, who).catch(() => k) : k          // renamed later: new cards say the new name
     const out = leaves() && !(once && !k)          // an identity's keys can be taken out as a file; a key for one exchange never (#605)
@@ -141,7 +142,8 @@ export async function showCard({ send, box, given = null }) {          // given(
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
         const wanted = name.value.trim(); if (!wanted || wanted === k.name) return
-        try { k = await named(send, k, wanted); status(says, ''); name.removeAttribute('aria-invalid'); await draw(); name.focus() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
+        try { k = await named(send, k, wanted); const a = accountNow(); if (a && !who) { (await import('./accounts.mjs')).rename(a.id, wanted); globalThis.sendBar?.(wanted) } status(says, '');          // a first card started the persona here (#843 c): the name typed is the persona's
+        name.removeAttribute('aria-invalid'); await draw(); name.focus() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
     }, 400) })
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'

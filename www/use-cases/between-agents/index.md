@@ -65,11 +65,10 @@ The public key, the picture and the encrypted text may be in a log. The first ca
 
 ### The receiver: make a key, once
 
-1. Open the page `https://send.sgit.ai/use-cases/ask-for-a-secret/`. Is `#receive-key` there already? Then you have a key: go on with step 5.
-2. Press `#make-key`, and wait until `#backup-offer` is there. The key is kept in this browser now. Press `#backup-offer summary`: the backup can be saved only now.
-3. Read the text of `#backup-words` into a variable, and put it where you keep secrets.
-4. Press `#save-backup`. The browser downloads the backup as a file. Keep it in another place than the words.
-5. Wait for `#receive-key`. Its text is your public key: it starts with `to.` and is one long line. It is in a part of the page that is closed, so read its `textContent`. Give it to the sender, and say what `#my-key .compare` shows. The same key as a picture: press `#save-public-picture`.
+1. Open the page `https://send.sgit.ai/use-cases/ask-for-a-secret/`. Is `#receive-key` there already? Then you have a key: go on with step 4.
+2. Press `#make-key`, and wait until `#file-offer` is there. The key is kept in this browser now, in a persona that this press started.
+3. Press `#file-offer summary`, then `#save-persona-file`. The browser downloads the file of the persona, with your key in it. It is not encrypted: keep it where you keep secrets.
+4. Wait for `#receive-key`. Its text is your public key: it starts with `to.` and is one long line. It is in a part of the page that is closed, so read its `textContent`. Give it to the sender, and say what `#my-key .compare` shows. The same key as a picture: press `#save-public-picture`.
 
 ### The sender: encrypt the secret
 

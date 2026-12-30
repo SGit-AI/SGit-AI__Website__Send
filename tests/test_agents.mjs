@@ -16,7 +16,7 @@ import { homedir, tmpdir } from 'node:os'
 import { gzipSync, deflateSync } from 'node:zlib'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
-import { ROOT, WWW, start, end, stop, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, toOpen, openText, send, agents, origin, WAIT } from './browser.mjs'
+import { ROOT, WWW, start, end, stop, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, toOpen, openText, send, agents, origin, WAIT, keyFromBackup } from './browser.mjs'
 
 const PY = path.join(ROOT, 'website/static/test-agents/agent.py'), JS = path.join(ROOT, 'website/static/test-agents/agent.mjs'), [lamp, crumb, knot] = agents
 const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', { keys, secret } = send, run = promisify(execFile), clean = v => assert.deepEqual(v.faults, [])
@@ -324,7 +324,8 @@ describe('test agents', { concurrency: 3 }, () => {
         const png = await saved(page, () => page.click('#save-picture')); assert.equal(png.name, 'send-secret.png'); await writeFile(path.join(room, 'message.png'), png.body)
         await writeFile(path.join(room, 'message.txt'), link + '\n'); assert.equal(inside(await agent('open', 'message.txt', 'key.png')), TEXT, 'as text'); assert.equal(inside(await agent('open', 'message.png', 'key.png')), TEXT, 'as a picture')
         // The person makes a key of their own, and gives the public half as a picture.
-        await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT }); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const mine = await page.textContent('#receive-key')
+        await keyFromBackup(page);          // a key outside of a persona: its picture is the open lock (#843 c)
+        await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const mine = await page.textContent('#receive-key')
         const card = await saved(page, () => page.click('#save-public-picture', { timeout: WAIT })); assert.match(card.name, /^my-public-key-[0-9a-f]{16}\.png$/); await writeFile(path.join(room, 'theirs.png'), card.body)
         assert.equal(await agent('who', 'theirs.png'), `A public key, ${(await keys.readPublicKey(mine)).fingerprint}.`)
         await writeFile(path.join(room, 'answer.txt'), 'The bread says hello. é🙂\n'); const answer = await agent('lock', 'theirs.png', 'answer.txt'); await go(page, '/open/'); await page.fill('#manual', answer); await page.click('#manual-form [type=submit]'); await page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'The bread says hello. é🙂'); clean(v)

@@ -222,3 +222,21 @@ export async function countSteps(context) {
 }
 /** The steps once there are n of them: the four file counts come after the send, with their code. */
 export const stepsNow = async (page, n) => { await page.waitForFunction(n => (window.__steps?.length ?? 0) >= n, n, { timeout: WAIT }); return page.evaluate(() => window.__steps) }
+
+/** A key of one's own outside of a persona, as Keys made it before #843 c and as "I have a backup of my key" still brings it: made here with its backup and
+ *  words, then brought back on Keys. A key made on a page now starts a persona, which keeps its key in its file and has no backup with words. Gives { words,
+ *  backup (the file), name (its file name), print, publicText, privateKey }. */
+/** A backup of a new key, with its words, as Keys saved one: { words, backup, print, pair }. Nothing is kept anywhere. */
+export async function backupOf(words = send.friendly.randomWords(8).join(' ')) {
+    const pair = await send.keys.makeKeyPair(), print = await send.keys.fingerprint(pair.publicKey), sealed = await send.keys.backupKey({ privateKey: pair.privateKey, passphrase: words })
+    const backup = Buffer.from(['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${print}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
+        'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n'))
+    return { words, backup, print, pair }
+}
+export async function keyFromBackup(page, given) {
+    const { words, backup, print, pair } = await backupOf(given)
+    await go(page, '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); if (!await page.isVisible('#backup-file')) await page.click('#backup summary')
+    await page.setInputFiles('#backup-file', { name: 'backup.txt', mimeType: 'text/plain', buffer: backup }); await page.fill('#backup-phrase', words); await page.click('.ask button[type=submit]')
+    await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })
+    return { words, backup, name: `send-key-backup-${print.slice(7)}.txt`, print, publicText: await send.keys.publicKeyText(pair.publicKey), privateKey: pair.privateKey }
+}
