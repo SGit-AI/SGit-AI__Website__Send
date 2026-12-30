@@ -1067,7 +1067,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     const withKey = () => ({ cookies: [], origins: [{ origin: new URL(base).origin, localStorage: [{ name: 'send.sgit.ai.keyring.v1', value: JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: 'made-up', endpoint: 'https://send.sgraph.ai' }] }) }] }] })
     const start = async options => { const v = await visitor({ storageState: withKey(), ...options }); await v.page.goto(home + 'send/'); await v.page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0, null, { timeout: WAIT }); return v }
     const listed = page => page.locator('#picked:not(.hidden) li').allInnerTexts()
-    const answered = page => page.waitForSelector('#picture button', { timeout: WAIT })
+    const answered = page => page.waitForSelector('#picture button:not(#it-is-mine)', { timeout: WAIT })          // that one stands there while a slow machine still looks
     /** Nothing but plain GETs for files, and the picture is in none of them and in no storage. */
     const quiet = async (v, png) => {
         for (const s of v.sent) assert.match(s, /^(GET\n|(?:blob:)?http:\/\/127\.0\.0\.1:\d+\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/)
