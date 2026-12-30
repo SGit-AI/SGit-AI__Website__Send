@@ -352,6 +352,7 @@ async function swapGiven(file) {
 function forContact(to) {
     if (!to?.known) return; const line = $('#to-notice')
     if (testAgent(to.fingerprint) || $('#their-key-says .sg-warn, #their-key-says .sg-danger')) { shut = false; more.open = true }
+    line.classList.add('one-to'); line.dataset.letter = [...to.label.trim()][0]?.toUpperCase() ?? '?'
     line.replaceChildren(h('strong', {}, to.compared || testAgent(to.fingerprint) ? `For ${to.label}.` : `For ${to.label} (not compared).`), testAgent(to.fingerprint) ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Type a secret or choose a file. Only they can open it.', ' ', button('Change', () => { line.classList.add('hidden'); shut = false; more.open = true; $('#to-change').click() }, 'secondary', { id: 'for-change' }))          // the name is the contact's own: h() makes text of it
     line.classList.remove('hidden')
     const still = () => { if ($('#contact').value === to.fingerprint && $('input[name=who][value=person]').checked) return; line.classList.add('hidden'); el.form.removeEventListener('change', soon) }, soon = () => setTimeout(still, 50); el.form.addEventListener('change', soon)          // also when another contact is chosen: never a wrong name over the box
@@ -359,6 +360,7 @@ function forContact(to) {
 /** "Encrypt something for them", with the picture of a public key: the box is empty and ready for words or a file, and a line above it says for whom, until another way to open it is chosen (#543). */
 async function forThem(key) {
     const to = await sendTo(key), agent = to && testAgent(to.fingerprint), line = $('#to-notice'); if (!to) return
+    line.classList.remove('one-to')
     line.replaceChildren(h('strong', {}, agent ? `For ${agent}, a test agent.` : 'For the owner of this key.'), agent ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Type a secret or choose a file. Only they can open it.'); line.classList.remove('hidden')
     const still = () => { if (!$('input[name=who][value=person]').checked) { line.classList.add('hidden'); el.form.removeEventListener('change', still) } }; el.form.addEventListener('change', still)
 }
@@ -587,9 +589,10 @@ async function makeSecret(how, gone) {
     // ---------- the picture is made: three steps, as after a file (#839). Without their code the page below is there, whole, and with no steps ----------
     const S = made.canvas && await Promise.all([import('./after-steps.js'), import('./send-look.js').then(m => m.styled())]).then(([m]) => m, () => null)
     if (S) {
+        const withThem = how.opens === 'person' && how.to.known && how.to.label          // the name that this person gave them, in their contacts (#844)
         const chat = S.inChat(), show = () => { const u = URL.createObjectURL(made.file); chat.img.onload = chat.img.onerror = () => URL.revokeObjectURL(u); chat.img.src = u }, sentOne = S.sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, 'This page does not learn when they open it. Ask them, in the chat.')
         const steps = S.giveSteps((n, by) => {
-            heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 1 ? 'One thing left: give them the picture' : by === 'copy' ? 'Now paste it in your chat' : 'Now send it in your chat'
+            heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 1 ? 'One thing left: give them the picture' : by === 'copy' ? withThem ? `Now paste it in your chat with ${withThem}` : 'Now paste it in your chat' : withThem ? `Now send it in your chat with ${withThem}` : 'Now send it in your chat'
             sentOne.classList.toggle('hidden', n === 3); turn.classList.toggle('hidden', n !== 3)
         })
         given = by => { if (steps.now === 1) steps.to(by === 'share' ? 3 : 2, by) }

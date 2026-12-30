@@ -28,6 +28,13 @@
           "evidence": "`assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496)"
         },
         {
+          "feature": "To one person, one thing at a time: a key that comes to Contacts takes the page, with the name that came with it; once it is kept, one large button writes to them; and Send says at the end in whose chat to paste the picture",
+          "status": "trial",
+          "since": "v0.2.56",
+          "counted": "no: keeping a contact is not a step that we count, and the picture that is sent is counted as any other one",
+          "evidence": "`assets/app/contacts.js`, `tests/test_contacts.mjs` (Issues__Send #844)"
+        },
+        {
           "id": "home-box",
           "feature": "The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box",
           "status": "trial",
