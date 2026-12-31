@@ -23,7 +23,7 @@ export { madeUpName }
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
-/** The private halves in a form that can be written down, only in this tab and only until a backup is saved: { fingerprint, enc, sign }. */
+/** The private halves in a form that can be written down, only in this tab and only until a backup is saved: { fingerprint, enc, sign, file }. file: the key goes into the file of its persona too, so it can be saved later as well. */
 let fresh = null
 addEventListener('pagehide', () => { fresh = null })
 
@@ -43,6 +43,7 @@ export async function mine(send, name, once = false) {
     }
     entry.signingKey = keptSign; entry.signingPublic = signing.publicKey; entry.name = who || entry.name || name || madeUpName()
     if (once && !k) { entry.until = Date.now() + 86400e3; fresh = null }          // a key for one exchange: a day, and no backup (#574 A3)
+    if (fresh) fresh.file = out && !entry.before          // identity-file.mjs write() takes every key of a persona but one from before, and one for one exchange
     entry.card = b64(await cardOf(send, entry, entry.name))
     await myKeys.put(entry)
     return entry
@@ -261,7 +262,7 @@ function backupLine(send) {
                 h('p', {}, 'Whoever has the file and the words can open what is sent to you, and sign in your name.')))
         } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, 'secondary', { id: 'swap-save-backup' })
-    place.append(h('p', {}, fresh.enc ? 'Now is the only moment to save a backup: once this tab closes, this key can never be saved again. Without one, clearing this browser loses everything encrypted for it, and your signature with it. ' : 'Your key signs now too. Your old backup does not hold that part, and now is the only moment to save it. ', go), h('p', { class: 'muted', id: 'swap-backup-card' }, fresh.enc ? 'This backup brings back your key and your card, so letters written for your card open again after a restore.' : 'This file holds only the part that signs. Keep your older backup and its words too: that one brings your key back.'), says)
+    place.append(h('p', {}, fresh.file ? (fresh.enc ? 'Save a backup of this key here, or save your whole persona as a file later, with "Take it with you" in the User area. Without one of them, clearing this browser loses everything encrypted for it, and your signature with it.' : 'Your key signs now too. An older backup does not hold that part. Save it here, or save your whole persona as a file later, with "Take it with you" in the User area.') + ' ' : fresh.enc ? 'Now is the only moment to save a backup: once this tab closes, this key can never be saved again. Without one, clearing this browser loses everything encrypted for it, and your signature with it. ' : 'Your key signs now too. Your old backup does not hold that part, and now is the only moment to save it. ', go), h('p', { class: 'muted', id: 'swap-backup-card' }, fresh.enc ? 'This backup brings back your key and your card, so letters written for your card open again after a restore.' : 'This file holds only the part that signs. Keep your older backup and its words too: that one brings your key back.'), says)
     return place
 }
 
