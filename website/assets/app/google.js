@@ -48,7 +48,7 @@ const keeper = async () => {
 }
 const SIGNED = 'send.sgit.ai.google.signed'          // as in accounts.mjs
 /** Only a page whose policy lets it reach Google (policy.js) uses a kept sign-in. A closed page that has the code of sending, /use-cases/for-one-person/, never looks for one. */
-const mayKeep = !!document.querySelector('script[data-connect*="https://www.googleapis.com"]')
+const mayKeep = !!document.querySelector('script[data-connect*="https://www.googleapis.com"], meta[http-equiv][content*="https://www.googleapis.com"]')          // policy.js, or a page that talks to no server: /drive/
 const anyKept = () => { try { return mayKeep && [localStorage, sessionStorage].some(s => Object.keys(s).some(k => k.endsWith(SIGNED))) } catch { return false } }
 const forget = () => { token = null; ends = 0; me = null; kept = null }
 /** The token, while it may be used. When another tab signed out, what was kept is gone, and then this page forgets it too, also a page that slept and heard nothing. */

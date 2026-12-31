@@ -37,10 +37,11 @@ function forTests() {
 export const GOOGLE = Object.freeze({ ...LIVE, ...forTests() })
 
 /** The window of Google, for google.js and google-ahead.mjs (#937); here, and not in a file of its own, so that /send/ asks for no file more. Straight from a press: a browser blocks a window that opens later. { state, win }: win is null when it was blocked. */
-export const SCOPE = 'https://www.googleapis.com/auth/drive.file', PATIENCE = 10 * 60 * 1000          // PATIENCE: how long a sign-in may take
+// HIDDEN: only for google-hidden.mjs, on /drive/ (Dinis Cruz, 31 December 2026). Each is asked for alone, and what was agreed to before is not added to the answer
+export const SCOPE = 'https://www.googleapis.com/auth/drive.file', HIDDEN = 'https://www.googleapis.com/auth/drive.appdata', PATIENCE = 10 * 60 * 1000          // PATIENCE: how long a sign-in may take
 
-export function openGoogle({ another = false } = {}) {
+export function openGoogle({ another = false, scope = SCOPE } = {}) {
     const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope: SCOPE, state, ...another && { prompt: 'select_account' } })
+    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope, include_granted_scopes: 'false', state, ...another && { prompt: 'select_account' } })
     return { state, win: window.open(`${GOOGLE.signIn}?${ask}`, 'send-google', 'popup,width=520,height=680') }
 }
