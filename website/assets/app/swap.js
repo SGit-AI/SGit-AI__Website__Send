@@ -27,10 +27,12 @@ const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
 let fresh = null
 addEventListener('pagehide', () => { fresh = null })
 
+/** The key to give to people: the newest that stays. A key for one exchange, which ends after a day, only where there is no other, and in a persona never: it can be there, brought in from before (#843 B), and then one that stays is made. */
+const chosen = (all, persona) => all.find(k => !k.until) ?? (persona ? undefined : all[0])
 /** My key with its card. Made now if there is none; a key of before gets its key that signs now, and keeps the key that encrypts. */
 export async function mine(send, name, once = false) {
     if (!once && !accountNow() && !(await myKeys.list().catch(() => [])).length) await (await import('./first-persona.mjs')).begin(fits(name ?? '') || '').catch(() => null)          // a first key starts the persona at this press, with the name typed there, and is made in it (#843 c, security 30 Dec)
-    const [k] = await myKeys.list(), who = fits(accountNow()?.name ?? '') || null          // a name kept before the rule still makes a card (security round 233)          // in an identity the card takes its name, with no question (#605, principles 2 and 4)
+    const k = chosen(await myKeys.list(), !once && !!accountNow()), who = fits(accountNow()?.name ?? '') || null          // a name kept before the rule still makes a card (security round 233)          // in an identity the card takes its name, with no question (#605, principles 2 and 4)
     if (k?.signingKey && k.card) return who && k.name !== who && !k.until ? named(send, k, who).catch(() => k) : k          // renamed later: new cards say the new name
     const out = leaves() && !(once && !k)          // an identity's keys can be taken out as a file; a key for one exchange never (#605)
     const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, out, ['sign'])
@@ -133,7 +135,7 @@ function askName(box) {
 export async function showCard({ send, box, given = null }) {          // given(file): the page reads their answer, as the box that sends does, and gives true when it was a card or an answer
     await styled()          // the look of the box after a file, ../send-file.css
     if (globalThis.sendFirst?.pending) await globalThis.sendFirst.keep().catch(() => null)          // a swap is a first act: the persona in memory is kept, and its key is the one swapped (#843)
-    const [had] = await myKeys.list().catch(() => [])
+    const had = chosen(await myKeys.list().catch(() => []))
     const who = fits(accountNow()?.name ?? '') || null
     if (!had?.card) { const { name, once } = who ? { name: who, once: false } : await askName(box); await mine(send, name, once) }
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })

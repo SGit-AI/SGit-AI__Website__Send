@@ -57,11 +57,12 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         if (!offered) making = null
         if (given) return box.replaceChildren(fromTool())
         let mine
-        try { mine = await myKeys.list() } catch (e) { return box.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
+        const lasting = all => [...all.filter(k => !k.until), ...all.filter(k => k.until)]          // a key for one exchange is never the one to give to people while there is one that stays (swap.js mine)
+        try { mine = lasting(await myKeys.list()) } catch (e) { return box.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
         status(progress, ''); counted(mine.length)
         if (!mine.length && identity) { await firstKey(send); return draw() }          // every identity has a key from its first second, a tab's too, made again in each page (#605, principle 4)
         if (!mine.length) return start()
-        if (identity && !job.message && !mine[0].card) { await (await import('./swap.js')).mine(send).catch(() => {}); mine = await myKeys.list() }          // the picture here is the card: made before the number is read, or the page would say the number of the key alone until it is loaded again, and never the one that the other person sees (#833)
+        if (identity && !job.message && (!mine[0].card || mine[0].until)) { await (await import('./swap.js')).mine(send).catch(() => {}); mine = lasting(await myKeys.list()) }          // the picture here is the card: made before the number is read, or the page would say the number of the key alone until it is loaded again, and never the one that the other person sees (#833)
         for (const k of mine) k.compare = await numberOf(send, job.message ? { publicText: k.publicText } : k)          // with a message, the picture is the key alone: its number, and not that of a card made on another page (#833)
         const [first, ...older] = mine
         box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'tab-only' }, 'This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.') : '', newest(first, offered), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
