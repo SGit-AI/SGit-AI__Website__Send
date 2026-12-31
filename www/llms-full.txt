@@ -111,7 +111,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Two kinds of API](/storyboards/two-kinds-of-api/index.md): The code a page runs is a release that never changes; the server it talks to is a deployment. Inês pins one and runs the other. 8 panels.
 - [What can go wrong](/storyboards/what-can-go-wrong/index.md): Six ways a hand-over fails: a link in a public channel, expired, the wrong key, a vault key in a link, and what revocation does and does not do. 9 panels.
 - [Where the keys live](/storyboards/where-the-keys-live/index.md): The thing that was missing before: a keyring on the device, what it is, what it is not, and the one rule about which key may travel. 8 panels.
-- [Send what a tool made](/take/index.md): A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
+- [Send what a tool made](/take/index.md): What you made with one of our tools comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 - [Test agents](/test-agents/index.md): Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.
 - [Letters for agents, in four commands](/test-agents/letters/index.md): How an agent makes a key, writes a letter that opens on send.sgit.ai/open/, opens the answer, and gets the number to compare, with letters.mjs and nothing but Node.
 - [Free tools for photos, passwords and keys](/tools/index.md): Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.
@@ -883,7 +883,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone | trial | v0.2.75 | `assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490) |
 | What is in your Google Drive, on `/drive/`: each file, preview and persona of Send, and what our other sites keep there, with a look inside. Also the hidden folder of our apps, which Google shows to nobody: see it, save it, delete it. Private keys are never drawn | trial | v0.2.76 | `assets/app/drive-page.js`, `assets/app/drive-view.mjs`, `assets/app/google-hidden.mjs`, `tests/test_drive_page.mjs` with a pretend Google; no real account was tried (Issues__Send #509, #74) |
 | A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again | trial | v0.2.69 | `assets/app/drive-step.mjs`, `assets/app/in-step.mjs`, `tests/test_google.mjs` with two devices and a pretend Google; no real account was tried (Issues__Send #866, #968) |
-| A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
+| A tool of ours gives a film, a picture, a sound or a text to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
 | The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so | trial | v0.2.55 | `assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496) |
 | To one person, one thing at a time: a key that comes to Contacts takes the page, with the name that came with it; once it is kept, one large button writes to them; and Send says at the end in whose chat to paste the picture | trial | v0.2.56 | `assets/app/contacts.js`, `tests/test_contacts.mjs` (Issues__Send #844) |
 | A persona with a key of its own from the first visit, with no account: it is in the memory of the page only, and is kept in this browser at the first press that needs it. The page of the persona shows it before it is kept, and a browser with contacts from before is welcomed back | trial | v0.2.57 | `assets/app/first-persona.mjs`, `tests/test_first_persona.mjs`, `tests/test_login.mjs` in Chromium; no real phone was tried (Issues__Send #843, #865) |
@@ -3035,7 +3035,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-bf2bc23227fa82f3a25d63cfbe791a7f1f384e6c
+056c20ecf553e2bfb5bc76b5b1e8c4879428abe8
 227829fa44413a40baf9929968d2463064fdb2bf
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -7361,7 +7361,7 @@ The sign-in is kept in this browser, encrypted with a key of this browser that c
 
 ## A film that a tool gives to Send {#take}
 
-A tool of ours on a site of its own can give its film to Send, on [a page made for that](/take/). The film goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one film at a time, and looks at its size and its first bytes before anything else. Nothing is sent before you press the button on Send.
+A tool of ours on a site of its own can give what you made there to Send: a film, a picture, a sound or a text, on [a page made for that](/take/). It goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one file at a time, and only the kinds that this site may give. It looks at the size and at the bytes themselves, and not at the name, before anything else. Nothing is sent before you press the button on Send.
 
 The tool hears only if the film was taken, and if it was sent or not. It never hears who you are on Send, who it went to, the link or the key. On the list today: `video-recorder.tool.sovereignweb.site`.
 
@@ -9233,7 +9233,7 @@ Source: keys/index.html
 
 # Send what a tool made
 
-> A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
+> What you made with one of our tools comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 
 *Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -9241,9 +9241,9 @@ Source: keys/index.html
 
 # Send what a tool made
 
-Waiting for the film…
+Waiting for what you made…
 
-This page needs JavaScript, because the film comes from another page of your browser. Switch it on, and send the film from the tool again.
+This page needs JavaScript, because what you made comes from another page of your browser. Switch it on, and send it from the tool again.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

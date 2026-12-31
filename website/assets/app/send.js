@@ -137,7 +137,7 @@ const lookPlace = $('#file-look'); let looked = null
 async function showLook() {
     const file = files[0], items = bundle?.items; if (looked?.file === file && file) return
     looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
-    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
+    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (f !== file) f.madeFrom = file; if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
     if (looked !== mine) return made.close()
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
 }

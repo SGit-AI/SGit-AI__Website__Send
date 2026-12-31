@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/15d4035166/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/1c9981a66d/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security, who can open it and what the server sees, send.sgit.ai</title>
 <meta name="description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
@@ -27,20 +27,20 @@
 <meta name="twitter:description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/15d4035166/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/15d4035166/assets/theme.js"></script>
-<script src="/r/15d4035166/assets/persona-paint.js"></script>
+<script src="/r/1c9981a66d/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/1c9981a66d/assets/theme.js"></script>
+<script src="/r/1c9981a66d/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/security/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/security/">
-<script src="/r/15d4035166/assets/lang.js"></script>
+<script src="/r/1c9981a66d/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/15d4035166/assets/themes.css">
-<link rel="stylesheet" href="/r/15d4035166/assets/site.css">
-<script src="/r/15d4035166/assets/nav.js" defer></script>
-<script src="/r/15d4035166/assets/obs/config.js" defer></script>
-<script src="/r/15d4035166/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/1c9981a66d/assets/themes.css">
+<link rel="stylesheet" href="/r/1c9981a66d/assets/site.css">
+<script src="/r/1c9981a66d/assets/nav.js" defer></script>
+<script src="/r/1c9981a66d/assets/obs/config.js" defer></script>
+<script src="/r/1c9981a66d/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/15d4035166/assets/wide.js" defer></script>
+<script src="/r/1c9981a66d/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/learn/security/">
@@ -88,7 +88,7 @@
 <p>To take it back, choose "Delete it here and in Google Drive" on <a href="/login/drive/">your persona in Google Drive</a>. Make a new persona if somebody else could have read it. Then send your new key to your contacts, because they still have the old one.</p>
 <p>The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this persona; at Google it ends by itself within the hour. "End the permission at Google" takes it from Send and from our other sites that use the same sign-in, on every device. Google may take a short while. Google brings it back in an address of <a href="/google/">a small page of ours</a>, which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. <strong>Take it back</strong> stops the sharing first, and then puts the file in the bin.</p>
 <h2 id="take">A film that a tool gives to Send</h2>
-<p>A tool of ours on a site of its own can give its film to Send, on <a href="/take/">a page made for that</a>. The film goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one film at a time, and looks at its size and its first bytes before anything else. Nothing is sent before you press the button on Send.</p>
+<p>A tool of ours on a site of its own can give what you made there to Send: a film, a picture, a sound or a text, on <a href="/take/">a page made for that</a>. It goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one file at a time, and only the kinds that this site may give. It looks at the size and at the bytes themselves, and not at the name, before anything else. Nothing is sent before you press the button on Send.</p>
 <p>The tool hears only if the film was taken, and if it was sent or not. It never hears who you are on Send, who it went to, the link or the key. On the list today: <code>video-recorder.tool.sovereignweb.site</code>.</p>
 <h2 id="two-secrets-that-must-not-be-confused">Two secrets that must not be confused</h2>
 <p>The <strong>access key</strong> says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. It can travel as <a href="/keys/access-card/">a picture</a>, encrypted. Whoever has the picture and the words can send with the key, and the end date of the picture does not end the key. A page takes a key from a picture only for the server that you use already, and only after you say yes. The <strong>decryption key</strong> says who may read. It goes in the link after <code>#</code> or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on <a href="https://api.send.sgit.ai/start/">the quick start</a>.</p>
