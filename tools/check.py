@@ -382,6 +382,9 @@ class Gate:
     def speed(self):
         """Every module that a page needs is named in its head, and no other one (tools/modules.py), after the import map with the hashes and with its own hash.
         And no page is over its budget: the most requests, and KB of our own files as they travel, before it works. The code of the API counts as requests here."""
+        print('== usage: the copy of the units is the one that was read')
+        import usage
+        if problem := usage.wrong(ROOT): self.fail(problem)
         print('== speed: the modules in the head, and tools/budget.json')
         read, budget, (base, _) = lambda a: (WWW / a).read_text(encoding='utf-8'), json.loads((ROOT / 'tools' / 'budget.json').read_text(encoding='utf-8'))['pages'], modules.pinned()
         for page in sorted(WWW.rglob('index.html')):
