@@ -140,7 +140,7 @@ function marked(e) { let a = null; try { a = accountNow() } catch { return } if 
 function forget(e, name, at, alive) {
     const here = [...el.box.querySelectorAll('[data-forget]')].findIndex(b => b.dataset.forget === e.id)
     if (!sure(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
-    ring.remove(e.id); marked(e); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })          // marked: in an identity kept in Drive, the removal travels (#605 piece E)
+    ring.remove(e.id); marked(e); checks(); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })          // marked: in an identity kept in Drive, the removal travels (#605 piece E)
 }
 
 async function stopIt(e, name, at, pressed) {
@@ -149,11 +149,37 @@ async function stopIt(e, name, at, pressed) {
     try {
         await new send.SendTransfers({ endpoint: e.endpoint, accessToken: keyFor(e) }).remove(e.transferId, e.deleteSecret)
         ring.update(e.id, { revoked: new Date().toISOString(), deleteSecret: null })
-        draw(); status(el.prog, `Stopped for everybody: ${name}. The server deleted it.`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
+        checks(); draw(); status(el.prog, `Stopped for everybody: ${name}. The server deleted it.`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
         const remaining = el.box.querySelector(`[data-forget="${CSS.escape(e.id)}"]`)
         if (remaining) remaining.focus({ preventScroll: true })
         else recoverFocus()
     } catch (err) { failed(el.prog, err); el.prog.scrollIntoView({ block: 'nearest' }); pressed.disabled = false }
+}
+
+// #1046. Keep only the local entry id and the time it worked, in this persona in this browser.
+// Never put the check in the keyring that can travel to Drive. A fresh reply always wins.
+function checks(changes = new Map()) {
+    const key = 'send.sgit.ai.sent-checks.v1', now = Date.now()
+    try {
+        const store = accountNow()?.storage ?? localStorage, raw = store.getItem(key)
+        if (!raw && !changes.size) return
+        let old
+        try { old = new Map(JSON.parse(raw)) } catch { old = new Map() }
+        const kept = []
+        for (const e of files()) {
+            if (!e.transferId || google(e) || e.revoked || (e.ends && e.ends <= now)) continue
+            const worked = changes.has(e.id) ? changes.get(e.id) : old.get(e.id)
+            if (Number.isSafeInteger(worked) && worked > 0 && worked <= now && worked >= Date.parse(e.created)) {
+                kept.push([e.id, worked])
+                if (!told.has(e.id)) told.set(e.id, { worked })
+            }
+        }
+        const next = kept.length ? JSON.stringify(kept) : null
+        if (next !== raw) {
+            if (next) store.setItem(key, next)
+            else store.removeItem(key)
+        }
+    } catch { /* Storage is optional. The reply still shows on this page. */ }
 }
 
 async function ask(e) {
@@ -170,7 +196,14 @@ el.ask.addEventListener('click', async () => {
     const all = files().filter(e => reachable(e) && !e.revoked), n = { works: 0, over: 0, silent: 0 }
     el.ask.setAttribute('aria-disabled', 'true'); status(el.prog, 'Asking the server…')
     try {
-        for (const e of all) { const s = await ask(e); told.set(e.id, s); n[s.works ? 'works' : s.silent ? 'silent' : 'over']++ }
+        const changes = new Map()
+        for (const e of all) {
+            const s = await ask(e)
+            told.set(e.id, s)
+            changes.set(e.id, s.works ? Date.now() : null)
+            n[s.works ? 'works' : s.silent ? 'silent' : 'over']++
+        }
+        checks(changes)
     } finally { el.ask.removeAttribute('aria-disabled') }
     refreshList()
     status(el.prog, [`${n.works} ${n.works === 1 ? 'works' : 'work'}.`, n.over && `${n.over} ${n.over === 1 ? 'does' : 'do'} not work any more.`, n.silent && `For ${n.silent} the server did not answer.`].filter(Boolean).join(' '), n.silent ? 'error' : 'ok')
@@ -190,7 +223,7 @@ async function stopChosen() {
             ring.update(e.id, { revoked: new Date().toISOString(), deleteSecret: null }); chosen.delete(e.id); done++
         } catch { not++ }
     }
-    draw()
+    checks(); draw()
     const confirmed = done === 1 ? 'Stopped for everybody: one file. The server deleted it.'
         : `Stopped for everybody: ${done} files. The server deleted them.`
     const remaining = not === 1 ? 'One could not be stopped; it is still chosen. Try again later.'
@@ -221,7 +254,8 @@ function refreshList() {
     next.focus()
 }
 
-addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') refreshList() })          // sent, stopped or removed in another tab
+addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') { checks(); refreshList() } })          // sent, stopped or removed in another tab
+checks()
 draw()
 /** The names of contacts, so that a file locked for one person can be found by that person. Only read when such a file is in the list, so that a visit makes no store. */
 if (files().some(forKey)) import('./keystore.js').then(m => m.contacts.list()).then(list => { names = new Map(list.map(c => [c.fingerprint, c.name])); refreshList() }, () => {})

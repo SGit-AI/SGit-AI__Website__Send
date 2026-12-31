@@ -61,6 +61,8 @@
  "We do not know its end date here. Check if it still works.": "Aqui não sabemos a data em que acaba. Vê se ainda funciona.",
  "What is not in this list": "O que não está nesta lista",
  "Whoever uses this browser can see this list, and can open the files. The keys are under": "Quem usar este navegador consegue ver esta lista, e abrir os ficheiros. As chaves estão em",
+ "Worked on {}": "Funcionava em {}",
+ "Worked today at {}": "Funcionava hoje às {}",
  "You cannot share it again from here. It was encrypted with a passphrase or for one person, and this browser keeps only the encrypted key. Send the file again.": "Não o podes partilhar outra vez a partir daqui. Foi encriptado com palavras secretas ou para uma só pessoa, e este navegador só guarda a chave encriptada. Envia o ficheiro outra vez.",
  "You cannot stop it from here.": "Não o podes parar a partir daqui.",
  "You stopped it on {}. Nothing opens it any more.": "Paraste-o em {}. Já nada o abre.",

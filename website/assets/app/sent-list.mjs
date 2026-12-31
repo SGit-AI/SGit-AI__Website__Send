@@ -2,7 +2,7 @@
  * entries and gives rows, so that the entries can come from this browser today and from the keyring of #486 later, with the same rows.
  *
  *   rows(entries, { told, now, people })   -> [{ e, id, name, at, state, word, says, alive, group, people, find }], the newest first
- *       told    what the server said, by the id of an entry (only while the page is open)
+ *       told    the reply while this page is open, or only the time of a past success
  *       people  entry -> [names], who it was for (a contact's name, or the fingerprint of the key)
  *   matching(rows, { text, show })         -> the rows whose name or people hold every word of text, in the group show ('all', 'works', 'ended', 'stopped')
  *   counts(rows)                           -> { all, works, ended, stopped }
@@ -18,7 +18,7 @@ export const forKey = e => /\(for the key ([^()]*)\)/.exec(String(e.label ?? '')
 /** Folded for finding: small letters, no accents. */
 const fold = s => String(s ?? '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
 
-/** One of: stopped, ended, gone, works, open (nobody asked yet), with the word and the sentence for the person. */
+/** One of: stopped, ended, gone, works, open (no current reply), with the word and the sentence for the person. */
 export function stateOf(e, s, now = Date.now()) {
     if (e.revoked) return ['stopped', 'Stopped', `You stopped it on ${day(e.revoked)}. Nothing opens it any more.`]
     if (google(e)) return ['open', 'In your Drive', 'It works until you take it back in your Google Drive. We cannot look there.']
@@ -29,7 +29,14 @@ export function stateOf(e, s, now = Date.now()) {
     const until = ends ? `until ${time(ends)}` : ends === 0 ? 'with no end date' : ''
     if (s?.works) return ['works', 'Works', `It works ${until || 'now'}. ${!s.count ? 'Nobody opened it yet' : s.count === 1 ? 'Opened once' : `Opened ${s.count} times`}${s.most ? `, of ${s.most} at most` : ''}.`]
     if (s?.silent) return ['open', 'Not known', 'The server did not answer. Try again later.']
-    return ['open', 'Not checked', until ? `It should work ${until}${e.most ? `, or until it was opened ${e.most === 1 ? 'once' : `${e.most} times`}` : ''}.` : 'We do not know its end date here. Check if it still works.']
+    let word = 'Not checked'
+    if (s?.worked && s.worked <= now) {
+        const then = new Date(s.worked)
+        word = then.toDateString() === new Date(now).toDateString()
+            ? `Worked today at ${then.toLocaleTimeString('en-GB', { timeStyle: 'short' })}`
+            : `Worked on ${time(s.worked)}`
+    }
+    return ['open', word, until ? `It should work ${until}${e.most ? `, or until it was opened ${e.most === 1 ? 'once' : `${e.most} times`}` : ''}.` : 'We do not know its end date here. Check if it still works.']
 }
 const GROUP = { stopped: 'stopped', ended: 'ended', gone: 'ended', works: 'works', open: 'works' }
 
