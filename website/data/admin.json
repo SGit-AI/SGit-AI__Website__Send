@@ -8,6 +8,7 @@
         { "title": "Media", "href": "/admin/media/", "count": "media" },
         { "title": "Status", "href": "/admin/status/" },
         { "title": "Agents", "href": "/admin/agents/" },
+        { "title": "Activity", "href": "/admin/activity/" },
         { "title": "Numbers", "href": "/admin/numbers/" }
       ]
     },
