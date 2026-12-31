@@ -191,6 +191,7 @@
   {"file": "timeline", "part": "all", "seconds": 25, "about": "the recorder of /admin/timeline/: off for everybody, every request and press when on, and nothing private in it; and the menu of the persona with no request after the press (Issues__Send #655)"},
   {"file": "stored", "part": "all", "seconds": 26, "about": "no stored picture and no stored text has an end that is still to come, so that no test runs out in the middle of a release (Issues__Send #534)"},
   {"file": "files_count", "part": "all", "seconds": 1, "about": "what is counted when files are sent: four events apart, each from a fixed list, each at its own moment; never a name, an ending or a size (Issues__Send #853)"},
+  {"file": "chosen", "part": "all", "seconds": 15, "about": "a file that somebody chooses is counted once while the page is open, also when it is not sent; an example of ours and a picture that somebody sent are not (Issues__Send #1108)"},
   {"file": "persona_keys", "part": "all", "seconds": 3, "about": "the keys of a persona made in memory, with nothing stored and nothing sent while they are made (Issues__Send #843)"},
   {"file": "frame", "part": "all", "seconds": 5, "about": "the bar and the foot of Send for the other sites of Send: the folder that tools/frame.py writes, and frame-put.mjs in made-up sites (Issues__Send #941)"},
   {"file": "twins_pt", "part": "all", "seconds": 2, "about": "every page in Portuguese has its own text copy beside it, points to it, and stands in /pt/llms.txt (Issues__Send #951)"},

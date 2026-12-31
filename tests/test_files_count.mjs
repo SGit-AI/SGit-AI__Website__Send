@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 const MB = 1024 * 1024
 globalThis.window = globalThis
 const { sizeStep, apart, SIZES, TYPES, WAYS } = await import('../website/assets/app/files-count.js')
-const { kindOf, kindOfAll, countSent, WAIT, MOST_FILES } = await import('../website/assets/app/files-count.js')
+const { kindOf, kindOfAll, countChosen, countSent, WAIT, MOST_FILES } = await import('../website/assets/app/files-count.js')
 const file = (name, type = '', size = 10) => ({ name, type, size })
 
 test('the size step doubles, from under 1 MB to 1 GB and more, and is never the size', () => {
@@ -27,7 +27,7 @@ test('the type is one word of the list, from the kind or the ending; the ending 
     assert.equal(kindOfAll([file('a.jpg'), file('b.png')]), 'image'); assert.equal(kindOfAll([file('a.jpg'), file('b.pdf')]), 'other')
 })
 
-test('apart() lets only the four names and the words of their lists through', () => {
+test('apart() lets only the five names and the words of their lists through', () => {
     const got = []; globalThis.SGObs = { alone: (n, v) => { got.push([n, v]); return true } }
     assert.equal(apart('file.sent'), true); assert.equal(apart('file.sent', 'x'), false, 'file.sent has no value')
     assert.equal(apart('file.size', '4m'), true); assert.equal(apart('file.size', '5000000'), false); assert.equal(apart('file.type', 'pdf'), true); assert.equal(apart('file.type', 'Contract.pdf'), false)
@@ -41,12 +41,22 @@ test('a send: one file.sent for each file (at most a fixed number), and one size
     const was = { ...WAIT }; WAIT.least = 5; WAIT.spread = 60
     try {
         countSent({ files: [file('a.jpg', 'image/jpeg', 3 * MB), file('b.jpg', 'image/jpeg', 2 * MB)], bytes: 5 * MB, way: 'several' }); await new Promise(r => setTimeout(r, 120))
-        assert.deepEqual(got.map(g => g.join(':')).sort(), ['file.sent:', 'file.sent:', 'file.size:4m', 'file.type:image', 'file.way:several'].sort())
+        assert.deepEqual(got.map(g => g.join(':')).sort(), ['file.chosen:', 'file.sent:', 'file.sent:', 'file.size:4m', 'file.type:image', 'file.way:several'].sort())
         assert.ok(at.every(t => t >= 5), 'none at once')
         got.length = 0; countSent({ files: Array.from({ length: 40 }, (_, i) => file(`p${i}.png`)), bytes: 40, way: 'direct', kind: 'archive' }); await new Promise(r => setTimeout(r, 120))
-        assert.equal(got.filter(([n]) => n === 'file.sent').length, MOST_FILES); assert.ok(MOST_FILES + 3 <= 20, 'within the cap of events of one page'); assert.deepEqual(got.filter(([n]) => n === 'file.type'), [['file.type', 'archive']])
+        assert.equal(got.filter(([n]) => n === 'file.sent').length, MOST_FILES); assert.ok(MOST_FILES + 4 <= 20, 'within the cap of events of one page'); assert.deepEqual(got.filter(([n]) => n === 'file.type'), [['file.type', 'archive']])
         for (const [n, v] of got) assert.ok(v === undefined || [...SIZES, ...TYPES, ...WAYS].includes(v), `${n} ${v}`)
     } finally { Object.assign(WAIT, was); delete globalThis.SGObs }
+})
+
+test('a file that is chosen is counted once while a page is open, with no value, also when it is not sent; and one that is sent was chosen', async () => {
+    const page = () => import(`../website/assets/app/files-count.js?page=${Math.random()}`), got = [], names = () => got.map(g => g.filter(x => x !== undefined).join(':')).sort(), soon = () => new Promise(r => setTimeout(r, 60)); globalThis.SGObs = { alone: (n, v) => { got.push([n, v]); return true }, event: () => assert.fail('never event()') }
+    try {
+        const a = await page(); Object.assign(a.WAIT, { least: 5, spread: 20 }); assert.equal(a.countChosen(), true); assert.equal(a.countChosen(), false); assert.deepEqual(got, [], 'not at once'); await soon(); assert.deepEqual(names(), ['file.chosen'])
+        a.countSent({ files: [file('a.pdf')], bytes: 5, way: 'direct' }); await soon(); assert.deepEqual(names(), ['file.chosen', 'file.sent', 'file.size:u1m', 'file.type:pdf', 'file.way:direct'], 'not a second time')
+        got.length = 0; const b = await page(); Object.assign(b.WAIT, { least: 5, spread: 20 }); b.countSent({ files: [file('a.pdf')], bytes: 5, way: 'direct' }); await soon(); assert.equal(names().filter(n => n === 'file.chosen').length, 1)
+        delete globalThis.SGObs; assert.equal((await page()).countChosen(), false, 'nothing without alone()')
+    } finally { delete globalThis.SGObs }
 })
 
 test('with an sg-obs that has no alone(), nothing at all: never a file step through event(), which carries the visitor number', () => {

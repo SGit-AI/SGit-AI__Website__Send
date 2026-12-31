@@ -1,14 +1,14 @@
-/* files-count.js (Issues__Send #853): what is counted when files are sent. The number, the size and the type of the files, and how they went, as four
+/* files-count.js (Issues__Send #853, #1108): what is counted when files are chosen and sent. That one was chosen, and the number, the size and the type of the files, and how they went, as five
  * events that stand apart (cl-1.security.semgrep): each through SGObs.alone() with no page view number and no visitor, each at its own random moment.
  * Only words from the fixed lists below go out. Never a name, an ending, an exact size, a link or a key: the type is found here, in this browser,
  * from the kind that the browser gives the file or from its ending, and only the one word leaves. */
 
-// four events about the files that were sent, each on its own, so that none can be joined to another or to a visit (cl-1.security.semgrep):
+// five events about the files that were chosen and sent, each on its own, so that none can be joined to another or to a visit (cl-1.security.semgrep):
 // SGObs.alone() (sg-obs v1.7) gives each its own random number, and no visitor. Only the words of these lists go out. countSent() below sends them.
 export const SIZES = ['u1m', '1m', '2m', '4m', '8m', '16m', '32m', '64m', '128m', '256m', '512m', '1g']          // the lower end of a step that doubles; 1g is 1 GB and more
 export const TYPES = ['image', 'video', 'audio', 'pdf', 'text', 'doc', 'sheet', 'slides', 'archive', 'code', 'other']
 export const WAYS = ['direct', 'parts', 'drive', 'picture', 'several']
-export const APART = { 'file.sent': null, 'file.size': SIZES, 'file.type': TYPES, 'file.way': WAYS }
+export const APART = { 'file.chosen': null, 'file.sent': null, 'file.size': SIZES, 'file.type': TYPES, 'file.way': WAYS }
 
 /** The step of a size that doubles: u1m under 1 MB, then 1m, 2m, 4m … 512m, and 1g from 1 GB on. Never the size itself. */
 export function sizeStep(bytes) {
@@ -67,6 +67,13 @@ export const MOST_FILES = 15
 /** Each event waits this long, at random, so that the order and the moment of arrival join nothing. */
 export const WAIT = { least: 1000, spread: 7000 }
 
+let chosen = false
+/** A file is in the box and can be sent (Issues__Send #1108): once while a page is open, with no value, and on its own like the others. A page that sends one had it in the box, so countSent() says it too when nobody did. */
+export function countChosen() {
+    if (chosen || !alone()) return false
+    chosen = true; setTimeout(() => apart('file.chosen'), WAIT.least + Math.random() * WAIT.spread); return true
+}
+
 /**
  * After a send that went. files: the files that the person chose (their number counts, at most MOST_FILES). bytes: the size of what went, all
  * together. way: direct, parts, drive, picture or several. kind: the type, when it is not theirs (a zip of them is an archive).
@@ -74,7 +81,7 @@ export const WAIT = { least: 1000, spread: 7000 }
  */
 export function countSent({ files, bytes, way, kind }) {
     if (!alone()) return false
-    const list = files?.length ? files : [], n = Math.max(1, Math.min(list.length, MOST_FILES)), type = kind ?? (list.length ? kindOfAll(list) : 'other')
+    countChosen(); const list = files?.length ? files : [], n = Math.max(1, Math.min(list.length, MOST_FILES)), type = kind ?? (list.length ? kindOfAll(list) : 'other')
     const notes = [...Array.from({ length: n }, () => ['file.sent']), ['file.size', sizeStep(bytes)], ['file.type', type], ['file.way', way]]
     for (const [name, value] of notes) setTimeout(() => apart(name, value), WAIT.least + Math.random() * WAIT.spread)
     return true
