@@ -2,7 +2,7 @@
 
 > On its way, yes: WhatsApp encrypts it from end to end. But the password stays in both phones and maybe in a backup. What to check, and what to do instead.
 
-*Source: <https://send.sgit.ai/answers/password-on-whatsapp/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/password-on-whatsapp/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -31,7 +31,7 @@ Change that password. It is the only step that ends it: deleting the message doe
     - You give that picture to [Send a secret to one person](/use-cases/for-one-person/), and type the password. You get a picture back
     - You send them that picture. It opens in the browser where they made their key
 
-Free, with no account, for you or for them. The password is encrypted in your browser, and we never get it.
+[Free*](/use/credit/), with no account, for you or for them. The password is encrypted in your browser, and we never get it.
 
 **What this does not do.** The picture stays in the chat too. It is of no use without their key. But if somebody ever copies that key, they can open the picture. So change an important password afterwards all the same.
 

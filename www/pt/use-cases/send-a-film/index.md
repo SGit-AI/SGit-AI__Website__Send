@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.79*
 
 # Enviar um filme que só essa pessoa pode ver, até 100 MB, send.sgit.ai
 
@@ -52,7 +52,7 @@ Como enviar
 
 **Numa imagem** sem conta, até 20 MB: envia-a como ficheiro
 
-** No teu próprio Google Drive** grátis, até 100 MB
+** No teu próprio Google Drive** grátis*, até 100 MB
 
 **Pelo Send** com uma chave de acesso
 

@@ -1,8 +1,8 @@
 # What this site counts
 
-> send.sgit.ai counts page views, six steps, five counts of the files chosen and sent, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views, six steps, five counts of the files chosen and sent, what was begun and not finished, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -54,7 +54,21 @@ When a file is in the box, ready to be sent, one note counts that. When somethin
 
 - **A file was sent**: one note for each file, at most 15 for one send. **The size** of what was sent, all together, as one of twelve steps that double: under 1 MB (`u1m`), from 1 MB (`1m`), 2 MB (`2m`), 4 MB (`4m`), 8 MB (`8m`), 16 MB (`16m`), 32 MB (`32m`), 64 MB (`64m`), 128 MB (`128m`), 256 MB (`256m`), 512 MB (`512m`), and 1 GB and more (`1g`). Never the size itself. **The type**, as one of these words: `image`, `video`, `audio`, `pdf`, `text`, `doc`, `sheet`, `slides`, `archive`, `code` or `other`. Your browser works it out from the file, and only the word leaves: never the name, nor its ending. **How it went**, as one of these words: `direct` (through our server at once), `parts` (through our server in parts), `drive` (into your own Google Drive), `picture` (in a picture) or `several` (several files together).
 
-We keep these five only as counts for each day, never as notes, and never next to a visitor number. A public page shows any count under 5 as "fewer than 5"; our private vault keeps the exact small counts. Until 29 December 2026 a file that was sent was one step of the notes, with its size in one of five bands; those stay as they were.
+## What was begun and not finished
+
+To see where sending is hard, we count seven more steps. Each goes on its own in the same way as the notes about files: with no random number of this browser, at its own moment, and once at most while a page is open.
+
+- **A password or a text was begun** in the box for a secret. Never what was typed, or how long it was.
+
+- **A sending did not work**: of a file, or of a password. Never why, and no words of the error.
+
+- **Somebody pressed Cancel** while it was on its way: a file, or a password.
+
+- **Somebody began to write on a card** that is made on the home page. Never what was written, or which card.
+
+- **That card was taken along**: copied, saved or shared. Never where to. The page for cards among the tools counts neither of the two.
+
+We keep these and the five about files only as counts for each day, never as notes, and never next to a visitor number. A public page shows any count under 5 as "fewer than 5"; our private vault keeps the exact small counts. Until 29 December 2026 a file that was sent was one step of the notes, with its size in one of five bands; those stay as they were.
 
 ## What is not in the notes
 
@@ -68,9 +82,11 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 ## The number at the top
 
-It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
+It starts at £5.00, and what you do here takes a little off: each page that you open, also when you open it again, each press, and each thing that you send. Nobody has to pay. This browser writes it down in a list, for whoever uses this browser: which page, the hour and never the minute, how often you press something, and the price. When you send something, it writes which steps you did and whether it worked. A second list has the newest 50 things that you sent: what kind of thing it was, what it cost, and the day.
 
-On trial, and only where you switch it on yourself: a longer list, of each page that you open and how often you press something, with the hour and the price. It never says what you type, a name, a key, or the words of a button. The secret pages, Open, Keys, Contacts and your persona stand in it as "a private page". It stays in this browser, for whoever uses it, and the notes above never have anything of it. After 30 days only totals are left, and after 90 days one number. You can stop it, and clear it.
+The lists never say what you type, a name, a key, a file, a person, or the words of a button. The secret pages, Open, Keys, Contacts and your persona stand in them as "a private page". Of a page that can reach no server only the opening is written down.
+
+**All of it stays in this browser.** We never get it, the notes above never have anything of it, and it does not go along with a persona. After 30 days only totals are left, and after 90 days one number. At your first visit a line says so. [See the list](/use/credit/): there you can change what a thing was worth to you, clear the list, and switch it off.
 
 When you pay, you do it on a page of Stripe, and Stripe brings you back to a page of ours with the number of that payment in the address. Our page takes it out of the address at once, adds £5.00, and keeps 16 letters and digits made from it (part of its SHA-256), of the newest 50 payments, so that none is added twice. That page counts nothing and sends nothing. We do not check the payment there: Stripe tells us of it in its own way, and not what you use here.
 
@@ -108,6 +124,6 @@ The ready answers and the search of Ask Send run in your browser. What you ask t
 
 To see every note a page has sent, exactly as it was before it was sealed, press  (it lists them for that page only and keeps nothing). The notes of the sealed frame of a closed page are not in that list: the frame cannot show anything.
 
-If your browser sends Do Not Track or Global Privacy Control, nothing is sent. You can also pause it on this device:
+If your browser sends Do Not Track or Global Privacy Control, nothing is sent. You can also pause it on this device:  This stops our count, and not the list of what you do here that your own browser keeps. That has a switch of its own, on [the number at the top](/use/credit/).
 
 [How it works, and its code](https://github.com/SovereignWebsite/Site__Template__Observability).

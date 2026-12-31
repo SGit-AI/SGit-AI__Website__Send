@@ -1,14 +1,14 @@
-*<https://send.sgit.ai/pt/use/pricing/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use/pricing/> · send.sgit.ai v0.2.79*
 
 # Preços, send.sgit.ai
 
-> Abrir é grátis, e um segredo numa imagem também. Um ficheiro vai grátis dentro de uma imagem ou pelo teu próprio Google Drive, ou pelo nosso servidor com uma chave de acesso. Esta página diz como arranjar uma. O que estamos a pensar fazer está mais abaixo.
+> O que fazes aqui tira um pouco ao número no topo, e ninguém tem de pagar. Um ficheiro vai dentro de uma imagem ou pelo teu próprio Google Drive, ou pelo nosso servidor com uma chave de acesso. Esta página diz como arranjar uma. O que estamos a pensar fazer está mais abaixo.
 
 ---
 
 # Preços
 
-- **Abrir é grátis.** Não precisas de conta nem de chave de acesso.
+- **Abrir é [grátis*](/pt/use/credit/).** Não precisas de conta nem de chave de acesso.
 - **Enviar um segredo é [grátis*](/pt/use/credit/),** num [desenho](/secret/share/?lang=pt), ou [para uma só pessoa](/pt/use-cases/for-one-person/).
 - **Enviar um ficheiro dentro de uma imagem é [grátis*](/pt/use/credit/),** até 20 MB: sem conta, sem servidor.
 - **Enviar um ficheiro pelo teu próprio Google Drive é [grátis*](/pt/use/credit/),** até 100 MB: sem chave de acesso.
@@ -26,7 +26,7 @@ Uma chave de acesso tem um limite de uso e pode ser anulada. Pertence a um só s
 
 ## Grátis*
 
-Usa de graça. Se valer alguma coisa para ti, paga. O número no topo começa em cinco libras, e cada coisa que envias tira um pouco. Fica guardado no teu navegador, e nada para abaixo de zero: [o que conta, e quanto custam as coisas](/pt/use/credit/).
+Usa de graça. Se valer alguma coisa para ti, paga. O número no topo começa em cinco libras, e cada coisa que fazes aqui tira um pouco: uma página, um toque, e mais por algo que envias. Fica guardado no teu navegador, e nada para abaixo de zero: [o que conta, e quanto custam as coisas](/pt/use/credit/).
 
 [Envia um ficheiro a uma só pessoa com a chave pública dela](/pt/use-cases/file-for-one-person/): é grátis* da mesma maneira.
 
@@ -35,7 +35,9 @@ Usa de graça. Se valer alguma coisa para ti, paga. O número no topo começa em
 - **O teu próprio servidor:** põe a funcionar o servidor e estas páginas, no teu próprio endereço. Sem chave de acesso nossa, sem fatura nossa. [Põe a funcionar o teu próprio Send](/use/your-own/) (em inglês).
 - **O código no teu próprio site:** pôr lá api.send.sgit.ai é grátis, com a licença Apache-2.0.
 
-## O que não vamos cobrar
+## O que ninguém tem de pagar, nunca
+
+Diga o que disser o número no topo, também abaixo de zero:
 
 - Abrir um link, seja quando for. Quem o recebe não escolheu este site.
 - Ler um cofre com a chave de leitura, ou cloná-lo com o sgit.

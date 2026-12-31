@@ -2,7 +2,7 @@
 
 > What you made with one of our tools comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 
-*Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -45,7 +45,7 @@ This is an example, and not a file of yours. Everything in it is made up.
 
 **In a picture** no account, up to 20 MB: send it as a file
 
-** In your own Google Drive** free, up to 100 MB
+** In your own Google Drive** free*, up to 100 MB
 
 **Through Send** with an access key
 

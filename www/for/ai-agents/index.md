@@ -2,7 +2,7 @@
 
 > Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -79,7 +79,7 @@ Several files go into a vault, each under 4 MB. Give others a key that only read
 [See it: A folder that is encrypted](/vaults/)
 
 - **Nobody has to join**
-The person who gets a file needs no account and pays nothing.
+The person who gets a file needs no account, and does not have to pay.
 [See it: Nobody has to join](/open/)
 
 - **An agent passes a password**

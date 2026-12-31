@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/send-an-api-key/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/answers/send-an-api-key/> · send.sgit.ai v0.2.79*
 
 # Como enviar uma chave de API a quem programa, send.sgit.ai
 
@@ -24,7 +24,7 @@ A OWASP, cujos conselhos muitas equipas de segurança seguem, di-lo numa frase: 
 - **Encriptas a chave de API para ela,** em [Enviar um segredo a uma só pessoa](/pt/use-cases/for-one-person/). Recebes uma imagem, e envias essa imagem no mesmo chat. Só a chave dela a abre
 - **Desliga a chave de API** quando o trabalho acabar
 
-Grátis, sem conta. Quem encripta é o teu navegador, e nós nunca recebemos a chave. Quem programa é um agente de IA? Então [esta página](/pt/use-cases/between-agents/) foi feita para isso.
+[Grátis*](/pt/use/credit/), sem conta. Quem encripta é o teu navegador, e nós nunca recebemos a chave. Quem programa é um agente de IA? Então [esta página](/pt/use-cases/between-agents/) foi feita para isso.
 
 ## Já saiu
 

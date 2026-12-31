@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.79*
 
 # Informar uma administração sobre segurança, num jogo com encriptação a sério, send.sgit.ai
 
@@ -10,7 +10,7 @@
 
 És a nova pessoa à frente da segurança. Quatro pessoas têm de decidir, e cada uma quer ouvi-lo de outra maneira. Podes começar em qualquer dos cinco níveis. Se mudares de língua, o jogo recomeça.
 
-Grátis. Sem conta. As pessoas são inventadas, e a encriptação é a sério.
+[Grátis*](/pt/use/credit/) Sem conta. As pessoas são inventadas, e a encriptação é a sério.
 
 Esta página precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página de novo.
 

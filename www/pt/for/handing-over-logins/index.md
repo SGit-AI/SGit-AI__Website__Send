@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/handing-over-logins/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/for/handing-over-logins/> · send.sgit.ai v0.2.79*
 
 # Quem entrega dados de acesso, send.sgit.ai
 
@@ -14,7 +14,7 @@ Escrita num chat ou num e-mail, uma palavra-passe pode ser lida por quem o abrir
 
 [Pôr um acesso numa imagem](/secret/share/?lang=pt)
 
-É grátis. Não precisas de conta nem de chave de acesso.
+Não precisas de conta nem de chave de acesso.
 
 ## Entregar um site, passo a passo
 
@@ -75,7 +75,7 @@ Ao fim de 1, 7 ou 30 dias, a nossa página recusa abri-la. É uma ajuda e não u
 [Ver: Uma data em que a imagem acaba](/secret/?lang=pt)
 
 - **Ninguém tem de se inscrever**
-Quem recebe um ficheiro não precisa de conta e não paga nada.
+Quem recebe um ficheiro não precisa de conta, e não tem de pagar.
 [Ver: Ninguém tem de se inscrever](/open/?lang=pt)
 
 - **Escolher o desenho**

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.79*
 
 # Escrevam um ao outro em imagens que só a outra pessoa consegue ler, send.sgit.ai
 
@@ -10,7 +10,7 @@
 
 Troquem um cartão uma vez. Depois cada carta é uma imagem que só a outra pessoa consegue abrir, em qualquer chat que já usem.
 
-Grátis. Sem conta, nem para ti nem para a outra pessoa.
+[Grátis*](/pt/use/credit/) Sem conta, nem para ti nem para a outra pessoa.
 
 Esta página precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página de novo.
 

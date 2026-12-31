@@ -2,11 +2,11 @@
 
 > https://send.sgit.ai/pt/
 
-Site version: v0.2.78 (2026-12-31). Every page below has its text copy at the same path, index.md in place of the page.
+Site version: v0.2.79 (2026-12-31). Every page below has its text copy at the same path, index.md in place of the page.
 
 ## Pages
 
-- [Enviar um ficheiro ou uma palavra-passe, encriptados | Send](/pt/index.md): O teu navegador encripta o ficheiro antes de ele sair. Entrega-o numa imagem, ou num link e numa imagem. Abrir é grátis e não precisa de conta.
+- [Enviar um ficheiro ou uma palavra-passe, encriptados | Send](/pt/index.md): O teu navegador encripta o ficheiro antes de ele sair. Entrega-o numa imagem, ou num link e numa imagem. Quem o abre não precisa de conta.
 - [Enviar um ficheiro ou um segredo, encriptado no teu navegador, send.sgit.ai](/pt/send/index.md): Encripta um ficheiro ou segredo no navegador para quem tiver a imagem ou para uma só pessoa com a chave dela. Para ficheiros, podes ainda enviar duas imagens em conversas separadas.
 - [O que enviaste, send.sgit.ai](/pt/sent/index.md): Os ficheiros que este navegador enviou com o Send. O dia, onde está cada um, e se ainda funciona. Partilha outra vez uma imagem, esquece um ficheiro aqui, ou para-o para toda a gente. A lista fica neste navegador.
 - [O que usaste, e o que resta, send.sgit.ai](/pt/sent/used/index.md): Os ficheiros que enviaste e que ainda devem funcionar, o que acaba esta semana, o espaço que o Send usa no teu Google Drive, e o espaço que resta. Só para ti, nós não vemos estes números.
@@ -58,8 +58,8 @@ Site version: v0.2.78 (2026-12-31). Every page below has its text copy at the sa
 - [Persona: começar neste navegador, send.sgit.ai](/pt/login/index.md): Um só lugar para o que envias e guardas. Começa neste navegador com um clique e sem te pedirmos nada, ou guarda tudo no teu próprio Google Drive. Para enviar e abrir um ficheiro continua a não ser preciso nada.
 - [A tua persona no Google Drive, send.sgit.ai](/pt/login/drive/index.md): Guarda a tua persona também no teu próprio Google Drive, põe-na a par, ou trá-la para outro aparelho. Uma página só para isto, que pode chegar ao Google Drive; a página da tua persona não chega a lado nenhum.
 - [Exemplos de código, envia a partir da tua página, de um script ou do teu portátil, send.sgit.ai](/pt/use/index.md): Envia um ficheiro encriptado a partir da tua própria página com o nosso código publicado, ou de um script com curl, Python ou JavaScript, e experimenta tudo num portátil com o servidor em memória.
-- [Preços, send.sgit.ai](/pt/use/pricing/index.md): Abrir é grátis, e um segredo numa imagem também. Um ficheiro vai grátis dentro de uma imagem ou pelo teu próprio Google Drive, ou pelo nosso servidor com uma chave de acesso. Esta página diz como arranjar uma. O que estamos a pensar fazer está mais abaixo.
-- [O número no topo, send.sgit.ai](/pt/use/credit/index.md): Usa o Send de graça. Se valer alguma coisa para ti, paga. O que o número no topo conta, quanto custam as coisas, e onde está guardado: só no teu navegador.
+- [Preços, send.sgit.ai](/pt/use/pricing/index.md): O que fazes aqui tira um pouco ao número no topo, e ninguém tem de pagar. Um ficheiro vai dentro de uma imagem ou pelo teu próprio Google Drive, ou pelo nosso servidor com uma chave de acesso. Esta página diz como arranjar uma. O que estamos a pensar fazer está mais abaixo.
+- [O número no topo, send.sgit.ai](/pt/use/credit/index.md): Usa o Send de graça. Se valer alguma coisa para ti, paga. O que o número no topo conta, quanto custa cada página, cada toque e cada envio, e onde está guardado: só no teu navegador.
 - [A página da API REST, send.sgit.ai](/pt/use/rest-api/index.md): Envia um ficheiro encriptado por script com curl, Python ou JavaScript. Vê como obter uma chave de acesso, fazer os três pedidos, retirar o ficheiro e lidar com limites e erros.
 - [Para agentes, send.sgit.ai](/pt/use/agents/index.md): Como enviar um resultado a uma pessoa ou a outro agente nestes formatos, o que incluir no conjunto de ficheiros, onde guardar cada segredo e que páginas ler primeiro.
 - [Para agentes: passar uma palavra-passe numa imagem, send.sgit.ai](/pt/use/agents/picture/index.md): Como enviar ou abrir uma palavra-passe numa imagem sem intervenção manual e sem a deixar no registo do agente.

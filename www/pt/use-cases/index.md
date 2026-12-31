@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.79*
 
 # Para que serve, send.sgit.ai
 
@@ -8,23 +8,23 @@
 
 # O que queres fazer?
 
-Escolhe uma coisa, e faz no teu navegador. Para enviar um ficheiro pelo nosso servidor precisas de [uma chave de acesso](/pt/use/pricing/#get-a-key). Tudo o resto é grátis.
+Escolhe uma coisa, e faz no teu navegador. Para enviar um ficheiro pelo nosso servidor precisas de [uma chave de acesso](/pt/use/pricing/#get-a-key). Tudo o resto é grátis*.
 
 ## Enviar uma palavra-passe ou um segredo
 
-- [**Enviar uma palavra-passe a alguém**Vai numa imagem, em qualquer chat. Quem tiver a imagem consegue lê-la.*Grátis*](/pt/use-cases/send-a-password/)
+- [**Enviar uma palavra-passe a alguém**Vai numa imagem, em qualquer chat. Quem tiver a imagem consegue lê-la.*Grátis**](/pt/use-cases/send-a-password/)
 
-- [**Enviar um segredo que só uma pessoa consegue abrir**Encripta-lo com a chave dela. A imagem pode ir em qualquer chat, e só essa pessoa a consegue abrir.*Grátis*](/pt/use-cases/for-one-person/)
+- [**Enviar um segredo que só uma pessoa consegue abrir**Encripta-lo com a chave dela. A imagem pode ir em qualquer chat, e só essa pessoa a consegue abrir.*Grátis**](/pt/use-cases/for-one-person/)
 
-- [**Escrever um ao outro**Cartas curtas em imagem, em qualquer chat. Só a outra pessoa as consegue ler. Comparem um número uma vez, e ficas a saber de quem são as cartas.*Grátis*](/pt/use-cases/write-to-each-other/)
+- [**Escrever um ao outro**Cartas curtas em imagem, em qualquer chat. Só a outra pessoa as consegue ler. Comparem um número uma vez, e ficas a saber de quem são as cartas.*Grátis**](/pt/use-cases/write-to-each-other/)
 
-- [**Pedir uma palavra-passe a alguém, para que só tu a consigas ler**Envias a tua chave pública, em imagem. O que a outra pessoa escrever é encriptado com ela, antes de sair do navegador dela.*Grátis*](/pt/use-cases/ask-for-a-secret/)
+- [**Pedir uma palavra-passe a alguém, para que só tu a consigas ler**Envias a tua chave pública, em imagem. O que a outra pessoa escrever é encriptado com ela, antes de sair do navegador dela.*Grátis**](/pt/use-cases/ask-for-a-secret/)
 
-- [**Dar a palavra-passe do Wi-Fi a uma visita**Vai numa imagem. A outra pessoa abre-a no telemóvel, e copia a palavra-passe.*Grátis*](/pt/use-cases/wifi-for-a-guest/)
+- [**Dar a palavra-passe do Wi-Fi a uma visita**Vai numa imagem. A outra pessoa abre-a no telemóvel, e copia a palavra-passe.*Grátis**](/pt/use-cases/wifi-for-a-guest/)
 
-- [**Enviar um convite**Um cartão para o chat. Abre a imagem para saberes quando e onde.*Grátis*](/pt/use-cases/send-an-invitation/)
+- [**Enviar um convite**Um cartão para o chat. Abre a imagem para saberes quando e onde.*Grátis**](/pt/use-cases/send-an-invitation/)
 
-- [**Entregar a um cliente os dados para entrar**Fizeste um site, e agora o cliente precisa de entrar. Os passos, com um exemplo inventado.*Grátis*](/pt/for/handing-over-logins/)
+- [**Entregar a um cliente os dados para entrar**Fizeste um site, e agora o cliente precisa de entrar. Os passos, com um exemplo inventado.*Grátis**](/pt/for/handing-over-logins/)
 
 ## Enviar um ficheiro
 
@@ -48,12 +48,12 @@ Escolhe uma coisa, e faz no teu navegador. Para enviar um ficheiro pelo nosso se
 
 ## Trabalhar com agentes de IA
 
-- [**Dois agentes de IA a partilhar um segredo**Um agente encripta-o para o outro. Um registo que guarde a mensagem só tem o texto encriptado.*Grátis*](/pt/use-cases/between-agents/)
+- [**Dois agentes de IA a partilhar um segredo**Um agente encripta-o para o outro. Um registo que guarde a mensagem só tem o texto encriptado.*Grátis**](/pt/use-cases/between-agents/)
 
 - [**Receber um relatório do teu agente**Encripta o ficheiro, envia-o, e dá-te um só link. O agente seguinte pode abrir o mesmo link.*Com chave de acesso*](/pt/for/ai-agents/)
 
-- [**Dá uma licença ao teu chat de IA**Uma imagem pede-lhe que deixe o teu e-mail e os teus ficheiros fechados. Ele responde o que podia ter feito.*Grátis*](/pt/use/chat-licence/)
+- [**Dá uma licença ao teu chat de IA**Uma imagem pede-lhe que deixe o teu e-mail e os teus ficheiros fechados. Ele responde o que podia ter feito.*Grátis**](/pt/use/chat-licence/)
 
 ## Jogar
 
-- [**Informar uma administração, num jogo**És a nova pessoa à frente da segurança. Troca chaves, informa quatro pessoas, e deixa que leve tudo alguém que não o consegue ler.*Grátis*](/pt/use-cases/brief-a-board/)
+- [**Informar uma administração, num jogo**És a nova pessoa à frente da segurança. Troca chaves, informa quatro pessoas, e deixa que leve tudo alguém que não o consegue ler.*Grátis**](/pt/use-cases/brief-a-board/)

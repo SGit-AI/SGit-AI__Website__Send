@@ -2,7 +2,7 @@
 
 > Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -265,7 +265,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Opening is free. Sending is free too in a picture, and through your own Google Drive. Through our server it needs a hand-made, use-limited access key | shipped | v0.1.0 | the server's gate; `/use/pricing/`; free ways since v0.1.44 and v0.1.48 |
+| Opening is free*, and so is sending in a picture and through your own Google Drive: each takes a little off the number at the top, and nobody has to pay. Through our server it needs a hand-made, use-limited access key | shipped | v0.1.0 | the server's gate; `/use/pricing/`; free ways since v0.1.44 and v0.1.48 |
 | Self-service access keys, a usage meter on the page, vault hosting fees, organisations, a reading meter | proposed |  | `/use/pricing/`, each row marked |
 | A version kept up to date by us; what is included is not written down yet | proposed |  | Issues__Send #149 |
 
@@ -317,6 +317,9 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Your own Send, since v0.2.62: one command builds these pages for an address and a server of your own, and a page says how to run both | trial | v0.2.62 | `tools/own.mjs`, `/use/your-own/`, `tests/test_own.mjs` (Issues__Send #882) |
 | Review in Admin, since v0.2.75: three workflows step by step on the real pages, with Messages beside each page, and each page in its narrow look while Messages stands beside it | trial | v0.2.75 | `website/data/review.json`, `assets/app/review.mjs`, `assets/feedback/narrow.mjs`, `tests/test_review.mjs` (Issues__Send #1045, #848) |
 | The home page asks what you want to make: a card, made on the page itself, or a recording, on another page of ours. What you have already, a file or a password, is one press away, and the key of this browser stands below, to look at and to give; it is kept once somebody uses it | trial | v0.2.78 | `website/pages/index.html`, `website/assets/app/home-examples.js`, `website/assets/app/your-key.mjs`, `tests/test_make.mjs`, `tests/test_your_key.mjs`; Chromium only (Issues__Send #1102, #1063, #1128) |
+| What each thing costs: this browser keeps a list of the pages, the presses and what was sent, with a price for each, and the number at the top goes down from £5.00. Nobody has to pay, nothing stops at zero, and a button on Credit stops the list. It never leaves the browser | trial | v0.2.79 | `website/assets/usage/`, `/use/credit/`, `/use/pricing/`, `tests/test_usage.mjs`, `tests/test_credit.mjs`; Chromium only (Issues__Send #82) |
+| A card that is made on the home page is counted, since v0.2.79: that somebody began to write on it, and that it was taken along; once while a page is open, and never which card or what | trial | v0.2.79 | `website/assets/tools/cards.mjs`, `website/assets/obs/jobs.mjs`, `/about/privacy/`, `tests/test_jobs.mjs` (Issues__Send #1108, #1102) |
+| What was begun and not finished is counted, since v0.2.79: a password that somebody began to type, and a sending that failed or was stopped; once while a page is open, and never why or what | trial | v0.2.79 | `website/assets/obs/jobs.mjs`, `/about/privacy/`, `tests/test_jobs.mjs` (Issues__Send #1108) |
 | A file that is chosen is counted, since v0.2.77, also when it is not sent: once while a page is open, and nothing about the file | trial | v0.2.77 | `website/assets/app/files-count.js`, `/about/privacy/`, `tests/test_files_count.mjs`, `tests/test_file.mjs` (Issues__Send #1108) |
 | When a part of our own code does not load, since v0.2.75: one note says so, and if the page was of the live version or an older one | trial | v0.2.75 | `website/assets/obs/missing.js`, `/about/privacy/`, `tests/test_missing.mjs` (Issues__Send #528) |
 | The timeline in Admin, since v0.2.61: every visit on one line, and each press with what came of it, the slow things first | trial | v0.2.61 | `website/assets/recorder/`, `tests/test_timeline.mjs` (Issues__Send #655) |
@@ -331,4 +334,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 125 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 128 trial, 1 working.

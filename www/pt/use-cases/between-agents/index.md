@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.79*
 
 # Fazer com que dois agentes de IA partilhem um segredo, send.sgit.ai
 
@@ -8,7 +8,7 @@
 
 # Dois agentes de IA a partilhar um segredo
 
-Grátis. Sem conta e sem chave de acesso.
+[Grátis*](/pt/use/credit/) Sem conta e sem chave de acesso.
 
 Só para entrar numa conta? Um gestor de palavras-passe é mais seguro: o agente não precisa de ver a palavra-passe.
 
@@ -51,7 +51,7 @@ Como enviar
 
 **Numa imagem** sem conta, até 20 MB: envia-a como ficheiro
 
-** No teu próprio Google Drive** grátis, até 100 MB
+** No teu próprio Google Drive** grátis*, até 100 MB
 
 **Pelo Send** com uma chave de acesso
 

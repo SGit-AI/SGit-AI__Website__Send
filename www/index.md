@@ -1,8 +1,8 @@
 # Send an encrypted file or password | Send
 
-> Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
+> Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Whoever opens it needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -156,7 +156,7 @@ This is an example, and not a file of yours. Everything in it is made up.
 
 **In a picture** no account, up to 20 MB: send it as a file
 
-** In your own Google Drive** free, up to 100 MB
+** In your own Google Drive** free*, up to 100 MB
 
 **Through Send** with an access key
 
@@ -391,17 +391,17 @@ The code is open. Take it, change it and offer it to your customers. You pay us 
 
 [Take the code](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
-## Sending and opening are free
+## Sending and opening are free*
 
-Use it for free. If it is worth something to you, pay for it: [the number at the top](/use/credit/) says how. The person who gets a file does not pay, and does not sign up.
+Use it for free. If it is worth something to you, pay for it: [the number at the top](/use/credit/) says how. The person who gets a file does not have to pay, or sign up.
 
 ### Open a file
-**Free**
+**Free***
 For everybody. The picture or a link is enough.
 [Open what I got](/open/)
 
 ### Send a file
-**Free**
+**Free***
 Up to 20 MB inside a picture, with no account. Up to 100 MB in your own Google Drive. To send through our server you need [an access key, £5](/use/pricing/#get-a-key).
 [Send a file](/send/)
 
@@ -415,7 +415,7 @@ The code is open. Run the server yourself, and point this site at it. There is n
 More answers are on the page [How it works](/learn/).
 
 Does the other person need an account?
-No. They drop the picture on this page, or open the link. Opening is free.
+No. They drop the picture on this page, or open the link. Nobody has to pay for opening.
 Can you read what I send?
 No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, and often the chat service can too, so send it to the right person. To keep it from the chat, send two pictures in two different chats, or encrypt it for one person with their key.
 How large can a file be?
