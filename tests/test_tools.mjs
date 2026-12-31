@@ -311,6 +311,14 @@ describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
         await quiet(v, all[0], seven[0]); await v.context.close()
     })
 })
+test('a UUID as a star chart: each byte has a star of its own, the same UUID the same chart; another one beside it is compared, and each star that is not the same has a ring (#531)', { skip: skip('uuid') }, async () => {
+    const v = await tool('uuid'), { page } = v; await page.waitForLoadState('networkidle'); v.sent.length = 0; assert.ok(await page.isHidden('#stars')); await page.click('#to-stars'); await page.waitForSelector('#stars canvas', { timeout: WAIT }); assert.equal(v.sent.filter(r => /stars\.mjs/.test(r)).length, 1, 'its code comes at the press'); const id = await text(page, 'made')
+    assert.ok(await page.evaluate(async () => { const { star } = await import('/assets/tools/stars.mjs'); for (let i = 0; i < 16; i++) if (new Set(Array.from({ length: 256 }, (_, b) => { const s = star(b, i); return [s.x, s.y, s.r].map(n => n.toFixed(4)).join() })).size !== 256) return false; return true }), 'no two bytes have the same star')
+    assert.equal(await page.getAttribute('.t-sky', 'aria-label'), `The star chart of ${id}`); const chart = n => page.evaluate(n => document.querySelectorAll('.t-sky')[n].toDataURL(), n), alone = await chart(0), other = id.slice(0, -1) + (id.endsWith('0') ? '1' : '0')
+    await page.fill('#other-uuid', `{${id.toUpperCase()}}`); assert.equal(await text(page, 'stars').then(t => /The same UUID\./.test(t)), true); assert.equal(await chart(0), await chart(1)); assert.equal(await chart(0), alone); await page.fill('#other-uuid', other); assert.match(await text(page, 'stars'), /Not the same\. One star is different: it has a ring\./); assert.notEqual(await chart(0), alone, 'the ring')
+    await page.fill('#other-uuid', 'hello'); assert.match(await text(page, 'stars'), /This is no UUID/); assert.equal(await page.locator('.t-sky:visible').count(), 1); const file = await saved(page, () => page.click('#save-stars')); assert.equal(file.name, `stars-${id.slice(0, 8)}.png`); assert.equal(file.body.subarray(1, 4).toString(), 'PNG')
+    await page.click('#another'); assert.notEqual(await page.getAttribute('.t-sky', 'aria-label'), `The star chart of ${id}`, 'it follows the new one'); assert.deepEqual(v.faults, []); await v.context.close()
+})
 for (const at of ['/tools/uuid/', '/pt/tools/uuid/']) test(`uuid, ${at}: a form only changes how the same UUIDs are written; Make others, a new version and more of them do what they say (#628)`, { skip: skip('uuid') }, async () => {
     const v = await visitor(), { page } = v, lines = async () => (await text(page, 'made')).split('\n'), bare = u => u.replace(/[{}-]/g, '').toLowerCase()
     await go(page, at); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await page.fill('#count', '2'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 2)
@@ -478,6 +486,7 @@ describe('look: the pages', { concurrency: 2, skip: skip('look') }, () => {
             await loaded(page, name); const states = [['', async () => {}]]
             if (name === 'key-pair/') states.push(['-made', async () => { await makePair(page); await page.click('#to-backup'); await page.click('#show'); await page.waitForSelector('#open-key:not([hidden])') }])
             if (name === 'read-a-key/') states.push(['-read', async () => { await page.fill('#one-text', pub); await page.fill('#two-text', pub); await says(page, '#verdict', /same/) }])
+            if (name === 'uuid/') states.push(['-stars', async () => { await page.click('#to-stars'); await page.fill('#other-uuid', '7f0c2b4e-91d3-4a6f-8b21-c05e7d9a1f34'); await page.waitForSelector('.t-sky:nth-child(2):not([hidden])') }])
             for (const [state, act] of states) { await act(); for (const width of [320, 390, 768, 1280]) {
                 await page.setViewportSize({ width, height: 844 })
                 for (const [size, letters] of [['200%', ''], ['', '"DejaVu Sans"'], ['200%', '"DejaVu Sans"'], ['', '']]) { const wide = await page.evaluate(async ([s, l]) => { document.documentElement.style.fontSize = s; document.body.style.fontFamily = l; await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); return document.documentElement.scrollWidth }, [size, letters]); if (wide > width) bad.push(`${name}${state} ${width} ${size} ${letters}: ${wide}`) }

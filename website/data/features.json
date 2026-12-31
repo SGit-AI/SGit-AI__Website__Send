@@ -916,6 +916,14 @@
           "evidence": "`/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-uuid-stars",
+          "feature": "A UUID as a star chart (Issues__Send #531): 16 stars, one for each byte, so the same UUID gives the same chart on every device, and nothing of it is left out. Another UUID can be put beside it: the page says whether it is the same, and rings each star that is not. The chart is saved as a PNG with the UUID under it. It does not open on Send yet",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`/tools/uuid/`, `assets/tools/stars.mjs`, `tests/test_tools.mjs` (part uuid), in Chromium only",
+          "counted": "no: the visit of the page is counted as any other one; what somebody makes is theirs"
+        },
+        {
           "id": "tool-see-inside",
           "feature": "See what is inside a picture (Issues__Send #977): the files of a ZIP behind or inside it, the notes in its data and the bytes after its end, read in the browser with the viewer of images.tool.sovereignweb.site v0.2.0, copied and held to its hashes. A picture of Send is said, with Open it; a photo goes to the photo tool. The page can reach no address",
           "status": "trial",

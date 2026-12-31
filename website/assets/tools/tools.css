@@ -151,3 +151,8 @@
 .t-new img { border-radius: 10px; display: block; height: auto; max-height: 80vh; max-width: 100%; }
 .t-several { display: grid; gap: 10px; list-style: none; padding: 0; }
 .t-several li { border-bottom: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 2px 16px; justify-content: space-between; overflow-wrap: anywhere; padding-bottom: 8px; }
+
+/* a UUID as a star chart, and another one beside it (Issues__Send #531) */
+.t-skies { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.t-sky { border-radius: 16px; display: block; height: auto; justify-self: center; max-width: 26rem; width: 100%; }
+#other-uuid { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font-size: 1rem; min-height: 48px; padding: 6px 12px; width: 100%; }
