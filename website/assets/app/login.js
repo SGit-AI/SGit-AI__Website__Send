@@ -315,5 +315,5 @@ const fresh = new URLSearchParams(location.search).get('new')          // "A new
 if (fresh !== null) { history.replaceState(null, '', location.pathname); ways(); const d = fresh === 'file' && box.querySelector('details[id="from-file"]'); if (d) { d.open = true; d.querySelector('summary')?.focus() } }
 else if (current()) await area()
 else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await preview()          // a browser with nothing of Send sees here who it would be; it is kept only at a press (#843)
-else if (!swept && !gone && await fromBefore().then(old => old && back(old).then(() => true), () => false)) { /* "Welcome back" (#843) */ }
+else if (!swept && !gone && !list().some(a => a.ends !== 'tab') && await fromBefore().then(old => old && back(old).then(() => true), () => false)) { /* "Welcome back" (#843). Not for somebody who is signed out: their personas stand first, and what is from before is offered inside of each, and after "Start" (#1171) */ }
 else ways(swept === 'gone' ? 'This tab\'s persona was removed in another page of it, so this page stopped. What was made in it is gone.' : swept ? 'This tab\'s persona was removed after 14 days unused. What was made in it is gone.' : gone ? `A persona of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

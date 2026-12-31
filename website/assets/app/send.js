@@ -9,7 +9,7 @@
  *   data-way="picture"             the way that is chosen first for a file, on a page that says "no account" (#888)
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
-import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey, accountNow } from './api.js'
+import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey, accountNow, onlyHere } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, fileGone, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs, forFriend } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
@@ -144,10 +144,10 @@ async function showLook() {
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
 /** A Google Drive that is connected is the way that is chosen first, also where our server could take the file (Dinis Cruz, 30 Dec 2026, #936 point 4). */
 function fileStage() { handCode(); if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; const connected = FIRST_WAY === 'google' && google.canSend() && google.signedIn(); if (connected || !cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
-/** On a short screen the box comes to the top, once, when the look of the file is there and its styles with it, so that the ways and the main button are seen together (issue 426). Never again after that: somebody may read. */
+/** On a short screen the box comes to the top, once, when the look of the file is there and its styles with it, so that the ways and the main button are seen together (issue 426). On the shortest phones with a wide font both do not fit by a few lines: then the upper edge of the box, up to 64 pixels, goes under the bar, and the button is whole. Never again after that: somebody may read. */
 let seen = true, brought = false          // brought: the page brought it into view, and nobody has touched anything since. Then what the small picture moves, when it comes later, is made up for
 for (const what of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(what, () => { brought = false }, { passive: true, capture: true })
-function inView() { if (seen || el.form.dataset.looking) return; seen = brought = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
+function inView() { if (seen || el.form.dataset.looking) return; seen = brought = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room + 64), behavior: 'instant' }) })) }
 
 const OURS = 'This is one of our pictures, with a secret in it. Did somebody send it to you? Then give it once more to the page that opens it: this page does not pass it on.'
 let latest = 0             // a slow look at an earlier picture says nothing once something else was chosen
@@ -204,7 +204,7 @@ async function lookAt(file, mine, before) {
 }
 
 function list(picked) {
-    files = picked
+    files = picked; document.dispatchEvent(new CustomEvent('send-box', { detail: files[0] ?? null }))          // what is in the box now: take.js
     el.picked.replaceChildren(...files.map(f => h('li', {}, h('span', { class: 'mono' }, f.name), ' ', h('span', { class: 'muted' }, bundle ? bundle.label : bytesLabel(f.size)))))
     el.picked.classList.toggle('hidden', !files.length); $('#example-note').classList.toggle('hidden', !examples.has(files[0])); if (wayBefore && files.length && !examples.has(files[0])) { if (!viaChosen) { wayBefore.checked = true; byDefault(); draw() } wayBefore = null } showLook()
     draw()               // a browser sends no change event for a choice the code makes
@@ -275,6 +275,15 @@ function draw() {
     const everybody = who.opens() === 'person' && testAgent(who.now().person?.print)          // a test agent: its private key is public, so everybody can read it (Issues__Send #950)
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
     $('#goes').textContent = pic ? open ? 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back. Send it only where the right person alone will see it.' : 'It is encrypted here, in this browser. Then you send the picture yourself.' : secret ? open ? (days ? `Anyone who gets this picture can read it, also after ${lastDay(Date.now() + days * 86400e3)}, when our pages stop opening it. Send it only where the right person alone will see it.` : 'Anyone who gets this picture can read it, for ever: it has no end date. Send it only where the right person alone will see it.') : everybody ? `${everybody} is a test agent, and its key is public: everybody can read it, the chat or e-mail service that carries it too. Made-up content only. Our page opens it ${ends}.` : `We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. Our page opens it ${ends}.` : drive ? `${google.signedIn() ? '' : 'Google opens in a small window. '}Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.` : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `It works ${ends}. SG/Send keeps the encrypted file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
+    if (pic && open && files.length && !busy && !/\bwho\b/.test(job.decided ?? '')) {
+        const pair = $('input[name=who][value=pair]')
+        if (!pair.disabled) $('#goes').append(' ', button('Two pictures, for two different chats', () => {
+            more.open = true
+            whoChosen = true
+            pair.click()
+            pair.focus()
+        }, 'secondary', { id: 'choose-pair' }))
+    }
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted || e.detail) whoChosen = true }))          // detail: photo-in.js
@@ -451,7 +460,7 @@ function feed(soon) { if (!finding && live && what() === 'secret' && !el.form.cl
 if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
 let taken = false          // did the picture that stands there leave this page, copied, shared, saved or dragged?
-const out = () => { taken = true; if (!counted) { counted = true; tally('secret.made'); used('secret') } }
+const out = () => { taken = true; signer?.out(); if (!counted) { counted = true; tally('secret.made'); used('secret') } }
 /** For the list of what was used, usage/log.mjs, where somebody switched it on: a step of a job is done, or it stopped or failed (#82). Nobody listens otherwise. */
 function tell(...detail) { document.dispatchEvent(new CustomEvent('send-job', { detail })) }
 /** The number at the top (#82). */
@@ -481,7 +490,7 @@ el.form.addEventListener('submit', async e => {
     const to = way ?? (canCopy ? 'copy' : 'save'); way = null
     if (busy || el.go.disabled || !secretFits()) return
     if (globalThis.sendFirst?.pending) { try { await globalThis.sendFirst.keep(); Object.assign(cfg, settings(send)) } catch { /* sent without a persona, as before */ } }          // sending is a first act: the persona in memory is kept now (#843)
-    if (what() === 'secret' && !signer && who.now().person?.along) { signedFor = ''; signFor(true); await finding }          // to an agent of ours, with the tick "Your key goes with it": made now, if there was none (#963)
+    if (what() === 'secret' && !signer && who.now().person?.along) { signedFor = ''; signFor(true); await finding }          // to one person, with the tick "Your key goes with it": made now, if there was none (#963)
     if (!askFirstForWhom()) return                                                          // from one person to everybody: never without a question that names them (Issues__Send #844)
     const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && !both() && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
@@ -695,7 +704,7 @@ async function sendTransfer(file, how, view) {
     // The keyring is plain text. For a locked key it holds what was handed over, and never the bare key: hand-over.js changes it when the person chooses another way.
     const label = how => file.name + lockedHow(how), entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${id}/${locked.keyPart ?? ""}`, transferId: id, link: send.link.transferLink({ openUrl: openUrl(), transferId: id }), deleteSecret, endpoint: cfg.endpoint, size: file.size, ends: expiresAt, most: Number($('#downloads').value) })
     return { address: id, place: 'send', until: untilLine(expiresAt || null).replace(/^Our page opens it/, 'It works'), note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', locked, entry, label,
-        back: h('p', { class: 'muted' }, 'It is in ', h('a', { href: '/sent/' }, 'your list'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') }
+        back: onlyHere() ? h('p', { class: 'muted' }, 'It is not in your list, so it cannot be stopped later from here. It ends by itself.') : h('p', { class: 'muted' }, 'It is in ', h('a', { href: '/sent/' }, 'your list'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') }
 }
 
 async function sendVault(picked, view) {

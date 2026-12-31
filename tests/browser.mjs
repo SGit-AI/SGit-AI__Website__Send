@@ -66,11 +66,14 @@ export async function onClipboard(page) {
         await page.waitForTimeout(250)
     }
 }
+const PERSON = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
 /** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
+ *  person: it looks like somebody's own browser on a first visit, and not like one that a test drives: some lines of the site are for people alone, and no other test sees them (test_person.mjs).
  *  refuses: what the policy of a page has to refuse in this test. Anything else that a policy refuses makes the file red at its end.
  *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. watch: when a wait fails and the page does not answer, say where its code stands (the debugger is on, so not for a test of speed). lost: requests get lost on purpose, and what the console says of them is no fault. */
-export async function visitor({ refuses = null, token = false, accept = true, clipboard = false, server = true, lost = false, watch = false, from = browser, ...options } = {}) {
-    const context = await (clipboard ? await apart(browser) : from).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
+export async function visitor({ person = false, refuses = null, token = false, accept = true, clipboard = false, server = true, lost = false, watch = false, from = browser, ...options } = {}) {
+    const context = await (clipboard ? await apart(browser) : from).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...person ? { userAgent: PERSON } : {}, ...options })
+    if (person) await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }) })
     const v = { context, sent: [], faults: [], said: [], asked: '', accept, refuses, open: new Map() }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
     context.on('request', r => v.open.set(r, Date.now())); for (const over of ['requestfinished', 'requestfailed']) context.on(over, r => v.open.delete(r))

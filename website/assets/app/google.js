@@ -167,11 +167,11 @@ const MARK = { kind: 'send-file', v: '1' }, PREVIEW = { kind: 'send-preview', v:
 
 /** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there.
  *  onProgress(n, all, lost): n is what this browser has given to the network, and after each piece what Google says it has. */
-export async function put(bytes, { onProgress = () => {}, signal, preview = false } = {}) {
+export async function put(bytes, { onProgress = () => {}, signal, preview = false, as = null } = {}) {          // as: { id, mark }, for a file that is kept and not sent (place-drive.mjs): an id that Google gave beforehand, and another label
     const total = bytes.length
     if (total > MAX_BYTES + ROOM) fail('large', 'This way takes files of up to 100 MB for now.')
     const name = preview ? driveName().replace('encrypted file', 'encrypted preview') : driveName(), { wire } = await import('./wire.js')          // not with the page: opening needs none of it
-    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream', appProperties: preview ? PREVIEW : MARK }), signal, again: { signal, wait: () => onProgress(0, total, 'google') } })          // a start that arrived twice makes no file: only its bytes do
+    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { ...as && { id: as.id }, name, mimeType: 'application/octet-stream', appProperties: as ? as.mark : preview ? PREVIEW : MARK }), signal, again: { signal, wait: () => onProgress(0, total, 'google') } })          // a start that arrived twice makes no file: only its bytes do
     const session = start.headers.get('Location') || ''       // it works with no token, so it is treated like one
     if (!session.startsWith(new URL(GOOGLE.upload).origin + '/')) fail('refused', 'Google did not say where to send the file. Try again.')
     let at = 0, asking = false, failures = 0, last = false          // last: the end of the file was on its way at least once, so the file can be there

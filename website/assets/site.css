@@ -506,6 +506,7 @@ details.under { display: block; }
 .h-box { max-width: 37.5rem; }
 @media (min-width: 900px) { .h-box #send-form[data-empty="yes"] #a-file > .drop { min-height: 240px; } }
 #send-form[data-what="secret"] #goes { display: none; }
+#choose-pair { display: block; margin-top: 10px; }          /* a line of its own, not in the middle of the warning (#1164) */
 #send-form .have-key { display: contents; }
 #send-form .have-key > summary { display: inline-block; list-style: none; }
 #send-form .have-key > summary::-webkit-details-marker { display: none; }

@@ -147,8 +147,9 @@ def open_message(m, key=None, passphrase=None):  # the text, and whether a signa
     opener = PBKDF2HMAC(SHA, 32, b64(opener).encode(), 600000).derive(words.encode())
   try: inside = AESGCM(opener).decrypt(m[n:n + 12], m[n + 12:-2], m[:n] if kind == 3 else m[:5])
   except InvalidTag: raise ValueError('It did not open. The passphrase is another one, or the message was changed on the way.') from None
-  name, text = inside[1:1 + inside[0]].decode(), inside[1 + inside[0]:].decode(); signed = name == 'signed'
-  if signed:  # its record, the name of what is inside, and the message
+  name, text = inside[1:1 + inside[0]].decode(), inside[1 + inside[0]:].decode(); signed = name[:6] == 'signed'
+  if signed:
+    if '-' in name: text = text.partition('\n')[2]
     _, name, *rest = text.split('\n', 2) + ['']
     if len(rest) < 2 or name == 'signed': raise ValueError('damaged or incomplete')  # cut, or signed twice
     text = rest[0]

@@ -23,3 +23,8 @@ test('each page in Portuguese: its index.md, in Portuguese, from its own page; t
     assert.match(readFileSync(path.join(PT, 'tools', 'index.md'), 'utf8'), /Ferramentas/)
     assert.match(readFileSync(path.join(WWW, 'llms.txt'), 'utf8'), /\[The pages in pt\]\(\/pt\/llms\.txt\)/)
 })
+
+test('the file with every page leaves the old designs of the home page out, for they say what was true when they were drawn; llms.txt says so, and still lists them (#82)', () => {
+    const read = f => readFileSync(path.join(WWW, f), 'utf8'), full = read('llms-full.txt'), list = read('llms.txt'); assert.match(list, /every page in one request, but for the old designs of the home page/); assert.ok(full.includes(read('use/credit/index.md').trim()))
+    for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10]) { const one = read(`designs/${n}/index.md`).trim(); assert.ok(one.length > 200 && !full.includes(one), `design ${n}`); assert.ok(list.includes(`/designs/${n}/index.md`)) }
+})

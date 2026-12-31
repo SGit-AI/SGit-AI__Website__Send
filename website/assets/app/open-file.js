@@ -29,7 +29,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
     let needsWho = false; if (sealed) try { needsWho = send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { /* damaged: unlock.js says so */ }
     const field = h('input', { id: 'key', type: 'text', class: 'mono', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') openIt() } }), place = h('div', { id: 'unlock' })
     const press = button('Download', openIt, '', { id: 'get' }), pressRow = row(press)
-    let key = null, plain = false, agent = agentBefore ?? null                               // agent: the test agent whose key opened it, for a demo
+    let key = null, plain = false, came = null, agent = agentBefore ?? null                               // agent: the test agent whose key opened it, for a demo
     pressRow.id = 'get-row'; pressRow.classList.toggle('hidden', !!sealed)
     head(TITLE, sealed ? '' : words)                           // with a locked key, unlock.js says what it needs
     if (needsKey) return askKey()
@@ -44,20 +44,20 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         press.disabled = true
         try {
             let use = needsKey ? typed : key
-            if (needsKey && send.link.parseKeyPart(typed)?.sealedKey) { const open = await unlockKeyPart({ send, box: place, keyPart: typed }); if (!current()) return; use = open.keyString; agent = open.as ?? agent; if (open.record) { record = open.record; plain = true } }          // the key as text can be encrypted too
+            if (needsKey && send.link.parseKeyPart(typed)?.sealedKey) { const open = await unlockKeyPart({ send, box: place, keyPart: typed }); if (!current()) return; use = open.keyString; agent = open.as ?? agent; if (open.record) { record = open.record; came = open.card; plain = true } }          // the key as text can be encrypted too
             const got = await fetched(use)
             if (!current()) return
-            let signed = null
+            let signed = null, back = null
             if (record) {          // a record that does not fit means that something was changed: the file is not shown
-                const m = await import('./signed.js'), s = await m.checkFile(send, record, { stored: plain ? got.bytes : got.stored, name: got.filename, as: agent }); if (!current()) return          // plain: signed as it is, inside the seal of its picture (#882)
+                const m = await import('./signed.js'), s = await m.checkFile(send, record, { stored: plain ? got.bytes : got.stored, name: got.filename, as: agent, card: came }); if (!current()) return          // plain: signed as it is, inside the seal of its picture (#882)
                 if (s.state === 'bad') throw Object.assign(new Error(`This file is not shown. ${s.problem} Something was changed on its way: ask the sender for it again.`), { code: 'ESIGNED' })
-                signed = m.fromLine(h, s, 'Your key opened it, in this browser. ', agent)
+                signed = m.fromLine(h, s, 'Your key opened it, in this browser. ', agent); back = await m.under(h, send, s); if (!current()) return
             } else if (unsigned && needsWho) signed = h('div', { id: 'signed-by', 'data-state': 'none', class: 'sg-warn' }, h('p', {}, h('strong', {}, 'Encrypted for your key. It is not signed, so it does not prove who sent it.')))          // a file inside a picture, for one person: what the page says is what is signed
             const name = plainName(got.filename), look = await lookAt(got.bytes, name, { forOne: needsWho || forPerson }),          // sealed for a person: a zip may hold their words (#844)
                 demo = agent && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
             if (!current()) return look.close()
             const area = agent ? null : await mine().catch(() => null); if (!current()) return look.close()          // a file opens without that line too
-            show(got, name, look, demo, area); if (signed) el.box.prepend(signed)
+            show(got, name, look, demo, area); if (signed) el.box.prepend(signed); if (back) el.box.append(back)
             opened()
         } catch (e) {
             if (!current()) return
@@ -92,9 +92,9 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
     }
 
     if (!keyPart) { if (pressed) await openIt(); else if (focus) press.focus(); return }
-    const { keyString, asked, as, record: inside = null, plain: asIs = false } = await unlockKeyPart({ send, box: place, keyPart })
+    const { keyString, asked, as, record: inside = null, card = null, plain: asIs = false } = await unlockKeyPart({ send, box: place, keyPart })
     if (!current()) return
-    key = keyString; agent = as ?? agent; if (inside) { record = inside; plain = asIs }
+    key = keyString; agent = as ?? agent; if (inside) { record = inside; came = card; plain = asIs }
     if (sealed) head(TITLE, asked ? words : 'It is encrypted for you. It opens in your browser.')
     pressRow.classList.remove('hidden')
     if (asked || pressed) await openIt()                       // the press was the one that opened the key, or it came before our code

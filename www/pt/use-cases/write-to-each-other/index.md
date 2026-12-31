@@ -24,7 +24,7 @@ Só para uma pessoa: trocam chaves uma vez, como imagens, e depois cada carta s�
 
 As tuas cartas são feitas aqui, neste navegador, e nunca chegam até nós. Uma carta só para uma pessoa não pode ser lida pelo chat que a leva; uma carta para quem tiver a imagem pode.
 
-## O que acontece
+## Uma carta só para uma pessoa: o que acontece
 
 - ### 1 Trocam cartões, uma só vez
 

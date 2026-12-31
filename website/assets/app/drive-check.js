@@ -23,10 +23,11 @@ function one(x) {
 const apart = (id, title, words, names) => names.length ? h('details', { id }, h('summary', {}, title), h('p', {}, words), h('ul', {}, names.map(n => h('li', { translate: 'no' }, n)))) : ''
 
 function draw(files, entries) {
-    const { ours, others, identities, missing } = join(files, entries)
+    const { ours, kept, others, identities, missing } = join(files, entries)
     list.replaceChildren(...ours.length ? [h('h2', {}, 'Files that Send made'), h('ul', { class: 'list', id: 'trial-ours' }, ours.map(one))] : [],
         identities ? h('p', { id: 'trial-identities' }, `${many(identities, 'One persona of Send is', 'personas of Send are')} kept in this Drive too.`) : '',
         apart('trial-missing', `Sent from here, and not in this Drive: ${missing.length}`, 'They were deleted, or they are in the Drive of another Google account. We cannot tell which.', missing.map(entry => realName({ entry }))),
+        apart('trial-kept', `Kept with Send: ${kept.length}`, 'Encrypted, and shared with nobody. Their names are not known here.', kept.map(f => f.name)),
         apart('trial-others', `Not made by Send: ${others.length}`, 'Other sites of ours share this sign-in, so Google shows their files here too. Send does not open, change or delete them.', others.map(f => f.name)))
     status(says, ours.length ? `${many(ours.length, 'One file', 'files')} that Send made in this Drive.` : 'No file that Send made is in this Drive, or Google does not show them here.', ours.length ? 'ok' : 'error')
 }

@@ -164,6 +164,26 @@ describe('sizes, Cancel and looks', () => {
         assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), says)
         await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=who][value=pair]'); assert.equal(await goes(), 'It is encrypted here, in this browser. Then you send the picture yourself.', 'it says who sends it (#749)'); assert.ok(await page.isVisible('#goes')); assert.deepEqual(w.faults, []); await w.context.close()
     })
+    test('"Two pictures, for two different chats" has a line of its own below the warning, on a computer and on a phone, and one press chooses the two (#1164)', async () => {
+        for (const width of [1280, 390]) {
+            const w = await visitor({ viewport: { width, height: 844 } }), { page } = w; await choosePicture(page, Buffer.from('made up')); await page.waitForSelector('#choose-pair', { timeout: WAIT })
+            const at = await page.evaluate(() => { const goes = document.getElementById('goes'), words = document.createRange(); words.selectNode(goes.firstChild); const b = document.getElementById('choose-pair').getBoundingClientRect(); return { words: [...words.getClientRects()].at(-1).bottom, top: b.top, left: b.left - goes.getBoundingClientRect().left } })
+            assert.ok(at.top >= at.words && Math.abs(at.left) < 1, `${width}: ${JSON.stringify(at)}`)
+            await page.click('#choose-pair'); assert.equal(await page.inputValue('input[name=who]:checked'), 'pair'); assert.equal(await page.locator('#choose-pair').count(), 0); assert.deepEqual(w.faults, []); await w.context.close()
+        }
+    })
+    test('beside the warning, one press chooses two pictures for two different chats, with the mouse and with the keyboard, in both languages; it goes when they are chosen, and comes back with one picture (#1164)', async () => {
+        for (const [lang, width, press] of [['', 390, 'click'], ['', 1280, 'key'], ['/pt', 320, 'click']]) {
+            const w = await visitor({ viewport: { width, height: 844 } }), { page } = w, at = `${lang || 'en'} ${width}`, chosen = () => page.inputValue('input[name=who]:checked'), button = page.locator('#choose-pair')
+            await page.goto(origin + lang + '/'); await page.waitForSelector('#file', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]')
+            await button.waitFor({ timeout: WAIT }); assert.equal(await chosen(), 'open', at); assert.equal(await button.count(), 1, at); if (!lang) assert.equal(await button.innerText(), 'Two pictures, for two different chats'); else await page.waitForFunction(() => !/Two pictures/.test(document.querySelector('#choose-pair').innerText), null, { timeout: WAIT })
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll: ' + at)
+            if (press === 'key') { await button.focus(); await page.keyboard.press('Enter') } else await button.click()
+            assert.equal(await chosen(), 'pair', at); assert.equal(await button.count(), 0, at); assert.equal(await page.evaluate(() => document.activeElement.value), 'pair', 'the focus is on what was chosen, and in sight'); assert.ok(await page.isVisible('input[name=who][value=pair]'), at)
+            await page.check('input[name=who][value=open]'); await button.waitFor({ timeout: WAIT }); await button.click(); await page.click('#go'); await page.waitForSelector('#pair-key img', { state: 'attached', timeout: WAIT }); assert.equal(await page.locator('#save-pair-key').count(), 1, 'two pictures were made: ' + at)
+            assert.deepEqual(w.faults, []); await w.context.close()
+        }
+    })
     for (const [lang, two, turn] of [['', /Now send the key picture in another chat/, /Now it is their turn/], ['/pt', /imagem da chave/, /vez/]]) test(`on a phone${lang && ', in Portuguese'}: sharing the first of two pictures leads to the second, a cancelled share stays, and one picture alone is done (#881)`, async () => {
         const w = await visitor({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } }), { page } = w; await w.context.addInitScript(() => { navigator.canShare = () => true; navigator.share = async () => { if (window.stop1) throw new DOMException('x', 'AbortError') } })
         const make = async who => { await page.goto(origin + lang + '/send/'); await page.waitForSelector('#file', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]')

@@ -189,6 +189,15 @@ $('copy').addEventListener('click', async () => {
 })
 const share = async () => { try { await navigator.share({ files: [file], text: $('line').value }); step('hand-over') } catch (e) { if (e.name !== 'AbortError') say($('says'), 'It was not shared. Save it, and send it from there.') } }
 $('share').addEventListener('click', share)
+// #1165. Remember only that the drag started on a finished card. Escape and
+// rejected drops end with "none". The destination and contents are never read.
+let draggingCard = false
+$('card').addEventListener('dragstart', e => { draggingCard = !!file && !e.defaultPrevented })
+$('card').addEventListener('dragend', e => {
+    const ready = draggingCard
+    draggingCard = false
+    if (ready && ['copy', 'move', 'link'].includes(e.dataTransfer?.dropEffect)) step('hand-over')
+})
 $('card').addEventListener('click', () => { if (file && !$('share').hidden) share() })          // on a phone a press on the picture does what the button does
 /** The card as the friend reads it, in a new tab: the encrypted message goes there as a note of the tab, as from /open/, and never in an address. */
 $('try').addEventListener('click', () => {

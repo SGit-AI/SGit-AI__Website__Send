@@ -117,6 +117,8 @@ function browserNotes(counted, identity, tabOnly) {
         ['send.sgit.ai.acct.out', 'Keep this tab signed out'],
         ['send.sgit.ai.acct.swept', 'Notice that a temporary persona was removed'],
         ['send.sgit.ai.first.closed', 'The line about your key was closed in this tab'],
+        ['send.sgit.ai.first.no', 'You wanted no key here'],
+        ['send.sgit.ai.first.new', 'Your key is new, and nobody has it yet'],
         ['send.sgit.ai.pass-on', 'Note for the next page'],
         ['send.sgit.ai.api-base', 'Alternative source for the Send API'],
         ['send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],

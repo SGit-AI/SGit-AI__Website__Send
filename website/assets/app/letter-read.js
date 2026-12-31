@@ -61,10 +61,12 @@ export async function letterGiven({ send, bytes, place }) {
     const r = await keepAs(send, card, cardBytes, extra, !!other).catch(() => ({}))
     let kept = r.contact          // with another card for this key: nobody, until the button above is pressed
     const compared = !!r.contact?.compared && r.contact.comparedCard === hexOf(card.id)
+    /** They stood in the contacts with this very card before this letter came: then the name is the one that the person gave them, and no name out of the letter (#1046, 14). Another card under a known key is still "somebody who calls themselves". */
+    const known = sameCard && !!r.contact
     const ticks = ['Only your key opens it, and it was written for your key.', 'Signed with the key inside it: nobody changed it on the way.', back && 'It answers your last letter: your number came back.',
         r.contact ? (was ? `You know this key: ${r.contact.name}.` : `${r.contact.name} is in your contacts now, not compared yet.`) : ''].filter(Boolean)
     place.replaceChildren(
-        h('h2', { tabindex: '-1', id: 'letter-title' }, compared ? `A letter from ${r.contact.name}, compared` : `A letter from somebody who calls themselves ${card.name}`),
+        h('h2', { tabindex: '-1', id: 'letter-title' }, compared ? `A letter from ${r.contact.name}, compared` : known ? `A letter from ${r.contact.name}, in your contacts, not compared yet` : `A letter from somebody who calls themselves ${card.name}`),
         warn || '', again ? h('p', { class: 'muted', id: 'letter-again' }, 'You opened this same letter before.') : '', late ? h('p', { class: 'sg-danger', id: 'letter-late' }, 'This letter is older than the last one from them. Somebody may have sent it again.') : '',
         h('div', { class: 'letter-text', id: 'letter-text' }, text),
         withBefore,

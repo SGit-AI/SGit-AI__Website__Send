@@ -15,8 +15,8 @@ import { leaveNote } from '../secret/pass-on.mjs'
 
 const $ = id => document.getElementById(id), HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? '', says = $('dv-says'), side = $('dv-side'), wide = matchMedia('(min-width: 900px)')
 const when = t => Number.isNaN(Date.parse(t)) ? '' : new Date(t).toLocaleString(document.documentElement.lang.startsWith('pt') ? 'pt-PT' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }), many = (n, one, more) => n === 1 ? one : more(n)
-const KIND = { all: ['All of it', 'drive'], file: ['Files of Send', 'file'], persona: ['Personas', 'people'], preview: ['Previews', 'look'], other: ['Other sites of ours', 'browser'], hidden: ['Hidden folder', 'secret'], bin: ['In the bin', 'bin'] }
-const SUB = { file: 'Encrypted, made by Send' }, ONE = { file: 'An encrypted file', persona: 'A persona of Send', preview: 'The preview of a large file', other: 'A file of another site of ours', hidden: 'In the hidden folder of our apps', bin: 'In the bin of your Drive' }
+const KIND = { all: ['All of it', 'drive'], file: ['Files of Send', 'file'], kept: ['Kept with Send', 'file'], persona: ['Personas', 'people'], preview: ['Previews', 'look'], other: ['Other sites of ours', 'browser'], hidden: ['Hidden folder', 'secret'], bin: ['In the bin', 'bin'] }
+const SUB = { file: 'Encrypted, made by Send', kept: 'Encrypted, only for you' }, ONE = { file: 'An encrypted file', kept: 'A file that you keep', persona: 'A persona of Send', preview: 'The preview of a large file', other: 'A file of another site of ours', hidden: 'In the hidden folder of our apps', bin: 'In the bin of your Drive' }
 const send = await loadApi(), entries = () => settings(send).ring.list({ kind: send.KEYRING_KINDS.TRANSFER }), MOST = 1024 * 1024, FIRST = 256
 let seen = null, hidden = null, all = [], show = { kind: 'all', words: '', order: 'new' }, open = null, own = null, turn = 0, era = 0          // seen: the files of the Drive, hidden: those of the hidden folder; null while nobody looked. era: goes up when it is signed out, so that an answer that was on its way then is dropped
 
@@ -57,6 +57,7 @@ function look(r) {
 const isHere = r => current()?.drive?.fileId === r.file.id
 const whose = r => isHere(r) ? null : h('p', { id: 'dv-whose' }, personas().some(a => a.drive?.fileId === r.file.id) ? 'This is not the persona of this tab. It is in this browser too: change to it at the top of the page.' : 'This is not the persona of this tab. You can bring it into this browser in your user area.')
 const about = r => r.kind === 'persona' ? 'Your name, your keys, your contacts and what you sent. It is not encrypted: whoever can read this Drive can be this persona.'
+    : r.kind === 'kept' ? 'You keep it with Send, encrypted. Google has neither its name nor its key.'
     : r.kind === 'preview' ? 'A small picture of a large file, encrypted too. It is shown before somebody downloads the file.'
     : r.kind === 'other' ? 'Another site of ours made it, with the same sign-in.'
     : r.kind === 'hidden' ? 'One of our apps keeps it in the folder that Google does not show you. Google does not say which app.'
@@ -64,16 +65,18 @@ const about = r => r.kind === 'persona' ? 'Your name, your keys, your contacts a
     : r.entry ? 'Encrypted. This persona has its key, and Google does not.' : r.sure ? 'Encrypted. This persona has no key for it: another persona or another device sent it.' : 'It has the name that Send gives, so it looks like a file of Send. This persona has no key for it.'
 
 const askOf = r => r.kind === 'hidden' ? secret.ask : undefined, isMe = r => r.kind === 'persona' || r.file.appProperties?.kind === 'send-identity'
+/** Files that this page cannot name as encrypted by Send. In the bin, one of Send has no name here (null), or an entry. */
+const strange = r => r.kind === 'other' || r.kind === 'hidden' || r.kind === 'bin' && r.name !== null && !r.entry
 async function within(r, box, prog) {
     const mine = ++turn, here = () => mine === turn && open === r.file.id; status(prog, 'Getting it from your Google Drive…'); box.replaceChildren()
     try {
-        const m = await mineOf(), locked = r.kind === 'file' || r.kind === 'preview' || r.kind === 'bin' && r.name === null || !!r.entry, { bytes, whole } = await m.peek(r.file.id, locked ? FIRST : MOST, askOf(r)), text = locked ? null : asText(bytes, !whole); if (!here()) return
+        const m = await mineOf(), locked = r.kind === 'file' || r.kind === 'kept' || r.kind === 'preview' || r.kind === 'bin' && r.name === null || !!r.entry, { bytes, whole } = await m.peek(r.file.id, locked ? FIRST : MOST, askOf(r)), text = locked ? null : asText(bytes, !whole); if (!here()) return
         const drawn = text !== null || isMe(r) ? inWords(r, text ?? '', whole) : asBytes(r, bytes.subarray(0, FIRST), whole && bytes.length <= FIRST); status(prog, ''); box.replaceChildren(...drawn)
     } catch (e) { if (here()) status(prog, e.message, 'error'); doors() }
 }
 function asBytes(r, bytes, whole) {
     const table = h('pre', { class: 'dv-hex', translate: 'no', tabindex: '0', role: 'group', 'aria-label': 'The first bytes of the file' }, hex(bytes).map(l => h('span', {}, h('i', {}, l.at), ` ${l.bytes.padEnd(47)}  `, h('b', {}, l.text), '\n')))
-    return [h('h3', {}, whole ? 'All of its bytes' : 'Its first bytes'), h('p', {}, r.kind === 'other' || r.kind === 'hidden' || r.kind === 'bin' && !r.entry ? 'This page does not know this kind of file, so it shows it as it lies there.' : 'This is what Google has: encrypted. Without the key nobody can read it.'), table]
+    return [h('h3', {}, whole ? 'All of its bytes' : 'Its first bytes'), h('p', {}, strange(r) ? 'This page does not know this kind of file, so it shows it as it lies there.' : 'This is what Google has: encrypted. Without the key nobody can read it.'), table]
 }
 function inWords(r, text, whole) {
     const kind = isMe(r) ? 'persona' : 'other'; let json
@@ -99,7 +102,7 @@ function cover(c) {
 }
 async function copyOf(r, prog) {
     const mine = turn; status(prog, 'Getting it from your Google Drive…')
-    try { const blob = await (await mineOf()).fetchAll(r.file.id, askOf(r)); if (mine !== turn) return; saveAs(blob, r.file.name, r.file.mimeType || undefined); status(prog, r.kind === 'other' || r.kind === 'hidden' || r.kind === 'bin' && !r.entry ? 'Saved to this device.' : 'Saved, encrypted, as Google has it.', 'ok') }
+    try { const blob = await (await mineOf()).fetchAll(r.file.id, askOf(r)); if (mine !== turn) return; saveAs(blob, r.file.name, r.file.mimeType || undefined); status(prog, strange(r) ? 'Saved to this device.' : 'Saved, encrypted, as Google has it.', 'ok') }
     catch (e) { if (mine === turn) status(prog, e.message, 'error'); doors() }
 }
 
@@ -118,6 +121,7 @@ function away(r, prog) {
         if (gone.binned === false) but('It is stopped, but Google did not put it in the bin. You can do that in Google Drive.'); if (!small) but('The file is stopped. Its preview, a small picture of it, is not: stop that too, under Previews.')
     }, 'It is stopped, and in the bin of your Google Drive.')
     if (r.kind === 'other') return act('Put it in the bin', `Put "${name}" in the bin of your Google Drive?\n\nAnother site of ours made it, and may need it. Google keeps it in the bin for 30 days, and you can take it back until then.`, m => m.bin(r.file.id, true), 'It is in the bin of your Google Drive.')
+    if (r.kind === 'kept') return act('Put it in the bin', 'Put this file in the bin of your Google Drive?\n\nYou keep it with Send, and this page does not know its name. Google keeps it in the bin for 30 days, and you can take it back until then.', m => m.bin(r.file.id, true), 'It is in the bin of your Google Drive.')
     if (r.kind === 'bin') return act('Bring it back', '', m => m.bin(r.file.id, false), 'It is back in your Google Drive.')
     if (r.kind === 'hidden') return act('Delete it for good', `Delete "${name}" from the hidden folder?\n\nThe app of ours that made it may need it. Google has no bin for this folder: it is gone at once, and nobody can bring it back. You can save a copy first.`, () => secret.destroy(r.file.id), 'It is deleted from the hidden folder.')
 }

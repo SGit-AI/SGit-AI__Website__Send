@@ -24,7 +24,7 @@ For one person only: you swap keys with them once, as pictures, and then each le
 
 Your letters are made here, in this browser, and never come to us. A letter for one person only cannot be read by the chat that carries it; a letter for whoever has the picture can be.
 
-## What happens
+## A letter for one person only: what happens
 
 - ### 1 You swap cards, once
 

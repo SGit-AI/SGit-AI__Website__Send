@@ -2,8 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-XRX7Hl0rMN9thssg3r+9QO5+DpQa0ugwiTiRNewAjiQ=' 'sha256-CujfzsDmqTSU/Ykqo/CQPDMuPM93tBdt9/EuiH8HGRo='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
-<script type="importmap">{"imports":{"/assets/":"/r/6cf30c4fe8/assets/"}}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/HPYF/7y1vXAz94Vrt8a4lmX9xlx8iXPSk/hcNYGWOI=' 'sha256-CujfzsDmqTSU/Ykqo/CQPDMuPM93tBdt9/EuiH8HGRo='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"imports":{"/assets/":"/r/dd30226a04/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test agents, send.sgit.ai</title>
 <meta name="description" content="Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.">
@@ -153,16 +153,16 @@
 ;
 </script>
 
-<link rel="stylesheet" href="/r/6cf30c4fe8/assets/themes.css">
-<link rel="stylesheet" href="/r/6cf30c4fe8/assets/site.css">
-<script src="/r/6cf30c4fe8/assets/nav.js" defer></script>
-<script src="/r/6cf30c4fe8/assets/obs/config.js" defer></script>
-<script src="/r/6cf30c4fe8/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/dd30226a04/assets/themes.css">
+<link rel="stylesheet" href="/r/dd30226a04/assets/site.css">
+<script src="/r/dd30226a04/assets/nav.js" defer></script>
+<script src="/r/dd30226a04/assets/obs/config.js" defer></script>
+<script src="/r/dd30226a04/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/6cf30c4fe8/assets/wide.js" defer></script>
+<script src="/r/dd30226a04/assets/wide.js" defer></script>
 
-<link rel="modulepreload" href="/r/6cf30c4fe8/assets/copy-text.js">
-<link rel="modulepreload" href="/r/6cf30c4fe8/assets/for.js">
+<link rel="modulepreload" href="/r/dd30226a04/assets/copy-text.js">
+<link rel="modulepreload" href="/r/dd30226a04/assets/for.js">
 </head>
 <body data-page="/test-agents/">
 <a class="sg-skip" href="#main">Skip to the page</a>
@@ -444,8 +444,9 @@ def open_message(m, key=None, passphrase=None):  # the text, and whether a signa
     opener = PBKDF2HMAC(SHA, 32, b64(opener).encode(), 600000).derive(words.encode())
   try: inside = AESGCM(opener).decrypt(m[n:n + 12], m[n + 12:-2], m[:n] if kind == 3 else m[:5])
   except InvalidTag: raise ValueError(&#x27;It did not open. The passphrase is another one, or the message was changed on the way.&#x27;) from None
-  name, text = inside[1:1 + inside[0]].decode(), inside[1 + inside[0]:].decode(); signed = name == &#x27;signed&#x27;
-  if signed:  # its record, the name of what is inside, and the message
+  name, text = inside[1:1 + inside[0]].decode(), inside[1 + inside[0]:].decode(); signed = name[:6] == &#x27;signed&#x27;
+  if signed:
+    if &#x27;-&#x27; in name: text = text.partition(&#x27;\n&#x27;)[2]
     _, name, *rest = text.split(&#x27;\n&#x27;, 2) + [&#x27;&#x27;]
     if len(rest) &lt; 2 or name == &#x27;signed&#x27;: raise ValueError(&#x27;damaged or incomplete&#x27;)  # cut, or signed twice
     text = rest[0]
@@ -705,8 +706,8 @@ python3 agent.py lock my-public-key.png answer.txt</code></pre>
 <h2 id="others">Real people</h2>
 <p>For a person you know, make <a href="/keys/">your own key</a>, and keep theirs in <a href="/contacts/">your contacts</a>. Their private key stays with them.</p>
 <p>All of this as data: <a href="/test-agents/agents.json">agents.json</a>.</p>
-<script type="module" src="/r/6cf30c4fe8/assets/copy-text.js"></script>
-<script type="module" src="/r/6cf30c4fe8/assets/for.js"></script>
+<script type="module" src="/r/dd30226a04/assets/copy-text.js"></script>
+<script type="module" src="/r/dd30226a04/assets/for.js"></script>
 
 </main>
 

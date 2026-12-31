@@ -82,6 +82,29 @@ test('when a new version came while the page stood open: it says that it is from
     await go(page, '/check/'); await page.click('#check', { timeout: WAIT }); await waitFor(page, 'This page is from the version before. Load it again, and press again.')
     assert.deepEqual(await shown(page), [], 'no file is called old or changed'); assert.equal(await page.locator('#repair-box').isVisible(), false); assert.deepEqual(v.faults, []); await v.context.close()
 })
+/* The next three are by cl-2.send.qa, 31 December 2026: found by hand on the join of v0.2.80. */
+test('a connection that hangs in the middle has an end: the files are said as not read, the button works again, and one more press makes it right', async () => {
+    const v = await plain({ lost: true, viewport: { width: 390, height: 844 } }), { page } = v; let hangs = true, asked = 0; await page.clock.install()
+    await v.context.route(u => u.origin === origin && u.pathname.startsWith(`/r/${list.build}/`) && !u.pathname.endsWith('files.json'), r => hangs && r.request().headers()['x-test-cache'] === 'default' && ++asked > 40 ? undefined : r.fallback())
+    await go(page, '/check/'); await page.click('#check', { timeout: WAIT }); await waitFor(page, 'Checking'); for (let i = 0; i < 100 && asked < 46; i++) await new Promise(ok => setTimeout(ok, 100)); assert.ok(asked >= 46, 'six files wait')
+    await page.clock.runFor(14000); assert.ok(await page.locator('#check').isDisabled(), 'a slow connection is not cut off at once'); await page.clock.runFor(2000)
+    await page.waitForFunction(() => /files could not be read just now\. Press again:/.test(document.querySelector('#result').innerText), null, { timeout: WAIT, polling: 100 }); assert.ok(await page.locator('#check').isEnabled()); assert.equal(asked, 46, 'the others are not asked for: each would wait as long'); assert.deepEqual(await shown(page), [], 'no file is called old or changed')
+    hangs = false; await page.click('#check'); await waitFor(page, OK); await v.context.close()
+})
+test('Repair with no connection: the page stays, says why, and one more press with a connection makes it right', async () => {
+    const v = await plain({ lost: true, viewport: { width: 390, height: 844 } }), { page } = v; await stale(v.context, [OLD[0]]); let down = true
+    await v.context.route(origin + '/**', r => down && r.request().headers()['x-test-cache'] === 'reload' ? r.abort('internetdisconnected') : r.fallback())
+    await go(page, '/check/'); await page.click('#check', { timeout: WAIT }); await waitFor(page, BAD); let loads = 0; page.on('load', () => loads++)
+    await page.click('#repair'); await waitFor(page, 'The files could not be loaded again just now.'); await page.waitForTimeout(500); assert.equal(loads, 0, 'the page is not loaded again'); assert.ok(await page.locator('#repair').isEnabled())
+    down = false; await Promise.all([page.waitForEvent('load', { timeout: WAIT }), page.click('#repair')]); await waitFor(page, OK); await v.context.close()
+})
+test('after a break in the middle: the number of files, ten of them by name and how many more, in English and in Portuguese', async () => {
+    for (const [at, options, more] of [['/check/', {}, n => `There are ${n} more.`], ['/pt/check/', { locale: 'pt-PT' }, n => pt('There are {} more.', String(n))]]) {
+        const v = await plain({ lost: true, viewport: { width: 390, height: 844 }, ...options }), { page } = v
+        await v.context.route(u => u.origin === origin && u.pathname.startsWith(`/r/${list.build}/`) && !u.pathname.endsWith('files.json'), r => r.request().headers()['x-test-cache'] === 'default' ? r.abort() : r.fallback())
+        await go(page, at); await page.click('#check', { timeout: WAIT }); await page.waitForSelector('#result .c-unread', { timeout: WAIT }); assert.equal(await page.locator('#result .c-unread code').count(), 10); assert.ok((await result(page)).includes(more(N - 10)), await result(page)); assert.ok((await result(page)).includes(String(N))); await look(page, `check-break-${at.slice(1, 3)}`); await v.context.close()
+    }
+})
 for (const width of [390, 1280]) test(`at ${width} pixels: nothing sideways and axe clean, before, with an old file, with the fold open, and after Repair`, async () => {
     const v = await plain({ viewport: { width, height: 844 } }), { page } = v; await stale(v.context, OLD)
     await go(page, '/check/'); await page.waitForSelector('#check:not([hidden])', { timeout: WAIT }); await look(page, `check-${width}`)
