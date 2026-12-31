@@ -2,7 +2,7 @@
 
 > Paste one picture into ChatGPT or Claude, and it says what it will do, and what it could do there and leaves closed. Four steps, with real screens.
 
-*Source: <https://send.sgit.ai/use/chat-licence/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/chat-licence/> · send.sgit.ai v0.2.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -50,6 +50,7 @@ Then just talk. The picture also says how you open one thing, once: name it, as 
 ## What this does not do {#limits}
 
 - **It switches nothing off.** These are words. For a switch that holds better, use the app: in ChatGPT a temporary chat, and "Unpersonalized" if you see it. OpenAI's page says that this turns off memory, custom instructions and plugins. It does not name your mail. What ChatGPT says about its own tools is no real check: ask it there to open your mail, and see. For some apps there is also "Always ask", in Settings, Plugins, Permissions: ChatGPT then asks before it reads or changes anything in that app. In Claude an incognito chat, with each connector turned off; a connector stays off in new chats too, until you turn it on again. The AI may still be able to search the web
+- **The strictest switch in ChatGPT that we know is Lockdown Mode:** Settings, Security, Advanced security, if ChatGPT shows it to you. OpenAI's page says that the web is then limited to saved copies of pages, that live connections to other services are blocked, and that deep research is off. It counts for all your chats, and you can turn it off for one. Memory stays as it was. OpenAI also says that it is not meant for everyone, and no guarantee. We have not tried it
 - **The list is what the AI says about itself.** It can miss something. On the screen above it writes "Access repositories, issues and pull requests" for GitHub. Another chat, on the same day, said that it can change them too, where GitHub allows it
 - **We have seen first answers only.** Not yet, in the two apps, a closed thing that was opened, an order that hides in a text, or a long talk. In four small tries with Claude agents, outside the app, one yes to a PDF was taken for a second PDF too, with no new question
 - **It is a try of our own, and not of a customer.** The makers of ChatGPT and Claude did not make it, and did not check it

@@ -4,9 +4,13 @@
     'use strict'
     var nav = document.querySelector('nav.site')
     if (!nav) return
-    if (document.body.dataset.page === '/learn/problems/') {
-        // Only carry a question the page actually lists, never the rest of the address.
-        const topics = new Set(Array.from(document.querySelectorAll('main h3[id]'), h => '#' + h.id))
+    // The short answers and Help share their section IDs across translations.
+    const route = document.body.dataset.page
+    const answer = /^\/answers\/(can-google-read-my-drive|password-on-whatsapp|photo-location|photos-without-losing-quality|send-an-api-key)\/$/.test(route)
+    if (route === '/learn/problems/' || answer) {
+        // Carry only an existing heading. Keep the language link's own path and query.
+        const headings = document.querySelectorAll(answer ? 'main h2[id]' : 'main h3[id]')
+        const topics = new Set(Array.from(headings, h => '#' + h.id))
         const links = document.querySelectorAll('.sg-lang a[hreflang], footer a[data-other][hreflang]')
         function keepTopic() {
             const topic = topics.has(location.hash) ? location.hash : ''

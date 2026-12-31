@@ -290,9 +290,10 @@ async function secret(sealed, source, current) {
         history.replaceState(null, '', location.pathname)       // an old link is not in the history either
         return toSecretPage('It opens on our page for secrets, which can talk to nobody. Going there…', opens, source === 'example')
     }
-    head('Somebody sent you a secret', '')
-    if (!ended) el.box.replaceChildren(h('h2', { class: 'o-given-only' }, 'Somebody sent you a secret'), h('p', {}, person ? 'It is encrypted for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
-    let { got, as } = await unlockSecret({ send, box: place, sealed }), demo = as && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
+    const it = person && !testAgent(send.secret.inspect(send.secret.fromText(sealed)).to) ? 'message' : 'secret'          // for one person it is a message, whatever it says (#966)
+    head(`Somebody sent you a ${it}`, '')
+    if (!ended) el.box.replaceChildren(h('h2', { class: 'o-given-only' }, `Somebody sent you a ${it}`), h('p', {}, person ? 'It is encrypted for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
+    let { got, as } = await unlockSecret({ send, box: place, sealed, noun: it, pass: () => location.hash.length < 2 && leaveNote(sealed, 'person', noun === 'picture' && small(given)) }), demo = as && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
     if (!current()) return
     let signedBy = null, back = ''
     if (got.template === 'signed') { const m = await import('./signed.js'), s = await m.unwrap(send, got.text, as); if (!current()) return; got = { ...got, text: s.text, template: s.template }; signedBy = m.fromLine(h, s, 'Your key opened it, in this browser. ', as); back = m.writeBack(h, send, s) }          // signed by its sender (issue 410): signed.js
@@ -300,15 +301,16 @@ async function secret(sealed, source, current) {
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
     tally('secret.opened')
     let text = got.text
-    const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The secret' })
+    const { lastDay } = await import('../secret/carry.mjs'), until = !got.endsAt ? '' : got.endsAt - Date.now() <= 90000000 ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ` Our page opens it until ${lastDay(got.endsAt)}, and may open it up to two days longer.`; if (!current()) return          // the day of the picture, as after sending (#749)
+    const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': `The ${it}` })
     let open = false
-    const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret'; if (given.width) given.hidden = !on }          // the drawing is the secret too: Hide takes it away with the text
+    const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : `Show the ${it}`; if (given.width) given.hidden = !on }          // the drawing is the secret too: Hide takes it away with the text
     forget = () => { forget = () => {}; text = ''; shown.textContent = ''; showGiven(); el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
     show(true)
     const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))
     el.box.replaceChildren(h('h2', {}, 'It is open'), signedBy || '', h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? signedBy && ['named', 'compared', 'own', 'ours'].includes(signedBy.dataset?.state) ? '' : 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too.' : '']),
         ...(as ? [demo.bothSides(as, [shown, ways], demo.onlyLocked(sealed))] : [shown, ways, back]),
-        h('p', { class: 'muted' }, `${signedBy?.dataset?.state === 'ours' ? 'The agent wrote the text in this box.' : 'The sender wrote the text in this box, not us.'}${signedBy && ['named', 'compared', 'own', 'ours'].includes(signedBy.dataset?.state) ? '' : ' We cannot say who the sender is.'} This page keeps nothing.${got.endsAt ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ''}`))
+        h('p', { class: 'muted' }, `${signedBy?.dataset?.state === 'ours' ? 'The agent wrote the text in this box.' : 'The sender wrote the text in this box, not us.'}${signedBy && ['named', 'compared', 'own', 'ours'].includes(signedBy.dataset?.state) ? '' : ' We cannot say who the sender is.'} This page keeps nothing.${until}`))
 }
 
 /** What the server says of a link that opens nothing any more, as the code of the error that a download would give. It is asked before anything is offered. */

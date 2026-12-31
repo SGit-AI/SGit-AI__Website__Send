@@ -61,7 +61,12 @@ function along() { const on = what() === 'file' && files.length > 0 && who.opens
 function withFiles() { try { return what() === 'secret' && who.opens() === 'person' } catch { return false } }          // who is made below, and may draw while it is made
 function both() { return withFiles() && !!added && added.files().length > 0 }
 let writing = null          // a contact chosen by the swap, or by a note from /open/: { name, print }. The title says "Write to …" while they are chosen (a visitor saw no sign of them)
-const titleOf = to => writing && to !== 'open' ? `Write to ${writing.name}: a secret or a file` : TITLES[to]          // text, never HTML: the name is the contact's own
+const titleOf = to => writing && to !== 'open' ? `Write to ${writing.name}` : TITLES[to]          // text, never HTML: the name is the contact's own
+/** What goes to a person whom one chose is a message, and not a secret (Dinis, Issues__Send #966). Nobody: the words of the page come back. */
+function writeTo(them) {
+    if (!them && !writing) return; writing = them
+    $('label[for=start-text]').textContent = startText.placeholder = them ? 'or write a message' : 'or type a secret'; $('label[for=secret-text]').textContent = them ? 'Your message' : 'Your secret'
+}
 /** start: only the box. file, secret: that journey and nothing of the others. open: what was given is ours, and opens elsewhere. */
 function toStage(to) {
     if (!el.form.dataset) return
@@ -245,7 +250,7 @@ function draw() {
     el.go.textContent = both() ? 'Make the picture' : secret ? canCopy ? 'Copy the picture' : 'Save the picture' : pic ? 'Make the picture' : 'Encrypt and send'
     $('#live-share').classList.toggle('hidden', !secret || !canShare); $('#live-save').classList.toggle('hidden', !secret || !canCopy); if (secret) feed(true)
     messagesWay().catch(() => {})          // no button is the answer to anything that fails here
-    if (writing && who.now().person?.print !== writing.print) { writing = null; if (!el.form.dataset.sending && stageNow() !== 'open') $('#stage-title').textContent = TITLES[stageNow()] }          // another person, or another way: the title goes with them
+    if (writing && who.now().person?.print !== writing.print) { writeTo(null); if (!el.form.dataset.sending && stageNow() !== 'open') $('#stage-title').textContent = TITLES[stageNow()] }          // another person, or another way: the title goes with them
     const person = who.opens() === 'person'; if (!person) shut = false; else if (!shut) more.open = true      // somebody's key is chosen: it stays in sight, unless the swap chose them and says so above
     $('#send-form').dataset.empty = !secret && !files.length && (!person || shut) ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || pic || free ? '' : !cfg.token ? 'To send a file via the Send server, you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
@@ -344,7 +349,7 @@ $$('input[name=who]').forEach(r => r.addEventListener('change', () => { if (r.ch
 /** Start again: everything goes, and only the box is there. A text that was typed and not sent waits beside the box (Issues__Send #844). */
 function begin() {
     if (el.secret.value.trim() && el.result.classList.contains('hidden')) keep(kept ? kept + '\n' + el.secret.value : el.secret.value)
-    counted = false; writing = null; added?.clear?.(); line?.clear?.(); whoBack(); maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
+    counted = false; writeTo(null); added?.clear?.(); line?.clear?.(); whoBack(); maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
     newBadges(); bundle = null; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
     el.secret.value = ''; startText.value = ''; count(); access.classList.add('hidden'); access.replaceChildren(); el.result.classList.add('hidden'); el.result.replaceChildren(); el.form.classList.remove('hidden'); status(el.prog, '')
     const r = $(`input[name=what][value=${job.what || 'file'}]`); r.checked = true; r.dispatchEvent(new Event('change')); toStage(job.what === 'secret' ? 'secret' : 'start'); fill(); draw()      // a page for one job starts where it started
@@ -352,7 +357,7 @@ function begin() {
 startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
 /** Swap keys with somebody (issue 410): swap.js, in the place of the box. sendTo: the box chooses the person whose answer came, for the next message. */
 const swapOpen = f => { toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./swap.js').then(f).catch(e => failed(el.prog, e)) }
-const sendTo = async (text, how = 'choose') => { begin(); startText.focus(); shut = true; more.open = false; const to = await who[how](text); if (to?.known && to.label) { writing = { name: to.label, print: to.fingerprint }; $('#stage-title').textContent = titleOf(stageNow()) } return to }
+const sendTo = async (text, how = 'choose') => { begin(); startText.focus(); shut = true; more.open = false; const to = await who[how](text); if (to?.known && to.label) { writeTo({ name: to.label, print: to.fingerprint }); $('#stage-title').textContent = titleOf(stageNow()) } return to }
 /** Their answer, dropped on the panel of the swap or chosen there: read in this browser as the box reads a picture, and only a key card or an answer goes on. Gives false for anything else. */
 async function swapGiven(file) {
     const found = isPicture(file) ? await glance(file) : null; if (found?.kind !== 'card' && found?.kind !== 'answer') return false
@@ -364,7 +369,7 @@ function forContact(to) {
     if (!to?.known) return; const line = $('#to-notice')
     if (testAgent(to.fingerprint) || $('#their-key-says .sg-warn, #their-key-says .sg-danger')) { shut = false; more.open = true }
     line.classList.add('one-to'); line.dataset.letter = [...to.label.trim()][0]?.toUpperCase() ?? '?'
-    line.replaceChildren(h('strong', {}, to.compared || testAgent(to.fingerprint) ? `For ${to.label}.` : `For ${to.label} (not compared).`), testAgent(to.fingerprint) ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Type a secret or choose a file. Only they can open it.', ' ', button('Change', () => { line.classList.add('hidden'); shut = false; more.open = true; $('#to-change').click() }, 'secondary', { id: 'for-change' }))          // the name is the contact's own: h() makes text of it
+    line.replaceChildren(h('strong', {}, to.compared || testAgent(to.fingerprint) ? `For ${to.label}.` : `For ${to.label} (not compared).`), testAgent(to.fingerprint) ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Write a message or choose a file. Only they can open it.', ' ', button('Change', () => { line.classList.add('hidden'); shut = false; more.open = true; $('#to-change').click() }, 'secondary', { id: 'for-change' }))          // the name is the contact's own: h() makes text of it
     line.classList.remove('hidden')
     const still = () => { if ($('#contact').value === to.fingerprint && $('input[name=who][value=person]').checked) return; line.classList.add('hidden'); el.form.removeEventListener('change', soon) }, soon = () => setTimeout(still, 50); el.form.addEventListener('change', soon)          // also when another contact is chosen: never a wrong name over the box
 }
@@ -605,7 +610,8 @@ async function makeSecret(how, gone) {
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is encrypted. Send it as text' : opens === 'passphrase' ? 'Now say these words to them' : 'Now send it to them')
     if (kept) status(says, went?.ok ? { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.', drag: 'You dragged the picture out of this page.' }[gone.way] : gone.way === 'copy' ? 'Not copied. Press Copy once more, or save the picture.' : gone.way === 'share' ? 'The picture is ready now. Press Share once more.' : 'Not saved. Press Save once more.', went?.ok ? 'ok' : 'error')
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
-    message.value = forFriend(`I sent you a secret as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`); text.value = sealed
+    const withThem = how.opens === 'person' && how.to.known && !name && how.to.label          // the name that this person gave them, in their contacts (#844)
+    message.value = forFriend(`I sent you a ${withThem ? 'message' : 'secret'} as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`); text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
     let given = () => {}          // the steps go on, once they are there
     const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, by => { out(); given(by) })
@@ -617,7 +623,6 @@ async function makeSecret(how, gone) {
     // ---------- the picture is made: three steps, as after a file (#839). Without their code the page below is there, whole, and with no steps ----------
     const S = made.canvas && await Promise.all([import('./after-steps.js'), import('./send-look.js').then(m => m.styled())]).then(([m]) => m, () => null)
     if (S) {
-        const withThem = how.opens === 'person' && how.to.known && how.to.label          // the name that this person gave them, in their contacts (#844)
         const chat = S.inChat(), show = () => { const u = URL.createObjectURL(made.file); chat.img.onload = chat.img.onerror = () => URL.revokeObjectURL(u); chat.img.src = u }, sentOne = S.sentIt(() => { steps.to(3); heading.focus({ preventScroll: true }) }), turn = h('p', { id: 'their-turn', class: 'hidden' }, 'This page does not learn when they open it. Ask them, in the chat.')
         const steps = S.giveSteps((n, by) => {
             heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 1 ? 'One thing left: give them the picture' : by === 'copy' ? withThem ? `Now paste it in your chat with ${withThem}` : 'Now paste it in your chat' : withThem ? `Now send it in your chat with ${withThem}` : 'Now send it in your chat'
@@ -627,8 +632,8 @@ async function makeSecret(how, gone) {
         const drawings = otherDrawings(made, card, says, ways[0]), redrawn = card.redrawn; card.redrawn = (...x) => { show(); steps.to(1); return redrawn?.(...x) }
         steps.fill(1, ways[0].querySelector('.btn').textContent, h('div', { class: 'as-picture' }, made.canvas), ...ways, says)
         steps.fill(2, 'Paste it in your chat with them', chat.node, h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })), sentOne)
-        steps.fill(3, 'They open it', S.theirPage(null, 'Your secret'), h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)), turn)
-        el.result.replaceChildren(h('div', { class: 'sent-top' }, h('div', {}, heading, h('p', { id: 'sent-name' }, 'Your secret is encrypted, and in this picture. This page kept no copy.'))), whoLine(how, 'picture'), steps.node, againRow(), sides ? sides.box : '',
+        steps.fill(3, 'They open it', S.theirPage(null, withThem ? 'Your message' : 'Your secret'), h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)), turn)
+        el.result.replaceChildren(h('div', { class: 'sent-top' }, h('div', {}, heading, h('p', { id: 'sent-name' }, `Your ${withThem ? 'message' : 'secret'} is encrypted, and in this picture. This page kept no copy.`))), whoLine(how, 'picture'), steps.node, againRow(), sides ? sides.box : '',
             h('div', { class: 'after-two' }, h('section', { class: 'after-box', id: 'result-main' }, h('h3', {}, 'Change how it goes'), drawings, h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText)),
                 h('section', { class: 'after-box how-long' }, h('h3', {}, 'How long it works'), h('p', {}, long, ' Nobody can take it back. This page kept no copy.'))))
         show(); steps.to(went?.ok ? gone.way === 'share' ? 3 : 2 : 1, gone?.way); taken = !!went?.ok; askFirst(heading, () => taken); return showIt(heading)

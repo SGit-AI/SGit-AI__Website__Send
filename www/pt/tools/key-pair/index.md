@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/key-pair/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/tools/key-pair/> · send.sgit.ai v0.2.73*
 
 # Fazer um par de chaves: uma chave pública e uma chave privada, send.sgit.ai
 

@@ -15,7 +15,7 @@ import { MESSAGES } from '../tools/examples/files.mjs'
 import { parts } from './stop.mjs'
 
 /** "Swap keys with somebody" asks for a name first, the first time (#574 A1): the made-up name, or this one. */
-const named = async (page, name) => { await page.waitForSelector('#swap-make, #swap-picture img, #swap-inside', { timeout: WAIT }); if (await page.isVisible('#swap-make')) { if (name) await page.fill('#swap-first-name', name); await page.click('#swap-make') } }
+const named = async (page, name) => { await page.waitForSelector('#swap-make, #swap-picture img, #swap-inside', { timeout: WAIT }); if (await page.isVisible('#swap-make')) { if (name) await page.fill('#swap-first-name', name); else await page.click('#swap-first-name-made-up'); await page.click('#swap-make') } }
 
 before(start); after(end)
 const { skip } = parts('way', 'picture', 'list', 'looks')
@@ -124,7 +124,7 @@ test('a text that is made to keep the patterns busy costs nothing, in a secret a
 test('a key card on /open/: read, answered and compared in Portuguese, and the name on it is not touched, also when it is a word of ours', { skip: skip('way') }, async () => {
     const a = await visitor(); await go(a.page, '/'); await a.page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await a.page.click('#swap-keys'); await named(a.page); await a.page.waitForSelector('#swap-picture img', { timeout: WAIT }); await a.page.fill('#swap-name', 'Done'); await a.page.waitForSelector('#swap-picture img[alt*="It says: Done."]', { timeout: WAIT }); const { body } = await saved(a.page, () => a.page.click('#save-card'))
     const v = await visitor(PT), { page } = v, theirs = ['Done']; await go(page, '/open/'); await english(page); await page.setInputFiles('#open-picture', { name: 'cartao.png', mimeType: 'image/png', buffer: body }); await page.waitForSelector('#swap-answer', { timeout: WAIT }); assert.equal(await page.innerText('#swap-title'), pt('Calls themselves {}, not compared yet', 'Done')); const hex = await page.textContent('.swap-one-card .mono'); await page.click('.swap-one-card summary'); assert.deepEqual(await english(page, ...theirs, hex), [])
-    await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT }); const { body: answer } = await saved(page, () => page.click('#save-answer')); for (const d of await page.locator('#swap-place details:visible > summary').all()) await d.click(); assert.deepEqual(await english(page, ...theirs, hex), [], 'the answer'); await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.deepEqual(await english(page, ...theirs, hex), [], 'compared')
+    await page.click('#swap-answer'); assert.deepEqual(await english(page, ...theirs, hex), [], 'the field is empty: why, and the other way'); await page.fill('#swap-my-name', 'Rui'); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT }); const { body: answer } = await saved(page, () => page.click('#save-answer')); for (const d of await page.locator('#swap-place details:visible > summary').all()) await d.click(); assert.deepEqual(await english(page, ...theirs, hex), [], 'the answer'); await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.deepEqual(await english(page, ...theirs, hex), [], 'compared')
     await go(a.page, '/'); await a.page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await a.page.setInputFiles('#file', { name: 'answer.png', mimeType: 'image/png', buffer: answer }); await a.page.click('#swap-keep', { timeout: WAIT }); await a.page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); await a.page.fill('#start-text', 'Open it'); await a.page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT })
     const secret = await saved(a.page, () => a.page.click('#live-save')); await go(page, '/open/'); await english(page); await page.setInputFiles('#open-picture', { name: 's.png', mimeType: 'image/png', buffer: secret.body }); await page.waitForSelector('#signed-by', { timeout: WAIT }); await page.click('#signed-by summary'); assert.ok((await page.innerText('#signed-by')).startsWith(pt('From {}, compared.', 'Done'))); assert.deepEqual(await english(page, ...theirs, 'Open it'), [], 'a signed message'); assert.deepEqual(v.faults, []); await a.context.close(); await v.context.close()
 })
@@ -176,6 +176,27 @@ test('the tool for a translator: a new sentence is found, with its file, and put
         for (const [x, want] of [[{ [file]: { [en]: 'Um dois' } }, /same places/], [{ [file]: { [en]: '<b>{}</b>' } }, /has a </], [{ [file]: Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`Sentence ${i} is here, and it is made up`, 'Um dois'])) }, /is the most: cut it in two/], [{ other: { 'A made-up word': 'Um' } }, /no page in pages\.json names it/], [{ [file]: { '{} and {} and {} and {}': '{} e {} e {} e {}' } }, /more than three places/], [{ [file]: { 'Nobody says this one': 'Um' } }, /stands nowhere on the site/], [{ 'contacts-says': { 'Remove {} from your contacts?': 'Um {} dois' } }, /is a question before something is deleted/], [{ [file]: { [en]: 'Um dois em outro.pt, {}.' } }, /names an address that its English does not have: outro\.pt/], [{ [file]: { 'It says "Copy the picture" there': 'Um dois' } }, /says what a page shows, "Copy the picture"/]]) { const did = await put(x); assert.ok(!did.ok); assert.match(did.out, want) }
     } finally { await rm(at, { recursive: true, force: true }) }
 })
+test('changing language keeps the section of a short answer (#581)', { skip: skip('list') }, async () => {
+    const v = await visitor(), { page } = v
+    const at = '/answers/send-an-api-key/'
+    try {
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await page.goto(origin + at + '?lang=en#the-steps')
+        const foot = page.locator('footer a[data-other][hreflang]')
+        assert.equal(await foot.getAttribute('href'), '/pt' + at + '?lang=pt#the-steps')
+        await page.locator('.sg-lang a[hreflang="pt"]').click()
+        await page.waitForURL(origin + '/pt' + at + '?lang=pt#the-steps')
+        assert.equal(await page.locator('main h2:target').getAttribute('id'), 'the-steps')
+        await page.locator('nav.sg-toc a[href="#it-is-out-already"]').first().click()
+        await page.waitForFunction(() => document.querySelector('footer a[data-other]').hash === '#it-is-out-already')
+        await foot.click()
+        await page.waitForURL(origin + at + '?lang=en#it-is-out-already')
+        assert.equal(await page.locator('main h2:target').getAttribute('id'), 'it-is-out-already')
+        await page.goto(origin + at + '?lang=en#main')
+        await page.waitForFunction(() => !document.querySelector('footer a[data-other]').hash)
+        assert.equal(await foot.getAttribute('href'), '/pt' + at + '?lang=pt')
+    } finally { await v.context.close() }
+})
 test('changing language keeps the selected help question (#581)', { skip: skip('list') }, async () => {
     const v = await visitor(), { page } = v
     try {
@@ -195,6 +216,36 @@ test('changing language keeps the selected help question (#581)', { skip: skip('
         await page.waitForFunction(() => !document.querySelector('footer a[data-other]').hash)
         assert.equal(await foot.getAttribute('href'), '/pt/learn/problems/?lang=pt')
         assert.equal(await page.locator('.sg-lang a[hreflang="pt"]').getAttribute('href'), '/pt/learn/problems/?lang=pt')
+    } finally { await v.context.close() }
+})
+test('the file title fits the Portuguese brand cards (#820)', { skip: skip('list') }, async () => {
+    const v = await visitor(PT), { page } = v
+    const label = pt('A file for you')
+    assert.notEqual(label, 'A file for you')
+    try {
+        for (const width of [390, 1280]) {
+            await page.setViewportSize({ width, height: 844 })
+            for (const [route, count] of [['/pt/for/', 1], ['/pt/for/msps/', 5]]) {
+                await page.goto(origin + route)
+                const titles = page.locator('main svg text').filter({ hasText: label })
+                assert.equal(await titles.count(), count, route)
+                const fits = () => titles.evaluateAll(nodes => nodes.every(node => {
+                    const box = node.getBBox()
+                    return box.width > 0 && box.x + box.width <= (node.closest('.g-bigcard') ? 308 : 146)
+                }))
+                assert.ok(await fits(), route)
+                if (count === 1) continue
+                const card = page.locator('.g-bigcard')
+                assert.ok((await card.getAttribute('aria-label')).includes(label))
+                await page.fill('#co', 'Blue Gull')
+                for (const preset of ['ferncombe', 'send', 'marram']) {
+                    await page.check('input[name=brand][value=' + preset + ']')
+                    assert.equal(await card.locator('#b-name').textContent(), 'Blue Gull')
+                    assert.equal(await titles.count(), count)
+                    assert.ok(await fits(), preset)
+                }
+            }
+        }
     } finally { await v.context.close() }
 })
 const PAGES = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pages.json'), 'utf8')), WHOLE = PAGES.whole.map(at => '/pt' + at)

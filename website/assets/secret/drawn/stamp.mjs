@@ -14,8 +14,10 @@ const wave = (x, y, k) => Array.from({ length: 41 }, (_, i) => { const t = i / 4
 const dashes = (line, x, y, w, h, c) => { for (const [a, b, dx, dy, n] of [[x, y, 1, 0, w], [x, y + h, 1, 0, w], [x, y, 0, 1, h], [x + w, y, 0, 1, h]]) for (let i = 0; i + 16 <= n; i += 34) line([[a + dx * i, b + dy * i], [a + dx * (i + 16), b + dy * (i + 16)]], c, 6); };
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
 
-/** key: the 16 bytes of the number of the writer's key, or true for a stamp without a pattern, or nothing when there is no key inside. sealed: is it signed? */
-export const envelope = ({ key = true, sealed = true } = {}) => ({
+/** A line of words, smaller when it would not fit. */
+const fit = (ctx, s, weight, px, x, y, room) => { do ctx.font = `${weight} ${px}px ${SANS}`; while (ctx.measureText(s).width > room && --px > 18); ctx.fillText(s, x, y); };
+/** key: the 16 bytes of the number of the writer's key, or true for a stamp without a pattern, or nothing when there is no key inside. sealed: is it signed? turn: puts a word of the three boxes into another language. */
+export const envelope = ({ key = true, sealed = true, turn = s => s } = {}) => ({
   id: 'letter with a stamp', name: 'Envelope with a stamp', by: 'Claude, from an idea of Dinis Cruz', patches,
   alt: `an envelope${key ? ', with a stamp that is the public key of the writer' : ''}${sealed ? `${key ? ' and' : ', with'} a red seal that is their signature` : ''}. Its small marks in four colours are the encrypted message`,
   says: ['The envelope is the message. Left part first, then', 'the small one: left to right, from the top down.'],
@@ -29,7 +31,7 @@ export const envelope = ({ key = true, sealed = true } = {}) => ({
       if (i === 0) { line([[ix, iy], [ix + 72, iy], [ix + 72, iy + 56], [ix, iy + 56], [ix, iy]], c, 8); line([[ix, iy + 4], [ix + 36, iy + 34], [ix + 72, iy + 4]], c, 8); }
       if (i === 1) { dot(ix + 20, iy + 28, 22, c); dot(ix + 20, iy + 28, 11, on ? sign : ground); line([[ix + 42, iy + 28], [ix + 76, iy + 28], [ix + 76, iy + 48]], c, 9); line([[ix + 60, iy + 28], [ix + 60, iy + 44]], c, 9); }
       if (i === 2) line(wave(ix + 36, iy + 30, 1), c, 8);
-      ctx.textAlign = 'left'; ctx.fillStyle = on ? cream : soft; ctx.font = `700 32px ${SANS}`; ctx.fillText(a, x + 116, y + 53); ctx.fillStyle = soft; ctx.font = `400 27px ${SANS}`; ctx.fillText(b, x + 116, y + 91); });
+      ctx.textAlign = 'left'; ctx.fillStyle = on ? cream : soft; fit(ctx, turn(a), 700, 32, x + 116, y + 53, wide - 132); ctx.fillStyle = soft; fit(ctx, turn(b), 400, 27, x + 116, y + 91, wide - 132); });
   },
   over({ ctx, colours: [dark, red, , cream], dot, path, mix, line, steps }) {
     if (key) {

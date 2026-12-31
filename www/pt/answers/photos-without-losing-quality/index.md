@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.73*
 
 # Como enviar fotografias pelo WhatsApp sem perder qualidade, send.sgit.ai
 

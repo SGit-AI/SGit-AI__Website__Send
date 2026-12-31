@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { start, end, visitor, go, lockSecret, look, noFault, WAIT, keyFromBackup, saved } from './browser.mjs'
 
 const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
-const offered = page => page.waitForSelector('#first-line', { timeout: WAIT })
+const offered = page => page.waitForFunction(() => globalThis.sendFirst?.pending, null, { timeout: WAIT })
 const stored = page => page.evaluate(async () => ({ accounts: JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]'), dbs: (await indexedDB.databases()).map(d => d.name).filter(n => n.startsWith('send.sgit.ai.keys')), ring: localStorage.getItem('send.sgit.ai.keyring.v1') }))
 const keysOf = page => page.evaluate(async () => { await (await import('/assets/app/api.js')).loadApi(); return (await (await import('/assets/app/keystore.js')).myKeys.list()).map(k => ({ name: k.name, card: !!k.card, signs: !!k.signingKey, fp: k.fingerprint })) })
 
@@ -242,7 +242,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         const w = await visitor(), p = w.page; await go(p, '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'my-key-card.png', mimeType: 'image/png', buffer: card }); await p.waitForSelector('#swap-answer', { timeout: WAIT })
         const outside = () => p.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'); return { keys: (await I.keysIn('send.sgit.ai.keys')).length, contacts: (await I.contactsIn('send.sgit.ai.keys')).length } })
         assert.deepEqual((await stored(p)).accounts, [], 'nothing is a persona before the press'); assert.deepEqual(await outside(), { keys: 0, contacts: 1 }, 'the friend is kept at once (#574 A1)')
-        const offeredName = await p.inputValue('#swap-my-name'); await p.click('#swap-answer'); await p.waitForSelector('#save-answer', { timeout: WAIT })
+        await p.click('#swap-my-name-made-up'); const offeredName = await p.inputValue('#swap-my-name'); assert.ok(offeredName); await p.click('#swap-answer'); await p.waitForSelector('#save-answer', { timeout: WAIT })
         const s = await stored(p); assert.equal(s.accounts.length, 1, 'a persona'); assert.equal(s.accounts[0].name, offeredName, 'the name that stood in the field')
         const [k] = await keysOf(p); assert.equal(k.name, offeredName, 'the same name on the card'); assert.ok(k.card && k.signs)
         assert.equal((await p.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).length)), 1, 'the friend is in the persona'); assert.deepEqual(await outside(), { keys: 0, contacts: 0 }, 'and nothing outside: no Welcome back for it later')
@@ -271,7 +271,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
 
     test('an empty store of keys, which /keys/ makes by a look, is nothing from before: the persona is offered there when its code comes late, on the next page and on /login/, and nobody without anything reads "Log in"', async () => {
         const v = await visitor(), { page } = v; await asTest(v); await v.context.route('**/app/first-persona.mjs', async r => { await page.waitForFunction(async () => (await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys'), null, { timeout: WAIT }); await r.continue() }, { times: 1 })
-        const bar = () => page.textContent('a.nl.sign'); await go(page, '/keys/'); await offered(page); assert.equal(await bar(), 'You'); for (const at of ['/keys/', '/']) { await go(page, at); await offered(page); assert.equal(await bar(), 'You', at) }
+        const bar = () => page.textContent('a.nl.sign'); await go(page, '/keys/'); await offered(page); assert.equal(await bar(), 'You'); for (const at of ['/keys/', '/']) { await go(page, at); await offered(page); assert.equal(await bar(), 'You', at); assert.equal(await page.locator('#first-line').count(), at === '/' ? 1 : 0, 'Keys says that it keeps no key yet, so nothing beside it says that one is ready') }
         await go(page, '/login/'); await page.waitForLoadState('networkidle'); assert.doesNotMatch(await page.innerText('main'), /Welcome back/); assert.deepEqual((await stored(page)).accounts, [], 'and nothing is kept')
         // one contact in it is something, as before; and a store that does not open here is taken for full
         await page.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'), d = await I.db('send.sgit.ai.keys'), w = d.transaction('contacts', 'readwrite'); w.objectStore('contacts').put({ fingerprint: 'sha256:0123456789abcdef', name: 'Made up' }); await I.done(w); d.close() }); await go(page, '/'); await page.waitForFunction(() => document.querySelector('a.nl.sign').textContent === 'Log in', null, { timeout: WAIT }); assert.equal(await page.locator('#first-line').count(), 0)

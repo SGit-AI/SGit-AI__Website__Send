@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.73*
 
 # Escrevam um ao outro em imagens que só a outra pessoa consegue ler, send.sgit.ai
 

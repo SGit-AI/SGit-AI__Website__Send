@@ -2,13 +2,13 @@
 
 > A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.
 
-*Source: <https://send.sgit.ai/tools/uuid/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/uuid/> · send.sgit.ai v0.2.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Make a UUID
 
-Here is a new one. Copy it, or make more below.
+Choose how many you need below, then copy or save the list.
 
 This page needs JavaScript, because it makes the UUIDs in your browser. Switch it on and load the page again.
 

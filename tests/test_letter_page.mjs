@@ -68,6 +68,18 @@ describe('a letter, opened where a key is', () => {
         const got = await L.readLetter({ send, kc, bytes: L.fromStrip(Uint8Array.from(bytes)), me: ana.read, privateKey: ana.p.privateKey })
         assert.equal(got.text, 'Made-up answer: Friday works.'); assert.equal(got.card.name, 'Ben Made-Up'); assert.deepEqual(got.record.echo, firstAsk, 'it gives back the number of her letter')
     })
+    test('written on a page in Portuguese, the picture of the letter is in Portuguese too, with every word on it (#820)', async () => {
+        const v = await M.visitor(), { page } = v; await page.addInitScript(() => { window.drawnWords = []; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { window.drawnWords.push(s); return f.call(this, s, ...a) } })
+        const key = await ben.page.evaluate(async bytes => { const { drawKeyCard } = await import('/assets/secret/key-card-paper.mjs'), { withMark } = await import('/assets/secret/carry.mjs'), c = document.createElement('canvas'); drawKeyCard(c, { bytes: withMark('card.', Uint8Array.from(bytes)), name: 'Ana Made-Up' }); return c.toDataURL().split(',')[1] }, [...ana.card])
+        await M.go(page, '/open/?lang=pt'); await page.waitForFunction(() => document.documentElement.lang.startsWith('pt') && globalThis.sgWords, null, { timeout: WAIT }); await page.setInputFiles('#open-picture', M.picture(Buffer.from(key, 'base64'), 'a-key.png')); await page.waitForSelector('#swap-letter', { timeout: WAIT }); await page.fill('#swap-my-name', 'Rui Made-Up'); await page.click('#swap-letter'); await page.waitForSelector('#letter-write', { timeout: WAIT })
+        const list = Object.assign({}, ...['shared-picture', 'every-words', 'every-page'].map(f => JSON.parse(readFileSync(path.join(M.ROOT, `website/lang/pt/${f}.json`), 'utf8')))), { envelope } = await import(path.join(M.ROOT, 'website/assets/secret/drawn/stamp.mjs')), ours = [...envelope().says, 'A message', 'for one person', 'My public key', 'the stamp', 'My signature', 'the seal']
+        for (const names of [false, true]) {
+            if (names) await page.check('#letter-names'); await page.fill('#letter-write', TEXT); await page.evaluate(() => { window.drawnWords = [] }); await page.click('#letter-make'); await page.waitForFunction(() => document.querySelector('#letter-made canvas') && window.drawnWords.length > 10 && !document.querySelector('#letter-make').disabled, null, { timeout: WAIT })
+            const on = await page.evaluate(() => window.drawnWords), { title, who, how, note } = L.letterWords(names ? { from: 'Rui Made-Up', to: 'Ana Made-Up' } : {})
+            for (const s of [title, who, how, note, ...ours]) { assert.ok(!on.includes(s), `still in English: ${s}`); const pt = list[s] ?? list[s.replace('Ana Made-Up', '{}').replace('Rui Made-Up', '{}')]; assert.ok(pt, `no Portuguese for: ${s}`); assert.ok(on.includes(pt.replace('{!}', names && s === who ? 'Rui Made-Up' : 'Ana Made-Up')), `not on the picture: ${pt}`) }
+        }
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('from the contacts: a contact with a card has "Write a letter"', async () => {
         const { page } = ben; await M.go(page, '/contacts/'); await page.waitForSelector('button[aria-label="Write a letter to Ana Made-Up"]', { timeout: WAIT }); await page.click('button[aria-label="Write a letter to Ana Made-Up"]')
         await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await page.textContent('#letter-write-box h3'), 'A letter to Ana Made-Up')

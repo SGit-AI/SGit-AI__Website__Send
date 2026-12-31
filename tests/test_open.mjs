@@ -92,8 +92,14 @@ test('a secret that is open goes away with the next thing that is opened, and wh
     await open(); await paste(page, two); await page.waitForFunction(() => { const now = document.querySelector('#secret-text'); return now && now !== window.kept }, null, { timeout: WAIT }); await gone('another secret, as text')
     await open(); await page.setInputFiles('#open-picture', { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); await says(page, '#progress', /no message from Send in this file/); await gone('a file')
     await open(); await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide'))); await gone('leaving'); assert.match(await page.innerText('#open-box'), /^Closed\. This page kept nothing/)
-    await page.fill('#manual', ''); await page.click('#open-it'); assert.match(await page.innerText('#open-box'), /^Closed/); assert.deepEqual(v.faults, [])
-    await v.context.close()
+    await page.fill('#manual', ''); await page.click('#open-it'); assert.match(await page.innerText('#open-box'), /^Closed/)
+    // until when: the day that stands on the picture, and not one day later; within a day the time (#749, part 3, seen again by two played visitors)
+    const { lastDay } = await import('../website/assets/secret/carry.mjs')
+    for (const hours of [7 * 24, 20]) {
+        const endsAt = new Date(Date.now() + hours * 3600000), text = await send.secret.toText(await send.secret.seal({ text: `${hours} hours`, opens: 'person', to: pair.publicKey, endsAt })); await go(page, '/open/'); await openText(page, text); await page.waitForSelector('#reveal', { timeout: WAIT })
+        const box = await page.innerText('#open-box'); if (hours > 25) assert.ok(box.includes(`Our page opens it until ${lastDay(endsAt)}, and may open it up to two days longer.`), box); else assert.match(box, /Our page opens it until \d+ \w+ \d{4} at \d\d:\d\d, by the clock of your device\./)
+    }
+    assert.deepEqual(v.faults, []); await v.context.close()
 })
 
 // ---------- issue 393: one press, and the file is there. A file can lie about itself ----------

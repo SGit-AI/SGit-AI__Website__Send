@@ -23,14 +23,14 @@ export async function unlockKeyPart({ send, box, keyPart }) {
 }
 
 /** The same for a whole secret: { got: { text, template, endsAt }, asked }. */
-export function unlockSecret({ send, box, sealed, noun = 'secret' }) {
-    return unlock({ send, box, sealed, noun, open: how => send.secret.open(send.secret.fromText(sealed), how) })
+export function unlockSecret({ send, box, sealed, noun = 'secret', pass = null }) {          // pass: open-other.js
+    return unlock({ send, box, sealed, noun, pass, open: how => send.secret.open(send.secret.fromText(sealed), how) })
 }
 
-async function unlock({ send, box, sealed, noun, open }) {
+async function unlock({ send, box, sealed, noun, open, pass }) {
     const label = send.secret.inspect(send.secret.fromText(sealed))
     if (label.ended || label.opens === 'open') return { got: await open({}), asked: false }        // when it has ended, this says so
-    return label.opens === 'passphrase' ? withPassphrase({ send, box, noun, open }) : withKey({ send, box, sealed, noun, open, to: label.to })
+    return label.opens === 'passphrase' ? withPassphrase({ send, box, noun, open }) : withKey({ send, box, sealed, noun, open, pass, to: label.to })
 }
 
 const says = id => h('p', { id, class: 'field-says', role: 'alert' })
@@ -68,7 +68,7 @@ function withPassphrase({ send, box, noun, open }) {
 
 /** In a persona: whether the key that this needs is one of this browser's own from before personas, which stays outside of them. */
 const outside = to => import('./identity-store.mjs').then(m => m.keysIn('send.sgit.ai.keys')).then(l => l.some(k => k.fingerprint === to), () => false)
-async function withKey({ send, box, sealed, noun, open, to }) {
+async function withKey({ send, box, sealed, noun, open, pass, to }) {
     const entry = await myKeys.get(to)
     if (entry) return { got: await open({ privateKey: entry.privateKey }), asked: false }
     const acct = accountNow(), inAcct = acct?.keys && await (await import('./open-sealed.js')).openSealed({ storage: acct.storage, box, noun, to, open })          // #507: the sealed key of an account
@@ -76,6 +76,7 @@ async function withKey({ send, box, sealed, noun, open, to }) {
     if (acct && await outside(to)) return new Promise(() => box.replaceChildren(h('div', { class: 'sg-warn', id: 'key-before' },          // the page must not say that this key is not here (#843)
         h('p', {}, h('strong', {}, 'This is for your key from before. It is in this browser, outside of your persona.')),
         h('p', {}, 'Sign out on the page of your persona, and open it again. Nothing is lost.', ' ', h('a', { href: (/^pt/.test(document.documentElement.lang) ? '/pt' : '') + '/login/', id: 'key-before-way' }, 'The page of your persona')))))
+    if (!testAgent(to) && await import('./open-other.js').then(m => m.otherPersona({ box, to, pass })).catch(() => false)) return new Promise(() => {})
     const theirs = await contacts.get(to).catch(() => null), agent = testAgent(to), { asAgent, bothSides, onlyLocked, lockedFile } = agent ? await import('./as-agent.js') : {}          // only for a test agent, so it comes when it is needed
     return new Promise((ok, no) => {
         const place = h('div', { class: 'restore' })          // a test agent has no backup to bring back

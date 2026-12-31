@@ -81,6 +81,7 @@ function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
     if (bar && !bar.hasAttribute('data-identity')) bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark
     if (line || !document.querySelector('nav.site')) return
+    if (/^(\/pt)?\/keys\/$/.test(location.pathname)) return          // that page says that no key is kept yet, and has the button: "ready" beside it reads as if there were one already (#210, 30 December 2026)
     try { if (sessionStorage.getItem(CLOSED)) return } catch { /* then it shows */ }
     const p = document.createElement('p'), words = document.createElement('span'), change = document.createElement('a'), x = document.createElement('button')
     p.id = 'first-line'; p.className = 'first-line'; p.setAttribute('role', 'status')

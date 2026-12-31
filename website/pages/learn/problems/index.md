@@ -167,7 +167,7 @@ Without the key nobody can open the file. We do not have it.
 
 ### It is for me, and this browser does not have my key {#other-key}
 
-**You see:** "This file is encrypted for one person, and their key is not in this browser." For a secret it says "This secret".
+**You see:** "This file is encrypted for one person, and their key is not in this browser." For a message it says "This message".
 
 **Why:** the sender encrypted it for one key. A key lives in the browser where it was made. This is another browser, another device, or a browser that was cleared.
 

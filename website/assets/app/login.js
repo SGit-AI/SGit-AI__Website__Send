@@ -248,6 +248,8 @@ async function area({ fresh = false, said = '' } = {}) {
         h('p', { class: 'muted' }, 'We keep no list of personas. Nobody at Send can see that you have one, or bring it back.')))
     if (fresh) { status(prog, said || 'Your persona is ready, in this browser.', 'ok'); box.querySelector('#mine').focus() }
     else if (Array.isArray(said)) { status(prog, '', 'ok'); tellParts(prog, said) } else if (said) { status(prog, said, 'ok') }
+    let toTake = false; try { toTake = /"noun":"take"/.test(sessionStorage.getItem('send.sgit.ai.pass-on') ?? '') } catch { /* no storage */ }
+    if (!fresh && toTake && (await import('../secret/pass-on.mjs')).takeNote(['take'])) { const at = box.querySelector('#h-where'); at?.focus({ preventScroll: true }); at?.scrollIntoView({ block: 'start' }) }          // the section at the top, so that the button is in sight on a laptop too (#1031); from the link beside the warning on Keys: at "Take it with you", by a note and not by a # (#291, hashes.json)
 }
 
 /** The name of the identity, changed in place (#605). */

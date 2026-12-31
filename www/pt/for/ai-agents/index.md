@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/ai-agents/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/for/ai-agents/> · send.sgit.ai v0.2.73*
 
 # Quem trabalha com agentes de IA, send.sgit.ai
 
@@ -70,8 +70,9 @@ Até 4 MB com um link, ou um código para ler com a câmara. Pelo nosso servidor
 [Ver: Enviar um ficheiro, encriptado primeiro](/pt/send/)
 
 - **Ficheiros com um fim**
-Escolhe 1, 7 ou 30 dias, ou um número de descargas. Podes parar um ficheiro a partir do aparelho que o enviou.
-[Ver: Ficheiros com um fim](/pt/keys/)
+Para ficheiros no nosso servidor, podes definir um prazo de 1, 7 ou 30 dias e um limite de descargas. Para parar um ficheiro, usa o navegador de onde o enviaste.
+[Enviar um ficheiro com limites](/pt/send/)
+[Como parar um ficheiro](/pt/sent/)
 
 - **Uma pasta encriptada**
 Vários ficheiros vão para um cofre, cada um com menos de 4 MB. Dá aos outros uma chave que só lê.

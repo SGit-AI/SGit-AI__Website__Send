@@ -15,6 +15,7 @@
  "Is the encryption real?": "A encriptação é a sério?",
  "One truth, four people": "Uma verdade, quatro pessoas",
  "The Boardroom": "A sala da administração",
+ "The Boardroom. A game in five levels": "A sala da administração. Um jogo em cinco níveis",
  "The big screen": "O ecrã grande",
  "The chair wants the decision, finance wants the figures, the lawyer wants the duties, and one reads in Portuguese. Each briefing is encrypted for one person.": "Quem preside quer a decisão, as finanças querem os números, a jurista quer os deveres, e uma pessoa lê em português. Cada resumo é encriptado para uma só pessoa.",
  "The company secretary hands out the papers. So does a chat or a mail service. None of them needs to be able to read.": "O secretário da empresa distribui os papéis. Um chat ou um serviço de e-mail faz o mesmo. Nenhum deles precisa de os conseguir ler.",
@@ -28,8 +29,8 @@
  "Who carries it cannot read it": "Quem a leva não a consegue ler",
  "Why are there two cards that say Tom?": "Porque há dois cartões que dizem Tom?",
  "Yes. Press a thing on your desk, and then press the person who gets it. You never have to drag.": "Sim. Carrega numa coisa da tua secretária, e depois na pessoa que a recebe. Nunca precisas de arrastar.",
- "Yes. Your browser makes six RSA keys of 4096 bits when you press Start. In the third level the wrong person tries to open a picture with their key, and it does not open.": "Sim. O teu navegador faz seis chaves RSA de 4096 bits quando carregas em Começar. No terceiro nível, a pessoa errada tenta abrir uma imagem com a chave dela, e a imagem não abre.",
- "You are the new head of security. Four people have to decide, and each wants to hear it in another way. Play it in five short levels.": "És a nova pessoa à frente da segurança. Quatro pessoas têm de decidir, e cada uma quer ouvi-lo de outra maneira. Joga em cinco níveis curtos.",
+ "Yes. Your browser makes six RSA keys of 4096 bits when you first start the game or choose a level. In the third level the wrong person tries to open a picture with their key, and it does not open.": "Sim. O teu navegador faz seis chaves RSA de 4096 bits quando começas a jogar, pelo botão inicial ou por um nível à tua escolha. No terceiro nível, a pessoa errada tenta abrir uma imagem com a chave dela, e a imagem não abre.",
+ "You are the new head of security. Four people have to decide, and each wants to hear it in another way. Start at any of the five levels. Changing language restarts the game.": "És a nova pessoa à frente da segurança. Quatro pessoas têm de decidir, e cada uma quer ouvi-lo de outra maneira. Podes começar em qualquer dos cinco níveis. Se mudares de língua, o jogo recomeça.",
  "You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.": "És a nova pessoa à frente da segurança. Troca chaves com quatro pessoas de uma administração, dá a cada uma o resumo que lhe serve, e deixa que o leve alguém que não o consegue ler. Grátis, sem conta.",
  "Your desk": "A tua secretária",
  "the Thistlewood twin": "gémeo digital da Thistlewood"

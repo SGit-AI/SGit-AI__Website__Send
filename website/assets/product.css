@@ -116,6 +116,10 @@
    mock-up (Site__Agent__Outreach 53af860, parts/group.css), with its classes as g-, and the home page's as h-. */
 .h-hero .h-wrap{min-height:0}
 .g-who-line{color:#FFC25C;font-weight:700}
+/* #820. The file title has 268 units on the brand preview and 122 on each miniature.
+   Leave examples explicitly kept in the source language alone. */
+html:lang(pt) .g-bigcard text[y="226"]{font-size:25px}
+html:lang(pt) svg text[x="14"][y="118"][font-size="16"]:not([translate=no] *){font-size:12px;letter-spacing:-.03em}
 .g-bigcard{max-width:320px;margin:0 auto;filter:drop-shadow(0 22px 28px #04101c99)}
 .g-brandbox{--b-sky:#4A1836;--b-sun:#FF9E6B;--b-far:#9A4458;--b-near:#6B2445;--b-ink:#4A1836;--b-pop:#FF9E6B;--b-font:Georgia,serif;display:grid;gap:20px;justify-items:center}
 .g-brandbox[data-brand=send]{--b-sky:#0E3A4A;--b-sun:#FFD98C;--b-far:#5E9C93;--b-near:#134454;--b-ink:#0A1F33;--b-pop:#F6A623;--b-font:inherit}

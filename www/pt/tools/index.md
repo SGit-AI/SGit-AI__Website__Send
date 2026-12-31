@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.70*
+*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.73*
 
 # Ferramentas grátis para fotografias, palavras-passe e chaves, send.sgit.ai
 
@@ -20,7 +20,7 @@ O que queres fazer?
 
 - [**Ler uma chave** O que é, qual é a impressão digital, e estas duas são iguais?](/pt/tools/read-a-key/)
 
-- [**Fazer um UUID** Um, ou 1000. Um nome para uma coisa, e não um segredo](/pt/tools/uuid/)
+- [**Fazer um UUID** Escolhe de 1 a 1000. Um nome para uma coisa, e não um segredo](/pt/tools/uuid/)
 
 - [**Fazer um cartão** Para um aniversário, o ano novo ou um agradecimento, com a tua mensagem dentro do desenho](/pt/tools/cards/)
 
@@ -30,6 +30,8 @@ O que queres fazer?
 
 - [**Comentar um ecrã em voz alta** Ficas com as imagens e com o que disseste sobre cada uma, num site próprio. Experimentado só no Chromium](https://narrated-review.tool.sovereignweb.site/v0.1.1/)
 
+As duas ferramentas de gravação só foram testadas no Chromium, a base do Chrome e do Edge.
+
 ## Tudo feito no teu navegador. Nada do que escreves ou fazes é enviado, nada fica guardado, e não há anúncios.
 
 Não tens de acreditar. Verifica:
@@ -38,6 +40,6 @@ Não tens de acreditar. Verifica:
 
 - **Vê o código da página.** No topo de cada uma destas páginas está uma regra para o teu navegador, `Content-Security-Policy`. Começa por `default-src 'none'`. A página pode carregar o seu próprio código, o seu estilo e as suas imagens dos nossos dois endereços, e uma pequena moldura nossa que conta a visita e não consegue ler a página. O teu navegador recusa todas as outras ligações.
 
-As duas últimas estão em sites próprios, porque um navegador dá a câmara, o ecrã e o microfone a um site inteiro. A regra delas não permite a estas páginas nenhuma ligação, e não contam visitas. Até agora só foram experimentadas no Chromium, a base do Chrome e do Edge.
+A gravação de vídeo e a apresentação do ecrã ficam em sites separados porque o navegador dá acesso à câmara, ao ecrã e ao microfone a um site inteiro. A regra destas páginas não permite qualquer ligação e as visitas não são contadas.
 
 Uma nota diz que a página foi aberta e fechada. Diz qual foi a página, e nada do que escreves ou fazes. O GitHub aloja este site e o código dele, e vê o teu endereço de internet, como qualquer serviço de alojamento.

@@ -60,7 +60,7 @@ describe('Your Send: accounts of just this browser', () => {
         const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
         await page.click('#how-long summary'); await page.focus('input[name=ends][value=never]'); await page.keyboard.press('ArrowDown'); assert.equal(await page.isChecked('input[name=ends][value=day]'), true)
         await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'start', 'Start stands above how long it stays'); await page.keyboard.press('Enter')
-        await says(page, '#line', /^In this browser, until \d+ \w+ 2026, \d\d:\d\d\./); assert.equal(await page.locator('#bring').count(), 0, 'a day account takes nothing in')
+        await says(page, '#line', /^In this browser, until \d+ \w+ 20\d\d, \d\d:\d\d\./); assert.equal(await page.locator('#bring').count(), 0, 'a day account takes nothing in')
         const [a] = await accounts(page)
         await page.evaluate(([id, e]) => { localStorage.setItem(`send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, JSON.stringify({ version: 1, entries: [e] })); const l = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); l[0].until = new Date(Date.now() - 1000).toISOString(); localStorage.setItem('send.sgit.ai.accts', JSON.stringify(l)) }, [a.id, entry('mine', 'made-in-the-day.txt')])
         await page.close(); const next = await v.context.newPage(); await go(next, '/sent/'); await says(next, '#sent', /from-before\.txt/)
@@ -140,6 +140,36 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture 
     await named('Maren Harbour'); const one = await card(); assert.ok(one.alt.includes(': Maren Harbour.'), one.alt); assert.match(one.name, /^public-key-of-maren-harbour-[0-9a-f]{16}\.png$/)
     const long = 'Bartholomew Quillfeather Ashdown Pembury'; assert.equal(long.length, 40)
     await go(page, `${lang}/login/`); await page.click('#sign-out'); await named(long); const two = await card(); assert.ok(two.alt.includes(`: ${long}.`), 'a name of 40 letters fits'); assert.match(two.name, /^public-key-of-bartholomew-quillfeather-ashdown-pembury-[0-9a-f]{16}\.png$/)
+    clean(v); await v.context.close()
+})
+
+/** Security's words beside the warning on Keys, for a key in a persona (cl-1.security.semgrep, Issues__Send #291, way (b) of #988 problem 2). */
+const KEEP = ['To keep this key when the browser is cleared, save this persona as a file:', 'Take it with you →', '. That file holds your private keys and is not encrypted, so keep it like a password, and never send it to anyone.']
+for (const lang of ['', '/pt']) for (const [width, height] of [[390, 844], [1366, 768]]) test(`${lang || 'English'}, ${width} px: beside the warning on Keys, a key in a persona has a link to "Take it with you" that saves nothing by itself and opens the user area there; a key outside one keeps its own words (#291)`, async () => {
+    const v = await visitor({ viewport: { width, height } }), { page } = v, words = lang ? KEEP.map(w => pt(w)) : KEEP, saved = []          // a laptop too: there the button was below the fold (#1031)
+    page.on('download', d => saved.push(d.suggestedFilename()))
+    await M.keyFromBackup(page, undefined, `${lang}/keys/`); await page.waitForSelector('#public-picture', { timeout: WAIT })
+    assert.equal(await page.locator('#keep-as-file').count(), 0, 'a key outside a persona: no link to a persona file')
+    await go(page, `${lang}/login/`); await page.waitForSelector('#start, #back-new', { timeout: WAIT }); if (await page.locator('#back-new').count()) { await page.click('#back-new'); await page.click('#keep-it') } else await page.click('#start')
+    await page.waitForSelector('#mine', { timeout: WAIT }); await go(page, `${lang}/keys/`); await page.waitForSelector('#keep-as-file', { state: 'visible', timeout: WAIT })
+    assert.equal((await page.innerText('#keep-as-file')).replace(/\s+/g, ' '), `${words[0]} ${words[1]}${words[2]}`.replace(/\s+/g, ' '), 'security\'s words, whole')
+    assert.equal(await page.innerText('#to-take'), words[1]); assert.equal(await page.getAttribute('#to-take', 'href'), `${lang}/login/`, 'no # in it (hashes.json)')
+    assert.ok(await page.evaluate(() => { const w = document.querySelector('#keep-as-file').previousElementSibling; return !!w && /7/.test(w.textContent) }), 'right after the warning about clearing the browser')
+    await page.click('#to-take'); await page.waitForSelector('#take-file', { timeout: WAIT }); await page.waitForFunction(() => document.activeElement?.id === 'h-where', null, { timeout: WAIT })
+    assert.equal(new URL(page.url()).pathname, `${lang}/login/`); assert.ok(await page.locator('#take-file').isVisible())
+    assert.ok(await page.evaluate(() => { const r = document.querySelector('#take-file').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), '"Take it with you" is in sight')
+    assert.ok(await page.evaluate(() => document.querySelector('#h-where').getBoundingClientRect().top >= parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - 2), 'its heading below the top bar')
+    assert.deepEqual(saved, [], 'the link saves nothing by itself'); assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note is taken')
+    await page.reload(); await page.waitForSelector('#take-file', { timeout: WAIT }); await page.waitForTimeout(300); assert.notEqual(await page.evaluate(() => document.activeElement?.id), 'h-where', 'once only: loaded again, the area starts at its top')
+    clean(v); await v.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 1366 x 768: a first key made on Keys, then the link to "Take it with you": the button is in sight, under the top bar (#1031)`, async () => {
+    const v = await visitor({ viewport: { width: 1366, height: 768 } }), { page } = v          // the way of the visitor of #1031: nothing before, the key made on Keys, which starts the persona
+    await go(page, `${lang}/keys/`); await page.click('#make-key', { timeout: WAIT }); await page.click('#to-take', { timeout: WAIT }); await page.waitForSelector('#take-file', { timeout: WAIT })
+    await page.waitForFunction(() => document.activeElement?.id === 'h-where', null, { timeout: WAIT }); await page.waitForTimeout(500)
+    const at = await page.evaluate(() => ({ head: document.querySelector('#h-where').getBoundingClientRect().top, pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), take: document.querySelector('#take-file').getBoundingClientRect(), high: innerHeight }))
+    assert.ok(at.take.top >= 0 && at.take.bottom <= at.high, `"Take it with you" is in sight: ${JSON.stringify(at)}`); assert.ok(at.head >= at.pad - 2, 'its heading below the top bar')
     clean(v); await v.context.close()
 })
 

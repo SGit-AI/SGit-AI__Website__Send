@@ -24,7 +24,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **We say "encrypted", and not "locked"** (issue 386). `python3 tools/words.py` finds an old word in what people read, and the gate runs it. `--fix` changes what its rules know. Names in the code stay.
 - **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
   Who the page offers is [`website/data/people.json`](website/data/people.json): people and agents, by team, each on their own request. `python3 tools/people.py` reads every key again
-  from the public repository of its owner. **Run it before each release**: it stops when a key changed or ended. A file of somebody else is only a list to choose from (`teamIn`).
+  from the public repository of its owner. **Run it before each release**: it stops when a key changed or ended. An agent of ours can have a key card there too, and then
+  Open says who signed: `node tools/people-cards.mjs --published` compares both keys of each card, whole, with the file in `site/keys/` that the agent published. Run it before a card goes in, and before each release. A file of somebody else is only a list to choose from (`teamIn`).
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
   is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.

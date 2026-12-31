@@ -467,7 +467,10 @@ class Gate:
             text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); url = '/' + rel.as_posix().removesuffix('index.html'); code = next((x for x in lang.languages() if url.startswith(f'/{x}/')), ''); want = wanted(url[len(code) + 1:] if code else url, code)
             if code: want = {k: lang.in_words(code, url[len(code) + 1:], v) if k.endswith(':alt') else v for k, v in want.items()}
             got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
-            if (url[len(code) + 1:] if code else url).startswith('/use-cases/'):
+            original = url[len(code) + 1:] if code else url
+            if original.startswith('/answers/') and (original not in owners or code and not any(original in q['pages'] and code in q.get('local', {}) for q in c.get('previews', []))):
+                self.fail(f'{rel}: expected a dedicated answer preview for this language')
+            if original.startswith(('/use-cases/', '/answers/')):
                 self.case_preview(rel, text, c['host'] + url)
             title = re.search(r'<title>(.*?)</title>', text, re.S)
             if title:

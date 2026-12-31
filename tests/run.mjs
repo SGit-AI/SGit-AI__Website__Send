@@ -7,6 +7,7 @@
  *   node tests/run.mjs --at-once 2           several at the same time. A busy machine gives time-outs that are no faults
  *   node tests/run.mjs google --in usual,/path/to/chrome     each part once in each of these browsers. `usual` is the one that the tests take by themselves. Two versions can differ: 153 remembers for ever that an
  *                                            import() failed, and 158 asks again. The first line of a run says the version, and when it is not the one of GitHub (`chromium` in parts.json)
+ *   node tests/run.mjs --go-on --later 30    the same tests, thirty days from now: a date that somebody wrote into a test or into a stored file shows itself before its day (later.cjs). Needs `faketime`, for Python
  *   node tests/run.mjs --group 3/10          what machine 3 of 10 runs: ci.yml. Every part is in exactly one group
  *   node tests/run.mjs --list                only says what would run;  --pip  says what it needs from Python
  *   node tests/run.mjs --install <folder>    puts there what each part needs from Python, apart for each set; run again with TOOLS=<folder>. A part then finds
@@ -15,7 +16,8 @@
  * SEND_API and AXE as in browser.mjs. A part that skips, that ran no test, or that takes five times as long as it does at GitHub (never under three minutes), is a failure. So is a list that is not complete: it is checked first, each time. */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 const HERE = import.meta.dirname, end = why => { console.error(`::error::${why}`); process.exit(1) }
@@ -32,6 +34,21 @@ function install(parts, top) {
         writeFileSync(path.join(at, 'installed'), pip.join('\n'))
         console.log(`${pip.join(' ')}  for  ${parts.filter(p => toolsOf(p, top) === at).map(name).join('; ')}`)
     }
+}
+
+/** --later <days>. A test starts programs with nothing but a PATH, so `node` and `python3` stand at its front, and each gives its program the later date. Python has it from faketime. Node does not, and hands no faketime on:
+ *  with a false clock below it the browser never comes to rest, and what node starts would be later twice. */
+const quoted = s => `'${s.replaceAll("'", "'\\''")}'`, places = new Map()
+function later(days, env) {
+    if (!days) return env
+    const where = env.PATH ?? ''; if (!places.has(where)) {
+        const at = mkdtempSync(path.join(tmpdir(), 'later-')), find = n => spawnSync('sh', ['-c', `command -v ${n}`], { encoding: 'utf8', env }).stdout.trim(), python = find('python3'), faketime = find('faketime')
+        if (!faketime) end('--later needs faketime, for the Python programs: apt-get install faketime')
+        const put = (n, lines) => { writeFileSync(path.join(at, n), `#!/bin/sh\n${lines}\n`); chmodSync(path.join(at, n), 0o755) }
+        put('node', `unset LD_PRELOAD FAKETIME\nexport LATER=${days}\nexec ${quoted(process.execPath)} --require ${quoted(path.join(HERE, 'later.cjs'))} "$@"`)
+        put('python3', `export NO_FAKE_STAT=1\nexec ${quoted(faketime)} -m -f +${days}d ${quoted(python)} "$@"`); places.set(where, at)
+    }
+    return { ...env, LATER: String(days), NODE_OPTIONS: `${env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(path.join(HERE, 'later.cjs'))}`.trim(), PATH: `${places.get(where)}${path.delimiter}${where}` }
 }
 
 /** The page that a part runs on, for a part that the list has for more than one page. */
@@ -74,6 +91,7 @@ function chosen(args) {
         else if (a === '--where') { o.where = args[++i]; if (!o.where?.startsWith('/')) end('--where needs a page like /secret/') }
         else if (a === '--install') { o.install = args[++i]; if (!o.install || o.install.startsWith('-')) end('--install needs a folder') }
         else if (a === '--in') { o.in = (args[++i] ?? '').split(',').filter(Boolean); if (!o.in.length || o.in.some(b => b !== 'usual' && !existsSync(b))) end('--in needs browsers with a comma between them: usual, or the path of one') }
+        else if (a === '--later') { o.later = Number(args[++i]); if (!(Number.isInteger(o.later) && o.later > 0)) end('--later needs a number of days') }
         else if (a === '--at-once') { o.atOnce = Number(args[++i]); if (!(o.atOnce >= 1)) end('--at-once needs a number') }
         else if (a === '--group') { const m = /^(\d+)\/(\d+)$/.exec(args[++i] ?? ''); if (!m || +m[1] < 1 || +m[1] > +m[2]) end('--group needs a number like 3/10'); o.parts = groups(+m[2])[m[1] - 1] }
         else if (a.startsWith('-')) end(`${a} is not known`)
@@ -92,7 +110,7 @@ function versionOf(browser) {
 }
 function run(p) {
     return new Promise(ok => {
-        const began = Date.now(), env = { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '', ...p.browser && p.browser !== 'usual' && { ONLY_CHROMIUM: p.browser } }; let out = ''
+        const began = Date.now(), env = later(days, { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '', ...p.browser && p.browser !== 'usual' && { ONLY_CHROMIUM: p.browser } }); let out = ''
         const child = spawn(process.execPath, ['--test', '--test-reporter=tap', path.join('tests', `test_${p.file}.mjs`)], { cwd: path.join(HERE, '..'), env, detached: true })
         const stop = () => { try { process.kill(-child.pid, 'SIGKILL') } catch { /* it has ended */ } }, limit = Math.max(180, 5 * p.seconds), clock = setTimeout(() => { late = true; stop() }, limit * 1000); let late = false
         running.add(stop); child.stdout.on('data', d => { out += d }); child.stderr.on('data', d => { out += d })
@@ -100,13 +118,13 @@ function run(p) {
             clearTimeout(clock); running.delete(stop)
             const count = w => Number(out.match(new RegExp(`^# ${w} (\\d+)`, 'm'))?.[1] ?? 0), skip = out.match(/^(?:# )?SKIP.*/m)?.[0]
             const why = late ? `it was stopped after ${limit} seconds, and ${p.seconds} are usual: something hangs` : skip ? `it skipped: ${skip}` : code !== 0 ? (out.match(/^ *not ok \d+ - .*/m)?.[0].trim() ?? `it ended with ${code}`) : count('pass') < 1 ? 'no test ran' : ''
-            ok({ name: `${name(p)}${p.version ? `, Chromium ${p.version}` : ''}`, again: `${again(p)}${p.browser ? ` --in ${p.browser}` : ''}`, why, out, pass: count('pass'), seconds: Math.round((Date.now() - began) / 1000) })
+            ok({ name: `${name(p)}${p.version ? `, Chromium ${p.version}` : ''}`, again: `${again(p)}${p.browser ? ` --in ${p.browser}` : ''}${days ? ` --later ${days}` : ''}`, why, out, pass: count('pass'), seconds: Math.round((Date.now() - began) / 1000) })
         })
     })
 }
 
 complete()
-let { parts, list, pip, goOn, atOnce, install: folder, in: browsers } = chosen(process.argv.slice(2))
+let { parts, list, pip, goOn, atOnce, install: folder, in: browsers, later: days } = chosen(process.argv.slice(2))
 if (pip) console.log([...new Set(parts.flatMap(p => p.pip ?? []))].join(' '))
 else if (folder) install(parts, folder)
 else if (list) for (const p of parts) console.log(name(p))
@@ -117,6 +135,7 @@ async function runAll() {
     const versions = (browsers ?? ['usual']).map(b => [b, versionOf(b)]); for (const [b, v] of versions) console.log(!v ? `No Chromium was found${b === 'usual' ? '' : ` at ${b}`}` : `Chromium ${v}${v === AT_GITHUB ? ', as at GitHub' : `, and GitHub tests with ${AT_GITHUB}: a test can end in another way there`}`)
     if (process.env.GITHUB_ACTIONS && versions[0][1] && versions[0][1] !== AT_GITHUB) console.log(`::warning::GitHub tests with Chromium ${versions[0][1]} now: write it at "chromium" in tests/parts.json`)
     if (browsers) { if (versions.some(([, v]) => !v)) end('one of the browsers of --in does not start'); parts = parts.flatMap(p => versions.map(([browser, version]) => ({ ...p, browser, version }))) }
+    if (days) console.log(`For the tests it is ${new Date(Date.now() + days * 86400000).toUTCString()}`)
     const todo = [...parts], done = []; let stopped = false
     for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { for (const stop of running) stop(); process.exit(1) })
     await Promise.all(Array.from({ length: atOnce }, async (_, lane) => {

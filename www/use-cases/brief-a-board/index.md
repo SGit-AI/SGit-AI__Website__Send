@@ -2,13 +2,13 @@
 
 > You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Brief a board, and nobody else
 
-You are the new head of security. Four people have to decide, and each wants to hear it in another way. Play it in five short levels.
+You are the new head of security. Four people have to decide, and each wants to hear it in another way. Start at any of the five levels. Changing language restarts the game.
 
 Free. No account. The people are invented, and the encryption is real.
 
@@ -43,7 +43,7 @@ Everybody in the room can see it. Only the two people whose keys it was made for
 Can I do this with my own board?
 The parts are there: you swap cards, and then you send letters, or a secret for one person. Each picture opens for one person, so four people get four pictures. Send is a beta, so begin with something small.
 Is the encryption real?
-Yes. Your browser makes six RSA keys of 4096 bits when you press Start. In the third level the wrong person tries to open a picture with their key, and it does not open.
+Yes. Your browser makes six RSA keys of 4096 bits when you first start the game or choose a level. In the third level the wrong person tries to open a picture with their key, and it does not open.
 Why are there two cards that say Tom?
 Anybody can write a name on a card. Only a number that you compare with the real person, on a call, shows whose card it is.
 Can I play it on a phone, or with the keyboard?

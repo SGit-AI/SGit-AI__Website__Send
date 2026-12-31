@@ -18,6 +18,9 @@ export async function contactsIn(name) { const d = name && await db(name); if (!
 /** How many keys of its own a store holds, without reading them: a count, so that no private part comes into the page for it (security, 30 Dec). */
 export async function keysCount(name) { const d = name && await db(name); if (!d) return 0; try { return d.objectStoreNames.contains('mine') ? await ask(d.transaction('mine').objectStore('mine').count()) : 0 } finally { d.close() } }
 
+/** Whether a store holds the private key of this fingerprint: counted too, and not read. */
+export async function holdsKey(name, print) { const d = name && await db(name); if (!d) return false; try { return d.objectStoreNames.contains('mine') && await ask(d.transaction('mine').objectStore('mine').count(print)) > 0 } finally { d.close() } }
+
 /** Whether the old store holds anything: two counts, and nothing of what is in it. A page such as /keys/ makes the store by a look, so that it is there says nothing about somebody. One that does not open here counts as full: never tell
  *  somebody with keys that there is nothing. */
 export async function oldIsFull() {
