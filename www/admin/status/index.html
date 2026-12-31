@@ -2,8 +2,8 @@
 <html lang="en-GB" class="product">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-zNsmeih7eZcVqqR4J4luLnMrqy8gSXITpm3PHF0+QLg=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/ https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; frame-src https://send.sgit.ai/feedback/; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
-<script type="importmap">{"imports":{"/assets/":"/r/6b3e17a656/assets/"}}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7H8oDS8XrRCnoWagfoZyRw9ItG/aVXvL3aFoDfKrwxc=' 'sha256-CujfzsDmqTSU/Ykqo/CQPDMuPM93tBdt9/EuiH8HGRo='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/ https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; frame-src https://send.sgit.ai/feedback/; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"imports":{"/assets/":"/r/4eb58203d3/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Status, send.sgit.ai</title>
 <meta name="description" content="Who works on what for Send.">
@@ -115,7 +115,7 @@
 (function () {
     'use strict'
     var READS = { tab: 'send.sgit.ai.acct.tab', chosen: 'send.sgit.ai.acct.chosen', out: 'send.sgit.ai.acct.out', here: 'send.sgit.ai.acct.here', look: 'send.sgit.ai.acct.{id}/look' }
-    var COLOURS = ['teal', 'amber', 'violet', 'blue', 'rose', 'green', 'slate'], MODES = ['day', 'night']
+    var COLOURS = ['teal', 'amber', 'violet', 'blue', 'rose', 'green', 'slate'], MODES = ['day', 'night'], LANGS = ['en', 'pt']
     function get(store, key) { try { var v = store.getItem(key); return typeof v === 'string' ? v : null } catch (e) { return null } }
     function json(text) { try { return JSON.parse(text) } catch (e) { return null } }
     function fine(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null }
@@ -130,12 +130,13 @@
         var who; try { who = which() } catch (e) { return null }
         var l = who && json(get(who.store, READS.look.replace('{id}', who.id)))
         if (!l || typeof l !== 'object' || COLOURS.indexOf(l.colour) < 0) return null
-        return { colour: l.colour, mode: MODES.indexOf(l.mode) >= 0 ? l.mode : '', letters: short(l.letters) }
+        return { colour: l.colour, mode: MODES.indexOf(l.mode) >= 0 ? l.mode : '', lang: LANGS.indexOf(l.lang) >= 0 ? l.lang : '', letters: short(l.letters) }
     }
     var root = document.documentElement, now = null, mine = false          // mine: the mode on the page is the persona's, not the browser's
     function back() { mine = false; var t = window.SGTheme && window.SGTheme.browser(); if (MODES.indexOf(t) >= 0) root.setAttribute('data-theme', t) }
     function wear() {
         now = look()
+        if (now && now.lang) root.setAttribute('data-persona-lang', now.lang); else root.removeAttribute('data-persona-lang')          // lang-first.js, lang.js and secret/start.mjs take it
         if (!now) { root.removeAttribute('data-persona'); if (mine) back(); return }
         root.setAttribute('data-persona', now.colour); if (now.mode) { root.setAttribute('data-theme', now.mode); mine = true } else if (mine) back()
     }
@@ -153,17 +154,17 @@
 ;
 </script>
 
-<link rel="stylesheet" href="/r/6b3e17a656/assets/themes.css">
-<link rel="stylesheet" href="/r/6b3e17a656/assets/site.css">
-<link rel="stylesheet" href="/r/6b3e17a656/assets/product.css">
-<script src="/r/6b3e17a656/assets/nav.js" defer></script>
-<script src="/r/6b3e17a656/assets/obs/config.js" defer></script>
-<script src="/r/6b3e17a656/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/4eb58203d3/assets/themes.css">
+<link rel="stylesheet" href="/r/4eb58203d3/assets/site.css">
+<link rel="stylesheet" href="/r/4eb58203d3/assets/product.css">
+<script src="/r/4eb58203d3/assets/nav.js" defer></script>
+<script src="/r/4eb58203d3/assets/obs/config.js" defer></script>
+<script src="/r/4eb58203d3/assets/obs/sg-obs.js" defer></script>
 
-<link rel="stylesheet" href="/r/6b3e17a656/assets/admin.css">
-<script src="/r/6b3e17a656/assets/admin-menu.js" defer></script>
+<link rel="stylesheet" href="/r/4eb58203d3/assets/admin.css">
+<script src="/r/4eb58203d3/assets/admin-menu.js" defer></script>
 
-<link rel="modulepreload" href="/r/6b3e17a656/assets/app/admin.js">
+<link rel="modulepreload" href="/r/4eb58203d3/assets/app/admin.js">
 </head>
 <body data-page="/admin/status/">
 <a class="sg-skip" href="#main">Skip to the page</a>
@@ -189,7 +190,7 @@
 <div id="data" data-page="status"><p class="a-load">Reading the list.</p></div>
 <noscript><p>This page reads its data with JavaScript.</p></noscript>
 </div>
-<script type="module" src="/r/6b3e17a656/assets/app/admin.js"></script>
+<script type="module" src="/r/4eb58203d3/assets/app/admin.js"></script>
 
 </main>
 </div>

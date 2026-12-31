@@ -12,13 +12,13 @@ import { h } from './ui.js'
 import { icon } from './icons.mjs'
 
 export const COLOURS = { teal: 'Teal', amber: 'Amber', violet: 'Violet', blue: 'Blue', rose: 'Rose', green: 'Green', slate: 'Slate' }
-export const MODES = { day: 'Light', night: 'Dark' }, BANDS = { hills: 'Hills', stars: 'Stars', plain: 'Plain' }
+export const MODES = { day: 'Light', night: 'Dark' }, BANDS = { hills: 'Hills', stars: 'Stars', plain: 'Plain' }, LANGS = { en: 'English', pt: 'Portuguese' }
 const has = (set, key) => typeof key === 'string' && Object.hasOwn(set, key)
 
 const parts = text => globalThis.Intl?.Segmenter ? [...new Intl.Segmenter().segment(text)].map(s => s.segment) : [...text]
 const two = text => typeof text === 'string' ? parts(text.replace(/[\s\p{Cc}\p{Cf}]+/gu, '')).slice(0, 2).join('').slice(0, 16) : ''
-/** A look as it may be used: what is not on our lists becomes the usual one. It can come from a file that somebody else made. */
-export const tidyLook = look => ({ colour: has(COLOURS, look?.colour) ? look.colour : 'teal', mode: has(MODES, look?.mode) ? look.mode : '', band: has(BANDS, look?.band) ? look.band : 'hills', tab: two(look?.tab) })
+/** A look as it may be used: what is not on our lists becomes the usual one. It can come from a file that somebody else made. lang (#74) is there only when it was chosen: without it the persona has the language of the browser. */
+export const tidyLook = look => ({ colour: has(COLOURS, look?.colour) ? look.colour : 'teal', mode: has(MODES, look?.mode) ? look.mode : '', band: has(BANDS, look?.band) ? look.band : 'hills', tab: two(look?.tab), ...has(LANGS, look?.lang) && { lang: look.lang } })
 export function letters(name) {
     const first = word => parts(word)[0].toUpperCase()
     return String(name ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(first).join('') || '?'
@@ -51,6 +51,7 @@ export function openLook({ persona, change }) {
         group('Colour', 'colour', COLOURS, colour => mark({ name: persona.name, look: { colour } })), group('Light or dark', 'mode', MODES), group('Picture on the band', 'band', BANDS),
         h('div', { class: 'persona-letters' }, h('label', { for: 'persona-letters' }, 'Letters on the icon of the tab'), h('input', { id: 'persona-letters', type: 'text', value: look.tab, maxlength: '16', autocomplete: 'off', 'aria-describedby': 'persona-letters-says', oninput: e => { look = { ...look, tab: two(e.target.value) }; change({ ...look }) } }),
             h('p', { class: 'persona-note', id: 'persona-letters-says' }, 'One or two, if you want some. Empty: only the colour. Whoever looks at the tabs or the history of this browser can see them.')),
+        h('p', { class: 'persona-note', id: 'persona-lang-says' }, 'The language that you choose at the top of a page stays with this persona too.'),
         h('p', { class: 'persona-note' }, 'Only you see this. It is never on a card or a letter, so nobody can tell from it that two personas are the same person.')))
     return show(box)
 }

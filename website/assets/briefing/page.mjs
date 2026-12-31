@@ -7,7 +7,7 @@ import { TAKE, HERE, REPLY } from './words.mjs'
 import { LINK } from './links.mjs'
 
 // In the language of the browser or of the page around it, as in ../secret/start.mjs
-let lang = /[?&]lang=(\w\w)\b/.exec(location.search)?.[1]
+let lang = /[?&]lang=(\w\w)\b/.exec(location.search)?.[1] ?? document.documentElement.dataset.personaLang
 try { lang ??= localStorage['send.sgit.ai.lang'] } catch { /* no storage */ }
 lang = (lang || navigator.language).slice(0, 2)
 if (/^\w\w$/.test(lang) && document.querySelector(`[data-lang][lang="${lang}"]`)) import(`/assets/lang/${lang}/${document.body.dataset.page.slice(1, -1)}.mjs`).catch(() => {})

@@ -821,6 +821,13 @@
           "evidence": "`website/assets/app/persona-switch.mjs`, `tests/test_switch.mjs`, `tests/test_persona.mjs` (Issues__Send #665)"
         },
         {
+          "feature": "The language of a persona, since v0.2.75: the one that the person presses at the top of a page stays with the persona of that tab, in this browser, in its file and in its copy in Google Drive. Two tabs can have two languages. With no persona, or with none chosen, it is the language of the browser",
+          "status": "trial",
+          "since": "v0.2.75",
+          "counted": "no: it is a choice of the persona, kept with it, and no server hears of it",
+          "evidence": "`website/assets/app/persona-lang.mjs`, `tests/test_paint.mjs`, `tests/test_identity_file.mjs`, `tests/test_google.mjs` in Chromium; not tried in Safari or on two real devices (Issues__Send #74)"
+        },
+        {
           "feature": "Swap keys in one window, since v0.2.41: choose, paste or drop, with the name on each key",
           "status": "trial",
           "since": "v0.2.41",

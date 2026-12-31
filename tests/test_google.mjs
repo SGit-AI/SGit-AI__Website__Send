@@ -261,6 +261,22 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         })
         assert.deepEqual(got, { first: ['three', 'two'], ahead: true, more: [true, false], second: ['three', 'two'], after: false, drive: ['three', 'two'], people: [['Made-up Maren'], ['Made-up Maren']] }); assert.deepEqual(v.faults, []); await v.context.close()
     })
+    test('in step: the language of a persona goes to Drive and comes from it; a look that an older page wrote there, with no language, takes none away; one that is not ours is not taken (#74)', async () => {
+        const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }, v = await visitor(on, { accept: true }), { page } = v
+        await page.goto(origin + '/login/drive/'); await (await popup(v, '#start-drive')).click('#yes'); await areaOf(page); await page.goto(origin + '/login/drive/'); await page.waitForSelector('#drive-sync')
+        const got = await page.evaluate(async () => {
+            const at = document.querySelector('script[src*="login-drive"]').src, mod = n => import(new URL(n, at).href), [S, A, G, L] = await Promise.all(['drive-step.mjs', 'accounts.mjs', 'google.js', 'persona-lang.mjs'].map(mod)); await G.ready
+            const a = A.current(), t = await S.tools(G), id = a.drive.fileId, here = () => A.current().look, paint = () => JSON.parse(a.storage.getItem(A.LOOK)).lang ?? null, file = async () => { const { text, revision } = await t.google.readIdentity(id); return { json: JSON.parse(text.slice(text.indexOf('\n{') + 1)), revision } }
+            /** What another device writes there: its look. */
+            const other = async change => { const { json, revision } = await file(); json.identity.look = change(json.identity.look); await t.google.writeIdentity(id, await t.F.asText(json), revision) }
+            const out = {}; await S.step(t, a); out.none = [(await file()).json.identity.look.lang ?? null, paint()]
+            L.keep('pt'); await S.step(t, a); out.gone = [(await file()).json.identity.look.lang, paint()]
+            await other(l => ({ ...l, lang: 'en' })); await S.step(t, a); out.came = [here().lang, paint()]
+            await other(({ lang, ...l }) => ({ ...l, colour: 'rose' })); await S.step(t, a); out.older = [here().lang, paint(), here().colour]
+            await other(l => ({ ...l, lang: '../x', colour: 'slate' })); await S.step(t, a); out.strange = [here().lang, paint(), here().colour]; return out
+        })
+        assert.deepEqual(got, { none: [null, null], gone: ['pt', 'pt'], came: ['en', 'en'], older: ['en', 'en', 'rose'], strange: ['en', 'en', 'slate'] }); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('switched off again: no card, button, section or risk of it is left on /login/ and /login/drive/, nothing asks Google, and who has a file in Drive is told where it is', async () => {
         const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }, a = await visitor(on, { accept: true }), { page } = a
         await page.goto(origin + '/login/drive/'); const p = await popup(a, '#start-drive'); await p.click('#yes'); await areaOf(page); const [file] = g.files.values(), asked = g.log.length
