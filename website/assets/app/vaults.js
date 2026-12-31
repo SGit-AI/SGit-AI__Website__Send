@@ -3,6 +3,7 @@
  * one that may be shared. Publishing uses compare-and-swap, so two devices never overwrite each other. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, h, bytesLabel, saveAs, button, copyButton, row, status, failed, qrOf } from './ui.js'
+import { vaultRows } from './vault-list.mjs'
 import { tooLarge, writeAll } from './size.js'
 
 const muted = (...text) => h('span', { class: 'muted' }, ...text)
@@ -17,8 +18,15 @@ render()
 function entries() { return cfg.ring.list().filter(e => e.kind === send.KEYRING_KINDS.VAULT_KEY || e.kind === send.KEYRING_KINDS.READ_KEY) }
 
 function render() {
-    const es = entries()
-    el.list.replaceChildren(...(es.length ? es.map(e => h('li', {}, h('strong', {}, e.label), ' ', muted(`${e.kind === send.KEYRING_KINDS.VAULT_KEY ? 'vault key' : 'read key'} · ${e.vaultId || ''}`), ' ', button('Open', () => open(e))))
+    const kinds = send.KEYRING_KINDS, rows = vaultRows(entries(), kinds)
+    const choice = (e, name) => {
+        const edit = e.kind === kinds.VAULT_KEY
+        return button(edit ? 'Open to read and write' : 'Open to read only', () => open(e), 'secondary',
+            { 'aria-label': edit ? `Open to read and write: ${name}` : `Open to read only: ${name}` })
+    }
+    el.list.replaceChildren(...(rows.length ? rows.map(([e, reader]) => h('li', {},
+        h('strong', { translate: 'no' }, e.label), ' ', muted(e.vaultId || ''),
+        row(choice(e, e.label), reader ? choice(reader, e.label) : null)))
         : [h('li', { class: 'muted' }, 'No vaults on this device yet. Create one below, or ', h('a', { href: '/open/' }, 'open a read key'), ' and keep it.')]))
 }
 
