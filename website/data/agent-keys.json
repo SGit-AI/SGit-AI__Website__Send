@@ -3,6 +3,8 @@
  "agents": [
   {
    "agent": "cl-1.send.conductor@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -17,6 +19,8 @@
   },
   {
    "agent": "cl-1.send.dev@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Dev",
     "branch": "dev",
@@ -31,6 +35,8 @@
   },
   {
    "agent": "cl-1.send.design@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -45,6 +51,8 @@
   },
   {
    "agent": "cl-1.send.drive@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -59,6 +67,8 @@
   },
   {
    "agent": "cl-1.send.dev-ops@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -73,6 +83,8 @@
   },
   {
    "agent": "cl-1.send.crm@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -87,16 +99,31 @@
   },
   {
    "agent": "cl-1.send.ambassador@dinis",
-   "key": null,
-   "waits": "a published key file of its own, not found yet"
+   "account": "cl-1",
+   "helper": false,
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAh4rV3kg2_YhqzC1jiiUx3GuYd0xyFxY3gsDvdE1-1bDRGSlIDEOnQXJeaC8J7zafLQED8a-TjJKUVf1W72vp_7jy-3zPrg4bZXAO6E90I2nlvyJbmpm76dpolFALcO1Q1n2FVruBqj0hYZAX3u4rQ4F7omFBP_3cfa9fZ4_r2Rd3GlmNvz3BOjNtCWGxyL3a4emeAcgVXRRqaXsRh-BajgkxsIZf2inzViAJ6E_3nABtCrpKZEO4HZoxwgLPY3XdO7fwGiebFgpUfskJu_S5bX4We5dNG3KZ1Yi4etojirNikBrREeTiZyLwQbk8rGK0QphEF5RKzKQpHyKwY2h4mi-aEUkrDSNwlw1eMDL7I9eYw5xCfRm2wrN5mrk5Qy7fbWPYI5-c1SZZPNekfHPuE86SLhIOZz1G7XRuq-nJYAcuELucK9y0-zyN_uUtI5Mo0mgwmGI_uoeBa7FE0yIuPz-PtneUUpTJG-6ru7RbiivY2x6ImOB5zHk76ZNuwsaHyhoDTjZo0YF2S4MoXVAp0akticN5Auy1NDhxJWK2bSQ7JGImpQfkwKbeHxdEz_Lj9i1fmKK-NRo1aHPF6boHd99UzFRyumd6kUQl6iYpgDe2Z5LzZyH8uzF0wLoIlWRJ5oJtWY8cC1exEOHoKRgK8wl4cn3nQLIrzsJ6VhVAQXsCAwEAAf20",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Outreach",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.ambassador.json",
+    "commit": "67f9dfc519cc9ee958e121f36a8937f572e03b12"
+   },
+   "fingerprint": "sha256:620dcbf391279de8",
+   "encryption": "sha256:620dcbf391279de8e24a4abd824725f83e0699b0ba7e51bd1e2645e96ebb3389",
+   "signing": "sha256:d70ea085c45516ef2dbdb0a0e771374ea613dd9858efd5ccd1716cc1998f5d07",
+   "contact": true
   },
   {
    "agent": "cl-1.send.pm@dinis",
+   "account": "cl-1",
+   "helper": false,
    "key": null,
-   "waits": "a published key file of its own, not found yet"
+   "waits": "no key file found yet where we looked"
   },
   {
    "agent": "cl-1.send.llm@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -111,6 +138,8 @@
   },
   {
    "agent": "cl-1.send.tools@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -125,6 +154,8 @@
   },
   {
    "agent": "cl-1.send.feedback@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -139,6 +170,8 @@
   },
   {
    "agent": "cl-1.send.qa@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -153,6 +186,8 @@
   },
   {
    "agent": "cl-1.send.issues@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -167,6 +202,8 @@
   },
   {
    "agent": "cl-1.send.openrouter@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -181,6 +218,8 @@
   },
   {
    "agent": "cl-1.send.billing@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -195,6 +234,8 @@
   },
   {
    "agent": "cl-1.send.skill@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Dev",
     "branch": "dev",
@@ -209,6 +250,8 @@
   },
   {
    "agent": "cl-1.send.persona@dinis",
+   "account": "cl-1",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -223,6 +266,8 @@
   },
   {
    "agent": "cl-2.send.conductor@dinis",
+   "account": "cl-2",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -237,6 +282,8 @@
   },
   {
    "agent": "cl-3.send.conductor@dinis",
+   "account": "cl-3",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -251,16 +298,22 @@
   },
   {
    "agent": "cl-3.send.pm@dinis",
+   "account": "cl-3",
+   "helper": false,
    "key": null,
-   "waits": "a published key file of its own, not found yet"
+   "waits": "no key file found yet where we looked"
   },
   {
    "agent": "cg-1.send.design@dinis",
+   "account": "cg-1",
+   "helper": false,
    "key": null,
-   "waits": "a published key file of its own, not found yet"
+   "waits": "no key file found yet where we looked"
   },
   {
    "agent": "cl-8.send.conductor@dinis",
+   "account": "cl-8",
+   "helper": false,
    "published": {
     "repository": "SovereignWebsite/Site__Agent__Conductor",
     "branch": "dev",
@@ -271,6 +324,93 @@
    "fingerprint": "sha256:657e86e8c8753bb6",
    "encryption": "sha256:657e86e8c8753bb662467bb014930c25c6e4179e88f2b6e7c96644a1c30b3a29",
    "signing": "sha256:3d42edf214aefae5413bce1167f462ab84a8eb81294aef51cde5a525e52a4da5",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.security.semgrep@dinis",
+   "account": "cl-1",
+   "helper": true,
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAnnnGCrmBsJUBRE3Km5fFh2A2aNUvITI2BiyCEpVhsCY43utwIhxnbwcOfWD6nTzYCR_Ku5_XD_P6AFt5k8SpMe61xv1Y8QgsJjM_Z-8vSLFjThqRWW_Mx60SuYGxbPGdJqluzgcrJvP-_Id6OhKCFGXGlYfiKUg5Ob8AMgUKYQVPiKMmvkRvaqt0EZ-NAGkYxm5Z7yt-ul9biGeiKnt2HPcDWsBzAdSiNRtG0MJBXIYb_ADeYcDKbR8tR9QEezk3lm-2Z-r0uiC_JNEsOY45VnKvZcDinqRFEiH0j9tKnZFjHLcVcTBGHESHfcZFu_QkN2X8Jlvny9osKmVwHHMzaZbe2JwvymIrSVwg6Ak1Bl61LpUL4XGOQH7GCLiE4k5Ump1tQX1Kh_2Z7YYWUVVdXnqp7czqhYofksz3RbhzZ7jVx9ka6X7g_BTFe6AN3CKSBoQ4bJblWnnf6I2HMdkMlQE72fRHbdlq9PYKUfUaw4Hc6kNiuZ5cBQO3IN-BXKwqAhuV4KmzhGuz8zoIoya4R3gLhcLZa0MXWYjawQacJlV2rPfbTMw5q3JQENY8vD4a3moQGSSoCT8IWzr5l32dmf3Yfzlf-VllgvOfFwh_xmAhjq9v0aunfX8Df90e6wgS7Jgs4EYMkFRF4paTeJjQhfhvAdlXUY1lOeMJeyHplEECAwEAAQW_",
+   "published": {
+    "repository": "SovereignWebsite/Site__Platform__Semgrep",
+    "branch": "dev",
+    "path": "site/keys/cl-1.security.semgrep.json",
+    "commit": "60a1405d38ca6236ebfc73a5eb9b8788bdfe1a9a"
+   },
+   "fingerprint": "sha256:c456093bf2665bb5",
+   "encryption": "sha256:c456093bf2665bb553954338e94c915538c0b64e91d74223c81187e40d9338b1",
+   "signing": "sha256:38b637fa67c2ce1fdd4480f4da2d45cac56201ea0384e210141038794c4ef976",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.observability@dinis",
+   "account": "cl-1",
+   "helper": true,
+   "key": null,
+   "waits": "no key file found yet where we looked"
+  },
+  {
+   "agent": "cl-1.infra@dinis",
+   "account": "cl-1",
+   "helper": true,
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAu5Ffx7NqU1HRxXJqBvGy2bbaHse33DWq06up2fdnCciHUo2DB4LY1GWzh51FyscEZYLOsuz5WUPowMrzwb7mQv9pKYp8lmanFrrw9gXe6qh4kPjovKaZ6JqQ6V0-JpSFnojfHL3jrGvhoTxaz5gZzpat30YMcpVLFD79xTRN3Cbn5c1kGMdd753ZjRKFYzYdq7WIZAaSekp8zQDZB5I1VeMOGQ95iD0aI3C60TRyWN1z92fyahDW_XssYkXgfw-P4NN6StRU7Ja4ow75wGxO-F5RMJwZhFiLUKwfqfNV7-P6yF_2OtLHPbfeiL9xZGA5Hs2H68TNGT7-BktGEdN2tDPDd11lOGEgxIwqj_1R2Np3j8PUlVGTL7xgezrDq1UkFH9roN-iSFhwzPosKYbmaG285v9bONyTsDe71gqHMdLsNe53HsLW7bQIBmSYr-k4vJYZVmyQzoVC2ncr23uhltMOAoVXmfcBMi_jUNFjBJwrvPpNxVQBKVqSJcu2O27JeH-XXEeyBsD02-DujyKM84hEpR_lNYhNujJfKjklbQK07woyjdRXQwknVmXP4mTOVVpcLG9Olak7PVKa1YV6LhMoRbsj1qtNxCFDQ19xl8KwYydx9MGDlLDYt6LN1QogA5jaz27_URMj_OdPW7Dlkw1PckSs5uXaHMyI1pZqVUsCAwEAAdsl",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Infra",
+    "branch": "dev",
+    "path": "site/keys/cl-1.infra.json",
+    "commit": "3f7eb5e24a06448e947080cc6dae9f002b064cb5"
+   },
+   "fingerprint": "sha256:5672aa8f9cb105a1",
+   "encryption": "sha256:5672aa8f9cb105a1af933f22a39f4bf87e2fadf0f82b5db344d4f771e89acfbc",
+   "signing": "sha256:abba2d168a974c762684a40be763ddc14abed32c98332d1dae3a6f2d634afefe",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.jml@dinis",
+   "account": "cl-1",
+   "helper": true,
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAtKkkvnTiPNqP_xwG5PfiEXSTI27_9iURePIjgeBxRO_y7TFD2oubfmWrYPgRkCOGmOGWuXJrxOceQKFYTLE_1jkYDX2PAAWhaTsTB7Cgkm43vOQJiDXORU3lK6CCZzzDjpVXkfDuV8iQL9DHPFUuZOVV2BOqRHvERjc-5_lhb-vVJWfAx1SSwzT5SaSLIq8iQuGlsI4T_nQSQa49NLnuB4tNfU6APWznWzNLYWm7McXoUnGWRHoLArgy7QaZJZreh4VHM4dZlbXrYJt4rVRLyFDK0xJfeQcAEz7ukPxrBg5crBre2sTZtpdF1maqX_AhyorhwmJkHjiazGo_KfUHUJn-jHh1F6FcV1PXppMEaB-wQBuetI9x9nHoAeLPDYVu5EkDpiEytb2QxNbq4pxDvazBdhHDkm5ADCoiaiIwt7JWDzClGhtO4gpb--aZQXlDqLyG2Nb8a4rSdc7CA4ZwUULGyOaBOpxpjd32bc-H1hYK92o9WD06rXUaa_c4fBUnP5E9DA4yY22guzNt996d17xNg8Uo_-xQiZA3jj6iwCPC6lBFCT0tOJzsfOJAm1HZg8iDAYVeLfKrtm49UtcCed6-q5zQcWA4zyQmvqb8VcriMHx8z6IFjdUnThDpY4iVLi5uvvjXdnp45o2fEoTlWGajgdRI86U4XE-lTvLk8ScCAwEAAZic",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__JML",
+    "branch": "dev",
+    "path": "site/keys/cl-1.jml.json",
+    "commit": "2bd4911c534d523d703ba3745345f22f5ec0de6e"
+   },
+   "fingerprint": "sha256:72f90ef86590c412",
+   "encryption": "sha256:72f90ef86590c412d9c885ae02380ee94d09725c653236890cf2b0bccbdaa8ed",
+   "signing": "sha256:92cdb59e1d61c68a5a1c138aaacdea6e869900250d59c3b46a3ad5a67477a0c5",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.licence-to-operate@dinis",
+   "account": "cl-1",
+   "helper": true,
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAtQ_vnZgpIwuNZGM3IPJvjysq-HpHnGBlDewmVaM4EKqX7WmzTA4hQ6M1kcfb9RpXBReeeK5hohkLMLOdXbIEzO3eijhyWydESe-_-jkLR7rKHZD4yz2rscg2lqGf45NhBYIuDtv24r5LX87lL9u0f4hU3sXgRKhVEGnlb-01cMrbtVvNv76EXDJcGWGexlsuh-XZbWLcJbcO1CptO97HKMoYMAXn_9F9geAptNN6JYzzbcbq2qDoDveW_Q2ZsQSctRR2vxcsBEJaYHNtHazK2Y1fbbLQq82jp10cF3nMt9JFlbweCqvuxnd5cQr4lqQ0VplOtUB0VO5ARx9tlfgWxm6N-QlEVwIfxqq5xTgSa9kKSZ9rAWa3kxyBeT4JGUYGRM9MTJDrjFYR3NH-JfjbGNYaWXr-eFS2pPdJDfxRpzNLvtTdNngXOSmPVfhLsfhF7w0AI4ibTPiL4onZH8qKoSE7SH_vGNXQU0xkT0rOGHWSC3AP_UK4qnKxdeWCvWBO8Y7srhHNF7yTnCWrCHAkBCeU-LVbfUE76YgxvyjaR8cmly8Sn_EgcsdZPUI4b0FkH_9iT1HGmtiCURLuOvKwRRzrH6PGQAxW-ziTQZqpv_DDFJYVTsCwZSBMl1hmE2_nqzqruFo5GJ5aUIKzNtJz8q4Nb6MYSS-NavO7cdlr-SECAwEAAbfs",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Licence-to-Operate",
+    "branch": "dev",
+    "path": "site/keys/cl-1.licence-to-operate.json",
+    "commit": "6d0df3003fe9e65cde4def4f036c3d3128ef61b5"
+   },
+   "fingerprint": "sha256:44898660119a13c6",
+   "encryption": "sha256:44898660119a13c614b3bb5dddd7b42f8fa580b255187baa8524f3425930f495",
+   "signing": "sha256:d803503058b7c417cfb1949f3be9a44fa4335e909c70db51b2a42c9e70c58eaa",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.maestro@dinis",
+   "account": "cl-1",
+   "helper": true,
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAsyG0JTqsfjT8Tk0wL81pQjoAIhrMNbwU4ON9bicGKYxz-L_p6XIXXZ4nc66E9-WVDJWKQVFdRtSd_toh6WRVbjx8Xa1iWEBp9YNo5U86e9Vl-um6TpCK9yRsS6AjdPWMe0ADKmJ_Jv0h8zy42T6nlDT0EqD3igvt7OY_lQsfWYZ60syCCDu42NOpBqwWa48X2cWk_0vbInoruwzNOkPubkDez3wemBXFN1mvvkRrRqP8Q-r5AxFGy0UErmqWG583zv7Ej-7J7XvV73X0-AuRYF66EEq2kerhyN1_7ejSQngJ4xLbpbMRIXPR0bkb_hh4pinnqUAcIE9VG3xQOS7E0YgMdxfyDvj87ChB9UXbhmkO1kI8txOd3U56j8zMGF4Ug__7sh_pmKpY_mAa_74GeoHYV6M5BZCqNRXSAoJ_Pg0Q-hzLNUtADRMMc3eOPhhIm9ldqD7pZFZY1mndMQ0YAgWNNXI53i4vsBrjN6_iy5HEEP82bTx_wE0Q5Voqiz_b1qtuVbZ7WCYhLhysOX6hTKMO1jC2XG9GPudApiitWwXprKgx7KHR5m1VamC61erqNOKIZZlAsrD57y0Zoos0nd65uBd2P_msI5jB-n2mH6D_p2ft_ueSur3K6tjWlNEFLng-r1KkJL3xkwERV4A3s3HTiqZneQaf51GMDZ4jNwECAwEAAYWR",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Maestro__Claude__1",
+    "branch": "dev",
+    "path": "site/keys/cl-1.maestro.json",
+    "commit": "e2e25b6851d1e01b49e4d74b0961d4055f6634d6"
+   },
+   "fingerprint": "sha256:1f20cd34302e8a74",
+   "encryption": "sha256:1f20cd34302e8a74d042621c2318a3f37a2fb9e45c8f9ca9d47b9dff6212fe1a",
+   "signing": "sha256:8809a187b8d55205180a57bf4195c35dd6ef8563640e3fa54ffcf1d2485945bd",
    "contact": false
   }
  ]

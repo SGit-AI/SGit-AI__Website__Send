@@ -14,6 +14,7 @@ import sys
 import json
 import re
 import shutil
+import urllib.parse
 
 from pathlib import Path
 
@@ -303,6 +304,7 @@ class Site:
             if page['meta'].get('people'): self.people_module(page)
             if page['meta'].get('names'): self.names_module(page)
             if page['meta'].get('steps'): self.steps_module(page)
+            if page['meta'].get('agent-keys'): self.agent_keys_module(page)
             if '<!-- designs -->' in page['body']: self.designs_page(page)
             if '<!-- prices -->' in page['body']: page['body'] = page['body'].replace('<!-- prices -->', self.prices_html())
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
@@ -386,6 +388,16 @@ class Site:
         """The names of our agents for Messages, as a module, because /feedback/ may reach only the lane and the answers: "the Send conductor", and not cl-1.send.conductor. From people.json; no key is in it."""
         who = [p for p in json.loads((self.root / 'website' / 'data' / 'people.json').read_text(encoding='utf-8'))['people'] if p.get('agent')]
         page['files'] = {'assets/feedback/names.js': '/* Made by tools/sitekit.py from website/data/people.json: the names of our agents, for Messages. */\n' f"export const NAMES = {json.dumps({p['agent'].split('@')[0]: p['name'] for p in who}, indent=1, ensure_ascii=False)}\n"}
+
+    def agent_keys_module(self, page):
+        """The public keys of the agents of Send for "Their keys" on /admin/agents/ (Issues__Send #1052), as a module, from website/data/agent-keys.json (tools/agent-keys.py).
+        Only the numbers, never the key itself: a link to the published file at its commit does that. One with no key comes by name, with why, so the page can say "No key found"."""
+        data = json.loads((self.root / 'website' / 'data' / 'agent-keys.json').read_text(encoding='utf-8'))['agents']
+        at = lambda p: 'https://github.com/{repository}/blob/{commit}/'.format(**p) + urllib.parse.quote(p['path'])
+        keys = [{k: a[k] for k in ('agent', 'account', 'helper', 'encryption', 'signing', 'contact')} | {'repository': a['published']['repository'], 'file': at(a['published'])} for a in data if a['key']]
+        none = [{k: a[k] for k in ('agent', 'account', 'helper', 'waits')} for a in data if not a['key']]
+        page['files'] = {**page.get('files', {}), 'assets/app/agent-keys.js': '/* Made by tools/sitekit.py from website/data/agent-keys.json: the public keys of the agents of Send, as numbers, for /admin/agents/. */\n'
+            f"export const KEYS = {json.dumps(keys, indent=1, ensure_ascii=False)}\nexport const NONE = {json.dumps(none, indent=1, ensure_ascii=False)}\n"}
 
     def steps_module(self, page):
         """The steps of /admin/review/ for Messages, as a module, because /feedback/ may reach only the lane and the answers (Issues__Send #1045). From review.json and people.json."""
