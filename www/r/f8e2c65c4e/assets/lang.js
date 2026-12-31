@@ -5,7 +5,7 @@
     try {
         press = sessionStorage.getItem(pressed); sessionStorage.removeItem(pressed)
         if (!asked) code = own || localStorage[key] || code
-        else if (root.hasAttribute('data-persona')) { if (press === code && code !== own) import('/r/8b3d9d138f/assets/app/persona-lang.mjs').then(function (m) { m.keep(code) }).catch(function () {}) }
+        else if (root.hasAttribute('data-persona')) { if (press === code && code !== own) import('/r/f8e2c65c4e/assets/app/persona-lang.mjs').then(function (m) { m.keep(code) }).catch(function () {}) }
         else if (!/^\/secret\//.test(location.pathname)) localStorage[key] = code
     } catch (e) { /* no storage */ }
     document.addEventListener('click', function (e) {

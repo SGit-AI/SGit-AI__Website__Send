@@ -4,6 +4,8 @@
 .c-make > * { margin: 0; min-width: 0; }
 .c-make > .c-card .c-pic { max-width: min(420px, 45vh * .8); max-width: min(420px, 45svh * .8); }
 .c-make #text { min-height: 0; }
+.c-make #line { field-sizing: content; min-height: 6.5em; }
+.c-make .c-line .h-btns { margin-top: 10px; }
 @media (min-width: 900px) {
     .t .c-make { column-gap: 40px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; }
     .c-make > * { grid-column: 1; }

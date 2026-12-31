@@ -38,7 +38,7 @@ function swipe(at, go) {
     })
     // one's own key, once the page is there: the part "This is your key" is a link to Keys until then (cl-1.send.persona)
     // and its place keeps the height that it came with, also when the key has less to say: nothing below it jumps under a finger (cl-1.send.qa, 31 December 2026). Another width is measured anew.
-    const part = $('your-key'), hold = () => { part.style.minHeight = `${part.offsetHeight}px` }; let wide = innerWidth
+    const part = $('your-key'), hold = () => { part.style.minHeight = `${part.getBoundingClientRect().height}px` }; let wide = innerWidth
     addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; part.style.minHeight = '' } })
     const mine = () => { hold(); return import('./your-key.mjs').catch(() => {}) }; if (document.readyState === 'complete') mine(); else addEventListener('load', mine, { once: true })
     $('m-back').addEventListener('click', () => { if (history.state?.make === 'card') history.back(); else { turn(false); card.focus({ preventScroll: true }) } })

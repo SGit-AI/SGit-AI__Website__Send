@@ -3,10 +3,12 @@
  *   SEND_API=<checkout> node --test tests/test_make.mjs */
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { pt } from './lang.mjs'
 import * as M from './browser.mjs'
 const { go, visitor, look, WAIT } = M
 before(M.start); after(M.end)
-const BOTH = [['/', 'What do you want to make?', 'Your card is ready.'], ['/pt/', 'O que queres fazer?', 'O teu cartão está pronto.']]
+const ASK = 'What do you want to make?', READY = 'Your card is ready.'
+const BOTH = [['/', ASK, READY], ['/pt/', pt(ASK), pt(READY)]]
 
 test('whoever has a file already: one press opens the choice of a file, on the first screen, and the file is in the box that sends and in sight', async () => {
     for (const [at] of BOTH) for (const [width, height] of [[1280, 800], [390, 844]]) {
@@ -51,7 +53,7 @@ test('the card on the home page in Portuguese has no sentence in English (cl-1.s
     assert.doesNotMatch(await page.innerText('#m-card'), /\b(the|you|your|before|with|paste)\b/i); await v.context.close()
 })
 test('no way on the first screen is a dead end for somebody who has the key of nobody: no letter, and the recording says that it opens another page and leads to the recorder itself (#1127, #1129)', async () => {
-    for (const [at] of BOTH) { const v = await visitor(), { page } = v; await go(page, at); assert.deepEqual(await page.$$eval('.m-tiles a', l => l.map(a => a.getAttribute('href').replace('/pt/', '/'))), ['/tools/cards/', 'https://video-recorder.tool.sovereignweb.site/v0.2.2/']); assert.match(await page.innerText('.m-tiles li:last-child'), /another page|outra página/); assert.doesNotMatch(await page.innerText('.m-top'), /free|grátis/i); await v.context.close() }
+    for (const [at] of BOTH) { const v = await visitor(), { page } = v; await go(page, at); assert.deepEqual(await page.$$eval('.m-tiles a', l => l.map(a => a.getAttribute('href').replace('/pt/', '/'))), ['/tools/cards/', 'https://video-recorder.tool.sovereignweb.site/v0.2.2/']); { const says = 'Yourself or your screen, on another page of ours'; assert.equal(await page.innerText('.m-tiles li:last-child span'), at === '/' ? says : pt(says)) }; assert.doesNotMatch(await page.innerText('.m-top'), /free|grátis/i); await v.context.close() }
 })
 test('while a card is open, the question and "I already have something" are out of the way, and come back with the three; the page keeps its one large heading', async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/'); await page.click('[data-make=card]'); await page.waitForSelector('#m-card #text', { timeout: WAIT }); assert.ok(await page.isHidden('.m-have')); assert.equal(await page.locator('h1').count(), 1); assert.ok((await page.locator('.m-top h1').boundingBox()).height <= 1)
@@ -62,5 +64,11 @@ test('where no key is offered, the place of the key keeps its height too, and wh
         const v = await visitor({ viewport: { width, height: 844 } }), { page } = v; let free; const held = new Promise(ok => { free = ok }); await page.route('**/your-key.mjs', async r => { await held; await r.continue() })
         await go(page, at); const y = () => page.evaluate(() => Math.round(document.getElementById('start').getBoundingClientRect().top + scrollY)), before = await y(); assert.equal(await page.getAttribute('#your-key', 'data-state'), 'waiting'); free()
         await page.waitForSelector('#your-key[data-state=link]', { timeout: WAIT }); assert.equal(await y(), before, `${at} ${width}`); await page.setViewportSize({ width: width - 40, height: 844 }); await page.waitForFunction(() => document.getElementById('your-key').style.minHeight === '', null, { timeout: WAIT }); await v.context.close()
+    }
+})
+test('on a phone the line to send with the card is seen to its end, with the address, and its button does not touch it', async () => {
+    for (const [at,, ready] of BOTH) for (const width of [390, 320]) {
+        const v = await visitor({ viewport: { width, height: 844 } }), { page } = v; await go(page, at); await page.click('[data-make=card]'); await page.waitForFunction(w => document.getElementById('says').textContent === w, ready, { timeout: WAIT })
+        const r = await page.evaluate(() => { const l = document.getElementById('line'), b = document.getElementById('copy-line').getBoundingClientRect(); return { cut: l.scrollHeight - l.clientHeight, gap: b.top - l.getBoundingClientRect().bottom } }); assert.ok(r.cut <= 1 && r.gap >= 8, `${at} ${width}: ${JSON.stringify(r)}`); await v.context.close()
     }
 })
