@@ -26,6 +26,12 @@ export function stateOf(e, s, now = Date.now()) {
     }
     return ['open', word, until ? `It should work ${until}${e.most ? `, or until it was opened ${e.most === 1 ? 'once' : `${e.most} times`}` : ''}.` : 'We do not know its end date here. Check if it still works.']
 }
+export const CHECKS = 'send.sgit.ai.sent-checks.v1'
+export function checked(store, entries = [], now = Date.now()) {
+    const made = new Map(entries.map(e => [e.id, Date.parse(e.created)])), out = new Map()
+    try { for (const [id, worked] of JSON.parse(store?.getItem(CHECKS)) ?? []) if (Number.isSafeInteger(worked) && worked > 0 && worked <= now && !(worked < made.get(id))) out.set(id, { worked }) } catch { /* nothing remembered */ }
+    return out
+}
 const GROUP = { stopped: 'stopped', ended: 'ended', gone: 'ended', works: 'works', open: 'works' }
 
 export function rows(entries, { told = new Map(), now = Date.now(), people = e => (forKey(e) ? [forKey(e)] : []) } = {}) {

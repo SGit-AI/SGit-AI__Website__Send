@@ -10,7 +10,7 @@ export async function way(place) {
     return { async onWords(words) {
         if (!navigator.userActivation.isActive || performance.now() - when < 1000) return; when = performance.now()
         const text = words === last ? '' : words
-        await import('/r/6e3f8ed622/assets/feedback/button.mjs').catch(() => {}); place.querySelector('.into-messages')?.remove()
+        await import('/r/44e0f353a7/assets/feedback/button.mjs').catch(() => {}); place.querySelector('.into-messages')?.remove()
         if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { to: TO, title: TITLE, text } }))) place.append(h('p', { class: 'into-messages progress error', role: 'status' }, 'Messages did not open. Copy your answers instead.')); else last = words
     } }
 }

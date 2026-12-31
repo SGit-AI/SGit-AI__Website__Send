@@ -9,7 +9,7 @@ import { personasInDrive } from './personas-in-drive.mjs'
 import { isOn, isAhead, lastStep } from './in-step.mjs'
 import { askAhead } from './google-ahead.mjs'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
-import { rows } from './sent-list.mjs'
+import { rows, checked } from './sent-list.mjs'
 import { mayOffer, nothingBefore } from './first-persona.mjs'
 
 const box = document.getElementById('login'), prog = document.getElementById('progress')
@@ -20,7 +20,7 @@ const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', m
 const time = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
 function sent(from = current()?.storage ?? localStorage) {
-    try { return rows((JSON.parse(from.getItem(RING)) ?? { entries: [] }).entries.filter(e => e.kind === 'send-transfer')) } catch { return [] }
+    try { const entries = (JSON.parse(from.getItem(RING)) ?? { entries: [] }).entries.filter(e => e.kind === 'send-transfer'); return rows(entries, { told: checked(from, entries) }) } catch { return [] }
 }
 
 const ENDS = { never: 'When I remove it', day: 'After one day', tab: 'When I close this tab' }

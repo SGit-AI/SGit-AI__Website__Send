@@ -2,7 +2,7 @@
 import { loadApi, settings, accountNow } from './api.js'
 import { $, h, button, status, failed, bytesLabel, sure } from './ui.js'
 import { leaveNote } from '../secret/pass-on.mjs'
-import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
+import { rows, matching, counts, google, forKey, nameOf, CHECKS } from './sent-list.mjs'
 
 const FIRST = 20
 const send = await loadApi(), cfg = settings(send), ring = cfg.ring, K = send.KEYRING_KINDS
@@ -11,7 +11,7 @@ const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: 
 const told = new Map()
 const chosen = new Set()
 let shown = FIRST, text = '', show = 'all', names = new Map()
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/6e3f8ed622/assets/sent.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/44e0f353a7/assets/sent.css' }))
 
 const host = e => new URL(e.endpoint).host
 const files = () => ring.list({ kind: K.TRANSFER })
@@ -140,7 +140,7 @@ async function stopIt(e, name, at, pressed) {
 }
 
 function checks(changes = new Map()) {
-    const key = 'send.sgit.ai.sent-checks.v1', now = Date.now()
+    const key = CHECKS, now = Date.now()
     try {
         const store = accountNow()?.storage ?? localStorage, raw = store.getItem(key)
         if (!raw && !changes.size) return
