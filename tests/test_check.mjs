@@ -10,6 +10,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { WWW, WAIT, origin, start, end, visitor, go, look } from './browser.mjs'
 import { english, pt } from './lang.mjs'
@@ -47,6 +48,9 @@ test('a good build: every file is the one we published, with the SHA-256 of the 
     await go(page, '/check/'); await page.waitForSelector('#check:not([hidden])', { timeout: WAIT }); assert.equal(await page.locator('#repair-box').isVisible(), false); assert.equal(await result(page), '')
     const from = v.sent.length; await page.click('#check'); await waitFor(page, OK)
     assert.equal((await result(page)).split('\n')[0], OK); assert.equal(await page.locator('#result code').innerText(), current.sha256); assert.equal(await page.locator('#repair-box').isVisible(), false)
+    const sum = async where => createHash('sha256').update(await readFile(path.join(WWW, new URL(where, origin).pathname.slice(1)))).digest('hex')
+    assert.equal(await sum(await page.locator('#result a.c-at').getAttribute('href')), current.sha256, 'the number shown is the SHA-256 of the file it names')
+    assert.equal(await sum(await page.locator('#list-file').getAttribute('href')), current.sha256, 'the sentence of the fold names the same file')
     const asked = v.sent.slice(from).filter(s => !s.includes(NOTE)), ours = new Set(['/files.json', current.list, ...list.files.map(f => f.path)])
     for (const s of asked) {
         const [method, url] = s.split(' '), where = new URL(url).pathname, mode = JSON.parse(s.slice(method.length + url.length + 2, s.indexOf('}') + 1))['x-test-cache']
@@ -61,6 +65,22 @@ test('an old file in place of a new one: named by its path, Repair says what it 
     assert.deepEqual(past, [], 'nothing is loaded again before the press'); await page.waitForTimeout(300); assert.deepEqual(past, [])
     await Promise.all([page.waitForEvent('load', { timeout: WAIT }), page.click('#repair')]); await waitFor(page, OK)
     assert.deepEqual(past, [OLD[0]], 'only that file, past the store'); assert.equal(await page.locator('#repair-box').isVisible(), false); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('a file that could not be read is said apart, not as old or changed, and has no Repair', async () => {
+    const v = await plain({ lost: true, viewport: { width: 1280, height: 900 } }), { page } = v
+    await v.context.route(origin + OLD[0], r => r.abort())
+    await go(page, '/check/'); await page.click('#check', { timeout: WAIT }); await waitFor(page, 'One file could not be read just now. Press again:')
+    assert.deepEqual(await page.locator('#result .c-unread code').allTextContents(), [OLD[0]]); assert.deepEqual(await shown(page), [])
+    assert.equal(await page.locator('#repair-box').isVisible(), false); await v.context.close()
+})
+test('when a new version came while the page stood open: it says that it is from the version before, and names no file for it', async () => {
+    const v = await plain({ viewport: { width: 1280, height: 900 } }), { page } = v, NEW = 'ffffffffff', from = `/r/${list.build}/`, to = `/r/${NEW}/`
+    const next = JSON.stringify({ ...list, build: NEW, files: list.files.map(f => ({ ...f, path: f.path.replace(from, to) })) })
+    const named = { ...current, build: NEW, list: `${to}files.json`, sha256: createHash('sha256').update(next).digest('hex') }
+    await v.context.route(origin + '/files.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(named) }))
+    await v.context.route(origin + to + '**', async r => { const where = new URL(r.request().url()).pathname; return where === named.list ? r.fulfill({ contentType: 'application/json', body: next }) : r.fulfill({ body: await readFile(path.join(WWW, where.replace(to, from).slice(1))) }) })
+    await go(page, '/check/'); await page.click('#check', { timeout: WAIT }); await waitFor(page, 'This page is from the version before. Load it again, and press again.')
+    assert.deepEqual(await shown(page), [], 'no file is called old or changed'); assert.equal(await page.locator('#repair-box').isVisible(), false); assert.deepEqual(v.faults, []); await v.context.close()
 })
 for (const width of [390, 1280]) test(`at ${width} pixels: nothing sideways and axe clean, before, with an old file, with the fold open, and after Repair`, async () => {
     const v = await plain({ viewport: { width, height: 844 } }), { page } = v; await stale(v.context, OLD)
