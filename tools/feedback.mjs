@@ -18,6 +18,9 @@
  *   node tools/feedback.mjs picture --endpoint https://dev.send.sgraph.ai --vault <id> --token-file <f> --bundle <your public bundle.json> --out <f.png>
  *     the picture that sets feedback up on one device: our own secret picture of the open kind, the lane and your public bundle inside.
  *     Whoever has it can write to the lane and read nothing; it says so on itself. Made with the site's own code (www/), in headless Chromium.
+ *   node tools/feedback.mjs picture --for <public key of the persona> --keys-on-stdin --endpoint https://dev.send.sgraph.ai --vault <id> --bundle <your public bundle.json> --out <f.png>
+ *     the same for one persona (#963): only that key opens it. --for: a file with the key as Send gives it (to....), a PEM or a key file. On stdin: { "token", "read" }, the token of the lane and the reading key of the
+ *     vault of answers, so that they are in no file and in no argument. A picture with a reading key is never made without --for.
  *   node tools/feedback.mjs pin --card <apart/<file>.json> --signers <signers.json>
  *     reads the key that a device's first message brought (kept apart by "empty", as it is not pinned yet), shows its fingerprint, which the
  *     page /feedback/ shows on that device, and adds it to signers.json. Compare the two before you pin.
@@ -86,7 +89,7 @@ export async function drawSetup(text, www = path.join(ROOT, 'www'), to = null) {
             const [api, { drawMessage }, { toPng }] = await Promise.all([import('/assets/secret/api.mjs'), import('/assets/secret/message-card.mjs'), import('/assets/secret/drawn/png.mjs')])
             const key = to && await crypto.subtle.importKey('spki', Uint8Array.from(atob(to), c => c.charCodeAt(0)), { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['encrypt'])
             const bytes = await api.seal({ text: t, template: 'feedback', endsAt: null, ...key ? { opens: 'person', to: key } : { opens: 'open' } }), c = document.createElement('canvas')
-            await drawMessage(c, { bytes, opens: key ? 'person' : 'open', ...key ? { title: 'Answers for one browser', who: 'Paste it in Messages. No other browser can open it.' } : { title: 'Setup for one person', who: 'Whoever has it can write to us, and read nothing.' }, until: 'It has no end date', artwork: { drawing: 0, mood: 0 } })
+            await drawMessage(c, { bytes, opens: key ? 'person' : 'open', ...key ? t.startsWith('feedback.') ? { title: 'Messages for one persona', who: 'Give it to the page Open. No other persona can open it.' } : { title: 'Answers for one browser', who: 'Paste it in Messages. No other browser can open it.' } : { title: 'Setup for one person', who: 'Whoever has it can write to us, and read nothing.' }, until: 'It has no end date', artwork: { drawing: 0, mood: 0 } })
             const png = new Uint8Array(await (await toPng(c)).arrayBuffer()); let s = ''; for (const x of png) s += String.fromCharCode(x); return btoa(s)
         }, [text, to])
         return Buffer.from(b64, 'base64')
@@ -117,7 +120,13 @@ async function main() {
         for (const a of r.apart) console.log(`  apart: ${a.file}: ${a.why}${a.signer ? ' ' + a.signer : ''}${a.card ? ' (brought a card: pin it after comparing)' : ''}`)
     } else if (what === 'picture') {
         const U = await import(path.join(ROOT, 'website/assets/feedback/setup.mjs')), bundle = JSON.parse(await text('bundle')), out = need('out')
-        const setup = U.text({ endpoint: need('endpoint'), vault: need('vault'), token: await text('token-file'), bundle }); await U.read(setup)          // checked as the page will check it
+        let keys = {}; if (args['keys-on-stdin']) { let all = ''; for await (const part of process.stdin) all += part; try { keys = JSON.parse(all); if (typeof keys.token !== 'string') throw 0 } catch { console.error('stdin has to be { "token", "read" }: nothing was made, and what came is not shown'); process.exit(2) } } else keys.token = await text('token-file')
+        if (keys.read !== undefined && !args.for) { console.error('a picture with the reading key of the answers is made for one persona only: --for is missing'); process.exit(2) }
+        const setup = U.text({ endpoint: need('endpoint'), vault: need('vault'), token: keys.token, bundle, read: keys.read }); await U.read(setup)          // checked as the page will check it
+        if (args.for) {
+            const { keys: K } = await sendApi(), got = await K.readPublicKey(await text('for')), one = got.publicKey ?? got, to = Buffer.from(await crypto.subtle.exportKey('spki', one)).toString('base64')
+            await writeFile(out, await drawSetup(setup, undefined, to)); return console.log(`written ${out}: the setup picture for "${bundle.label}", key ${bundle.fingerprint}. Only the persona ${await K.fingerprint(one)} can open it: compare this with the one on its page Keys, before you give it.`)
+        }
         await writeFile(out, await drawSetup(setup))
         console.log(`written ${out}: the setup picture for "${bundle.label}", key ${bundle.fingerprint}. Give it to one person: whoever has it can write to the lane, and read nothing.`)
     } else if (what === 'pin') {

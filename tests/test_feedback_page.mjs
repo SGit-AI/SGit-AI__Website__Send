@@ -8,7 +8,9 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import path from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
 import * as M from './browser.mjs'
 import { readBy, pageCode, LINE } from './reader.mjs'
 import { parts } from './stop.mjs'
@@ -64,6 +66,19 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         await go(page, '/secret/'); await page.locator('input[type=file]').first().setInputFiles({ name: 'setup.png', mimeType: 'image/png', buffer: second }); await page.click('#to-feedback', { timeout: WAIT }); await page.waitForSelector('#fb-no', { timeout: WAIT })
         assert.match(await page.innerText('#feedback h2'), /^Change it to Another Made-up\?$/); assert.match(await page.innerText('#fb-was'), /Made-up Reader/); assert.deepEqual(await page.$$eval('#feedback .row-actions button', b => b.map(x => x.id)), ['fb-no', 'fb-yes'], 'No first')
         await page.click('#fb-no'); assert.match(await page.innerText('#feedback'), /Nothing was changed/); await go(page, '/feedback/'); await page.waitForSelector('#fb-text', { timeout: WAIT }); assert.match(await page.innerText('#feedback header'), /Made-up Reader/, 'the kept one stays'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a picture for one persona (#963): made by the tool with its keys on stdin, it goes from /secret/ to Open, which never shows its text, and with one press sets up Messages; no other persona opens it', async () => {
+        const [e, s] = await Promise.all([crypto.subtle.generateKey(RSA, true, ['encrypt', 'decrypt']), crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])]), way = { lane: '2jf9zxr7', answers: '6p3bxsyt', from: 1000 }, read = 'c'.repeat(64) + ':6p3bxsyt'
+        const newer = { label: 'Newer Made-up', encrypt: await pem(e.publicKey), sign: await pem(s.publicKey), fingerprint: await fp(e.publicKey), signing_fingerprint: await fp(s.publicKey) }, dir = await mkdtemp(path.join(tmpdir(), 'persona-')), f = n => path.join(dir, n)
+        const person = async () => { const v = await M.visitor({ viewport: { width: 390, height: 844 } }); await readBy(v.context, { ...newer, way }); await v.context.route('https://dev.send.sgraph.ai/**', r => r.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: '{}' })); return { ...v, key: await M.keyFromBackup(v.page) } }
+        const give = async page => { await go(page, '/secret/'); await page.locator('input[type=file]').first().setInputFiles(f('one.png')); await page.waitForURL('**/open/', { timeout: WAIT }) }
+        const v = await person(), { page } = v; await writeFile(f('bundle.json'), JSON.stringify(newer)); await writeFile(f('persona.txt'), v.key.publicText)
+        const tool = (input, ...more) => spawnSync(process.execPath, [path.join(M.ROOT, 'tools/feedback.mjs'), 'picture', '--endpoint', 'https://dev.send.sgraph.ai', '--vault', way.lane, '--bundle', f('bundle.json'), '--out', f('one.png'), '--keys-on-stdin', ...more], { input, encoding: 'utf8' })
+        const none = tool(JSON.stringify({ token: TOKEN, read })); assert.equal(none.status, 2); assert.match(none.stderr, /for one persona only/); const odd = tool(TOKEN, '--for', f('persona.txt')); assert.equal(odd.status, 2); assert.ok(!(odd.stderr + odd.stdout).includes(TOKEN), 'what came is not shown')
+        const made = tool(JSON.stringify({ token: TOKEN, read }), '--for', f('persona.txt')); assert.equal(made.status, 0, made.stderr); assert.ok(made.stdout.includes(v.key.print), made.stdout); assert.ok(![TOKEN, read.slice(0, 64)].some(x => (made.stdout + made.stderr).includes(x)))
+        await give(page); await page.waitForSelector('#to-feedback', { timeout: WAIT }); const all = await page.content(); assert.ok(!all.includes(TOKEN) && !all.includes('cccccccc') && !all.includes('feedback.{'), 'its text is nowhere on the page'); assert.match(await page.innerText('main'), /This picture sets up Messages/); await page.waitForTimeout(500); assert.equal(new URL(page.url()).pathname, '/open/', 'no change of page without a press')
+        await page.click('#to-feedback'); await page.waitForURL('**/feedback/', { timeout: WAIT }); await page.click('#fb-yes', { timeout: WAIT }); await page.waitForSelector('#fb-text', { timeout: WAIT }); assert.equal(await page.innerText('.fb-who h2'), 'Newer Made-up'); await page.waitForSelector('#fb-refresh', { timeout: WAIT }); assert.ok(!(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).includes(read.slice(0, 64)), 'the key of the answers is nowhere as it is')
+        const w = await person(); await give(w.page); await M.says(w.page, 'main', /encrypted for one person, and their key is not in this browser/); assert.equal(await w.page.locator('#to-feedback').count(), 0, 'another persona cannot'); await w.context.close(); await v.context.close(); await rm(dir, { recursive: true })
     })
     test('pictures are pasted and dropped, what was sent stays in this browser and is encrypted there, and what could not be sent stays in the box (issue 653)', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, posted = []; let down = 0

@@ -299,6 +299,7 @@ async function secret(sealed, source, current) {
     if (got.template === 'signed') { const m = await import('./signed.js'), s = await m.unwrap(send, got.text, as); if (!current()) return; got = { ...got, text: s.text, template: s.template }; signedBy = m.fromLine(h, s, 'Your key opened it, in this browser. ', as); back = m.writeBack(h, send, s) }          // signed by its sender (issue 410): signed.js
     if (got.template === 'file') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is the key of a file in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
+    if (got.template === 'feedback' && got.text.startsWith('feedback.')) return setsUpMessages(got.text, !!as)          // the picture that sets Messages up, for one persona (#963): never shown, it holds a token
     tally('secret.opened')
     let text = got.text
     const { lastDay } = await import('../secret/carry.mjs'), until = !got.endsAt ? '' : got.endsAt - Date.now() <= 90000000 ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ` Our page opens it until ${lastDay(got.endsAt)}, and may open it up to two days longer.`; if (!current()) return          // the day of the picture, as after sending (#749)
@@ -313,6 +314,15 @@ async function secret(sealed, source, current) {
     el.box.replaceChildren(h('h2', {}, 'It is open'), signedBy || '', h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? signedBy && ['named', 'compared', 'own', 'ours'].includes(signedBy.dataset?.state) ? '' : 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too.' : '']),
         ...(as ? [demo.bothSides(as, [shown, ways], demo.onlyLocked(sealed))] : [shown, ways, back]),
         h('p', { class: 'muted' }, `${signedBy?.dataset?.state === 'ours' ? 'The agent wrote the text in this box.' : 'The sender wrote the text in this box, not us.'}${signedBy && ['named', 'compared', 'own', 'ours'].includes(signedBy.dataset?.state) ? '' : ' We cannot say who the sender is.'} This page keeps nothing.${until}`))
+}
+
+/** The picture that sets up Messages, closed for one persona (Issues__Send #963): it goes on to /feedback/ only with a press, as on /secret/, in this tab and so for the persona whose key opened it. /feedback/ asks
+ *  again and checks who the reader is. Its text is never on this page. everybody: a test agent opened it, and that key is no secret. */
+function setsUpMessages(text, everybody) {
+    if (everybody) return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'This picture sets up Messages, but it was made for a test agent, and everybody has that key. We did not take it, and we kept nothing.'))
+    const say = h('p', { class: 'sg-note', role: 'status', hidden: true })
+    el.box.replaceChildren(h('h2', {}, 'This picture sets up Messages'), h('p', {}, 'Only your key could open it. The next page says who gets what you write, and asks before it keeps anything.'),
+        row(button('Go on to Messages', () => { if (leaveNote(text, 'feedback')) location.href = '/feedback/'; else { say.hidden = false; say.textContent = 'This browser keeps no note for the next page, so it cannot go on.' } }, '', { id: 'to-feedback' })), say)
 }
 
 /** A vault key that was opened here: its card (../secret/vault-card.mjs), and Close it. For one person: no sentence about others; with the key of a test agent, everybody has it. */
