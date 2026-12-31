@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/b77ad209fe/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/b7dc904214/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Segurança, quem o pode abrir e o que o servidor vê, send.sgit.ai</title>
 <meta name="description" content="Quem pode abrir o que envias, o que o servidor consegue ver, o que não consegue, os dois segredos que não se podem confundir, o que custa um código fácil de dizer, e o que este site não promete.">
@@ -27,24 +27,24 @@
 <meta name="twitter:description" content="Quem pode abrir o que envias, o que o servidor consegue ver, o que não consegue, os dois segredos que não se podem confundir, o que custa um código fácil de dizer, e o que este site não promete.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview-pt.jpg?v=3324c40a55427b22">
 <meta name="twitter:image:alt" content="Envia uma imagem. Está tudo lá dentro. A imagem de um porto, e o que sai dela: fotografias de uma viagem, um filme e uma folha de papel.">
-<script src="/r/b77ad209fe/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/b77ad209fe/assets/theme.js"></script>
-<script src="/r/b77ad209fe/assets/persona-paint.js"></script>
+<script src="/r/b7dc904214/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/b7dc904214/assets/theme.js"></script>
+<script src="/r/b7dc904214/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/security/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/security/">
-<script src="/r/b77ad209fe/assets/lang.js"></script>
+<script src="/r/b7dc904214/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/b77ad209fe/assets/themes.css">
-<link rel="stylesheet" href="/r/b77ad209fe/assets/site.css">
-<script src="/r/b77ad209fe/assets/nav.js" defer></script>
-<script src="/r/b77ad209fe/assets/obs/config.js" defer></script>
-<script src="/r/b77ad209fe/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/b7dc904214/assets/themes.css">
+<link rel="stylesheet" href="/r/b7dc904214/assets/site.css">
+<script src="/r/b7dc904214/assets/nav.js" defer></script>
+<script src="/r/b7dc904214/assets/obs/config.js" defer></script>
+<script src="/r/b7dc904214/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/b77ad209fe/assets/wide.js" defer></script>
+<script src="/r/b7dc904214/assets/wide.js" defer></script>
 
-<script type="module" src="/r/b77ad209fe/assets/lang/pt/learn-security.mjs"></script>
-<link rel="modulepreload" href="/r/b77ad209fe/assets/lang/pt/learn-security.mjs">
-<link rel="modulepreload" href="/r/b77ad209fe/assets/lang/say.mjs">
+<script type="module" src="/r/b7dc904214/assets/lang/pt/learn-security.mjs"></script>
+<link rel="modulepreload" href="/r/b7dc904214/assets/lang/pt/learn-security.mjs">
+<link rel="modulepreload" href="/r/b7dc904214/assets/lang/say.mjs">
 </head>
 <body data-page="/learn/security/">
 <a class="sg-skip" href="#main">Saltar para a página</a>
@@ -82,7 +82,7 @@
 <p><strong>Dentro de outra aplicação, a aplicação também pode ver.</strong> O LinkedIn e algumas outras abrem um link num pequeno navegador seu. Uma aplicação dessas pode ler a página, com o que lá escreves, e nada do que nós fazemos o pode impedir. Abre o Send no teu navegador do costume.</p>
 <h2 id="google-drive">Um ficheiro no teu próprio Google Drive</h2>
 <p><a href="https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md">O modelo de ameaças</a> diz o que os nossos dois valores públicos no Google podem fazer, e o que não podem. O nosso próprio agente de segurança leu-o: <a href="#review">o que foi revisto</a>.</p>
-<table><thead><tr><th>Quem</th><th>Recebe</th></tr></thead><tbody><tr><td>Nós</td><td>Nada: nem ficheiro, nem nome, nem chave, nem sessão. É o teu navegador que fala com o Google</td></tr><tr><td>Google</td><td>O ficheiro encriptado, o tamanho e a data, no teu Drive com um nome que não diz nada sobre ele. Também vê quem o vai buscar: o endereço de internet e a hora</td></tr><tr><td>O Send, no teu navegador</td><td>Uma só permissão, para ficheiros feitos com esta entrada no Google. Com ela, o Send não consegue ver o resto do teu Drive. Para o Google, o Send e alguns outros sites nossos são uma só aplicação: cada um consegue ver os ficheiros que os outros fizeram no teu Drive. O Send só muda e apaga os ficheiros que ele próprio fez. Pede ao Google o teu nome, o teu e-mail e a tua fotografia, só para tos mostrar nesta página. Nós nunca os recebemos, e a página esquece-os quando fecha</td></tr><tr><td>Quem tiver o link, ou o endereço que está na imagem</td><td>O ficheiro encriptado. Só a chave o abre</td></tr></tbody></table>
+<table><thead><tr><th>Quem</th><th>Recebe</th></tr></thead><tbody><tr><td>Nós</td><td>Nada: nem ficheiro, nem nome, nem chave, nem sessão. É o teu navegador que fala com o Google</td></tr><tr><td>Google</td><td>O ficheiro encriptado, o tamanho e a data, no teu Drive com um nome que não diz nada sobre ele. Também vê quem o vai buscar: o endereço de internet e a hora</td></tr><tr><td>O Send, no teu navegador</td><td>Uma só permissão, para ficheiros feitos com esta entrada no Google. Com ela, o Send não consegue ver o resto do teu Drive. Para o Google, o Send e alguns outros sites nossos são uma só aplicação: cada um consegue ver os ficheiros que os outros fizeram no teu Drive. O Send só muda e apaga os ficheiros que ele próprio fez, e o que tu tiras em <a href="/pt/drive/">O que está no teu Google Drive</a>. Essa página pode pedir mais uma permissão, quando carregas no botão: a pasta escondida que o Google guarda para as nossas aplicações. Vale só para essa página, e é esquecida quando ela se fecha. O Send pede ao Google o teu nome, o teu e-mail e a tua fotografia, só para tos mostrar nesta página. Nós nunca os recebemos, e a página esquece-os quando fecha</td></tr><tr><td>Quem tiver o link, ou o endereço que está na imagem</td><td>O ficheiro encriptado. Só a chave o abre</td></tr></tbody></table>
 <p>O que há de bom no Google Drive para isto, e como proteger a tua conta Google: <a href="/pt/learn/google-drive/">Porquê o Google Drive?</a></p>
 <p>Os nossos outros sites preparados para esta entrada no Google: <a href="https://health.sovereignweb.site/"><code>health.sovereignweb.site</code></a>, <a href="https://wellness.health.sovereignweb.site/"><code>wellness.health.sovereignweb.site</code></a>, <a href="https://mykneescore.health.sovereignweb.site/"><code>mykneescore.health.sovereignweb.site</code></a>, <a href="https://metrics.health.sovereignweb.site/"><code>metrics.health.sovereignweb.site</code></a>, <a href="https://supplements.health.sovereignweb.site/"><code>supplements.health.sovereignweb.site</code></a>, <a href="https://health-check.template.sovereignweb.site/"><code>health-check.template.sovereignweb.site</code></a>.</p>
 <p>Mais dois sites nossos também a usam. Pode haver mais endereços no mesmo projeto da Google do que estes.</p>

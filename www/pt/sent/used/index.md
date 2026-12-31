@@ -25,6 +25,8 @@ Da lista neste navegador. Aqui não perguntamos ao nosso servidor, por isso um f
 
 Da Google, diretamente para este navegador. A Google não nos diz quantas vezes um ficheiro foi aberto.
 
+[O que está no teu Google Drive](/pt/drive/)
+
 ## O número no topo
 
 [O que conta, e o que as coisas custam](/pt/use/credit/)

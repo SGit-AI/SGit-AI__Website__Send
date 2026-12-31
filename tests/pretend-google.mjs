@@ -5,10 +5,11 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
 
-export const SCOPE = 'https://www.googleapis.com/auth/drive.file', CLIENT = 'made-up.apps.googleusercontent.com', KEY = 'made-up-public-key', UNIT = 256 * 1024
+export const SCOPE = 'https://www.googleapis.com/auth/drive.file', HIDDEN = 'https://www.googleapis.com/auth/drive.appdata', CLIENT = 'made-up.apps.googleusercontent.com', KEY = 'made-up-public-key', UNIT = 256 * 1024
 
 export async function pretend(o = {}, { origin, cleanup }) {
-    const g = { o, log: [], tokens: new Set(), revoked: [], files: new Map(), sessions: new Map(), who: new Map(), dropped: 0, deleted: 0 }
+    const g = { hidden: new Map(), scopes: new Map(), o,          // hidden: the files of appDataFolder, seen only with a token for it (#509)
+         log: [], tokens: new Set(), revoked: [], files: new Map(), sessions: new Map(), who: new Map(), dropped: 0, deleted: 0 }
     const s = http.createServer(async (q, r) => {
         const chunks = []; let got = 0
         const u = new URL(q.url, 'http://x'), entry = { method: q.method, url: q.url, headers: q.headers, body: Buffer.alloc(0) }; g.log.push(entry)
@@ -34,7 +35,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
         if (u.pathname === '/auth') {
             const p = u.searchParams, back = answers => p.get('redirect_uri') + '#' + new URLSearchParams({ state: o.state ?? p.get('state'), ...answers })
             const token = 'pretend-token-' + randomBytes(12).toString('hex'); g.tokens.add(token); g.ask = p; g.token = token; if (o.account) g.who.set(token, o.account)
-            const yes = back({ access_token: token, token_type: 'Bearer', expires_in: '3599', scope: o.scope ?? SCOPE })
+            const yes = back({ access_token: token, token_type: 'Bearer', expires_in: '3599', scope: o.scope ?? p.get('scope') }); g.scopes.set(token, o.scope ?? p.get('scope'))
             r.writeHead(200, { 'content-type': 'text/html', 'cross-origin-opener-policy': o.cut ? 'same-origin' : 'unsafe-none' })
             return r.end(`<!doctype html><title>Pretend Google</title><a id="yes" href="${yes.replace(/&/g, '&amp;')}">Agree</a> <a id="no" href="${back({ error: 'access_denied' }).replace(/&/g, '&amp;')}">Cancel</a>`)
         }
@@ -50,8 +51,16 @@ export async function pretend(o = {}, { origin, cleanup }) {
             const id = session.id ??= '1' + randomBytes(24).toString('base64url'); if (!g.files.has(id)) g.files.set(id, { id, name: session.name, ...(session.mark && { appProperties: session.mark }), data: session.data, permissions: [{ id: 'owner1', type: 'user' }], trashed: false }); if (o.late) await new Promise(ok => setTimeout(ok, o.late)); return answer(200, { id, sha256Checksum: o.damaged ? 'f'.repeat(64) : createHash('sha256').update(session.data).digest('hex') })
         }
         if (u.pathname === '/upload/files' && q.method === 'PUT') return no(404, 'notFound')
+        if (g.scopes.get(bearer) === HIDDEN && /^\/drive\/files/.test(u.pathname)) {          // the hidden folder, and nothing of the Drive
+            if (!g.tokens.has(bearer)) return no(401, 'authError')
+            const hid = u.pathname.split('/')[3], hf = g.hidden.get(hid)
+            if (!hid) { assert.equal(u.searchParams.get('spaces'), 'appDataFolder'); return answer(200, { files: [...g.hidden.values()].map(({ data, ...f }) => ({ size: String(data.length), createdTime: '2026-12-27T18:00:00.000Z', modifiedTime: '2026-12-28T18:00:00.000Z', ...f })) }) }
+            if (!hf) return no(404, 'notFound')
+            if (q.method === 'DELETE') { g.hidden.delete(hid); r.writeHead(204, cors); return r.end() }
+            assert.equal(q.method, 'GET'); return answer(200, hf.data, { 'content-type': 'application/octet-stream' })
+        }
         const [, id, sub] = /^\/drive\/files\/([^/]+)(\/permissions.*)?$/.exec(u.pathname) || [], f = g.files.get(id)
-        if (q.method === 'GET' && u.searchParams.get('alt') === 'media' && bearer) { if (!g.tokens.has(bearer)) return no(401, 'authError'); return f && f.appProperties ? answer(200, f.data, { 'content-type': 'text/plain' }) : no(404, 'notFound') }          // an identity file, read by the one who signed in (#605 piece E)
+        if (q.method === 'GET' && u.searchParams.get('alt') === 'media' && bearer) { if (!g.tokens.has(bearer)) return no(401, 'authError'); if (!f) return no(404, 'notFound'); const part = /^bytes=0-(\d+)$/.exec(q.headers.range ?? ''); if (!part || o.noRange) return answer(200, f.data, { 'content-type': 'text/plain' }); const some = f.data.subarray(0, Number(part[1]) + 1); return answer(206, some, { 'content-type': 'text/plain', 'content-range': `bytes 0-${some.length - 1}/${f.data.length}` }) }          // an identity file, read by the one who signed in (#605 piece E)
         if (q.method === 'GET' && u.searchParams.get('alt') === 'media') {                                                       // the public address: a key, and no sign-in
             assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer && !q.headers.cookie)
             if (o.public) return no(...o.public)
@@ -61,6 +70,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
         if (q.method === 'GET' && u.searchParams.get('fields') === 'size,properties') { assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer); return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, { size: String(f.data.length), ...(f.properties && !o.noProperties && { properties: f.properties }) }) : no(404, 'notFound') }          // is it still there? (#418), and where is its preview (#840). o.noProperties: Google keeps them to itself
         if (!g.tokens.has(bearer)) return no(401, 'authError')
         if (q.method === 'GET' && u.pathname === '/drive/files') {          // the files of this app: what drive.file shows (#605); an identity file by its appProperties
+            if (!u.searchParams.has('q')) { assert.match(u.searchParams.get('fields'), /trashed,appProperties,properties/); return answer(200, { files: [...g.files.values()].map(f => ({ id: f.id, name: f.name, size: String(f.data.length), createdTime: f.createdTime ?? '2026-12-27T18:00:00.000Z', modifiedTime: f.modifiedTime ?? f.createdTime ?? '2026-12-27T18:00:00.000Z', mimeType: f.mimeType ?? 'application/octet-stream', shared: f.permissions.some(p => p.type === 'anyone'), trashed: !!f.trashed, ...f.appProperties && { appProperties: f.appProperties }, ...f.properties && { properties: f.properties } })) }) }          // /drive/, with the bin
             const ask = u.searchParams.get('q'), kind = /appProperties has \{ key='kind' and value='([\w-]+)' \} and trashed = false/.exec(ask)?.[1]; assert.ok(ask === 'trashed = false' || kind, ask)
             const all = [...g.files.values()].filter(f => !f.trashed && (!kind || f.appProperties?.kind === kind)).map(f => ({ id: f.id, name: f.name, size: String(f.data.length), createdTime: f.createdTime ?? '2026-12-27T18:00:00.000Z', shared: f.permissions.some(p => p.type === 'anyone'), ...(f.appProperties && { appProperties: f.appProperties }) }))
             const from = Number(u.searchParams.get('pageToken') ?? 0), most = Math.min(o.page ?? 1000, Number(u.searchParams.get('pageSize'))); return answer(200, { files: all.slice(from, from + most), ...(from + most < all.length && { nextPageToken: String(from + most) }) })          // o.page: so many at a time
@@ -81,7 +91,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
         if (sub && q.method === 'GET') return answer(200, { permissions: f.permissions })
         if (sub && q.method === 'DELETE') { f.permissions = f.permissions.filter(p => p.id !== sub.split('/')[2]); r.writeHead(204, cors); return r.end() }
         if (q.method === 'PATCH' && JSON.parse(body).properties) { const p = JSON.parse(body); assert.deepEqual([Object.keys(p), Object.keys(p.properties)], [['properties'], ['preview']]); f.properties = p.properties; return answer(200, { id }) }          // where its preview is (#840)
-        if (q.method === 'PATCH') { if (o.noBin) return no(403, 'insufficientFilePermissions'); assert.deepEqual(JSON.parse(body), { trashed: true }); f.trashed = true; return answer(200, { id }) }
+        if (q.method === 'PATCH') { if (o.noBin) return no(403, 'insufficientFilePermissions'); const { trashed, ...rest } = JSON.parse(body); assert.ok(typeof trashed === 'boolean'); assert.deepEqual(rest, {}); f.trashed = trashed; return answer(200, { id }) }
         no(400, 'notInThisTest')
     })
     await new Promise(ok => s.listen(0, '127.0.0.1', ok)); g.base = `http://127.0.0.1:${s.address().port}`

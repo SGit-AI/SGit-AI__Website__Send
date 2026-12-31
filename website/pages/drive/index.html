@@ -1,0 +1,23 @@
+---
+title: What is in your Google Drive
+description: Look at what Send and our other sites keep in your own Google Drive: each file, each persona, its size and its day, and what is inside it. Also the hidden folder, which Google does not show you.
+look: product
+index: no
+policy: [server, drive]
+head: <link rel="stylesheet" href="/assets/credit.css"><link rel="stylesheet" href="/assets/drive.css">
+---
+<div class="h-wrap credit dv">
+<section class="credit-top"><div><h1>What is in your Google Drive</h1><p>What Send and our other sites keep there. Google shows this page nothing else of yours. Nothing is changed unless you press for it.</p></div>
+<div><output id="dv-total"></output><p id="dv-count"></p></div></section>
+<noscript><p class="sg-warn">This page needs JavaScript, because it asks Google from your browser.</p></noscript>
+<section id="dv-door" class="dv-door"><h2>Sign in to look</h2><p>The list goes from Google straight to this browser. We do not see it.</p><p id="dv-button"></p></section>
+<p id="dv-says" class="progress" role="status" tabindex="-1"></p>
+<div id="dv-in" hidden>
+<div id="dv-kinds" class="dv-kinds" role="group" aria-label="What to show"></div>
+<div id="dv-find" class="dv-find"><label for="dv-words">Find</label><input id="dv-words" type="search" autocomplete="off"><label for="dv-order">First</label><select id="dv-order"><option value="new">The newest</option><option value="large">The largest</option><option value="name">By name</option></select><button type="button" class="btn secondary" id="dv-again">Look again</button></div>
+<div id="dv-two" class="dv-two"><div><ul id="dv-list" class="dv-list"></ul><p id="dv-none" class="muted" hidden></p></div><section id="dv-side" class="dv-side" aria-labelledby="dv-one" hidden></section></div>
+</div>
+<section class="dv-hidden"><h2>The hidden folder</h2><p>Google also keeps a folder for our apps that you do not see in your Drive. Here you can see what is in it, save it and delete it. Send puts nothing there today; another site of ours may.</p><p>Google asks you for one more permission: this folder, and nothing else. It holds for this page only, and is forgotten when the page closes. Folders that apps of others keep are closed to us.</p><div id="dv-hidden-button"></div><p id="dv-hidden-says" class="progress" role="status"></p></section>
+<p class="muted"><a href="/sent/">What you sent</a> · <a href="/sent/used/">What you used, and what is left</a> · <a href="/learn/google-drive/">Why Google Drive?</a></p>
+</div>
+<script type="module" src="/assets/app/drive-page.js"></script>
