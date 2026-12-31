@@ -100,7 +100,7 @@ async function numberOf(send, k) {
         const named = identity && !job.message
         const copyKey = button('secondary', 'Copy the key as text', () => copy(k.publicText, copyKey), { id: 'copy-key' })
         const message = job.message && h('textarea', { id: 'ask-message', rows: 7, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
-        if (message) message.value = forFriend(`${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address()}`)
+        if (message) message.value = forFriend(`${job.message}\nSave this picture of my public key. On this page, choose it under “The picture with their public key”.\n${address()}`)
         return h('div', { class: 'card my-key', 'data-key': k.fingerprint },
             named ? [h('h3', {}, 'Give this to people'), h('p', {}, 'It is your key, with your name on it. With it they can send you something that only you can open. It is not secret.'), withName()]
                 : [h('h3', {}, message ? '1. Send them your public key' : 'Your public key'),
