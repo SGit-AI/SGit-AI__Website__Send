@@ -9,7 +9,8 @@ export const SIZES = ['u1m', '1m', '2m', '4m', '8m', '16m', '32m', '64m', '128m'
 export const TYPES = ['image', 'video', 'audio', 'pdf', 'text', 'doc', 'sheet', 'slides', 'archive', 'code', 'other']
 export const WAYS = ['direct', 'parts', 'drive', 'picture', 'several']
 export const APART = { 'file.chosen': null, 'file.sent': null, 'file.size': SIZES, 'file.type': TYPES, 'file.way': WAYS,
-    'send-a-file.failed': null, 'send-a-file.stopped': null, 'pass-a-password.type': null, 'pass-a-password.failed': null, 'pass-a-password.stopped': null }          // the steps of a job, a full stop between the two: ../obs/jobs.mjs (#1108)
+    'send-a-file.failed': null, 'send-a-file.stopped': null, 'pass-a-password.type': null, 'pass-a-password.failed': null, 'pass-a-password.stopped': null,
+    'make-a-card.write': null, 'make-a-card.hand-over': null }          // the steps of a job, a full stop between the two: ../obs/jobs.mjs (#1108)
 
 /** The step of a size that doubles: u1m under 1 MB, then 1m, 2m, 4m … 512m, and 1g from 1 GB on. Never the size itself. */
 export function sizeStep(bytes) {
