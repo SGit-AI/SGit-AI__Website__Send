@@ -54,4 +54,6 @@ Uma palavra-passe ou um texto curto2p250 por £5
 
 Isto apaga tudo o que o Send guarda aqui: também as tuas personas, as chaves e os contactos. Guarda-os primeiro num ficheiro.
 
+[O que usaste, e o que resta](/pt/sent/used/): os teus ficheiros, e o espaço no teu Google Drive.
+
 Uma chave de acesso ao nosso servidor é outra coisa: um pacote de £5, uma vez. [Como obter uma chave de acesso ao nosso servidor](/pt/use/pricing/#get-a-key)

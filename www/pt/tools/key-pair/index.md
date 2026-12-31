@@ -7,7 +7,7 @@
 ---
 
 [Todas as ferramentas](/pt/tools/)
-[Cartão](/pt/tools/cards/)[Palavra-passe](/pt/tools/password/)[Palavras secretas](/pt/tools/passphrase/)[Par de chaves](/pt/tools/key-pair/)[Ler uma chave](/pt/tools/read-a-key/)[UUID](/pt/tools/uuid/)[Fotografia](/pt/tools/photo-data/)
+[Cartão](/pt/tools/cards/)[Palavra-passe](/pt/tools/password/)[Palavras secretas](/pt/tools/passphrase/)[Par de chaves](/pt/tools/key-pair/)[Ler uma chave](/pt/tools/read-a-key/)[UUID](/pt/tools/uuid/)[Fotografia](/pt/tools/photo-data/)[Dentro de uma imagem](/pt/tools/see-inside/)
 
 # Fazer um par de chaves
 

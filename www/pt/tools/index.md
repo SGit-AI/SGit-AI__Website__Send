@@ -12,6 +12,8 @@ O que queres fazer?
 
 - [**Ver e tirar o que uma fotografia diz** O lugar, a hora e o telemóvel, fora da fotografia](/pt/tools/photo-data/)
 
+- [**Ver o que há dentro de uma imagem** Ficheiros, notas e bytes que leva por trás do desenho](/pt/tools/see-inside/)
+
 - [**Fazer uma palavra-passe** Comprida, ao acaso, e como precisas dela](/pt/tools/password/)
 
 - [**Fazer palavras secretas** Palavras ao acaso que consegues dizer, escrever e decorar](/pt/tools/passphrase/)

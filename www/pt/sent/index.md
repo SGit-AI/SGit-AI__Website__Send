@@ -14,6 +14,8 @@ Ver se ainda funcionam Assim o nosso servidor vê que um só navegador pergunta 
 
 A ver neste navegador…
 
+[O que usaste, e o que resta](/pt/sent/used/)
+
 Esta página precisa de JavaScript, porque a lista só está guardada no teu navegador.
 
 ## Esquecê-lo aqui, ou pará-lo para toda a gente

@@ -1,9 +1,0 @@
-/* first-line.css, with its comments: website/assets/first-line.css of github.com/SGit-AI/SGit-AI__Website__Send */
-.first-line { --first-back: #d9f3ea; --first-ink: #0a2a2a; --first-edge: #0a4a4533; background: var(--first-back); border-top: 1px solid var(--first-edge); bottom: 0; box-sizing: border-box; color: var(--first-ink); font-size: .96rem; left: 0; line-height: 1.45; margin: 0; padding: 11px 56px; position: fixed; right: 0; text-align: center; z-index: 2; }
-.first-line :is(a, .link) { color: inherit; font-weight: 650; text-decoration: underline; }
-.first-line a { display: inline-block; margin: -13px 0; padding: 13px 0; white-space: nowrap; }
-.first-line .link { background: none; border: 0; cursor: pointer; font-size: 1.1rem; height: 44px; padding: 0; position: absolute; right: 6px; text-decoration: none; top: 0; width: 44px; }
-.first-line :focus-visible { outline: 3px solid var(--first-ink); outline-offset: -3px; }
-body:has(.first-line) .fb-button { bottom: 100px; }
-@media (max-width: 760px) { .first-line { font-size: .9rem; padding: 9px 50px 9px 14px; text-align: start; } .first-line .link { right: 3px; top: 8px; } }
-@media print { .first-line { display: none; } }

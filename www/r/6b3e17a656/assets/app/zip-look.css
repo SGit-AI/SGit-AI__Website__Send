@@ -1,8 +1,0 @@
-/* app/zip-look.css, with its comments: website/assets/app/zip-look.css of github.com/SGit-AI/SGit-AI__Website__Send */
-.zip-folder .zip-folder { margin-left: var(--sg-sp-4); }
-.zip-folder > summary { cursor: pointer; padding: var(--sg-sp-1) 0; }
-#zip-words { margin: 22px 0; }
-#zip-words h2 { font-size: 1.3rem; margin: 0 0 8px; }
-#zip-words .zip-words { background: var(--sg-bg-secondary); border-left: 4px solid var(--sg-accent); border-radius: 0 14px 14px 0; display: block; font-size: 1.15rem; line-height: 1.5; margin: 0 0 8px; max-height: 24em; overflow: auto; overflow-wrap: anywhere; padding: 14px 18px; white-space: pre-wrap; }
-#zip-words #zip-words-save { background: transparent; border-color: var(--sg-control-border); color: var(--sg-text-heading); }
-.zip-words .hidden-sign { border: 1px dashed currentColor; border-radius: 3px; font-size: 0.8em; padding: 0 2px; }

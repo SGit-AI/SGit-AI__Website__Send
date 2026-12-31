@@ -54,4 +54,6 @@ A password or a short text2p250 for £5
 
 This deletes everything that Send keeps here: your personas, your keys and your contacts too. Save them as a file first.
 
+[What you used, and what is left](/sent/used/): your files, and the room in your Google Drive.
+
 An access key for our server is something else: a £5 pack, once. [How to get an access key for our server](/use/pricing/#get-a-key)

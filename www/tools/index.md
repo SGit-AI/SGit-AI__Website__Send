@@ -12,6 +12,8 @@ What do you want to do?
 
 - [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
 
+- [**See what is inside a picture** Files, notes and bytes that it carries behind the drawing](/tools/see-inside/)
+
 - [**Make a password** A long, random one, as you need it](/tools/password/)
 
 - [**Make a passphrase** Random words that you can say, type and remember](/tools/passphrase/)

@@ -14,6 +14,8 @@ Check if they still work Then our server sees that one browser asks about all of
 
 Looking in this browser…
 
+[What you used, and what is left](/sent/used/)
+
 This page needs JavaScript, because the list is kept only in your browser.
 
 ## Forget it here, or stop it for everybody
