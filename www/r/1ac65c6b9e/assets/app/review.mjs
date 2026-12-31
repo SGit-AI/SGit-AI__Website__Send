@@ -5,11 +5,12 @@ const read = key => { try { return JSON.parse(localStorage.getItem(key)) ?? {} }
 const talks = (() => { try { return window.top === window && !!localStorage.getItem('send.sgit.ai.feedback-on') } catch { return false } })()
 document.getElementById('r-without').hidden = talks
 function draw() {
-    const { said = {} } = read(KEY)
+    const { said, begun } = read(KEY), has = (o, step) => !!o && typeof o === 'object' && Object.hasOwn(o, step)
     for (const card of document.querySelectorAll('.r-card')) {
-        const steps = [...card.querySelectorAll('li a')], go = card.querySelector('.r-go a'); let next = null
-        for (const a of steps) { const how = Object.hasOwn(SAID, said?.[a.dataset.step]) ? SAID[said[a.dataset.step]] : ''; a.querySelector('.r-said').textContent = how; if (!how) next ??= a }
-        const to = next ?? steps[0]; go.href = to.getAttribute('href'); go.dataset.step = to.dataset.step; go.textContent = !next ? 'Walk it again' : next === steps[0] ? 'Start' : 'Go on'
+        const steps = [...card.querySelectorAll('li a')], go = card.querySelector('.r-go a'), draft = steps.find(a => has(begun, a.dataset.step) && begun[a.dataset.step] === true)
+        const done = a => has(said, a.dataset.step) && Object.hasOwn(SAID, said[a.dataset.step]) ? SAID[said[a.dataset.step]] : '', next = steps.find(a => !done(a)), to = draft ?? next ?? steps[0]
+        for (const a of steps) a.querySelector('.r-said').textContent = has(begun, a.dataset.step) && begun[a.dataset.step] === true ? 'Begun, not sent' : done(a)
+        go.href = to.getAttribute('href'); go.dataset.step = to.dataset.step; go.textContent = draft ? 'Finish what you began' : !next ? 'Walk it again' : steps.some(done) ? 'Go on' : 'Start'
     }
 }
 document.addEventListener('click', e => {
