@@ -81,6 +81,8 @@ PICTURES = {'39e2c15449e7fa75ebe3a29f3f99e2e9ee11b5ef36aebf4dda3d30e484635495', 
             '7b5fe55b9bd4ff8c3d9c29aa01c4e2799267c5cfebce49395fd8548a26172521',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
             'b748542d425a5b3c1860d9b7e5bef7f6da8184c939eaf1e839366c6b3dd3a59f',
+            # the example of /tools/see-inside/ as a module: example.png of the viewer v0.2.0, looked at by cl-1.send.dev on 31 December 2026: PLAN.md, places.csv and small.png, all made up (#977)
+            '8ed16df7e395284c61efa5646f6327951f06551908a5165ccc48c58add378e36', '7cc1b76d88aa50c4d277d2d40041a13a1d49e5b2596110c57297af1b748e957c',          # and as the build writes it into www/r/
             # two test pictures of /agents/read/, opened by cl-1.send.conductor: a made-up sentence in letters (p22), and a made-up note.txt (p23)
             '05c1b0d557373061bcf98e8080d5058c9921c04b0edc525156314b51f6005925',
             '973a349aaccfa0a57d616b70224ae5fd843a54d25f41f0efeaab5fe7efcc84d7',

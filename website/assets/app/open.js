@@ -73,8 +73,8 @@ el.form.addEventListener('submit', e => {
 })
 window.addEventListener('hashchange', () => run())
 /** What another page handed on: an old link for one person from /secret/, its picture, small, or the key of a file, 'file', or 'own' from /keys/. */
-const passed = () => takeNote(['person', 'file', 'own'])
-const fromNote = ({ sealed, noun, picture }) => { const file = picture && fromData(picture); if (noun === 'own') return run('#' + sealed, 'own'); if (noun === 'file') return fileKey(sealed, file); if (!file) return run(sealed, 'link'); showGiven(file); run(sealed, 'picture') }
+const passed = () => takeNote(['person', 'file', 'own', 'look'])          // look: a picture from /tools/see-inside/ (#977), encrypted in this browser by photo-in.js, the key in the note
+const fromNote = ({ sealed, noun, picture }) => { if (noun === 'look') return import('./photo-in.js').then(m => m.take(sealed)).then(got => got?.file ? takeEarly([got.file]) : status(el.prog, 'The picture did not come over. Choose it here.')).catch(() => {}); const file = picture && fromData(picture); if (noun === 'own') return run('#' + sealed, 'own'); if (noun === 'file') return fileKey(sealed, file); if (!file) return run(sealed, 'link'); showGiven(file); run(sealed, 'picture') }
 window.addEventListener('pageshow', e => { const note = e.persisted && passed(); if (note) fromNote(note) })
 const note = passed()
 if (note && location.hash.length < 2) fromNote(note); else run()

@@ -15,12 +15,12 @@ const forget = () => new Promise(ok => { const r = indexedDB.deleteDatabase(DB);
 
 const b64 = b => btoa(String.fromCharCode(...b)), bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0))
 
-export async function put(file, own = false, how = null) {
+export async function put(file, own = false, how = null, noun = 'photo') {          // noun: who takes it. 'photo' the home page; 'look' /open/, 'look-photo' the photo tool, both from /tools/see-inside/ (#977)
     try {
         const raw = crypto.getRandomValues(new Uint8Array(32)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt'])
         const locked = new Blob([await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, await file.arrayBuffer())])
         const db = await open(), t = db.transaction('photo', 'readwrite'); t.objectStore('photo').put({ locked, iv, at: Date.now() }, 'one'); await done(t); db.close()
-        if (leaveNote(JSON.stringify({ key: b64(raw), name: file.name, type: file.type, own, how }), 'photo')) return true
+        if (leaveNote(JSON.stringify({ key: b64(raw), name: file.name, type: file.type, own, how }), noun)) return true
     } catch { /* this browser keeps nothing: the person saves it, and chooses it on Send */ }
     await forget(); return false
 }
