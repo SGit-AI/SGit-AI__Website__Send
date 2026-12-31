@@ -39,6 +39,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
             return r.end(`<!doctype html><title>Pretend Google</title><a id="yes" href="${yes.replace(/&/g, '&amp;')}">Agree</a> <a id="no" href="${back({ error: 'access_denied' }).replace(/&/g, '&amp;')}">Cancel</a>`)
         }
         if (u.pathname === '/drive/about' && o.noAbout) return no(403, 'insufficientPermissions')
+        if (u.pathname === '/drive/about' && /^storageQuota/.test(u.searchParams.get('fields'))) { assert.equal(u.searchParams.get('fields'), 'storageQuota(limit,usage,usageInDriveTrash)'); return !g.tokens.has(bearer) ? no(401, 'authError') : o.noRoom ? no(403, 'insufficientPermissions') : answer(200, { storageQuota: o.room ?? { limit: '16106127360', usage: '4026531840', usageInDriveTrash: '1048576' } }) }          // how much room is left (#490)
         if (u.pathname === '/drive/about') { assert.equal(u.searchParams.get('fields'), 'user(displayName,emailAddress,photoLink)'); return g.tokens.has(bearer) ? answer(200, { user: g.who.get(bearer) ?? { displayName: 'Maren Tulipfield', emailAddress: 'maren@example.com', photoLink: o.photo ?? '' } }) : no(401, 'authError') }      // who is signed in, for the card (#385)
         if (u.pathname === '/revoke') { const t = new URLSearchParams(String(body)).get('token'); g.tokens.delete(t); g.revoked.push(t); return answer(200, {}) }
         if (session) {
