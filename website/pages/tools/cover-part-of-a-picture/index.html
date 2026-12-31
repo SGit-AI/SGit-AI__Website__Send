@@ -1,0 +1,31 @@
+---
+title: Black out part of a picture, for good
+description: Cover a name, a number or a face in a photo or a screenshot. The dots under the cover are gone in the new file, not only hidden. Free, in your browser. Nothing is uploaded, no ads.
+look: product
+strict: yes
+api: yes
+pictures: own
+head: <link rel="stylesheet" href="/assets/tools/tools.css">
+---
+<div class="h-wrap t">
+<div class="t-top"><h1>Cover a part of a picture</h1>
+<p class="h-lead">A number, a name, an address, a face: put a cover on it. In the new file, what was under it is gone. The picture stays on your device.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it changes the picture in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="pictures" data-job="cover" hidden>
+<div class="t-card t-drop" id="drop">
+<div class="h-btns"><button type="button" class="btn" id="choose">Choose a picture</button></div>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Choose a picture" tabindex="-1" hidden>
+<p class="t-note">Or drop it here, or paste a screenshot. JPEG, PNG, WebP, and a GIF that does not move.</p>
+<p class="t-says" id="says" role="status"></p>
+</div>
+<div class="t-next"><h2>Then send it, encrypted</h2>
+<p>“Send it, encrypted” takes the new picture to the box that sends, on this device. Nothing is sent until you send it.</p>
+<p><a class="btn secondary" href="/send/">Send a photo</a></p></div>
+</div>
+<section class="t-how"><h2>Is it really gone?</h2>
+<p>In the new file, yes. It is written from the dots that you see, and the cover is one solid colour in place of the dots that were there. There is no layer to take off, no blur to work back from, and no small preview of the old picture inside.</p>
+<p><strong>What this page cannot do:</strong> your original file still has everything, and so has each copy that you sent before. It does not look for more: the same number can stand in another place of the picture, and what is around a cover can still tell who it is.</p>
+<p><strong>Look at the new picture</strong> before you share it. The place, the time and the phone are not in it.</p>
+<p>Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. Your original file is not changed. <a href="/tools/#check">How to check that</a></p></section>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>

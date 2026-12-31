@@ -924,6 +924,14 @@
           "counted": "no: the page can reach no address, so it counts only its own view, as every page does, and nothing of a picture"
         },
         {
+          "id": "tool-pictures",
+          "feature": "The picture tool (Issues__Send #821), with a page for each job: a photo smaller than a size that one chooses, one or up to 50 at once as a ZIP; a part covered with one solid colour that is written over the dots; and crop and turn. The new file is written from the dots alone, so no Exif, no place and no small preview come along, and the page says what was lost, in bytes and in dots. With the mouse, a finger or the keyboard. JPEG, PNG and WebP, and a GIF that does not move, up to 50 MB and 50 million dots; a result has at most 16.7 million",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`/tools/smaller-photo/`, `/tools/cover-part-of-a-picture/`, `/tools/crop-a-photo/`, `assets/tools/picture.mjs`, `assets/tools/pictures.mjs`, `tests/test_picture_tool.mjs`, `tests/test_pictures_tool.mjs`, in Chromium only",
+          "counted": "no: the visit of the page is counted as any other one, and so is the picture that is sent from it; what somebody does to a picture is theirs"
+        },
+        {
           "id": "tool-photo-data",
           "feature": "See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. \"Change\" comes next",
           "status": "trial",

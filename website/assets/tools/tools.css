@@ -123,3 +123,31 @@
 #see { --si-page: transparent; }
 #see .si-md ol { list-style: decimal; }
 #see .si-md ul { list-style: disc; }
+
+/* the picture tool: smaller, cover, crop and turn (Issues__Send #821) */
+.t-edit .t-photo-head { flex-wrap: wrap; justify-content: space-between; }
+.t-edit .t-photo-name { flex: 1 1 12rem; }
+.t-stage-place { background: var(--sg-tint); border-radius: 14px; overflow: hidden; padding: 14px; }
+.t-stage { margin: 0 auto; max-width: 100%; overflow: hidden; position: relative; }
+.t-stage canvas { display: block; height: 100%; width: 100%; }
+.t-stage--pull { cursor: crosshair; touch-action: none; }
+.t-part { position: absolute; }
+.t-part[tabindex] { cursor: move; min-height: 6px; min-width: 6px; }
+.t-part--crop { box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55), inset 0 0 0 2px #fff, inset 0 0 0 4px #000; }
+.t-part--cover[tabindex] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; }
+.t-part:focus { outline: 4px solid var(--sg-accent); outline-offset: 3px; }
+.t-part--crop:focus { outline-offset: -4px; }
+.t-corner { background: #fff; border: 3px solid #000; border-radius: 50%; bottom: 0; cursor: nwse-resize; height: 26px; position: absolute; right: 0; width: 26px; }
+.t-corner::after { content: ""; inset: -12px; position: absolute; }
+.t-part--cover .t-corner { transform: translate(50%, 50%); }
+#controls { display: grid; gap: 18px; }
+.t-jobs { display: flex; flex-wrap: wrap; gap: 8px; }
+.t-job { background: transparent; border: 2px solid var(--sg-control-border); border-radius: 999px; color: var(--sg-text-heading); cursor: pointer; flex: 1 1 auto; font: inherit; font-weight: 700; min-height: 48px; padding: 6px 18px; }
+.t-job[aria-pressed=true] { background: var(--sg-tint); border-color: var(--sg-accent); }
+.t-own { margin-top: 12px; }
+.t-own input, .t-kind select { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; min-height: 48px; padding: 6px 12px; }
+.t-now { background: var(--sg-tint); border-radius: 14px; color: var(--sg-text-heading); font-weight: 600; padding: 14px 18px; }
+.t-new summary { color: var(--sg-accent); cursor: pointer; min-height: 44px; }
+.t-new img { border-radius: 10px; display: block; height: auto; max-height: 80vh; max-width: 100%; }
+.t-several { display: grid; gap: 10px; list-style: none; padding: 0; }
+.t-several li { border-bottom: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 2px 16px; justify-content: space-between; overflow-wrap: anywhere; padding-bottom: 8px; }

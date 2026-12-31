@@ -58,6 +58,18 @@
     {
       "title": "Inside a picture",
       "href": "/tools/see-inside/"
+    },
+    {
+      "title": "Smaller",
+      "href": "/tools/smaller-photo/"
+    },
+    {
+      "title": "Cover",
+      "href": "/tools/cover-part-of-a-picture/"
+    },
+    {
+      "title": "Crop",
+      "href": "/tools/crop-a-photo/"
     }
   ],
   "nav": [

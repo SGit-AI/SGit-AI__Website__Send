@@ -1,0 +1,31 @@
+---
+title: Make a photo smaller, in KB or MB
+description: Make a photo or a picture smaller than 500 KB, 1 MB, 2 MB or a size of your own. JPEG, PNG and WebP, one or several at once. Free, in your browser. Nothing is uploaded, no ads.
+look: product
+strict: yes
+api: yes
+pictures: own
+head: <link rel="stylesheet" href="/assets/tools/tools.css">
+---
+<div class="h-wrap t">
+<div class="t-top"><h1>Make a photo smaller</h1>
+<p class="h-lead">Say how small it has to be, and see what it costs before you save it. The photo stays on your device.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it changes the picture in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="pictures" data-job="smaller" hidden>
+<div class="t-card t-drop" id="drop">
+<div class="h-btns"><button type="button" class="btn" id="choose">Choose photos</button></div>
+<input type="file" id="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Choose photos" tabindex="-1" hidden>
+<p class="t-note">Or drop them here, or paste one. JPEG, PNG, WebP, and a GIF that does not move. Several come back as one ZIP.</p>
+<p class="t-says" id="says" role="status"></p>
+</div>
+<div class="t-next"><h2>Then send it, encrypted</h2>
+<p>“Send it, encrypted” takes the new picture to the box that sends, on this device. Nothing is sent until you send it.</p>
+<p><a class="btn secondary" href="/send/">Send a photo</a></p></div>
+</div>
+<section class="t-how"><h2>What gets lost</h2>
+<p>First the quality goes down a little, as far as one hardly sees it. Only when that is not enough, the photo gets fewer dots. The page tells you the size and the dots, before and after, and shows the new picture.</p>
+<p><strong>The place, the time and the phone</strong> are not in the new file, because it is written from the dots alone.</p>
+<p><strong>A picture with a lot of text,</strong> such as a photo of a letter, is hard to read when it is made very small. Look at it before you send it.</p>
+<p>Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. Your original file is not changed. <a href="/tools/#check">How to check that</a></p></section>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>
