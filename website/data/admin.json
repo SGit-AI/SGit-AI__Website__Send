@@ -14,7 +14,7 @@
     {
       "title": "The work",
       "links": [
-        { "title": "Issues", "href": "https://github.com/SovereignWebsite/Issues__Send/issues" },
+        { "title": "Issues", "href": "/admin/issues/" },
         { "title": "Review", "href": "/admin/review/" },
         { "title": "Requests", "href": "/admin/requests/" },
         { "title": "Debriefs", "href": "/admin/debriefs/" },

@@ -6,6 +6,7 @@
   "admin/agents": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/decisions": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/drive-check": {"talks": ["server", "drive"], "why": "lists the files in somebody's own Google Drive. It asks no Send server: a candidate for less"},
+  "admin/issues": {"talks": ["admin-issues"], "why": "reads the published files of our issues, which are public"},
   "admin/join": {"talks": []},
   "admin/links": {"talks": []},
   "admin/media": {"talks": ["server", "vault-files"], "why": "its large files are in a public vault", "picture": true, "media": true},
