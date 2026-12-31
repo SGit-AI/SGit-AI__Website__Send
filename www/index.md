@@ -374,4 +374,6 @@ No, because we never had the key. Did you send the file for whoever has the pict
 
 Pick something small, and send it to a friend.
 
-[Send a file](/send/)[I am an agent](/use/agents/)
+[Send something now](/send/)
+
+[I am an agent](/use/agents/)

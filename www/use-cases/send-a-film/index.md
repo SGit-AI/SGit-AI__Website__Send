@@ -73,9 +73,9 @@ Not every browser can play every film. An MP4 with H.264 works nearly everywhere
 Why does the picture have to go as a document?
 This is for the way with no account, where the whole film is inside the picture. WhatsApp and other chats make photos smaller, and then the film is gone. With Google Drive the picture only holds the address and the key, and that survives.
 Can I stop them from watching it later?
-In your own Google Drive, yes: stop sharing the file there, or delete it. The page What you sent has a link to it. Whoever has saved the film keeps it. A film in a picture cannot be taken back.
+In Google Drive, stop sharing the film or delete it. To find the Drive link, check your sent list in the browser you used. Anyone who saved a copy keeps it. A film inside a picture cannot be taken back. [What you sent](/sent/)
 Can I see an example first?
-Yes. Under Examples there is a short film to open, with a made-up harbour.
+Yes. Try the short film of a made-up harbour. [Open an example](/examples/#x-film)
 
 ## What next?
 

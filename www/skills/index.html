@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/757b7e800c/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/765455556f/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skills, send.sgit.ai</title>
 <meta name="description" content="Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.">
@@ -27,20 +27,22 @@
 <meta name="twitter:description" content="Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/757b7e800c/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/757b7e800c/assets/theme.js"></script>
-<script src="/r/757b7e800c/assets/persona-paint.js"></script>
+<script src="/r/765455556f/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/765455556f/assets/theme.js"></script>
+<script src="/r/765455556f/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/skills/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/skills/">
-<script src="/r/757b7e800c/assets/lang.js"></script>
+<script src="/r/765455556f/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/757b7e800c/assets/themes.css">
-<link rel="stylesheet" href="/r/757b7e800c/assets/site.css">
-<script src="/r/757b7e800c/assets/nav.js" defer></script>
-<script src="/r/757b7e800c/assets/obs/config.js" defer></script>
-<script src="/r/757b7e800c/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/765455556f/assets/themes.css">
+<link rel="stylesheet" href="/r/765455556f/assets/site.css">
+<script src="/r/765455556f/assets/nav.js" defer></script>
+<script src="/r/765455556f/assets/obs/config.js" defer></script>
+<script src="/r/765455556f/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/757b7e800c/assets/copy-quote.js" defer></script>
+<script src="/r/765455556f/assets/copy-quote.js" defer></script>
+<link rel="modulepreload" href="/r/765455556f/assets/next-step.js">
+<link rel="modulepreload" href="/r/765455556f/assets/obs/count.js">
 </head>
 <body data-page="/skills/">
 <a class="sg-skip" href="#main">Skip to the page</a>
@@ -76,8 +78,12 @@
 <ul><li><strong>Use Send:</strong> "Send this folder to Ana, so that only she can open it."</li><li><strong>Work with pictures:</strong> "Make these photos smaller, and take out where they were taken."</li><li><strong>Send as Picture:</strong> "Make a picture of this agenda, signed, that everybody can read."</li></ul>
 <h2 id="code">You write the code yourself</h2>
 <ul><li><a href="/use/">Examples of code</a>: encrypt and decrypt in your own program</li><li><a href="/use/rest-api/">The REST API</a>: what our server answers</li><li><a href="/use/embed/">In your own site</a>: Send on your page</li><li><a href="/test-agents/">Test agents</a>: somebody to try it with, with keys that everybody has</li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a>, open source, on GitHub</li></ul>
+<h2 id="first">Before your agent can send you something</h2>
+<p>It needs the picture of your public key. Make it once, in this browser, and give the picture to your agent.</p>
+<p class="row-actions"><a class="btn" id="next-step" href="/keys/" data-next>Make your key</a></p>
+<script type="module" src="/r/765455556f/assets/next-step.js"></script>
 </main>
-<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#today">What works today</a></li><li><a href="#coming">What is coming</a></li><li><a href="#code">You write the code yourself</a></li></ul></nav>
+<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#today">What works today</a></li><li><a href="#coming">What is coming</a></li><li><a href="#code">You write the code yourself</a></li><li><a href="#first">Before your agent can send you something</a></li></ul></nav>
 </div>
 <footer class="sg-footer"><div class="sg-foot">
 <div class="sg-foot__cols">

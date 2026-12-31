@@ -83,3 +83,16 @@ test('read in Portuguese in an English browser (?lang=pt), the next step leads t
     await go(page, '/open/?lang=pt'); await page.waitForFunction(() => /^pt/.test(document.documentElement.lang), null, { timeout: WAIT }); await page.click('#no-picture'); await page.waitForURL(u => new URL(u).pathname === '/pt/tools/cards/', { timeout: WAIT })
     assert.deepEqual(v.faults, []); await v.context.close()
 })
+
+/** The two main ways into the site (#749): one next step where the reading ends, below every heading of the page, and not on the first screen of the home page. */
+const WAYS_IN = [['/', '/send/'], ['/skills/', '/keys/']]
+test('the home page and /skills/: one next step where the reading ends, in both languages, on a phone and a laptop, counted, and it leads where it says (#749)', async () => {
+    for (const lang of ['', '/pt']) for (const width of [390, 1280]) for (const [at, to] of WAYS_IN) {
+        const height = width === 390 ? 844 : 900, v = await visitor({ viewport: { width, height }, locale: lang ? 'pt-PT' : 'en-GB' }), { page } = v; await countSteps(v.context); await go(page, (lang + at).replace('//', '/')); await page.waitForLoadState('networkidle')
+        const a = page.locator('main [data-next]'); assert.equal(await a.count(), 1, `${lang}${at}: one step`); assert.ok(await a.isVisible(), `${lang}${at}: it is seen`)
+        const [stepAt, lastHeading, fromTop] = await page.evaluate(() => { const s = document.querySelector('main [data-next]'), top = e => e.getBoundingClientRect().top + scrollY, h = [...document.querySelectorAll('main h2')].map(top); return [top(s), Math.max(...h), top(s)] })
+        assert.ok(stepAt > lastHeading, `${lang}${at} at ${width}: the step comes after the last heading`); assert.ok(fromTop > height, `${lang}${at} at ${width}: not on the first screen`)
+        await page.evaluate(() => document.querySelector('main [data-next]').addEventListener('click', e => e.preventDefault(), { once: true })); await a.scrollIntoViewIfNeeded(); await a.click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'no band, no kind, no page')
+        await a.click(); await page.waitForURL(u => new URL(u).pathname === (lang + to), { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
+    }
+})

@@ -45,3 +45,11 @@ A skill is a folder with instructions. Your agent loads it once, and then you on
 - [In your own site](/use/embed/): Send on your page
 - [Test agents](/test-agents/): somebody to try it with, with keys that everybody has
 - [The code](https://github.com/SGit-AI/SGit-AI__Website__Send), open source, on GitHub
+
+## Before your agent can send you something {#first}
+
+It needs the picture of your public key. Make it once, in this browser, and give the picture to your agent.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/keys/" data-next>Make your key</a></p>
+
+<script type="module" src="/assets/next-step.js"></script>

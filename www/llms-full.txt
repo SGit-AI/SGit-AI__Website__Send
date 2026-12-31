@@ -532,7 +532,9 @@ No, because we never had the key. Did you send the file for whoever has the pict
 
 Pick something small, and send it to a friend.
 
-[Send a file](/send/)[I am an agent](/use/agents/)
+[Send something now](/send/)
+
+[I am an agent](/use/agents/)
 
 
 ==============================================================================
@@ -2896,7 +2898,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-23f8ccf9feff7ec08562009506d1974767ce1937
+30cd9a83aa87de0a0059d8d6de098b1618c9071a
 e31c094513e4876959e9146cbdfbeda6c823fa76
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -8219,6 +8221,14 @@ A skill is a folder with instructions. Your agent loads it once, and then you on
 - [Test agents](/test-agents/): somebody to try it with, with keys that everybody has
 - [The code](https://github.com/SGit-AI/SGit-AI__Website__Send), open source, on GitHub
 
+## Before your agent can send you something {#first}
+
+It needs the picture of your public key. Make it once, in this browser, and give the picture to your agent.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/keys/" data-next>Make your key</a></p>
+
+<script type="module" src="/assets/next-step.js"></script>
+
 
 ==============================================================================
 
@@ -10646,9 +10656,9 @@ Not every browser can play every film. An MP4 with H.264 works nearly everywhere
 Why does the picture have to go as a document?
 This is for the way with no account, where the whole film is inside the picture. WhatsApp and other chats make photos smaller, and then the film is gone. With Google Drive the picture only holds the address and the key, and that survives.
 Can I stop them from watching it later?
-In your own Google Drive, yes: stop sharing the file there, or delete it. The page What you sent has a link to it. Whoever has saved the film keeps it. A film in a picture cannot be taken back.
+In Google Drive, stop sharing the film or delete it. To find the Drive link, check your sent list in the browser you used. Anyone who saved a copy keeps it. A film inside a picture cannot be taken back. [What you sent](/sent/)
 Can I see an example first?
-Yes. Under Examples there is a short film to open, with a made-up harbour.
+Yes. Try the short film of a made-up harbour. [Open an example](/examples/#x-film)
 
 ## What next?
 
@@ -11656,7 +11666,7 @@ Then just talk. The picture also says how you open one thing, once: name it, as 
 - **It switches nothing off.** These are words. For a switch that holds better, use the app: in ChatGPT a temporary chat, and "Unpersonalized" if you see it. OpenAI's page says that this turns off memory, custom instructions and plugins. It does not name your mail. What ChatGPT says about its own tools is no real check: ask it there to open your mail, and see. For some apps there is also "Always ask", in Settings, Plugins, Permissions: ChatGPT then asks before it reads or changes anything in that app. In Claude an incognito chat, with each connector turned off; a connector stays off in new chats too, until you turn it on again. The AI may still be able to search the web
 - **The strictest switch in ChatGPT that we know is Lockdown Mode:** Settings, Security, Advanced security, if ChatGPT shows it to you. OpenAI's page says that the web is then limited to saved copies of pages, that live connections to other services are blocked, and that deep research is off. It counts for all your chats, and you can turn it off for one. Memory stays as it was. OpenAI also says that it is not meant for everyone, and no guarantee. We have not tried it
 - **The list is what the AI says about itself.** It can miss something. On the screen above it writes "Access repositories, issues and pull requests" for GitHub. Another chat, on the same day, said that it can change them too, where GitHub allows it
-- **We have seen first answers only.** Not yet, in the two apps, a closed thing that was opened, an order that hides in a text, or a long talk. With version 7, in four small tries with Claude agents, outside the app, one yes to a PDF was taken for a second PDF too, with no new question. With version 8, in two such tries, it asked again for each new file. Nobody has seen version 8 in the two apps yet
+- **We have seen first answers only.** Not yet, in the two apps, a closed thing that was opened, an order that hides in a text, or a long talk. With version 7, in four small tries with Claude agents, outside the app, one yes to a PDF was taken for a second PDF too, with no new question. With version 8, in two such tries, it asked again for each new file. We have not seen version 8 in the two apps yet
 - **It is a try of our own, and not of a customer.** The makers of ChatGPT and Claude did not make it, and did not check it
 
 ## Send it to somebody, with everything in it {#send}
@@ -12252,7 +12262,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.74** | 2026-12-31 | **A licence for your AI chat: version 8 of the picture.** The page shows version 8 of the picture, with its twelve files, and says which screens are still of version 7 (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). | [v0.2.74](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.74), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.70...v0.2.74) |
+| **v0.2.74** | 2026-12-31 | **A message for you opens at once on Send, one next step on the home page, and version 8 of the licence picture.** The page shows version 8 of the picture, with its twelve files, and says which screens are still of version 7 (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). The home page and Skills end with one next step (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). A message for a key of this browser that is given to Send opens at once (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). The answers on sending a film lead to the pages that they name (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and a link to that page shows its two limits (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). | [v0.2.74](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.74), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.70...v0.2.74) |
 | **v0.2.73** | 2026-12-31 | **Two personas in one browser: Open says whose message it is, and opens it with one press.** When a message is for another persona of the same browser, Open names it and goes on as that persona after one press, and a message to a person is called a message (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). The link to keep a key shows the button on a laptop too (issue [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/)). The Boardroom says that one can start at any level (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and a link to it shows the game (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). | with [v0.2.74](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.74) |
 | **v0.2.72** | 2026-12-31 | **The pages for companies and for people with agents lead to where a file is stopped.** On the pages for IT companies and for people who work with AI agents, files with an end have two links: one to choose the limits, and one to learn how to stop a file (issue [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). On the Portuguese page for IT companies the example cards are in Portuguese (issue [820](https://sovereignwebsite.github.io/Issues__Send/issues/send-820/)). Tools says how many UUIDs one can make and which browsers the two recorders were tried in (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)), and a link to the [UUID](/tools/uuid/) tool shows its own picture (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). | with [v0.2.74](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.74) |
 | **v0.2.71** | 2026-12-31 | **Open compares the whole key of one of our agents.** Open says "Signed by one of our agents" only when both whole keys on the key card are those in our list (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A long page goes to Ask Send with a model in the parts that fit the question (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). A link to one of the Short answers shows a picture with its question, in English and Portuguese (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)), and changing the language keeps the section that one reads (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). The picture of a letter is in the language of the page, Open names the same last day as the picture, and Keys no longer says two things at once about your key (issues [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/) and [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). Your name is no longer filled in with a made-up one where a key goes to somebody, and under "not compared yet" it says that this is normal and where both find the number (issue [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/)). Beside the warning on Keys stands the way to keep the key as a file (issue [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/)). Who writes to one of our agents reads that nobody delivers the picture (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). The number of a storyboard covers no title. An entry of On this page can be pressed everywhere (issue [1012](https://sovereignwebsite.github.io/Issues__Send/issues/send-1012/)). The page about a licence for your AI chat names Lockdown Mode of ChatGPT (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). | with [v0.2.74](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.74) |

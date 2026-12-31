@@ -45,3 +45,9 @@ Uma skill é uma pasta com instruções. O teu agente carrega-a uma vez, e depoi
 - [No teu próprio site](/pt/use/embed/): o Send na tua página
 - [Agentes de teste](/test-agents/) (em inglês): alguém para experimentares, com chaves que toda a gente tem
 - [O código](https://github.com/SGit-AI/SGit-AI__Website__Send), aberto, no GitHub
+
+## Antes de o teu agente te poder enviar uma coisa
+
+Ele precisa da imagem da tua chave pública. Faz a chave uma vez, neste navegador, e dá a imagem ao teu agente.
+
+[Faz a tua chave](/pt/keys/)
