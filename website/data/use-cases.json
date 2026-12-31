@@ -153,7 +153,7 @@
      ["Can I use the same picture again?", "Yes, and for everybody. What each of them sends you opens only with your key."],
      ["May others see my picture?", "Yes. It can encrypt, and it cannot open. But somebody who can change your messages could put their own key in its place. If it matters, read the short text under your picture to the other person on a call."],
      ["What if they cannot see a picture?", "Under your picture is the same key as text. They paste it on the page in place of the picture."],
-     ["Where do I open the answer?", "On our page send.sgit.ai/open/, in the browser where you made your key: drop the picture there, or choose it. In another browser, bring your key back from the backup first."]
+     ["Where do I open the answer?", "Use the browser where you made your key. Follow the link below and drop the reply picture there or choose it. In another browser, restore your key from the backup first.", "open"]
     ],
     "extra": "agent-asks",
     "more": ["/keys/", "Your key and the keyring", "The same key, your other keys, and the backup."],
