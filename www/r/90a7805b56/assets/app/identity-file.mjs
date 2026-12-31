@@ -1,0 +1,118 @@
+/* app/identity-file.mjs, with its comments: website/assets/app/identity-file.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
+import { readCard } from '../secret/key-card.mjs'
+import { nameOk, fits } from '../secret/name-rule.mjs'
+import { ENDPOINTS } from './api.js'
+
+export const FORMAT = 'send.sgit.ai identity', VERSION = 1, MOST = 5 * 1024 * 1024
+export const FIRST = 'This file is a Send identity with its private keys. It is not encrypted. Whoever has it can read what was sent to this identity and sign as it.'
+const hex = async text => [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, '0')).join('')
+
+export async function asText(file) {
+    const json = JSON.stringify(file, null, 2)
+    return `${FIRST}\nIdentity: ${file.identity.name}. Made on ${file.made.slice(0, 10)}. Keys: ${file.keys.map(k => k.fingerprint).join(', ') || 'none'}.\nsha256: ${await hex(json)}\n\n${json}\n`
+}
+export const parsed = async given => JSON.parse(await jsonOf(given.replace(/\r\n?/g, '\n')))
+async function jsonOf(given) {
+    given = given.replace(/\r\n?/g, '\n')
+    if (given.trimStart().startsWith('{')) return given
+    const at = given.indexOf('\n{'), head = at < 0 ? given : given.slice(0, at), sum = /^sha256: ([0-9a-f]{64})$/m.exec(head)?.[1]
+    if (!given.startsWith(FIRST) || at < 0 || !sum) throw fault('EFORMAT')
+    const json = given.slice(at + 1).replace(/\n$/, '')
+    if (await hex(json) !== sum) throw fault('EDAMAGED')
+    return json
+}
+const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, SIGN = { name: 'ECDSA', hash: 'SHA-256' }, RSA = { name: 'RSA-OAEP' }
+const subtle = () => globalThis.crypto.subtle
+const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const unb64u = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+const pem = der => `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der)).match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`          // the form importPrivateKey reads; built here, never kept (tools/check.py EXCEPTIONS names this line)
+
+const SAYS = {
+    EJSON: 'This is not a file of a persona: it cannot be read as one.',
+    EDAMAGED: 'This file of a persona is damaged: it is not what was saved. Nothing was kept.',
+    EFORMAT: 'This is not a file of a persona of Send.',
+    ENEWER: 'This file was made by a newer page of Send. Load this page again, and try once more.',
+    EBIG: 'This file is too large to be the file of a persona.',
+    EFIELD: 'This file of a persona is damaged: something in it is not what it should be.',
+    ENAME: 'The name in this file is not one that a card can hold.',
+    ETWICE: 'This file holds the same key twice.',
+    EPAIR: 'A key in this file does not match its own public half. Nothing was kept.',
+    ECARD: 'A card in this file is not the card of its key. Nothing was kept.',
+    ECONTACT: 'The card of a contact in this file does not verify. Nothing was kept.',
+    EHOST: 'Something in this file points at a server that Send does not use. Nothing was kept.',
+}
+const fault = (code, more = '') => Object.assign(new Error(SAYS[code] + more), { code })
+const text = (x, most = 100000) => typeof x === 'string' && x.length <= most
+const iso = x => x === null || (text(x, 40) && !Number.isNaN(Date.parse(x)))
+const isB64u = (x, most) => text(x, most) && /^[A-Za-z0-9_-]+$/.test(x)
+const need = ok => { if (!ok) throw fault('EFIELD') }
+const at = (e, list, index) => Object.assign(e, { at: e.at ?? { list, index } })
+
+const lookOf = l => Object.fromEntries(['colour', 'mode', 'band', 'tab'].map(k => [k, typeof l[k] === 'string' ? l[k].slice(0, 40) : '']))
+export async function write({ send, account, keys, contacts, ring, removed = [], now = Date.now() }) {
+    const out = []
+    for (const k of keys.filter(k => !k.until && !k.before)) {
+        const { publicKey } = await send.keys.readPublicKey(k.publicText)
+        out.push({ fingerprint: k.fingerprint, created: k.created ?? null,
+            encrypt: { private: b64u(await subtle().exportKey('pkcs8', k.privateKey)), public: b64u(await subtle().exportKey('spki', publicKey)) },
+            sign: k.signingKey ? { private: b64u(await subtle().exportKey('pkcs8', k.signingKey)), public: b64u(await subtle().exportKey('spki', k.signingPublic)) } : null,
+            card: k.card ?? null })
+    }
+    const people = contacts.map(c => ({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: typeof c.compared === 'string' ? c.compared : null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: typeof c.created === 'string' ? c.created : null }))
+    const entries = ring?.entries ?? []
+    return { about: FIRST, format: FORMAT, version: VERSION, made: new Date(now).toISOString(),
+        identity: { name: fits(account.name) || 'Without a name', ends: account.ends === 'day' ? 'day' : 'never', until: account.until ?? null, ...(account.look ? { look: lookOf(account.look) } : {}) },
+        keys: out, contacts: people, sent: entries.filter(e => e.kind === 'send-transfer'), other: entries.filter(e => e.kind !== 'send-transfer'), removed }
+}
+
+export async function read({ send, text: given }) {
+    if (typeof given !== 'string') throw fault('EJSON')
+    if (given.length > MOST) throw fault('EBIG')
+    let f; try { f = JSON.parse(await jsonOf(given)) } catch (e) { throw e.code ? e : fault('EJSON') }
+    if (!f || typeof f !== 'object' || f.format !== FORMAT) throw fault('EFORMAT')
+    if (f.version !== VERSION) throw fault(Number.isInteger(f.version) && f.version > VERSION ? 'ENEWER' : 'EFORMAT')
+    const id = f.identity; need(id && typeof id === 'object' && text(id.name, 200) && ['never', 'day'].includes(id.ends) && iso(id.until ?? null))
+    if (!nameOk(id.name)) throw fault('ENAME')
+    need(Array.isArray(f.keys) && f.keys.length <= 50 && Array.isArray(f.contacts) && f.contacts.length <= 5000 && Array.isArray(f.sent ?? []) && Array.isArray(f.other ?? []))
+    const keys = [], seen = new Set()
+    for (const [i, k] of f.keys.entries()) { try {
+        need(k && typeof k === 'object' && text(k.fingerprint, 100) && iso(k.created ?? null) && k.encrypt && isB64u(k.encrypt.private, 10000) && isB64u(k.encrypt.public, 2000))
+        if (seen.has(k.fingerprint)) throw fault('ETWICE'); seen.add(k.fingerprint)
+        const der = unb64u(k.encrypt.private), back = await send.keys.importPrivateKey(pem(der), { extractable: true }).catch(() => { throw fault('EPAIR') }); der.fill(0)
+        const spki = new Uint8Array(await subtle().exportKey('spki', back.publicKey))
+        if (back.fingerprint !== k.fingerprint || !same(spki, unb64u(k.encrypt.public))) throw fault('EPAIR')
+        const probe = crypto.getRandomValues(new Uint8Array(32)), opened = new Uint8Array(await subtle().decrypt(RSA, back.privateKey, await subtle().encrypt(RSA, back.publicKey, probe)))
+        if (!same(opened, probe)) throw fault('EPAIR')
+        const entry = { fingerprint: back.fingerprint, privateKey: back.privateKey, publicText: await send.keys.publicKeyText(back.publicKey), created: k.created ?? new Date().toISOString(), backup: false }
+        if (k.sign !== null && k.sign !== undefined) {
+            need(typeof k.sign === 'object' && isB64u(k.sign.private, 1000) && isB64u(k.sign.public, 1000))
+            let signingKey, signingPublic
+            try { const sd = unb64u(k.sign.private); signingKey = await subtle().importKey('pkcs8', sd, P256, true, ['sign']); sd.fill(0); signingPublic = await subtle().importKey('spki', unb64u(k.sign.public), P256, true, ['verify']) } catch { throw fault('EPAIR') }
+            const probe2 = crypto.getRandomValues(new Uint8Array(32))
+            if (!await subtle().verify(SIGN, signingPublic, await subtle().sign(SIGN, signingKey, probe2), probe2)) throw fault('EPAIR')
+            Object.assign(entry, { signingKey, signingPublic, name: id.name })
+        }
+        if (k.card !== null && k.card !== undefined) {
+            need(isB64u(k.card, 2000) && entry.signingKey)
+            let c; try { c = await readCard(unb64u(k.card)) } catch { throw fault('ECARD') }
+            if (c.fingerprint !== entry.fingerprint || !same(new Uint8Array(c.signSpki), unb64u(k.sign.public))) throw fault('ECARD')
+            Object.assign(entry, { card: k.card, name: c.name })
+        }
+        keys.push(entry)
+    } catch (e) { throw at(e, 'keys', i) } }
+    const contacts = []
+    for (const [i, c] of f.contacts.entries()) { try {
+        need(c && typeof c === 'object' && text(c.name, 200) && fits(c.name) && text(c.fingerprint, 100) && text(c.publicText, 4000) && iso(c.compared ?? null) && iso(c.created ?? null))
+        for (const x of ['card', 'comparedCard', 'mineCard']) need(c[x] === null || c[x] === undefined || text(c[x], 4000))
+        const { fingerprint } = await send.keys.readPublicKey(c.publicText).catch(() => { throw fault('ECONTACT') })
+        if (fingerprint !== c.fingerprint) throw fault('ECONTACT')
+        if (c.card) { let r; try { r = await readCard(unb64u(c.card)) } catch { throw fault('ECONTACT') } if (r.fingerprint !== c.fingerprint) throw fault('ECONTACT') }
+        contacts.push({ name: fits(c.name), fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: c.created ?? new Date().toISOString() })
+    } catch (e) { throw at(e, 'contacts', i) } }
+    const entries = [...(f.sent ?? []), ...(f.other ?? [])]
+    const hosts = ENDPOINTS.map(x => x.endpoint)
+    for (const [list, all] of [['sent', f.sent ?? []], ['other', f.other ?? []]]) for (const [i, e] of all.entries()) { try { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') } catch (x) { throw at(x, list, i) } }
+    const removed = f.removed ?? []; need(Array.isArray(removed) && removed.length <= 20000 && removed.every(r => r && ['contacts', 'sent', 'other'].includes(r.list) && text(r.id, 200) && iso(r.at) && r.at !== null && (r.was === undefined || iso(r.was))))
+    return { identity: { name: id.name, ends: id.ends, until: id.until ?? null, look: id.look && typeof id.look === 'object' ? lookOf(id.look) : null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [], removed }
+}

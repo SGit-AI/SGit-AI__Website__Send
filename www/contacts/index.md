@@ -24,6 +24,8 @@ They need yours too: [give them your key](/keys/). Nobody to try it with? There 
 
 ## Your contacts
 
+[Add somebody](#add)
+
 ## Add a team from a file
 
 Somebody in the team saves their contacts with "Save all contacts as a file", below, and gives you the file. You see who is in it, and you choose who to add. All of them count as not compared, because a file cannot prove whose key it is.

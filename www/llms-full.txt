@@ -2912,7 +2912,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-2eef42f4ebd371d1b75c0b7910614f928d92a95e
+efe10dc1ab3b06205ec27fd983225bca8ebeb482
 e31c094513e4876959e9146cbdfbeda6c823fa76
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -3806,6 +3806,8 @@ Their public key, as text
 They need yours too: [give them your key](/keys/). Nobody to try it with? There are [agents that you can add now](#ready).
 
 ## Your contacts
+
+[Add somebody](#add)
 
 ## Add a team from a file
 
@@ -8120,6 +8122,8 @@ A secret is encrypted in the same way, and the encrypted bytes are in the pictur
 
 The files that you sent from this browser. The list stays here. It is on no other device, and we cannot see it.
 
+This list shows files sent through the Send server or Google Drive. It leaves out files sent with “In a picture” and messages to contacts.
+
 Check if they still work Then our server sees that one browser asks about all of these files. It never gets a key.
 
 Looking in this browser…
@@ -10052,7 +10056,7 @@ Yes. It can encrypt, and it cannot open. But somebody who can change your messag
 What if they cannot see a picture?
 Under your picture is the same key as text. They paste it on the page in place of the picture.
 Where do I open the answer?
-On our page send.sgit.ai/open/, in the browser where you made your key: drop the picture there, or choose it. In another browser, bring your key back from the backup first.
+Use the browser where you made your key. Follow the link below and drop the reply picture there or choose it. In another browser, restore your key from the backup first. [Open the reply picture](/open/)
 
 ## What next?
 
