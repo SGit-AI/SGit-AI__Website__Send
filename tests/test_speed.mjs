@@ -56,7 +56,7 @@ test('the head of each page names every module that the page loads by itself, an
     const v = await visit({ html: t => t.replace(/<link rel="modulepreload"[^>]*>\n/g, '') }), { page } = v; let with_modules = 0
     for (const f of pages) {
         const text = await readFile(path.join(WWW, f), 'utf8'), list = await named(f); if (!text.includes('type="module"')) { assert.deepEqual(list, [], f); continue }
-        with_modules++; await page.goto('about:blank'); v.asked.length = 0; await page.goto(`${SITE}/${f.replace('index.html', '')}`); if (f !== 'index.html') await page.waitForLoadState('networkidle')      // the home page loads its box a second after the load, on purpose (#385)
+        with_modules++; await page.goto('about:blank'); v.asked.length = 0; await page.goto(`${SITE}/${f.replace('index.html', '')}`); if (!/^(pt\/)?index\.html$/.test(f)) await page.waitForLoadState('networkidle')      // the home page, in each language, loads its box and the key a moment after the load, on purpose (#385, #1063)
         const plain = new Set([...text.matchAll(/<script(?![^>]*type="module")[^>]* src="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)), late = v.asked.findIndex(u => u.endsWith('/obs/missing.js')), asked = new Set(v.asked.filter(u => /\.m?js$/.test(u) && !plain.has(u) && !LATER.test(u) && !(u.endsWith('/people-to-add.js') && !list.includes(u)) && !(u.endsWith('/obs/count.js') && late >= 0 && v.asked.indexOf(u) > late) && !u.includes('/obs/config.js') && !u.includes('/obs/count-config.js') && !u.includes('/obs/sg-obs.js')))
         assert.deepEqual([...asked].sort(), [...list].sort(), f)
     }

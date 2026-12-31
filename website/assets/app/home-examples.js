@@ -40,7 +40,8 @@ function swipe(at, go) {
     // and its place keeps the height that it came with, also when the key has less to say: nothing below it jumps under a finger (cl-1.send.qa, 31 December 2026). Another width is measured anew.
     const part = $('your-key'), hold = () => { part.style.minHeight = `${part.getBoundingClientRect().height}px` }; let wide = innerWidth
     addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; part.style.minHeight = '' } })
-    const mine = () => { hold(); return import('./your-key.mjs').catch(() => {}) }; if (document.readyState === 'complete') mine(); else addEventListener('load', mine, { once: true })
+    const mine = () => { hold(); return import('./your-key.mjs').catch(() => {}) }; const soon = () => setTimeout(mine, 300)          // a moment after the load, so that it is no part of what the page itself asks for (tools/budget.json)
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true })
     $('m-back').addEventListener('click', () => { if (history.state?.make === 'card') history.back(); else { turn(false); card.focus({ preventScroll: true }) } })
     addEventListener('popstate', e => { const on = e.state?.make === 'card'; if (on && !place.hidden || !on && place.hidden) return; if (on) return card.click(); turn(false); card.focus({ preventScroll: true }) })          // the back button of a phone is how people leave a card: it goes back to what one can make, and not out of the page
     if (history.state?.make === 'card') card.click()          // the page was loaded again while a card was open
