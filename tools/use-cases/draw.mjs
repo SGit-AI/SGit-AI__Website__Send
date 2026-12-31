@@ -121,7 +121,7 @@ export const SMALL = {
 };
 export const picture = () => card(18, 10, -2, 1.1, BRANDS.send, 'A secret for you');
 /** The picture that holds or opens a file. It asks for no words. */
-export const filePicture = () => `<g translate="no">${card(18, 10, -2, 1.1, BRANDS.send)}</g>`;          // the words on it are the picture's own: Send is a name
+export const filePicture = () => card(18, 10, -2, 1.1, BRANDS.send);          // its words are in the language of the page, as on a real one: card() marks Send as a name (Issues__Send #820)
 /** The other picture of ours: for one person. */
 export const message = () => `<clipPath id="msg"><rect width="160" height="200" rx="12"/></clipPath><g transform="rotate(-2 100 116) translate(14 9) scale(1.07)" clip-path="url(#msg)">${sealed('An encrypted message', 'For one person. Only their key opens it.', 'send.sgit.ai/open/')}</g>`;
 /** The picture of a public key, as /keys/ makes it: an open lock that smiles, and its body is the marks. */

@@ -14,7 +14,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MOST = 12 * 1024                                                # of one file, in bytes: a translator never reads more than that for one sentence
-OTHER = {'settings', 'card', 'terms', 'ask', 'messages'}                           # files of a language that are not lists of sentences
+OTHER = {'settings', 'card', 'terms', 'ask', 'messages', 'pictures'}   # files of a language that are not lists of sentences. pictures: the words on our made-up pictures (tools/picture-words.mjs)
 
 DAYS, MONTHS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(), 'January February March April May June July August September October November December'.split()
 HOST = re.compile(r'https?://|\b(?:[a-z0-9-]+\.)+(?:ai|app|br|co|com|dev|eu|io|me|net|org|pt|uk)\b', re.I)          # an address, or what looks like one
@@ -117,6 +117,8 @@ def page_in(code, url, text, root=ROOT):
         if path in whole(root): return f'{m[1]}"/{code}{path}{html.escape(rest)}"'
         if path in pages(root): return f'{m[1]}"{path}{html.escape((rest.split("#")[0] + "&" if rest.startswith("?") else "?") + "lang=" + code + ("#" + rest.split("#", 1)[1] if "#" in rest else ""))}"'
         return m[0]
+    def ours(m):          # a picture with words on it, or a folder of them, that stands in website/assets/<language>/ too (Issues__Send #820)
+        return f'{m[1]}/assets/{code}/{m[2]}"' if (root / 'website/assets' / code / m[2]).exists() else m[0]
     for piece in TAGS.split(text):
         if not piece.startswith('<'): out.append(piece if at and at[-1][1] else said_(piece)); continue
         m = re.match(r'<(/?)([a-zA-Z][\w-]*)', piece)
@@ -149,6 +151,7 @@ def page_in(code, url, text, root=ROOT):
                     piece = piece[:-1] + ' hreflang="en">' if 'hreflang=' not in piece else piece
                     english.append((len(at), menu))
                 piece = re.sub(r'(\shref=)"(/[^"]*)"', link, piece)
+        piece = re.sub(r'(\s(?:src|data-front|data-folder)=")/assets/([^"]+)"', ours, piece)
         if tag == 'html': piece = re.sub(r'lang="[^"]*"', f'lang="{settings["code"]}"', piece)
         if tag == 'link' and 'rel="canonical"' in piece or 'property="og:url"' in piece: piece = piece.replace(host + url, f'{host}/{code}{url}')
         if tag not in Texts.VOID and not piece.endswith('/>'): at.append((tag, skip))
