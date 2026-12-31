@@ -22,7 +22,7 @@ function swipe(at, go) {
 
     let maker = null
     const look = href => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: no })))
-    const load = () => maker ??= Promise.all([look('/r/5c8b4900b7/assets/tools/tools.css'), look('/r/5c8b4900b7/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { place.querySelector('[data-tool]').hidden = false })
+    const load = () => maker ??= Promise.all([look('/r/9c5e913182/assets/tools/tools.css'), look('/r/9c5e913182/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { place.querySelector('[data-tool]').hidden = false })
     function turn(on) { place.hidden = !on; tiles.hidden = on; $('make').classList.toggle('m-on', on) }
     card.addEventListener('click', async e => {
         if (!plain(e)) return; e.preventDefault(); if (history.state?.make !== 'card') history.pushState({ make: 'card' }, ''); turn(true); $('m-card-h').focus({ preventScroll: true }); $('make').scrollIntoView({ block: 'start' }); if (!maker) $('m-says').textContent = 'One moment.'
@@ -30,7 +30,8 @@ function swipe(at, go) {
     })
     const part = $('your-key'), hold = () => { part.style.minHeight = `${part.getBoundingClientRect().height}px` }; let wide = innerWidth
     addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; part.style.minHeight = '' } })
-    const mine = () => { hold(); return import('./your-key.mjs').catch(() => {}) }; if (document.readyState === 'complete') mine(); else addEventListener('load', mine, { once: true })
+    const mine = () => { hold(); return import('./your-key.mjs').catch(() => {}) }; const soon = () => setTimeout(mine, 300)
+    if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true })
     $('m-back').addEventListener('click', () => { if (history.state?.make === 'card') history.back(); else { turn(false); card.focus({ preventScroll: true }) } })
     addEventListener('popstate', e => { const on = e.state?.make === 'card'; if (on && !place.hidden || !on && place.hidden) return; if (on) return card.click(); turn(false); card.focus({ preventScroll: true }) })
     if (history.state?.make === 'card') card.click()
