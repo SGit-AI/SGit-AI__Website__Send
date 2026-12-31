@@ -95,9 +95,10 @@ export async function openPicture({ name, type, key, sum: want }, data, most = M
 
 /** The picture with the read key is encrypted for the same key of this device, so it is safe in any chat. by: the agent whose answers these are; only the one that this device writes to is taken. */
 export const gift = ({ read, by, made = Date.now() }) => MARK + JSON.stringify({ v: V, read, by, made })
-export function readGift(text, by) {
+/** vault: the one of the reader that this device writes to (page.mjs). VAULT is the one of cl-1.send.design, and goes with it. */
+export function readGift(text, by, vault = VAULT) {
     let g; try { if (!text.startsWith(MARK) || text.length > 600) throw 0; g = JSON.parse(text.slice(MARK.length)) } catch { throw new Error('This picture does not hold the key of the answers.') }
-    if (g?.v !== V || !new RegExp(`^[0-9a-f]{64}:${VAULT}$`).test(g.read ?? '') || !Number.isFinite(g.made)) throw new Error('This picture holds a key that this page does not know.')
+    if (g?.v !== V || !new RegExp(`^[0-9a-f]{64}:${vault}$`).test(g.read ?? '') || !Number.isFinite(g.made)) throw new Error('This picture holds a key that this page does not know.')
     if (g.by !== by) throw new Error('This picture is from somebody else, and not from the one that you write to.')
     return g.read
 }

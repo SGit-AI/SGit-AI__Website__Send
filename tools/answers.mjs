@@ -7,6 +7,7 @@
  *   node tools/answers.mjs answer --message <the same> --key-file <your private signing key, PEM> --body <body.json> --vault <folder>
  *        body: { re: [ids], state, text, tasks?, ask?: { text, choices }, next?, pictures?: [{ file, alt }],
  *                asks?: [{ id?, text, choices, own }], up to 12 questions with one button, brief?: { file, number, title }, the picture of a debrief, up to 3 MB, which has to open; who made it is told by its signature and our list of signers alone }. State: read, working, needs, done or no.
+ *        --from 1000: in a vault with no answer yet, the number that they stand above, so that no number comes twice for a browser that knew another vault
  *        --sent <folder>: keeps what was asked there, by its number, so that "said" can read the answer. asks and brief need a page that knows them: check the version of the message first
  *   node tools/answers.mjs said --message <a message with a reply> --sent <folder>
  *        what the person chose and wrote, with the words of the questions. What was not asked, or is about another debrief, stops the tool. Seen is not agreed, and a note is a question */
@@ -18,9 +19,9 @@ const args = Object.fromEntries(process.argv.slice(3).reduce((a, x, i, all) => x
 const text = async k => (await readFile(need(k), 'utf8')).trim(), hex = () => randomBytes(16).toString('hex'), KINDS = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }
 
 /** One answer, written into the folder. message: { signer, record }, as the lane gave it. whose: for the tests, in place of our list of signers. Gives its number. */
-export async function answer({ send, message, privateKey, body: { pictures = [], ask, asks, brief, ...body }, vault, sent, whose, now = Date.now() }) {
+export async function answer({ send, message, privateKey, body: { pictures = [], ask, asks, brief, ...body }, vault, sent, whose, from = 0, now = Date.now() }) {
     const at = f => path.join(vault, f); for (const f of [A.FOLDER, A.PICTURES]) await mkdir(at(f), { recursive: true })
-    const n = Math.max(0, ...(await readdir(at(A.FOLDER))).map(f => Number(/^(\d{8})\.txt$/.exec(f)?.[1] ?? 0))) + 1, entries = [], files = []; let items
+    const n = Math.max(from, ...(await readdir(at(A.FOLDER))).map(f => Number(/^(\d{8})\.txt$/.exec(f)?.[1] ?? 0))) + 1, entries = [], files = []; let items
     for (const p of pictures) { const name = hex(), { entry, data } = await A.sealPicture(new Uint8Array(await readFile(p.file)), KINDS[path.extname(p.file).slice(1).toLowerCase()], name, p.alt ?? ''); entries.push(entry); files.push([`${A.PICTURES}/${name}.bin`, data]) }
     if (brief) { const { file, ...d } = brief, name = hex(), bytes = new Uint8Array(await readFile(file)), its = await inside(bytes, whose); if (!its.signer) throw new Error('this debrief is signed with a key that is not in our list (website/assets/briefing/signers.mjs)'); if (d.by !== undefined && d.by !== its.signer) throw new Error(`this debrief is signed by ${its.signer}, and not by ${d.by}`)
         const sealed = await A.sealBrief(bytes, name, { ...d, by: its.signer }); brief = sealed.entry; items = its.items; files.push([`${A.PICTURES}/${name}.bin`, sealed.data]) }
@@ -45,7 +46,7 @@ export function said({ signer, record: { reply } }, sent) {
     const picks = r.picks.map(p => { const q = [...sent.asks ?? [], ...(sent.items ?? []).filter(i => i.choices)].find(q => q.id === p.id) ?? no(p.id); if (p.pick !== undefined && p.pick >= q.choices.length) no(p.id); if (p.text !== undefined && !q.own) no(p.id); return { question: q.text, ...(p.pick === undefined ? {} : { choice: q.choices[p.pick] }), ...(p.text ? { words: p.text } : {}) } })
     return { n: r.n, ...(sent.brief ? { debrief: `${sent.brief.number} of ${sent.brief.by}` } : {}), ...(r.seen ? { seen: true } : {}), picks, notes: r.notes.map(x => ({ on: sent.items?.find(i => i.id === x.on)?.text ?? no(x.on), asks: x.asks.map(a => ['Give me the link', 'Tell me more'][a]), ...(x.text ? { words: x.text } : {}) })) }
 }
-export async function gift({ message, read, by }) { const { drawSetup } = await import('./feedback.mjs'), t = A.gift({ read, by }); A.readGift(t, by); return drawSetup(t, undefined, message.record.answers) }
+export async function gift({ message, read, by }) { const { drawSetup } = await import('./feedback.mjs'), t = A.gift({ read, by }); A.readGift(t, by, read.split(':')[1]); return drawSetup(t, undefined, message.record.answers) }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
     try {
@@ -54,7 +55,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         else if (what === 'answer') {
             const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), send = await import(path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release, 'send/send-api.js'))
             const pem = await text('key-file'), privateKey = await crypto.subtle.importKey('pkcs8', Buffer.from(pem.replace(/-----[^-]+-----|\s/g, ''), 'base64'), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign'])
-            console.log(`answer ${await answer({ send, message, privateKey, body: JSON.parse(await text('body')), vault: need('vault'), sent: args.sent })} is written: commit and push the vault`)
+            console.log(`answer ${await answer({ send, message, privateKey, body: JSON.parse(await text('body')), vault: need('vault'), sent: args.sent, from: Number(args.from ?? 0) })} is written: commit and push the vault`)
         } else if (what === 'said') {
             const n = A.cleanReply(message.record?.reply).n; console.log(JSON.stringify(said(message, JSON.parse(await readFile(path.join(need('sent'), `${n}.json`), 'utf8'))), null, 1))
         } else throw new Error('node tools/answers.mjs gift ... | answer ... | said ... (see the top of this file)')
