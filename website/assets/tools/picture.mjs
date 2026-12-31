@@ -17,7 +17,7 @@
 
 /** Before reading: bytes, files, all, and source, the most dots of a picture that is opened: phones make 24 and 48 million. Before any canvas: side and dots, which is what an iPhone can
  * draw. So a larger picture comes out with fewer dots: room() says how many. wait: milliseconds for one decode. */
-export const LIMITS = { bytes: 50e6, files: 100, all: 500e6, source: 50e6, side: 16384, dots: 16777216, wait: 20000 }
+export const LIMITS = { bytes: 50e6, files: 100, all: 500e6, easy: 25e6, source: 50e6, side: 16384, dots: 16777216, wait: 20000 }
 /** code: 'kind', 'large', 'dots', 'damaged', 'slow', 'moves', 'edit', 'canvas', 'format', 'not-smaller' or 'most'. Never a word from the file or its name. */
 export class Trouble extends Error { constructor(code) { super(`The picture does not go on: ${code}.`); this.name = 'Trouble'; this.code = code } }
 const no = code => { throw new Trouble(code) }
@@ -66,10 +66,11 @@ export function head(b) {
 const fits = (w, h, dots = LIMITS.dots) => w <= LIMITS.side && h <= LIMITS.side && w * h <= dots
 /** The largest size of the same shape that a canvas may have. */
 export function room(w, h) { const by = Math.sqrt(LIMITS.dots / (w * h)); return by >= 1 ? [w, h] : [Math.max(1, Math.floor(w * by)), Math.max(1, Math.floor(h * by))] }
-/** decode: a test gives its own. 'room': a very large picture that did not open. A phone with little memory says no to it, so nobody can say that it is damaged. */
-export async function open(file, decode = b => createImageBitmap(b, { imageOrientation: 'from-image' })) {
+/** Between `easy` and `source` a picture is not opened before the person said so (agreed): it takes up to 200 MB, and a phone can close the page (cl-1.security.semgrep, 31 December 2026).
+ *  decode: a test gives its own. 'room': a very large picture that did not open. A phone with little memory says no to it, so nobody can say that it is damaged. */
+export async function open(file, decode = b => createImageBitmap(b, { imageOrientation: 'from-image' }), agreed = false) {
     if (file.size > LIMITS.bytes) no('large')
-    const h = head(new Uint8Array(await file.arrayBuffer())); if (!(h.width > 0 && h.height > 0)) no('damaged'); if (!fits(h.width, h.height, LIMITS.source)) no('dots')
+    const h = head(new Uint8Array(await file.arrayBuffer())); if (!(h.width > 0 && h.height > 0)) no('damaged'); if (!fits(h.width, h.height, LIMITS.source)) no('dots'); if (h.width * h.height > LIMITS.easy && !agreed) no('ask')
     let clock, late = false; const work = decode(new Blob([file], { type: TYPES[h.kind] ?? 'image/gif' })); work.then(p => { if (late) p.close() }, () => {})
     const source = await Promise.race([work, new Promise((_, end) => { clock = setTimeout(() => { late = true; end(new Trouble('slow')) }, LIMITS.wait) })]).catch(e => no(e instanceof Trouble ? e.code : h.width * h.height > LIMITS.dots ? 'room' : 'damaged')).finally(() => clearTimeout(clock))
     const { width, height } = source; if (!(width === h.width && height === h.height || width === h.height && height === h.width)) { source.close(); no('damaged') }

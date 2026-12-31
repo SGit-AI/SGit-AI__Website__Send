@@ -24,7 +24,7 @@ clear = Image.new('RGBA', (400, 300), (0, 0, 0, 0)); ImageDraw.Draw(clear).ellip
 flat = Image.new('P', (1600, 1000)); flat.putpalette([0, 0, 0, 255, 255, 255] + [i % 256 for i in range(762)]); f = ImageDraw.Draw(flat)
 for i in range(0, 1600, 8): f.line([i, 0, 1599 - i, 999], fill=1)
 flat.save(to / 'lines.png', optimize=True)                           # two colours: half as wide it has greys, and more bytes
-Image.effect_noise((600, 450), 40).convert('RGB').resize((6000, 4500)).save(to / 'phone.jpg', quality=80)          # 27 million dots, as a new phone makes
+Image.effect_noise((600, 450), 40).convert('RGB').resize((6400, 4800)).save(to / 'phone.jpg', quality=80)          # 30 million dots, as a new phone makes
 frames = [Image.new('RGB', (40, 30), c) for c in ('red', 'green', 'blue')]
 for name in ('moves.gif', 'moves.png', 'moves.webp'): frames[0].save(to / name, save_all=True, append_images=frames[1:], duration=100)
 frames[0].save(to / 'still.gif')

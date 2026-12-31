@@ -15,6 +15,7 @@ const END = { [TYPES.jpeg]: '.jpg', [TYPES.png]: '.png', [TYPES.webp]: '.webp' }
 const WHY = {
     kind: 'This file is none of these: JPEG, PNG, WebP or GIF. A HEIC photo of an iPhone can be sent as it is.', large: 'This file is larger than 50 MB.', dots: 'This picture has more than 50 million dots, or a side longer than 16,384.',
     damaged: 'This picture does not read as it should, so it was not opened.', slow: 'This picture took too long to open in this browser.',
+    ask: 'This picture is very large. On a phone this page may close while it opens, and then what is not saved here is gone.',
     room: 'This picture is very large, and this browser could not open it. Close other tabs, or choose a smaller copy of it.', moves: 'This picture moves, and only its first image would be left. So it is not changed here.',
     canvas: 'This browser has no room for a picture of this size. Close other tabs, or cut out a part of it.', format: 'This browser cannot write this kind of file. Choose another kind.',
     'not-smaller': 'It cannot be made smaller without taking dots away. Choose a size, or JPEG as the kind of file.', most: 'It cannot be made as small as that. Choose a larger size, or JPEG as the kind of file.',
@@ -131,23 +132,27 @@ const editor = h('div', { class: 't-card t-edit', id: 'edit', hidden: true }, h(
     h('div', { class: 'h-btns' }, button('Save the new picture', e => working(e.currentTarget, async () => { const r = await result(); if (r) { saveAs(r.blob, newName(), r.blob.type); say($('did'), 'Saved, as a new file. The place, the time and the phone are not in it. Look at it before you share it.') } }), 'btn', { id: 'save' }),
         button('Send it, encrypted', e => working(e.currentTarget, async () => { const r = await result(); if (!r) return; if (await (await import('../app/photo-in.js')).put(new File([r.blob], newName(), { type: r.blob.type }), true)) location.href = '/'; else say($('did'), 'This browser keeps nothing for the next page. Save the picture, and choose it on Send.') }), 'btn secondary', { id: 'send' })), h('p', { class: 't-says', id: 'did', role: 'status' }),
     h('details', { id: 'new', class: 't-new', hidden: true }, h('summary', {}, 'Look at the new picture'), h('img', { id: 'new-picture', alt: 'The new picture' })))
-const list = h('div', { class: 't-card', id: 'several', hidden: true }); $('drop').after(editor, list)
+const list = h('div', { class: 't-card', id: 'several', hidden: true }), ask = h('div', { class: 'h-btns', id: 'ask', hidden: true }); $('drop').after(editor, list); $('says').after(ask)
 
 // ---------------------------------------------------------------- opening one, or several
-function close() { clearTimeout(clock); round++; pic?.close(); pic = null; made = null; fresh = false; if (url) URL.revokeObjectURL(url); url = null; editor.hidden = list.hidden = true; list.replaceChildren(); screen.width = screen.height = 0; $('new-picture').removeAttribute('src'); say($('did'), ''); say($('part-says'), '') }
-async function take(files) {
+function close() { clearTimeout(clock); round++; pic?.close(); pic = null; made = null; fresh = false; if (url) URL.revokeObjectURL(url); url = null; editor.hidden = list.hidden = ask.hidden = true; list.replaceChildren(); ask.replaceChildren(); screen.width = screen.height = 0; $('new-picture').removeAttribute('src'); say($('did'), ''); say($('part-says'), '') }
+async function take(files, agreed = false) {
     const all = [...files]; if (!all.length) return; if (first === 'smaller' && all.length > 1) return several(all); close(); const mine = round; say($('says'), 'Opening the picture, in this browser…')
     try {
-        const p = await open(all[0]); if (mine !== round) return p.close(); if (p.moves) { p.close(); throw { code: 'moves' } }
+        const p = await open(all[0], undefined, agreed); if (mine !== round) return p.close(); if (p.moves) { p.close(); throw { code: 'moves' } }
         pic = p; name = all[0].name || 'picture.png'; edit = { crop: whole(), turn: 0, covers: [] }; goal = 0; chosen = false; type = usual(p); $('opened').textContent = name; editor.hidden = false; say($('says'), all.length > 1 ? 'One at a time here: this is the first of them.' : ''); choose(first); $('opened').focus()
-    } catch (e) { if (mine === round) say($('says'), why(e)) }
+    } catch (e) {
+        if (mine !== round) return; say($('says'), why(e))
+        if (e.code === 'ask') { ask.replaceChildren(button('Open it all the same', () => { $('choose').focus(); take(all, true) })); ask.hidden = false }
+    }
 }
 /** Several photos, only smaller: each to the same size, and one ZIP. */
 async function several(all) {
     close(); goal ||= 1000000; const files = all.slice(0, MANY), rows = files.map(f => h('li', {}, h('b', { translate: 'no' }, f.name), h('span', { role: 'status' }, 'Waiting…'))), done = new Map(), zip = button('Save them as a ZIP', () => save(), 'btn', { disabled: true }), told = h('p', { class: 't-says', role: 'status' }); say($('says'), all.length > MANY ? `The first ${MANY} of them. Choose the others after these.` : '')
     list.replaceChildren(h('h2', { tabindex: '-1' }, `Your ${files.length} photos`), goals(() => run()), h('ul', { class: 't-several' }, rows), h('div', { class: 'h-btns' }, zip), told); list.hidden = false; list.querySelector('h2').focus()
+    let agreed = false; const more = h('div', { class: 'h-btns', id: 'more', hidden: true }, button('Make the very large ones too', () => { agreed = true; list.querySelector('h2').focus(); run() })), warns = h('p', { class: 't-says', role: 'status' }); told.before(warns, more)
     async function run() {
-        const mine = ++round; done.clear(); zip.disabled = true; for (const r of rows) r.lastChild.textContent = 'Waiting…'
+        const mine = ++round; let wait = 0; done.clear(); zip.disabled = more.hidden = true; say(warns, ''); for (const r of rows) r.lastChild.textContent = 'Waiting…'
         for (const [i, f] of files.entries()) {
             const line = rows[i].lastChild; let p; line.textContent = 'Making it…'
             if (f.size <= goal && Object.values(TYPES).includes(f.type)) {          // small already: no dot of it changes, and only what it says about the person comes off, by the module that Send uses
@@ -155,9 +160,10 @@ async function several(all) {
                 if (c?.blob && !c.unchanged) { done.set(i, c.blob); line.textContent = `${size(f.size)}, small already. Only its hidden data came off.` } else line.textContent = 'It does not read as it should, so its hidden data could not be taken off. It is not in the ZIP.'
                 continue
             }
-            try { p = await open(f); if (mine !== round) return; if (p.moves) throw { code: 'moves' }; const r = f.size <= goal ? await make(p) : await smaller(p, {}, { most: goal }); if (r.blob.size > goal) throw { code: 'most' }; if (mine !== round) return; done.set(i, r.blob); line.textContent = `${size(f.size)} before, ${size(r.blob.size)} now` } catch (e) { if (mine !== round) return; line.textContent = why(e) } finally { p?.close() }
+            try { p = await open(f, undefined, agreed); if (mine !== round) return; if (p.moves) throw { code: 'moves' }; const r = f.size <= goal ? await make(p) : await smaller(p, {}, { most: goal }); if (r.blob.size > goal) throw { code: 'most' }; if (mine !== round) return; done.set(i, r.blob); line.textContent = `${size(f.size)} before, ${size(r.blob.size)} now` } catch (e) { if (mine !== round) return; line.textContent = e.code === 'ask' ? 'Very large, so it waits.' : why(e); wait += e.code === 'ask' } finally { p?.close() }
         }
-        zip.disabled = !done.size; say(told, done.size === files.length ? '' : done.size ? `${done.size} of ${files.length} go into the ZIP.` : 'None of them could be made smaller.')
+        if (wait) { say(warns, 'On a phone this page may close while a very large picture opens. Save the others first.'); more.hidden = false }
+        zip.disabled = !done.size; say(told, done.size === files.length ? '' : done.size ? `${done.size} of ${files.length} go into the ZIP.` : wait ? '' : 'None of them could be made smaller.')
     }
     async function save() {
         zip.disabled = true

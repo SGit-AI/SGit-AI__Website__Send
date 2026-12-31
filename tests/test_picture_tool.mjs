@@ -19,7 +19,7 @@ async function job(name, how, edit = {}, options = {}, part = []) {
     const got = await v.page.evaluate(async ([b64, how, edit, options]) => {
         const m = await import('/assets/tools/picture.mjs')
         try {
-            const pic = await m.open(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), r = await m[how](pic, edit, options); pic.close()
+            const pic = await m.open(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))]), undefined, true), r = await m[how](pic, edit, options); pic.close()
             const u = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return { out: btoa(s), type: r.blob.type }
         } catch (e) { return { code: e.code ?? String(e) } }
     }, [b64, how, edit, options])
@@ -72,7 +72,7 @@ describe('the engine of the picture tools (#821)', () => {
     })
     test('a photo with more dots than a canvas may have comes out with as many as fit, in the same shape, and a cover is still at its place', async () => {
         const r = await job('phone.jpg', 'make'), [w, h] = r.size; assert.ok(w * h <= 16777216 && w * h > 16.7e6, r.size.join()); assert.ok(Math.abs(w / h - 4 / 3) < 0.001)
-        const c = await job('phone.jpg', 'make', { covers: [{ x: 3000, y: 2250, width: 3000, height: 2250 }] }, { type: 'image/png' }, [Math.ceil(w / 2), Math.ceil(h / 2), Math.floor(w / 2) - 1, Math.floor(h / 2) - 1]); assert.deepEqual(c.part, [[0, 0], [0, 0], [0, 0]])
+        const c = await job('phone.jpg', 'make', { covers: [{ x: 3200, y: 2400, width: 3200, height: 2400 }] }, { type: 'image/png' }, [Math.ceil(w / 2), Math.ceil(h / 2), Math.floor(w / 2) - 1, Math.floor(h / 2) - 1]); assert.deepEqual(c.part, [[0, 0], [0, 0], [0, 0]])
         assert.deepEqual((await job('phone.jpg', 'make', { crop: { x: 0, y: 0, width: 4000, height: 4000 } })).size, [4000, 4000], 'a part that fits keeps every dot')
     })
     test('what does not go on says why with a code, and never gets a canvas: moving pictures, SVG, a cut file, too many dots, numbers that are none', async () => {
@@ -98,8 +98,15 @@ describe('the engine of the picture tools (#821)', () => {
     test('a very large picture that the browser does not open: it says that it is large, and not that it is damaged', async () => {
         const got = await v.page.evaluate(async () => {
             const m = await import('/assets/tools/picture.mjs'), gif = (w, h) => new File([Uint8Array.from([71, 73, 70, 56, 57, 97, w & 255, w >> 8, h & 255, h >> 8, 0, 0, 0, 44, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 2, 1, 0, 0, 59])], 'a.gif')
-            const code = (w, h) => m.open(gif(w, h), () => Promise.reject(new Error('no memory'))).then(() => 'opened', e => e.code); return [await code(8000, 6000), await code(4096, 4096), await code(8000, 6300)]
+            const code = (w, h) => m.open(gif(w, h), () => Promise.reject(new Error('no memory')), true).then(() => 'opened', e => e.code); return [await code(8000, 6000), await code(4096, 4096), await code(8000, 6300)]
         }); assert.deepEqual(got, ['room', 'damaged', 'dots'])
+    })
+    test('up to 25 million dots a picture opens at once; above it the decoder is not even called before the person said yes; above 50 million never', async () => {
+        const got = await v.page.evaluate(async () => {
+            const m = await import('/assets/tools/picture.mjs'), gif = (w, h) => new File([Uint8Array.from([71, 73, 70, 56, 57, 97, w & 255, w >> 8, h & 255, h >> 8, 0, 0, 0, 44, 0, 0, 0, 0, w & 255, w >> 8, h & 255, h >> 8, 0, 2, 1, 0, 0, 59])], 'a.gif'); let called = 0
+            const go = async (w, h, yes) => { called = 0; const code = await m.open(gif(w, h), async () => { called++; return { width: w, height: h, close() {} } }, yes).then(() => 'opened', e => e.code); return `${code} ${called}` }
+            return [await go(5000, 5000), await go(5001, 5000), await go(5001, 5000, true), await go(10000, 5000, true), await go(10001, 5000, true)]
+        }); assert.deepEqual(got, ['opened 1', 'ask 0', 'opened 1', 'opened 1', 'dots 0'])
     })
     test('a browser that has no room for the canvas, or cannot write the type, says so and saves nothing', async () => {
         const got = await v.page.evaluate(async () => {
