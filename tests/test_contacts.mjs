@@ -85,6 +85,32 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.click('#not-now'); await page.fill('#key-text', maren.text.slice(0, 400)); await says(page, '#add-says', /damaged or incomplete/); await page.fill('#key-text', 'hello'); await says(page, '#add-says', /no public key/); assert.ok(await page.isHidden('#new-one'))
         await page.reload(); await says(page, '#count', /\(3\)/); clean(v)
     })
+    for (const path of ['/contacts/', '/pt/contacts/']) test(path + ' saved contacts come first until the last is removed (#1046)', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+        const order = async populated => {
+            const first = populated ? '#list' : '#add', second = populated ? '#add' : '#list'
+            const a = page.locator(first), b = page.locator(second)
+            assert.ok(await a.evaluate((node, selector) => !!(node.compareDocumentPosition(document.querySelector(selector)) & Node.DOCUMENT_POSITION_FOLLOWING), second))
+            assert.ok((await a.boundingBox()).y < (await b.boundingBox()).y)
+            assert.equal(await page.isVisible('#jump-add a[href="#add"]'), populated)
+            if (populated) {
+                assert.equal(await page.innerText('#jump-add a'), await page.innerText('#add'))
+                assert.ok((await page.locator('#people').boundingBox()).y < (await b.boundingBox()).y)
+            }
+        }
+        try {
+            await go(page, path); await page.waitForSelector('#people > p', { timeout: WAIT })
+            await order(false)
+            await page.click('#by-text summary'); await add(page, maren.text, NAME); await list(page)
+            await order(true)
+            await page.reload(); await page.waitForSelector(card(maren.print), { timeout: WAIT })
+            await order(true)
+            await page.click(card(maren.print) + ' button.danger')
+            await page.waitForSelector('#people > p', { timeout: WAIT })
+            await order(false)
+            clean(v)
+        } finally { await v.context.close() }
+    })
     test('the page is one job: a place for the picture, a name and one press; the rest is folded, asks nothing, and opens for whoever comes to it (issue 649)', async () => {
         const v = await visitor(), { page } = v; await go(page, '/contacts/'); await says(page, '#people', /Nobody yet/); assert.deepEqual(await page.locator('main details[open]').count(), 0)
         for (const at of ['#key-choose', '#key-paste']) assert.ok(await page.isVisible(at), at); assert.ok(await page.isHidden('#key-text')); assert.doesNotMatch(await page.innerText('#add-form'), /compare/i)
