@@ -1,0 +1,277 @@
+{
+ "about": "The public keys of the agents that work on Send, for Their keys on /admin/agents/ (#1052). Made by tools/agent-keys.py from the files that the agents published; read again at each release.",
+ "agents": [
+  {
+   "agent": "cl-1.send.conductor@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.conductor.json",
+    "commit": "5194d6f5a276d83461e12a1cdf3d0165fc694baf"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAwJsbsgLx9VF6uSxeO1t_3shRlPcbyS0BKLvmeK_rZL3cJ0yAVUZ5EHwIYxPK4IFc2uDQwCjU70bAMAPqRin_72Kw2eGSfsGhKpneBeRaXZToDvrvDkaM1mTmOZFwo_YP-fCI3VT1WCfRAlwwKnzwmbhY_M-lH3hFcYMktaUjH0cEnj-IPLbAnZ6Pu0u06fZxIyMHp1veXNrVPRfOl5bGPbWz2eNsmfwKw2DLliFALCD_ojQ5Ip36VBxyCKmLR9pjn8B16srhVyls5TIR3Uil0jAXeTU66AyXdtTorZQYhWm9V01rjGCKl4faP_Zjdnxog5xS2aYm3peg0bKhfSIxdK2Xo9pXOsay9Xyfkf4cE06TffsmkPq8MbN15ybU3U7NbJrhfSooTn8bweQJVNNi_x_AYx3sX-_PAVkbZciAPI8xJegl6q7i2mUJNfjO63tdVixVU2T_FMeI1hm7USzH_xRgYdU9HO0dxCd_wqmTWR2RwGU1I3LOI0dMxiVVlwIWfvn0NRlD6BI0hshCL4KqLsoaWHSMQN5yAXgpHoRBR6P9eQqb1xoMPJUjT8_td_P0I5FB8mqBMgJ0phWhuXJl84MCKINsXEIfs6NGstt_8NLXsfhOjojtX7Hs4WPMsTXHmE5Ah9wNXv4D3d92NK9zj9ObhBzyIXyTL7ukb6tADckCAwEAAa2x",
+   "fingerprint": "sha256:e9c556d520678c11",
+   "encryption": "sha256:e9c556d520678c1179e5194c1c08fd5fcec44461211fc4cd1f924ba08c3c7ce6",
+   "signing": "sha256:2923460218f640760c04871f1cd3cddfd1eeab983b3775733687125fc9251aa2",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.dev@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Dev",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.dev.json",
+    "commit": "a59d5d78fea134db6058ece162d7b52ffb467786"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAzGSVMUN__DaN5RmsErNtOk-dBgvSNKgc78ujkKUPkVCt3TxcOpiz4NSdryuZjQpXqdfBPq9w-hEfnPqHCU5BsEELhQmNWEhV-JW3vaHuoeFDQLOAXuu4LOU7_Go7G7BYJo7as44FwolhIBYs9R46OoSwHD6x9Fnxcmc8uAdrvqNGmCRhw-j_k1fk2oftWzcp2fLqO-MkpehVi2-OXI0oxIJXwroH-Rhi-kjeHefmadd3fppaTW3VC2Mwy7xzkmwErjnls1oaablqxf4D9pBybcgDzIj0PTny93XaO1ZBFmCIfXSR_rlghbNcvLJS8UzFwWOKkHk6Paak_Pq7UZkVh7UcnJ1yaetxrg0iqYQFwePS3GCw10_2_0Hx4-D1G48P9GDQRtpg1w-KtZCvhQfKwshsMCtV7wPrL69N-o0dRjZ0KCl5vdB6yCcaMx2mIxn3OJDpjs3z5JQ7KCHXSQ_TrjF4Ohcmx7OCqAU6yt7E7sR8Ms1CP29kehXqE9o4TGfE63eoDx7OvRq4YEGprfMojqXzJToYLS4cFifhaCpb90WLxlkbyDQmr2D8UZ15bKLXZynv3_H0mr_jS9Ga_JofzF-m3xVZgz3E8Dl7Z465r6-IC7guwIZyixMerMVbm_bNlA0oGo-Szcg6d5bMUsL7hDwNoKsIW39XlrsAMQys-dsCAwEAAeFj",
+   "fingerprint": "sha256:5976440aaa8c84be",
+   "encryption": "sha256:5976440aaa8c84be8f77989eaed6f8b29d60efd1a20ce47f73fa485a9581d7da",
+   "signing": "sha256:71e854b72be7762fd82e8e1e54a919ab6a92fe64aa14947862209cadc7b00567",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.design@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.design.json",
+    "commit": "449ab03bd968fd832e1a910ed8b17f941b5c67f4"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAuYFKipGgS9f3QJ58N-TA1mOam-64VNNLrRsawcvZmBqghe1fDl0PlLYPIZ7Drba0CSp7ruGG6iP9KMYFwo6JQQHjChrOzYg_9vZJTnoe2UkW9k9nokI_2TO9CEsjflOIngK1SEo7_qQzzAyr3trWJw4u9Z8LcnQKA6frOOezPkaZjx8AgwYS2c-SLxvPrBJojHa1FXlBukXhaesE-pDfTT_fYM87IIiJtkTVvxXFrSXbewSVYV4aViSwlSrcpr4ntfIwFSPjJt2hMsR7l1V3U5G2u--WeXrrbVqCV0WscOR7yuIXYHzYiYubo9-j7maVoS0LwFLAE0ieMoQp-eja5Zct-bebvRdTnEy8X4SlAdl31iA2ZJktLvtfv-EBnNzfHMOg9tcMPcLKdMJaBvY4tJPNaqgsqFfBNj57fw_AxoQiZQQFAe_sftRaeMvu7gOBpAQyhCH5g-sOi6J-WdVUC-AMJnb-fUMQsIp0CTtJi4uw7c0OVMJvKe2VAjixTKYo_WOc1c5Zey4FaemXPFI50FWI1bowZYIghp8DwqV0ahkvgOxBfUhpvKsMnw08KN9Vo7c2lgs0tw1I6oDesdodZq9qcmK_G6c0aiLd0zI7bz_AghznXi83Z5C37ovrvrfiEtMmW9LIzWYsZ3OCQIMyZGYLARt1mtbYQQILYEvXNT8CAwEAAW2r",
+   "fingerprint": "sha256:b51ec0789d5c8baa",
+   "encryption": "sha256:b51ec0789d5c8baad0cc2a9716e83bc5bc76227baa0214a82aa93cf742d45465",
+   "signing": "sha256:b343d4491b820de2ac04863ebb07277976a24edc28ffb73acbe559fbf384079d",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.drive@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.drive.json",
+    "commit": "89a342e5f61903ef9f850caa30c14efd78f94d7c"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA-MAD_-iLPosQF1aTdzOl_9ChaC3-UMgBUwbFRXDt9PtcvHIJqFz5_WT0RAj1l1_f_Nc_0VqII8yzarKDrC-AQYJVnKf07iXeiBMluo2L9WcWzPZUMCesmwgIrZ5jThOqpyY3vrFucxiI2AYmjzl5ONeia_UatT9KgDRg1IeOQfXNwaylfu0MuFTmr2bScr8Ik82MXxI2HI6kt4g3JCAvOm0pWnEDzgVoJtNADJSX-jyobFSXZI38Vd8GOFuSsL1I1nOlC2xjVmqhf-SAxQ23F9jRvXx9XUaYVUMNYJ4mxt8RmRKGEsseAjlWWuXiNfmgxFM1FxRh9u-CLGohwc5ydO79BnsoUiZv56fB02COUAjNeSJxd4HI_6sIAlTBHHKkrix-WM2H7xEoJaCIT9yUwMhA3qV-zjqcyJu53OwoHMKAg3zpY8-lKQamrk_93tROamV9L0H2_ScH4Hrr8o7Hfk5fcT_1oTrb3P7zwdGxy_NJ8-Dr6j7hGqDjmwilhoYHnKInKcFzdcpgqht_BGv_yqI5mGorXWxOAivOX71w6ZxWW6czqzrDgLo9xxV_frWu02OwG2QPeQyUIBEcWkXT7trD73lGMpdFlnUYORUMsEv7sQn8DsH-jO23GfYqDMZZLbVpPmXIq73wtAuhmyxYHdRMSTUtlI3RdZt7YQBMCUECAwEAAfeN",
+   "fingerprint": "sha256:6e4a23bcc19d3a84",
+   "encryption": "sha256:6e4a23bcc19d3a8484bbcba1f589d9a9400a91cbc1e6f2de64e6cd5c3a2bedbc",
+   "signing": "sha256:f06979590591d3942111f99fb537cf81ded2765b9814c5222120dfc17b4fa696",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.dev-ops@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.dev-ops.json",
+    "commit": "5983b7c468be99104f25857ff0c181222c479f3f"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAxZ8IoIb8EifMZrPhYDdHAjamBbC7sxSgDBGsoZ7mycLYUj5LvPoDi2DSoQO4h0gtw-gaTRvKhVqxSUijAixyjJRmXbuCoC3zqZ2f5eFMR6TmiVNdTgQGuj8ZsY3_OKWiUhAyiXEsf-1xKieNp8yH4HSujxcv7qYC67yg3qXyeOjBp3LBE4gbI38XAslNMieeYPnx4-BmkYD6mFr-URGZ6sf5rf2-1MEVej-OzegDLOIXnAO3tLIyoXGw6LBr3kRCdEAUkcyR7C8-jFTwyse0TWtKOC5QtqqlwYIphdDO3iyWm-24uGr6E0COB7to4_gBsVfXG1CbZ2C5irrwRTadSMZtLlkltemJ_aymFhaUsDR6zQYFV-uOAP7KM6bCAui5gky4rH0L2Z-F8_XvX7Z8cXscpPVNCLT7rzcaDKvsqkDy7i_WvXHgAp3Jh_0joib37cJuBuIKq9xO1MGkvI0MF7OLbjAfjRWE5Np19RCt7X0TdBE3OxoLDwS3EC-uius0CHj1BHhvh0R2X039eu_uwoqWPeDnug4blZ8ZyqsqWGArucpDMoF-MzJ5m-7xLCeyp4ca5ijyHxqyAuj3BqBY5xmdCOa6X3l7KJyBtND1ZdeGeX1YGJCisM3kO-NTXl8RmxcS0l4YkDvLNeP-4nLn1LiFjnp_SbMV6c3jFr31XWMCAwEAAQYN",
+   "fingerprint": "sha256:0d2a6167bf269cd0",
+   "encryption": "sha256:0d2a6167bf269cd04413fb27a016d8fa05864accb765c49587dfefd9a9b3a588",
+   "signing": "sha256:1597624aea7209c37bf84217d229bb0283390eae82c59d2deaf57487811baa08",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.crm@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.crm.json",
+    "commit": "42f66ad65feedee5f2e52a1e46ddfd39f3dd0e72"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAt18zkv7rMY9OTMtMQ9n25A-WIK3pagHVfif62Kpb8U50lpSEL5y2khP99xG3O06gu1J3X_yHv8pf4GwwbTSpfmwZiD2D4a9nvvXprBV6eMKFmsFdwMc2mBY2SNUBEwFdzoh_PsQdXtQ7C6qFt89FkShAqIMY9ufaRdf1i8ccaA7gsGpr7ExuQU_cQ7Phy8AW5PCuRNwVza3DmtYlC3Vs628kyRab7FiHiGK1FiCzeytlCuMLzOPGimEitsT11zPT4F6S5LRVxMlEas_8jiyk0X-ccsSRIN1Mo5DJI28NX34KUQs4KHKFxb6fSjWvdE4FEMPR8DLsGRp8db2Dn_vSpFjkE8UHKCJ2pxYIxPKpY-mg81v5MT9IM-toqzHkgXDg1Ag512RKcpfbAjd7haiwvq1In7s_ECnhbX-SUvcdbcgyg2pt-o96XjTL_B7M6a588XbR4ew_bnTgYQ2afITrJWr2L-ABExNPr5iEp-goVKNdz7quwfxKGNQ_36Kvj305kIN6RIu6-wA1ftMB5Zkm6a3pqdvEbInIjq7w_L4lANtHH8MBbSDC0im0H_t9rwF4325Rx-ywsENsl2fqzLNwRNLBP1en8ZhYmrIjzQybwjFAxECvA4zia_PLt2j-RcpaAyZyK0QtVXfXEkQVsYlnCYIKCbd6EW2uSmmY3P2WBdECAwEAAYQp",
+   "fingerprint": "sha256:c65face961789dd4",
+   "encryption": "sha256:c65face961789dd4998ab72a0291f997affb5ab52f79d4cdff983bd8a0e14bd1",
+   "signing": "sha256:18410d79115f045dbd862600156a89eab16e986a4a329829557b34f2157b8828",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.ambassador@dinis",
+   "key": null,
+   "waits": "a published key file of its own, not found yet"
+  },
+  {
+   "agent": "cl-1.send.pm@dinis",
+   "key": null,
+   "waits": "a published key file of its own, not found yet"
+  },
+  {
+   "agent": "cl-1.send.llm@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.llm.json",
+    "commit": "c96087b7bef55238bf4e736f58a9ac0e8421f726"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAnO37sUEnzjuF0QmqY8_KKxEzEUa4II3AUXL97S29A--Fj_ZbKhdZO0-Md-9ong3eQ5khCqVzmo3IYKg4vSdryvM8GXKW93c-65nLDi8OJiriQXMk8_vLJf0cqhZ9VT9uULS9frbXFBjWnAWx33rMCB1ajB1R_1QSQMyMtr1olwQ0VW51mrOx6pEQ1uL53eQjnEhQnXLNWbu7y-eh7Npj_a5umfp2F-rE9MiPeReXosfRlC0e0-L7MmMP53AEt1l7Wt3vTLv--79P-uFacysiedQYaj6jnTfYbSSA3bcVX66dm1Nw3rjE_Q4W51MsrAoV52VeXEWHplPXd8_9ZHjcMWdXosGzgrM3xYxv9Abx4PEI38H42c69FZcj1iJjQJAzSB3rr4X4USaL_uFOuJDQTwE2VdB2nitpTNqbsDHG6PW9yzuhEBivsWoo1veS3Pc9282JhJ5VE25SKVfGv_Ea1fdF-qUbcxQu2biH0n7Y1GYmqBwzrOmgM96JfpV6jJ3hcM0SqUH-ZpjyQqgEiaQjA6xvgH15mS2lrr4E6CExs5Ian5LV01IRuyXx_zgSJvdX1xGJUbaLp_06tl1Uk1vY6ZblaDUxj8HXmPrqxD1d_YHt2t4R80AHOR0h8PeuTdBcDf0CMhYcbpq29RIDvrZajNvN--tJbnjRwhg31zTHLi0CAwEAAdcE",
+   "fingerprint": "sha256:5ac199936a080b60",
+   "encryption": "sha256:5ac199936a080b60cf4737cba174dcd6c8d4652aa2a9ca13afa5233cc0607c71",
+   "signing": "sha256:50a97f2629c2a0d59faadc443f6a6ae5de9d5e9f50eb7a99588bc60bf0d9a51e",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.tools@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.tools.json",
+    "commit": "9413ba899fbc4b30f897e9d0debc700b04598e4f"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAteKJxPzvtNIAEnbnExHZkcjAF59wrSBb_mt6h2hz4JEW8tIP5PTZMwLKDFNNzQ0UTvppk4hgJVFsr4xLcwRZEv3urDL4DEL_LEFcIP_xgAN5u-ACbcOHSNwaXklbnh0XeV3gMQkAaD6sqOf7LbYi0Ki3MS8HcDn4y5MsF68xoas3p3kHZY0jAXNgPU37x-KLgVFteqdyGI9EKxWCl9mMr7eGJN5yF8dduygTwzy7VT478SPS9IayeupMF4NPQkkMT708SDbbZB1lsRqBpAkY3pxfcsSo1lFALMdlWLhBPKSottRMFHHCsZ0onBMJcjxQj2F1wHggKQPlqBXz5lSyyWl3lpu0iyG899Jrms_As3d_J_LkgeIPAoGjxOtYOPFzBkMd1JjU-JIvZCo9KmN2guj_AHlKiSdrWLF-hWypJ44D2G4hf_oPjhv1k7W3yCvAQ_rE23Vl_XmAGGJRMMjT2Rjxr8w0Or_j5dhdADbD8wmNe1n9Ga3skZVQx7oJBzClsK1KsmwMwwhv3N0azcx24rkbz3JpiMAZA9dueh_QTBC1qVcauAeaM-3oDhhRUHV9FHcqHO9_345ewQXGwKL_QarrAtLy8Fl45DR_Xs2WscJs42VJnvz0S9_mwod0O8aSBh5jXX3FYfdeI9Djrq6ktbuvSdyJw2cI9eiOt-OPHn0CAwEAAU_z",
+   "fingerprint": "sha256:ee1ce1029e3d6980",
+   "encryption": "sha256:ee1ce1029e3d6980d84ef0ae8ebd2ae0557b6e9a85cd83136b00302e69a23db2",
+   "signing": "sha256:7ba5f9555606e595a38c6a0f6aaf1afd96ee17e391a15bb31fdb7cf75d537fa9",
+   "contact": true
+  },
+  {
+   "agent": "cl-1.send.feedback@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.feedback.json",
+    "commit": "087ec3fec77bba602d6fd23702a5b217d06812b4"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAs_-6mj7vK1AOvhN-oUATlC_7HMj4F4yHiV5Ad95BLuJ0BCs12ItFNCq18vgs2joA5gy_tLFrchfVNT5jlYoAzefPLDz3u_AEfE1-jDuSNAHySfdXzXUZjrhR2TnyoHQXkMdLp_Fx1cbwXaQKEY2zKhOg0nPj3-NGdpf3Y-ao-ALx98Sd5E57x1vnVIW2jlKvEdIND6Jdw_yC25PPl8o-ALAZv45D7q7AEvShTThsvoLGZYcG6lwI93rDvzALVrZNehblucfKFphWbYmvWy4RCKsDC0_VlFFycxHh9Dhn7_wZGqcB4lU8WS2kk8_t0NF3omD6F6_7XKSoIeDqqSogz5p3tFWOAUoo8wdqu10fRI4u4lcHnQTEvG_iMFtlZuvI4BDlzCZxYug1dux9Loo3RzavB1d-3DJJLJjuEVOzFw30AyHYItmvCfMMucouqzWjw5b3ypygukU7_85rgS2-3kXhqq4tJzLcUa3Qfx6H_okJzNSn6J_oIIfkuHb6kKOAseAp7uYGhGlsjVS167iX12FM1eZIomHi1kXxIBiwqQ9cmd5ElHaevtGhbQhkamK7Sujnd_v1roOIV38BtjW9LAtoWoCqirYbwXYbGkeeLMIn0OIllcAFzpIupB-qgHttW3-qlbq3l-MwDrua2O1YjaO4WPJ7E5me2zjvfCjSVS0CAwEAASuM",
+   "fingerprint": "sha256:74720a0e2247c9f0",
+   "encryption": "sha256:74720a0e2247c9f0fa9fe053f1d1b30b63abe4d55341251ee26c49045c95c715",
+   "signing": "sha256:81fae91503aa515382cc8d543a57aacee6574b72a079b34d50263fab6f83d083",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.send.qa@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.qa.json",
+    "commit": "d1facd51bcc4cf9af749126cb632e816d8adc572"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAq3d1hFVoQnZr45Jxo4o8yj8BxZGpmUoowvfBBkm8u6lTRfEgCTe6Dgxgsm_ow5OuTv0YU2QAuYCa-tMmxBmuEcw8j_3OYPToytIq99wu5aVU0WAp-l1BzRa4zKGdAcmZctOI7tjOQ6ulV_6Jqt1Q0VVyRM65uH8sqkk8dSFSbxmkWjEEf7AUUpKXCwxAUwo01F-C8Ng_7xS-J_4JjlSSVo_jLg9_gdIlzPiJh3xhSUedVNx6M4qQ-xDDdZdsLyZ5A-HIhuUKfxYnM2eyojh_7IXw4jd55HF21BvH64-Ao7FofcL4-m2LW9PkTpuruHQbLzYETnpawpvH9bXeq1CXMq8iWe5lIuegyVas9RLG5hxWE0EqcBFJquMYd1JdaxtWAFbzNOz5MwP6wCpvo5GHVTbP-ez0HQMBe4zvLWXlmbKZp2EU5-plZ_xTGOq7MLBN8bkE2LnxpEt-_1W5EvRiQPNHXqV9C5kZZRZQNLNABexjCVYPi1Z0bKqXkFYe6KKFSiWsnR2Pyi_3mLcNIcLprsxhKSutOvglyZe5oeW55cQukfhoRXMotYIQzGYV8CYGKyZaj_Dv2fjqF2KC4XdW6qa4XVZdPewvxzkGpFlUE_1MwMR0DJ55rS_O-48ZlazUYV9rxFbB75uENGl5R-lB8C8cQVbMaS2MzIMpF--WNk8CAwEAAXAX",
+   "fingerprint": "sha256:f1962cab9e9c158b",
+   "encryption": "sha256:f1962cab9e9c158bf4d75372b3c5c085d8d3bd6d21d9d31820bf2874f1fb9068",
+   "signing": "sha256:c99f8e28af32b899cbf0de9331ed70b3f48a1518851a79a619633608b66bc984",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.send.issues@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.issues.json",
+    "commit": "de87432486b765283ec60002b96e4f6cfe25f2e3"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA4QIIjH-y5aO643S2G2s6nmuHezj-004z4Yj5c0av7RZgrtl3VvyZZfgjelNlbQH8dxwg1umwHL_rq219TI6ESbWUUSc3fd52fRQIa4w7kR8C2pT6KeXH5B9Lj8M9alAoG7guDgvQAIhgpKAEn9SgXyOF8FFgOlQJ9MMDEpC8M7fIoz1gH1hZHvwTr4S_2KfCMbbhbUR0YD9m2hgOfcS6vwrLKqXtUhDYBqlMYVzq7OFWpujNsCiVo38pdRMxAlDJiGlPwra7bvkYvx5OIX56iapWMOXHNzxbuaG99y6ylt0uHSRYjaAkvB0weYYtrBrmAbZ460w6DJ2XQ0J6DKptaFHOYxgmuLiRzWVfOZ77HhWrd8Rmo_wVAnC1XEpHdpq9st7RB4EgBivCk1mIdSWD5ydpxNLndfBZLK92keCdMepHRHZzDB5u4OTrzJtSlWxMLvGiOAhhHvQOW0z4l3B7k-qgm3V80Zd4Izgj3xbN8RWipfztzuAPtBUtF9xjsN3sV4-f2L2L4TD2f4BH2kowhk1WiAuDHAprGlhxb4ADQpZCVJtbTiSs-nqW_1ftCFiY1YXkB9n1h86najmCMje6Kuo9P4eZ4xT9OvDUozvVvUjzpHMh-Fa9MsNTLc3Wsl9WHKyhGAqjvb3W3yu7xHLL36EOxAs8pacnK5wXVSqJaCMCAwEAAcu0",
+   "fingerprint": "sha256:393d30cc1c546bbf",
+   "encryption": "sha256:393d30cc1c546bbf7def6dd44cd3abca4e75500cd06ade697b96ae089774e17b",
+   "signing": "sha256:51ba2d673ad7bcee8c9657a9f9716a9000e0a46034bd171660287b21f5f376a9",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.send.openrouter@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.openrouter.json",
+    "commit": "41776bac09677a96686e6c5c09b53a6feae7c5fc"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAgjJk5ZilLFiU1JSW4_mUYltDvqzEThpTEdDkGYTrsjcSsAYZ3vWZQR_OWYk_1mnDd4k3Y4EPTlOhCRuGOBAxUFY7_et1MvuiJp6Hqsif731aOH_IxtUmZqeUb588JfTeShLC4MdPKkzjxEvjM4A30h1U-ZVyC5bZix-mLFNOJCTy1Y0ic40__gnF3jg-PNQm08UNq-MNmFAyo55FRF0aCHuyR4fr29Uc7BH_MZDAzLtNojq0q3KeZrsbt2rDzp8EvlAZuRrOroxK9dKbHWMKtlfmLLOp-WzpDQyZHIL96Ks_LZG2U5DUsfAi91T3BfyCmwkmalropwbqO51bTpruuIb2svp8Qq1-9iEXwoE2LXpTacEBdPBLIdzXCnKvMQmymSonXt4ZGnqxV-iCFSqpT_nepEr6veHXlYgQ0jtMeGcpQhfeKMSdWEzuQ7n8wbhQM9tmhvE9jahFn5P2Qw03UvoDs4X1_hjoF7_LRt5iSFdy69YfuuM2QoPTVyKztJVCZeNc7kImxmuLyWRCSxfAmx62Hh7vxTw3EGnfRdHq0EQxOk1jPGIV6kKxffBNHaGbyfw-Bv-oqcEMZbzgEU_CqP8Mc8Z0wCQEUl1ppHl6CpvOBLzqO8WC6I6F8d6Zz6I27VzzlWHc_ZDxymjTjLC-AVZynqMJwaSF6tXR3lf4uR0CAwEAAbjH",
+   "fingerprint": "sha256:48906fce3c7a271f",
+   "encryption": "sha256:48906fce3c7a271f5ad3d19ca048e19b8e9a1a345332ec2f82d2fb0c53d787a6",
+   "signing": "sha256:95dcc9d8f002226a3ec1756f937b528665428695c48add70b151d59e7aa8de98",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.send.billing@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.billing.json",
+    "commit": "f62cbcd48f55212c5dd67dd63d838192c796117e"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAs0A63FvVL9Snn5wsUI9rFCmrCbgqVyszPnSbtIQ7yseKwZwOxoY3HzyhEPIUm-6fzf_0hRbbO8wfD1gsN-hO42VJGUCSdPiybv6trChMurfeCoKxJT1U2vc3rAsKekM2VQOndjVneiduysXfmtCF_PkdohUMnmryIIiT89VFIMWUZRo9MMDWvzWDmp5YMVqXXbeyrH2hLDJl-rfNjNPxMG2OohJTDRhuSFflaSVYQiPdao82BId_5RZ1z-aGDBgv8E_RwapzI9Jo1DI-1lkL-_1-FkpJrZKpPgDKsMKG4PAE-AqT1sJyKaj1rr5rrIlBnhSdmL44-g8oUcEAKVohiohMz5nYVWTnKIz0N9SU13hSbIxsJnKBWGULmhTYtYYuxPP1MHrxWtJPx9x228YmUs4L65jnfm691IsDeta976RZKo5BydnbXvrUIP2KhLByJayjw7acOG0V0EerPGNWHH8HYhEp0Du2_6QoxK3jC1qAnAZJVd88y8G7fyC73S4f2wA-LSC2Rb1CyskBxDPvQLHw7SqYwxVEq-uhavnGEUVX1WqtY1mM9hz09XhkKL0wVw3yeIxnghvRmIV29e8CB0Nz9b72bJUySCWr4S48Tv8VrvQtzJt-nekdCFcVP663GCU6ETEm1DiQvwrwOXdWsopG2G41RPZTbgxyOuCFp0ECAwEAAR3s",
+   "fingerprint": "sha256:69a1a6c93aaa8fe9",
+   "encryption": "sha256:69a1a6c93aaa8fe9326e28ef44a2f2d4a2c3afe996873ebb249abb0bcb443149",
+   "signing": "sha256:f32afc935e08340c41d9ee7d214a400a5041221a75a95675927fffd360cb9939",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.send.skill@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Dev",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.skill.json",
+    "commit": "fcb69d5e8d63d37760a8e4944bd898f212fc974b"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAyMr_EO9PGu2vrxoryW8zGF13YZbJF8Z1zwVko9-EqjJQttYfqub6b1L-1Cb6VqUsxmsf1UMil66Jr9L7AUkm2eAA3ltz8qmuQZQyVWWAKZ3B72hL38tgQs1XxdFujIY9GFJRUopMRnU4jPvEUhTBiaZx05VPbwtVaZ4T1BHikDsGgJywVUCpG-xalgveUH-hSZagtQSho5DmnX2cvTMrG0m_9sbdPtcUfYeUAXgT5Zb8rl_vAdYnGGqBUy-a8w9QljOxh6n5OrohW5GdhpAp6YBVzhQD0iIvIalYgoqfu4GqIN0flMvoFplWhMn8uTK3ffbZooNTbljkkpmJdUUSTs8Fu8LT0Nkln6yQvlTMYuQRaht5OtUKhOCPy-Mt1353NUGSR4UABJujgzV6BkOxgMPOBAQ2P4rhd8LrzO7NVUVPmxBPTR0rxBldWRpNzqS6jym5C6SSewPMnR6ZjQiLw_oIebkddnvTAI8Cg5CF_xZys_StrvcJJCPOEgE1Ck_N3IS-685MmrtzYWqREpttoc8U_kxb9XMonPk6CZApq8FeTIa3k73n82p7_PiHnjnQiW4c8Hi7zOQG-jgJQTKfZNv3vIN08Rv8Ewr_gq6EbmPb7DaBWWdMxx6gXm1EGxT_g7qJ8j_s06pCNiwzQyB-uWXwM2kNckwEoyBmDiZRSUsCAwEAATnM",
+   "fingerprint": "sha256:7c150f696d2c2aaf",
+   "encryption": "sha256:7c150f696d2c2aafdcd487a618d8f397d53a07bf88bd36b39b4fe7f3f534b08b",
+   "signing": "sha256:51be2501b7ee00ab932f3c3ee32ea44efef5a1c41dcc37117359bdd3f0b91e79",
+   "contact": false
+  },
+  {
+   "agent": "cl-1.send.persona@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-1.send.persona.json",
+    "commit": "7041eb22c7963cb5b94a57fd1b6bd7a392ffa5c3"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA5ZtQpqWAjIXDSxQmNxU0a7IgOXGShFBx0d8WC6h_W8bUCc2mwamUueoJLI_CLXb91hCxmVqiGmip4Sk7NJQwQaZelM4if7ZmXYZFddKOVKUJO_ilW3qO1pQK9ScCXT4zNTicJonLfD73VDKKaDObeyH4u1wxRNlowB_DpuPZCVBUGBUph8G7Sf_x35JFt4NcKZv--Iq4Q_Eq_UNeSqGW5Y4-rBc95K9ggdcZGxwz4ulxApii9tO4HCd_HA5nuhE0Z8cI4xzj0QcET_tFANNFgPVdHRIZ6yfnGnO8BEAFfz_UvRcIfzqo6UaZ6o9bTPxgE6ti_tL1_nAq6knQMqfp8CpMKCM3C_LMKUCv5_W9AAYPVRVilQStUMKmkDyol1SabtDFhSx0l9rA-n6d5azZyH51v40NlKRvMF3CJJ6l_E4OAzsZDd4uYg12ftadoSqmmSDDtLdQdUNU_WpocAJ7bpVR6OZ2icSjzIVVJw7-R-VKl7B4whL8Gnly-6808pt6moDRczWBE1KdUrhHNhEvWzSip8Wc35_8bVL0PkIGxB2PzA5mobHbXW9n03J0r-iZcLP0Q5KAjHFVYhUMugAe6rfLbQrWFNDXVtlMQDvTzA8ZZq1EJwImUwt1B4GpB1tY4_LzpZS2SafpcatypFcyLG2ewqE35TVe3txKbuJRG4MCAwEAATTc",
+   "fingerprint": "sha256:fd3199c5a32bbd45",
+   "encryption": "sha256:fd3199c5a32bbd456316543b3fe0996feabd4a3352f902ac73b1798e867a869e",
+   "signing": "sha256:c874cb554444c072f68fde2a2648bf284dedcc62ea21f9bce354bb408ffaf934",
+   "contact": false
+  },
+  {
+   "agent": "cl-2.send.conductor@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-2.send.conductor.json",
+    "commit": "632ee49682a302f730fdc8dd1e1634f630045ef9"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAmZHn4FnjSGThJC64pfRFRgAgY10xfwTbDSxXzyxJqN_JRLfhChlAMMUrWbIiB9t97JqH7nYKeol_4hsbSyjlyyq2jnwIY5b0BZ4F8gb0QxA6vpMf157Q0cpAm9fI-ZzYZ7WBmfXXl6Yo0E_OM-9MRkNuweYnIo6czOHobnu_smZye7MBG7nEGuJ5GYtcPnU7AADkKBf8rW8oJJpHnNAISNoqfxLYqGsPjTq7GsIYvC4J01VUfFZypykf0SyrJpB3sfODE_s9t4lt9C8G4wLwIZMTliU7aF2xh_W9d00NE5Z3iUKNRfyY3r1JghB_2gAyH1nuucKlNdIij4mgwyZL-wnahBkwwtCJNHu2JwHgH6do_3yZFQbvNuaEzZ2mVmB-YDdUg8smduRHgdwcfw5SLN_5WXz_rwytsPxUtW1nQPPdvubMKGL9cSVXkIFiScFpmEtxwCaJIIcXEaKTb4Rhasucb-QIISMkxM59x8nwz6aAZWuWftaYycKMxpQlaK9enqaImKXULi2XKkLpfOM22hxjVPfQr-FTX8PsUgil-IwxAvkwVSdPdxZXh0JIgTGdcuKUcJq-M24WbOJu7uPI7Oqn1DRox91vuxJ2tSry5Jz0PwG1qQ2gt1sUXGLKotpbu5TJIxR9ATgUkJOqF3fWvifUFdU1RNm7hp91JUlcRWcCAwEAAY_F",
+   "fingerprint": "sha256:cb7dee615d2438df",
+   "encryption": "sha256:cb7dee615d2438df5d89e9b2ae4e2f7bb03a6eedb4441dbb7a3bd231f245504e",
+   "signing": "sha256:4cfaf44bab5554fe6205ccc683ae3626e8ed621e1f7d8867d66833e64c297ae1",
+   "contact": true
+  },
+  {
+   "agent": "cl-3.send.conductor@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-3.send.conductor.json",
+    "commit": "40a4e8595b01a9ddb14ce1a6e591ebd800c65a93"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAxyLzVDKEcW4vlrjxT1swQWiqrg0-CM3vL58hxks2RK1ngleQcVx1VxIVtATbOca9iSDclUetu5TjZWIjibNMpjtJ_0w3zm-o-7VVc-5vzrWu876xdPksGjCzRNDDHnakBPy1yLizzhL21X2Tau5dD26BDATt_AzpluLr9IaOY5qnZC-N9Y6zBIMXyGtZCz2mh1zOV9FCI0D3IdF6RGKZMQ8gEIrlCZCNZlZnMGqg8UfT-UyoDSAhzy14aheJAZ7OPZqtlcJY9HS2XuOHauseLhy2zieaH_z7UB16P1wFdV24VuqzPG1ZEt7AYpWpPmJ7_3a-64nOBj6iYh-bqCcrcUVe8VHA2FG4OwanAeIx_93HU5CI1FkE_Zod8R-4rZRSsa4EsFLaH6kP9Abzf5cpaTFO9gv_pi2JjU8BG7yOCIUcQMKdz9XdRc94eCUe0sdh9nkJBcRFNZQWYwRCjjJEeJApOciJFSj5wK2Tecf2FHKiQhm74XjSMC3x1vEEIWYebzbOLihxuDD6Qq5ifE55mM8b40HcoRMVRsoPkaDMJJIBF6LbKG4z8M6G16NtJdkd3DRI2SpsTG7wN2vf67KsliX41hYCdrMjyjEzxSYrYQAxDxA4fD0lP7keoqC44A1fH23a74uPyq0zFfXwvsTf0oXqlc5E33ENhobTD0zQHW8CAwEAAV4o",
+   "fingerprint": "sha256:82e525b8bf632cfc",
+   "encryption": "sha256:82e525b8bf632cfc50b5272f9855929f933e27bb724a0c600643e270c2ff69d4",
+   "signing": "sha256:9eb876f07277decd8e29cfbf29ca56f9bd473d6fbfc441f12f73b1542c093b26",
+   "contact": false
+  },
+  {
+   "agent": "cl-3.send.pm@dinis",
+   "key": null,
+   "waits": "a published key file of its own, not found yet"
+  },
+  {
+   "agent": "cg-1.send.design@dinis",
+   "key": null,
+   "waits": "a published key file of its own, not found yet"
+  },
+  {
+   "agent": "cl-8.send.conductor@dinis",
+   "published": {
+    "repository": "SovereignWebsite/Site__Agent__Conductor",
+    "branch": "dev",
+    "path": "site/keys/cl-8.send.conductor.json",
+    "commit": "9b15d58ca0321b3a4091f8423bd16e81bf8414b5"
+   },
+   "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA8G-01D1PUu13xwFg82msSwaM9qA-TKgFbWl_ZmGR1KJnZgBARXJ8FzkMEYPbZSQz-yaAHwmptgnkUln5BlQFvKPwr9aunE05lwKC9B0R91TSOfxIEEy5mmg7MGBq0DVsGmFAHdEvZMmRNpyhmcCWcT6FildGiODphS0uKJtNcPhIxaLwiWrocsf9KLjwm15m91Wb9oXbYqlKPOlrYkhZOMi9YpYyYzBH0XhKlL2wp3vMYHBhGc-oqojCyjjd6R-qV967RnJF_EsX5-0WrUzCbTunIRtgd9arFQoqe8HJPD1XR_2ikbN1E5rZbrUM51pmloLxVud8L_i7TVP9h-hD_bxVVUyZGkDz72STiTAiUFwAn06zOXhDeAzdYie5VXAHq1doXdDwgQFcZ91i0Xw1geHUY7tdE8GUlg6uCORBV6c5s5f7YAz-mdMlyiE5YvZIaV9wXArWkXX9NLbBuXUs-9UDTVNdF1_Vwqgl-x5NIxk8mcTTX6HbsDpQ3BudodgUApGIAr3byhd2ZhUulDi_V_kSbyypjHlnIxdpUfHGrWGWez236UsRBTtjvxRW4ryLsqXbaf8nAVSYlTodQm7beRr0xhwKfvMiLdCmhI4hjTqzMWCGndeeiZ_Ll08hXeUECz4Mt5B4tWflnKhuqPPAGYLYmFB9hSW7mDODeD6glpECAwEAAYwi",
+   "fingerprint": "sha256:657e86e8c8753bb6",
+   "encryption": "sha256:657e86e8c8753bb662467bb014930c25c6e4179e88f2b6e7c96644a1c30b3a29",
+   "signing": "sha256:3d42edf214aefae5413bce1167f462ab84a8eb81294aef51cde5a525e52a4da5",
+   "contact": false
+  }
+ ]
+}

@@ -17,7 +17,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   7. no em-dash in prose; unsupported absolutes are an advisory
   8. every address of the API is a file in the pinned release's manifest; a strict page has its policy first, and nothing inline
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
- 10. the people and agents that /contacts/ offers: tools/people.py --check, with no network
+ 10. the people and agents that /contacts/ offers: tools/people.py --check, with no network; and the keys of the agents of Send for /admin/agents/: tools/agent-keys.py --check
  11. who found what, and /.well-known/security.txt by RFC 9116, which fails 30 days before it ends: tools/bounty.py --check
  12. every # in an address that the code or a page uses is in tools/hashes.json: tools/hashes.py --check
  13. the free access key of website/data/free.json, if there is one, stands in the one file of www/ that needs it, and nowhere else
@@ -682,6 +682,7 @@ class Gate:
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
         self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
         self.run_step('node tools/people-cards.mjs --check', ['node', 'tools/people-cards.mjs', '--check'])
+        self.run_step('python3 tools/agent-keys.py --check', [sys.executable, 'tools/agent-keys.py', '--check'])
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
