@@ -98,7 +98,10 @@ async function takeOne(t, f, tell) {
 async function makeNew(t, name, tell) {
     tell('Making your persona…', 'ok'); start('never', { name: name || 'You' })          // the one typed, or the one the page showed, never a random name that nobody saw (security)
    ; await base.keepSignIn()
-    try { const { firstKey } = await import('./mykey.js'); await firstKey(t.send); await keepIt(t, current()) }
+    try {
+        const [{ firstKey }, api, store] = await Promise.all([import('./mykey.js'), import('./api.js'), import('./keystore.js')]); await api.rebind(); store.reopen()          // the API was loaded before this persona was there: without this its key went to the persona that was in use before, or outside of any, and none to this one or to its file in Drive (#848)
+        await firstKey(t.send); await keepIt(t, current())
+    }
     catch (e) { anew = false; await draw(); return status(box.querySelector('#drive-says'), e.message, 'error') }
     toArea()
 }
