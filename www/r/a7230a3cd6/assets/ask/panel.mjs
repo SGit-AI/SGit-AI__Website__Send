@@ -5,7 +5,7 @@ import { menu } from './menu.mjs'
 import { find, clear } from './find.mjs'
 import { w } from './words.mjs'
 const WORDS = {
-    title: w('What do you want to know?'), lead: w('Press a question, or search the pages of Send. Nothing leaves your browser.'), all: w('All commands'), model: w('Ask a language model (LLM)'), opening: w('Opening Ask Send with a model'), box: w('Ask or search'), boxes: w('Ask or search the pages of Send'),
+    title: w('What do you want to know?'), lead: w('Press a question, or search the pages of Send. For these, nothing leaves your browser.'), all: w('All commands'), model: w('Ask a language model (LLM)'), goes: w('At OpenRouter, your question goes to OpenRouter and to the provider of the model that you choose. Nothing goes out before you sign in there and ask something.'), opening: w('Opening Ask Send with a model'), box: w('Ask or search'), boxes: w('Ask or search the pages of Send'),
     search: w('Search'), stop: w('Stop'), open: w('Open {}'), closed: w('That page is closed: it reaches no server, and so I cannot come along. Read this first.'),
     from: w('From our page {}, word for word.'), none: w('No page of ours says this in these words. Try other words, or press a question.'), fits: w('These may fit:'), other: w('Not that? These may fit:'),
     show: w('Show {}'), here: w('You are here now:'), shown: w('Marked on the page: {}'), working: w('Looking. Stop is there.'),
@@ -94,7 +94,7 @@ function draw() {
     const at = document.activeElement?.dataset?.tool; foot.querySelector('.switches').replaceChildren(...listed(page).map(t => { const i = el('input', { type: 'checkbox', checked: !off.includes(t.name), onchange: () => port.postMessage({ tool: t.name, on: i.checked }) }); i.dataset.tool = t.name; return el('div', { className: 'tool' }, el('label', { className: 'tick' }, i, el('span', {}, t.does[lang], ' ', el('code', { className: 'low', textContent: '/' + t.cmd }))), trial(t)) })); if (at) foot.querySelector(`[data-tool="${at}"]`)?.focus()
 }
 const back = () => { undo = false; port.postMessage({ undo: 1 }) }
-function first() { log.append(el('div', { className: 'box first choices' }, el('h1', { textContent: T.title }), el('p', { className: 'low', textContent: T.lead }), ...offered(page).map(question), mayAsk(page) && button('pick', T.model, model) || null)) }
+function first() { log.append(el('div', { className: 'box first choices' }, el('h1', { textContent: T.title }), el('p', { className: 'low', textContent: T.lead }), ...offered(page).map(question), ...mayAsk(page) ? [button('pick', T.model, model), el('p', { className: 'low goes', textContent: T.goes })] : [])) }
 
 function hear({ data: m }) {
     if (m.id) return waiting.get(m.id)?.(m)
