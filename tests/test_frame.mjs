@@ -32,7 +32,7 @@ describe('one bar for all sites of Send (#941)', () => {
     test('the bar: links to send.sgit.ai only, no user area, no number, no version of Send, Open Send, and the three marks', () => {
         for (const lang of ['en', 'pt']) {
             const bar = readFileSync(path.join(at, `bar.${lang}.inc`), 'utf8')
-            assert.deepEqual([...new Set([...bar.matchAll(/href="([^"]+)"/g)].map(m => new URL(m[1]).origin))].sort(), ['https://github.com', 'https://send.sgit.ai'], lang)
+            assert.deepEqual([...new Set([...bar.matchAll(/href="([^"]+)"/g)].map(m => new URL(m[1]).origin))].sort(), ['https://github.com', 'https://send.sgit.ai', 'https://video-recorder.tool.sovereignweb.site'], lang)
             for (const gone of ['ni-you', 'sf-cr', 'sg-badge', 'here"', 'data-theme-pick']) assert.ok(!bar.includes(gone), `${lang}: ${gone}`)
             const plain = [...bar.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(' ')).filter(c => !c.startsWith('sf-')); assert.deepEqual(plain, [], `${lang}: every class has the prefix sf-`)
             for (const mark of ['<!--send:made-->', '<!--send:lang-->', '<!--send:site-->']) assert.ok(bar.includes(mark), `${lang}: ${mark}`)
@@ -59,7 +59,7 @@ describe('one bar for all sites of Send (#941)', () => {
         assert.equal(put(dir).status, 0); const html = readFileSync(path.join(dir, 'index.html'), 'utf8')
         assert.match(html, /<p class="sf-at-made"><b>A demo.<\/b> Everything in it is made up.<\/p>/); assert.ok(!html.includes('sg-lang'))
         const tool = site({ kind: 'tool', name: 'Cards, made up', address: 'made-up.tool.send.sgit.ai' }, { 'index.html': page('en', 'Cards') }); assert.equal(put(tool).status, 0)
-        const marked = [...readFileSync(path.join(tool, 'index.html'), 'utf8').matchAll(/<a class="sf-(nl|sl) sf-here"[^>]*>([^<]+)/g)].map(m => m[2]); assert.deepEqual(marked, ['Ideas', 'Tools'], 'a tool marks Ideas and Tools, not Open (cl-1.send.design)')
+        const marked = [...readFileSync(path.join(tool, 'index.html'), 'utf8').matchAll(/<a class="sf-(nl|sl) sf-here"[^>]*>([^<]+)/g)].map(m => m[2]); assert.deepEqual(marked, ['Tools', 'All tools'], 'a tool marks Tools and its entry, not Open (cl-1.send.design)')
         for (const [cfg, why] of [[{ kind: 'toString' }, 'kind'], [{ kind: 'skill', langs: ['fr'] }, 'langs'], [{ kind: 'skill', dark: 'yes' }, 'dark']]) {
             const odd = site({ name: 'x', address: 'x.skill.send.sgit.ai', ...cfg }, { 'index.html': page('en', 'X') }), r = put(odd); assert.equal(r.status, 2, why); assert.ok(readFileSync(path.join(odd, 'index.html'), 'utf8').includes('<!--send:bar--><!--/send:bar-->'), why)
         }

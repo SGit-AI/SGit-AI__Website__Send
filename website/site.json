@@ -100,16 +100,46 @@
           "href": "/examples/"
         },
         {
-          "title": "Tools",
-          "href": "/tools/"
-        },
-        {
           "title": "Short answers",
           "href": "/answers/"
         },
         {
           "title": "Who it is for",
           "href": "/for/"
+        }
+      ]
+    },
+    {
+      "title": "Tools",
+      "href": "/tools/",
+      "items": [
+        {
+          "title": "See what a photo says",
+          "href": "/tools/photo-data/"
+        },
+        {
+          "title": "Make a password",
+          "href": "/tools/password/"
+        },
+        {
+          "title": "Make a key pair",
+          "href": "/tools/key-pair/"
+        },
+        {
+          "title": "Read a key",
+          "href": "/tools/read-a-key/"
+        },
+        {
+          "title": "Make a card",
+          "href": "/tools/cards/"
+        },
+        {
+          "title": "Record a video",
+          "href": "https://video-recorder.tool.sovereignweb.site/"
+        },
+        {
+          "title": "All tools",
+          "href": "/tools/"
         }
       ]
     },

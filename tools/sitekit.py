@@ -502,7 +502,7 @@ class Site:
         bare = lambda h: h.removesuffix('share/')                 # the menu goes straight to /secret/share/, and /secret/ belongs there too
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
             hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
-            return max((len(h) + (1000 if h == url else 0) for h in hrefs if url.startswith(h)), default=0)
+            return max((len(h) + (1000 if h == url else 0) + url.startswith(group['href']) for h in hrefs if url.startswith(h)), default=0)          # a card stands under Send too, and belongs to Tools
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
@@ -887,6 +887,7 @@ class Site:
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
         (out / 'ask').mkdir(exist_ok=True); (out / 'ask/panel.htm').write_text(versions.rewrite(self.ask_frame(), rid), encoding='utf-8')          # the panel of Ask Send (Issues__Send #951)
+        self.ask_texts(out)
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
         (out / 'llms-full.txt').write_text(self.llms_txt() + '\n\n' + ('\n\n' + '=' * 78 + '\n\n').join(full), encoding='utf-8')
@@ -895,6 +896,17 @@ class Site:
         (out / '.nojekyll').write_text('', encoding='utf-8')
         if self.cfg.get('cname'): (out / 'CNAME').write_text(self.cfg['cname'] + '\n', encoding='utf-8')
         return self.pages
+
+    def ask_texts(self, out):
+        """/ask/text/<language>/<page>.mjs: the text copy (index.md) of each page that Ask Send may read to a model, as a module. The policy of /send/ and the other app pages lets them ask nothing of our own
+        site, and that stays so; a script of our own they may load (Issues__Send #933). The pages are those of PAGES in website/assets/ask/tools.mjs."""
+        code = (self.root / 'website/assets/ask/tools.mjs').read_text(encoding='utf-8'); listed = re.search(r'export const PAGES = \{(.*?)\n\}', code, re.S)[1]
+        for url, more in re.findall(r"'(/[a-z/-]*)': (\{[^}]*\}|w\()", listed):
+            for lang_ in ('en', 'pt'):
+                f = out / ('' if lang_ == 'en' or 'one: true' in more else lang_) / url.strip('/') / 'index.md'
+                if not f.exists(): raise SystemExit(f'Ask Send can read {url}, and {f.relative_to(out)} is not there')
+                to = out / 'ask/text' / lang_ / f"{url.strip('/').replace('/', '-') or 'home'}.mjs"; to.parent.mkdir(parents=True, exist_ok=True)
+                to.write_text(f'/* Made by the build from {f.relative_to(out).as_posix()}. */\nexport default {json.dumps(f.read_text(encoding="utf-8"), ensure_ascii=False)}\n', encoding='utf-8')
 
     def other_twins(self, out, made):
         """Issues__Send #951: each page in another language has its own text copy beside it (/pt/tools/index.md), read from its own translated page, and that page

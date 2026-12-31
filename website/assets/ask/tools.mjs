@@ -47,14 +47,14 @@ export const PLACES = {
 export const DID = { nothing: w('Nothing was made on this page yet'), unsent: w('Something here is not sent yet') }
 
 const NONE = w('nothing')
-/** does: what the tool is, in the list where one tries it; says: the step, when it was done. eg: an example for what it needs; page.show takes the first place of the page. */
+/** cmd: its short name, that one types after a "/"; the long one works too. does: what the tool is, in the list where one tries it; says: the step, when it was done. eg: an example of the words it needs; the others have a list to choose from. */
 export const TOOLS = [
-    { name: 'docs.search', kind: 'read', input: { words: 'text' }, leaves: NONE, says: w('Looked in the pages of Send'), does: w('Look in the pages of Send'), eg: 'photo' },
-    { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: w('Read what our page says'), does: w('Read a ready answer'), eg: 'price' },
-    { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: w('Looked at this page'), does: w('Look at this page') },
-    { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: w('Showed where it is'), does: w('Show where something is'), eg: '' },
-    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page'), does: w('Open another page'), eg: '/sent/' },
-    { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down'), does: w('See what the Timeline wrote down') },
+    { name: 'docs.search', cmd: 'search', kind: 'read', input: { words: 'text' }, leaves: NONE, says: w('Looked in the pages of Send'), does: w('Look in the pages of Send'), eg: 'photo' },
+    { name: 'docs.read', cmd: 'answer', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: w('Read what our page says'), does: w('Read a ready answer') },
+    { name: 'page.look', cmd: 'look', kind: 'read', input: {}, leaves: NONE, says: w('Looked at this page'), does: w('Look at this page') },
+    { name: 'page.show', cmd: 'show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: w('Showed where it is'), does: w('Show where something is') },
+    { name: 'page.go', cmd: 'go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page'), does: w('Open another page') },
+    { name: 'debug.read', cmd: 'timeline', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down'), does: w('See what the Timeline wrote down') },
 ]
 /** What a model may ask for, and no more: these three read. It asks for them at ask.send.sgit.ai, and model.mjs answers. */
 export const MODEL = [
@@ -80,11 +80,13 @@ export function may(call, { page, off = [], pressed = false, reaches = REACHES, 
 export const mayAsk = page => own(PAGES, page) && !PAGES[page].closed && !PAGES[page].never
 /** What this page offers, for the panel, and later for a model: a tool that is off is not in it at all. */
 export const listed = (page, off = [], reaches = REACHES) => none(page, reaches) ? [] : TOOLS.filter(t => !off.includes(t.name) && (!t.pages || t.pages.includes(page)))
-/** "/docs.search photo" as a call, or null when it is a question. A tool with one input takes the rest of the line. */
+/** "/search photo", or "/docs.search photo", as a call, or null when it is a question. A tool with one input takes the rest of the line. */
 export function typed(text) {
-    const m = /^\/([a-z]+\.[a-z]+)(?:\s+([^]*))?$/.exec(text.trim()); if (!m) return null
-    const tool = TOOLS.find(t => t.name === m[1]), key = tool && Object.keys(tool.input)[0], rest = (m[2] ?? '').trim(); return { name: m[1], input: key ? { [key]: rest } : rest ? { rest } : {} }
+    const m = /^\/([a-z]+(?:\.[a-z]+)?)(?:\s+([^]*))?$/.exec(text.trim()); if (!m) return null
+    const tool = TOOLS.find(t => t.name === m[1] || t.cmd === m[1]), key = tool && Object.keys(tool.input)[0], rest = (m[2] ?? '').trim(); return { name: tool?.name ?? m[1], input: key ? { [key]: rest } : rest ? { rest } : {} }
 }
+/** What a tool that has a list of its own to choose from offers: [{ key, says }], or null when it takes words, or nothing. */
+export const offers = (tool, page, lang) => { const k = Object.keys(tool.input)[0], rule = tool.input[k]; return !k || rule === 'text' ? null : rule === 'place' ? Object.entries(PLACES[page] ?? {}).map(([key, x]) => ({ key, says: x[lang] })) : rule.map(key => ({ key, says: PAGES[key]?.[lang] ?? ANSWERS.find(a => a.id === key).q[lang] })) }
 /** The path that a browser is on, as a page of the list, or null: "/pt/sent/" is "/sent/". */
 export const pageOf = (path, reaches = REACHES) => { const p = path.replace(/^\/pt(?=\/)/, '').replace(/index\.html$/, ''); return none(p, reaches) ? null : p }
 /** The address of a page in a language. */

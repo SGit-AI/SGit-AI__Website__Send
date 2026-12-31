@@ -78,6 +78,20 @@ Your browser talks to Google itself. We get no sign-in, no file, no file name, a
 
 What Send and our other sites can see in your Drive is on [the page about security](/learn/security/#google-drive).
 
+## Ask Send
+
+The ready answers and the search of Ask Send run in your browser. What you ask there goes to nobody, and is not counted.
+
+**Ask Send with a language model** is another thing, and a trial. It stands at an address of its own, ask.send.sgit.ai. Nothing goes out before you sign in at OpenRouter, with your own account there, and ask something. Then:
+
+- **What goes out:** your question, your last few questions with their answers, the name of the page that you are on, if something on it is not sent yet, and the text of our own pages that were read for the answer. It never takes a file, the name of a file, a key, a contact or what you typed on the page. "What goes out" shows it, word for word.
+
+- **Who gets it:** OpenRouter, and the provider that stands above the box. We do not get it. A check in your browser stops what looks like a key or a password, but it cannot know every one: so do not type any.
+
+- **How long they keep it:** each question asks OpenRouter to use only a route of that provider that keeps neither the question nor the answer once it is answered. Some of OpenRouter's routes may keep them to look for abuse, and an account there allows those by default. So before the first question the panel looks at the public list of OpenRouter: if that provider has such a route for the model, or none that keeps nothing, your question is not sent. OpenRouter says that it does not keep them either, unless you switched that on in your account. It keeps metadata, such as the number of tokens and the time it took, and does not say for how long; and it samples a small number of questions to sort them by subject, stored without your account. The exception, for both: what looks like sexual abuse of children can be kept, reviewed by people and reported, as the law asks. This is by OpenRouter's own pages on [data collection](https://openrouter.ai/docs/guides/privacy/data-collection) and [zero data retention](https://openrouter.ai/docs/guides/features/zdr), read on 30 December 2026.
+
+- **Your key for OpenRouter** waits in that one tab of your browser, at that address. It goes when you sign out or close the tab. A key without a limit or without an end is not used.
+
 ## See it, or switch it off
 
 To see every note a page has sent, exactly as it was before it was sealed, press  (it lists them for that page only and keeps nothing). The notes of the sealed frame of a closed page are not in that list: the frame cannot show anything.
