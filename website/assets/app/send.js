@@ -27,6 +27,7 @@ import { count as tally } from '../obs/count.js'
 
 const send = await loadApi()
 const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
+if (!job.what && job.who === 'person' && /\bwho\b/.test(job.decided ?? '')) $('#via-box').before($('#who-box'))          // a page for a file to one person (issue 303): the field for their key stays right after the file, also once it is chosen
 const el = {
     zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'), picture: $('#picture'),
     result: $('#result'), token: $('#token-notice'), free: $('#free-note'), expires: $('#expires'), secret: $('#secret-text'), secretSays: $('#secret-says'), count: $('#secret-count'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
@@ -461,9 +462,11 @@ function hand(to) { if (busy) return; way = to; el.form.requestSubmit() }
  *  Messages, so that /send/ stays within its budget. */
 let toMessages = null
 const messagesOn = () => { try { return !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { return false } }
+/** The picture as Save gives it, at the press: to an agent of ours with the tick "Your key goes with it", signed first if it was not yet (#963). */
+async function pictureNow() { if (what() === 'secret' && !signer && who.now().person?.along) { signedFor = ''; signFor(true); await finding } return (live?.now() ?? await wake().then(l => l.ready())).file }
 function messagesWay() {
     if (!toMessages && !(what() === 'secret' && who.now().person?.to && messagesOn())) return Promise.resolve()
-    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy }))).then(m => m.way())
+    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy, made: pictureNow }))).then(m => m.way())
 }
 $('#live-share').addEventListener('click', () => hand('share')); $('#live-save').addEventListener('click', () => hand('save'))
 

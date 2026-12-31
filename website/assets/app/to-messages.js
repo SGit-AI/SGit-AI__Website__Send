@@ -4,7 +4,7 @@
 import { accountNow } from './api.js'
 
 /** d: what send.js lends it: $, h, bytesLabel, el, who, what, wake, out, and live() and busy() as they are now. */
-export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy }) {
+export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy, made }) {
     /** #963: "Send it to <name> in Messages", first and filled, only for a picture for one of our agents that Messages can reach (feedback/reachable.mjs,
      *  by the whole fingerprint of the key), where this persona has Messages set up and this page may open its frame. The picture goes as it is,
      *  never made smaller: above the limit of a message there is no button, and the page says so. Messages itself sends it (security, design). */
@@ -32,7 +32,8 @@ export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy }
         const agent = messagesFor, b = e.currentTarget, tell = (line, head = '') => messagesSay(head, line)
         carrying = true; b.disabled = true
         try {
-            const file = live()?.now()?.file ?? (await wake().then(l => l.ready())).file, bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
+            const file = await made(),          // the same picture that Save gives, with the sender's key card when the tick says so (cl-1.send.dev-ops)
+                 bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
             if (bytes.length > LIMITS.image) return tell(`The picture is ${bytesLabel(bytes.length)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
             await import('/assets/feedback/button.mjs').catch(() => {})
             const back = new Promise(ok => { document.addEventListener('messages-to-agent', ev => ok(ev.detail), { once: true }); setTimeout(() => ok({ state: 'failed' }), 120e3) })          // a frame that refused it says nothing

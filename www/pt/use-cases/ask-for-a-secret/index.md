@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.75*
 
 # Pedir a um cliente uma palavra-passe ou uma chave de API, em segurança, send.sgit.ai
 

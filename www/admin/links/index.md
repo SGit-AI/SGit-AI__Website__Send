@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/links/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/links/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,6 +19,10 @@ What to look at, and what waits for you.
 - [**Where Send is today** What is live, who works on what, and which tasks are free.](/admin/status/)
 
 - [**The last 8 and 24 hours** What went live, the commits, the tasks opened and closed, which agents worked, and the size of the code.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/activity/)
+
+- [**Review** Walk through Send step by step, and say what is good and what is not to the agent who makes that part.](/admin/review/)
+
+- [**The side panel** Everything that was asked for Messages and Ask Send, and where each thing stands.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/)
 
 - [**Decisions** What waits for a yes or a no from you, with what to look at.](/admin/decisions/)
 

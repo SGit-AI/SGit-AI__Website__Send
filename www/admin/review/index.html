@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-GB" class="product">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-z/7WciTjv8Ge3NSzKxTaPiUC6i0J/CEs4Sx4ImwWT4Y=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; frame-src https://send.sgit.ai/feedback/; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"imports":{"/assets/":"/r/46d6717dfc/assets/"}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review, send.sgit.ai</title>
+<meta name="description" content="Walk through Send, step by step on the real pages, and say at each step what is good and what is not.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://send.sgit.ai/admin/review/">
+<link rel="alternate" type="text/markdown" href="/admin/review/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app-icon-180.png">
+<link rel="manifest" href="/assets/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Review">
+<meta property="og:description" content="Walk through Send, step by step on the real pages, and say at each step what is good and what is not.">
+<meta property="og:url" content="https://send.sgit.ai/admin/review/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Review, send.sgit.ai">
+<meta name="twitter:description" content="Walk through Send, step by step on the real pages, and say at each step what is good and what is not.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
+<meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
+<script data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10">(function () {
+    'use strict'
+    var tag = document.currentScript, KEY = tag.getAttribute('data-key'), OTHERS = tag.getAttribute('data-others').split(' '), root = document.documentElement
+    function picked() { try { var v = localStorage.getItem(KEY); return OTHERS.indexOf(v) >= 0 ? v : '' } catch (e) { return '' } }
+    function on(what, f) { window.addEventListener(what, f, true) }                  // before the page itself hears of it
+    function plain(e) { return !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey }
+    var frame = window.frameElement                                                 // null, also in a frame of somebody else
+
+    if (frame && frame.hasAttribute('data-design')) {
+        root.classList.add('d-shown')
+        var tell = function (what) { frame.dispatchEvent(new CustomEvent('design', { detail: what })) }
+        var stop = function (e) { e.preventDefault(); e.stopImmediatePropagation() }
+        on('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href], #choose, [type=file]')
+            if (a && !/^#/.test(a.getAttribute('href') || '')) { stop(e); tell('link') }
+        })
+        on('auxclick', function (e) { if (e.target.closest && e.target.closest('a[href]')) stop(e) })
+        on('dragover', stop)
+        on('drop', function (e) { stop(e); tell('link') })
+        on('paste', function (e) { if (e.clipboardData && e.clipboardData.files.length) stop(e) })
+        on('keydown', function (e) {
+            var what = { ArrowLeft: 'back', ArrowRight: 'next', Escape: 'out' }[e.key]
+            if (what && plain(e) && !e.target.closest('input, textarea, select')) { stop(e); tell(what) }
+        })
+        return
+    }
+
+    if (location.pathname === '/' && !location.hash && picked()) {
+        root.style.display = 'none'                                                 // nothing of this page is seen on the way
+        location.replace('/designs/' + picked() + '/' + location.search)
+        return
+    }
+    function usual() { document.querySelectorAll('a[data-design="1"]').forEach(function (a) { a.href = picked() ? '/index.html' : '/' }) }
+    document.addEventListener('DOMContentLoaded', function () {
+        usual()
+        document.querySelectorAll('a[data-designs]').forEach(function (a) { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog') })
+    })
+    window.addEventListener('design-picked', usual)
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-designs]')
+        if (!a || !plain(e) || e.button) return
+        e.preventDefault()
+        import('/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+    })
+    document.addEventListener('keydown', function (e) {                             // a button hears the space bar, a link does not
+        var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')
+        if (a) { e.preventDefault(); a.click() }
+    })
+}())
+;
+(function () {
+    'use strict'
+    var KEY = (document.currentScript && document.currentScript.getAttribute('data-theme-key')) || 'sgit.send.ui.theme'
+    var THEMES = ['night', 'day']
+    function current() {
+        try { var v = localStorage.getItem(KEY); if (THEMES.indexOf(v) >= 0) return v } catch (e) { /* no storage */ }
+        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'day' : 'night'
+    }
+    function apply(t) {
+        document.documentElement.setAttribute('data-theme', t)
+        var buttons = document.querySelectorAll('[data-theme-pick]')
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-pick') === t ? 'true' : 'false')
+    }
+    apply(current())
+    window.SGTheme = { browser: current }          // the look of the browser, for persona-paint.js when a tab has no persona any more (#665)
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(current()) })      // chosen in another tab, or in a design in the pop-up
+    document.addEventListener('DOMContentLoaded', function () {
+        apply(current())
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-theme-pick]')
+            if (!b) return
+            var t = b.getAttribute('data-theme-pick')
+            try { localStorage.setItem(KEY, t) } catch (err) { /* no storage */ }
+            apply(t)
+        })
+    })
+    window.addEventListener('storage', function (e) {
+        if (e.key !== null || !quiet(function () { return e.storageArea === localStorage })) return
+        quiet(function () { sessionStorage.clear() }); location.replace('/')
+    })
+    function quiet(f) { try { return f() } catch (e) { return null } }
+}())
+;
+(function () {
+    'use strict'
+    var READS = { tab: 'send.sgit.ai.acct.tab', chosen: 'send.sgit.ai.acct.chosen', out: 'send.sgit.ai.acct.out', here: 'send.sgit.ai.acct.here', look: 'send.sgit.ai.acct.{id}/look' }
+    var COLOURS = ['teal', 'amber', 'violet', 'blue', 'rose', 'green', 'slate'], MODES = ['day', 'night']
+    function get(store, key) { try { var v = store.getItem(key); return typeof v === 'string' ? v : null } catch (e) { return null } }
+    function json(text) { try { return JSON.parse(text) } catch (e) { return null } }
+    function fine(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null }
+    function short(text) { if (typeof text !== 'string' || text.length > 16) return ''; var all = Array.from(text); return all.length >= 1 && all.length <= 2 && all.every(function (c) { return /^\p{L}$|^\p{N}$/u.test(c) }) ? text : '' }
+    function which() {
+        var session = window.sessionStorage, local = window.localStorage, tab = json(get(session, READS.tab))
+        if (tab && fine(tab.id)) return { id: tab.id, store: session }
+        var id = fine(get(session, READS.chosen)) || (get(session, READS.out) ? null : fine(get(local, READS.here)))
+        return id ? { id: id, store: local } : null
+    }
+    function look() {
+        var who; try { who = which() } catch (e) { return null }
+        var l = who && json(get(who.store, READS.look.replace('{id}', who.id)))
+        if (!l || typeof l !== 'object' || COLOURS.indexOf(l.colour) < 0) return null
+        return { colour: l.colour, mode: MODES.indexOf(l.mode) >= 0 ? l.mode : '', letters: short(l.letters) }
+    }
+    var root = document.documentElement, now = null, mine = false          // mine: the mode on the page is the persona's, not the browser's
+    function back() { mine = false; var t = window.SGTheme && window.SGTheme.browser(); if (MODES.indexOf(t) >= 0) root.setAttribute('data-theme', t) }
+    function wear() {
+        now = look()
+        if (!now) { root.removeAttribute('data-persona'); if (mine) back(); return }
+        root.setAttribute('data-persona', now.colour); if (now.mode) { root.setAttribute('data-theme', now.mode); mine = true } else if (mine) back()
+    }
+    function letters() { var spots = document.querySelectorAll('[data-persona-letters]'); for (var i = 0; i < spots.length; i++) spots[i].textContent = now ? now.letters : '' }
+    var icon = null, plain = null
+    function tabIcon() {
+        icon = icon || document.querySelector('link[rel="icon"]'); if (!icon) return
+        if (plain === null) plain = icon.getAttribute('href')
+        icon.setAttribute('href', now ? '/assets/persona/icon-' + now.colour + '.svg' : plain)
+    }
+    wear()
+    document.addEventListener('DOMContentLoaded', function () { wear(); letters(); tabIcon() })          // after theme.js has put the look of the browser back
+    window.addEventListener('storage', function () { wear(); letters(); tabIcon() })          // a look changed in another tab, or a theme chosen there
+}())
+;
+</script>
+
+<link rel="stylesheet" href="/r/46d6717dfc/assets/themes.css">
+<link rel="stylesheet" href="/r/46d6717dfc/assets/site.css">
+<link rel="stylesheet" href="/r/46d6717dfc/assets/product.css">
+<script src="/r/46d6717dfc/assets/nav.js" defer></script>
+<script src="/r/46d6717dfc/assets/obs/config.js" defer></script>
+<script src="/r/46d6717dfc/assets/obs/sg-obs.js" defer></script>
+
+<link rel="stylesheet" href="/r/46d6717dfc/assets/admin.css">
+<script src="/r/46d6717dfc/assets/admin-menu.js" defer></script>
+
+<link rel="modulepreload" href="/r/46d6717dfc/assets/app/review.mjs">
+</head>
+<body data-page="/admin/review/">
+<a class="sg-skip" href="#main">Skip to the page</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<div class="sg-logo"><a class="brand" href="/" aria-label="SGit Send, home"><svg aria-hidden="true" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg></a><span class="sg-logo__line"><span class="sg-logo__site">send.sgit.ai</span><a class="sg-badge ver" href="/versions/" data-version="v0.2.75" title="released 2026-12-31">v0.2.75 <b>beta</b></a></span></div>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">A file, a folder or a password</a><a class="sl" href="/secret/share/">A secret as a picture</a><a class="sl" href="/use-cases/write-to-each-other/">A letter for one person</a><a class="sl" href="/tools/cards/">A card with a message inside</a><a class="sl" href="/vaults/">Vaults</a></div></div><div class="ni"><a class="nl" href="/open/">Open</a></div><div class="ni ni-has"><a class="nl" href="/use-cases/">Ideas<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use-cases/">Use cases</a><a class="sl" href="/examples/">Examples</a><a class="sl" href="/answers/">Short answers</a><a class="sl" href="/for/">Who it is for</a></div></div><div class="ni ni-has"><a class="nl" href="/tools/">Tools<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/tools/photo-data/">See what a photo says</a><a class="sl" href="/tools/password/">Make a password</a><a class="sl" href="/tools/key-pair/">Make a key pair</a><a class="sl" href="/tools/read-a-key/">Read a key</a><a class="sl" href="/tools/cards/">Make a card</a><a class="sl" href="https://video-recorder.tool.sovereignweb.site/" rel="noreferrer">Record a video</a><a class="sl" href="/tools/">All tools</a></div></div><div class="ni ni-has"><a class="nl" href="/skills/">Skills<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/skills/">What your agent can do</a><a class="sl" href="/use/with-your-agent/">Do it with your agent</a><a class="sl" href="/use/agents/">For agents</a><a class="sl" href="/use/">Examples of code</a><a class="sl" href="/use/rest-api/">The REST API</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/test-agents/">Test agents, to try it</a><a class="sl" href="https://github.com/SGit-AI/SGit-AI__Website__Send" rel="noreferrer">Open source, on GitHub</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/start/">Your first five minutes</a><a class="sl" href="/learn/">How it works</a><a class="sl" href="/learn/security/">Security</a><a class="sl" href="/learn/problems/">When something goes wrong</a><a class="sl" href="/#help">Questions people ask first</a></div></div><div class="ni"><a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a><a class="nl" href="/use/pricing/">Prices</a></div></div>
+<div class="sg-lang" role="group" aria-label="Language"><a href="/admin/review/" lang="en" hreflang="en" translate="no" aria-label="English" title="English" aria-current="true">EN</a><a href="/pt/?lang=pt" lang="pt" hreflang="pt" translate="no" aria-label="Português" title="Português">PT</a></div>
+<a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a>
+<div class="ni ni-has ni-you"><a class="nl sign" href="/login/">User area</a><div class="sub"><a class="sl" href="/login/">User area</a><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/sent/">What you sent</a><a class="sl" href="/settings/">Settings</a><div class="ni-theme" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><a class="sl ni-designs" href="/designs/" data-designs>All designs</a><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
+</div>
+</nav>
+</header>
+<div class="a-frame">
+<nav class="a-nav" aria-label="Admin"><button type="button" class="a-menu" aria-expanded="false" aria-controls="a-list" hidden>Admin menu</button><div id="a-list"><ul><li><a href="/admin/">Overview</a></li><li><a href="/admin/decisions/">For you <span class="a-n" data-count="decisions" hidden></span></a></li><li><a href="/admin/media/">Media <span class="a-n" data-count="media">12</span></a></li><li><a href="/admin/status/">Status</a></li><li><a href="/admin/agents/">Agents</a></li><li><a href="/admin/numbers/">Numbers</a></li></ul><p>The work</p><ul><li><a href="https://github.com/SovereignWebsite/Issues__Send/issues" class="a-out">Issues</a></li><li><a href="/admin/review/" aria-current="page">Review</a></li><li><a href="/admin/requests/">Requests</a></li><li><a href="/admin/debriefs/">Debriefs</a></li><li><a href="/admin/join/">Another account</a></li><li><a href="/admin/drive-check/">Drive check</a></li><li><a href="/admin/timeline/">Timeline</a></li><li><a href="/admin/links/">All links</a></li></ul><ul><li><a href="/">Home page</a></li></ul></div></nav>
+<div class="a-in">
+<main id="main" class="h" tabindex="-1">
+<div class="h-wrap h-admin a-page">
+<div class="h-admin__top"><h1>Review</h1>
+<p class="h-lead">Walk through Send as somebody who uses it. At each step, say what is good and what is not. It goes to the agent who makes that part.</p>
+<p id="r-without" hidden>Messages is not set up in this browser, so you can walk the steps here, and say nothing yet.</p></div>
+<div class="r-cards"><section class="r-card"><h2 id="password">Send a password</h2><p>Somebody who has a password to pass on, and no account</p><ol><li><a data-step="password/1" href="/use-cases/send-a-password/"><span>1.</span><b>Find the page, and see what to do</b><small>The Send designer</small><small class="r-said"></small></a></li><li><a data-step="password/2" href="/secret/share/"><span>2.</span><b>Type it, and get the picture</b><small>The Send developer</small><small class="r-said"></small></a></li><li><a data-step="password/3" href="/open/"><span>3.</span><b>The other person comes to Open</b><small>The Send developer</small><small class="r-said"></small></a></li><li><a data-step="password/4" href="/secret/"><span>4.</span><b>They read it</b><small>The Send developer</small><small class="r-said"></small></a></li></ol><p class="r-go"><a class="h-btn" data-step="password/1" href="/use-cases/send-a-password/">Start</a></p></section>
+<section class="r-card"><h2 id="file">Send a file</h2><p>Somebody who has a document for one person</p><ol><li><a data-step="file/1" href="/send/"><span>1.</span><b>Choose the file</b><small>The Send developer</small><small class="r-said"></small></a></li><li><a data-step="file/2" href="/send/"><span>2.</span><b>Choose how it goes: a picture, or Google Drive</b><small>The Google Drive agent</small><small class="r-said"></small></a></li><li><a data-step="file/3" href="/send/"><span>3.</span><b>Give them the picture</b><small>The Send designer</small><small class="r-said"></small></a></li></ol><p class="r-go"><a class="h-btn" data-step="file/1" href="/send/">Start</a></p></section>
+<section class="r-card"><h2 id="persona">Make your persona</h2><p>Somebody who wants to receive things that only they can open</p><ol><li><a data-step="persona/1" href="/login/?new"><span>1.</span><b>Choose where it is kept</b><small>The Google Drive agent</small><small class="r-said"></small></a></li><li><a data-step="persona/2" href="/login/"><span>2.</span><b>See your user area</b><small>The Send designer</small><small class="r-said"></small></a></li><li><a data-step="persona/3" href="/keys/"><span>3.</span><b>Give people your key</b><small>The Send developer</small><small class="r-said"></small></a></li><li><a data-step="persona/4" href="/contacts/"><span>4.</span><b>Add somebody</b><small>The Send developer</small><small class="r-said"></small></a></li></ol><p class="r-go"><a class="h-btn" data-step="persona/1" href="/login/?new">Start</a></p></section></div>
+</div>
+<link rel="stylesheet" href="/r/46d6717dfc/assets/admin-review.css">
+<script type="module" src="/r/46d6717dfc/assets/app/review.mjs"></script>
+
+</main>
+</div>
+</div>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/use/with-your-agent/">Do it with your agent</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li><li><a href="/sent/">What you sent</a></li><li><a href="/settings/">Settings</a></li></ul></div>
+<div><h2>Understand it</h2><ul><li><a href="/learn/start/">Your first five minutes</a></li><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/for/">Who it is for</a></li><li><a href="/storyboards/">As drawings</a></li><li><a href="/learn/vaults-and-keys/">Vaults and keys</a></li><li><a href="/learn/qr-codes/">QR codes and friendly tokens</a></li><li><a href="/learn/letters/">The letters are the message</a></li></ul></div>
+<div><h2>Build with it</h2><ul><li><a href="/skills/">Skills</a></li><li><a href="/use/">Examples of code</a></li><li><a href="/use/rest-api/">The REST API</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
+<div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/about/team/">The team</a></li><li><a href="/policy/">How our agents are governed</a></li><li><a href="/about/needs/">What needs a human</a></li><li><a href="/designs/">All designs</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p class="counts">This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p>
+<p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is release v0.1.3 of the Send API from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, served from here byte for byte and checked by your browser against <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">its manifest</a>; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
+<p><a href="/admin/review/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that encrypts and decrypts) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
+</div></footer>
+</body>
+</html>

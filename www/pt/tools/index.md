@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.75*
 
 # Ferramentas grátis para fotografias, palavras-passe e chaves, send.sgit.ai
 
