@@ -338,7 +338,7 @@ async function write(account) {
         const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
         const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
         done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
-        await bring(payload, step, done); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1
+        await bring(payload, step, done); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1; await mem.save({})          // kept after each part, so that a tab that closes on the way does not make the next one begin again
     }
     /** The one way into the lane, for both kinds. */
     async function bring(payload, step, done) {
@@ -371,8 +371,15 @@ async function write(account) {
     }
     /** One tab at a time sends a message: "Send again" can be pressed in two. A browser without locks sends as before (cl-1.security.semgrep). */
     const post = m => {
-        const send = async () => { const kept = await mem.kept(m.id); if (kept?.state === 'server') { Object.assign(mem.has.sent.find(x => x.id === m.id) ?? m, kept); return draw() } POSTING.add(m.id); try { await deliver(m) } finally { POSTING.delete(m.id) } }          // it arrived from another tab meanwhile
-        return navigator.locks ? navigator.locks.request(`send.sgit.ai.post.${m.id}`, { ifAvailable: true }, lock => lock ? send() : status(says, 'This message is being sent in another tab.')) : send()
+        const send = async () => {
+            const own = mem.has.sent.find(x => x.id === m.id) ?? m, kept = await mem.kept(m.id)
+            if (kept?.state === 'server') { Object.assign(own, kept); return draw() }          // it arrived from another tab meanwhile
+            if ((kept?.sent ?? 0) > (own.sent ?? 0)) { const { sent, went, steps } = kept; Object.assign(own, { sent, went, steps }) }          // and what arrived of it does not go twice (cl-1.send.qa)
+            POSTING.add(m.id); try { await deliver(own) } finally { POSTING.delete(m.id) }
+        }
+        if (!navigator.locks) return send()
+        const lock = `send.sgit.ai.post.${m.id}`, elsewhere = 'This message is being sent in another tab.'
+        return navigator.locks.request(lock, { ifAvailable: true }, got => { if (got) return send(); status(says, elsewhere); navigator.locks.request(lock, () => { if (says.textContent === elsewhere) status(says, '') }) })          // said until that tab is done
     }
     async function deliver(m) {
         const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})
