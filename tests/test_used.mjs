@@ -4,10 +4,12 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { pretend } from './pretend-google.mjs'
+import { readFileSync } from 'node:fs'
 import { parts } from './stop.mjs'
 import { start, end, visitor, origin, look, pin } from './browser.mjs'
 import { ofFiles, ofDrive, ofRoom } from '../website/assets/app/used-sum.mjs'
 
+const PT = JSON.parse(readFileSync(new URL('../website/lang/pt/sent-used.json', import.meta.url), 'utf8'))          // the Portuguese words from their one place
 const cleanup = [], T = { timeout: 15000 }, DAY = 86400000, now = Date.now(), id = n => '1' + String(n).padStart(32, 'a'), KEY = 'k'.repeat(43)
 before(start); after(async () => { for (const f of cleanup) f(); await end() })
 const entry = (n, label, more = {}) => ({ id: 'e' + n, kind: 'send-transfer', label, value: `t${n}/${KEY}`, transferId: 't' + n, endpoint: 'https://send.sgraph.ai', size: 1048576, created: new Date(now - n * DAY).toISOString(), ends: now + 30 * DAY, ...more })
@@ -49,6 +51,6 @@ describe('used: what you used, and what is left', { concurrency: 4, skip: parts(
     test('nothing yet, no limit, and Google does not say: plain words, never a made-up number; in Portuguese too', async () => {
         const a = await visit({ list: [], google: { room: { usage: '100' } } }); assert.equal(await a.page.isVisible('#used-now'), false, 'no large 0 for somebody who may just have sent a file inside a picture (cl-1.send.design)'); assert.equal(await text(a.page, '#used-says'), 'Nothing on the list yet.'); assert.match(await text(a.page, '#used-inside'), /^Files inside a picture are not on this list/); assert.equal(await a.page.getAttribute('#used-send', 'href'), '/send/'); assert.equal(await a.page.locator('#used-files dl').count(), 0); await look(a.page, 'used-none'); await signIn(a.page); assert.equal(await row(a.page, 'Room left in your Google account'), 'No limit'); assert.equal(await a.page.locator('meter').count(), 0); await a.v.context.close()
         const b = await visit({ google: { noRoom: true } }); await signIn(b.page); assert.equal(await row(b.page, 'Room left in your Google account'), 'We do not know'); await b.v.context.close()
-        const c = await visit({ at: '/pt/sent/used/', options: { locale: 'pt-PT' } }); await c.page.waitForFunction(() => /ficheiros teus ainda devem funcionar/.test(document.querySelector('#used-says').textContent), null, T); assert.match(await text(c.page, '#used-files'), /2 ficheiros acabam esta semana/); await look(c.page, 'used-pt'); await c.v.context.close()
+        const c = await visit({ at: '/pt/sent/used/', options: { locale: 'pt-PT' } }); await c.page.waitForFunction(words => document.querySelector('#used-says').textContent.includes(words), PT['files of yours should still work'], T); assert.ok((await text(c.page, '#used-files')).includes(PT['{} files end this week'].replace('{}', '2'))); await look(c.page, 'used-pt'); await c.v.context.close()
     })
 })

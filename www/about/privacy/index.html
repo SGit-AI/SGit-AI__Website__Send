@@ -2,10 +2,10 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/1fd04c5ab5/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/b77ad209fe/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What this site counts, send.sgit.ai</title>
-<meta name="description" content="send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.">
+<meta name="description" content="send.sgit.ai counts page views, six steps, four counts of the files sent, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.">
 <link rel="canonical" href="https://send.sgit.ai/about/privacy/">
 <link rel="alternate" type="text/markdown" href="/about/privacy/index.md">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="send.sgit.ai">
 <meta property="og:title" content="What this site counts">
-<meta property="og:description" content="send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.">
+<meta property="og:description" content="send.sgit.ai counts page views, six steps, four counts of the files sent, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.">
 <meta property="og:url" content="https://send.sgit.ai/about/privacy/">
 <meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta property="og:image:type" content="image/jpeg">
@@ -24,18 +24,18 @@
 <meta property="og:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="What this site counts, send.sgit.ai">
-<meta name="twitter:description" content="send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.">
+<meta name="twitter:description" content="send.sgit.ai counts page views, six steps, four counts of the files sent, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/1fd04c5ab5/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/1fd04c5ab5/assets/theme.js"></script>
-<script src="/r/1fd04c5ab5/assets/persona-paint.js"></script>
+<script src="/r/b77ad209fe/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/b77ad209fe/assets/theme.js"></script>
+<script src="/r/b77ad209fe/assets/persona-paint.js"></script>
 
-<link rel="stylesheet" href="/r/1fd04c5ab5/assets/themes.css">
-<link rel="stylesheet" href="/r/1fd04c5ab5/assets/site.css">
-<script src="/r/1fd04c5ab5/assets/nav.js" defer></script>
-<script src="/r/1fd04c5ab5/assets/obs/config.js" defer></script>
-<script src="/r/1fd04c5ab5/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/b77ad209fe/assets/themes.css">
+<link rel="stylesheet" href="/r/b77ad209fe/assets/site.css">
+<script src="/r/b77ad209fe/assets/nav.js" defer></script>
+<script src="/r/b77ad209fe/assets/obs/config.js" defer></script>
+<script src="/r/b77ad209fe/assets/obs/sg-obs.js" defer></script>
 
 
 </head>
@@ -76,6 +76,11 @@
 <li data-step="secret.made secret.opened"><strong>A secret was made</strong>, or <strong>a secret was opened</strong>. On the home page, the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, that step is not counted.</li>
 <li data-step="secret.read picture.unread"><strong>One of our pictures was read</strong>, or <strong>a picture could not be read</strong>, when you give a picture to be opened on the home page, the send page or the open page. Only that: not what kind of picture it was, what was in it, or whether you then opened it. A photo that you only send as a file is not counted. The secret pages, which can send nothing, do not count it.</li>
 <li data-step="next.pressed"><strong>The next step was pressed</strong> on the open page: the button after a file opened, or the line for somebody with nothing to open. Since v0.2.46 also the one button at the top of Prices, of the page for when something goes wrong, of each short answer, and of the page about what a letter proves. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.</li>
+</ul>
+<h2 id="missing">When a part of this site does not load</h2>
+<p>If your browser cannot get a part of the code of our page, a button can do nothing, and we would not know. So the page sends one note about it, once at most.</p>
+<ul>
+<li data-step="code.missing"><strong>A part of our own code did not load</strong>, and one word: <code>current</code> when the page is of the version that is live now, <code>older</code> when it is not, or <code>unknown</code> when it cannot tell. To find that out, the page asks this site for its version. Never which part it was, and no words of the error. Like the other notes, it says on which page of ours it was. Nothing is sent while your browser says that it is offline, and nothing by the secret pages, Contacts and the tools.</li>
 </ul>
 <h2 id="files">Four counts about the files you send</h2>
 <p>When something you send has gone, four more notes count it, each on its own. None carries the random number of this browser or the number of the page; each has a random number of its own, and each leaves at its own moment, one to eight seconds later. So they cannot be put back together, and none can be joined to your visit.</p>
@@ -124,7 +129,7 @@
 <div><h2>Build with it</h2><ul><li><a href="/skills/">Skills</a></li><li><a href="/use/">Examples of code</a></li><li><a href="/use/rest-api/">The REST API</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
 <div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/about/team/">The team</a></li><li><a href="/policy/">How our agents are governed</a></li><li><a href="/about/needs/">What needs a human</a></li><li><a href="/designs/">All designs</a></li><li><a href="/admin/">Admin</a></li></ul></div>
 </div>
-<p class="counts">This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p>
+<p class="counts">This site counts page views, six steps, the files sent, and when its own code does not load, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p>
 <p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is release v0.1.3 of the Send API from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, served from here byte for byte and checked by your browser against <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">its manifest</a>; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
 <p><a href="/about/privacy/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that encrypts and decrypts) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
 </div></footer>

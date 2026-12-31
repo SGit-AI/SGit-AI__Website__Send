@@ -58,7 +58,7 @@ async function talk(n, at) {
     try {
         if (!asked.has(n)) asked.set(n, read(`${COMMENTS}${n}/comments?per_page=${MOST}`, x => Array.isArray(x) && x.length <= MOST, 2000000).then(r => r.data))
         const all = await asked.get(n), good = all.filter(COMMENT).reverse(), bad = all.length - good.length
-        const card = c => { const who = speaks(c.body); return el('li', {}, el('p', {}, who ? [el('b', {}, who), el('small', {}, ' (it says it is)')] : el('b', {}, 'No name'), el('small', {}, ` · by the account ${c.user.login} · `, ago(new Date(c.created_at)))), el('div', { className: 'i-said' }, said(c.body) || 'No words.')) }
+        const card = c => { const who = speaks(c.body); return el('li', {}, el('p', {}, who ? [el('b', {}, who), el('small', {}, ' (it says it is)')] : el('b', {}, 'No name'), el('small', {}, ` · on GitHub as ${c.user.login} · `, ago(new Date(c.created_at)))), el('div', { className: 'i-said' }, said(c.body) || 'No words.')) }
         const rows = el('ul', { className: 'i-talk' }, good.slice(0, FIRST).map(card)), more = good.length > FIRST && el('button', { type: 'button', className: 'a-more', onclick: e => { rows.append(...good.slice(FIRST).map(card)); e.currentTarget.remove() } }, `Show all ${good.length}`)
         at.replaceChildren(...[title(good.length ? `Comments: ${all.length === MOST ? 'the first ' : ''}${good.length}, the newest first` : 'Comments: none'), good.length ? rows : null, more, bad ? el('p', {}, `${bad === 1 ? '1 comment has' : `${bad} comments have`} a form that this page does not show.`) : null, bad || all.length === MOST ? el('p', {}, there) : null].filter(Boolean))
     } catch (e) {
