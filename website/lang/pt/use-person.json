@@ -1,7 +1,7 @@
 {
  "A drawing: a person opens the lock with a key, and another person cannot.": "Um desenho: uma pessoa abre o cadeado com uma chave, e outra pessoa não consegue.",
  "A drawing: a secret turns into the picture with the planet Saturn, with a closed lock.": "Um desenho: um segredo transforma-se na imagem com o planeta Saturno, com um cadeado fechado.",
- "A file or a secret, for whoever has it, with a passphrase, or for one person.": "Um ficheiro ou um segredo, para quem o tiver, com palavras secretas, ou para uma só pessoa.",
+ "A file or a secret, for whoever has it or for one person.": "Um ficheiro ou um segredo, para quem o tiver ou para uma só pessoa.",
  "A picture, or the same as text. It can only encrypt, so it is not secret.": "Uma imagem, ou o mesmo em texto. Só serve para encriptar, por isso não é secreta.",
  "Compare the short text with them first, so that you know the key is theirs. Then type the secret.": "Compara primeiro o texto curto com essa pessoa, para saberes que a chave é mesmo dela. Depois escreve o segredo.",
  "Do I need a key too?": "Também preciso de uma chave?",

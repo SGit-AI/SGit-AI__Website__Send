@@ -295,6 +295,8 @@ And in [tests/letters-pictures](https://github.com/SGit-AI/SGit-AI__Website__Sen
 
 ## 8. If you make a picture
 
+**Do you write a program that makes them?** Begin with [Make our pictures with your own program](/agents/make/): it goes step by step, with a value to test each step. Here is what it leaves out, above all how to paint a drawing.
+
 Everything above is for a reader. A maker has to choose, and this is what our code chooses, at v0.2.43, or, where it says so, a rule for you. **Never make one with an encryption of your own,** and make every key, nonce, salt and letter from the random numbers of your system.
 
 ### The bytes

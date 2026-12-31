@@ -79,7 +79,7 @@
      ["What if they cannot see a picture?", "Under the picture is the same as encrypted text. They copy all of it, and paste it on the page that opens it."],
      ["How long can it be?", "Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. For more than that, send a file."]
     ],
-    "more": ["/send/", "Send with every choice", "A file or a secret, for whoever has it, with a passphrase, or for one person."],
+    "more": ["/send/", "Send with every choice", "A file or a secret, for whoever has it or for one person."],
     "next": "write-to-each-other"
    }
   },

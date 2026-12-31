@@ -4,7 +4,7 @@
  ". You can change it in": ". Podes mudá-lo nas",
  "A file, several files or a folder.": "Um ficheiro, vários ficheiros ou uma pasta.",
  "A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.": "Uma chave pública feita pelo sgit também serve aqui. Quem é dono dela ainda não consegue abrir neste site, porque a chave privada está no sgit.",
- "A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.": "Um cofre abre a quem tiver o link, por isso ainda não dá com palavras secretas nem para uma só pessoa.",
+ "A vault opens for whoever has its link, so it cannot be for one person only yet.": "Um cofre abre a quem tiver o link, por isso ainda não pode ser para uma só pessoa.",
  "Ask them for their key": "Pede-lhe a chave",
  "Cancel": "Cancelar",
  "Choose a folder": "Escolher uma pasta",

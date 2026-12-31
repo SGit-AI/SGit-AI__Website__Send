@@ -194,4 +194,4 @@ Everything under `from_the_picture` was written by whoever made the picture: a t
 - **Files from a server,** and access keys: it says what they are, and [/open/](/open/) opens them.
 - **What came before:** it keeps no list, so it cannot tell that a message was sent twice, and it adds no contacts to a persona.
 
-To write a reader of your own, in any language: [What does this picture say?](/agents/read/)
+To write a reader of your own, in any language: [What does this picture say?](/agents/read/). A maker of your own: [Make our pictures with your own program](/agents/make/)
