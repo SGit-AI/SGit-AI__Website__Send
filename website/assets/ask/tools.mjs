@@ -18,6 +18,7 @@ export const PAGES = {
     '/learn/google-drive/': w('Google Drive'), '/use/pricing/': w('Prices'), '/use/credit/': w('The number at the top'), '/use/with-your-agent/': w('With your agent'),
     '/answers/': w('Short answers'), '/about/privacy/': { ...w('What this site counts'), one: true }, '/secret/share/': { ...w('A secret as a picture'), closed: true, one: true },
     '/learn/start/': w('Your first five minutes'),
+    '/learn/ask-send/': w('How Ask Send works'),
     '/learn/what-a-letter-proves/': w('What a letter is and what it proves'),
     '/learn/letters/': { ...w('Put a message in a card'), never: true },
     '/learn/qr-codes/': w('QR codes and friendly tokens'),
