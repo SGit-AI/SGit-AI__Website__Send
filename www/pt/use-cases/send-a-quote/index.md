@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-quote/> · send.sgit.ai v0.2.75*
+*<https://send.sgit.ai/pt/use-cases/send-a-quote/> · send.sgit.ai v0.2.76*
 
 # Enviar um orçamento com fotografias numa só imagem, send.sgit.ai
 

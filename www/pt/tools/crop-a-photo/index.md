@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/crop-a-photo/> · send.sgit.ai v0.2.75*
+*<https://send.sgit.ai/pt/tools/crop-a-photo/> · send.sgit.ai v0.2.76*
 
 # Recortar e rodar uma fotografia, send.sgit.ai
 
