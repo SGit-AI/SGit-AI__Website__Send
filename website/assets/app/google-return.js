@@ -4,7 +4,7 @@
  *
  * Somebody else can make a sign-in link with our public client ID, also one that asks for all of a person's Drive. The
  * answer comes here and to nobody else. An answer that is wider than we ask for, or that no page of ours claims, is
- * forgotten here: it is not used, kept or handed on. This page reaches no address of Google. */
+ * forgotten here (one that asks for the hidden folder alone, for /drive/, goes on too: google-hidden.mjs): it is not used, kept or handed on. This page reaches no address of Google. */
 (function () {
     var h = new URLSearchParams(location.hash.slice(1))
     history.replaceState(null, '', location.pathname)
@@ -16,7 +16,7 @@
     function say(k) { var p = document.getElementById('google-status'); if (p) p.textContent = words[k]; else document.addEventListener('DOMContentLoaded', function () { say(k) }, { once: true }) }
     var state = h.get('state') || ''
     if (!h.has('access_token') && !h.has('error')) return say('empty')
-    var token = h.get('access_token'), wide = !!token && String(h.get('scope') || '').split(/\s+/).some(function (s) { return s && s !== 'https://www.googleapis.com/auth/drive.file' })
+    var token = h.get('access_token'), ours = 'https://www.googleapis.com/auth/drive.', got = String(h.get('scope') || '').split(/\s+/).filter(Boolean), wide = !!token && ![ours + 'file', ours + 'appdata'].some(function (one) { return got.every(function (s) { return s === one }) })          // one of the two, alone
     var end = wide ? 'wide' : 'nobody'                        // what the page says when nobody waits here
     if (wide) token = null                                    // the page of Send that asked is told, without the token
     if (!/^[0-9a-f]{32}$/.test(state)) { token = null; h = null; return say(end) }

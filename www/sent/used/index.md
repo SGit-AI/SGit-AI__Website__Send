@@ -25,6 +25,8 @@ From the list in this browser. We do not ask our server here, so a file that was
 
 From Google, straight to this browser. Google does not tell us how often a file was opened.
 
+[What is in your Google Drive](/drive/)
+
 ## The number at the top
 
 [What it counts, and what things cost](/use/credit/)

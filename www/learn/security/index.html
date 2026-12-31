@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/de20d7546e/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/b886e0ee9f/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security, who can open it and what the server sees, send.sgit.ai</title>
 <meta name="description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
@@ -27,20 +27,20 @@
 <meta name="twitter:description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=ca9c807c4d908e45">
 <meta name="twitter:image:alt" content="Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/de20d7546e/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/de20d7546e/assets/theme.js"></script>
-<script src="/r/de20d7546e/assets/persona-paint.js"></script>
+<script src="/r/b886e0ee9f/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/b886e0ee9f/assets/theme.js"></script>
+<script src="/r/b886e0ee9f/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/security/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/security/">
-<script src="/r/de20d7546e/assets/lang.js"></script>
+<script src="/r/b886e0ee9f/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/de20d7546e/assets/themes.css">
-<link rel="stylesheet" href="/r/de20d7546e/assets/site.css">
-<script src="/r/de20d7546e/assets/nav.js" defer></script>
-<script src="/r/de20d7546e/assets/obs/config.js" defer></script>
-<script src="/r/de20d7546e/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/b886e0ee9f/assets/themes.css">
+<link rel="stylesheet" href="/r/b886e0ee9f/assets/site.css">
+<script src="/r/b886e0ee9f/assets/nav.js" defer></script>
+<script src="/r/b886e0ee9f/assets/obs/config.js" defer></script>
+<script src="/r/b886e0ee9f/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/de20d7546e/assets/wide.js" defer></script>
+<script src="/r/b886e0ee9f/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/learn/security/">
@@ -79,7 +79,7 @@
 <p><strong>Inside another app, the app can look too.</strong> LinkedIn and some others open a link in a small browser of their own. Such an app can read the page, with what you type there, and nothing that we build can stop that. Open Send in your usual browser.</p>
 <h2 id="google-drive">A file in your own Google Drive</h2>
 <p><a href="https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md">The threat model</a> says what our two public values at Google can do, and what they cannot. Our own security agent has read it: <a href="#review">what has been reviewed</a>.</p>
-<table><thead><tr><th>Who</th><th>Gets</th></tr></thead><tbody><tr><td>We</td><td>Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself</td></tr><tr><td>Google</td><td>The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time</td></tr><tr><td>Send, in your browser</td><td>One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes</td></tr><tr><td>Anyone with the link, or with the address in the picture</td><td>The encrypted file. Only the key opens it</td></tr></tbody></table>
+<table><thead><tr><th>Who</th><th>Gets</th></tr></thead><tbody><tr><td>We</td><td>Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself</td></tr><tr><td>Google</td><td>The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time</td></tr><tr><td>Send, in your browser</td><td>One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made, and what you remove yourself on <a href="/drive/">What is in your Google Drive</a>. That page can ask for one more permission, when you press for it: the hidden folder that Google keeps for our apps. It is for that page alone, and is forgotten when it closes. Send asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes</td></tr><tr><td>Anyone with the link, or with the address in the picture</td><td>The encrypted file. Only the key opens it</td></tr></tbody></table>
 <p>What is good about Google Drive for this, and how to protect your Google account: <a href="/learn/google-drive/">Why Google Drive?</a></p>
 <p>The other sites of ours that are set up for this sign-in: <a href="https://health.sovereignweb.site/"><code>health.sovereignweb.site</code></a>, <a href="https://wellness.health.sovereignweb.site/"><code>wellness.health.sovereignweb.site</code></a>, <a href="https://mykneescore.health.sovereignweb.site/"><code>mykneescore.health.sovereignweb.site</code></a>, <a href="https://metrics.health.sovereignweb.site/"><code>metrics.health.sovereignweb.site</code></a>, <a href="https://supplements.health.sovereignweb.site/"><code>supplements.health.sovereignweb.site</code></a>, <a href="https://health-check.template.sovereignweb.site/"><code>health-check.template.sovereignweb.site</code></a>.</p>
 <p>Two more sites of ours use it too. There can be more addresses in the same Google project than these.</p>

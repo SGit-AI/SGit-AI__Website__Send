@@ -24,7 +24,7 @@ export const ANSWERS = [
     { id: 'how-large', page: '/', on: ['/send/', '/answers/can-google-read-my-drive/', '/answers/photos-without-losing-quality/', '/use-cases/'], q: w('How large can my file be?'), more: w('size limit big MB maximum'),
         says: [s('Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive.')] },
     { id: 'why-google', page: '/learn/google-drive/', on: ['/send/', '/learn/google-drive/', '/answers/can-google-read-my-drive/'], q: w('What can Send see in my Google Drive?'), more: w('account permission sign in access'),
-        says: [s('One permission, and no more: the files that were made with this sign-in. Send cannot see the rest of your Drive')] },
+        says: [s('One permission to send: the files that were made with this sign-in. Send cannot see the rest of your Drive')] },
     { id: 'photo-place', page: '/tools/photo-data/', on: ['/send/', '/answers/photo-location/', '/answers/photos-without-losing-quality/'], q: w('Does my photo still say where it was taken?'), more: w('location place gps hidden data remove'),
         says: [s('When you send a photo with Send, this is taken off by itself, before the photo is encrypted. You can still choose to send it as it is.')] },
     { id: 'password', page: '/use-cases/send-a-password/', on: ['/', '/send/', '/use-cases/', '/for/handing-over-logins/'], q: w('How do I send a password?'), more: w('secret wifi login code pin give best way'),

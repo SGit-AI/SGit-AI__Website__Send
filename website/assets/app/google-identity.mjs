@@ -47,5 +47,26 @@ export async function listMine() {
     } while (page)
     return all.filter(f => isFileId(f.id))
 }
+/** The same with what is in the bin, and more of each file, for /drive/ (#509): modifiedTime, mimeType, trashed, and properties, where a large file names its preview. */
+export async function listAll() {
+    const all = []; let page = ''
+    do {
+        const r = await (await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ fields: 'nextPageToken,files(id,name,size,createdTime,modifiedTime,mimeType,shared,trashed,appProperties,properties)', orderBy: 'createdTime desc', pageSize: '1000', ...page && { pageToken: page } }))).json()
+        all.push(...r.files ?? []); page = r.nextPageToken ?? ''
+    } while (page)
+    return all.filter(f => isFileId(f.id))
+}
+/** The first bytes of a file, at most `most`: { bytes, whole }. Google is asked for no more than that; should it send all the same, the rest is not taken. */
+export async function peek(fileId, most, ask = call) {          // ask: that of google-hidden.mjs, for a file in the hidden folder
+    const r = await ask(file(fileId) + '?alt=media', { headers: { Range: `bytes=0-${most - 1}` } }), reader = r.body.getReader(), parts = []; let got = 0, over = false
+    while (got <= most) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; if (got > most) { over = true; reader.cancel().catch(() => {}); break } }
+    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer()).slice(0, most), all = /\/(\d+)$/.exec(r.headers.get('Content-Range') ?? '')?.[1]
+    return { bytes, whole: !over && (all ? Number(all) === bytes.length : r.status !== 206 || bytes.length < most) }
+}
+/** A whole file, as Google has it. */
+export const fetchAll = async (fileId, ask = call) => (await ask(file(fileId) + '?alt=media')).blob()
+/** Into the bin of the Drive, and out of it (#509). What is shared stays shared: a file of Send goes through remove() of google.js, which ends that first. */
+export const bin = (fileId, trashed) => call(`${file(fileId)}?fields=id`, asJson('PATCH', { trashed }))
+
 /** How much room the whole Google account has, as Google says it: { limit, usage, usageInDriveTrash }, numbers as text; no limit when there is none (#490). It is asked for by /sent/used/ only. */
 export const roomLeft = async () => (await (await call(`${GOOGLE.drive}/about?` + new URLSearchParams({ fields: 'storageQuota(limit,usage,usageInDriveTrash)' }))).json()).storageQuota ?? null

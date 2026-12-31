@@ -16,7 +16,8 @@ You can keep what you send in your own Google Drive. Your browser encrypts the f
 - **Google cannot read what you send.** The file is encrypted before it leaves your browser, and its name too. The key is in the picture that you hand over
 - **We are not in between.** Your browser talks to Google itself. The file never passes through a server of ours
 - **You can take it back.** One press stops the sharing and puts the file in the bin of your Drive
-- **One permission, and no more:** the files that were made with this sign-in. Send cannot see the rest of your Drive
+- **One permission to send:** the files that were made with this sign-in. Send cannot see the rest of your Drive
+- **You can look at all of it:** [What is in your Google Drive](/drive/). Only that page asks for one more permission, when you press for it: the hidden folder of our apps
 
 ## What Google says about Drive
 
