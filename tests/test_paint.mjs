@@ -100,3 +100,31 @@ test('two tabs, two personas, two colours at once; a persona of one tab keeps it
     assert.equal(await b.evaluate(() => localStorage.getItem('send.sgit.ai.acct.TabMadeUp_2/look')), null)
     assert.deepEqual(v.faults, []); await v.context.close()
 })
+
+/* #74: the language is part of a persona. A choice at the top of a page is the persona's of that tab, not the one of the browser. */
+const lang = p => p.evaluate(() => document.documentElement.lang), kept = p => p.evaluate(() => localStorage.getItem('send.sgit.ai.lang'))
+const inPt = p => p.waitForFunction(() => document.documentElement.lang === 'pt-PT', null, { timeout: WAIT })
+test('two tabs, two personas, two languages at once, on pages that change by themselves and on pages with an address of their own; a language that is not ours is as none (#74)', async () => {
+    const v = await M.visitor(), look = { colour: 'violet', letters: 'MO' }
+    const a = await page(v, { ...look, lang: 'pt' }, { at: '/open/' }), b = await page(v, { ...look, lang: 'en' }, { tab: true, at: '/open/' }); await inPt(a); assert.equal(await lang(b), 'en-GB')
+    for (const at of ['/secret/', '/secret/share/']) { await go(a, at); await inPt(a); await go(b, at); await b.waitForLoadState('networkidle'); assert.equal(await lang(b), 'en-GB', at) }
+    await go(a, '/login/'); await a.waitForURL(/\/pt\/login\/$/); await go(b, '/login/'); await b.waitForLoadState('networkidle'); assert.match(b.url(), /\/login\/$/); assert.doesNotMatch(b.url(), /\/pt\//); assert.equal(await kept(a), null, 'nothing is kept for the browser')
+    for (const no of ['fr', '../x', 'constructor', 7, ['pt'], '__proto__']) { const p = await page(v, { ...look, lang: no }, { at: '/open/' }); await p.waitForLoadState('networkidle'); assert.equal(await p.getAttribute('html', 'data-persona-lang'), null, String(no)); assert.equal(await p.getAttribute('html', 'data-persona'), 'violet'); assert.equal(await lang(p), 'en-GB'); await p.close() }
+    await v.context.close()
+    const w = await M.visitor({ locale: 'pt-PT' }), c = await page(w, { ...look, lang: 'en' }, { at: '/open/' }); await c.waitForLoadState('networkidle'); assert.equal(await lang(c), 'en-GB', 'a persona in English in a browser in Portuguese'); assert.equal(await c.getAttribute('html', 'data-lang-waits'), null); await w.context.close()
+})
+test('the language chosen at the top of a page stays with the persona of the tab, and not with the browser or with another persona; /secret/ stores nothing (#74)', async () => {
+    const v = await M.visitor(), p = await v.context.newPage(); await go(p, '/login/'); await p.click('#start'); await p.waitForSelector('#mine', { timeout: WAIT })
+    const of = () => p.evaluate(() => { const [a] = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); return { entry: a.look, paint: JSON.parse(localStorage.getItem(`send.sgit.ai.acct.${a.id}/look`)) } }), before = await of(); assert.equal('lang' in before.entry, false, 'nothing was chosen')
+    await go(p, '/secret/?lang=pt'); await inPt(p); assert.deepEqual(await of(), before, '/secret/ stores nothing'); await go(p, '/open/?lang=fr'); await p.waitForLoadState('networkidle'); assert.deepEqual(await of(), before, 'not one of ours')
+    await go(p, '/login/'); await p.click('.sg-lang a[lang="pt"]'); await p.waitForURL(/\/pt\/login\//); await p.waitForFunction(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].look.lang === 'pt', null, { timeout: WAIT })
+    const now = await of(); assert.deepEqual(now, { entry: { ...before.entry, lang: 'pt' }, paint: { ...before.paint, lang: 'pt' } }, 'the rest of the look stays'); assert.equal(await kept(p), null)
+    await go(p, '/open/'); await inPt(p); const q = await v.context.newPage(); await q.addInitScript(() => { try { sessionStorage.setItem('send.sgit.ai.acct.out', '1') } catch { /* a frame with no storage */ } }); await go(q, '/open/'); await q.waitForLoadState('networkidle'); assert.equal(await lang(q), 'en-GB', 'signed out in another tab: the language of the browser')
+    await go(q, '/open/?lang=pt'); await inPt(q); assert.equal(await kept(q), 'pt', 'with no persona it is kept for the browser, as before'); await go(p, '/open/?lang=en'); await p.waitForFunction(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].look.lang === 'en', null, { timeout: WAIT }); await go(p, '/open/'); await p.waitForLoadState('networkidle'); assert.equal(await lang(p), 'en-GB', 'the choice of the persona goes before the one of the browser')
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('the languages of a persona are the same in every place that checks them, and each has its pages (#74)', async () => {
+    const at = f => readFileSync(new URL('../website/' + f, import.meta.url), 'utf8'), v = await M.visitor(), p = await v.context.newPage(); await go(p, '/'); const ours = await p.evaluate(async () => Object.keys((await import('/assets/app/persona-look.mjs')).LANGS))
+    const list = (text, what) => [...what.exec(text)[1].matchAll(/'(\w+)'/g)].map(m => m[1]); assert.deepEqual(list(CODE, /LANGS = \[(.*?)\]/), ours); assert.deepEqual(list(at('assets/app/identity-file.mjs'), /\[([^\]]*)\]\.includes\(l\.lang\)/), ours)
+    for (const l of ours.filter(l => l !== 'en')) assert.ok(at(`lang/${l}/settings.json`)); await v.context.close()
+})
