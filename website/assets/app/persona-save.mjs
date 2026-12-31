@@ -3,15 +3,27 @@
  * and an entry is left out only when the person says so. /login/ and Keys (after a first key, where the backup of a key was offered before) use it.
  * Gives true when the file was saved: then the key would outlive this browser, and that is the badge "Key holder" (cl-1.send.conductor, 30 Dec 2026). */
 import { status, saveAs, sure } from './ui.js'
-import { keysIn, contactsIn, tellParts } from './identity-store.mjs'
+import { keysIn, contactsIn, tellParts, db, ask, done } from './identity-store.mjs'
 import { current, RING, SAVED_AT } from './accounts.mjs'
 
 /** The keys of this persona, whole, for a file or a copy in Google Drive: with the key that signs and the card. "Start" makes only the half that encrypts, and the rest came with the
  *  first card that was given out; a file saved before that brought back another card, with another number than the one that people had compared. So the rest is made before the file is written. */
-export async function wholeKeys(send, db) {
-    const keys = await keysIn(db), half = k => !k.until && !k.before && !(k.signingKey && k.card)
-    if (!keys.some(half)) return keys
-    await (await import('./swap.js')).mine(send); return keysIn(db)          // a fault here stops the saving: no file is better than half a one that says it is whole
+const half = k => !k.until && !k.before && !(k.signingKey && k.card)
+export async function wholeKeys(send, name) {
+    const lack = (await keysIn(name)).filter(half); if (!lack.length) return keysIn(name)
+    const { makeWhole } = await import('./swap.js'); for (const k of lack) await makeWhole(send, k.fingerprint)          // each one by itself, and not the one that is given out now: that can be a key from before, and then the persona's own stayed half (cl-1.send.drive)
+    const now = await keysIn(name); if (now.some(half)) throw new Error('The key of this persona could not be made whole, so nothing was saved.'); return now          // no file is better than one that lacks a half
+}
+
+/** The same for a persona that is in Google Drive too: the half that is missing here comes from there first, and is made only when Drive has none. Else a device that took a half copy would make a second card, although
+ *  the right one lies in Drive. theirs: the keys that read() of identity-file.mjs gave, checked there. Only for the same key, only what is missing, and never over a key that signs or a card that is here. */
+export async function completeKeys(send, name, theirs = []) {
+    const full = new Map(theirs.filter(k => k.signingKey && k.signingPublic && k.card).map(k => [k.fingerprint, k])), lacks = k => half(k) && !k.signingKey && !k.card && full.has(k.fingerprint)
+    if ((await keysIn(name)).some(lacks)) {
+        const d = await db(name); if (!d) throw new Error('The keys of this persona cannot be read.')
+        try { const t = d.transaction('mine', 'readwrite'), s = t.objectStore('mine'); for (const k of await ask(s.getAll())) if (lacks(k)) { const { filed: _, ...was } = k, { signingKey, signingPublic, card, name: said } = full.get(k.fingerprint); s.put({ ...was, signingKey, signingPublic, card, name: said }) } await done(t) } finally { d.close() }
+    }
+    return wholeKeys(send, name)
 }
 
 export async function saveFile(place) {
