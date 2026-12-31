@@ -20,6 +20,8 @@ What to look at, and what waits for you.
 
 - [**The last 8 and 24 hours** What went live, the commits, the tasks opened and closed, which agents worked, and the size of the code.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/activity/)
 
+- [**The side panel** Everything that was asked for Messages and Ask Send, and where each thing stands.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/)
+
 - [**Decisions** What waits for a yes or a no from you, with what to look at.](/admin/decisions/)
 
 - [**The numbers** Is Send working? Seven numbers.](/admin/numbers/)

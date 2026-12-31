@@ -506,7 +506,7 @@ class Site:
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
-            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
+            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}"{"" if s["href"].startswith("/") else " rel=" + chr(34) + "noreferrer" + chr(34)}>{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:

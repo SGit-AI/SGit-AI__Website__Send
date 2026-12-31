@@ -79,6 +79,8 @@ function pictureFor(d) {
     if (!agent || !p || Object.keys(p).sort().join() !== 'bytes,type' || !(p.bytes instanceof Uint8Array) || p.bytes.length > E.LIMITS.image || !E.picture({ type: p.type, data: E.b64(p.bytes) })) return null
     return { agent: { name: agent.name, fingerprint: agent.fingerprint }, picture: { type: p.type, bytes: p.bytes } }
 }
+/** When a part of this page is not there any more, because Send was renewed while the page stood open: what to do, and not the name of a file. What was written is kept, encrypted, and is there again. */
+const plainly = e => /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e?.message ?? '') ? 'Send was renewed while this page was open. Load the page again: your words stay here.' : e.message
 /** What stands before the words, so that the signature covers it: for whom, to which question, and which file that question was read from. */
 const headOf = re => re ? [`For: ${re.to}`, re.title && `Answer to: ${re.title}`, re.seen && `In decisions.json with the SHA-256 ${re.seen}${re.item ? `, ${re.item}` : ''}`].filter(Boolean).join('\n') + '\n\n' : ''
 const forWords = re => `For ${re.to}${re.title ? `. Answer to: ${re.title}` : ''}`
@@ -111,15 +113,20 @@ async function offer(setup) {
 const KEPT = 'send.sgit.ai.feedback-kept', MOST_SENT = 100, MOST = 5
 let memoryChanged = () => {}
 async function memory(account) {
-    const key = (await myKeys.list())[0] ?? await firstKey(send), { publicKey } = await send.keys.readPublicKey(key.publicText), raw = account.storage.getItem(KEPT)
+    let key = null; const raw = account.storage.getItem(KEPT)
+    /** With each key of this persona, the one that opened it last first: a key that came later stands before the others in the list, and what was kept is still closed with an older one (Dinis lost sight of his messages so, 31 December 2026). */
+    const opened = async text => { const bytes = send.secret.fromText(text); for (const k of [key, ...await myKeys.list()].filter(Boolean)) try { const got = JSON.parse((await send.secret.open(bytes, { privateKey: k.privateKey })).text); key = k; return got } catch { /* the next key */ } throw new Error('no key of this persona opens it') }
     let has = { sent: [], draft: '' }, lost = false, last = Promise.resolve()
-    if (raw) try { has = { ...has, ...JSON.parse((await send.secret.open(send.secret.fromText(raw), { privateKey: key.privateKey })).text) } } catch { lost = true }          // the key was deleted, and a new one made
+    if (raw) try { has = { ...has, ...await opened(raw) } } catch { lost = true; try { if (!account.storage.getItem(KEPT + '.before')) account.storage.setItem(KEPT + '.before', raw) } catch { /* no room */ } }          // the key is gone. What it closed stays beside the new list, and is not written over: a key can come back from its backup
+    if (account.storage.getItem(KEPT + '.before')) try { const old = await opened(account.storage.getItem(KEPT + '.before')), there = new Set(has.sent.map(m => m.id)); has = { ...old, ...has, sent: [...has.sent, ...(old.sent ?? []).filter(m => !there.has(m.id))], answers: [...(old.answers ?? []).filter(a => !(has.answers ?? []).some(x => x.n === a.n)), ...(has.answers ?? [])] }; lost = false; account.storage.removeItem(KEPT + '.before') } catch { /* still closed */ }
+    /** What is kept from now on is closed with a key that stays: never with one for one exchange, which is deleted after its day, and the history with it. */
+    if (!key || key.until) key = (await myKeys.list()).find(k => !k.until) ?? await firstKey(send); const { publicKey } = await send.keys.readPublicKey(key.publicText)
     /** One after another, so that a slow write never takes the place of a newer one. */
     const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(has); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))) } catch (e) { console.warn('not kept', e.code ?? e.name) } }) }
     /** Messages can be open in two tabs: what the other one wrote is taken over, or a draft here would put an old list back over it. The draft here stays. */
     addEventListener('storage', async e => {
         if (!e.newValue || !(e.key === KEPT || e.key?.endsWith(`${account.id}/${KEPT}`))) return
-        try { const new_ = JSON.parse((await send.secret.open(send.secret.fromText(e.newValue), { privateKey: key.privateKey })).text), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]
+        try { const new_ = await opened(e.newValue), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]
             if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers })          // and the answers that it got
             has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
     })
@@ -191,7 +198,7 @@ async function write(account) {
                 const image = await fit(f), p = { image, thumb: await small(image), name: newId().slice(0, 12) }, last = pictures.at(-1)?.image
                 if (last && last.bytes.length === image.bytes.length && last.bytes.every((b, i) => b === image.bytes[i])) { status(says, 'This picture is there already.'); continue }
                 pictures.push(p); if (store) await store.put(`next-${p.name}`, image).catch(() => {})
-            } catch (e) { status(says, e.message, 'error') } finally { waiting--; drawPictures(); wait() }
+            } catch (e) { status(says, plainly(e), 'error') } finally { waiting--; drawPictures(); wait() }
         }
         keepNext()
     }
@@ -268,7 +275,7 @@ async function write(account) {
             for (; m.sent < images.length;) await part(m, `Picture ${m.sent + 1} of ${images.length}, for the message ${m.id}.`, images[m.sent])
             if ((m.thumbs?.length ?? 0) > (m.went ?? 0)) m.steps.push(['Not all of the pictures went along: they were only in the page that was closed', Date.now(), '', true])
             m.state = 'server'; whole.delete(m.id); if (drawer && m.re?.title) tell({ fb: 'went', title: m.re.title })
-        } catch (e) { m.state = 'failed'; m.why = `${e.message}${m.sent ? ' The words are there, and not all of the pictures.' : ''}`; const s = m.steps.at(-1); if (s && !s[1]) { s[1] = Date.now(); s[3] = true } }
+        } catch (e) { m.state = 'failed'; m.why = `${plainly(e)}${m.sent ? ' The words are there, and not all of the pictures.' : ''}`; const s = m.steps.at(-1); if (s && !s[1]) { s[1] = Date.now(); s[3] = true } }
         await mem.save({}); draw(shown.has(m.id) ? m.id : undefined)
     }
     // ---------- the way back: what the one who reads answers (#654) ----------
@@ -330,12 +337,15 @@ async function write(account) {
         } catch (e) { status(waySays, e.message, 'error') }
     }
     const clock = at => new Date(at).toDateString() === new Date().toDateString() ? time(at) : `${day(at)}, ${time(at)}`
+    /** Who was here before gets it as one line, and opens it with a press (#1046). */
+    const cameBack = mem.has.sent.length > 0; let unfolded = false
     function drawWay() {
         const has = mem.has, asked = has.sent.some(m => m.wantsAnswers), looked = has.looked
         if (has.read) return way.replaceChildren(h('p', {}, looked ? [`${who} looked at `, h('strong', {}, clock(looked.at)), looked.next > Date.now() ? `, and looks again at about ${clock(looked.next)}.` : '.'] : 'Answers come here.'), button('Refresh', () => check(true), 'fb-link', { id: 'fb-refresh' }), waySays)
-        way.replaceChildren(h('p', {}, asked ? `You asked ${who} for answers. They give you a picture that opens only in this browser. Paste it or choose it here.` : `Answers can come here too. Ask ${who}, and you get a picture that opens only in this browser.`),
+        const inside = [h('p', {}, asked ? `You asked ${who} for answers. They give you a picture that opens only in this browser. Paste it or choose it here.` : `Answers can come here too. Ask ${who}, and you get a picture that opens only in this browser.`),
             h('p', { class: 'row-actions' }, asked ? '' : button('Ask for answers', async () => { const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: 'Please send your answers here.', wantsAnswers: true, thumbs: [], sent: 0, state: 'sending', steps: [] }; await mem.save({ sent: [m, ...mem.has.sent] }); drawWay(); post(m) }, '', { id: 'fb-ask-answers' }),
-                navigator.clipboard?.read ? button('Paste the picture', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files[0] ? takeGift(got.files[0]) : status(waySays, 'There is no picture to paste.', 'error') } catch { status(waySays, 'This browser did not let the page read what you copied. Choose the picture.', 'error') } }, 'secondary', { id: 'fb-paste-gift' }) : '', button('Choose the picture', () => gift.click(), 'secondary', { id: 'fb-choose-gift' })), gift, waySays)
+                navigator.clipboard?.read ? button('Paste the picture', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files[0] ? takeGift(got.files[0]) : status(waySays, 'There is no picture to paste.', 'error') } catch { status(waySays, 'This browser did not let the page read what you copied. Choose the picture.', 'error') } }, 'secondary', { id: 'fb-paste-gift' }) : '', button('Choose the picture', () => gift.click(), 'secondary', { id: 'fb-choose-gift' })), gift, waySays]
+        way.replaceChildren(...cameBack ? [h('details', { open: unfolded, ontoggle: e => { unfolded = e.target.open } }, h('summary', {}, asked ? 'Did you get the picture for answers?' : 'Answers can come here too'), ...inside)] : inside)
     }
     let checking = false
     /** Asks the vault what is new. An answer counts only when it is signed by the one whom this device writes to, is for this device, and is newer than the last one. */
@@ -368,7 +378,8 @@ async function write(account) {
     box.replaceChildren(h('header', { class: 'fb-who' }, h('span', { class: 'fb-face', 'aria-hidden': 'true' }, who[0].toUpperCase()), h('h2', {}, who), drawer ? '' : h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), way, log,
         h('div', { class: 'fb-write' }, chip, thumbs, text, input, h('p', { class: 'row-actions' }, go, add, paste || '', aboutNow), h('p', { class: 'muted', id: 'fb-hint' }, 'The place, the time and the phone in a photo do not go along.'), says),
         h('details', { class: 'under', id: 'fb-about' }, h('summary', {}, 'What goes along, and who reads it'), h('p', {}, 'Your words and pictures, the pages that stand under the box, the version of the site, and the size of your window.'),
-            h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.')))
+            h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.'),
+            h('p', {}, h('a', { href: 'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/', target: '_blank', rel: 'noopener noreferrer', id: 'fb-asked' }, 'What was asked for this panel, and where it stands'))))
     memoryChanged = () => { draw(); drawWay() }; about(); drawFor(); drawPictures(); drawWay(); draw()
     check(true); setInterval(check, EVERY); addEventListener('visibilitychange', () => { if (!document.hidden) check() })
 }
