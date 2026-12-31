@@ -90,11 +90,12 @@ const chat = ({ picture: kind, message, other, answer }) => {
 /** The size of page.seen, what the other person sees: a real one, made by quote.mjs. */
 const SEEN = { width: 672, height: 825 };
 /** A page with a "when" (issue 362) keeps that sentence near the top and gives its lead to its steps, so that the field of the product stays in the first screen of a phone (issue 620). */
-// An answer may point to the sent list or reuse the More choices link.
+// An answer may point to Open, the sent list or reuse the More choices link.
 function answerLink(kind, more) {
   if (kind === undefined) return '';
-  if (kind !== 'sent' && kind !== 'more') throw new Error('Unknown answer link: ' + kind);
-  const [url, label] = kind === 'sent' ? ['/sent/', 'What you sent'] : more;
+  if (kind !== 'sent' && kind !== 'more' && kind !== 'open') throw new Error('Unknown answer link: ' + kind);
+  const [url, label] = kind === 'open' ? ['/open/', 'Open the reply picture']
+    : kind === 'sent' ? ['/sent/', 'What you sent'] : more;
   return ` <a href="${esc(url)}">${esc(label)}</a>`;
 }
 
