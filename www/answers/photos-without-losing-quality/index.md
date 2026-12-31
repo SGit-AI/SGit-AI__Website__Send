@@ -2,7 +2,7 @@
 
 > Send them as a document: then the file arrives as it is, up to 2 GB. The steps, what goes along with it, and another way for many photos at once.
 
-*Source: <https://send.sgit.ai/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,9 +10,9 @@
 
 **Send them as a document.** As a photo it loses quality: "media files are usually compressed when shared", says WhatsApp. As a document the file itself goes, up to 2 GB.
 
-<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Send one or more photos</a></p>
+<p class="row-actions"><a class="btn" id="next-step" href="/use-cases/send-pictures/" data-next>Make a gallery with Send</a> <span>Up to 20 MB in total with no account, or 100 MB with your own Google Drive.</span></p>
 
-## The steps
+## The steps in WhatsApp {#the-steps}
 
 1. Open the chat, and press the sign for attaching something
 2. Choose **Document**

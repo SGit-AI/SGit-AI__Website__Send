@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.70*
 
 # Como enviar fotografias pelo WhatsApp sem perder qualidade, send.sgit.ai
 
@@ -10,9 +10,9 @@
 
 **Envia-as como documento.** Como fotografia perde qualidade: "os ficheiros multimédia são normalmente comprimidos quando são partilhados", diz o WhatsApp. Como documento vai o próprio ficheiro, até 2 GB.
 
-[Enviar uma ou mais fotografias](/pt/use-cases/send-pictures/)
+[Criar uma galeria com o Send](/pt/use-cases/send-pictures/) Até 20 MB no total sem conta, ou 100 MB com o teu próprio Google Drive.
 
-## Os passos
+## Os passos no WhatsApp
 
 - Abre o chat, e carrega no sinal para juntar alguma coisa
 - Escolhe **Documento**

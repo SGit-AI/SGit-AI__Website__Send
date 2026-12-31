@@ -2,6 +2,8 @@
  ", on this device.": ", neste aparelho.",
  ", stop sharing it, and delete it. It is in": ", deixa de o partilhar, e apaga-o. Está na",
  "A newer sign-in took over.": "Uma entrada mais recente ficou no lugar desta.",
+ "Choose there": "Escolhe lá",
+ "Connect Google Drive": "Ligar o Google Drive",
  "Disconnected here. Google did not confirm that the permission ended: you can remove it in the settings of your Google account.": "Desligado aqui. O Google não confirmou que a autorização acabou: podes tirá-la nas definições da tua conta Google.",
  "Disconnected here: nothing changed on your other devices or in Drive. The sign-in ends at Google within the hour. On a shared computer, sign out of Google too.": "Desligado aqui: nada mudou nos teus outros aparelhos nem no Drive. A entrada acaba no Google dentro de uma hora. Num computador partilhado, sai também do Google.",
  "Do you want to do it later? Open your Google Drive, find": "Queres fazê-lo mais tarde? Abre o teu Google Drive, procura",
@@ -56,5 +58,8 @@
  "Your browser blocked the Google window. Allow pop-up windows for this site, then sign in again.": "O teu navegador bloqueou a janela do Google. Permite janelas pop-up neste site, e depois entra outra vez.",
  "Your files go here. Send uses only the files that it made.": "Os teus ficheiros vão para aqui. O Send só usa os ficheiros que ele próprio fez.",
  "Your files go to {} now.": "Os teus ficheiros vão agora para {!}.",
+ "Your persona in Google Drive does not have this yet.": "A tua persona no Google Drive ainda não tem isto.",
+ "Your persona in Google Drive has it too.": "A tua persona no Google Drive também já tem isto.",
+ "Your persona in Google Drive is not in step: {}": "A tua persona no Google Drive não está a par: {}",
  "the list of what you sent": "lista do que enviaste"
 }

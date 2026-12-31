@@ -185,7 +185,7 @@ describe('words and files in one zip, for one person (#844)', () => {
         await go(owner, '/open/'); await owner.waitForLoadState('networkidle'); await give(owner, 'drop', picture(pic, 'for-you.png'), 'main'); await owner.waitForSelector('#zip-words-text', { timeout: WAIT })
         assert.equal(await owner.textContent('#zip-words-text'), text); assert.deepEqual((await owner.locator('.zip-files button strong').allTextContents()).sort(), ['list.txt', 'plan.txt'])
         assert.ok(await owner.isVisible('#signed-by'), 'the line about who it is from stands above, as for the files')
-        assert.equal(await owner.getAttribute('#signed-by', 'data-state'), 'none'); assert.equal(await owner.innerText('#signed-by'), 'Not signed: anybody who has your key card could have made this.', 'not a contact with a card: the key part is as before, and says so (#882)')
+        assert.equal(await owner.getAttribute('#signed-by', 'data-state'), 'none'); assert.equal(await owner.innerText('#signed-by'), 'Encrypted for your key. It is not signed, so it does not prove who sent it.', 'not a contact with a card: the key part is as before, and says so (#882)')
         const w = await visitor(), stranger = w.page; await go(stranger, '/open/'); await stranger.waitForLoadState('networkidle'); await give(stranger, 'drop', picture(pic, 'for-you.png'), 'main'); await stranger.waitForSelector('#no-key', { timeout: WAIT }); assert.equal(await stranger.locator('#zip-words').count(), 0, 'nobody else reads it')
         assert.deepEqual([...a.faults, ...b.faults, ...w.faults], [])
     })

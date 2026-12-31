@@ -9,7 +9,7 @@
  *   data-way="picture"             the way that is chosen first for a file, on a page that says "no account" (#888)
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
-import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
+import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey, accountNow } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs, forFriend } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
@@ -244,6 +244,7 @@ function draw() {
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     el.go.textContent = both() ? 'Make the picture' : secret ? canCopy ? 'Copy the picture' : 'Save the picture' : pic ? 'Make the picture' : 'Encrypt and send'
     $('#live-share').classList.toggle('hidden', !secret || !canShare); $('#live-save').classList.toggle('hidden', !secret || !canCopy); if (secret) feed(true)
+    messagesWay().catch(() => {})          // no button is the answer to anything that fails here
     if (writing && who.now().person?.print !== writing.print) { writing = null; if (!el.form.dataset.sending && stageNow() !== 'open') $('#stage-title').textContent = TITLES[stageNow()] }          // another person, or another way: the title goes with them
     const person = who.opens() === 'person'; if (!person) shut = false; else if (!shut) more.open = true      // somebody's key is chosen: it stays in sight, unless the swap chose them and says so above
     $('#send-form').dataset.empty = !secret && !files.length && (!person || shut) ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
@@ -391,9 +392,9 @@ $('#swap-keys').addEventListener('click', () => swapOpen(m => m.showCard({ send,
 if (window.sendEarly?.claim?.('swap')) swapOpen(m => m.showCard({ send, box: openCard, given: swapGiven }))          // pressed before this code was here: not lost (#573)
 /** A contact with a key card gets a secret signed by this browser's key that signs: signed.js. */
 let signedFor = '', finding = null          // finding: the signer is looked up, and no picture is made until it is known, so that none goes out unsigned by mistake
-function signFor() { const print = who.now().person?.print ?? ''; if (!awake || print === signedFor) return;          // not before the picture wakes: nothing of it loads with the page
+function signFor(press = false) { const print = who.now().person?.print ?? ''; if (!awake || print === signedFor) return;          // not before the picture wakes: nothing of it loads with the page
     signedFor = print; signer = null; live.clear(); if (!print) { finding = null; return feed(true) }          // the picture for the person before goes at once, before the lookup
-    const now = finding = import('./signed.js').then(m => m.signerFor(send, print)).catch(() => null).then(s => { if (finding === now) { finding = null; if (s?.say) { status(el.prog, s.say); s = null } signer = s; feed(true); if (added) draw() } }) }
+    const now = finding = import('./signed.js').then(m => m.signerFor(send, print, () => !!who.now().person?.along, press)).catch(() => null).then(s => { if (finding === now) { finding = null; if (s?.say) { status(el.prog, s.say); s = null } signer = s; feed(true); if (added) draw() } }) }
 /** For the home page, which loads this at the first touch: what was dropped, pasted or typed before is not lost. */
 export const given = (picked, entries) => takeAny(picked, entries), typed = text => fromStart(text)
 let viaChosen = false
@@ -447,6 +448,14 @@ function start(way) {
 }
 let way = null                                             // the press that goes on now
 function hand(to) { if (busy) return; way = to; el.form.requestSubmit() }
+/** #963: "Send it to <name> in Messages": its code is in to-messages.js, loaded only when a person is chosen for a secret and this persona has
+ *  Messages, so that /send/ stays within its budget. */
+let toMessages = null
+const messagesOn = () => { try { return !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { return false } }
+function messagesWay() {
+    if (!toMessages && !(what() === 'secret' && who.now().person?.to && messagesOn())) return Promise.resolve()
+    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy }))).then(m => m.way())
+}
 $('#live-share').addEventListener('click', () => hand('share')); $('#live-save').addEventListener('click', () => hand('save'))
 
 el.form.addEventListener('submit', async e => {
@@ -454,6 +463,7 @@ el.form.addEventListener('submit', async e => {
     const to = way ?? (canCopy ? 'copy' : 'save'); way = null
     if (busy || el.go.disabled || !secretFits()) return
     if (globalThis.sendFirst?.pending) { try { await globalThis.sendFirst.keep(); Object.assign(cfg, settings(send)) } catch { /* sent without a persona, as before */ } }          // sending is a first act: the persona in memory is kept now (#843)
+    if (what() === 'secret' && !signer && who.now().person?.along) { signedFor = ''; signFor(true); await finding }          // to an agent of ours, with the tick "Your key goes with it": made now, if there was none (#963)
     if (!askFirstForWhom()) return                                                          // from one person to everybody: never without a question that names them (Issues__Send #844)
     const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && !both() && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself

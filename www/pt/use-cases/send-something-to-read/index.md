@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-something-to-read/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/use-cases/send-something-to-read/> · send.sgit.ai v0.2.70*
 
 # Enviar notas ou um relatório num ficheiro encriptado, send.sgit.ai
 
@@ -147,7 +147,7 @@ O servidor do Send é definido. Podes mudá-lo nas [Definições](/pt/settings/)
 
 É o endereço do SG/Send, o serviço de onde este site nasceu, e os dois usam o servidor dele. [De onde vem este site](/pt/learn/from-sgraph/)
 
-Encriptar e enviar Partilhar a imagem Guardar a imagem
+Enviar em Mensagens Encriptar e enviar Partilhar a imagem Guardar a imagem
 
 Cancelar
 

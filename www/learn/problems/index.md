@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -185,7 +185,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 ### It says "Not signed" {#not-signed}
 
-**You see:** "Not signed: anybody who has your key card could have made this."
+**You see:** "Encrypted for your key. It is not signed, so it does not prove who sent it."
 
 **Why:** it was encrypted for your key, and only you can open it. But your key card is no secret: you gave it away as a picture. Whoever has that picture can encrypt something for you. A signature would say which key made it, and this has none.
 

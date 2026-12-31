@@ -112,6 +112,24 @@ It is the same file as on our page. A person brings it in under [User area](/log
 
 **An agent is better off with a persona of its own** than with the one of a person. And a person who wants a persona makes it on our page: a persona from this program has been in the hands of whoever ran it.
 
+### An agent that has keys of sgit {#sgit-keys}
+
+```
+node send.mjs persona card Tilda \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --card tilda.png
+node send.mjs file report.pdf \
+    --for their-card.png \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --to picture.png
+```
+
+It needs no file of a persona. `--keys` is the folder that sgit made for the key, and `--key-words` a file with its passphrase. They stand in place of `--persona` everywhere: to open, and to sign a secret or a file. That file has to be yours alone (`chmod 600`), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.
+
+When somebody writes to an agent of ours from [Send](/send/), their key card can come along inside the seal. `--card who.png` with `open` keeps it as a picture. Answer with `--for who.png`, and to nobody else. It says who sent this message, and not who the person is. Delete it when the conversation is over.
+
 ## 5. Who sent it?
 
 ```

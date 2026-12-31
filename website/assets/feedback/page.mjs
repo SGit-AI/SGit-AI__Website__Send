@@ -12,6 +12,7 @@ import { takeNote } from '../secret/pass-on.mjs'
 import { given, filesIn, mayHold, fromData } from '../secret/given.mjs'
 import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
+import { reachable } from './reachable.mjs'
 import * as A from './answers.mjs'
 import { asksForm, briefCard, saidWords } from './asks.mjs'
 
@@ -66,8 +67,17 @@ async function pictureStore(account) {
 /** For whom a message is, and to what question: what a page of Admin asked for (button.mjs). Words only, each with a limit, on one line; null when it has another form. */
 const oneLine = (x, most) => typeof x === 'string' && x.length <= most && !/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\u2028\u2029]/u.test(x)
 function asked(d) {
+    if (d?.fb === 'about' && 'picture' in d) return pictureFor(d)
     if (d?.fb !== 'about' || !/^[a-z0-9][a-z0-9.@-]{0,79}$/.test(d.to ?? '') || !oneLine(d.title ?? '', 300) || !/^([0-9a-f]{64})?$/.test(d.seen ?? '') || !/^((waiting|review) \d{1,3})?$/.test(d.item ?? '')) return null
     const text = typeof d.text === 'string' && d.text.length <= 12000 && oneLine(d.text.replaceAll('\n', ''), 12000) ? d.text : ''; return { re: { to: d.to, ...d.title && { title: d.title }, ...d.seen && { seen: d.seen }, ...d.item && { item: d.item } }, text }
+}
+/** A picture closed for one of our agents, from the box that sends (#963). Only from a real press; the picture whole, as envelope.mjs
+ *  checks it where it is read; the agent only from reachable.mjs, by the whole fingerprint, and its name from there (security). Else null. */
+function pictureFor(d) {
+    if (Object.keys(d).sort().join() !== 'agent,fb,picture,trusted' || d.trusted !== true || typeof d.agent !== 'string') return null
+    const p = d.picture, agent = reachable(d.agent)
+    if (!agent || !p || Object.keys(p).sort().join() !== 'bytes,type' || !(p.bytes instanceof Uint8Array) || p.bytes.length > E.LIMITS.image || !E.picture({ type: p.type, data: E.b64(p.bytes) })) return null
+    return { agent: { name: agent.name, fingerprint: agent.fingerprint }, picture: { type: p.type, bytes: p.bytes } }
 }
 /** What stands before the words, so that the signature covers it: for whom, to which question, and which file that question was read from. */
 const headOf = re => re ? [`For: ${re.to}`, re.title && `Answer to: ${re.title}`, re.seen && `In decisions.json with the SHA-256 ${re.seen}${re.item ? `, ${re.item}` : ''}`].filter(Boolean).join('\n') + '\n\n' : ''
@@ -160,7 +170,7 @@ async function write(account) {
     const draft = () => { clearTimeout(soon); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
     const chip = h('p', { class: 'fb-for', id: 'fb-for', hidden: true })
     const drawFor = () => { const re = mem.has.re; chip.hidden = !re; chip.replaceChildren(...re ? [h('span', {}, forWords(re)), button('\u2715', () => { mem.save({ re: null }); drawFor(); text.focus() }, 'fb-link', { 'aria-label': `Not for ${re.to}` })] : []) }
-    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) return; if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; draft(); drawFor(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } })
+    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) { if (e.data?.fb === 'about' && 'picture' in e.data) tell({ fb: 'to-agent', state: 'refused', name: '' }); return } if (a.agent) return toAgent(a); if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; draft(); drawFor(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } })
     text.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(draft, 300) }); addEventListener('visibilitychange', () => { if (document.hidden && text.value !== mem.has.draft) draft() })
     text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click() } })
     for (const m of mem.has.sent) if (m.state === 'sending') { m.state = 'failed'; m.why = 'The page was closed while it was on its way.' }
@@ -230,7 +240,7 @@ async function write(account) {
     // ---------- on its way ----------
     async function part(m, words, image) {
         const step = (words, more) => { const s = [words, 0, more]; m.steps.push(s); draw(m.id); return s }, done = (s, more) => { s[1] = Date.now(); if (more) s[2] = more; draw(m.id) }
-        const r = E.record({ on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: words, image, ...m.sent ? {} : { id: m.id, now: m.at, answers: mem.has.read ? null : await answerKeys(account).then(k => A.publicText(k.publicKey), () => null), choice: m.choice ?? null, reply: m.reply ? A.cleanReply(m.reply) : null } }), first = !account.storage.getItem(FIRST)
+        const r = E.record({ on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: words, image, ...m.agent ? { to: m.agent } : {}, ...m.sent ? {} : m.agent ? { id: m.id, now: m.at } : { id: m.id, now: m.at, answers: mem.has.read ? null : await answerKeys(account).then(k => A.publicText(k.publicKey), () => null), choice: m.choice ?? null, reply: m.reply ? A.cleanReply(m.reply) : null } }), first = !account.storage.getItem(FIRST)
         const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
         const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
         done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
@@ -238,6 +248,18 @@ async function write(account) {
         const res = await fetch(`${setup.endpoint}/api/vault/append/write/${setup.vault}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ append_token: setup.token, payload }) }).catch(() => { throw new Error('The server did not answer. Try again in a moment.') })
         if (!res.ok || !(await res.json().catch(() => ({}))).ok) throw new Error(res.status === 404 ? 'The server did not take it: this device may need a new picture.' : `The server did not take it (${res.status}). Try again in a moment.`)
         there[0] = 'The server has it'; done(there); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1
+    }
+    /** A picture for one of our agents, from the box (#963): one message in the conversation, sent at once, the picture as it came (no fit()). One at a time. */
+    let carrying = false
+    async function toAgent({ agent, picture }) {
+        if (carrying) return tell({ fb: 'to-agent', state: 'refused', name: '' }); carrying = true
+        try {
+            const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, agent, text: `A picture closed for ${agent.name}. Only they can open it.`, thumbs: [await small(picture).catch(() => '')].filter(Boolean), sent: 0, state: 'sending', steps: [] }
+            whole.set(m.id, [picture]); if (store) await store.put(`${m.id}-0`, picture).catch(() => {})
+            for (const old of mem.has.sent.slice(MOST_SENT - 1)) store?.drop(old.id)          // as every message: the pictures of those that are no longer kept go
+            await mem.save({ sent: [m, ...mem.has.sent] }); await post(m)
+            tell({ fb: 'to-agent', state: m.state, name: agent.name })
+        } finally { carrying = false }
     }
     async function post(m) {
         const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})

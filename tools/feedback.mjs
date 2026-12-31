@@ -10,6 +10,9 @@
  *                                a time that cannot be right, damaged. Never acted on.
  *     --agents <agents.json>: { fingerprint: { name, key } }, the pinned keys of agents (Issues__Send #857). What one of them signed is never a message of a person: it goes to
  *       <out>/agents/<id>.json   with the name from this list, and is counted by itself. A key that is in both lists stops the tool
+ *     --team <team.json>: { "sha256:<64 hex of the SPKI>": name }, our agents that a picture may be for (#963). A version 2 message is a picture
+ *       closed for one of them: it goes to <out>/hand-on/<id>.json and <id>.<png|jpg|webp>, byte for byte, only when its "for whom" is in this list,
+ *       exactly; else apart. It is never opened here, never a message of a person, and the words beside it are never acted on (security).
  *     A message whose id is in seen.json counts once. With --mark the files are moved to processed (nothing is deleted); without it the lane
  *     stays as it was, so a first run can be looked at.
  *   node tools/feedback.mjs picture --endpoint https://dev.send.sgraph.ai --vault <id> --token-file <f> --bundle <your public bundle.json> --out <f.png>
@@ -40,7 +43,7 @@ export async function call(endpoint, what, vault, readKey, body, f = fetch) {
 }
 
 /** Everything waiting, opened and sorted. fetchImpl: for the tests. Gives { good, apart, again, ids } (ids: the files read). */
-export async function empty({ send, endpoint, vault, token, readKey, privateKey, me, signers, agents = new Map(), seen, fetchImpl = fetch, now = Date.now() }) {
+export async function empty({ send, endpoint, vault, token, readKey, privateKey, me, signers, agents = new Map(), team = new Map(), seen, fetchImpl = fetch, now = Date.now() }) {
     for (const fp of agents.keys()) if (signers.has(fp)) throw new Error(`${fp} is pinned as a person and as an agent: it can be one of them only`)
     const all = new Map([...signers, ...[...agents].map(([fp, a]) => [fp, a.key])]), ids = []; let after = null
     for (let page = 0; page < 100; page++) {
@@ -49,7 +52,7 @@ export async function empty({ send, endpoint, vault, token, readKey, privateKey,
         if (!r.truncated || !r.entries?.length) break
         after = r.entries.at(-1).file_id
     }
-    const good = [], fromAgents = [], apart = [], again = []; let todo = [...ids]
+    const good = [], fromAgents = [], handOn = [], apart = [], again = []; let todo = [...ids]
     for (let round = 0; round < 4 && todo.length; round++) {
         const next = []
         for (let i = 0; i < todo.length; i += 100) {
@@ -58,14 +61,18 @@ export async function empty({ send, endpoint, vault, token, readKey, privateKey,
             for (const e of r.files ?? []) {          // the list says "entries", and fetch says "files"
                 try {
                     const got = await E.open({ send, payload: e.content, privateKey, me, signers: all, now }), agent = agents.get(got.signer)
-                    if (seen.has(got.record.id)) again.push(e.file_id); else { seen.add(got.record.id); if (agent) fromAgents.push({ file: e.file_id, ...got, card: undefined, agent: agent.name }); else good.push({ file: e.file_id, ...got, card: undefined }) }
+                    if (got.record.v === E.V2 && !team.has(got.record.for.fingerprint)) { apart.push({ file: e.file_id, why: 'forUnknown', signer: got.signer }); continue }          // only to one of our own list, byte for byte
+                    if (seen.has(got.record.id)) again.push(e.file_id); else if (got.record.v === E.V2) { seen.add(got.record.id); handOn.push({ file: e.file_id, ...got, card: undefined, to: team.get(got.record.for.fingerprint) }) } else { seen.add(got.record.id); if (agent) fromAgents.push({ file: e.file_id, ...got, card: undefined, agent: agent.name }); else good.push({ file: e.file_id, ...got, card: undefined }) }
                 } catch (x) { apart.push({ file: e.file_id, why: x.code ?? 'damaged', signer: x.signer, card: x.card ? Buffer.from(x.card).toString('base64') : undefined }) }
             }
         }
         todo = next
     }
-    return { good, agents: fromAgents, apart, again, ids, deferred: todo }
+    return { good, agents: fromAgents, handOn, apart, again, ids, deferred: todo }
 }
+
+/** What goes with a picture that is handed on: these fields of the record only, so no words, answers, choice or reply of a person go to an agent (security, #963). */
+export const handOnFile = g => ({ file: g.file, to: g.to, signer: g.signer, record: Object.fromEntries(['v', 'id', 'at', 'on', 'version', 'w', 'h', 'for'].map(k => [k, g.record[k]])) })
 
 /** The picture, drawn by the site's own modules in a page of www/ served on this machine. to: the public key (SPKI, base64) of the one browser that it is for: tools/answers.mjs. */
 export async function drawSetup(text, www = path.join(ROOT, 'www'), to = null) {
@@ -96,15 +103,17 @@ async function main() {
         const pinned = await json(need('signers'), {}), signers = new Map()
         for (const [fp, pem] of Object.entries(pinned)) signers.set(fp, await crypto.subtle.importKey('spki', der(pem, 'PUBLIC KEY'), P256, true, ['verify']))
         const agents = new Map(); if (args.agents) for (const [fp, a] of Object.entries(await json(need('agents'), {}))) { const key = await crypto.subtle.importKey('spki', der(a.key, 'PUBLIC KEY'), P256, true, ['verify']); if (await E.signerOf(key) !== fp) throw new Error(`the key of ${a.name} is not ${fp}`); agents.set(fp, { name: String(a.name), key }) }
+        const team = new Map(); if (args.team) for (const [fp, name] of Object.entries(await json(need('team'), {}))) { if (!/^sha256:[0-9a-f]{64}$/.test(fp)) throw new Error(`${fp} in --team is not sha256: and 64 hex`); team.set(fp, String(name)) }
         const seenFile = need('seen'), seen = new Set(await json(seenFile, [])), out = need('out')
-        const r = await empty({ send, endpoint, vault, token, readKey, privateKey, me, signers, agents, seen })
+        const r = await empty({ send, endpoint, vault, token, readKey, privateKey, me, signers, agents, team, seen })
         if (r.agents.length) { await mkdir(path.join(out, 'agents'), { recursive: true }); for (const g of r.agents) await writeFile(path.join(out, 'agents', `${g.record.id}.json`), JSON.stringify({ file: g.file, agent: g.agent, signer: g.signer, record: g.record }, null, 1) + '\n') }
+        if (r.handOn.length) { await mkdir(path.join(out, 'hand-on'), { recursive: true }); for (const g of r.handOn) { const { image } = g.record; await writeFile(path.join(out, 'hand-on', `${g.record.id}.json`), JSON.stringify(handOnFile(g), null, 1) + '\n'); await writeFile(path.join(out, 'hand-on', `${g.record.id}.${{ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[image.type]}`), Buffer.from(image.data, 'base64')) } }
         await mkdir(path.join(out, 'apart'), { recursive: true })
         for (const g of r.good) await writeFile(path.join(out, `${g.record.id}.json`), JSON.stringify({ file: g.file, signer: g.signer, record: g.record }, null, 1) + '\n')
         for (const a of r.apart) await writeFile(path.join(out, 'apart', `${a.file.replace(/[^A-Za-z0-9_.-]/g, '_')}.json`), JSON.stringify(a, null, 1) + '\n')
         await writeFile(seenFile, JSON.stringify([...seen]) + '\n')
-        if (args.mark) { const done = [...r.good.map(g => g.file), ...r.agents.map(g => g.file), ...r.apart.map(a => a.file), ...r.again]; for (let i = 0; i < done.length; i += 100) await call(endpoint, 'mark-processed', vault, readKey, { inbox: token, file_ids: done.slice(i, i + 100) }) }
-        console.log(`${r.ids.length} waiting: ${r.good.length} new and signed, ${args.agents ? `${r.agents.length} from agents, ` : ''}${r.again.length} seen before, ${r.apart.length} kept apart, ${r.deferred.length} not given yet${args.mark ? '; moved to processed' : '; nothing moved (add --mark)'}`)
+        if (args.mark) { const done = [...r.good.map(g => g.file), ...r.agents.map(g => g.file), ...r.handOn.map(g => g.file), ...r.apart.map(a => a.file), ...r.again]; for (let i = 0; i < done.length; i += 100) await call(endpoint, 'mark-processed', vault, readKey, { inbox: token, file_ids: done.slice(i, i + 100) }) }
+        console.log(`${r.ids.length} waiting: ${r.good.length} new and signed, ${args.agents ? `${r.agents.length} from agents, ` : ''}${args.team ? `${r.handOn.length} to hand on, ` : ''}${r.again.length} seen before, ${r.apart.length} kept apart, ${r.deferred.length} not given yet${args.mark ? '; moved to processed' : '; nothing moved (add --mark)'}`)
         for (const a of r.apart) console.log(`  apart: ${a.file}: ${a.why}${a.signer ? ' ' + a.signer : ''}${a.card ? ' (brought a card: pin it after comparing)' : ''}`)
     } else if (what === 'picture') {
         const U = await import(path.join(ROOT, 'website/assets/feedback/setup.mjs')), bundle = JSON.parse(await text('bundle')), out = need('out')

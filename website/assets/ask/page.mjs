@@ -6,6 +6,7 @@
  * What the page answers is made of the lists of tools.mjs and of numbers: never what stands on it, a file, a name or what somebody typed. */
 import { ANSWERS } from './answers.mjs'
 import { w } from './words.mjs'
+import { openModel } from './model.mjs'
 import { PAGES, PLACES, TOOLS, may, pageOf, address } from './tools.mjs'
 const FRAME = '/ask/panel.htm', OFF = 'send.sgit.ai.ask-off', LAST = 'send.sgit.ai.ask-last', root = document.documentElement
 const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
@@ -47,11 +48,12 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
     document.head.append(make('link', { rel: 'stylesheet', href: '/assets/ask/beside.css' }))
     const heights = s => { size = s; tall.hidden = on !== 1; tall.textContent = s === 'whole' ? '\u2304' : '\u2303'; tall.setAttribute('aria-label', s === 'whole' ? W.half : W.whole); for (const x of ['half', 'whole', 'line']) root.classList.toggle(`ask-${x}`, on === 1 && !pane.hidden && s === x) }, say = m => port?.postMessage(m), small = matchMedia('(max-width: 899px)'), sized = () => say({ size: small.matches ? size : 'beside' })
     const drop = () => { port?.close(); port = null }, gone = () => { drop(); removeEventListener('message', hear); frame?.remove(); frame = null }
-    let loaded = false
+    let loaded = false, asks = null          // asks: Ask Send with a model, when it is open (model.mjs)
+    const theme = () => root.dataset.theme === 'night' ? 'night' : 'day'
     const hear = e => {
         if (!frame || !loaded || port || e.source !== frame.contentWindow || e.origin !== 'null' || e.data !== 'ask-ready') return
         const c = new MessageChannel(); port = c.port1; port.onmessage = told; frame.contentWindow.postMessage('ask-port', '*', [c.port2]); const last = kept(tab, LAST); try { sessionStorage.removeItem(LAST) } catch { /* nothing kept */ }
-        say({ hello: 1, page, lang, theme: root.dataset.theme === 'night' ? 'night' : 'day', off: off(), last: ANSWERS.some(a => a.id === last) ? last : null }); frame.classList.remove('fb-waits'); sized()
+        say({ hello: 1, page, lang, theme: theme(), off: off(), last: ANSWERS.some(a => a.id === last) ? last : null }); frame.classList.remove('fb-waits'); sized()
     }
     const told = ({ data: m }) => {
         if (!m || typeof m !== 'object') return
@@ -60,6 +62,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
         else if (m.size === 'half') { heights('half'); sized() }
         else if (names.includes(m.tool) && typeof m.on === 'boolean') { keep(local, OFF, names.filter(n => n === m.tool ? !m.on : off().includes(n))); say({ off: off() }) }
         else if (m.close) close()
+        else if (m.model && !asks) { asks = openModel({ pane, page, lang, theme, title: W.ask, run: call => run(call, page, lang), close, back: () => { asks = null; if (frame) frame.hidden = on !== 1; heights('half'); sized() } }); if (asks) frame.hidden = true }
     }
     const open = () => {
         if (frame) return
@@ -69,12 +72,12 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
     let on = 0
     const pick = (i, quiet) => {
         on = i; tabs.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); for (const x of messages) x.hidden = i === 1; wait.hidden = i === 1; pane.setAttribute('aria-label', i ? W.ask : W.messages)
-        if (i) open(); if (frame) frame.hidden = !i; if (!i) unring(); heights('half'); sized(); remember(i ? 'ask' : 'messages'); if (!quiet) tabs[i].focus()
+        if (i) open(); if (frame) frame.hidden = !i || !!asks; if (asks) asks.frame.hidden = !i; if (!i) unring(); heights('half'); sized(); remember(i ? 'ask' : 'messages'); if (!quiet) tabs[i].focus()
     }
     tabs.forEach((b, i) => { b.onclick = () => pick(i); b.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick(1 - i) } } })
     pick(first === 'ask' ? 1 : 0, true)
     small.addEventListener('change', sized)
     new MutationObserver(() => heights(size)).observe(pane, { attributes: true, attributeFilter: ['hidden'] })
-    new MutationObserver(() => say({ theme: root.dataset.theme === 'night' ? 'night' : 'day' })).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    new MutationObserver(() => { say({ theme: theme() }); asks?.say({ theme: theme() }) }).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
     return { messages: () => pick(0, true), closed: () => { unring(); heights('half') } }
 }

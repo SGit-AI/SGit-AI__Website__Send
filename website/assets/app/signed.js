@@ -9,6 +9,8 @@
 import { contacts, myKeys } from './keystore.js'
 
 export const TEMPLATE = 'signed'
+/** With my own card after the record, for an agent of ours only (#963). */
+export const WITH_CARD = 'signed-card'
 const enc = s => new TextEncoder().encode(s)
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
@@ -37,6 +39,21 @@ async function mineFor(c, write) {
     if (all[0] && write) { c.mineCard = ids[0]; await contacts.put({ ...c }).catch(() => {}) }          // c too: fileRecord puts it again after
     return { mine: all[0] }
 }
+/** Whom a signature is for: the contact, or an agent of ours that is no contact, by the card in the list that comes with the page (Issues__Send #963). ours: this is the card of that list, and only then may a card of mine go along. */
+async function partner(fingerprint) {
+    const c = await contacts.get(fingerprint).catch(() => null), card = await import('./people-to-add.js').then(m => m.PEOPLE.find(p => p.team === 'Send' && p.fingerprint === fingerprint)?.card, () => null); if (!card || c?.card && await cardId(c.card).catch(() => '') !== await cardId(card)) return c
+    return c?.card ? { ...c, ours: true } : { ...c, name: c?.name ?? '', fingerprint, card, ours: true, passing: true }
+}
+/** My key for them. For an agent that I never swapped keys with: the newest, as Keys shows it. press: the person has just sent something with the tick "Your key goes with it", so a key and its card are made now when there are none, as on Keys. Before that nothing is made. */
+async function mineOf(c, send, press) {
+    if (!c?.card) return {}; if (!c.passing || c.mineCard) return mineFor(c, true)
+    if (press) return { mine: await (await import('./swap.js')).mine(send).catch(() => null) }
+    return { mine: (await mineWithCards().catch(() => []))[0] }
+}
+const KEYLESS = 'This browser could not make a key for you, so none went with it, and they cannot answer you here.'
+/** Does somebody who writes to this key write to an agent of ours that can answer? For the box "Your key goes with it". */
+export const answers = async fingerprint => !!(await partner(fingerprint))?.ours
+export const LONGEST = 800          // bytes of a text with which my card still fits in a drawing, which holds 2,600
 export async function comparing(r, contact) {
     const kc = await card(), theirs = await kc.readCard(fromB64(contact.card)), { mine, several } = await mineFor(contact), over = async k => (await kc.pairCompare(await kc.readCard(fromB64(k.card)), theirs)).join(' ')
     if (theirs.fingerprint !== r.fingerprint) return {}
@@ -48,10 +65,11 @@ const unsure = (n, name) => `You have ${n} keys, and this browser does not know 
 
 /** For send.js, when one person is chosen: a signer when they are a contact with a card of version 2 and this browser has a key that signs,
  *  else null. wrap(text, template) gives what seal() locks: { text, template: 'signed' }. */
-export async function signerFor(send, fingerprint) {
-    const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
+export async function signerFor(send, fingerprint, along = () => false, press = false) {          // along(): is my card to go with it? Only to an agent of ours
+    const c = await partner(fingerprint), { mine, several } = await mineOf(c, send, press && along())
     if (several) return { say: unsure(several.length, c.name) }
     if (c?.mineCard && !mine) return { say: gone(c.name) }          // the key of the swap was removed here: said, as for several          // send.js says it, and the secret goes unsigned: never a guess
+    if (c?.ours && !mine && press && along()) return { say: KEYLESS }
     if (!c?.card || !mine) return null
     const kc = await card(), to = await kc.readCard(fromB64(c.card)).catch(() => null), me = await kc.readCard(fromB64(mine.card)).catch(() => null)
     if (!to || !me) return null
@@ -59,21 +77,23 @@ export async function signerFor(send, fingerprint) {
         async wrap(text, template = '') {
             const now = await contacts.get(fingerprint), { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: enc(`${template}\n${text}`), purpose: 'secret', echo: now?.echo ? fromB64(now.echo) : null })
             if (now) contacts.put({ ...now, expect: b64(ask) }).catch(() => {})          // the number that their next message gives back
-            return { text: `${b64(bytes)}\n${template}\n${text}`, template: TEMPLATE }
+            return c.ours && along() && enc(text).length <= LONGEST ? { text: `${b64(bytes)}\n${mine.card}\n${template}\n${text}`, template: WITH_CARD } : { text: `${b64(bytes)}\n${template}\n${text}`, template: TEMPLATE }
         },
     }
 }
 
 /** For hand-over.js: the record of a file for this contact, base64url, or null when they have no card or this browser has no key that signs.
  *  stored: the encrypted file as it is kept (at Send or in Google Drive); the record signs its SHA-256, its name and its kind. */
-export async function fileRecord(send, fingerprint, { stored, name, kind }) {
-    const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
+export async function fileRecord(send, fingerprint, { stored, name, kind, along = null }) {          // along: a function that takes my card, for an agent of ours
+    const c = await partner(fingerprint), { mine, several } = await mineOf(c, send, !!along)
     if (several) throw Object.assign(new Error(unsure(several.length, c.name)), { code: 'EUNSIGNED' })
     if (c?.mineCard && !mine) throw Object.assign(new Error(gone(c.name)), { code: 'EUNSIGNED' })          // hand-over.js says that it goes without your signature
+    if (c?.ours && !mine && along) throw Object.assign(new Error(KEYLESS), { code: 'EUNSIGNED' })
     if (!c?.card || !mine) return null
     const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
     const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: cutName(name, 255), kind: cutName(kind, 100), echo: c.echo ? fromB64(c.echo) : null })
-    await contacts.put({ ...c, expect: b64(ask) }).catch(() => {})
+    if (c.ours) along?.(mine.card)
+    const now = await contacts.get(fingerprint).catch(() => null); if (now) await contacts.put({ ...now, expect: b64(ask) }).catch(() => {})
     return b64(bytes)
 }
 /** For /open/: a file whose key came with a record. stored: what was downloaded, before it was opened; name: the name inside it, after.
@@ -85,6 +105,11 @@ export async function checkFile(send, record, { stored, name, as = null }) {
     return s
 }
 /** as: the test agent whose key opened it, in a demo (as-agent.js). Then it is for the card of that agent and not for one of mine; with no card of it here, for whom it is cannot be said. */
+/** The agent of ours whose card this is: only from the list that comes with the page, never from a card that arrived in a message (security, #963). */
+async function ourAgent(signer) {
+    const kc = await card(); for (const p of await import('./people-to-add.js').then(m => m.PEOPLE, () => [])) if (p.team === 'Send' && p.card) { const read = await kc.readCard(fromB64(p.card)).catch(() => null); if (read && read.fingerprint === p.fingerprint && same(read.id, signer)) return { name: p.name, from: read } }
+    return null
+}
 async function verify(send, bytes, content, purpose, as = null) {
     const kc = await card(); if (bytes.length < 22) return { state: 'bad', problem: kc.SAY.record }
     const own = as ? [await contacts.get(as).catch(() => null)].filter(c => c?.card) : await mineWithCards().catch(() => [])
@@ -93,6 +118,7 @@ async function verify(send, bytes, content, purpose, as = null) {
     if (as && !own.length) from = null
     let self = null          // #966: a key of another persona of this browser, or of this one, is no stranger: it is checked with its own card, and said by the name of that persona
     if (!from && !as) for (const [who, keys] of await ownCards()) { for (const k of keys) { const read = await kc.readCard(fromB64(k.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; break } } if (from) { self = who; break } }
+    const agent = as || self ? null : await ourAgent(signer); if (!from && agent) from = agent.from          // one of our agents, by the list that comes with the page
     if (!from) {          // a key that is not in the contacts: its signature cannot be checked here, but what it says is for whom and of what is, and a record for another card, or of other content, is refused (security, #882: the same key sealed again to a third person)
         const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), mine = await Promise.all(own.map(k => cardId(k.card).catch(() => null)))
         if (bytes.length < 70 || !(as && !own.length) && !mine.includes(hex(bytes.subarray(22, 38)))) return { state: 'bad', problem: kc.SAY.notForMe }
@@ -103,15 +129,16 @@ async function verify(send, bytes, content, purpose, as = null) {
     for (const k of own) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
     if (!got) return { state: 'bad', problem }
     if (self) return { state: 'own', name: self.name || '', here: self.here, odd: got.time > Date.now() + 2 * 86400e3, got }          // nothing is written to a contact: there is none, so no repeat or last either; the time ahead is still said (security)
+    if (agent && !contact) return { state: 'ours', name: agent.name, odd: got.time > Date.now() + 2 * 86400e3, got }          // no contact, so no list of what was opened before
     const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
     if (!as) await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
     const compared = !!contact.compared && contact.comparedCard === [...from.id].map(x => x.toString(16).padStart(2, '0')).join('')          // "compared" belongs to a card: only the card that was compared
-    return { state: compared ? 'compared' : 'named', name: contact.name, contact, together, repeat, odd, got }
+    return { state: compared ? 'compared' : agent ? 'ours' : 'named', name: agent && !compared ? agent.name : contact.name, contact, together, repeat, odd, got }
 }
 
 /** For /open/: what a signed secret says, and who signed it. Gives { text, template, state, name, together, repeat, odd, problem }:
- *  state is 'compared', 'named' (calls themselves, not compared yet), 'own' (a key of a persona of this browser, #966), 'unknown' (a key that is not in the contacts) or 'bad'. */
+ *  state is 'compared', 'named' (calls themselves, not compared yet), 'own' (a key of a persona of this browser, #966), 'ours' (an agent of ours, by the list that comes with the page, #963), 'unknown' (a key that is not in the contacts) or 'bad'. */
 export async function unwrap(send, sealedText, as = null) {
     const [record, template = '', ...rest] = sealedText.split('\n'), text = rest.join('\n'), kc = await card()
     let bytes; try { bytes = fromB64(record) } catch { return { text, template, state: 'bad', problem: kc.SAY.record } }
@@ -128,10 +155,11 @@ export function writeBack(h, send, { state, contact }) {
 /** The line above an opened secret, in words. h: ui.js's h. as: opened by a test agent, in a demo: mostly by whoever made it, so that their own key is no contact says nothing. */
 export function fromLine(h, s, opened = '', as = null) {          // opened: how it was opened, which goes under "What this means" too (another persona of this browser warns: the key is here, who used it is not known; security)
     if (as && s.state === 'unknown') return null
-    const top = s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `Signed by ${s.name}, another persona of this browser.` : 'Signed by another persona of this browser, without a name.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
-    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' || s.state === 'own' && s.here ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
+    const top = s.state === 'ours' ? ['Signed by one of our agents: ', h('span', {}, s.name), '.'] : s.state === 'own' ? (s.here ? 'From you: a key of this persona signed it.' : s.name ? `Signed by ${s.name}, another persona of this browser.` : 'Signed by another persona of this browser, without a name.') : s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? `Signed by a key that is not in your contacts (${s.short}). If you know who it is, swap keys with them again.` : `Not signed. ${s.problem ?? ''}`
+    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' || s.state === 'ours' || s.state === 'own' && s.here ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, ...[top].flat())),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
-        s.odd && h('p', {}, s.state === 'own' ? 'The time in it is not right: later than now.' : 'The time in it is not right: later than now, or before their last message.'),          // a persona has no last message here (security)
+        s.odd && h('p', {}, s.state === 'own' || s.state === 'ours' && !s.contact ? 'The time in it is not right: later than now.' : 'The time in it is not right: later than now, or before their last message.'),          // a persona has no last message here (security)
+        s.state === 'ours' && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, 'Its key card is in the list that comes with this page. An agent is a program: check what it says before you rely on it.')),
         (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
             s.state === 'compared' ? 'You compared the key with them.' : 'Compare the number beside their name in your contacts with them, on a call or in person, to be sure that it is them.')))
 }

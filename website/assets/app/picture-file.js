@@ -31,8 +31,8 @@ export async function make({ send, file, how, view }) {
     const pair = how.opens === 'pair', locked = await orStop(view.signal, lockFile(send, file, pair ? { opens: 'open' } : how, { onProgress: view.step })), size = short(file.size)
     let keyPart = locked.keyPart, key = null, unsigned = ''
     if (how.opens === 'person') {          // signed for a contact with a key card (#882, security 30 Dec): the record of the file as it is, for their card, goes inside the seal with the key
-        let record = null; try { record = await (await import('./signed.js')).fileRecord(send, how.to.fingerprint, { stored: new Uint8Array(await file.arrayBuffer()), name: file.name, kind: file.type }) } catch (e) { if (e.code !== 'EUNSIGNED') throw e; unsigned = e.message }
-        if (record) { const C = await import('../secret/file-card.mjs'); keyPart = await orStop(view.signal, lockSecret(send, C.pack({ where: C.IN, key: locked.keyString, record }), how, null, C.TEMPLATE)) }
+        let record = null, card = null; try { record = await (await import('./signed.js')).fileRecord(send, how.to.fingerprint, { stored: new Uint8Array(await file.arrayBuffer()), name: file.name, kind: file.type, along: how.along ? c => { card = c } : null }) } catch (e) { if (e.code !== 'EUNSIGNED') throw e; unsigned = e.message }
+        if (record) { const C = await import('../secret/file-card.mjs'); keyPart = await orStop(view.signal, lockSecret(send, C.pack({ where: C.IN, key: locked.keyString, record, card }), how, null, C.TEMPLATE)) }
     }
     if (pair) {          // #522 b: the 43 characters sealed as a secret of the open kind whose name ends in a fresh mark. The picture carries the data half; the key half is a picture of its own, and the bare key goes nowhere
         const { makePair } = await import('../secret/live.mjs')

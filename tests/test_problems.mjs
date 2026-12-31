@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, asSecret, asFile, takePicture, intoVault } from './browser.mjs'
+import { pt } from './lang.mjs'
 import { oldLink } from './old-link.mjs'
 /** Through Send: its card when there is a key, and else "More choices", where the place is chosen (Issues__Send #280: with no key, Send is no card). */
 const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.locator('#more > summary').press('Enter'); await page.check('input[name=where][value=transfer]') }
@@ -160,6 +161,18 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         const { page } = await visitor(), a = await store(), { publicKey } = await send.keys.makeKeyPair(); await go(page, `/open/#${a.id}/${await send.secret.sealKey({ keyString: a.key, opens: 'person', to: publicKey })}`)
         await told(page, '#no-key', 'This file is encrypted for one person, and their key is not in this browser.', 'other-key'); await told(page, '#unlock', 'Bring my key back', 'other-key', false)
     })
+    test('the QR guide sends a past sender to their files (#222)', async () => {
+        for (const prefix of ['', 'pt/']) {
+            const doc = await readFile(path.join(WWW, prefix, 'learn/qr-codes/index.html'), 'utf8')
+            const part = doc.split('<h2 id="tokens">')[1].split('</ul>')[0]
+            assert.ok(part.includes(prefix ? 'href="/open/?lang=pt"' : 'href="/open/"'))
+            assert.ok(part.includes('href="/' + prefix + 'sent/"'))
+            assert.ok(doc.includes('href="/storyboards/say-it-aloud/"'))
+            const says = en => prefix ? pt(en) : en          // the Portuguese is read from the translation: no test holds it
+            assert.ok(doc.includes(says('Why we stopped making spoken codes')))
+            for (const words of ['Stop it for everybody', 'Forget it here']) assert.ok(part.includes(says(words)), words)
+        }
+    })
     test('checking a download needs no detour through stopping a file (#222)', async () => {
         const pt = Object.assign({}, ...await Promise.all(['problems-both', 'problems-you'].map(async f => JSON.parse(await readFile(path.join(WWW, `../website/lang/pt/${f}.json`), 'utf8')))))
         for (const prefix of ['', '/pt']) {
@@ -183,7 +196,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         const a = await visitor(), ana = a.page; await toSend(ana); await ana.setInputFiles('#file', small); await ana.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await ana.check('input[name=via][value=picture]'); await ana.evaluate(() => { document.querySelector('#more').open = true }); await ana.check('input[name=who][value=person]'); await ana.setInputFiles('#their-picture', picture(card)); await ana.waitForSelector('#their-print', { timeout: WAIT }); await ana.click('#go'); await ana.waitForSelector('#file-picture', { timeout: WAIT }); const png = (await saved(ana, () => ana.click('#give-save'))).body
         const w = await visitor(), q = w.page; await w.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } }); await go(q, '/login/'); await q.waitForFunction(() => /I have one already[\s\S]*From a file[\s\S]*From Google Drive/.test(document.querySelector('main').innerText), null, { timeout: WAIT }); for (const words of ['I have one already', 'From a file', 'From Google Drive']) { assert.ok(part('move').includes(words), words); assert.ok(part('cleared').includes(words), words) }
         await q.click('#preview-file'); await q.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT }); await q.setInputFiles('#from-file-input', { name: file.name, mimeType: 'application/json', buffer: file.body }); await q.waitForSelector('#mine', { timeout: WAIT })
-        await go(q, '/open/'); await q.setInputFiles('#open-picture', picture(png)); await says(q, '#signed-by', 'not-signed', 'Not signed: anybody who has your key card could have made this.'); assert.equal(await q.locator('a[href="/learn/problems/#not-signed"]').count(), 1, 'Open leads to it'); await q.waitForSelector('#save-file', { timeout: WAIT }); assert.equal(String((await saved(q, () => q.click('#save-file'))).body), String(small.buffer), 'in the other browser')
+        await go(q, '/open/'); await q.setInputFiles('#open-picture', picture(png)); await says(q, '#signed-by', 'not-signed', 'Encrypted for your key. It is not signed, so it does not prove who sent it.'); assert.equal(await q.locator('a[href="/learn/problems/#not-signed"]').count(), 1, 'Open leads to it'); await q.waitForSelector('#save-file', { timeout: WAIT }); assert.equal(String((await saved(q, () => q.click('#save-file'))).body), String(small.buffer), 'in the other browser')
         for (const x of [v, a, w]) { assert.deepEqual(x.faults, []); await x.context.close() }
     })
     test('Settings starts with the access key, and what is wrong is said beside the button that was pressed (issue 292)', async () => {

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.70*
 
 # Enviar muitas fotografias numa galeria que só essa pessoa pode abrir, send.sgit.ai
 
@@ -33,7 +33,7 @@ Enviar um ficheiro
 Partilhar um segredo
 
 Larga ou cola aqui o que quiseres
-Escolher um ficheiro Colar ou uma pasta
+Escolher ficheiros Colar ou uma pasta
 Um ficheiro, vários ficheiros ou uma pasta.
 
 O texto que escreveste continua aqui. Recuperar
@@ -147,7 +147,7 @@ O servidor do Send é definido. Podes mudá-lo nas [Definições](/pt/settings/)
 
 É o endereço do SG/Send, o serviço de onde este site nasceu, e os dois usam o servidor dele. [De onde vem este site](/pt/learn/from-sgraph/)
 
-Encriptar e enviar Partilhar a imagem Guardar a imagem
+Enviar em Mensagens Encriptar e enviar Partilhar a imagem Guardar a imagem
 
 Cancelar
 

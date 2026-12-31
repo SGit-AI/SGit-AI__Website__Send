@@ -1,6 +1,6 @@
 /* who.js: "Who can open it?" on /send/, and on /keys/access-card/ without the first way. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
-import { $, $$, h, askFirst, button, fileDrop, forFriend, ourPage } from './ui.js'
+import { $, $$, h, askFirst, button, fileDrop, forFriend } from './ui.js'
 import { recipientFrom } from './lock.js'
 import { easy } from '../secret/given.mjs'
 import { inPicture, isPicture } from './picture.js'
@@ -42,7 +42,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
     const words = $('#phrase'), shown = $('#phrase-show'), note = $('#phrase-note'), box = $('#their-key'), said = $('#their-key-says')
     const pick = $('#contact'), keepBox = $('#keep-them'), keepName = $('#keep-name'), keepSays = $('#keep-says'), picture = $('#their-picture')
     const chosen = $('#to-chosen'), ways = [$('#key-ways'), $('#key-ways-more')]
-    let made = '', recipient = null, latest = 0, refused = false, waiting = null, people = [], ours = [], from = '', loaded = null
+    let made = '', recipient = null, latest = 0, refused = false, waiting = null, people = [], ours = [], along = null, from = '', loaded = null
 
     const opens = () => $('input[name=who]:checked').value
     function draw() {
@@ -79,9 +79,9 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
             '. ', r.known ? '' : r.named || '', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : r.offer && !r.known ? [r.offer] : [compareLine(recipient), r.compared ? 'You compared it with them.' : r.pair ? 'Read it to each other, on a call for example. They see the same number beside your name in their contacts. If it is not the same, do not send. Somebody may be in between, or one of you has made a new key: swap again.' : agent ? 'Our agent published this key itself, on GitHub, and it came with this page.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
         pick.value = r.known ? r.fingerprint : ''
         shut(!!r.known, r.label)
-        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint) || (agent ? agent.name : r.card ? r.label : ''); onEdit()
+        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint) || (agent ? agent.name : r.card ? r.label : ''); along?.gone(); along = null; if (agent || r.known) import('./along.js').then(m => m.along(r, said, onEdit)).then(a => { if (recipient === r) { along = a; onEdit() } else a?.gone() }).catch(() => {}); onEdit()
     }
-    function nobody() { latest++; recipient = null; pick.value = ''; keepBox.classList.add('hidden'); shut(false); onEdit() }
+    function nobody() { latest++; along?.gone(); recipient = null; pick.value = ''; keepBox.classList.add('hidden'); shut(false); onEdit() }
     /** A chosen contact closes the question (Issues__Send #844): "To: (name)" and "Change", and no box for a key on the page, where a message could be typed by mistake. */
     function shut(on, name = '') {
         chosen.classList.toggle('hidden', !on); for (const w of ways) w.classList.toggle('hidden', on)
@@ -191,7 +191,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
     }
     box.addEventListener('input', () => { waiting = take() })
     const message = $('#ask-text')
-    const ask = () => { message.value = forFriend(ASK(`${location.origin}${ourPage('/keys/')}`)) }; ask(); document.addEventListener('sg-words', ask)          // the words of another language can come after this
+    const ask = () => { message.value = forFriend(ASK(`${location.origin}/keys/`)) }; ask(); document.addEventListener('sg-words', ask)          // the words of another language can come after this. The address has no language: the page that it opens follows the browser of whoever reads it (#988)
     $('#ask-copy').addEventListener('click', async () => { const says = $('#ask-copied'); says.textContent = ''; try { await navigator.clipboard.writeText(message.value); says.textContent = 'Copied. Paste it in a chat or an e-mail to them.' } catch { message.focus(); message.select(); says.textContent = 'Not copied: this browser did not let the page do it. The message is selected: copy it.' } })
 
     return {
@@ -199,12 +199,12 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         /** The same as read(), for the picture that is made while somebody types: it says nothing and stops nobody. words: '' when they are missing or too easy. person: null when there is no key yet. */
         now() {
             const phrase = send.secret.tidy(words.value)
-            return opens() === 'open' || opens() === 'pair' ? { words: null } : opens() === 'passphrase' ? { words: phrase === made || !easy(phrase) ? phrase : '' } : { words: null, person: recipient && { to: recipient.publicKey, print: recipient.fingerprint, name: testAgent(recipient.fingerprint) || '' } }
+            return opens() === 'open' || opens() === 'pair' ? { words: null } : opens() === 'passphrase' ? { words: phrase === made || !easy(phrase) ? phrase : '' } : { words: null, person: recipient && { along: !!along?.on(), to: recipient.publicKey, print: recipient.fingerprint, name: testAgent(recipient.fingerprint) || '' } }
         },
         /** What read() would give now, or null while something is missing. It says nothing and stops nobody. */
         how() {
             const { words: phrase, person } = this.now()
-            return opens() === 'person' ? person && { opens: 'person', to: recipient } : opens() === 'open' ? { opens: 'open' } : opens() === 'pair' ? { opens: 'pair' } : phrase ? { opens: 'passphrase', passphrase: phrase, made: phrase === made } : null
+            return opens() === 'person' ? person && { opens: 'person', to: recipient, along: !!along?.on() } : opens() === 'open' ? { opens: 'open' } : opens() === 'pair' ? { opens: 'pair' } : phrase ? { opens: 'passphrase', passphrase: phrase, made: phrase === made } : null
         },
         /** A page for one job has this answer chosen already. */
         start(kind) { ($(`input[name=who][value=${kind}]`) ?? $('input[name=who][value=open]')).checked = true; draw() },          // the passphrase is no choice any more (Issues__Send #522 e): a page that asks for it gets the picture with its key
@@ -219,7 +219,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
             }
             await waiting
             if (!recipient) { if (!said.textContent) say(box, said, 'error', 'Give this page the picture with their public key first, or their key as text. If you do not have it, ask them for it.'); stop(box) }
-            return { opens: 'person', to: recipient }
+            return { opens: 'person', to: recipient, along: !!along?.on() }
         },
         /** Somebody's public key came with the person: as a note from another page, or in an old link. Gives the recipient, or null when it is damaged. */
         async choose(text) {

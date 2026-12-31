@@ -5,12 +5,14 @@
  * sent twice counts once. Only the encryption that exists is used: send.crypto of the pinned API, and Web Crypto for ECDSA.
  *
  *   record({ on, version, w, h, text, image })       -> the record, with a fresh id and the time
+ *   record({ ..., image, to: { name, fingerprint } }) -> version 2: a picture closed for one of our agents, which the reader hands on and
+ *                                                      cannot open (#963). An older reader refuses it as "made by a newer Send" (security).
  *   seal({ send, record, signer, to, card })         -> the payload for the lane: base64 text
  *   open({ send, payload, privateKey, me, signers }) -> { record, signer, card } after every check, or an EnvelopeError
  *
- * Bytes: [1 version][8 recipient fingerprint][512 wrapped key][AES-GCM of the inner JSON]. Inner: { r: record, s: signature, k: signer, c: card }.
+ * Bytes: [1 version, the record's own: 1, or 2 with "for whom"][8 recipient fingerprint][512 wrapped key][AES-GCM of the inner JSON]. Inner: { r: record, s: signature, k: signer, c: card }.
  * The signature: ECDSA P-256 with SHA-256 over DOMAIN, the 9 bytes of the head and the record's bytes. */
-export const V = 1, DOMAIN = 'send.sgit.ai feedback v1\n'
+export const V = 1, V2 = 2, DOMAIN = 'send.sgit.ai feedback v1\n'
 /** image: a picture is written as base64 three times on its way into the payload, so 1.75 MB of it are 4.15 MB there, and the rest is for the words. */
 export const LIMITS = { text: 20_000, image: 1_750_000, payload: 4_400_000, future: 2 * 86_400_000, past: 30 * 86_400_000 }
 export const SIGN = { name: 'ECDSA', hash: 'SHA-256' }          // these few are for answers.mjs too
@@ -38,17 +40,30 @@ export const signerOf = async publicKey => `sha256:${hex((await sha256(join(SPKI
 
 /** on: the address of the page (path only); version: of the site; w, h: the window; image: { type, bytes } or null. answers: the public key of this device for answers (answers.mjs), as text;
  *  choice: { ask, pick }, the answer to a question: its id, and the number of the button. reply: the answers to a debrief or to several questions (cleanReply in answers.mjs). */
-export function record({ on, version, w, h, text, image = null, answers = null, choice = null, reply = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
+export function record({ on, version, w, h, text, image = null, answers = null, choice = null, reply = null, to = null, now = Date.now(), id = hex(globalThis.crypto.getRandomValues(new Uint8Array(16))) }) {
     if (typeof text !== 'string' || !text.trim() || text.length > LIMITS.text) throw new TypeError('text: 1 to 20,000 letters')
     if (typeof on !== 'string' || !on.startsWith('/') || /[?#]/.test(on) || on.length > 300) throw new TypeError('on: the path of a page, without ? or #')
     if (image && (!IMAGES.includes(image.type) || !(image.bytes instanceof Uint8Array) || image.bytes.length > LIMITS.image)) throw new TypeError('image: png, jpeg or webp, up to 1.75 MB')
-    return { v: V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(reply ? { reply } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}) }
+    if (to && !forWhom(to)) throw new TypeError('to: { name, fingerprint }, the whole SHA-256 of the SPKI of one of our agents')
+    if (to && !image) throw new TypeError('to: only with the picture that is closed for them')
+    return { v: to ? V2 : V, id, at: Math.floor(now), on, version: String(version ?? ''), w: Math.round(w) || 0, h: Math.round(h) || 0, text, ...(answers ? { answers } : {}), ...(choice ? { choice } : {}), ...(reply ? { reply } : {}), ...(image ? { image: { type: image.type, data: b64(image.bytes) } } : {}), ...(to ? { for: { name: to.name, fingerprint: to.fingerprint } } : {}) }
 }
+/** A picture as a version 2 record carries it, checked where it is read, as anybody can make an envelope without record() (security):
+ *  a kind of IMAGES, base64 of at most LIMITS.image bytes, and the first bytes of that kind. */
+const MAGIC = { 'image/png': [[0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]]], 'image/jpeg': [[0, [0xff, 0xd8, 0xff]]], 'image/webp': [[0, [0x52, 0x49, 0x46, 0x46]], [8, [0x57, 0x45, 0x42, 0x50]]] }
+export function picture(image) {
+    if (!image || typeof image !== 'object' || Object.keys(image).sort().join() !== 'data,type' || !IMAGES.includes(image.type) || typeof image.data !== 'string' || image.data.length > Math.ceil(LIMITS.image / 3) * 4) return false
+    let bytes; try { bytes = unb64(image.data) } catch { return false }
+    return bytes.length <= LIMITS.image && MAGIC[image.type].every(([at, m]) => m.every((x, i) => bytes[at + i] === x))
+}
+/** "For whom", as a version 2 record carries it, signed with the rest: a name of 1 to 100 letters and sha256: with 64 hex. */
+export const forWhom = f => !!f && typeof f === 'object' && Object.keys(f).sort().join() === 'fingerprint,name' && typeof f.name === 'string' && f.name.trim().length > 0 && f.name.length <= 100 && /^sha256:[0-9a-f]{64}$/.test(f.fingerprint)
 
 /** signer: { privateKey, publicKey } of this device's P-256 key. to: { encryptKey } (RSA-OAEP, from the picture). card: this device's key card,
  *  bytes, for the first message (the reader pins it), or null. */
 export async function seal({ send, record: r, signer, to, card = null }) {
-    const head = join(Uint8Array.of(V), await send.crypto.fingerprintBytes(to.encryptKey)), body = encode(canonical(r))
+    if (r?.v !== V && r?.v !== V2) throw new TypeError('record: version 1 or 2')
+    const head = join(Uint8Array.of(r.v), await send.crypto.fingerprintBytes(to.encryptKey)), body = encode(canonical(r))
     const sig = new Uint8Array(await subtle().sign(SIGN, signer.privateKey, join(encode(DOMAIN), head, body)))
     const inner = encode(JSON.stringify({ r: b64(body), s: b64(sig), k: await signerOf(signer.publicKey), ...(card ? { c: b64(card) } : {}) }))
     const key = await send.crypto.generateKey(), raw = send.crypto.base64urlToBytes(await send.crypto.exportKey(key))
@@ -63,7 +78,7 @@ export async function open({ send, payload, privateKey, me, signers, now = Date.
     if (typeof payload !== 'string' || payload.length > LIMITS.payload) throw new EnvelopeError('big')
     const bytes = unb64(payload), W = send.crypto.WRAPPED_BYTES
     if (bytes.length < 9 + W + send.crypto.OVERHEAD) throw new EnvelopeError('damaged')
-    if (bytes[0] !== V) throw new EnvelopeError(bytes[0] > V && bytes[0] < 32 ? 'newer' : 'damaged')
+    if (bytes[0] !== V && bytes[0] !== V2) throw new EnvelopeError(bytes[0] > V2 && bytes[0] < 32 ? 'newer' : 'damaged')
     const head = bytes.subarray(0, 9); if (!same(head.subarray(1), await send.crypto.fingerprintBytes(me))) throw new EnvelopeError('forOther')
     let inner
     try {
@@ -75,7 +90,8 @@ export async function open({ send, payload, privateKey, me, signers, now = Date.
     if (!signKey) throw Object.assign(new EnvelopeError('unknown'), { signer: inner.k, card })
     if (!await subtle().verify(SIGN, signKey, unb64(inner.s), join(encode(DOMAIN), head, body)).catch(() => false)) throw new EnvelopeError('unsigned')
     let r; try { r = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) } catch { throw new EnvelopeError('damaged') }
-    if (r?.v !== V || !/^[0-9a-f]{32}$/.test(r.id) || typeof r.text !== 'string' || typeof r.on !== 'string' || !Number.isFinite(r.at)) throw new EnvelopeError('damaged')
+    if (r?.v !== bytes[0] || !/^[0-9a-f]{32}$/.test(r.id) || typeof r.text !== 'string' || typeof r.on !== 'string' || !Number.isFinite(r.at)) throw new EnvelopeError('damaged')
+    if (r.v === V2 ? !forWhom(r.for) || !picture(r.image) : 'for' in r) throw new EnvelopeError('damaged')          // version 2 is a picture for somebody, and only version 2 says for whom
     if (canonical(r) !== new TextDecoder().decode(body)) throw new EnvelopeError('damaged')          // one way to write one record: nothing hidden beside it
     if (r.at > now + LIMITS.future || r.at < now - LIMITS.past) throw new EnvelopeError('time')
     return { record: r, signer: inner.k, card }

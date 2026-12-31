@@ -283,8 +283,8 @@ class Site:
             text = self.words(f).strip('\n')
             if twin and f.suffix == '.md': return hold(text)
             if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
-            # These two guides start by choosing several files together (#303, #888).
-            if m.group(1) == 'send' and more.get('text') in ('several-files', 'send-a-quote'):
+            # These guides start by choosing several files together (#303, #888).
+            if m.group(1) == 'send' and more.get('text') in ('several-files', 'send-a-quote', 'send-pictures'):
                 text = text.replace('>Choose a file</span>', '>Choose files</span>')
             if f.suffix == '.md': text = md_to_html(text)[0]
             text = re.sub(PART, put, text, flags=re.M)              # a part can have a part in it
@@ -584,6 +584,7 @@ class Site:
                 '<script src="/assets/obs/count-config.js"></script>\n<script src="/assets/obs/sg-obs.js"></script>\n</head><body></body></html>\n')
 
     ASK = "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+    ASKS = ('/', '/send/', '/sent/', '/open/', '/vaults/')          # the pages with a policy of their own where Ask Send with a model may stand; never Keys and Settings (tests/test_ask.mjs). The pages to read, such as How it works, have no policy, so there mayAsk() of assets/ask/tools.mjs alone decides
     def ask_frame(self):
         """The panel of Ask Send (Issues__Send #951): a frame that the page beside it opens in a sandbox without allow-same-origin, so that it can read nothing of the site, and whose policy
         lets it reach nothing at all: its answers are in its own code. .htm, not .html: a frame, and not a page of the site. website/assets/ask/page.mjs makes the frame."""
@@ -645,7 +646,7 @@ class Site:
             else: rules[at] += ' ' + self.cfg['host'] + '/briefing/'
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
         elif (server or page['url'] in self.DRAWER) and not strict and page['url'] not in {'/feedback/', '/admin/drive-check/'}:          # the drawer of messages (Issues__Send #654): a frame of /feedback/ and nothing else, only where the page may talk to any server already, so that it adds no reach (security round 277), and on the pages of Admin that DRAWER names, where Dinis answers (#228, 30 December 2026). Not on Drive check: it holds a key of Google in memory, which the drawer could read
-            drawer, at = f"{self.cfg['host']}/feedback/" + (f" {self.cfg['host']}/ask/panel.htm" if server else ''), next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
+            drawer, at = f"{self.cfg['host']}/feedback/" + (f" {self.cfg['host']}/ask/panel.htm" if server else '') + (' https://ask.send.sgit.ai/' if server and page['url'] in self.ASKS else ''), next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
             if at is None: rules.insert(-4, 'frame-src ' + drawer)
             else: rules[at] += ' ' + drawer
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from

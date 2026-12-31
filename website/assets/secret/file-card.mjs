@@ -25,16 +25,17 @@ export async function belongs(address) {
     return 'for.' + [...sum.subarray(0, 2)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 /** What is encrypted in the picture. where: the address, or what belongs() gave. */
-export const SIGNED_VERSION = '2'
-/** Version 2 adds a fourth line, the record of a signed file in base64url (issue 410, ../app/signed.js). Without a record it stays version 1, which the pages of today open. */
-export const pack = ({ where, key, record = null }) => (record ? [SIGNED_VERSION, where, key, record] : [VERSION, where, key]).join('\n')
+export const SIGNED_VERSION = '2', WITH_CARD = '3'
+/** Version 2 adds a fourth line, the record of a signed file in base64url (issue 410, ../app/signed.js). Without a record it stays version 1, which the pages of today open.
+ *  Version 3 adds a fifth, the key card of whoever signed, base64url: only to an agent of ours, so that it can answer (Issues__Send #963). It counts only when the record is signed by that same card. */
+export const pack = ({ where, key, record = null, card = null }) => (record ? [card ? WITH_CARD : SIGNED_VERSION, where, key, record, ...card ? [card] : []] : [VERSION, where, key]).join('\n')
 /** { address, key } or { part, key } from an opened secret, or an error: EFILE when it is not one of these, EFILENEW when a newer page made it. It comes from a stranger, so only the plain form of each line is taken, and no address of a server. */
 export function unpack({ text, template }) {
     if (template !== TEMPLATE) fail('EFILE')
-    const [version, where = '', key = '', ...more] = text.split('\n'), signed = version === SIGNED_VERSION, record = signed ? more.shift() ?? '' : null
+    const [version, where = '', key = '', ...more] = text.split('\n'), along = version === WITH_CARD, signed = version === SIGNED_VERSION || along, record = signed ? more.shift() ?? '' : null, card = along ? more.shift() ?? '' : null
     if (version !== VERSION && !signed) fail(/^\d{1,3}$/.test(version) ? 'EFILENEW' : 'EFILE')
-    if (more.length || !KEY.test(key) || signed && !/^[\w-]{100,1200}$/.test(record)) fail('EFILE')
-    if (where === IN) { if (!signed) fail('EFILE'); return { inPicture: true, key, record } }
+    if (more.length || !KEY.test(key) || signed && !/^[\w-]{100,1200}$/.test(record) || along && (where !== IN || !/^[\w-]{700,1500}$/.test(card))) fail('EFILE')
+    if (where === IN) { if (!signed) fail('EFILE'); return { inPicture: true, key, record, ...card && { card } } }
     if (PART.test(where)) return { part: where, key, record }
     if (!ADDRESS.test(where)) fail('EFILE')
     return { address: where, key, record }

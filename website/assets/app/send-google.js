@@ -1,7 +1,7 @@
 /* send-google.js: "In your own Google Drive" on /send/. What the page shows for it, and the whole send: lock the file
  * here, save it in the person's Drive, share it, and say where it is. How its key is handed over is chosen after that: hand-over.js. No access token of ours, and no request to us.
  * send.js calls show() from its draw(), and send() when the person sends. Who can open it is lock.js's answer, as for every place. */
-import { openUrl } from './api.js'
+import { openUrl, accountNow } from './api.js'
 import { $, h, bytesLabel, button as makeButton, status } from './ui.js'
 import { orStop } from './wire.js'
 import { lockFile, lockedHow } from './lock.js'
@@ -125,6 +125,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
             h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.')]
     }
     drawTop()      // "Sign in" is in the bar from the start
+    const me = accountNow(); if (me?.drive && me.storage.getItem('send.sgit.ai.in-step')) import('./drive-step.mjs').then(m => m.follow({ google, place: el.result })).catch(() => {})          // its persona in Drive, in step by itself (#866)
     const anew = () => { redraw(); draw() }; google.ready.then(() => { if (google.isSignedIn()) anew() }); google.onChange(anew)          // a sign-in that this browser kept, and another tab that signed in or out (#658)
     return { MOST: google.MAX_BYTES, radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }
 }

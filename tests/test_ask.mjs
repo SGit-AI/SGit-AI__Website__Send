@@ -8,7 +8,7 @@ import path from 'node:path'
 import { KINDS, CLOSED } from './page-kinds.mjs'
 
 const WWW = path.resolve(import.meta.dirname, '../www'), PANEL = readFileSync(path.join(WWW, 'ask/panel.htm'), 'utf8'), AT = path.join(WWW, /src="(\/r\/[0-9a-f]+\/assets\/ask\/)panel\.mjs"/.exec(PANEL)[1])          // as built: the build puts the other languages in (tools/lang.py)
-const { ANSWERS, offered, said } = await import(AT + 'answers.mjs'), { PAGES, PLACES, DID, TOOLS, REACHES, may, listed, typed, address, pageOf } = await import(AT + 'tools.mjs'), { find, clear } = await import(AT + 'find.mjs')
+const { ANSWERS, offered, said } = await import(AT + 'answers.mjs'), { PAGES, PLACES, DID, TOOLS, REACHES, MODEL, mayAsk, may, listed, typed, address, pageOf } = await import(AT + 'tools.mjs'), { find, clear } = await import(AT + 'find.mjs')
 const LANGS = ['en', 'pt'], file = (p, lang) => path.join(WWW, address(p, lang), 'index.html'), ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
 const raw = f => readFileSync(f, 'utf8'), PT = path.resolve(import.meta.dirname, '../website/lang/pt'), spoken = Object.values(Object.assign({}, ...readdirSync(PT).map(f => JSON.parse(raw(path.join(PT, f)))))).join('\n')          // a page with one address speaks Portuguese by itself, with these sentences
 /** What a person reads of a page. The two columns of a table and two paragraphs are apart; a link inside a sentence is not. */
@@ -27,6 +27,33 @@ describe('Ask Send: the lists', () => {
         for (const [p, x] of Object.entries(PAGES)) { for (const l of LANGS) assert.ok(x[l] && existsSync(file(p, l)), `${p} ${l}`); assert.equal(!!x.closed, CLOSED.includes(p.slice(1, -1)) || CLOSED.some(c => c && p.startsWith(`/${c}/`) && !KINDS[p.slice(1, -1)]), p) }
     })
     test('every place that can be shown is on its page', () => { for (const [p, all] of Object.entries(PLACES)) for (const [k, x] of Object.entries(all)) for (const l of LANGS) { assert.ok(x[l], k); assert.ok(raw(file(p, l)).includes(`id="${x.at.slice(1)}"`), `${x.at} on ${address(p, l)}`) } })
+    test('the 19 reading pages offer their own three questions in order, without a Home fallback (#983)', () => {
+        const choices = {
+            '/learn/start/': ['you-read', 'as-file', 'persona'],
+            '/learn/vaults-and-keys/': ['where-file', 'cleared', 'key-safe'],
+            '/learn/letters/': ['safe-to-open', 'not-signed', 'as-file'],
+            '/learn/what-a-letter-proves/': ['numbers-differ', 'not-signed', 'key-safe'],
+            '/learn/qr-codes/': ['safe-to-open', 'does-not-open', 'as-file'],
+            '/answers/can-google-read-my-drive/': ['where-file', 'how-large', 'why-google'],
+            '/answers/password-on-whatsapp/': ['you-read', 'take-back', 'as-file'],
+            '/answers/photo-location/': ['you-read', 'photo-place', 'as-file'],
+            '/answers/photos-without-losing-quality/': ['how-large', 'photo-place', 'as-file'],
+            '/answers/send-an-api-key/': ['take-back', 'opened-yet', 'my-agent'],
+            '/use/': ['where-file', 'price', 'my-agent'],
+            '/use/agents/': ['safe-to-open', 'key-safe', 'my-agent'],
+            '/use/phone/': ['does-not-open', 'other-device', 'as-file'],
+            '/use/chat-licence/': ['safe-to-open', 'price', 'my-agent'],
+            '/use-cases/': ['price', 'how-large', 'password'],
+            '/for/': ['you-read', 'where-file', 'price'],
+            '/for/ai-agents/': ['opened-yet', 'key-safe', 'my-agent'],
+            '/for/handing-over-logins/': ['take-back', 'password', 'opened-yet'],
+            '/for/msps/': ['take-back', 'where-file', 'opened-yet'],
+        }
+        for (const [page, ids] of Object.entries(choices)) {
+            assert.deepEqual(offered(page).map(a => a.id), ids, page)
+            assert.deepEqual(ANSWERS.filter(a => a.on.includes(page)).map(a => a.id), ids, page)
+        }
+    })
     test('three questions for each page, its own first', () => { for (const p of Object.keys(PAGES).filter(p => !PAGES[p].closed)) assert.equal(offered(p).length, 3, p); assert.ok(offered('/sent/').every((a, i) => i > 2 || a.on.includes('/sent/') || a.on.includes('/'))); assert.notDeepEqual(offered('/sent/').map(a => a.id), offered('/send/').map(a => a.id)) })
 })
 describe('Ask Send: who may do what', () => {
@@ -61,6 +88,11 @@ describe('Ask Send: who may do what', () => {
     }
     const built = { panel: PANEL, page: raw(path.join(own, 'ask/page.mjs')), tools: TOOLS }, HOLDS = Object.keys(PAGES).filter(p => PAGES[p].holds)
     test('the pages where a key, a passphrase or backup words can be typed are marked, and no others', () => { assert.deepEqual(HOLDS, Object.keys(PAGES).filter(p => !PAGES[p].closed && asksForOne(p))); for (const p of ['/keys/', '/settings/']) assert.ok(HOLDS.includes(p), p) })
+    test('Ask Send with a model may stand on the pages that security has read for it, one by one, and only there may a page frame it', () => {
+        const may = Object.keys(PAGES).filter(mayAsk); assert.deepEqual(may, ['/', '/send/', '/sent/', '/open/', '/vaults/', '/learn/', '/learn/security/', '/learn/problems/', '/learn/google-drive/', '/use/pricing/', '/use/credit/', '/use/with-your-agent/', '/answers/', '/about/privacy/', '/learn/start/', '/learn/what-a-letter-proves/', '/learn/qr-codes/', '/learn/vaults-and-keys/', '/use-cases/', '/use/', '/use/agents/', '/use/phone/', '/use/chat-licence/', '/for/', '/for/handing-over-logins/', '/for/ai-agents/', '/answers/password-on-whatsapp/', '/answers/photos-without-losing-quality/', '/answers/can-google-read-my-drive/', '/answers/send-an-api-key/', '/answers/photo-location/'], 'a page that is new here first goes to cl-1.security.semgrep: never: true until then'); assert.ok(!mayAsk('/nowhere/') && !mayAsk('constructor') && !mayAsk('/contacts/'))
+        const holds = readdirSync(WWW, { recursive: true }).filter(f => f.endsWith('.html') && raw(path.join(WWW, f)).includes('https://ask.send.sgit.ai')).map(f => `/${f.replace(/index\.html$/, '')}`).sort(); const drawer = [...new Set(Object.keys(PAGES).flatMap(p => LANGS.map(l => address(p, l))))].filter(p => raw(path.join(WWW, p, 'index.html')).includes('/ask/panel.htm')); assert.ok(holds.length >= 9); assert.deepEqual(holds, drawer.filter(p => may.some(m => LANGS.some(l => address(m, l) === p))).sort())
+    })
+    test('a model may ask for three things that read, and for nothing that acts', () => { assert.deepEqual(MODEL.map(t => [t.name, t.kind]), [['docs.search', 'read'], ['docs.page', 'read'], ['page.look', 'read']]); const at = { page: '/send/', tools: MODEL }; for (const [name, input] of [['page.go', { page: '/sent/' }], ['page.show', { place: 'choose-a-file' }], ['debug.read', {}], ['docs.page', { page: 'https://example.com/' }], ['docs.page', { page: '/secret/' }], ['docs.page', { page: '//example.com/' }]]) assert.ok(may({ name, input }, at).no, name); assert.ok(may({ name: 'docs.page', input: { page: '/learn/' } }, at).tool); assert.equal(may({ name: 'docs.page', input: { page: '/learn/' } }, { page: '/send/' }).no, 'unknown', 'the panel without a model does not have it') })
     test('a panel that can reach anything says so, and then stands on none of those pages', () => {
         assert.ok(REACHES || !reaches(built), 'something can leave the browser now: set REACHES in tools.mjs, and read what cl-1.security.semgrep asked for')
         for (const [name, how] of Object.entries({ 'a policy with an address': { panel: PANEL.replace("style-src 'self'", "style-src 'self'; connect-src https://openrouter.ai") }, 'no policy': { panel: '' }, 'a frame from elsewhere': { page: built.page.replace("'/ask/panel.htm'", "'https://ask.send.sgit.ai/'") }, 'a wider sandbox': { page: built.page.replace("'allow-scripts'", "'allow-scripts allow-same-origin'") }, 'a second frame': { page: built.page + "make('iframe')" }, 'the page asks for it': { page: built.page + "fetch('/x')" }, 'a tool that sends': { tools: [{ leaves: { en: 'your question' } }] } })) assert.ok(reaches({ ...built, ...how }), name)
@@ -68,8 +100,54 @@ describe('Ask Send: who may do what', () => {
     })
 })
 describe('Ask Send: the search', () => {
+    test('reading pages offer Ask Send and can be found in both languages (#983)', () => {
+        const own = JSON.parse(readFileSync(new URL('../website/lang/pt/ask.json', import.meta.url), 'utf8')), questions = [          // a name of a page is read from the translation: no test holds one
+            ['/learn/start/', 'My first five minutes?', 'Os meus primeiros cinco minutos?'],
+            ['/learn/what-a-letter-proves/', 'What does a letter prove?', 'O que prova uma carta?'],
+            ['/learn/letters/', 'Can I put a message in a card?', 'Posso pôr uma mensagem num cartão?'],
+            ['/learn/qr-codes/', 'How do QR codes work?', 'Os códigos QR, são seguros?'],
+            ['/learn/vaults-and-keys/', 'How do vaults and keys work?', 'Os cofres e as chaves, o que são?'],
+            ['/use-cases/', 'Where are the use cases?', own['Use cases'] + '?'],
+            ['/use/', 'Where are the code examples?', 'Onde há exemplos de código?'],
+            ['/use/agents/', 'How do agents hand over results?', 'Como entregam os agentes os resultados?'],
+            ['/use/phone/', 'Can I add a phone icon?', 'Posso ter um ícone no telemóvel?'],
+            ['/use/chat-licence/', 'How do I give a chat a licence?', 'Como dou uma licença ao chat?'],
+            ['/for/', 'Which groups use Send?', 'Que grupos usam o Send?'],
+            ['/for/handing-over-logins/', 'How do I hand over logins?', 'Como entregar dados de acesso?'],
+            ['/for/ai-agents/', 'Who works with AI agents?', own['People who work with AI agents'] + '?'],
+            ['/answers/password-on-whatsapp/', 'Is a password safe on WhatsApp?', 'É seguro enviar uma palavra-passe no WhatsApp?'],
+            ['/answers/photos-without-losing-quality/', 'How do I keep photo quality?', 'Como manter a qualidade das fotografias?'],
+            ['/answers/can-google-read-my-drive/', 'Can Google read my files?', 'Pode a Google ler os meus ficheiros?'],
+            ['/answers/send-an-api-key/', 'Can I share an API key?', 'Como envio uma chave de API?'],
+            ['/answers/photo-location/', 'How do I remove a location from a photo?', 'Como tirar a localização das fotografias?'],
+            ['/for/msps/', 'What about MSPs?', 'E as empresas de informática?'],
+        ]
+        for (const [p, en, pt] of questions) {
+            assert.deepEqual(listed(p), listed('/learn/'), p)
+            for (const [lang, q] of [['en', en], ['pt', pt]]) {
+                assert.equal(pageOf(address(p, lang)), p)
+                assert.equal(find(q, lang)[0]?.page, p, q)
+                assert.equal(clear(q, lang), null, q)
+            }
+        }
+        for (const p of ['/keys/access-card/', '/login/drive/', '/about/', '/policy/', '/take/', '/use-cases/send-a-quote/']) {
+            assert.equal(pageOf(p), null)
+            assert.equal(pageOf('/pt' + p), null)
+        }
+    })
     test('a ready question finds its own answer first, in both languages', () => { for (const a of ANSWERS) for (const l of LANGS) assert.equal(find(a.q[l], l)[0]?.answer, a.id, `${a.id} ${l}`) })
     test('words that our pages do not use find the page all the same', () => { for (const [q, l, id] of [['how much money is it', 'en', 'price'], ['remove the gps location', 'en', 'photo-place'], ['quanto dinheiro', 'pt', 'price'], ['localizacao da fotografia', 'pt', 'photo-place']]) assert.ok(find(q, l).some(h => h.answer === id), q) })
+    test('Send alone or with a word from the empty page notice does not choose an answer (#983)', () => {
+        // The Portuguese notice contains the word for "made" from the reported question.
+        for (const lang of LANGS) {
+            assert.ok(find('Send', lang).length, lang)
+            assert.equal(clear('Send', lang), null, lang)
+            for (const word of DID.nothing[lang].split(/\s+/)) {
+                const q = word + ' Send'
+                assert.equal(clear(q, lang), null, q)
+            }
+        }
+    })
     test('a clear question has one answer, and what is not clear has none', () => {
         for (const a of ANSWERS) for (const l of LANGS) assert.equal(clear(a.q[l], l), a.id, `${a.id} ${l}`); for (const [q, id] of [['how do i send a password', 'password'], ['how large can it be', 'how-large']]) assert.equal(clear(q, 'en'), id, q)
         for (const q of ['How do I know that it is really from the person who says so?', 'Can I send ten photos at once, and to three people?', 'Who can open the picture that I just made?', 'giraffe', '']) assert.equal(clear(q, 'en'), null, q)

@@ -232,10 +232,11 @@ test('a page with an address of its own: whole without JavaScript too, its links
         await go(e.page, at); await oneLine(e.page, at, name); await e.context.close()
     }
 })
-test('a link that the code of a Portuguese page makes leads to the Portuguese page, also in a browser in English, and so does the message that asks a friend for a key (Issues__Send #291)', { skip: skip('way') }, async () => {
+test('a link that the code of a Portuguese page makes leads to the Portuguese page, also in a browser in English; the message that asks a friend for a key is in Portuguese, and its address follows the browser of the friend (Issues__Send #291, #988)', { skip: skip('way') }, async () => {
     const EN = { ...PT, locale: 'en-GB' }, ready = page => page.waitForFunction(() => document.documentElement.lang === 'pt-PT' && globalThis.sgWords, null, { timeout: WAIT }).then(() => page.waitForTimeout(400))
     const v = await visitor(EN), { page } = v; await go(page, '/pt/use-cases/for-one-person/'); await ready(page)
-    await page.waitForFunction(() => document.querySelector('#ask-text')?.value, null, { timeout: WAIT }); const asks = await page.inputValue('#ask-text'); assert.ok(asks.includes(`${origin}/pt/keys/`) && !asks.includes(`${origin}/keys/`), asks)
+    await page.waitForFunction(() => document.querySelector('#ask-text')?.value, null, { timeout: WAIT }); const asks = await page.inputValue('#ask-text'); assert.ok(asks.includes(`${origin}/keys/`) && !asks.includes('/pt/keys/') && asks.startsWith('Por favor'), asks)
+    for (const [locale, lands] of [['en-GB', '/keys/'], ['pt-PT', '/pt/keys/']]) { const f = await visitor({ locale }); await f.page.goto(`${origin}/keys/`); await f.page.waitForURL(u => new URL(u).pathname === lands, { timeout: WAIT }); await f.context.close() }          // the friend's own browser decides (#988)
     assert.equal(await page.getAttribute('#secret-text', 'placeholder'), pt('Type or paste a password'))
     await go(page, '/pt/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0, null, { timeout: WAIT }); await ready(page); assert.equal((await page.textContent('#vault-pick option[value=new]')).trim(), pt('a new vault'))
     await go(page, '/pt/keys/'); await ready(page); await page.click('#make-key'); await page.waitForSelector('#get-theirs a', { timeout: WAIT }); assert.equal(await page.getAttribute('#get-theirs a', 'href'), '/pt/contacts/')

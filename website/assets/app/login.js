@@ -11,6 +11,7 @@ import { tidyLook, freeColour, letters } from './persona-look.mjs'
 import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, keysCount, nameBefore, moveKeysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
+import { isOn, isAhead, lastStep } from './in-step.mjs'
 import { askAhead } from './google-ahead.mjs'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
@@ -205,7 +206,7 @@ async function area({ fresh = false, said = '' } = {}) {
     if (!account) { bar(null); return ways() }
     bar(account.name)
     if (!account.look) account.look = looks(account)          // an identity from before #665: its look once, at the first visit here
-    const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys, before: keyBefore } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this persona in your own Google Drive too, to use it on your other devices.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
+    const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys, before: keyBefore } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this persona in your own Google Drive too, to use it on your other devices.'), isOn(account) ? h('p', { class: 'muted', id: 'in-step-says' }, await isAhead(account) ? 'Something here is not in your Google Drive yet. It goes there after your next send, or when you bring it in step.' : `It keeps itself in step. Last on ${new Date(lastStep(account).at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
     const old = account.ends === 'never' ? { ...await before().catch(() => ({})), mine: await keysCount(OLD).catch(() => 0) } : null, still = old?.contacts || old?.other || old?.mine ?          // its key from before comes in with them, said beside the press (#843 B)
         h('p', { class: 'muted', id: 'still-old' }, 'This browser still has keys and contacts from before.', ' ', old.mine ? [KEY_IN, ' '] : '', button('Bring them in', () => bring(), 'secondary', { id: 'bring-in' })) : ''          // after "Start with a new one" (#843): into this persona, at a press
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'

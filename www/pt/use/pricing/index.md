@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/pricing/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/use/pricing/> · send.sgit.ai v0.2.70*
 
 # Preços, send.sgit.ai
 

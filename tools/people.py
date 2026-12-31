@@ -11,6 +11,9 @@ An entry with a key is on the page: { id, name, kind, team, agent, line, publish
 kind is "person" or "agent". The file is in a public repository of its owner, and it is one of two:
   - a path that ends in .json: a key file like ours, with a status. agent is then the name in that file
   - any other path: the text "to.…", as /keys/ gives it, or an older link to receive, and nothing else. Then there is no field agent
+An agent of ours can have a key card too: card, the bytes of its picture as text, and signing, the fingerprint of the key that signs (Issues__Send #963). Its key is the one in
+the entry, and both fingerprints are the ones in its published key file. tools/people-cards.mjs reads each card, with its signature; the gate runs it. retired, a list beside people:
+the ids of cards that count no more, from the day when a key changed.
 To add one, write all but the commit, the fingerprint and the key, and run this. Only on the request of the person, or of whoever runs the
 agent. To take one off, delete the entry. An entry with "key": null is prepared and is not on the page: { id, name, key, waits }, and
 waits says for what. Nobody makes a key here: it comes from the file that its owner published, or it is not there.
@@ -74,10 +77,15 @@ def key_from(text, agent=None):
     return key, found
 
 
+def signing_from(text):
+    """The fingerprint of the key that signs, as a published key file says it, or None."""
+    file = json.loads(text); return file.get('signing_fingerprint') or file['bundle'].get('signing_fingerprint')
+
+
 def shown(data):
     """The entries that are on the page, with only what the page needs. One that waits for its key is not among them, and neither is its name."""
     at = lambda p: 'https://github.com/{repository}/blob/{branch}/'.format(**p['published']) + urllib.parse.quote(p['published']['path'])
-    return [{**{k: p[k] for k in ('name', 'kind', 'team', 'agent', 'line', 'fingerprint', 'key') if k in p}, 'file': at(p)} for p in data['people'] if p['key']]
+    return [{**{k: p[k] for k in ('name', 'kind', 'team', 'agent', 'line', 'fingerprint', 'key', 'card') if k in p}, 'file': at(p)} for p in data['people'] if p['key']]
 
 
 def place_wrong(p):
@@ -112,10 +120,11 @@ def problems(raw):
     seen = {a[k].casefold() if k == 'name' else a[k]: f"the test agent {a['name']}" for a in json.loads(AGENTS.read_text(encoding='utf-8'))['agents'] for k in ('name', 'fingerprint', 'publicKey')}
     for p in people:
         who = p.get('id') or '(no id)'
-        want = WAITS if p.get('key') is None else READY | ({'agent'} & set(p))
+        want = WAITS if p.get('key') is None else READY | ({'agent', 'card', 'signing'} & set(p))
         if set(p) != want: out.append(f"{who}: the fields are not {', '.join(sorted(want))}"); continue
         if not all(isinstance(v, str) and v.strip() == v != '' for k, v in p.items() if k not in ('key', 'published')): out.append(f'{who}: an empty field'); continue
         if p['key'] is not None:
+            if ('card' in p) != ('signing' in p) or 'card' in p and (p['team'] != OURS or p['kind'] != 'agent' or not re.fullmatch(r'[\w-]{700,1500}', p['card'], re.A) or not re.fullmatch(r'sha256:[0-9a-f]{16}', p['signing'])): out.append(f'{who}: a card is only for an agent of ours, and goes with signing, the fingerprint of the key that signs')
             wrong = place_wrong(p)
             if wrong: out.append(f'{who}: {wrong}')
             elif not re.fullmatch(r'[0-9a-f]{40}', p['published'].get('commit', '')): out.append(f'{who}: published does not name the commit that the key was read at')
@@ -153,6 +162,7 @@ def refresh(data, new_key=None, read=published):
                 if wrong: raise ValueError(wrong)
                 text, commit = read(p['published'], folder)
                 key, found = key_from(text, p.get('agent'))
+                if 'card' in p and signing_from(text) != p['signing']: raise ValueError(f"the key that signs in its card is not the published one, {signing_from(text)}. Take the card out, put its id into retired, and ask for a new card")
                 if p.get('key') not in (None, key) and p['id'] != new_key: raise ValueError(f"the key changed, from {p['fingerprint']} to {found}. Ask its owner, and then run this with --new-key {p['id']}")
             except subprocess.CalledProcessError as e: stops.append(f"{p['id']}: {e.stderr.strip() or e}")
             except (ValueError, KeyError, IndexError, TypeError, AttributeError, OSError) as e: stops.append(f"{p['id']}: {type(e).__name__ + ', ' if not isinstance(e, ValueError) else ''}{e}")

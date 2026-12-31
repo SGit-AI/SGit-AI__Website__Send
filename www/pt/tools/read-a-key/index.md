@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/read-a-key/> · send.sgit.ai v0.2.68*
+*<https://send.sgit.ai/pt/tools/read-a-key/> · send.sgit.ai v0.2.70*
 
 # Ler uma chave: o tipo, o tamanho e a impressão digital, send.sgit.ai
 

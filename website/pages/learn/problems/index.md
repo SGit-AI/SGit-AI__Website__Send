@@ -183,7 +183,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 ### It says "Not signed" {#not-signed}
 
-**You see:** "Not signed: anybody who has your key card could have made this."
+**You see:** "Encrypted for your key. It is not signed, so it does not prove who sent it."
 
 **Why:** it was encrypted for your key, and only you can open it. But your key card is no secret: you gave it away as a picture. Whoever has that picture can encrypt something for you. A signature would say which key made it, and this has none.
 

@@ -10,12 +10,32 @@ export const VERSION = 1
 export const REACHES = false
 
 /** The pages that the panel can lead to: every address has to be there in both languages, but for `one`, which has one address for both. `closed` has to agree with website/data/page-kinds.json (tests/test_ask.mjs). On a closed page there is no panel.
- * `holds`: there can be a field on it for a key, a passphrase or the words of a backup. From the step on where anything leaves the browser there is no panel there either (cl-1.security.semgrep, 30 December 2026): see REACHES. */
+ * `holds`: there can be a field on it for a key, a passphrase or the words of a backup. A panel of this address that reached anything would not stand there: see REACHES.
+ * `never`: nor is there Ask Send with a model, which stands at an address of its own (mayAsk). On the others that hold one it may, because it reads nothing of this page (cl-1.security.semgrep, 30 December 2026). So have /for/msps/, which has a form, and /learn/letters/, whose policy does not name that frame. */
 export const PAGES = {
-    '/': { ...w('Home'), holds: true }, '/send/': { ...w('Send'), holds: true }, '/sent/': w('What you sent'), '/open/': { ...w('Open'), one: true, holds: true }, '/keys/': { ...w('Keys'), holds: true }, '/vaults/': w('Vaults'),
-    '/settings/': { ...w('Settings'), holds: true }, '/learn/': w('How it works'), '/learn/security/': w('Security'), '/learn/problems/': w('When something goes wrong'),
+    '/': { ...w('Home'), holds: true }, '/send/': { ...w('Send'), holds: true }, '/sent/': w('What you sent'), '/open/': { ...w('Open'), one: true, holds: true }, '/keys/': { ...w('Keys'), holds: true, never: true }, '/vaults/': w('Vaults'),
+    '/settings/': { ...w('Settings'), holds: true, never: true }, '/learn/': w('How it works'), '/learn/security/': w('Security'), '/learn/problems/': w('When something goes wrong'),
     '/learn/google-drive/': w('Google Drive'), '/use/pricing/': w('Prices'), '/use/credit/': w('The number at the top'), '/use/with-your-agent/': w('With your agent'),
     '/answers/': w('Short answers'), '/about/privacy/': { ...w('What this site counts'), one: true }, '/secret/share/': { ...w('A secret as a picture'), closed: true, one: true },
+    '/learn/start/': w('Your first five minutes'),
+    '/learn/what-a-letter-proves/': w('What a letter is and what it proves'),
+    '/learn/letters/': { ...w('Put a message in a card'), never: true },
+    '/learn/qr-codes/': w('QR codes and friendly tokens'),
+    '/learn/vaults-and-keys/': w('Vaults and keys'),
+    '/use-cases/': w('Use cases'),
+    '/use/': w('Examples of code'),
+    '/use/agents/': w('How agents hand over results'),
+    '/use/phone/': w('An icon on your phone'),
+    '/use/chat-licence/': w('A licence for an AI chat'),
+    '/for/': w('Who it is for, by group'),
+    '/for/handing-over-logins/': w('Handing over logins'),
+    '/for/ai-agents/': w('People who work with AI agents'),
+    '/answers/password-on-whatsapp/': w('Password safety in messages'),
+    '/answers/photos-without-losing-quality/': w('Photos without losing quality'),
+    '/answers/can-google-read-my-drive/': w('What Google can read in Drive'),
+    '/answers/send-an-api-key/': w('Send an API key to a developer'),
+    '/answers/photo-location/': w('Remove the location from a photo'),
+    '/for/msps/': { ...w('For MSPs'), never: true },
     '/use-cases/ask-for-a-secret/': { ...w('Ask for a secret'), closed: true }, '/use-cases/send-a-password/': { ...w('Send a password'), closed: true }, '/tools/photo-data/': { ...w('What a photo says'), closed: true }, '/contacts/': { ...w('Contacts'), closed: true },
 }
 /** Parts of a page that can be shown, by a name of ours. `at` is for the page alone. */
@@ -35,13 +55,17 @@ export const TOOLS = [
     { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page') },
     { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down') },
 ]
+/** What a model may ask for, and no more: these three read. It asks for them at ask.send.sgit.ai, and model.mjs answers. */
+export const MODEL = [
+    TOOLS.find(t => t.name === 'docs.search'), { name: 'docs.page', kind: 'read', input: { page: Object.keys(PAGES) }, leaves: w('the text of this page of ours'), says: w('Read one of our pages') }, TOOLS.find(t => t.name === 'page.look'),
+]
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k)
 /** Is there no panel on this page? */
 const none = (page, reaches) => !own(PAGES, page) || !!PAGES[page].closed || reaches && !!PAGES[page].holds
 
 /** May this call run on this page? { tool } or { no: 'unknown' | 'off' | 'page' | 'input' | 'press' }. `off`: the names that are switched off. `pressed`: a person pressed for exactly this. */
-export function may(call, { page, off = [], pressed = false, reaches = REACHES } = {}) {
-    const tool = TOOLS.find(t => t.name === call?.name); if (!tool) return { no: 'unknown' }
+export function may(call, { page, off = [], pressed = false, reaches = REACHES, tools = TOOLS } = {}) {
+    const tool = tools.find(t => t.name === call?.name); if (!tool) return { no: 'unknown' }
     if (off.includes(tool.name)) return { no: 'off' }
     if (none(page, reaches) || tool.pages && !tool.pages.includes(page)) return { no: 'page' }
     const given = call.input ?? {}, wanted = Object.keys(tool.input); if (typeof given !== 'object' || Array.isArray(given) || Object.keys(given).length !== wanted.length) return { no: 'input' }
@@ -51,6 +75,8 @@ export function may(call, { page, off = [], pressed = false, reaches = REACHES }
     }
     return tool.kind === 'press' && !pressed ? { no: 'press', tool } : { tool }
 }
+/** May Ask Send with a model stand on this page? */
+export const mayAsk = page => own(PAGES, page) && !PAGES[page].closed && !PAGES[page].never
 /** What this page offers, for the panel, and later for a model: a tool that is off is not in it at all. */
 export const listed = (page, off = [], reaches = REACHES) => none(page, reaches) ? [] : TOOLS.filter(t => !off.includes(t.name) && (!t.pages || t.pages.includes(page)))
 /** "/docs.search photo" as a call, or null when it is a question. A tool with one input takes the rest of the line. */

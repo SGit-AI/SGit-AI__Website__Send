@@ -2,7 +2,7 @@
 
 > send.mjs says what a picture of SGit Send is, opens it, puts a secret or a file into one, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.
 
-*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,10 +14,10 @@ It needs git, and Node 20.19 or newer, or 22.7 or newer. It needs no packages an
 
 ## Get the code, once
 
-The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.68:
+The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.70:
 
 ```
-git clone --depth 1 --branch v0.2.68 \
+git clone --depth 1 --branch v0.2.70 \
     --filter=blob:none --sparse \
     https://github.com/SGit-AI/SGit-AI__Website__Send \
     send-site
@@ -43,10 +43,10 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-0394f2e8a3b0bfb562c18b4b19180be734f07545
-bf4e6e82a6716429c733b0b17ee8bc05e1f2e9fd
+7c8257f556b634ee35d739a8a7511811b7d72aa3
+704fa3166c0c4e820fdf1fcfba508b1b7071900a
 f265c4016933457bd8bb570a0339884121a6a4ec
-899978cdf7d96f29cf03781376ffe8a20494a99c
+93087a0118267dab10f6ea0f0f3091369b83a571
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -114,6 +114,24 @@ This makes a new persona with its key. `tilda.png` is the picture of its key car
 It is the same file as on our page. A person brings it in under [User area](/login/), and "Take it with you" there makes one that this program takes with `--persona`.
 
 **An agent is better off with a persona of its own** than with the one of a person. And a person who wants a persona makes it on our page: a persona from this program has been in the hands of whoever ran it.
+
+### An agent that has keys of sgit {#sgit-keys}
+
+```
+node send.mjs persona card Tilda \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --card tilda.png
+node send.mjs file report.pdf \
+    --for their-card.png \
+    --keys ~/.sg-send/keys/FOLDER \
+    --key-words ~/passphrase.txt \
+    --to picture.png
+```
+
+It needs no file of a persona. `--keys` is the folder that sgit made for the key, and `--key-words` a file with its passphrase. They stand in place of `--persona` everywhere: to open, and to sign a secret or a file. That file has to be yours alone (`chmod 600`), or the program does not use it. The private keys are opened in memory, and written nowhere. The first command makes the key card, once, and says which two keys are in it: look that they are yours before you give it away. It is public: whoever has it can encrypt for the agent, and sees what the agent signed.
+
+When somebody writes to an agent of ours from [Send](/send/), their key card can come along inside the seal. `--card who.png` with `open` keeps it as a picture. Answer with `--for who.png`, and to nobody else. It says who sent this message, and not who the person is. Delete it when the conversation is over.
 
 ## 5. Who sent it?
 
