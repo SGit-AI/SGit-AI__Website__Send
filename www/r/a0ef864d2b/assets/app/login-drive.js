@@ -40,8 +40,8 @@ async function drivePart(account) {
         tell('Bringing it in step with your Google Drive…', 'ok'); await step(await driveTools(), account); await draw({ said: 'In step with your Google Drive.' })
     } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose(await compared())) } }
     const compared = async () => {
-        const here = new Set((await keysIn(account.keys)).filter(k => !k.until && !k.before).map(k => k.fingerprint)); if (!here.size) return 'none'
-        try { const t = await driveTools(), got = await t.F.read({ send: t.send, text: (await t.google.readIdentity(account.drive.fileId)).text }); return got.keys.length && got.keys.every(k => here.has(k.fingerprint)) ? 'all' : 'other' } catch { return 'other' }
+        const here = new Map((await keysIn(account.keys)).filter(k => !k.until && !k.before).map(k => [k.fingerprint, k])); if (!here.size) return 'none'
+        try { const t = await driveTools(), got = await t.F.read({ send: t.send, text: (await t.google.readIdentity(account.drive.fileId)).text }); return got.keys.length && got.keys.every(k => here.has(k.fingerprint) && (!k.card && !k.signingKey || k.card === here.get(k.fingerprint).card)) ? 'all' : 'other' } catch { return 'other' }
     }
     const choose = has => h('div', { id: 'keys-choice' }, h('p', {}, has === 'none' ? 'The persona in your Google Drive has a key, and this one has none yet. Take the one in your Google Drive.' : has === 'all' ? 'This browser has every key that is in your Google Drive, and one more. Put this browser\'s persona there: no key is lost.' : 'The persona in your Google Drive has other keys than this one. Choose which to keep:'),
         h('p', { class: 'row-actions' }, has !== 'none' && button("Put this browser's persona in my Google Drive", mineWins, has === 'all' ? '' : 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another persona', theirsToo, 'secondary', { id: 'keys-theirs' })))
