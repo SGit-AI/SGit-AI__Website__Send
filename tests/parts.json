@@ -29,6 +29,7 @@
   {"file": "photo", "part": "module", "seconds": 7, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "the hidden data of a photo comes off before it is encrypted, read by Pillow (Issues__Send #450)"},
   {"file": "photo", "part": "pages", "seconds": 29, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"]},
   {"file": "photo", "part": "tool", "seconds": 14, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/tools/photo-data/: see and remove what a photo says (Issues__Send #451)"},
+  {"file": "files_page", "part": "all", "seconds": 40, "about": "/files/, Your files: one list of what was sent and of what lies in one Google Drive (Issues__Send #1119)"},
   {"file": "sent", "part": "all", "seconds": 18, "about": "/sent/, what this browser sent (Issues__Send #448)"},
   {"file": "examples", "part": "all", "seconds": 99, "about": "/examples/: files in pictures, to open here and to download (Issues__Send #493)"},
   {"file": "lang_keys", "part": "all", "seconds": 107, "about": "/pt/send/, /pt/keys/, /pt/contacts/, /pt/sent/, /pt/settings/ and /pt/vaults/, with no English word, nor in a question of the browser (Issues__Send #581)"},

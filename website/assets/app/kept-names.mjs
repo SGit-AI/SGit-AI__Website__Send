@@ -5,7 +5,7 @@
  *   about(key)  -> { label, group, persona }     group: one of GROUPS. persona: it lies under the name of one persona
  *   database(name) -> { label, group, persona } */
 const L = {
-    keys: { 'send.sgit.ai.keyring.v1': 'Keyring for files, vaults and access', 'send.sgit.ai.sent-checks.v1': 'What the server last said about files that you sent',
+    keys: { 'send.sgit.ai.keyring.v1': 'Keyring for files, vaults and access', 'send.sgit.ai.sent-checks.v1': 'What the server last said about files that you sent', 'send.sgit.ai.sent.at': 'Which file What you sent begins at, once',
         'send.sgit.ai.keyring-file': 'Your own key, encrypted', 'send.sgit.ai.mykeys-public': 'The public half of your key', 'send.sgit.ai.file-saved': 'The day when a file of this persona was last saved' },
     persona: { 'send.sgit.ai.accts': 'Personas saved in this browser, and for one in Google Drive the first letter and the domain of its account', 'send.sgit.ai.acct.here': 'Default persona for new tabs', 'send.sgit.ai.acct.tabs': 'When temporary personas were last used',
         'send.sgit.ai.acct.ended': 'Notice that a persona expired', 'send.sgit.ai.acct.tab': 'Temporary persona for this tab only', 'send.sgit.ai.acct.chosen': 'Saved persona chosen for this tab', 'send.sgit.ai.acct.out': 'Keep this tab signed out',

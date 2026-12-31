@@ -8,7 +8,7 @@
 
 # What Send keeps, and where
 
-In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. Your files, one by one, are on [What you sent](/sent/).
+In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. What you sent, one by one, is on [Your files](/files/).
 
 …
 Looking in this browser…

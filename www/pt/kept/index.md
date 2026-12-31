@@ -8,7 +8,7 @@
 
 # O que o Send guarda, e onde
 
-Em três sítios: este navegador, o teu Google Drive, e cofres. Esta página só vê: não apaga nada. Os teus ficheiros, um a um, estão em [O que enviaste](/pt/sent/).
+Em três sítios: este navegador, o teu Google Drive e cofres. Esta página só vê: não apaga nada. O que enviaste, um a um, está em [Os teus ficheiros](/pt/files/).
 
 …
 A ver neste navegador…

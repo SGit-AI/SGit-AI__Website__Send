@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/fd62a43937/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/71c4c1574e/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Use the REST API, send.sgit.ai</title>
 <meta name="description" content="Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.">
@@ -27,20 +27,20 @@
 <meta name="twitter:description" content="Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg?v=b9f6dba261958aae">
 <meta name="twitter:image:alt" content="What do you want to make? A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper.">
-<script src="/r/fd62a43937/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/fd62a43937/assets/theme.js"></script>
-<script src="/r/fd62a43937/assets/persona-paint.js"></script>
+<script src="/r/71c4c1574e/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/71c4c1574e/assets/theme.js"></script>
+<script src="/r/71c4c1574e/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/use/rest-api/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/use/rest-api/">
-<script src="/r/fd62a43937/assets/lang.js"></script>
+<script src="/r/71c4c1574e/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/fd62a43937/assets/themes.css">
-<link rel="stylesheet" href="/r/fd62a43937/assets/site.css">
-<script src="/r/fd62a43937/assets/nav.js" defer></script>
-<script src="/r/fd62a43937/assets/obs/config.js" defer></script>
-<script src="/r/fd62a43937/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/71c4c1574e/assets/themes.css">
+<link rel="stylesheet" href="/r/71c4c1574e/assets/site.css">
+<script src="/r/71c4c1574e/assets/nav.js" defer></script>
+<script src="/r/71c4c1574e/assets/obs/config.js" defer></script>
+<script src="/r/71c4c1574e/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/fd62a43937/assets/wide.js" defer></script>
+<script src="/r/71c4c1574e/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/use/rest-api/">
@@ -53,7 +53,7 @@
 <div class="nav-items"><div class="ni ni-has"><a class="nl" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">A file, a folder or a password</a><a class="sl" href="/secret/share/">A secret as a picture</a><a class="sl" href="/use-cases/write-to-each-other/">A letter for one person</a><a class="sl" href="/tools/cards/">A card with a message inside</a><a class="sl" href="/vaults/">Vaults</a></div></div><div class="ni"><a class="nl" href="/open/">Open</a></div><div class="ni ni-has"><a class="nl" href="/use-cases/">Ideas<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use-cases/">Use cases</a><a class="sl" href="/examples/">Examples</a><a class="sl" href="/answers/">Short answers</a><a class="sl" href="/for/">Who it is for</a></div></div><div class="ni ni-has"><a class="nl" href="/tools/">Tools<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/tools/photo-data/">See what a photo says</a><a class="sl" href="/tools/password/">Make a password</a><a class="sl" href="/tools/key-pair/">Make a key pair</a><a class="sl" href="/tools/read-a-key/">Read a key</a><a class="sl" href="/tools/cards/">Make a card</a><a class="sl" href="https://video-recorder.tool.sovereignweb.site/" rel="noreferrer">Record a video</a><a class="sl" href="/tools/">All tools</a></div></div><div class="ni ni-has"><a class="nl here" href="/skills/">Skills<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/skills/">What your agent can do</a><a class="sl" href="/use/with-your-agent/">Do it with your agent</a><a class="sl" href="/use/agents/">For agents</a><a class="sl" href="/use/">Examples of code</a><a class="sl here" href="/use/rest-api/">The REST API</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/test-agents/">Test agents, to try it</a><a class="sl" href="https://github.com/SGit-AI/SGit-AI__Website__Send" rel="noreferrer">Open source, on GitHub</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/start/">Your first five minutes</a><a class="sl" href="/learn/">How it works</a><a class="sl" href="/learn/security/">Security</a><a class="sl" href="/learn/problems/">When something goes wrong</a><a class="sl" href="/#help">Questions people ask first</a></div></div><div class="ni"><a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a><a class="nl" href="/use/pricing/">Prices</a></div></div>
 <div class="sg-lang" role="group" aria-label="Language"><a href="/use/rest-api/?lang=en" lang="en" hreflang="en" translate="no" aria-label="English" title="English" aria-current="true">EN</a><a href="/pt/use/rest-api/?lang=pt" lang="pt" hreflang="pt" translate="no" aria-label="Português" title="Português">PT</a></div>
 <a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a>
-<div class="ni ni-has ni-you"><a class="nl sign" href="/login/">User area</a><div class="sub"><a class="sl" href="/login/">User area</a><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/sent/">What you sent</a><a class="sl" href="/settings/">Settings</a><div class="ni-theme" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><a class="sl ni-designs" href="/designs/" data-designs>All designs</a><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
+<div class="ni ni-has ni-you"><a class="nl sign" href="/login/">User area</a><div class="sub"><a class="sl" href="/login/">User area</a><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/files/">Your files</a><a class="sl" href="/settings/">Settings</a><div class="ni-theme" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><a class="sl ni-designs" href="/designs/" data-designs>All designs</a><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
 </div>
 </nav>
 </header>
@@ -127,7 +127,7 @@ python3 send_file.py picture report.pdf $ID</code></pre>
 </div>
 <footer class="sg-footer"><div class="sg-foot">
 <div class="sg-foot__cols">
-<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/use/with-your-agent/">Do it with your agent</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li><li><a href="/sent/">What you sent</a></li><li><a href="/settings/">Settings</a></li></ul></div>
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/answers/">Short answers</a></li><li><a href="/examples/">Examples to open</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/use/with-your-agent/">Do it with your agent</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li><li><a href="/files/">Your files</a></li><li><a href="/settings/">Settings</a></li></ul></div>
 <div><h2>Understand it</h2><ul><li><a href="/learn/start/">Your first five minutes</a></li><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/for/">Who it is for</a></li><li><a href="/storyboards/">As drawings</a></li><li><a href="/learn/vaults-and-keys/">Vaults and keys</a></li><li><a href="/learn/qr-codes/">QR codes and friendly tokens</a></li><li><a href="/learn/letters/">The letters are the message</a></li></ul></div>
 <div><h2>Build with it</h2><ul><li><a href="/skills/">Skills</a></li><li><a href="/use/">Examples of code</a></li><li><a href="/use/rest-api/">The REST API</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
 <div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/about/team/">The team</a></li><li><a href="/policy/">How our agents are governed</a></li><li><a href="/about/needs/">What needs a human</a></li><li><a href="/designs/">All designs</a></li><li><a href="/admin/">Admin</a></li></ul></div>

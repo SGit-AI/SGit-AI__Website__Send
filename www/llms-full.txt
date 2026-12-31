@@ -69,6 +69,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [What is in your Google Drive](/drive/index.md): Look at what Send and our other sites keep in your own Google Drive: each file, each persona, its size and its day, and what is inside it. Also the hidden folder, which Google does not show you.
 - [Examples to open](/examples/index.md): Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
 - [Messages](/feedback/index.md): Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
+- [Your files](/files/index.md): The files that you sent with Send, in one list: from this browser, and from your own Google Drive when you ask for it. Find one by its name or by who it was for, and see how it stands.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 - [People who hand over logins](/for/handing-over-logins/index.md): Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
@@ -3349,7 +3350,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-dc2c2fb46abf5ff95901a87d156663b4c05e8830
+5bcfe09973dcd4a943e2479fcfdd70089f2f421c
 43b62b751bddc19a89659f7944bea6d96c627b12
 f265c4016933457bd8bb570a0339884121a6a4ec
 998bb0eeb547921bd235467adfc27cc4536e672c
@@ -4362,7 +4363,7 @@ Google also keeps a folder for our apps that you do not see in your Drive. Here 
 
 Why Google asks you again: this folder needs a permission of its own, and Google shows it nowhere else, not even to you. The question is about this folder and nothing else. Your answer holds for this page only, and is forgotten when the page closes. Folders that apps of others keep are closed to us.
 
-[What you sent](/sent/) · [What you used, and what is left](/sent/used/) · [Why Google Drive?](/learn/google-drive/)
+[Your files, in one list](/files/) · [What you sent](/sent/) · [What you used, and what is left](/sent/used/) · [Why Google Drive?](/learn/google-drive/)
 
 
 ==============================================================================
@@ -4598,6 +4599,35 @@ Say what you saw, and add pictures. Only the one who reads it can open it.
 This page needs JavaScript, because it encrypts in your browser.
 
 Looking in this browser…
+
+
+==============================================================================
+
+# Your files
+
+> The files that you sent with Send, in one list: from this browser, and from your own Google Drive when you ask for it. Find one by its name or by who it was for, and see how it stands.
+
+*Source: <https://send.sgit.ai/files/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Your files
+
+What you sent, in one list. We cannot see this list.
+
+This page needs JavaScript, because the list is kept only in your browser.
+
+FindGoogle Drive too
+
+The list goes from Google straight to this browser. We do not see it.
+
+Find a file
+
+## What is not in this list
+
+Files that you sent inside a picture, secrets, and messages. This browser keeps nothing of them that this list could show. Files in a vault are in [Vaults](/vaults/).
+
+[What you sent](/sent/) · [What is in your Google Drive](/drive/) · [What you used, and what is left](/sent/used/) · [What Send keeps, and where](/kept/)
 
 
 ==============================================================================
@@ -4980,7 +5010,7 @@ This page needs JavaScript. It is where Google brings you back to when you sign 
 
 # What Send keeps, and where
 
-In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. Your files, one by one, are on [What you sent](/sent/).
+In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. What you sent, one by one, is on [Your files](/files/).
 
 …
 Looking in this browser…
@@ -7219,7 +7249,7 @@ Check if they still work Then our server sees that one browser asks about all of
 
 Looking in this browser…
 
-[What you used, and what is left](/sent/used/) · [What is in your Google Drive](/drive/) · [What Send keeps, and where](/kept/)
+[Your files, in one list with Google Drive](/files/) · [What you used, and what is left](/sent/used/) · [What is in your Google Drive](/drive/) · [What Send keeps, and where](/kept/)
 
 This page needs JavaScript, because the list is kept only in your browser.
 

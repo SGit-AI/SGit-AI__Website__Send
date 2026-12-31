@@ -16,7 +16,7 @@ Ver se ainda funcionam Assim o nosso servidor vê que um só navegador pergunta 
 
 A ver neste navegador…
 
-[O que usaste, e o que resta](/pt/sent/used/) · [O que está no teu Google Drive](/pt/drive/) · [O que o Send guarda, e onde](/pt/kept/)
+[Os teus ficheiros, numa só lista com o Google Drive](/pt/files/) · [O que usaste, e o que resta](/pt/sent/used/) · [O que está no teu Google Drive](/pt/drive/) · [O que o Send guarda, e onde](/pt/kept/)
 
 Esta página precisa de JavaScript, porque a lista só está guardada no teu navegador.
 
