@@ -101,3 +101,9 @@
 .u-free a { color: inherit; }
 .u-group > .u-cards + p { margin: 14px 0 0; }
 .u-or a { color: var(--sg-glow-link); font-weight: 600; }
+
+/* "Write a letter" (Issues__Send #1127): the letter, the line on who can open it, and the picture */
+#lo-text { width: 100%; font: inherit; min-height: 9em; padding: 10px; border: 1px solid var(--sg-border); border-radius: 12px; background: var(--sg-bg); color: var(--sg-text); }
+.lo-who { border-left: 4px solid var(--sg-accent); padding: 4px 10px; margin: 10px 0; }
+.lo-pic-box { max-width: 320px; }
+.lo-pic { display: block; width: 100%; height: auto; border-radius: 12px; }

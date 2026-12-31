@@ -174,6 +174,7 @@
   {"file": "nine", "part": "all", "seconds": 45, "about": "made on the page, by send.mjs or from the description alone, and opened by each of the three (Issues__Send #713)"},
   {"file": "letters_program", "part": "all", "seconds": 15, "about": "the program for agents writes, opens and compares letters by code alone (Issues__Send #574 A5)"},
   {"file": "letters_way", "part": "all", "seconds": 70, "about": "letters the whole way, as the trial's try.cjs went it: two browsers and an agent (Issues__Send #574)"},
+  {"file": "open_letter", "part": "all", "seconds": 30, "about": "/use-cases/write-to-each-other/: a letter written at once, that whoever has the picture opens, the draft kept in the tab, and \"Write one back\" on /open/ (Issues__Send #1127)"},
   {"file": "two_tabs", "part": "all", "seconds": 27, "about": "two identities of one person in two tabs of one browser: they swap keys and write to each other, both ways (the principles of Send, 1, 2, 4 and 8; Issues__Send #605)"},
   {"file": "check", "part": "all", "seconds": 30, "about": "/check/ and /pt/check/: every file of this version against our list by its SHA-256, an old one named, and Repair only after a press (Issues__Send #528, point 5)"},
   {"file": "files", "part": "all", "seconds": 10, "about": "/files.json and the list of each build: every file with its size and SHA-256, held by the gate (Issues__Send #528, point 4)"},

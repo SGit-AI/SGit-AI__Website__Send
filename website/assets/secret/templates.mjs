@@ -4,13 +4,15 @@
  *   opened the label above the secret, steps for the recipient: parts, each a text or { href, text } */
 /** A card from /tools/cards/ (issue 525). It is a greeting, and not one of the choices for a secret. */
 export const CARD = { id: 'card', title: 'A message for you', opened: 'A message for you', steps: [], keep: '' }          // its next step is the one button under it (#606)
+/** A letter that whoever has the picture can open, from "Write a letter" on /use-cases/write-to-each-other/ (Issues__Send #1127). Like the card, it is not one of the choices for a secret. */
+export const OPEN_LETTER = { id: 'open-letter', title: 'A letter for you', opened: 'A letter for you', steps: [], keep: '' }
 /** A secret whose text is one kind of says.mjs (Issues__Send #538): one JSON object that starts with its `schema`. It is not one of the choices for a secret,
  *  and no page offers it yet. A page that does not know it shows the text as a plain secret, as it does for any template that it does not know.
  *  Its title is that of a plain secret, so the picture says nothing about what is inside. */
 export const SAYS = Object.freeze({ id: 'says', title: 'A secret for you' })
 /** How /secret/ shows a secret that opened with this template name: its own entry, or the plain one for a name that it does not know.
  *  A secret from a pair ends its template in the mark (#522 c), which is taken off first. */
-export const shownAs = id => [CARD, ...TEMPLATES].find(x => x.id === String(id ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, '')) ?? TEMPLATES[0]          // TEMPLATES stays last in this file: a test adds a template at its end
+export const shownAs = id => [CARD, OPEN_LETTER, ...TEMPLATES].find(x => x.id === String(id ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, '')) ?? TEMPLATES[0]          // TEMPLATES stays last in this file: a test adds a template at its end
 export const TEMPLATES = [
     { id: '', name: 'Plain', field: 'Your secret', hint: '', tell: '', title: 'A secret for you', opened: 'Secret', steps: [] },
     {

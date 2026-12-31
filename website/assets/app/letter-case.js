@@ -4,7 +4,11 @@
 import { loadApi } from './api.js'
 import { leaveNote } from '../secret/pass-on.mjs'
 
-const box = document.getElementById('letter-case'), start = document.getElementById('letter-start')
+const box = document.getElementById('letter-case'), start = document.getElementById('letter-start'), write = document.getElementById('letter-new')
+/** A letter that whoever has the picture can open, written at once (Issues__Send #1127). From /open/, "Write one back" leaves a note in this tab, and the page opens on the letter. */
+const writing = async () => { write.disabled = true; try { (await import('./letter-open.mjs')).writeOpenLetter(box) } catch { write.disabled = false } }
+write.addEventListener('click', writing)
+if ((() => { try { const back = sessionStorage.getItem('send.sgit.ai.letter-back'); sessionStorage.removeItem('send.sgit.ai.letter-back'); return !!back || !!sessionStorage.getItem('send.sgit.ai.letter-draft') } catch { return false } })()) writing()          // an answer to a letter, or a draft in this tab
 loadApi().catch(() => {})          // it comes at once, and a press before it is here waits for it: no press is lost (Issues__Send #534)
 start.addEventListener('click', async () => {
     start.disabled = true; start.classList.add('going')

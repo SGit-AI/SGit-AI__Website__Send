@@ -12,7 +12,7 @@
  * Text from a secret is put on the page only with textContent; the policy (tools/sitekit.py) refuses innerHTML.
  */
 import { open, inspect, tidy, fromText, toText, randomWords, findSecret } from './api.mjs'
-import { TEMPLATES, CARD, SAYS as SAYS_TEMPLATE, shownAs } from './templates.mjs'
+import { TEMPLATES, CARD, OPEN_LETTER, SAYS as SAYS_TEMPLATE, shownAs } from './templates.mjs'
 import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
@@ -522,8 +522,8 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
         return li
     }))
     show($('read-steps'), t.steps.length > 0); const pair = noun === 'pair'
-    const back = $('read-next-link'); back.href = t === CARD ? '/tools/cards/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : 'Send them something back'; show($('read-next'), true)          // one next step, only once it is open (#606)
-    back.onclick = () => { if (t === CARD && /^pt/.test(document.documentElement.lang)) back.href = '/pt/tools/cards/' }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
+    const back = $('read-next-link'), letter = t === OPEN_LETTER; back.href = t === CARD ? '/tools/cards/' : letter ? '/use-cases/write-to-each-other/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : letter ? 'Write one back' : 'Send them something back'; show($('read-next'), true)          // one next step, only once it is open (#606); a letter is answered with a letter (#1127)
+    back.onclick = () => { if (letter) try { sessionStorage.setItem('send.sgit.ai.letter-back', '1') } catch { /* the page opens on its button */ } if ((t === CARD || letter) && /^pt/.test(document.documentElement.lang) && !back.getAttribute('href').startsWith('/pt/')) back.href = `/pt${back.getAttribute('href')}` }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
     say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too. So can the chat or e-mail service that carried it, unless the chat is end-to-end encrypted, and so can whoever has its backups.`)
     say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${untilWords(endsAt, when)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
 }
