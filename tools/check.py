@@ -30,6 +30,8 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  19. where the home page and Prices name a file size, in English and Portuguese, it is the limit of the way named beside it, as
      website/data/features.json says: up to 20 MB inside a picture, up to 100 MB in your own Google Drive, under 4 MB through our
      server (Issues__Send #682 and #687)
+ 20. every file of the build matches the list that the build wrote, /r/<id>/files.json, by size and SHA-256, and /files.json names that list
+     with its SHA-256: tools/files.py --check (Issues__Send #528)
 """
 import base64
 import concurrent.futures
@@ -46,6 +48,7 @@ import sys
 from pathlib import Path
 
 import frame
+import files
 import free
 import versions
 import counted
@@ -73,6 +76,7 @@ TRIPWIRE = [
 # conductor's decision of 27 December 2026). identity-file.mjs writes the first line of a PEM block, so that importPrivateKey reads the key.
 EXCEPTIONS = {'assets/app/identity-file.mjs': '68ddb5714dcad2f804a7fe8da1cfec470cf523a72db7b3338452a1454ab8d12d'}          # the SHA-256 of the line, so that this file holds no key text itself
 ADMIN_READS = {f'admin/{p}index.html' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/')}          # the only pages that may read what cl-1.send.conductor keeps on conductor.agents.sovereignweb.site
+CHECKS = {'check/index.html', 'pt/check/index.html'}          # the only pages that may read the files of this site with fetch: /check/ hashes them (Issues__Send #528)
 PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f32052a8fbab5c7f'}
 # The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
 PICTURES = {'39e2c15449e7fa75ebe3a29f3f99e2e9ee11b5ef36aebf4dda3d30e484635495', '9c2d9311828f17c4489b4256b566bd4931f703c7053c63fc937bb9f224de027d',          # the marks of Google, website/assets/google/README.md, looked at by cl-1.send.drive on 29 December 2026
@@ -350,6 +354,7 @@ class Gate:
             notes = notes or (rel.as_posix() == 'admin/issues/index.html' and rule.get('connect-src') == ['https://sovereignwebsite.github.io/Issues__Send/', 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /admin/issues/ reads the published files of our issues and asks GitHub for the comments of one, and reaches nothing else (Issues__Send #515)
             notes = notes or (rel.as_posix() == 'admin/activity/index.html' and rule.get('connect-src') == ['https://maestro.agent.sovereignweb.site/observatory/data/activity.json', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /admin/activity/ reads one file, and reaches nothing else (Issues__Send #1052)
             notes = notes or (rel.as_posix() in ('drive/index.html', 'pt/drive/index.html') and rule.get('connect-src') == ['https://www.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /drive/ holds the permission for the hidden folder: it reaches Google, and no server (cl-1.security.semgrep, Issues__Send #74)
+            notes = notes or (rel.as_posix() in CHECKS and rule.get('connect-src') == ["'self'", 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /check/ reads the files of this site again, to hash them, and reaches nothing else (Issues__Send #528)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
             if not notes and ('connect-src' in rule) != ('assets/policy.js' in ours): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
@@ -681,6 +686,11 @@ class Gate:
             if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp' not in text and 'connect-src https:' not in text:
                 self.fail(f'{rel}: loads the counter, and its policy cannot reach the note address')
 
+    def listed(self):
+        """The list of the files of the build (tools/files.py): each file of /r/<id>/ is read and hashed once here, and the build hashed it once as it wrote it."""
+        print('== the list of the files of the build: tools/files.py --check')
+        for what in files.problems(WWW): self.fail(f'files.json: {what}')
+
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
         self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
@@ -690,7 +700,7 @@ class Gate:
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
         self.run_step('python3 tools/persona.py', [sys.executable, 'tools/persona.py'])          # "persona", and not "identity" (Issues__Send #665)
-        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.counted(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.use_page(); self.versions()
+        self.listed(); self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.counted(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.use_page(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

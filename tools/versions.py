@@ -19,6 +19,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import files
+
 CODE = ('.js', '.mjs', '.css')
 REF = re.compile(r'''(?<=["'`(=\s])/assets/([A-Za-z0-9_./-]+?\.(?:m?js|css))(?=["'`)\s?>])''')
 RELEASE = Path(__file__).resolve().parent / 'release.json'
@@ -134,15 +136,17 @@ def save_old(www):
     return tmp
 
 
-def place(out, old):
-    """After out/assets is written: this build's folder, the kept ones, and the frozen code back at /assets/. Gives the id."""
+def place(out, old, listed=None):
+    """After out/assets is written: this build's folder, the kept ones, and the frozen code back at /assets/. Gives the id.
+    listed: a list that gets, for each file of this build's folder, its path, size and SHA-256 (tools/files.py), from the bytes as they are written."""
     rid = build_id(out / 'assets')
     named = ' '.join(f.read_text(encoding='utf-8', errors='ignore') for f in (out / 'assets').rglob('*') if f.is_file() and f.suffix in CODE + ('.md', '.json', '.txt'))
     for p in code_files(out / 'assets'):
         to = out / 'r' / rid / 'assets' / p.relative_to(out / 'assets'); to.parent.mkdir(parents=True, exist_ok=True)
         rel, text = p.relative_to(out / 'assets').as_posix(), p.read_text(encoding='utf-8')
         verbatim = 'vendor' in p.parts or hashlib.sha256(p.read_bytes()).hexdigest() in named          # a copy of somebody's file, checked by its hash: byte for byte
-        to.write_text(text if verbatim else rewrite(lean(text, rel, p.suffix == '.css'), rid), encoding='utf-8')
+        data = (text if verbatim else rewrite(lean(text, rel, p.suffix == '.css'), rid)).encode('utf-8'); to.write_bytes(data)
+        if listed is not None: listed.append(files.entry('/' + to.relative_to(out).as_posix(), data))
     for rid_old in kept().get('keep', []):
         if rid_old != rid and (old / 'r' / rid_old).exists(): shutil.copytree(old / 'r' / rid_old, out / 'r' / rid_old)
     if (old / 'frozen').exists():
