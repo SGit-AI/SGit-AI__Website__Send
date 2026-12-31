@@ -4,7 +4,7 @@
  * Gives true when the file was saved: then the key would outlive this browser, and that is the badge "Key holder" (cl-1.send.conductor, 30 Dec 2026). */
 import { status, saveAs, sure } from './ui.js'
 import { keysIn, contactsIn, tellParts } from './identity-store.mjs'
-import { current, RING } from './accounts.mjs'
+import { current, RING, SAVED_AT } from './accounts.mjs'
 
 export async function saveFile(place) {
     try {
@@ -20,6 +20,8 @@ export async function saveFile(place) {
                 file[e.at.list].splice(e.at.index, 1); text = await F.asText(file)
             }
         }
+        const at = new Date().toISOString(); try { account.storage.setItem(SAVED_AT, at) } catch { /* no storage: the page just does not say it later */ }          // only that a file was saved from here, and when: never where, nor whether it still exists (#1031)
+        try { const { myKeys } = await import('./keystore.js'); for (const f of file.keys) { const k = await myKeys.get(f.fingerprint); if (k) await myKeys.put({ ...k, filed: at }) } } catch { /* then Keys says only that a file was saved */ }          // which keys that file held: on each key's own entry, never as fingerprints in other storage
         saveAs(new TextEncoder().encode(text), `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${file.made.slice(0, 10)}.txt`, 'text/plain')          // no secret and no fingerprint in the name (security)
         status(place, 'Saved. Whoever has this file is you: keep it to yourself.', 'ok'); if (keys.some(k => k.before)) place.append(' ', 'Your key from before is not in it: it stays in this browser only.')          // #843 B: never in a file (security)
         return true

@@ -69,6 +69,7 @@
  "This is one of our pictures. It opens a file that somebody sent you.": "Esta é uma das nossas imagens. Abre um ficheiro que alguém te enviou.",
  "This is the picture of a public key. With it you can encrypt something for its owner.": "Esta é a imagem de uma chave pública. Com ela podes encriptar alguma coisa para quem é dono dela.",
  "This is too long for a picture. Make it shorter, or": "Isto é comprido demais para uma imagem. Encurta-o, ou",
+ "This is your own key. What you send now opens only where your key is: in this browser, or in your persona brought back from its file.": "Esta é a tua própria chave. O que enviares agora só abre onde a tua chave está: neste navegador, ou na tua persona trazida de volta do ficheiro dela.",
  "This link is damaged or incomplete. Ask the person for the picture with their public key.": "Este link está estragado ou incompleto. Pede à pessoa a imagem com a chave pública.",
  "This link is too long for a QR code that a phone can read. Send it as a link.": "Este link é comprido demais para um código QR que um telemóvel leia. Envia-o como link.",
  "This message is for you. It opens on its own page. Going there": "Esta mensagem é para ti. Abre numa página própria. A ir para lá",
