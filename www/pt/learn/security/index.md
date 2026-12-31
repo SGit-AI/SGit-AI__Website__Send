@@ -89,7 +89,7 @@ A ferramenta só fica a saber se o filme foi recebido, e se foi enviado ou não.
 
 ## Dois segredos que não se podem confundir
 
-A **chave de acesso** diz quem pode enviar. Vai num cabeçalho do pedido para o servidor que escolheste e para mais lado nenhum: nunca num endereço, nunca num registo. Pode viajar como [uma imagem](/keys/access-card/) (em inglês), encriptada. Quem tiver a imagem e as palavras pode enviar com a chave, e a data em que a imagem acaba não acaba com a chave. Uma página só aceita uma chave de uma imagem para o servidor que já usas, e só depois de dizeres que sim. A **chave que desencripta** diz quem pode ler. Vai no link, a seguir ao `#` ou por outro lado, e nunca chega a nenhum servidor. São valores sem relação entre si. Confundi-los não dá nenhum erro, e é por isso que é a primeira coisa em [Começo rápido](https://api.send.sgit.ai/start/).
+A **chave de acesso** diz quem pode enviar. Vai num cabeçalho do pedido para o servidor que escolheste e para mais lado nenhum: nunca num endereço, nunca num registo. Pode viajar como [uma imagem](/keys/access-card/) (em inglês), encriptada para uma pessoa, ou como duas imagens que vão por dois caminhos. Quem a conseguir abrir pode enviar com a chave, e a data em que a imagem acaba não acaba com a chave. Uma página só aceita uma chave de uma imagem para o servidor que já usas, e só depois de dizeres que sim. A **chave que desencripta** diz quem pode ler. Vai no link, a seguir ao `#` ou por outro lado, e nunca chega a nenhum servidor. São valores sem relação entre si. Confundi-los não dá nenhum erro, e é por isso que é a primeira coisa em [Começo rápido](https://api.send.sgit.ai/start/).
 
 ## Palavras secretas, e a chave de uma pessoa
 

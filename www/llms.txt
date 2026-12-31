@@ -73,7 +73,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [MSPs](/for/msps/index.md): Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.
 - [Back from Google](/google/index.md): Where the Google sign-in window comes back to. It hands the answer to the page of Send that asked, and closes.
 - [Keys](/keys/index.md): Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
-- [Give somebody an access key as a picture](/keys/access-card/index.md): Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
+- [Give somebody an access key as a picture](/keys/access-card/index.md): Put an access key in a picture, encrypted for one person, or in two pictures that go by two ways. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 - [How it works: your file is encrypted in your browser](/learn/index.md): What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 - [How Ask Send works](/learn/ask-send/index.md): Ask Send answers questions about Send beside the page. What it reads, what a language model gets, how the sign-in at OpenRouter works, and what is kept.
 - [From send.sgraph.ai to here](/learn/from-sgraph/index.md): What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
