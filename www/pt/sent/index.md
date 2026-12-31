@@ -10,6 +10,8 @@
 
 Os ficheiros que enviaste deste navegador. A lista fica aqui. Não está em mais nenhum aparelho, e nós não a vemos.
 
+Esta lista mostra os ficheiros que enviaste pelo servidor do Send ou pelo Google Drive. Não inclui os ficheiros que enviaste com a opção «Numa imagem» nem as mensagens que enviaste aos teus contactos.
+
 Ver se ainda funcionam Assim o nosso servidor vê que um só navegador pergunta por todos estes ficheiros. Nunca recebe uma chave.
 
 A ver neste navegador…
