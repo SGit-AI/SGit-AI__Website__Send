@@ -254,16 +254,26 @@ async function write(account) {
     const drawTo = () => { const a = chosen(); toWhom.value = a?.id ?? ''; goesTo.textContent = a ? inside(a.name) : who; const s = R.now(); hint.textContent = !a ? 'The place, the time and the phone in a photo do not go along.' : `${!s ? '' : a.id === s.id ? 'Chosen for you: this agent makes this part. ' : `This part is made by ${inside(s.name)}. `}Only ${inside(a.name)} can open it.`; text.placeholder = !a ? 'Write, or paste a picture' : s ? 'What is good, and what is not?' : 'Write'; for (const b of [add, paste]) if (b) b.hidden = !!a; drawBand() }
     /** The band of a review (#1045): which step, Back, "Good as it is", Next step. What is begun at one step is kept there, and is there again when one comes back. */
     const band = h('section', { class: 'fb-review', id: 'fb-review', 'aria-label': 'Review', hidden: true })
-    const walk = id => { R.to(id); atStep(); const s = R.now(); if (s && R.pathOf(s) !== on) { if (drawer) window.parent.location.assign(s.page); else window.open(s.page, '_blank', 'noopener') } else band.querySelector('h3')?.focus() }          // steps on one page do not load it again: what one has begun there stays
+    let led = null          // where the tab of the review is, and what the band says of it: { step, path, words }
+    /** Steps on one page do not load it again: what one has begun there stays. In a window of its own Messages leads the tab of the review (step-tab.mjs); on a phone that would go unseen, so a tab opens. */
+    const walk = async id => {
+        R.to(id); atStep(); const s = R.now(), title = () => band.querySelector('h3')?.focus(); if (!s) return; const path = R.pathOf(s); if (drawer) return path === on ? title() : window.parent.location.assign(s.page)
+        const T = await import('./step-tab.mjs'), wide = matchMedia('(hover: hover) and (pointer: fine)').matches, how = wide ? await T.lead(s) : null; if (R.now()?.step !== s.step) return          // pressed again meanwhile
+        const say = words => { led = { step: s.step, path, words }; drawBand(); title() }
+        if (how === 'goes') return say(`Step ${s.n} is open in the tab of this review.`)
+        if (!how && path === (led && !wide ? led.path : on) && (!led || !wide)) return title()          // no tab answers, and the page beside this window, or the tab opened last on a phone, is the one
+        T.expect(path); window.open(s.page, '_blank', 'noopener'); say(how === 'begun' ? 'You had begun something on the page before, so it stays open.' : '')
+    }
     function atStep() {
         const s = R.now(), was = mem.has.step ?? '', is = s?.step ?? ''; if (was !== is) { const begun = { ...mem.has.begun, [was]: text.value }; if (!begun[was].trim()) delete begun[was]; text.value = begun[is] ?? ''; delete begun[is]; mem.has.begun = begun; mem.has.step = is; if (R.stepOf(was)) R.begin(was, !!begun[was]); if (s && agentOf(s.id)) mem.has.dest = s.id; draft() }
         drawTo(); drawWay()
     }
     function drawBand() {
-        const s = R.now(); band.hidden = !s; if (!s) return band.replaceChildren()
+        const s = R.now(); band.hidden = !s; if (!s) { led = null; return band.replaceChildren() }
         const fine = R.how(s.step) === 'fine', back = R.beside(s, -1), next = R.beside(s, 1), a = chosen()
         band.replaceChildren(h('p', { class: 'muted' }, h('span', {}, `Review: ${s.workflow}. Step ${s.n} of ${s.of}`), button('\u2715', () => { R.end(); atStep(); text.focus() }, 'fb-link', { 'aria-label': 'End the review' })), h('h3', { tabindex: '-1' }, s.title),
-            R.pathOf(s) === on ? '' : h('p', {}, 'This step is on another page. ', button('Go to it', () => walk(s.step), 'fb-link', { id: 'fb-step-go' })),
+            led?.step === s.step && led.words ? h('p', { class: 'muted', id: 'fb-step-tab', role: 'status' }, led.words) : '',
+            R.pathOf(s) === (led?.path ?? on) ? '' : h('p', {}, 'This step is on another page. ', button('Go to it', () => walk(s.step), 'fb-link', { id: 'fb-step-go' })),
             h('p', { class: 'row-actions' }, h('button', { type: 'button', class: 'btn secondary', id: 'fb-step-back', disabled: !back, 'aria-label': 'Back', onclick: () => walk(back.step) }, h('span', { class: 'fb-wide' }, 'Back'), h('span', { class: 'fb-sign' }, '\u2190')), button('Good as it is', () => { R.say(s.step, fine ? null : 'fine'); drawBand(); document.getElementById('fb-step-fine').focus() }, 'secondary', { id: 'fb-step-fine', 'aria-pressed': String(fine) }), next ? button('Next step', () => walk(next.step), 'secondary', { id: 'fb-step-next' }) : button('Finish', () => { R.end(); atStep(); drawer ? window.parent.location.assign('/admin/review/') : text.focus() }, 'secondary', { id: 'fb-step-next' })),
             a ? '' : h('p', { class: 'muted', id: 'fb-step-who' }, `Read by ${nameFor(who)}, who tells ${inside(s.name)}.`))
     }

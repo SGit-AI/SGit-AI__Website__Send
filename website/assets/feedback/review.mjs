@@ -5,6 +5,7 @@ import { STEPS } from './review-steps.js'
 export const KEY = 'send.sgit.ai.review', HOUR = 3_600_000
 const read = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); return r && typeof r === 'object' && !Array.isArray(r) ? r : {} } catch { return {} } }, write = r => { try { localStorage.setItem(KEY, JSON.stringify(r)) } catch { /* the band goes, and the words stay */ } }
 export const stepOf = id => typeof id === 'string' && Object.hasOwn(STEPS, id) ? { ...STEPS[id], step: id } : null
+export const all = flow => Object.keys(STEPS).filter(id => id.startsWith(flow + '/')).map(stepOf)
 export const pathOf = s => s.page.split(/[?#]/)[0]
 /** The step that is on now, or null. */
 export const now = () => { const { step, at } = read(), s = stepOf(step); return s && at <= Date.now() + 60_000 && at > Date.now() - HOUR ? s : null }
