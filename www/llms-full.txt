@@ -3035,10 +3035,10 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-bf2bc23227fa82f3a25d63cfbe791a7f1f384e6c
+1562d744ee9b0c680f5fa5652bcdd7bf3c6dd30f
 227829fa44413a40baf9929968d2463064fdb2bf
 f265c4016933457bd8bb570a0339884121a6a4ec
-93087a0118267dab10f6ea0f0f3091369b83a571
+a15e6179eea550899381f325a464e1cf86447a76
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -10435,7 +10435,7 @@ Your picture and this message. The page writes both for you.
 ### In the chat
 
 Please send me the password, so that only I can open it.
-Save this picture: it is my public key. Then choose it on this page:
+Save this picture of my public key. On this page, choose it under “The picture with their public key”.
 [https://send.sgit.ai/use-cases/for-one-person/](/use-cases/for-one-person/)
 
 I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
