@@ -111,5 +111,9 @@ polls the live site for the version. Code Apache-2.0 (see [LICENSE](LICENSE)); c
 
 ## Before a release
 
-1. `python3 tools/versions.py --keep-live`: the folder of the build that is live now (www/r/<id>/) stays in the next one, so that a page that is still open finds its own code. The build stops if a kept folder is missing.
+1. Nothing to do for the pages that are open: the deploy puts the builds that were live in the last day beside the new one, by itself (`tools/open_tabs.py`), and publishes nothing when the live one is missing. `python3 tools/versions.py --keep-live` keeps some in the repository too.
+   - **A build with a weakness:** write its id into the list in `tools/dropped.json`, for example `["0123456789"]`, **and deploy at once**. Before that deploy it stays where it is.
+   - **The live site is broken, or you go back by force:** when the live site does not answer, or shows no build, the deploy goes on. When it stops because the live build is missing, start deploy-pages by hand on dev with `without_live`.
+   - **To go back to an older version:** revert on dev, with a new version number. A tag of a version after that is still in the history, so its tabs keep their code.
+   - **A rehearsal that publishes nothing:** start deploy-pages by hand on any other branch.
 2. Look at the CI run of the commit for the warning "api.send.sgit.ai did not answer". The copy of the API is then compared only with the API's repository. Before releasing, compare it with the live site by hand: `curl -s https://send.sgit.ai/api/v0.1.3/manifest.json | cmp - <(curl -s https://api.send.sgit.ai/v0.1.3/manifest.json)` (after the release, or against www/api/v0.1.3/manifest.json before it).

@@ -53,6 +53,6 @@ test('the workflows: only the deploy asks, only the tests in the browser can be 
     assert.doesNotMatch(read('tools/green.py'), /headers=\{[^}]*Authorization/, 'the token does not go along to another host')
 })
 test('a second try of the deploy publishes what it uploaded itself: both steps name it by the number of the try (run 52828697466)', () => {
-    const name = 'github-pages-${{ github.run_attempt }}', after = uses => deploy.split(`uses: actions/${uses}@`)[1]?.split(/\n      - |\n  [a-z-]+:\n/)[0] ?? ''
+    const name = 'github-pages-${{ github.run_attempt }}', publishes = deploy.split('\n  deploy:\n')[1], after = uses => publishes.split(`uses: actions/${uses}@`)[1]?.split(/\n      - |\n  [a-z-]+:\n/)[0] ?? ''
     assert.ok(after('upload-pages-artifact').includes(`\n          name: ${name}`)); assert.ok(after('deploy-pages').includes(`\n          artifact_name: ${name}`))
 })
