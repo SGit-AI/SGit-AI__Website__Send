@@ -93,7 +93,7 @@ Yes. It can encrypt, and it cannot open. But somebody who can change your messag
 What if they cannot see a picture?
 Under your picture is the same key as text. They paste it on the page in place of the picture.
 Where do I open the answer?
-On our page send.sgit.ai/open/, in the browser where you made your key: drop the picture there, or choose it. In another browser, bring your key back from the backup first.
+Use the browser where you made your key. Follow the link below and drop the reply picture there or choose it. In another browser, restore your key from the backup first. [Open the reply picture](/open/)
 
 ## What next?
 

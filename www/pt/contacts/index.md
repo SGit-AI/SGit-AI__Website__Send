@@ -24,6 +24,8 @@ Essa pessoa também precisa da tua: [dá-lhe a tua chave](/pt/keys/). Não tens 
 
 ## Os teus contactos
 
+[Juntar alguém](#add)
+
 ## Juntar uma equipa a partir de um ficheiro
 
 Alguém da equipa guarda os seus contactos com "Guardar todos os contactos num ficheiro", mais abaixo, e dá-te o ficheiro. Vês quem lá está, e escolhes quem queres juntar. Todos contam como ainda por comparar, porque um ficheiro não prova de quem é uma chave.

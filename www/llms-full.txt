@@ -74,6 +74,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Keys](/keys/index.md): Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
 - [Give somebody an access key as a picture](/keys/access-card/index.md): Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 - [How it works: your file is encrypted in your browser](/learn/index.md): What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
+- [How Ask Send works](/learn/ask-send/index.md): Ask Send answers questions about Send beside the page. What it reads, what a language model gets, how the sign-in at OpenRouter works, and what is kept.
 - [From send.sgraph.ai to here](/learn/from-sgraph/index.md): What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
 - [Why Google Drive?](/learn/google-drive/index.md): What is good about keeping what you send in your own Google Drive, what Google can see of it, and what you can do to protect your Google account.
 - [The letters are the message](/learn/letters/index.md): How a card carries an encrypted message in the small squares of its letters, in 17 pictures, with a real card to open at the end.
@@ -767,7 +768,7 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 ## The number at the top
 
-It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, take something off it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
+It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
 
 When you pay, you do it on a page of Stripe, and Stripe brings you back to a page of ours with the number of that payment in the address. Our page takes it out of the address at once, adds £5.00, and keeps 16 letters and digits made from it (part of its SHA-256), of the newest 50 payments, so that none is added twice. That page counts nothing and sends nothing. We do not check the payment there: Stripe tells us of it in its own way, and not what you use here.
 
@@ -796,6 +797,8 @@ The ready answers and the search of Ask Send run in your browser. What you ask t
 - **Who gets it:** OpenRouter, and the provider that stands above the box. We do not get it. A check in your browser stops what looks like a key or a password, but it cannot know every one: so do not type any.
 
 - **How long they keep it:** each question asks OpenRouter to use only a route of that provider that keeps neither the question nor the answer once it is answered. Some of OpenRouter's routes may keep them to look for abuse, and an account there allows those by default. So before the first question the panel looks at the public list of OpenRouter: if that provider has such a route for the model, or none that keeps nothing, your question is not sent. OpenRouter says that it does not keep them either, unless you switched that on in your account. It keeps metadata, such as the number of tokens and the time it took, and does not say for how long; and it samples a small number of questions to sort them by subject, stored without your account. The exception, for both: what looks like sexual abuse of children can be kept, reviewed by people and reported, as the law asks. This is by OpenRouter's own pages on [data collection](https://openrouter.ai/docs/guides/privacy/data-collection) and [zero data retention](https://openrouter.ai/docs/guides/features/zdr), read on 30 December 2026.
+
+- **Your chats** are kept in this browser, at the address ask.send.sgit.ai, and nowhere else: what you asked, the answers, the pages that were read, the model, what it cost, and when. At most 50 chats; the oldest go first. Whoever uses this browser can read them. In the settings of Ask Send you can delete one or all, or switch keeping off: then they go when you close the tab. A question that looked like a key or a password is not kept.
 
 - **Your key for OpenRouter** waits in that one tab of your browser, at that address. It goes when you sign out or close the tab. A key without a limit or without an end is not used.
 
@@ -3025,7 +3028,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-c264c17367cc7092a5366d06480130058355b8d5
+1d4c746fb2ba753bb51ed7978ba3b265f9c06a83
 227829fa44413a40baf9929968d2463064fdb2bf
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -3919,6 +3922,8 @@ Their public key, as text
 They need yours too: [give them your key](/keys/). Nobody to try it with? There are [agents that you can add now](#ready).
 
 ## Your contacts
+
+[Add somebody](#add)
 
 ## Add a team from a file
 
@@ -6347,6 +6352,72 @@ The pages are this site's. The code that encrypts and decrypts is [api.send.sgit
 
 ==============================================================================
 
+# How Ask Send works
+
+> Ask Send answers questions about Send beside the page. What it reads, what a language model gets, how the sign-in at OpenRouter works, and what is kept.
+
+*Source: <https://send.sgit.ai/learn/ask-send/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# How Ask Send works
+
+Ask Send stands beside the page, next to Messages. You ask about Send, and it answers from the pages of this site. It is a trial, and not everybody has it yet.
+
+## Three ways to get an answer
+
+- **Ready answers and search.** They run in your browser. No language model, no account, and nothing goes out
+- **A language model at OpenRouter.** You sign in with your own account there and pay with your own credit. It understands questions in your own words
+- **The model of your own browser.** Chrome has one, on some computers. It is free, and nothing that you ask leaves the computer. It is small, so its answers are simpler
+
+## The commands
+
+Type / in the box, and a list opens: each command, and what it does. /model opens Ask Send with a language model.
+
+## How a model finds an answer
+
+1. You ask a question
+2. The model searches the pages of Send, and reads the ones that fit. You see each step, and can open it
+3. It writes an answer from what it read, and names the page
+4. Under the answer is a button for each page that it read
+
+It can also open a page for you, or mark a place on the page, when you ask for it. It can do nothing else: it cannot send, delete, sign or change anything, and it sees no file, no key and nothing that you type on the page.
+
+A model can be wrong. The page that it names is right.
+
+## The sign-in at OpenRouter
+
+You never give us a password or a key. This is what happens:
+
+1. You press the button, and a window of OpenRouter opens. You sign in there
+2. There you choose how much this key may spend, and when it ends. We suggest one dollar and one day
+3. OpenRouter sends a code back to your browser, which works once
+4. Your browser changes the code for a key. Only the tab that asked can do it, because it also needs a secret that never left that tab
+5. The key waits in that tab. It goes when you close the tab or sign out
+
+No server of ours is part of it. The method is called OAuth with PKCE, and [OpenRouter explains it for developers](https://openrouter.ai/docs/guides/overview/auth/oauth).
+
+## Who gets your question
+
+With OpenRouter, your question goes to OpenRouter and to the company that runs the model you chose, for example Mistral or Amazon. With it go your last few questions, and the text of our own pages that were read. The line above the box says who gets it, and "What goes out" in the settings shows it word for word.
+
+A check in your browser stops what looks like a key or a password. It cannot know every one, so do not type any.
+
+## What it costs
+
+OpenRouter takes the price from your credit there. When we tried it on 31 December 2026, a usual question cost less than half a cent with the smaller models, and one to two cents with the largest. Under each answer you see what it cost and how many tokens it took. A token is a piece of a word: models count what they read and write in tokens. The settings show the sum for the chat, and what is left on your key.
+
+## Your chats
+
+Your chats are kept in this browser, and nowhere else, so that you can go back to them. Whoever uses this browser can read them. In the settings you can delete them, or switch keeping off.
+
+## The code
+
+It is open: [the panel with a model](https://github.com/SGit-AI/SGit-AI__Website__Send__Ask), at its own address, ask.send.sgit.ai.
+
+
+==============================================================================
+
 # From send.sgraph.ai to here
 
 > What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
@@ -8232,6 +8303,8 @@ A secret is encrypted in the same way, and the encrypted bytes are in the pictur
 # What you sent
 
 The files that you sent from this browser. The list stays here. It is on no other device, and we cannot see it.
+
+This list shows files sent through the Send server or Google Drive. It leaves out files sent with “In a picture” and messages to contacts.
 
 Check if they still work Then our server sees that one browser asks about all of these files. It never gets a key.
 
@@ -10348,7 +10421,7 @@ Yes. It can encrypt, and it cannot open. But somebody who can change your messag
 What if they cannot see a picture?
 Under your picture is the same key as text. They paste it on the page in place of the picture.
 Where do I open the answer?
-On our page send.sgit.ai/open/, in the browser where you made your key: drop the picture there, or choose it. In another browser, bring your key back from the backup first.
+Use the browser where you made your key. Follow the link below and drop the reply picture there or choose it. In another browser, restore your key from the backup first. [Open the reply picture](/open/)
 
 ## What next?
 

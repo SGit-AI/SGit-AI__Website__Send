@@ -116,7 +116,7 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
             out.frame = await refused(() => add('iframe', { src: url('<b>x</b>', 'text/html') })); out.style = await refused(() => add('link', { rel: 'stylesheet', href: url('p{}', 'text/css') })); out.module = await import(url('window.ran = 1', 'text/javascript')).then(() => 'taken', () => 'refused'); return out
         }), { frame: true, style: true, module: 'refused' })
     })
-    const ADMIN = ['admin', ...['decisions', 'status', 'agents', 'numbers', 'links', 'requests', 'timeline'].map(x => 'admin/' + x)]          // the pages of Admin that hold the drawer and may talk to few (#228)
+    const ADMIN = ['admin', ...['decisions', 'status', 'agents', 'numbers', 'links', 'requests', 'timeline', 'review', 'issues', 'activity'].map(x => 'admin/' + x)]          // the pages of Admin that hold the drawer and may talk to few (#228)
     const BOXES = ['send-a-film', 'send-pictures', 'send-something-to-read', 'file-for-one-person', 'security-report', 'several-files', 'send-a-quote'].map(x => 'use-cases/' + x)          // the use cases with the box of /send/ in them: by name, so that a new one is looked at
     test('the pop-up of the designs (issue 339): the home page can show its own designs and no other page, and a page for files, secrets or keys shows none', async () => {
         const v = await visitor(), { page } = v, frames = p => page.evaluate(async p => { window.violations = []; const f = document.createElement('iframe'); f.src = p; document.body.append(f); await new Promise(ok => { f.onload = ok; setTimeout(ok, 3000) }); await new Promise(ok => setTimeout(ok, 100)); return window.violations.length ? 'refused' : 'shown' }, p)

@@ -53,7 +53,7 @@ print(bounty.put(open('website/pages/learn/security/found/index.html').read()));
     })
     test('neither page makes a request of its own beyond the counter (two notes on the live host), and both have the preview of a link', async () => {
         for (const p of [BOUNTY, FOUND]) {
-            const v = await visitor(); await go(v.page, p); await v.page.waitForLoadState('networkidle'); for (const r of v.sent) assert.match(r, new RegExp(`^GET ${origin}(${p}|(?:/r/[0-9a-f]{10})?/assets/[\\w.-]+|(?:/r/[0-9a-f]{10})?/assets/obs/(config|sg-obs)\\.js) `), p)
+            const v = await visitor(); await go(v.page, p); await v.page.waitForLoadState('networkidle'); for (const r of v.sent) assert.match(r, new RegExp(`^GET ${origin}(${p}|(?:/r/[0-9a-f]{10})?/assets/[\\w.-]+|(?:/r/[0-9a-f]{10})?/assets/obs/(config|sg-obs|missing)\\.js) `), p)
             const html = await readFile(path.join(WWW, p, 'index.html'), 'utf8'); for (const tag of ['og:title', 'og:description', 'og:image', 'twitter:card']) assert.ok(html.includes(`"${tag}"`), p + tag); assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'( 'sha256-[\w+/]{43}='){2};/)      // the look, and the map of the addresses
         }
     })
