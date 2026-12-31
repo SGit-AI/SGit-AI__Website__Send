@@ -43,7 +43,7 @@ describe('the file of a persona (605 piece F)', () => {
     })
     test('another browser takes it in as a new persona: the same key, the same card and the same number to compare', async () => {
         two = await visitor(); const { page } = two; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT })
-        await bring(page, saved.file.body); await says(page, '#progress', new RegExp(`${saved.me.name} is here, from its file: 1 key, 1 contact, 1 file sent\. Delete the file now that the move is done\.`)); await page.reload(); await page.waitForSelector('#mine', { timeout: WAIT })
+        await bring(page, saved.file.body); await says(page, '#progress', new RegExp(`${saved.me.name} is here, from its file: 1 key, 1 contact, 1 file sent\. If the file was only for this move, delete it now\. If it is your backup, keep it safe\.`)); await page.reload(); await page.waitForSelector('#mine', { timeout: WAIT })
         const back = await page.evaluate(async () => { const { myKeys, contacts } = await import('/assets/app/keystore.js'); await (await import('/assets/app/api.js')).loadApi(); const [k] = await myKeys.list(); return { fingerprint: k.fingerprint, card: k.card, contacts: (await contacts.list()).map(c => c.name), out: await crypto.subtle.exportKey('pkcs8', k.privateKey).then(() => 'out', () => 'kept in') } })
         assert.deepEqual(back, { fingerprint: saved.me.fingerprint, card: saved.me.card, contacts: ['Jo Made-Up'], out: 'out' })
         const ring = await page.evaluate(() => { const A = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); return JSON.parse(localStorage.getItem(`send.sgit.ai.acct.${A[0].id}/send.sgit.ai.keyring.v1`)).entries.map(e => e.label) })

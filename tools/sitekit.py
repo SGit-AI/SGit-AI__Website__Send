@@ -911,7 +911,7 @@ class Site:
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
         (out / 'ask').mkdir(exist_ok=True); (out / 'ask/panel.htm').write_text(versions.rewrite(self.ask_frame(), rid), encoding='utf-8')          # the panel of Ask Send (Issues__Send #951)
-        self.ask_texts(out)
+        self.ask_texts(out); self.ask_versions(out)
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
         (out / 'version.js').write_text(f'export default {json.dumps(self.version["version"])}\n', encoding='utf-8')          # the same as code: the policy of our main pages lets them load that from here, and not read version.json (obs/missing.js)
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
@@ -932,6 +932,11 @@ class Site:
                 if not f.exists(): raise SystemExit(f'Ask Send can read {url}, and {f.relative_to(out)} is not there')
                 to = out / 'ask/text' / lang_ / f"{url.strip('/').replace('/', '-') or 'home'}.mjs"; to.exists() and sys.exit(f'Ask Send: two pages would have the text {to.relative_to(out)}'); to.parent.mkdir(parents=True, exist_ok=True)
                 to.write_text(f'/* Made by the build from {f.relative_to(out).as_posix()}. */\nexport default {json.dumps(f.read_text(encoding="utf-8"), ensure_ascii=False)}\n', encoding='utf-8')
+
+    def ask_versions(self, out):
+        """/ask/text/versions.mjs: the newest thirty of our versions, for a model that is asked what changed (Issues__Send #1051). Only what /versions/ shows to everybody."""
+        data = json.loads((self.root / 'website/data/versions.json').read_text(encoding='utf-8'))['versions'][:30]
+        (out / 'ask/text/versions.mjs').write_text('/* Made by the build from website/data/versions.json. */\nexport default ' + json.dumps([{k: v.get(k, '') for k in ('version', 'date', 'title', 'notes')} for v in data], ensure_ascii=False) + '\n', encoding='utf-8')
 
     def other_twins(self, out, made):
         """Issues__Send #951: each page in another language has its own text copy beside it (/pt/tools/index.md), read from its own translated page, and that page

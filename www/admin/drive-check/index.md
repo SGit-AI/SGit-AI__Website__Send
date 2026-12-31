@@ -2,7 +2,7 @@
 
 > A check for Issues__Send 605: sign in with Google and see the files that Send made in your Drive, also those made on another device.
 
-*Source: <https://send.sgit.ai/admin/drive-check/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/drive-check/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -15,5 +15,7 @@ It asks for the same one permission as sending through Drive: only files that we
 Sign in with Google
 
 When this page shows the files, [the page of a persona in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
+
+The page for everybody, with a look inside and the hidden folder: [What is in your Google Drive](/drive/)
 
 [Back to Admin](/admin/)

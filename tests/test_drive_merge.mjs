@@ -41,6 +41,7 @@ describe('two devices, one persona (605 piece E)', () => {
     test('keys are never merged: other keys stop it, with a sentence', () => {
         assert.throws(() => merge(file(), file({ keys: [key('sha256:bbbb')] })), e => e.code === 'EKEYS' && /choose which one to keep/.test(e.message))
         assert.throws(() => merge(file(), file({ keys: [key('sha256:aaaa'), key('sha256:bbbb')] })), e => e.code === 'EKEYS')
+        assert.deepEqual(merge(file(), file({ keys: [] })).keys, file().keys, 'a file with no key at all is no other persona: ours go into it (#848)'); assert.throws(() => merge(file({ keys: [] }), file()), e => e.code === 'EKEYS', 'and keys never come out of one by themselves')
     })
     test('the same contact on both: this browser\'s copy, but a comparison made on the other device is kept', () => {
         const m = merge(file({ contacts: [person('sha256:1', 'Jo here')] }), file({ contacts: [person('sha256:1', 'Jo there', { compared: T, comparedCard: 'made-up-card' })] }))

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/sent/used/> · send.sgit.ai v0.2.75*
+*<https://send.sgit.ai/pt/sent/used/> · send.sgit.ai v0.2.76*
 
 # O que usaste, e o que resta, send.sgit.ai
 
@@ -24,6 +24,8 @@ Da lista neste navegador. Aqui não perguntamos ao nosso servidor, por isso um f
 ## O teu Google Drive
 
 Da Google, diretamente para este navegador. A Google não nos diz quantas vezes um ficheiro foi aberto.
+
+[O que está no teu Google Drive](/pt/drive/)
 
 ## O número no topo
 

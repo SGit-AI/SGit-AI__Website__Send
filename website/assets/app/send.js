@@ -761,7 +761,9 @@ async function arrive() {
     if (at.kind !== 'recipient') return
     const to = await who.choose(at.to)
     if (to && testAgent(to.fingerprint)) { $('input[name=what][value=secret]').checked = true; draw() }          // what works with no access key
-    tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : to ? 'You came here with somebody\'s key. What you send now can be opened only by them.' : 'This link is damaged or incomplete. Ask the person for the picture with their public key.')
+    const mine = to && !testAgent(to.fingerprint) && !!await myKeys.get(to.fingerprint).catch(() => null)          // one's own key, known by the keys this browser holds, never by a name (#1031, problem 4)
+    if (mine) { const small = document.querySelector('input[name=who][value=person] + span small'); if (small) small.textContent = 'only where your key is: this browser, or your persona from its file' }
+    tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : mine ? 'This is your own key. What you send now opens only where your key is: in this browser, or in your persona brought back from its file.' : to ? 'You came here with somebody\'s key. What you send now can be opened only by them.' : 'This link is damaged or incomplete. Ask the person for the picture with their public key.')
 }
 addEventListener('hashchange', arrive)
 /** The access key can come while this page is open: in another tab, or in Settings and back again. */

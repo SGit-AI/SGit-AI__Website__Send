@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -57,7 +57,7 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 |---|---|
 | We | Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself |
 | Google | The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time |
-| Send, in your browser | One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
+| Send, in your browser | One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made, and what you remove yourself on [What is in your Google Drive](/drive/). That page can ask for one more permission, when you press for it: the hidden folder that Google keeps for our apps. It is for that page alone, and is forgotten when it closes. Send asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
 | Anyone with the link, or with the address in the picture | The encrypted file. Only the key opens it |
 
 What is good about Google Drive for this, and how to protect your Google account: [Why Google Drive?](/learn/google-drive/)

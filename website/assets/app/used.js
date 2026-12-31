@@ -42,7 +42,7 @@ async function look(press) {
         const d = ofDrive(list, files()), r = ofRoom(quota)
         $('used-drive').replaceChildren(h('dl', {},
             line(many(d.made, 'One file that Send made', x => `${x} files that Send made`), room(d.room), 'Also files that another persona or another device sent.'),
-            d.personas ? line('Personas of Send', String(d.personas)) : '', d.others ? line(many(d.others, 'One file of another site of ours', x => `${x} files of other sites of ours`), room(d.othersRoom), 'They share this sign-in. Send does not touch them.') : '',
+            d.personas ? line('Personas of Send', String(d.personas)) : '', d.others ? line(many(d.others, 'One file of another site of ours', x => `${x} files of other sites of ours`), room(d.othersRoom), 'They share this sign-in.') : '',
             r?.bin ? line('In the bin of your Drive', room(r.bin), 'It takes room until you empty the bin.') : '', line('Room left in your Google account', !r ? 'We do not know' : r.left === null ? 'No limit' : room(r.left), !r ? 'Google did not say.' : r.left === null ? 'Google names none.' : `Of ${room(r.limit)}, for all that you keep at Google. With a work or school account it can be the room of all of you.`)),
             r?.limit ? h('meter', { class: 'used-room', min: '0', max: '1', value: String(Math.min(1, r.used / r.limit)), 'aria-label': 'How full your Google account is' }) : '')
         status(says, '')

@@ -113,6 +113,18 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         }
     })
 
+    test('the line about the backup after a swap says "later, as a file" only for a key that the file of the persona really holds, both halves; for a key from before, which no file holds, it says that now is the only moment', async () => {
+        const after = async page => { await go(page, '/send/'); await page.click('#swap-keys'); await page.waitForSelector('#swap-picture img', { timeout: WAIT }); await page.waitForSelector('#swap-save-backup', { timeout: WAIT }); return page.innerText('#swap-backup') }
+        const inFile = page => page.evaluate(async () => {          // the file as "Take it with you" writes it: what identity-file.mjs write() takes
+            const send = await (await import('/assets/app/api.js')).loadApi(), F = await import('/assets/app/identity-file.mjs'), I = await import('/assets/app/identity-store.mjs'), a = (await import('/assets/app/accounts.mjs')).current(), keys = await I.keysIn(a.keys)
+            const file = await F.write({ send, account: a, keys, contacts: [], ring: { entries: [] } }); return { kept: keys.map(k => k.fingerprint), whole: file.keys.filter(k => k.encrypt.private && k.sign?.private && k.card).map(k => k.fingerprint) } })
+        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })          // its first key has no card yet: the swap gives it one, and the key that signs
+        assert.match(await after(page), /^Your key signs now too\. .* or save your whole persona as a file later/); const own = await inFile(page); assert.equal(own.kept.length, 1); assert.deepEqual(own.whole, own.kept, 'the file holds that key, with both halves and its card')
+        const w = await visitor(); await go(w.page, '/404.html'); await oldKey(w.page, 'Elsa'); await go(w.page, '/login/'); await w.page.waitForSelector('#welcome-back', { timeout: WAIT }); await w.page.click('#bring-in'); await w.page.waitForSelector('#mine', { timeout: WAIT })
+        const said = await after(w.page); assert.match(said, /now is the only moment to save it/); assert.doesNotMatch(said, /as a file later/); const old = await inFile(w.page); assert.equal(old.kept.length, 1); assert.deepEqual(old.whole, [], 'no file holds it')
+        assert.deepEqual([...v.faults, ...w.faults], [])
+    })
+
     test('welcome back: keys and contacts from before and no persona; the bar says Log in, a new one deletes nothing, and one press brings them in', async () => {
         const old = page => page.evaluate(() => new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys', 2); r.onupgradeneeded = () => { for (const s of ['mine', 'contacts']) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onerror = no
             r.onsuccess = () => { const t = r.result.transaction('contacts', 'readwrite'); t.objectStore('contacts').put({ fingerprint: 'sha256:00made0up0000000', name: 'A Made-Up Contact' }); t.oncomplete = () => { r.result.close(); ok() } } }))

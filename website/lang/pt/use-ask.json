@@ -3,6 +3,7 @@
  "A drawing: a person with a key asks for a password.": "Um desenho: uma pessoa com uma chave pede uma palavra-passe.",
  "A script of the agent opens it and uses the key, and never prints it.": "Um script do agente abre-a e usa a chave, e nunca a mostra.",
  "Ask a client for a password or an API key, securely, send.sgit.ai": "Pedir a um cliente uma palavra-passe ou uma chave de API, em segurança, send.sgit.ai",
+ "Ask for a password. Send your public key. Get an encrypted reply": "Pedir uma palavra-passe. Envia a tua chave pública. Recebe a resposta encriptada",
  "Can I use the same picture again?": "Posso usar a mesma imagem outra vez?",
  "Do I need their password at all?": "Preciso mesmo da palavra-passe dessa pessoa?",
  "Give an AI agent an API key without putting it in the chat": "Dar uma chave de API a um agente de IA sem a pôr no chat",

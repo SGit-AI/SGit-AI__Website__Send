@@ -36,7 +36,7 @@ async function mineFor(c, write) {
     const all = await mineWithCards().catch(() => []), ids = await Promise.all(all.map(k => cardId(k.card).catch(() => null)))
     if (c.mineCard) return { mine: all[ids.indexOf(c.mineCard)] }
     if (all.length > 1) return { several: all }
-    if (all[0] && write) { c.mineCard = ids[0]; await contacts.put({ ...c }).catch(() => {}) }          // c too: fileRecord puts it again after
+    if (all[0] && write) { c.mineCard = ids[0]; await contacts.update(c.fingerprint, () => ({ mineCard: ids[0] })).catch(() => {}) }          // c too, for the caller
     return { mine: all[0] }
 }
 /** Whom a signature is for: the contact, or an agent of ours that is no contact, by the card in the list that comes with the page (Issues__Send #963). ours: this is the card of that list, and only then may a card of mine go along. */
@@ -48,7 +48,7 @@ async function partner(fingerprint) {
 async function mineOf(c, send, press) {
     if (!c?.card) return {}; if (!c.passing || c.mineCard) return mineFor(c, true)
     if (press) return { mine: await (await import('./swap.js')).mine(send).catch(() => null) }
-    return { mine: (await mineWithCards().catch(() => []))[0] }
+    const all = await mineWithCards().catch(() => []); return { mine: all.find(k => !k.until) ?? all[0] }          // a key that stays, as Keys shows it now: an answer to a key for one exchange would come after that key is gone (cl-1.send.persona)
 }
 const KEYLESS = 'This browser could not make a key for you, so none went with it, and they cannot answer you here.'
 /** Does somebody who writes to this key write to an agent of ours that can answer? For the box "Your key goes with it". */
@@ -76,7 +76,7 @@ export async function signerFor(send, fingerprint, along = () => false, press = 
     return {
         async wrap(text, template = '') {
             const now = await contacts.get(fingerprint), { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: enc(`${template}\n${text}`), purpose: 'secret', echo: now?.echo ? fromB64(now.echo) : null })
-            if (now) contacts.put({ ...now, expect: b64(ask) }).catch(() => {})          // the number that their next message gives back
+            if (now) contacts.update(fingerprint, () => ({ expect: b64(ask) })).catch(() => {})          // the number that their next message gives back
             return c.ours && along() && enc(text).length <= LONGEST ? { text: `${b64(bytes)}\n${mine.card}\n${template}\n${text}`, template: WITH_CARD } : { text: `${b64(bytes)}\n${template}\n${text}`, template: TEMPLATE }
         },
     }
@@ -93,7 +93,7 @@ export async function fileRecord(send, fingerprint, { stored, name, kind, along 
     const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
     const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: cutName(name, 255), kind: cutName(kind, 100), echo: c.echo ? fromB64(c.echo) : null })
     if (c.ours) along?.(mine.card)
-    const now = await contacts.get(fingerprint).catch(() => null); if (now) await contacts.put({ ...now, expect: b64(ask) }).catch(() => {})
+    await contacts.update(fingerprint, () => ({ expect: b64(ask) })).catch(() => {})
     return b64(bytes)
 }
 /** For /open/: a file whose key came with a record. stored: what was downloaded, before it was opened; name: the name inside it, after.
@@ -138,7 +138,7 @@ async function verify(send, bytes, content, purpose, as = null) {
     if (agent && !contact) return { state: 'ours', name: agent.name, odd: got.time > Date.now() + 2 * 86400e3, got }          // no contact, so no list of what was opened before
     const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
-    if (!as) await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
+    if (!as) await contacts.update(contact.fingerprint, now => ({ echo: b64(got.ask), seen: [...(now.seen ?? []), got.hash], last: Math.max(now.last ?? 0, got.time), together: together || !!now.together })).catch(() => {})          // with what another tab kept meanwhile
     const compared = !!contact.compared && contact.comparedCard === [...from.id].map(x => x.toString(16).padStart(2, '0')).join('')          // "compared" belongs to a card: only the card that was compared
     return { state: compared ? 'compared' : agent ? 'ours' : 'named', name: agent && !compared ? agent.name : contact.name, contact, together, repeat, odd, got }
 }

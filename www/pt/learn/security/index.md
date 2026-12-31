@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/security/> · send.sgit.ai v0.2.75*
+*<https://send.sgit.ai/pt/learn/security/> · send.sgit.ai v0.2.76*
 
 # Segurança, quem o pode abrir e o que o servidor vê, send.sgit.ai
 
@@ -63,7 +63,7 @@ NósNada: nem ficheiro, nem nome, nem chave, nem sessão. É o teu navegador que
 
 GoogleO ficheiro encriptado, o tamanho e a data, no teu Drive com um nome que não diz nada sobre ele. Também vê quem o vai buscar: o endereço de internet e a hora
 
-O Send, no teu navegadorUma só permissão, para ficheiros feitos com esta entrada no Google. Com ela, o Send não consegue ver o resto do teu Drive. Para o Google, o Send e alguns outros sites nossos são uma só aplicação: cada um consegue ver os ficheiros que os outros fizeram no teu Drive. O Send só muda e apaga os ficheiros que ele próprio fez. Pede ao Google o teu nome, o teu e-mail e a tua fotografia, só para tos mostrar nesta página. Nós nunca os recebemos, e a página esquece-os quando fecha
+O Send, no teu navegadorUma só permissão, para ficheiros feitos com esta entrada no Google. Com ela, o Send não consegue ver o resto do teu Drive. Para o Google, o Send e alguns outros sites nossos são uma só aplicação: cada um consegue ver os ficheiros que os outros fizeram no teu Drive. O Send só muda e apaga os ficheiros que ele próprio fez, e o que tu tiras em [O que está no teu Google Drive](/pt/drive/). Essa página pode pedir mais uma permissão, quando carregas no botão: a pasta escondida que o Google guarda para as nossas aplicações. Vale só para essa página, e é esquecida quando ela se fecha. O Send pede ao Google o teu nome, o teu e-mail e a tua fotografia, só para tos mostrar nesta página. Nós nunca os recebemos, e a página esquece-os quando fecha
 
 Quem tiver o link, ou o endereço que está na imagemO ficheiro encriptado. Só a chave o abre
 

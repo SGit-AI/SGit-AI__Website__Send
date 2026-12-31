@@ -19,5 +19,6 @@ function draw() {
 document.addEventListener('click', e => {
     const a = e.target.closest('a[data-step]'); if (!a || !talks || !STEP.test(a.dataset.step)) return
     write(KEY, { ...read(KEY), step: a.dataset.step, at: Date.now() }); write(LOOK, { ...read(LOOK), open: true })          // the panel stands open on the page of the step
+    if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) try { sessionStorage.setItem('send.sgit.ai.review-tab', String(Date.now())) } catch { /* the next step opens a new tab */ }          // this tab is the one of the review: feedback/step-tab.mjs
 })
 addEventListener('storage', draw); addEventListener('pageshow', draw); draw()

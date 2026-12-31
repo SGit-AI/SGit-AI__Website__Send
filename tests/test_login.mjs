@@ -173,6 +173,61 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}, 1366 x 768: a first 
     clean(v); await v.context.close()
 })
 
+test('a file saved before the first card was given out brings the same card back: the same number, and the key that signs, in another browser', async () => {
+    const v = await visitor(), w = await visitor(), number = page => page.evaluate(async () => { await (await import('/assets/app/api.js')).loadApi(); const all = await (await import('/assets/app/keystore.js')).myKeys.list(), kc = await import('/assets/secret/key-card.mjs'); return [all.length, all[0].fingerprint, (await kc.readCard(Uint8Array.from(atob(all[0].card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).compare] })
+    await go(v.page, '/login/'); await v.page.click('#start'); await v.page.waitForSelector('#take-file', { timeout: WAIT }); const file = await M.saved(v.page, () => v.page.click('#take-file'))          // at once: no card was shown yet
+    await go(v.page, '/keys/'); await v.page.waitForSelector('#save-card', { timeout: WAIT }); const given = await number(v.page)
+    await go(w.page, '/login/'); await w.page.click('#from-file summary'); await w.page.setInputFiles('#from-file-input', { name: file.name, mimeType: 'text/plain', buffer: file.body }); await w.page.waitForSelector('#mine', { timeout: WAIT }); await go(w.page, '/keys/'); await w.page.waitForSelector('#save-card', { timeout: WAIT })
+    assert.deepEqual(await number(w.page), given); assert.equal(given[0], 1); clean(v); clean(w); await v.context.close(); await w.context.close()
+})
+
+test('a file from before its key was whole says so to who brings it in, and who may have one is told until a file is saved again', async () => {
+    const v = await visitor(), w = await visitor(), P = v.page, Q = w.page, text = page => page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), F = await import('/assets/app/identity-file.mjs'), I = await import('/assets/app/identity-store.mjs'), a = (await import('/assets/app/accounts.mjs')).current(); return F.asText(await F.write({ send, account: a, keys: await I.keysIn(a.keys), contacts: [], ring: { entries: [] } })) })
+    const bring = async (page, body) => { await go(page, '/login/?new=file'); await page.setInputFiles('#from-file-input', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from(body) }) }, made = (page, day) => page.evaluate(day => { const k = 'send.sgit.ai.accts'; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map(a => ({ ...a, made: day })))) }, day), area = async page => { await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }) }
+    await go(P, '/login/'); await P.click('#start'); await P.waitForSelector('#take-file', { timeout: WAIT }); const half = await text(P); await made(P, '2026-12-30T10:00:00.000Z'); await area(P); assert.match(await P.innerText('#take-again'), /^Did you save this file before January 2027\? Save it once more/)
+    const whole = String((await M.saved(P, () => P.click('#take-file'))).body); await area(P); assert.equal(await P.locator('#take-again').count(), 0, 'saved once more: not said again')
+    await bring(Q, half); await says(Q, '#progress', /This file was saved before its key was whole, so people see another number for you here/); await bring(Q, whole); await says(Q, '#progress', /If it is your backup, keep it safe\./); assert.doesNotMatch(await Q.innerText('#progress'), /before its key was whole/)
+    await made(Q, '2027-01-02T10:00:00.000Z'); await area(Q); assert.equal(await Q.locator('#take-again').count(), 0, 'made after the repair: nothing to say'); clean(v); clean(w); await v.context.close(); await w.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: Keys says what it knows of the file of the persona; the backup form there sends a persona file to the user area and keeps nothing; "Try it" to one's own key says it is one's own (#1031, problems 1, 2, 3, 4)`, async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, say = (t, ...x) => lang ? pt(t, ...x) : x.reduce((a, y) => a.replace('{}', y), t), backup = () => page.locator('#about-my-key [data-backup]').innerText()
+    await go(page, `${lang}/keys/`); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#about-my-key', { timeout: WAIT }); await page.click('#about-my-key summary')
+    assert.equal(await backup(), say('None yet. Save your persona as a file with Take it with you: if this browser is cleared without one, this key is lost, with everything encrypted for it.'), 'before a file: none yet, and how to make one')
+    await page.click('#to-take'); await page.waitForSelector('#take-file', { timeout: WAIT })
+    assert.equal(await page.innerText('#take-file-says'), say('This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key for as long as it is your backup. If you saved it only to move to another browser, delete it when the move is done.'), 'problem 3: "delete it" only for somebody who moves')
+    const file = await M.saved(page, () => page.click('#take-file'))
+    await go(page, `${lang}/keys/`); await page.waitForSelector('#about-my-key', { timeout: WAIT }); await page.click('#about-my-key summary'); const day = new Date().toISOString().slice(0, 10)
+    assert.equal(await backup(), say('In the file of your persona, if you still have it: one was saved from this browser on {}. If this browser is cleared, that file brings the key back.', day), 'after: that a file was saved from here, and when; not that it still exists')
+    // problem 1: the persona file given to the form for the backup of one key
+    const keys = () => page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list()).length), before = await keys()
+    await page.click('text=' + say('Bring another key back from a backup')); await page.setInputFiles('#backup-file', { name: file.name, mimeType: 'text/plain', buffer: file.body })
+    await page.waitForSelector('#persona-file-here', { timeout: WAIT }); assert.equal(await page.getAttribute('#persona-file-here', 'href'), `${lang}/login/`)
+    assert.ok((await page.innerText('#backup-says')).startsWith(say('This is the file of a persona, not the backup of one key. It comes in on the page of your persona:')), 'it says what the file is, and where it goes')
+    await page.fill('#backup-phrase', 'made up words'); await page.locator('button[type=submit]', { hasText: say('Bring my key back') }).click(); await page.waitForTimeout(300)
+    assert.ok(await page.locator('#persona-file-here').isVisible(), 'pressed anyway: the same, and nothing opened'); assert.equal(await keys(), before, 'nothing was kept')
+    // problem 4: "Try it" goes to Send with one's own key
+    await go(page, `${lang}/keys/`); await page.click('#try-it', { timeout: WAIT }); await page.waitForFunction(() => !document.querySelector('#to-notice')?.classList.contains('hidden') && document.querySelector('#to-notice').textContent, null, { timeout: WAIT })
+    assert.equal(new URL(page.url()).pathname, `${lang}/send/`, 'Send in the language of Keys'); const own = say('This is your own key. What you send now opens only where your key is: in this browser, or in your persona brought back from its file.'); await page.waitForFunction(t => document.querySelector('#to-notice').textContent.trim() === t, own, { timeout: WAIT }).catch(() => {})
+    assert.equal((await page.innerText('#to-notice')).trim(), own)
+    const where = say('only where your key is: this browser, or your persona from its file'); await page.waitForFunction(t => document.querySelector('input[name=who][value=person] + span small').textContent === t, where, { timeout: WAIT }).catch(() => {})
+    assert.equal(await page.textContent('input[name=who][value=person] + span small'), where, 'not "not even you"')
+    clean(v); await v.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}: Keys does not say that a file brings back a key that it does not hold, nor "None yet" for a persona kept in Google Drive (#1031, cl-3.maestro)`, async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, say = (t, ...x) => lang ? pt(t, ...x) : x.reduce((a, y) => a.replace('{}', y), t), backup = () => page.locator('#about-my-key [data-backup]').innerText()
+    const open = async () => { await go(page, `${lang}/keys/`); await page.waitForSelector('#about-my-key', { timeout: WAIT }); await page.click('#about-my-key summary') }
+    await go(page, `${lang}/keys/`); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#about-my-key', { timeout: WAIT })
+    // a file saved from this browser before this key: made up as the day that persona-save.mjs writes; this key is not marked as in it
+    await page.evaluate(async () => { const A = await import('/assets/app/accounts.mjs'); A.current().storage.setItem(A.SAVED_AT, '2026-12-30T10:00:00.000Z') })
+    await open(); assert.equal(await backup(), say('The file that you saved from this browser on {} does not have this key yet. Save your persona again with Take it with you.', '2026-12-30'), 'a key newer than the file: save again')
+    // the same persona kept in Google Drive too, with no file that holds the key
+    await page.evaluate(async () => { const A = await import('/assets/app/accounts.mjs'); A.setDrive(A.current().id, { fileId: 'made-up-file', revision: '1' }) })
+    await open(); assert.equal(await backup(), say('In the copy of your persona in your Google Drive, once it is in step with this browser: Bring it in step now, on its Google Drive page.'), 'kept in Drive: neither "None yet" nor "lost"')
+    clean(v); await v.context.close()
+})
+
 test('#665: each new persona gets a colour that none of the others has; its letters follow a new name; its look goes out in its file and comes back, tidied', async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, looks = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.look?.colour))
     const paint = id => page.evaluate(id => JSON.parse(localStorage.getItem(`send.sgit.ai.acct.${id}/look`)), id), ids = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.id))

@@ -24,7 +24,12 @@ const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
 /** The vault with the answers is read at one address, which the policy of this page names. A redirect would lead out of that, so it is refused (security, 29 December). */
 const fetched = window.fetch.bind(window), READ = `${U.HOSTS[0]}/api/vault/read/${A.VAULT}/`; window.fetch = (at, how) => String(at?.url ?? at).startsWith(READ) ? fetched(at, { ...how, redirect: 'error' }) : fetched(at, how)
-if (!drawer) { const n = new URLSearchParams(location.search).get('for') ?? ''; if (/^[0-9a-f]{32}$/.test(n) && current()) { const line = new BroadcastChannel('send.sgit.ai.messages'); line.postMessage({ taken: n }); line.close() } }          // opened by notHere() of another persona: this window has its own now, before anything is loaded
+if (!drawer) { const n = new URLSearchParams(location.search).get('for') ?? ''; if (/^[0-9a-f]{32}$/.test(n)) {          // opened by notHere() of another persona: this window has its own now, before anything is loaded, and says which
+    const line = new BroadcastChannel('send.sgit.ai.messages'), as = current()?.id ?? '', url = location.href
+    /** It came late, and a new tab begins as before by then: the page that opened it names the persona that was pressed, once (cl-1.send.qa). Only one of this browser, and never in place of one that lives only in this tab. */
+    line.onmessage = e => { if (e.data?.turn !== n) return; line.close(); const to = e.data.to; if (to === as || sessionStorage.getItem(TAB) || !list().some(a => a.id === to)) return; const was = localStorage.getItem(HERE); use(to); was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE); location.replace(url) }
+    line.postMessage({ taken: n, as }); setTimeout(() => line.close(), 20_000)
+} }
 const box = $('#feedback'), send = await loadApi(), params = new URLSearchParams(location.search), at = params.get('on') ?? '/'
 const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
@@ -120,6 +125,8 @@ const KEPT = 'send.sgit.ai.feedback-kept.2', OLD = 'send.sgit.ai.feedback-kept',
 /** The history has a name of its own since v0.2.74 (cl-1.send.qa, 31 December 2026). A tab of v0.2.73 or before still writes under OLD, and when it could not open the
  *  history it writes its empty list there: so what stands under OLD is never trusted alone. It is joined into this one, by the id of each message, and then taken away,
  *  so that no second copy stays. What a person took away here ("gone", the last 100 ids) stays away, also when an old tab brings it back. */
+/** What this tab is sending now. Its own copy stands until that is over: another tab may still have it as failed, from the time before "Send again" (cl-1.send.qa 0011). */
+const POSTING = new Set()
 const FURTHER = { sending: 1, failed: 2, server: 3 }, further = (x, y) => (FURTHER[y.state] ?? 0) > (FURTHER[x.state] ?? 0) ? y : x          // the same message twice: the one that got further, with its steps (cl-1.send.qa 0007)
 const join = (a, b) => {
     const gone = new Set([...a.gone ?? [], ...b.gone ?? []]), theirs = new Map((b.sent ?? []).map(m => [m.id, m])), ids = new Set(a.sent.map(m => m.id))
@@ -152,12 +159,16 @@ async function memory(account) {
         try {
             const new_ = await opened(e.newValue)
             if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ })); if (draft) has.draft = draft; keepOld = false; memoryChanged(); save({}); return }          // the words here stay; with none here, the old tab's
-            const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE)
+            const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : POSTING.has(m.id) || mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE)
             if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers, got: new_.got ?? has.got, looks: new_.looks ?? has.looks })          // and the answers that it got
-            has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
+            has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged()
+            if (new_.sent.some(m => m.state !== 'server' && has.sent.find(x => x.id === m.id)?.state === 'server')) save({})          // a tab from before a release wrote an older state over it: what arrived is kept again. That tab does not answer, so it ends here (cl-1.send.qa)
+        } catch { /* of another key */ }
     })
     if (moved || ends) save({})          // joined from the old name, or opened with a key that ends: kept at once under the new name with one that stays, also when nobody writes (cl-1.send.qa)
-    return { has, save, lost }
+    /** One message as it is kept now, also when this tab has not heard yet what another one wrote. */
+    const kept = async id => { try { return (await opened(get(KEPT))).sent.find(m => m.id === id) } catch { return null } }
+    return { has, save, lost, kept }
 }
 /** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
@@ -203,10 +214,11 @@ function notHere(account) {
     const inTab = () => { try { return !!sessionStorage.getItem(TAB) } catch { return true } }
     function openAs(a) {
         if (!drawer && !inTab()) { const was = localStorage.getItem(HERE); use(a.id); if (was) localStorage.setItem(HERE, was); return location.reload() }          // this window alone: a new tab begins as before
-        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE) }
-        /** The new window says first that it has taken its persona, and asks for whom when it is ready. A browser does not tell whether it blocked a window, so only that word counts as opened (cl-1.send.qa). */
-        line.onmessage = e => { if (e.data?.taken === nonce) { clearTimeout(late); back(); status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`) } else if (e.data?.ask === nonce) { line.postMessage({ answer: nonce, about }); line.close() } }
-        const late = setTimeout(() => { back(); line.close(); status(opened, 'The window did not open. This browser may have blocked it: allow windows for this site, and press again.', 'error') }, 5000); setTimeout(() => line.close(), 60_000); status(opened, 'Opening another window\u2026')
+        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let right = false, back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE) }
+        /** The new window says first that it has taken its persona, and asks for whom when it is ready. A browser does not tell whether it blocked a window, so only that word counts as opened, also when it comes late (cl-1.send.qa).
+         *  A window that came so late that it took another persona is told which one was pressed, and is answered only as that one. */
+        line.onmessage = e => { if (e.data?.taken === nonce && e.data.as !== a.id) line.postMessage({ turn: nonce, to: a.id }); else if (e.data?.taken === nonce) { right = true; clearTimeout(late); back(); status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`) } else if (e.data?.ask === nonce && right) { line.postMessage({ answer: nonce, about }); line.close() } }
+        const late = setTimeout(() => { back(); status(opened, 'The window did not open. This browser may have blocked it: allow windows for this site, and press again.', 'error') }, 5000); setTimeout(() => line.close(), 60_000); status(opened, 'Opening another window\u2026')
         startNext(a.id); const width = Math.max(320, Math.min(520, screen.availWidth)); window.open(`/feedback/?on=${encodeURIComponent(on)}&for=${nonce}`, '_blank', matchMedia('(max-width: 899px)').matches ? 'noopener' : `popup,noopener,width=${width},height=${Math.max(600, innerHeight)}`)          // noopener: a window that knows this one would begin with a copy of its persona
     }
     const small = has.length ? `Or set it up for ${me} too: you need a picture from ${READERS[0].name}.` : `It needs a picture. Ask ${READERS[0].name} for one.`
@@ -242,16 +254,26 @@ async function write(account) {
     const drawTo = () => { const a = chosen(); toWhom.value = a?.id ?? ''; goesTo.textContent = a ? inside(a.name) : who; const s = R.now(); hint.textContent = !a ? 'The place, the time and the phone in a photo do not go along.' : `${!s ? '' : a.id === s.id ? 'Chosen for you: this agent makes this part. ' : `This part is made by ${inside(s.name)}. `}Only ${inside(a.name)} can open it.`; text.placeholder = !a ? 'Write, or paste a picture' : s ? 'What is good, and what is not?' : 'Write'; for (const b of [add, paste]) if (b) b.hidden = !!a; drawBand() }
     /** The band of a review (#1045): which step, Back, "Good as it is", Next step. What is begun at one step is kept there, and is there again when one comes back. */
     const band = h('section', { class: 'fb-review', id: 'fb-review', 'aria-label': 'Review', hidden: true })
-    const walk = id => { R.to(id); atStep(); const s = R.now(); if (s && R.pathOf(s) !== on) { if (drawer) window.parent.location.assign(s.page); else window.open(s.page, '_blank', 'noopener') } else band.querySelector('h3')?.focus() }          // steps on one page do not load it again: what one has begun there stays
+    let led = null          // where the tab of the review is, and what the band says of it: { step, path, words }
+    /** Steps on one page do not load it again: what one has begun there stays. In a window of its own Messages leads the tab of the review (step-tab.mjs); on a phone that would go unseen, so a tab opens. */
+    const walk = async id => {
+        R.to(id); atStep(); const s = R.now(), title = () => band.querySelector('h3')?.focus(); if (!s) return; const path = R.pathOf(s); if (drawer) return path === on ? title() : window.parent.location.assign(s.page)
+        const T = await import('./step-tab.mjs'), wide = matchMedia('(hover: hover) and (pointer: fine)').matches, how = wide ? await T.lead(s) : null; if (R.now()?.step !== s.step) return          // pressed again meanwhile
+        const say = words => { led = { step: s.step, path, words }; drawBand(); title() }
+        if (how === 'goes') return say(`Step ${s.n} is open in the tab of this review.`)
+        if (!how && path === (led && !wide ? led.path : on) && (!led || !wide)) return title()          // no tab answers, and the page beside this window, or the tab opened last on a phone, is the one
+        T.expect(path); window.open(s.page, '_blank', 'noopener'); say(how === 'begun' ? 'You had begun something on the page before, so it stays open.' : '')
+    }
     function atStep() {
         const s = R.now(), was = mem.has.step ?? '', is = s?.step ?? ''; if (was !== is) { const begun = { ...mem.has.begun, [was]: text.value }; if (!begun[was].trim()) delete begun[was]; text.value = begun[is] ?? ''; delete begun[is]; mem.has.begun = begun; mem.has.step = is; if (R.stepOf(was)) R.begin(was, !!begun[was]); if (s && agentOf(s.id)) mem.has.dest = s.id; draft() }
         drawTo(); drawWay()
     }
     function drawBand() {
-        const s = R.now(); band.hidden = !s; if (!s) return band.replaceChildren()
+        const s = R.now(); band.hidden = !s; if (!s) { led = null; return band.replaceChildren() }
         const fine = R.how(s.step) === 'fine', back = R.beside(s, -1), next = R.beside(s, 1), a = chosen()
         band.replaceChildren(h('p', { class: 'muted' }, h('span', {}, `Review: ${s.workflow}. Step ${s.n} of ${s.of}`), button('\u2715', () => { R.end(); atStep(); text.focus() }, 'fb-link', { 'aria-label': 'End the review' })), h('h3', { tabindex: '-1' }, s.title),
-            R.pathOf(s) === on ? '' : h('p', {}, 'This step is on another page. ', button('Go to it', () => walk(s.step), 'fb-link', { id: 'fb-step-go' })),
+            led?.step === s.step && led.words ? h('p', { class: 'muted', id: 'fb-step-tab', role: 'status' }, led.words) : '',
+            R.pathOf(s) === (led?.path ?? on) ? '' : h('p', {}, 'This step is on another page. ', button('Go to it', () => walk(s.step), 'fb-link', { id: 'fb-step-go' })),
             h('p', { class: 'row-actions' }, h('button', { type: 'button', class: 'btn secondary', id: 'fb-step-back', disabled: !back, 'aria-label': 'Back', onclick: () => walk(back.step) }, h('span', { class: 'fb-wide' }, 'Back'), h('span', { class: 'fb-sign' }, '\u2190')), button('Good as it is', () => { R.say(s.step, fine ? null : 'fine'); drawBand(); document.getElementById('fb-step-fine').focus() }, 'secondary', { id: 'fb-step-fine', 'aria-pressed': String(fine) }), next ? button('Next step', () => walk(next.step), 'secondary', { id: 'fb-step-next' }) : button('Finish', () => { R.end(); atStep(); drawer ? window.parent.location.assign('/admin/review/') : text.focus() }, 'secondary', { id: 'fb-step-next' })),
             a ? '' : h('p', { class: 'muted', id: 'fb-step-who' }, `Read by ${nameFor(who)}, who tells ${inside(s.name)}.`))
     }
@@ -328,7 +350,7 @@ async function write(account) {
         const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
         const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
         done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
-        await bring(payload, step, done); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1
+        await bring(payload, step, done); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1; await mem.save({})          // kept after each part, so that a tab that closes on the way does not make the next one begin again
     }
     /** The one way into the lane, for both kinds. */
     async function bring(payload, step, done) {
@@ -359,7 +381,19 @@ async function write(account) {
             tell({ fb: 'to-agent', state: m.state, name: agent.name })
         } finally { carrying = false }
     }
-    async function post(m) {
+    /** One tab at a time sends a message: "Send again" can be pressed in two. A browser without locks sends as before (cl-1.security.semgrep). */
+    const post = m => {
+        const send = async () => {
+            const own = mem.has.sent.find(x => x.id === m.id) ?? m, kept = await mem.kept(m.id)
+            if (kept?.state === 'server') { Object.assign(own, kept); return draw() }          // it arrived from another tab meanwhile
+            if ((kept?.sent ?? 0) > (own.sent ?? 0)) { const { sent, went, steps } = kept; Object.assign(own, { sent, went, steps }) }          // and what arrived of it does not go twice (cl-1.send.qa)
+            POSTING.add(m.id); try { await deliver(own) } finally { POSTING.delete(m.id) }
+        }
+        if (!navigator.locks) return send()
+        const lock = `send.sgit.ai.post.${m.id}`, elsewhere = 'This message is being sent in another tab.'
+        return navigator.locks.request(lock, { ifAvailable: true }, got => { if (got) return send(); status(says, elsewhere); navigator.locks.request(lock, () => { if (says.textContent === elsewhere) status(says, '') }) })          // said until that tab is done
+    }
+    async function deliver(m) {
         const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})
         try {
             if (m.dest) { if (!m.sent) await toOne(m) } else if (!m.sent) await part(m, m.reply ? `Answers to ${m.reply.n}.` : m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : `${headOf(m.re)}${stepHead(m)}${m.text}${m.pages?.length > 1 ? `\n\nPages: ${m.pages.join(' ')}` : ''}`, images[0] ?? null)

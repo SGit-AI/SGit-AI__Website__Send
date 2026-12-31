@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/photo-data/> · send.sgit.ai v0.2.75*
+*<https://send.sgit.ai/pt/tools/photo-data/> · send.sgit.ai v0.2.76*
 
 # Ver e tirar o que uma fotografia diz: um leitor e removedor de EXIF, send.sgit.ai
 

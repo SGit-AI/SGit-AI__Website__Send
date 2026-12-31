@@ -2,7 +2,7 @@
 
 > The files that this browser sent with Send. The day, where each one is, and if it still works. Share a picture again, forget a file here, or stop it for everybody. The list stays in this browser.
 
-*Source: <https://send.sgit.ai/sent/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/sent/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -16,7 +16,7 @@ Check if they still work Then our server sees that one browser asks about all of
 
 Looking in this browser…
 
-[What you used, and what is left](/sent/used/)
+[What you used, and what is left](/sent/used/) · [What is in your Google Drive](/drive/)
 
 This page needs JavaScript, because the list is kept only in your browser.
 

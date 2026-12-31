@@ -60,7 +60,7 @@ export async function removeContact(fingerprint) {
 export async function markCompared(c) {          // with a key card, what was compared is that card (both of its keys), and it is named by its id (issue 410)
     let comparedCard = null
     if (c.card) try { comparedCard = await (await import('./signed.js')).cardId(c.card) } catch { /* then the key that encrypts only */ }
-    return contacts.put({ ...c, compared: new Date().toISOString(), comparedCard })
+    return contacts.update(c.fingerprint, now => (now.card ?? null) === (c.card ?? null) ? { compared: new Date().toISOString(), comparedCard } : null)          // only for the card that stood on the page (cl-1.send.qa 0005)
 }
 
 /** A contact as the recipient of who.js. The key is read again, so that what is kept cannot name another key than it holds. */
@@ -103,7 +103,7 @@ export async function keepContact(send, r, { name, from, compared = null, create
 export async function renameContact(c, name, both = false) {
     name = tidyName(name)
     free(await contacts.list(), name, c.fingerprint, both)
-    return contacts.put({ ...c, name })
+    return contacts.update(c.fingerprint, () => ({ name }))          // with what another tab changed meanwhile (cl-1.send.qa 0003)
 }
 
 /** What to say when a name has another key already, or looks like one that has. e: the ENAME error. */

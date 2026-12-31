@@ -14,10 +14,12 @@ const STEP = /^[a-z][a-z0-9-]{0,30}\/([1-9]\d?)$/, HOUR = 3_600_000
 const says = () => { try { const { step, at } = JSON.parse(localStorage.getItem('send.sgit.ai.review')) ?? {}, n = typeof step === 'string' && at <= Date.now() + 60_000 && at > Date.now() - HOUR && STEP.exec(step)?.[1]; return n ? `Review, step ${n}: open Messages` : 'Messages' } catch { return 'Messages' } }
 const FRAME = '/feedback/', here = '?on=' + encodeURIComponent(location.pathname), root = document.documentElement
 if (location.pathname !== FRAME && window.top === window && !document.getElementById('fb-button')) {
+    /** While a review is on, this tab can be the one that it goes on in (step-tab.mjs). */
+    let on = false; const led = () => { if (on || says() === 'Messages') return; on = true; import('./step-tab.mjs').then(m => m.stay(), () => { on = false }) }; led(); addEventListener('storage', led)
     const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, can = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)
     const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
     await new Promise(ok => document.head.append(make('link', { rel: 'stylesheet', href: '/assets/feedback/drawer.css', onload: ok, onerror: ok })))          // only here: nobody else waits for its styles
-    const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, rel: 'noreferrer', textContent: says() }); document.body.append(open); addEventListener('storage', () => { open.textContent = says() })
+    const open = make('a', { id: 'fb-button', className: 'fb-button', href: FRAME + here, rel: 'noreferrer', textContent: says() }), mark = make('aside', {}, open); mark.setAttribute('aria-label', 'Open Messages'); document.body.append(mark); addEventListener('storage', () => { open.textContent = says() })
     // on a phone the button goes while one reads on, and comes back with the way up: it lies over what the page shows (#1046)
     let top = scrollY; addEventListener('scroll', () => { const y = Math.max(0, scrollY); if (Math.abs(y - top) < 8) return; open.classList.toggle('fb-away', y > top); top = y }, { passive: true })
     if (can) {

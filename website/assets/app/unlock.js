@@ -35,6 +35,10 @@ async function unlock({ send, box, sealed, noun, open, pass }) {
 
 const says = id => h('p', { id, class: 'field-says', role: 'alert' })
 const tell = (out, text, kind = '') => { out.textContent = text; out.className = 'field-says ' + kind }
+/** The file of a persona, open or encrypted, given where the backup of one key is asked for (#1031, problem 1): it comes in on the persona page, and nothing of it is kept here. */
+const isPersonaFile = t => /^\uFEFF?\s*This file is a Send (identity|persona) with its private keys/.test(t) || /"format":\s*"send\.sgit\.ai identity"/.test(t.slice(0, 2000))
+const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''
+const toArea = out => { out.replaceChildren('This is the file of a persona, not the backup of one key. It comes in on the page of your persona: ', h('a', { href: `${HERE_LANG}/login/`, id: 'persona-file-here' }, 'bring it in from its file there'), '. Nothing of it was kept here.'); out.className = 'field-says error' }
 
 function withPassphrase({ send, box, noun, open }) {
     const field = h('input', { id: 'unlock-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'unlock-says' })
@@ -124,12 +128,14 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
     const phrase = h('input', { id: 'backup-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'backup-says' })
     const name = h('input', { id: 'backup-name', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'backup-name-note' })
     const nameBox = h('div', { id: 'backup-name-box', hidden: '' }, h('label', { for: 'backup-name' }, 'Your name, for your card'), name, h('p', { class: 'muted', id: 'backup-name-note' }, 'This file brings your card back too. Your contacts keep the name that they gave you.'))          // only for a file with two blocks: one saved in a swap
-    file.addEventListener('change', async () => { const t = file.files[0]?.size < 100000 ? await file.files[0].text() : ''; nameBox.hidden = t.split('\n').filter(line => send.link.findSecret(line)).length < 2 })
+    let persona = false
+    file.addEventListener('change', async () => { const t = file.files[0]?.size < 7e6 ? await file.files[0].text() : ''; persona = isPersonaFile(t); if (persona) { nameBox.hidden = true; return toArea(out) } tell(out, ''); nameBox.hidden = t.length > 100000 || t.split('\n').filter(line => send.link.findSecret(line)).length < 2 })
     const out = says('backup-says'), button = h('button', { class: 'btn secondary', type: 'submit' }, 'Bring my key back')
     async function submit(event) {
         event.preventDefault()
         if (button.disabled) return
         if (!given && !file.files.length) return tell(out, 'Choose the backup file first.', 'error')
+        if (!given && persona) return toArea(out)
         if (!phrase.value.trim()) return tell(out, 'Type the words that you wrote down when you made the backup.', 'error')
         button.disabled = true; tell(out, 'Opening the backup')
         try {

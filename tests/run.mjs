@@ -16,10 +16,11 @@
  * SEND_API and AXE as in browser.mjs. A part that skips, that ran no test, or that takes five times as long as it does at GitHub (never under three minutes), or that holds more than 3 GB of memory (memory.mjs), is a failure. So is a list that is not complete: it is checked first, each time. */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { appendFileSync, chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { watch } from './memory.mjs'
+import { nearLimit, progress, tooLong } from './progress.mjs'
 
 const HERE = import.meta.dirname, end = why => { console.error(`::error::${why}`); process.exit(1) }
 const { parts: all, apart, chromium: AT_GITHUB } = JSON.parse(readFileSync(path.join(HERE, 'parts.json'), 'utf8'))
@@ -111,16 +112,16 @@ function versionOf(browser) {
 }
 function run(p) {
     return new Promise(ok => {
-        const began = Date.now(), env = later(days, { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '', ...p.browser && p.browser !== 'usual' && { ONLY_CHROMIUM: p.browser } }); let out = ''
-        const child = spawn(process.execPath, ['--test', '--test-reporter=tap', path.join('tests', `test_${p.file}.mjs`)], { cwd: path.join(HERE, '..'), env, detached: true })
+        const began = Date.now(), env = later(days, { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '', ...p.browser && p.browser !== 'usual' && { ONLY_CHROMIUM: p.browser } }), notes = path.join(mkdtempSync(path.join(tmpdir(), 'part-')), 'notes'); let out = ''
+        const child = spawn(process.execPath, ['--test', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${new URL('progress.mjs', import.meta.url).href}`, `--test-reporter-destination=${notes}`, path.join('tests', `test_${p.file}.mjs`)], { cwd: path.join(HERE, '..'), env, detached: true })
         const stop = () => { try { process.kill(-child.pid, 'SIGKILL') } catch { /* it has ended */ } }, limit = Math.max(180, 5 * p.seconds), clock = setTimeout(() => { late = true; stop() }, limit * 1000); let late = false, heavy = ''
         const unwatch = watch(child.pid, held => { heavy = held; stop() })
         running.add(stop); child.stdout.on('data', d => { out += d }); child.stderr.on('data', d => { out += d })
         child.on('close', code => {
             clearTimeout(clock); unwatch(); running.delete(stop)
-            const count = w => Number(out.match(new RegExp(`^# ${w} (\\d+)`, 'm'))?.[1] ?? 0), skip = out.match(/^(?:# )?SKIP.*/m)?.[0]
-            const why = heavy ? `it was stopped, because it held ${heavy} of memory, and a machine of GitHub ends when it has no more` : late ? `it was stopped after ${limit} seconds, and ${p.seconds} are usual: something hangs` : skip ? `it skipped: ${skip}` : code !== 0 ? (out.match(/^ *not ok \d+ - .*/m)?.[0].trim() ?? `it ended with ${code}`) : count('pass') < 1 ? 'no test ran' : ''
-            ok({ name: `${name(p)}${p.version ? `, Chromium ${p.version}` : ''}`, again: `${again(p)}${p.browser ? ` --in ${p.browser}` : ''}${days ? ` --later ${days}` : ''}`, why, out, pass: count('pass'), seconds: Math.round((Date.now() - began) / 1000) })
+            const count = w => Number(out.match(new RegExp(`^# ${w} (\\d+)`, 'm'))?.[1] ?? 0), skip = out.match(/^(?:# )?SKIP.*/m)?.[0], did = progress(existsSync(notes) ? readFileSync(notes, 'utf8') : ''), seconds = Math.round((Date.now() - began) / 1000); rmSync(path.dirname(notes), { recursive: true, force: true })
+            const why = heavy ? `it was stopped, because it held ${heavy} of memory, and a machine of GitHub ends when it has no more` : late ? tooLong(did, limit, p.seconds) : skip ? `it skipped: ${skip}` : code !== 0 ? (out.match(/^ *not ok \d+ - .*/m)?.[0].trim() ?? `it ended with ${code}`) : count('pass') < 1 ? 'no test ran' : ''
+            ok({ name: `${name(p)}${p.version ? `, Chromium ${p.version}` : ''}`, again: `${again(p)}${p.browser ? ` --in ${p.browser}` : ''}${days ? ` --later ${days}` : ''}`, why, out, pass: late || heavy ? did.ended : count('pass'), seconds, near: why ? '' : nearLimit(seconds, limit, p.seconds) })
         })
     })
 }
@@ -145,6 +146,7 @@ async function runAll() {
             const r = await run(lane === 0 && atOnce > 1 ? todo.pop() : todo.shift());          // the first of several takes the longest part that is left, the others the shortest: they end together, and a quick failure still shows soon
             if (stopped && r.why) continue
             done.push(r); console.log(`::group::${r.why ? 'FAILED' : 'ok'}  ${r.name}  (${r.pass} tests, ${r.seconds} s)\n${r.out}\n::endgroup::`)
+            if (r.near && process.env.GITHUB_ACTIONS) console.log(`::warning title=${r.name}::${r.near}`)          // a machine of one's own is often slower, and says nothing about it
             if (r.why) { console.log(`::error title=${r.name}::${r.why.replace(/%/g, '%25')}  Again, on your own machine: ${r.again}`); if (!goOn) { stopped = true; for (const stop of running) stop() } }
         }
     }))
