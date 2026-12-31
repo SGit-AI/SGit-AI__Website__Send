@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/rest-api/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use/rest-api/> · send.sgit.ai v0.2.80*
 
 # A página da API REST, send.sgit.ai
 
@@ -32,13 +32,18 @@ Guarda uma cópia de [send_file.py](/use/rest-api/send_file.py). Depois, executa
 pip install cryptography segno
 python3 send_file.py send report.pdf
 
-Pede-te a chave de acesso e as palavras secretas. Não mostra nenhuma delas.
+Pede a tua chave de acesso, e não a mostra.
 
-Obténs `report.pdf.png`, uma imagem com um código QR. **Envia essa imagem como ficheiro.** Quem a recebe arrasta-a para [send.sgit.ai/open/](/open/?lang=pt). Assim obtém o relatório.
+Recebes duas imagens com um código QR: `report.pdf.png` e `report.pdf.key.png`. **Envia-as por dois caminhos diferentes,** por exemplo uma num chat e outra por e-mail, e cada uma como ficheiro. Quem receber as duas larga-as em [send.sgit.ai/open/](/open/?lang=pt), e tem o relatório. Uma delas sozinha não abre nada.
 
-**Sem palavras secretas, qualquer pessoa com a imagem pode abrir o ficheiro.** [Seis palavras que ninguém consiga adivinhar](/pt/tools/passphrase/) são uma boa escolha. Comunica-as por outra via, por exemplo por telefone.
+Duas outras formas, ditas depois do nome do ficheiro:
 
-**O programa vai correr sem ninguém para responder?** Configura o teu gestor de segredos para colocar a chave de acesso na variável de ambiente `SEND_ACCESS_KEY`. Guarda as palavras secretas em `SEND_WORDS`. Sem `SEND_WORDS` a imagem fica sem palavras secretas.
+- `--for their-key.txt`: uma imagem que só a chave dessa pessoa abre. O ficheiro tem a chave pública dela como texto, `to.…`, como [Chaves](/pt/keys/) a dá
+- `--anybody`: uma imagem, e quem a tiver pode abrir o ficheiro. Só quando é isso que queres
+
+**Desde 31 de dezembro de 2026 faz duas imagens onde fazia uma,** e não pede palavras secretas. Um script que levava só `report.pdf.png` tem agora uma metade que ninguém consegue abrir: leva `report.pdf.key.png` também, ou acrescenta `--anybody`.
+
+**O programa vai correr sem ninguém para responder?** Configura o teu gestor de segredos para colocar a chave de acesso na variável de ambiente `SEND_ACCESS_KEY`. Se `SEND_WORDS` ainda estiver definida, o programa para antes de enviar seja o que for, e diz o que usar agora.
 
 Também recebes `report.pdf.private.json`, com a chave do ficheiro. Guarda-o só para ti. Nunca o envies. Com esse ficheiro, `python3 send_file.py open report.pdf` verifica o que está no servidor e `python3 send_file.py delete report.pdf` retira o ficheiro do servidor.
 
@@ -48,7 +53,7 @@ Guarda uma cópia de [send-file.mjs](/use/rest-api/send-file.mjs). Precisas de N
 
 node send-file.mjs report.pdf
 
-Na primeira execução, o programa obtém a versão v0.1.3 do código da nossa página e guarda-a numa pasta ao lado do programa. Verifica todos os ficheiros antes de executar o código, mesmo que já o tenha usado. Faz as mesmas duas perguntas e cria a mesma imagem. Para uma página web há [um exemplo mais curto](/pt/use/#page).
+Da primeira vez, vai buscar o código publicado da nossa própria página, v0.1.3, e guarda-o numa pasta ao lado. De cada vez verifica cada ficheiro desse código antes de correr qualquer parte dele. Faz a mesma pergunta, aceita os mesmos `--for` e `--anybody`, e recebes as mesmas imagens. Para uma página web há [um exemplo mais curto](/pt/use/#page).
 
 ## curl
 
@@ -74,7 +79,7 @@ curl -sS --fail-with-body -H @key.txt -X POST $SEND_HOST/api/transfers/complete/
 
 python3 send_file.py picture report.pdf $ID
 
-A chave de acesso fica num ficheiro para não aparecer na lista de programas em execução. Apaga `key.txt` quando terminares. O último comando pede as palavras secretas.
+A chave de acesso fica num ficheiro para não aparecer na lista de programas em execução. Apaga `key.txt` quando acabares. O último comando faz as duas imagens; `--for their-key.txt` ou `--anybody` depois de `$ID` faz uma.
 
 ## Os endereços
 

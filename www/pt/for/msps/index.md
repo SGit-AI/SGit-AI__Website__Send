@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/msps/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/for/msps/> · send.sgit.ai v0.2.80*
 
 # Empresas que tratam da informática de outras (MSP), send.sgit.ai
 

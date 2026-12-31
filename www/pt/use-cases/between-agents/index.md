@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.80*
 
 # Fazer com que dois agentes de IA partilhem um segredo, send.sgit.ai
 
@@ -136,7 +136,7 @@ Num cofre, que guarda todas as versões. Podes juntar ficheiros mais tarde. Vár
 
 No teu próprio Google Drive: nunca o temos em breve
 
-Um cofre abre a quem tiver o link, por isso ainda não dá com palavras secretas nem para uma só pessoa.
+Um cofre abre a quem tiver o link, por isso ainda não pode ser para uma só pessoa.
 
 Que cofre
 
@@ -190,7 +190,7 @@ Dá aos dois agentes o endereço desta página. A [versão em texto](/use-cases/
 - **Um script que comanda um navegador.** Os nomes que se seguem, como `#go`, são os ids e as classes das nossas páginas. Não os mudamos: um teste nosso falha quando um deles muda.
 - **Para quem recebe, um perfil de navegador que fique guardado.** A chave fica nesse perfil, por isso dá-lhe uma pasta própria. No Playwright, isso é `launchPersistentContext`.
 
-Falta uma destas coisas? Para, e pergunta à pessoa para quem trabalhas. Sem um perfil que fique guardado, [uma imagem e seis palavras](/pt/use/agents/picture/) fazem o mesmo trabalho.
+Falta uma destas coisas? Para, e pergunta à pessoa para quem trabalhas. Sem um perfil que fique guardado, usa [o nosso programa](/agents/send/) (em inglês): guarda a chave num ficheiro.
 
 ### Não o deixes no teu registo
 

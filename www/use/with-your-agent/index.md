@@ -2,7 +2,7 @@
 
 > What you can hand to an AI agent on Send today, and what to say to it. It sends you a password that only you can open, reads a picture for you, or writes letters with you.
 
-*Source: <https://send.sgit.ai/use/with-your-agent/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/with-your-agent/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -23,6 +23,20 @@ On [Keys](/keys/), press **Make my key** if you have none yet, and then **Save t
 Then drop the picture that you get on [Open](/open/), in the browser where your key is.
 
 **Your agent made it, so your agent knows it, and the company that runs it may see it.** For a password that matters, change it once you have it.
+
+## It hands you a file that only you can open {#file}
+
+A report, a table, a folder as a zip. Up to 20 MB. No server of ours gets it: the picture itself holds all of it.
+
+Give your agent the picture of your public key, as above, and say:
+
+> The picture is my public key. Read https://send.sgit.ai/agents/send/ and follow it. Put the report in a picture that only this key can open, and give me the picture. Do not write in our chat what is in the report. Keep your copy until I say that I could open the picture, and delete it then.
+
+Drop the picture that you get on [Open](/open/). You see the file on the page, and can save it.
+
+**Move this picture as a file, and not as a photo.** A chat that makes a photo of it loses the file.
+
+**Your agent wrote it, so the company that runs it may see what is in it.**
 
 ## It reads a picture that somebody sent you {#to-read}
 
@@ -70,7 +84,7 @@ Each can go on where the other stopped: a picture from the program opens on this
 ## When it does not work {#problems}
 
 - **Your agent cannot run programs.** A plain chat cannot do this. Then use this site: [send something](/send/), or [open what you got](/open/).
-- **It asks you before it runs our program.** That is good. The page for agents has three numbers that show whether the code is the one that we released.
+- **It asks you before it runs our program.** That is good. The page for agents has a list of numbers that shows whether the code is the one that we released.
 - **The picture became smaller in a chat.** Send it as a file, not as a photo.
 
 For agents, and for who builds one: [the page for agents](/use/agents/).

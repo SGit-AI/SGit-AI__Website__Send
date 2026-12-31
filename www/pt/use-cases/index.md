@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.80*
 
 # Para que serve, send.sgit.ai
 
@@ -16,7 +16,7 @@ Escolhe uma coisa, e faz no teu navegador. Para enviar um ficheiro pelo nosso se
 
 - [**Enviar um segredo que só uma pessoa consegue abrir**Encripta-lo com a chave dela. A imagem pode ir em qualquer chat, e só essa pessoa a consegue abrir.*Grátis**](/pt/use-cases/for-one-person/)
 
-- [**Escrever um ao outro**Cartas curtas em imagem, em qualquer chat. Só a outra pessoa as consegue ler. Comparem um número uma vez, e ficas a saber de quem são as cartas.*Grátis**](/pt/use-cases/write-to-each-other/)
+- [**Escrever um ao outro**Cartas curtas como imagens, em qualquer chat. Escreve uma já, ou fecha-as só para uma pessoa depois de trocarem chaves.*Grátis**](/pt/use-cases/write-to-each-other/)
 
 - [**Pedir uma palavra-passe a alguém, para que só tu a consigas ler**Envias a tua chave pública, em imagem. O que a outra pessoa escrever é encriptado com ela, antes de sair do navegador dela.*Grátis**](/pt/use-cases/ask-for-a-secret/)
 

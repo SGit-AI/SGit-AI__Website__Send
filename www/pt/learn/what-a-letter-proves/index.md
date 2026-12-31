@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/what-a-letter-proves/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/learn/what-a-letter-proves/> · send.sgit.ai v0.2.80*
 
 # O que é uma carta, e o que ela prova, send.sgit.ai
 

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/for-one-person/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use-cases/for-one-person/> · send.sgit.ai v0.2.80*
 
 # Encriptar uma mensagem com a chave pública de alguém, send.sgit.ai
 
@@ -132,7 +132,7 @@ Num cofre, que guarda todas as versões. Podes juntar ficheiros mais tarde. Vár
 
 No teu próprio Google Drive: nunca o temos em breve
 
-Um cofre abre a quem tiver o link, por isso ainda não dá com palavras secretas nem para uma só pessoa.
+Um cofre abre a quem tiver o link, por isso ainda não pode ser para uma só pessoa.
 
 Que cofre
 
@@ -215,10 +215,10 @@ Até 1500 bytes, cerca de 1500 letras simples. A página conta enquanto escreves
 
 ## E a seguir?
 
-[*O exemplo seguinte***Escrever um ao outro**Cartas curtas em imagem, em qualquer chat. Só a outra pessoa as consegue ler. Comparem um número uma vez, e ficas a saber de quem são as cartas.](/pt/use-cases/write-to-each-other/)
+[*O exemplo seguinte***Escrever um ao outro**Cartas curtas como imagens, em qualquer chat. Escreve uma já, ou fecha-as só para uma pessoa depois de trocarem chaves.](/pt/use-cases/write-to-each-other/)
 
 - **Mais escolhas**
-Um ficheiro ou um segredo, para quem o tiver, com palavras secretas, ou para uma só pessoa.
+Um ficheiro ou um segredo, para quem o tiver ou para uma só pessoa.
 [Enviar com todas as escolhas](/pt/send/)
 - **Tudo o que podes fazer**
 O que as pessoas fazem com o Send, uma página para cada coisa.

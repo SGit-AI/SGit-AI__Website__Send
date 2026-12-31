@@ -2,7 +2,7 @@
 
 > Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
 
-*Source: <https://send.sgit.ai/examples/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/examples/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

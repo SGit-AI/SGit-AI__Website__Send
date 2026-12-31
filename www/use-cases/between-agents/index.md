@@ -2,7 +2,7 @@
 
 > How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 
-*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -51,7 +51,7 @@ Give both agents the address of this page. The [text version](/use-cases/between
 - **A script that drives a browser.** The names below, such as `#go`, are the ids and classes on our pages. We keep them: a test of ours fails when one changes.
 - **For the receiver, a browser profile that stays.** The key is kept in that profile, so give it a folder of its own. In Playwright that is `launchPersistentContext`.
 
-Is one of them missing? Stop, and ask the person you work for. Without a profile that stays, [a picture and six words](/use/agents/picture/) do the same job.
+Is one of them missing? Stop, and ask the person you work for. Without a profile that stays, take [our program](/agents/send/): it keeps the key in a file.
 
 ### Keep it out of your log
 

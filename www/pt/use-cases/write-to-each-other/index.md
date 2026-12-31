@@ -1,28 +1,28 @@
-*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.80*
 
-# Escrevam um ao outro em imagens que só a outra pessoa consegue ler, send.sgit.ai
+# Escreve uma carta como imagem, para quem a tiver ou só para uma pessoa, send.sgit.ai
 
-> Troquem um cartão uma vez, e depois enviem cartas curtas em imagem, em qualquer chat. Cada uma só abre para a pessoa para quem foi escrita, e mostra que ninguém a alterou. Grátis, sem conta.
+> Escreve já uma carta e envia-a como imagem em qualquer chat. Para fechar cartas só para uma pessoa, trocam chaves uma vez. Grátis, sem conta.
 
 ---
 
 # Escrever um ao outro
 
-Troquem um cartão uma vez. Depois cada carta é uma imagem que só a outra pessoa consegue abrir, em qualquer chat que já usem.
+Escreve uma carta e envia-a como imagem em qualquer chat. Só para uma pessoa, trocam chaves uma vez.
 
 [Grátis*](/pt/use/credit/) Sem conta, nem para ti nem para a outra pessoa.
 
 Esta página precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página de novo.
 
-## Começa pelo teu cartão
+## Escrever uma carta
 
-Faz o teu cartão uma vez, e envia a imagem dele à pessoa a quem queres escrever. Recebeste uma carta? Abre-a.
+Quem tiver a imagem pode abri-la. Recebeste uma? Abre-a.
 
-Fazer o meu cartão [Abrir uma carta](/open/?lang=pt)
+Escrever uma carta Só para uma pessoa [Abrir uma carta](/open/?lang=pt)
 
-O teu cartão é a imagem da tua chave: os ecrãs seguintes chamam-lhe a tua chave. A página pede-te primeiro um nome.
+Só para uma pessoa: trocam chaves uma vez, como imagens, e depois cada carta só abre para ela. A página pede-te primeiro um nome.
 
-O teu cartão é feito aqui, neste navegador. Nem o teu cartão nem as tuas cartas chegam alguma vez até nós, e o chat que leva as imagens não consegue ler as cartas.
+As tuas cartas são feitas aqui, neste navegador, e nunca chegam até nós. Uma carta só para uma pessoa não pode ser lida pelo chat que a leva; uma carta para quem tiver a imagem pode.
 
 ## O que acontece
 
@@ -63,7 +63,7 @@ Até lá, uma carta diz que foi escrita para ti, e de quem diz ser. Depois disso
 ## Perguntas
 
 Outra pessoa consegue ler uma carta?
-Não. Só abre no navegador onde foi feito o cartão para o qual foi escrita. A imagem de um cartão não abre nada, por isso pode ficar no chat. Quem lá vir a carta vê um envelope.
+Uma carta de Escrever uma carta: sim, quem tiver a imagem pode abri-la, e o chat que a leva também. Uma carta só para uma pessoa: não. Só abre no navegador onde foi feito o cartão para o qual foi escrita. A imagem de um cartão não abre nada, por isso pode ficar no chat. Quem vir a carta lá vê um envelope.
 Como sei quem a escreveu?
 A página verifica que ninguém a alterou, e que veio com o cartão que a escreveu. De quem é esse cartão, só o sabes depois de compararem o número numa chamada. O pequeno selo ajuda-te a reconhecer um cartão. Não é uma prova: só o número que comparam juntos o é.
 A outra pessoa pode mostrar a minha carta a outros?

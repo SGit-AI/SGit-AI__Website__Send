@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Whoever opens it needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -11,6 +11,8 @@
 Make it here, and send it to somebody. No account needed.
 
 - [**A card**Your message is in the drawing](/tools/cards/)
+
+- [**A letter**Write it, and send it](/use-cases/write-to-each-other/)
 
 - [**A recording**Yourself or your screen, on another page of ours](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
@@ -241,7 +243,7 @@ It can be downloaded
 
  In your own Google Drive: we never have it coming
 
-A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.
+A vault opens for whoever has its link, so it cannot be for one person only yet.
 
 Which vault
 

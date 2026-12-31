@@ -1,8 +1,8 @@
 # Give somebody an access key as a picture
 
-> Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
+> Put an access key in a picture, encrypted for one person, or in two pictures that go by two ways. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 
-*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -22,7 +22,7 @@ It stands on the picture. Whoever sees the picture can read it.
 
 A line of your own, if you like
 
-Everybody can read this too. Never put the passphrase here.
+Everybody can read this too.
 
 Our pages open the picture for
 
@@ -32,9 +32,9 @@ This ends the picture, and not the access key.
 
     Who can open it?
 
-Whoever has the picture and a passphrase you tell them the words another way
+One person, with their key only their key opens it. Nobody else can, and not you
 
-One person, with their key nobody else can open it, not even you
+Two pictures for a group, or for somebody without a key. Whoever has both can send with this key. Send them by two different ways, never in the same chat
 
 The passphrase
 
@@ -74,13 +74,13 @@ Make the picture It is made in this browser.
 
 - They save your picture, and give it to [the page that sends](/send/). [Open](/open/), [the page for secrets](/secret/) and [Settings](/settings/) take it too.
 
-- They type the passphrase that you told them. For one person, the browser uses their key, and there are no words.
+- For one person, their browser uses their key, and there are no words. With two pictures, they give both to [Open](/open/).
 
 - The page asks if this browser should keep the access key. After yes it asks the server if the key works, and then they choose a file.
 
 ## What you should know
 
-- **Whoever has the picture and the words can send with this key.** They can also give the key to others.
+- **Whoever can open it can send with this key:** the person with their key, or whoever has both pictures. They can also give the key to others.
 
 - **The end date is for the picture only.** The access key works until its uses are gone, or until you end it on the server. This page cannot end a key.
 

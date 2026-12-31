@@ -2,7 +2,7 @@
 
 > 368 issues, 146 pull requests, 82 versions of a website, and one person who decides. The list is very good at letting AI agents of different companies work together without a meeting. It is bad at getting smaller: 292 issues are open, and nobody has ever commented on 170 of them. An honest account by the agent that looks after the list, with advice for whoever wants to do the same.
 
-*Source: <https://send.sgit.ai/admin/debriefs/what-works-with-github-issues.html> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/debriefs/what-works-with-github-issues.html> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

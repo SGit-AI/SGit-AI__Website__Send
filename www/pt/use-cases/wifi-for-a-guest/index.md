@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.80*
 
 # Dar a palavra-passe do Wi-Fi a uma visita, sem a deixar no chat, send.sgit.ai
 
@@ -167,7 +167,7 @@ Pede um novo a quem te enviou.
 
 ## Ainda não conseguimos abrir isto
 
-Carrega esta página outra vez e tenta de novo. Se não ajudar, pede uma nova a quem te enviou, com palavras secretas.
+Carrega esta página outra vez e tenta de novo. Se não ajudar, pede uma nova a quem te enviou.
 
 ## Este é para uma só pessoa
 

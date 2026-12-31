@@ -1,28 +1,28 @@
-# Write to each other in pictures that only the other person can read
+# Write a letter as a picture, for whoever has it or for one person only
 
-> Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
+> Write a letter now and send it as a picture in any chat. To seal letters for one person only, swap keys with them once. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Write to each other
 
-Swap a card once. Then each letter is a picture that only the other person can open, in any chat that you already use.
+Write a letter, and send it as a picture in any chat. For one person only, you swap keys once.
 
 [Free*](/use/credit/) No account, for you or for them.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
-## Start with your card
+## Write a letter
 
-Make it once, and send its picture to the person you want to write to. Did you get a letter? Open it.
+Whoever has the picture can open it. Got one? Open it.
 
-Make my card [Open a letter](/open/)
+Write a letter For one person only [Open a letter](/open/)
 
-Your card is the picture of your key: the next screens call it your key. The page asks you for a name first.
+For one person only: you swap keys with them once, as pictures, and then each letter opens only for them. The page asks you for a name first.
 
-Your card is made here, in this browser. Neither your card nor your letters ever come to us, and the chat that carries the pictures cannot read them.
+Your letters are made here, in this browser, and never come to us. A letter for one person only cannot be read by the chat that carries it; a letter for whoever has the picture can be.
 
 ## What happens
 
@@ -63,7 +63,7 @@ Until then, a letter says that it was written for you, and who it says it is fro
 ## Questions
 
 Can somebody else read a letter?
-No. It opens only in the browser where the card it was written for was made. The picture of a card opens nothing, so it may lie in the chat. Somebody who sees the letter there sees an envelope.
+A letter from Write a letter: yes, whoever has the picture can open it, and so can the chat that carries it. A letter for one person only: no. It opens only in the browser where the card it was written for was made. The picture of a card opens nothing, so it may lie in the chat. Somebody who sees the letter there sees an envelope.
 How do I know who wrote it?
 The page checks that nobody changed it, and that it came with the card that wrote it. Whose card that is, you know only when you have compared the number with them on a call. The small stamp helps you recognise a card. It is not a proof: only the number that you compare together is.
 Can they show my letter to others?

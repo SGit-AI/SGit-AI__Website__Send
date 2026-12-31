@@ -2,7 +2,7 @@
 
 > Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.
 
-*Source: <https://send.sgit.ai/use/rest-api/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/rest-api/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -36,13 +36,18 @@ pip install cryptography segno
 python3 send_file.py send report.pdf
 ```
 
-It asks for your access key and for a passphrase, and shows neither.
+It asks for your access key, and does not show it.
 
-You get `report.pdf.png`, a picture with a QR code. **Send that picture as a file.** Whoever gets it drops it on [send.sgit.ai/open/](/open/), and has the report.
+You get two pictures with a QR code: `report.pdf.png` and `report.pdf.key.png`. **Send them by two different ways,** for example one in a chat and one by e-mail, and each as a file. Whoever gets both drops them on [send.sgit.ai/open/](/open/), and has the report. One of them alone opens nothing.
 
-**Without a passphrase, whoever has the picture can open the file.** [Six words that nobody can guess](/tools/passphrase/) are a good one. Tell them to the person another way, for example on a call.
+Two other ways, said after the name of the file:
 
-**Nobody is there to answer?** Then let your secret store put the access key in the environment variable `SEND_ACCESS_KEY`, and the passphrase in `SEND_WORDS`. Without `SEND_WORDS` the picture has no passphrase.
+- `--for their-key.txt`: one picture that only their key opens. The file holds their public key as text, `to.…`, as [Keys](/keys/) gives it
+- `--anybody`: one picture, and whoever has it can open the file. Only when that is what you mean
+
+**Since 31 December 2026 it makes two pictures where it made one,** and it asks for no passphrase. A script that took only `report.pdf.png` now has a half that nobody can open: take `report.pdf.key.png` too, or add `--anybody`.
+
+**Nobody is there to answer?** Then let your secret store put the access key in the environment variable `SEND_ACCESS_KEY`. If `SEND_WORDS` is still set, the program stops before it sends anything, and says what to use now.
 
 There is also `report.pdf.private.json`, with the key of the file. It is for you: never send it. With it, `python3 send_file.py open report.pdf` checks what the server has, and `python3 send_file.py delete report.pdf` takes the file back.
 
@@ -54,7 +59,7 @@ Save a copy of [send-file.mjs](/use/rest-api/send-file.mjs). You need Node 22 or
 node send-file.mjs report.pdf
 ```
 
-The first time, it gets the released code of our own page, v0.1.3, and keeps it in a folder beside it. Each time it checks every file of that code before it runs any of it. It asks the same two questions, and you get the same picture. For a web page there is [a shorter example](/use/#page).
+The first time, it gets the released code of our own page, v0.1.3, and keeps it in a folder beside it. Each time it checks every file of that code before it runs any of it. It asks the same question, takes the same `--for` and `--anybody`, and you get the same pictures. For a web page there is [a shorter example](/use/#page).
 
 ## curl {#curl}
 
@@ -84,7 +89,7 @@ curl -sS --fail-with-body -H @key.txt -X POST $SEND_HOST/api/transfers/complete/
 python3 send_file.py picture report.pdf $ID
 ```
 
-The access key is in a file, so that it is not in the list of running programs. Delete `key.txt` when you are done. The last command asks for a passphrase.
+The access key is in a file, so that it is not in the list of running programs. Delete `key.txt` when you are done. The last command makes the two pictures; `--for their-key.txt` or `--anybody` after `$ID` makes one.
 
 ## Each address {#addresses}
 

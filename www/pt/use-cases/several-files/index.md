@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/several-files/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use-cases/several-files/> · send.sgit.ai v0.2.80*
 
 # Enviar vários ficheiros ou uma pasta num só zip, send.sgit.ai
 
@@ -137,7 +137,7 @@ Num cofre, que guarda todas as versões. Podes juntar ficheiros mais tarde. Vár
 
 No teu próprio Google Drive: nunca o temos em breve
 
-Um cofre abre a quem tiver o link, por isso ainda não dá com palavras secretas nem para uma só pessoa.
+Um cofre abre a quem tiver o link, por isso ainda não pode ser para uma só pessoa.
 
 Que cofre
 

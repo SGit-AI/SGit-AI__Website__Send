@@ -2,7 +2,7 @@
 
 > How an agent, or a program in any language, reads the pictures of Send: what the first bytes say, the drawing and the strip, the formats of a secret, a key card, an answer and a letter, and pictures to test with.
 
-*Source: <https://send.sgit.ai/agents/read/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/read/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -297,6 +297,8 @@ They are in [tests/old-pictures](https://github.com/SGit-AI/SGit-AI__Website__Se
 And in [tests/letters-pictures](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/dev/tests/letters-pictures), JPEG 750 high, with a band: `1-long-line-600` is `Obrigado! São letras de teste, com ç, ã e é.`, `4-lines-600` is `Four lines, and a made-up message.`, and `logo-600` is `The shape is a logo here.`
 
 ## 8. If you make a picture
+
+**Do you write a program that makes them?** Begin with [Make our pictures with your own program](/agents/make/): it goes step by step, with a value to test each step. Here is what it leaves out, above all how to paint a drawing.
 
 Everything above is for a reader. A maker has to choose, and this is what our code chooses, at v0.2.43, or, where it says so, a rule for you. **Never make one with an encryption of your own,** and make every key, nonce, salt and letter from the random numbers of your system.
 

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/with-your-agent/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/use/with-your-agent/> · send.sgit.ai v0.2.80*
 
 # Fá-lo com o teu agente, send.sgit.ai
 
@@ -23,6 +23,20 @@ Esta imagem é a minha chave pública. Lê https://send.sgit.ai/agents/send/ e s
 Depois larga a imagem que receberes em [Abrir](/open/?lang=pt), no navegador onde está a tua chave.
 
 **Foi o teu agente que a fez, por isso o teu agente sabe-a, e a empresa que o gere pode vê-la.** Se for uma palavra-passe importante, muda-a depois de a receberes.
+
+## Entrega-te um ficheiro que só tu consegues abrir
+
+Um relatório, uma tabela, uma pasta em zip. Até 20 MB. Nenhum servidor nosso o recebe: a própria imagem leva-o todo.
+
+Dá ao teu agente a imagem da tua chave pública, como em cima, e diz:
+
+A imagem é a minha chave pública. Lê https://send.sgit.ai/agents/send/ e segue o que lá diz. Põe o relatório numa imagem que só esta chave consiga abrir, e dá-me a imagem. Não escrevas no nosso chat o que está no relatório. Guarda a tua cópia até eu dizer que consegui abrir a imagem, e só então a apaga.
+
+Larga a imagem que receberes em [Abrir](/open/?lang=pt). Vês o ficheiro na página, e podes guardá-lo.
+
+**Passa esta imagem como ficheiro, e não como fotografia.** Um chat que faça dela uma fotografia perde o ficheiro.
+
+**Foi o teu agente que o escreveu, por isso a empresa que o gere pode ver o que lá está.**
 
 ## Lê uma imagem que alguém te enviou
 
@@ -75,7 +89,7 @@ Cada um pode continuar onde o outro parou: uma imagem do programa abre neste sit
 ## Quando não funciona
 
 - **O teu agente não consegue correr programas.** Um simples chat não consegue fazer isto. Nesse caso, usa este site: [envia alguma coisa](/pt/send/), ou [abre o que recebeste](/open/?lang=pt).
-- **Pergunta-te antes de correr o nosso programa.** Ainda bem. A página para agentes tem três números que mostram se o código é o que nós publicámos.
+- **Pergunta-te antes de correr o nosso programa.** Ainda bem. A página para agentes tem uma lista de números que mostra se o código é o que nós publicámos.
 - **A imagem ficou mais pequena num chat.** Envia-a como ficheiro, e não como fotografia.
 
 Para agentes, e para quem faz um: [a página para agentes](/pt/use/agents/).

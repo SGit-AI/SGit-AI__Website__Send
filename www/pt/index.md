@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.79*
+*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.80*
 
 # Enviar um ficheiro ou uma palavra-passe, encriptados | Send
 
@@ -11,6 +11,8 @@
 Faz aqui, e envia a alguém. Não é preciso conta.
 
 - [**Um cartão**A tua mensagem está no desenho](/pt/tools/cards/)
+
+- [**Uma carta**Escreve-a e envia-a](/pt/use-cases/write-to-each-other/)
 
 - [**Uma gravação**Tu ou o teu ecrã, noutra página nossa](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
@@ -241,7 +243,7 @@ Num cofre, que guarda todas as versões. Podes juntar ficheiros mais tarde. Vár
 
 No teu próprio Google Drive: nunca o temos em breve
 
-Um cofre abre a quem tiver o link, por isso ainda não dá com palavras secretas nem para uma só pessoa.
+Um cofre abre a quem tiver o link, por isso ainda não pode ser para uma só pessoa.
 
 Que cofre
 

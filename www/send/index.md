@@ -2,7 +2,7 @@
 
 > Encrypt a file or secret in your browser for anyone with the picture or one person with their key. For a file, you can also send two pictures in separate chats.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -128,7 +128,7 @@ It can be downloaded
 
  In your own Google Drive: we never have it coming
 
-A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.
+A vault opens for whoever has its link, so it cannot be for one person only yet.
 
 Which vault
 
