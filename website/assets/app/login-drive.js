@@ -46,10 +46,10 @@ async function drivePart(account) {
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); await step(await driveTools(), account); await draw({ said: 'In step with your Google Drive.' })
     } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose(await compared())) } }
-    /** What this browser has beside Drive: 'none' (no key here), 'all' (every key of Drive, and more), else 'other'. It says which press loses nothing (#848). */
+    /** What this browser has beside Drive: 'none' (no key here), 'all' (every key of Drive, and more), else 'other'. It says which press loses nothing (#848). By the card too: a key whose signing half is only in Drive, or is another one there, would lose it. */
     const compared = async () => {
-        const here = new Set((await keysIn(account.keys)).filter(k => !k.until && !k.before).map(k => k.fingerprint)); if (!here.size) return 'none'
-        try { const t = await driveTools(), got = await t.F.read({ send: t.send, text: (await t.google.readIdentity(account.drive.fileId)).text }); return got.keys.length && got.keys.every(k => here.has(k.fingerprint)) ? 'all' : 'other' } catch { return 'other' }
+        const here = new Map((await keysIn(account.keys)).filter(k => !k.until && !k.before).map(k => [k.fingerprint, k])); if (!here.size) return 'none'
+        try { const t = await driveTools(), got = await t.F.read({ send: t.send, text: (await t.google.readIdentity(account.drive.fileId)).text }); return got.keys.length && got.keys.every(k => here.has(k.fingerprint) && (!k.card && !k.signingKey || k.card === here.get(k.fingerprint).card)) ? 'all' : 'other' } catch { return 'other' }
     }
     /** The keys in Drive are not this browser's: never merged, so the person chooses, and both ways say what they cost (conductor, after security). */
     const choose = has => h('div', { id: 'keys-choice' }, h('p', {}, has === 'none' ? 'The persona in your Google Drive has a key, and this one has none yet. Take the one in your Google Drive.' : has === 'all' ? 'This browser has every key that is in your Google Drive, and one more. Put this browser\'s persona there: no key is lost.' : 'The persona in your Google Drive has other keys than this one. Choose which to keep:'),
