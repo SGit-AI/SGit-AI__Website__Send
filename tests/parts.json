@@ -97,6 +97,7 @@
   {"file": "agents", "part": "agents", "seconds": 116, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"]},
   {"file": "google", "part": "google", "seconds": 92},
   {"file": "signin", "part": "signin", "seconds": 20, "about": "the sign-in with Google, kept in this browser (Issues__Send #658)"},
+  {"file": "place_drive", "part": "all", "seconds": 30, "about": "a person's Google Drive as a place for files: lost answers, two devices, the bin, and only its own files (Issues__Send #508)"},
   {"file": "take", "part": "all", "seconds": 40, "about": "a film, a picture, a sound or a text that a tool gives to Send, from window to window (Issues__Send #858, #1123)"},
   {"file": "used", "part": "all", "seconds": 15, "about": "what you used, and what is left (Issues__Send #490); every name is made up"},
   {"file": "drive_page", "part": "all", "seconds": 25, "about": "what is in your Google Drive, and the hidden folder (Issues__Send #509, #74); every name is made up"},
