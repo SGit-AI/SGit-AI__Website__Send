@@ -92,10 +92,16 @@ async function offer(setup) {
 }
 
 const KEPT = 'send.sgit.ai.feedback-kept.2', OLD = 'send.sgit.ai.feedback-kept', MOST_SENT = 100, MOST = 5, GONE = 100
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/feedback/page.mjs
 const FURTHER = { sending: 1, failed: 2, server: 3 }, further = (x, y) => (FURTHER[y.state] ?? 0) > (FURTHER[x.state] ?? 0) ? y : x          // the same message twice: the one that got further, with its steps (cl-1.send.qa 0007)
 const join = (a, b) => {
     const gone = new Set([...a.gone ?? [], ...b.gone ?? []]), theirs = new Map((b.sent ?? []).map(m => [m.id, m])), ids = new Set(a.sent.map(m => m.id))
     return { ...b, ...a, draft: a.draft || b.draft || '', gone: [...gone].slice(-GONE), sent: [...a.sent.map(m => theirs.has(m.id) ? further(m, theirs.get(m.id)) : m), ...(b.sent ?? []).filter(m => !ids.has(m.id))].filter(m => !gone.has(m.id)).sort((x, y) => (y.at ?? 0) - (x.at ?? 0)),
+========
+const join = (a, b) => {
+    const gone = new Set([...a.gone ?? [], ...b.gone ?? []]), ids = new Set(a.sent.map(m => m.id))
+    return { ...b, ...a, gone: [...gone].slice(-GONE), sent: [...a.sent, ...(b.sent ?? []).filter(m => !ids.has(m.id))].filter(m => !gone.has(m.id)).sort((x, y) => (y.at ?? 0) - (x.at ?? 0)),
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/feedback/page.mjs
         answers: [...(b.answers ?? []).filter(x => !(a.answers ?? []).some(y => y.n === x.n)), ...a.answers ?? []], picked: { ...b.picked, ...a.picked }, said: { ...b.said, ...a.said } }
 }
 let memoryChanged = () => {}
@@ -107,16 +113,26 @@ async function memory(account) {
     const before = text => { for (const at of ASIDE) { if (get(at) === text) return true; if (!get(at)) try { account.storage.setItem(at, text); return get(at) === text } catch { return false } } return false }
     if (raw) try { has = { ...has, ...await opened(raw) } } catch { lost = true; before(raw) }
     if (old) try { has = join(has, { sent: [], ...await opened(old) }); moved = true } catch { if (!raw) lost = true; if (before(old)) moved = true; else keepOld = true }          // no key opens it: it stays aside, closed, and comes back with its key; only then is the old name free. With no room aside, it stays where it is
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/feedback/page.mjs
     const freed = []          // what stood aside and is joined now: taken away only after the list that holds it is saved (cl-1.send.conductor)
     for (const at of ASIDE) if (get(at)) try { has = join(has, { sent: [], ...await opened(get(at)) }); lost = false; moved = true; freed.push(at) } catch { /* still closed */ }
     if (!key || key.until) key = (await myKeys.list()).find(k => !k.until) ?? await firstKey(send); const { publicKey } = await send.keys.readPublicKey(key.publicText)
     const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(has); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))); if (get(OLD) && !keepOld) account.storage.removeItem(OLD); for (const at of freed.splice(0)) account.storage.removeItem(at) } catch (e) { console.warn('not kept', e.code ?? e.name) } }) }
+========
+    for (const at of ASIDE) if (get(at)) try { has = join(has, { sent: [], ...await opened(get(at)) }); lost = false; moved = true; account.storage.removeItem(at) } catch { /* still closed */ }
+    if (!key || key.until) key = (await myKeys.list()).find(k => !k.until) ?? await firstKey(send); const { publicKey } = await send.keys.readPublicKey(key.publicText)
+    const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(has); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))); if (get(OLD) && !keepOld) account.storage.removeItem(OLD) } catch (e) { console.warn('not kept', e.code ?? e.name) } }) }
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/feedback/page.mjs
     addEventListener('storage', async e => {
         const mine = name => e.key === name || e.key?.endsWith(`${account.id}/${name}`)
         if (!e.newValue || !(mine(KEPT) || mine(OLD))) return
         try {
             const new_ = await opened(e.newValue)
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/feedback/page.mjs
             if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ })); if (draft) has.draft = draft; keepOld = false; memoryChanged(); save({}); return }          // the words here stay; with none here, the old tab's
+========
+            if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ }), { draft }); keepOld = false; memoryChanged(); save({}); return }
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/feedback/page.mjs
             const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]; has.gone = [...gone].slice(-GONE)
             if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers })          // and the answers that it got
             has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
@@ -306,12 +322,14 @@ async function write(account) {
         } catch (e) { status(waySays, e.message, 'error') }
     }
     const clock = at => new Date(at).toDateString() === new Date().toDateString() ? time(at) : `${day(at)}, ${time(at)}`
+    const cameBack = mem.has.sent.length > 0; let unfolded = false
     function drawWay() {
         const has = mem.has, asked = has.sent.some(m => m.wantsAnswers), looked = has.looked
         if (has.read) return way.replaceChildren(h('p', {}, looked ? [`${who} looked at `, h('strong', {}, clock(looked.at)), looked.next > Date.now() ? `, and looks again at about ${clock(looked.next)}.` : '.'] : 'Answers come here.'), button('Refresh', () => check(true), 'fb-link', { id: 'fb-refresh' }), waySays)
-        way.replaceChildren(h('p', {}, asked ? `You asked ${who} for answers. They give you a picture that opens only in this browser. Paste it or choose it here.` : `Answers can come here too. Ask ${who}, and you get a picture that opens only in this browser.`),
+        const inside = [h('p', {}, asked ? `You asked ${who} for answers. They give you a picture that opens only in this browser. Paste it or choose it here.` : `Answers can come here too. Ask ${who}, and you get a picture that opens only in this browser.`),
             h('p', { class: 'row-actions' }, asked ? '' : button('Ask for answers', async () => { const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: 'Please send your answers here.', wantsAnswers: true, thumbs: [], sent: 0, state: 'sending', steps: [] }; await mem.save({ sent: [m, ...mem.has.sent] }); drawWay(); post(m) }, '', { id: 'fb-ask-answers' }),
-                navigator.clipboard?.read ? button('Paste the picture', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files[0] ? takeGift(got.files[0]) : status(waySays, 'There is no picture to paste.', 'error') } catch { status(waySays, 'This browser did not let the page read what you copied. Choose the picture.', 'error') } }, 'secondary', { id: 'fb-paste-gift' }) : '', button('Choose the picture', () => gift.click(), 'secondary', { id: 'fb-choose-gift' })), gift, waySays)
+                navigator.clipboard?.read ? button('Paste the picture', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files[0] ? takeGift(got.files[0]) : status(waySays, 'There is no picture to paste.', 'error') } catch { status(waySays, 'This browser did not let the page read what you copied. Choose the picture.', 'error') } }, 'secondary', { id: 'fb-paste-gift' }) : '', button('Choose the picture', () => gift.click(), 'secondary', { id: 'fb-choose-gift' })), gift, waySays]
+        way.replaceChildren(...cameBack ? [h('details', { open: unfolded, ontoggle: e => { unfolded = e.target.open } }, h('summary', {}, asked ? 'Did you get the picture for answers?' : 'Answers can come here too'), ...inside)] : inside)
     }
     let checking = false
     async function check(byHand) {
@@ -343,7 +361,8 @@ async function write(account) {
     box.replaceChildren(h('header', { class: 'fb-who' }, h('span', { class: 'fb-face', 'aria-hidden': 'true' }, who[0].toUpperCase()), h('h2', {}, who), drawer ? '' : h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), way, log,
         h('div', { class: 'fb-write' }, chip, thumbs, text, input, h('p', { class: 'row-actions' }, go, add, paste || '', aboutNow), h('p', { class: 'muted', id: 'fb-hint' }, 'The place, the time and the phone in a photo do not go along.'), says),
         h('details', { class: 'under', id: 'fb-about' }, h('summary', {}, 'What goes along, and who reads it'), h('p', {}, 'Your words and pictures, the pages that stand under the box, the version of the site, and the size of your window.'),
-            h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.')))
+            h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.'),
+            h('p', {}, h('a', { href: 'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/', target: '_blank', rel: 'noopener noreferrer', id: 'fb-asked' }, 'What was asked for this panel, and where it stands'))))
     memoryChanged = () => { draw(); drawWay() }; about(); drawFor(); drawPictures(); drawWay(); draw()
     check(true); setInterval(check, EVERY); addEventListener('visibilitychange', () => { if (!document.hidden) check() })
 }

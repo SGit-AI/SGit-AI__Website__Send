@@ -474,14 +474,14 @@ details.under { display: block; }
 #send-form[data-empty="yes"] :is(#go-row, #drop-hint, #token-notice) { display: none; }
 .h-box #send-form[data-empty="yes"] #more { display: none; }
 #send-form .sealed-line { align-items: center; color: var(--sg-text-muted); display: flex; font-size: var(--sg-fs-small); gap: var(--sg-sp-2); margin: var(--sg-sp-2) 0 0; }
-@media (max-width: 360px) { #send-form .sealed-line { display: block; } .sealed-icon { display: inline-block; } }
+@media (max-width: 360px) { #send-form .sealed-line { display: block; } .sealed-icon { display: inline-block; margin-right: var(--sg-sp-1); } }
 #send-form .sealed-icon { background: currentColor; border-radius: 2px; flex: none; height: .7em; margin-top: .35em; position: relative; width: .8em; }
 #send-form .sealed-icon::before { border: 2px solid currentColor; border-bottom: 0; border-radius: .4em .4em 0 0; bottom: 100%; content: ""; height: .45em; left: .1em; position: absolute; width: .6em; box-sizing: border-box; }
 .h-box { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: 22px; box-shadow: var(--sg-lift); color: var(--sg-text); font-size: 1rem; line-height: 1.5; margin-top: var(--sg-sp-4); max-width: 27rem; padding: var(--sg-sp-3); text-align: left; }
 .h-box #send-form { margin: 0; }
 #send-form .progress:empty, #send-form #picture:empty { display: none; }
-#send-form[data-empty="no"] #a-file .drop { flex-direction: row; justify-content: center; min-height: 0; padding: var(--sg-sp-2); }
-#send-form[data-empty="no"] #a-file .drop :is(.big, .hint) { display: none; }
+#send-form[data-empty="no"] #a-file > .drop { flex-direction: row; justify-content: center; min-height: 0; padding: var(--sg-sp-2); }
+#send-form[data-empty="no"] #a-file > .drop :is(.big, .hint) { display: none; }
 #send-form[data-empty="no"] #a-file .drop-btn { background: none; border: 1px solid var(--sg-accent); color: var(--sg-accent); padding: var(--sg-sp-1) var(--sg-sp-4); }
 #send-form #picked { font-size: var(--sg-fs-lg); }
 
@@ -489,7 +489,7 @@ details.under { display: block; }
 .h-box :is(p, li, span, small) { color: inherit; }
 .h-box a:not(.btn) { color: var(--sg-accent); }
 .h-box { max-width: 37.5rem; }
-@media (min-width: 900px) { .h-box #send-form[data-empty="yes"] #a-file .drop { min-height: 240px; } }
+@media (min-width: 900px) { .h-box #send-form[data-empty="yes"] #a-file > .drop { min-height: 240px; } }
 #send-form[data-what="secret"] #goes { display: none; }
 #send-form .have-key { display: contents; }
 #send-form .have-key > summary { display: inline-block; list-style: none; }

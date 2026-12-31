@@ -1,0 +1,32 @@
+/* one-person.css, with its comments: website/assets/one-person.css of github.com/SGit-AI/SGit-AI__Website__Send */
+main[data-moment] > :not(#saved, form.sg-form, nav, .sg-crumbs) { display: none !important; }
+main[data-moment=saved] > form.sg-form, main[data-moment=key] form.sg-form > :not(#new-one) { display: none !important; }
+.one[hidden] { display: none; }
+.one { padding: 18px 0 48px; }
+.one h1, #new-one h1 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.2rem); line-height: 1.15; margin: 0 0 10px; overflow-wrap: anywhere; }
+.one h1:focus { outline: none; }
+.one-who { align-items: center; display: flex; gap: 18px; }
+.one-who > div { min-width: 0; }
+.one-who p { margin: 0; }
+.one-face { background: var(--sg-accent); border-radius: 20px; color: var(--sg-on-accent); display: grid; flex: none; font-size: 1.9rem; font-weight: 800; height: 72px; place-items: center; width: 72px; }
+.one-face::before { content: attr(data-letter); }
+.one .row-actions { margin-top: 24px; }
+:is(.one, #new-one) .btn.big { font-size: 1.1rem; min-height: 52px; overflow-wrap: anywhere; padding: 10px 24px; }
+.one-quiet { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 18px 0 0; }
+.one-quiet > * { align-items: center; display: inline-flex; min-height: 44px; }
+.one-quiet .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+main[data-moment=key] #new-one { background: none; border: 0; box-shadow: none; display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); padding: 8px 0 48px; }
+.one-new { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.one-new > * { margin: 0; }
+#new-one .one-new h1 { margin: 0; }
+.one-new > label { margin-bottom: -8px; }
+.one-new > .field-says:empty { display: none; }
+.one-new > input { max-width: 340px; width: 100%; }
+.one-card { --one-1: #102b47; --one-2: #0b7570; --one-mint: #56e6ca; --one-night: #0b1f33; --one-sand: #f7c873; --one-white: #fff; aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--one-1), var(--one-2)); border-radius: 16px; box-shadow: var(--sg-shadow); color: var(--one-white); display: grid; grid-template-rows: auto 1fr; justify-items: center; max-width: 170px; overflow: hidden; padding: 20px 14px; width: 100%; }
+.one-card::before { content: attr(data-name); font-size: 1.25rem; font-weight: 750; line-height: 1.15; max-width: 100%; min-height: 1.2em; overflow-wrap: anywhere; text-align: center; }
+.one-card::after { align-self: center; aspect-ratio: 1; background: repeating-conic-gradient(var(--one-mint) 0 9deg, var(--one-night) 9deg 14deg, var(--one-sand) 14deg 21deg, var(--one-white) 21deg 25deg); border-radius: 50%; content: ""; width: 58%; }
+@media (min-width: 700px) {
+    main[data-moment=key] #new-one { align-items: center; gap: 34px; grid-template-columns: 240px minmax(0, 1fr); }
+    .one-card { max-width: none; }
+}
+@media (max-width: 620px) { :is(.one, #new-one) .btn.big { width: 100%; } .one-who { align-items: flex-start; } .one-face { font-size: 1.5rem; height: 54px; width: 54px; } }

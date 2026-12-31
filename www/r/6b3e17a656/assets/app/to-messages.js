@@ -28,7 +28,11 @@ export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy, 
             const file = await made(),          // the same picture that Save gives, with the sender's key card when the tick says so (cl-1.send.dev-ops)
                  bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
             if (bytes.length > LIMITS.image) return tell(`The picture is ${bytesLabel(bytes.length)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/app/to-messages.js
             await import('/r/6b3e17a656/assets/feedback/button.mjs').catch(() => {})
+========
+            await import('/r/1ac65c6b9e/assets/feedback/button.mjs').catch(() => {})
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/app/to-messages.js
             const back = new Promise(ok => { document.addEventListener('messages-to-agent', ev => ok(ev.detail), { once: true }); setTimeout(() => ok({ state: 'failed' }), 120e3) })          // a frame that refused it says nothing
             if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { agent: agent.fingerprint, picture: { type: 'image/png', bytes }, trusted: true } }))) return tell('It was not sent. The picture is still here: copy it, or try again.')          // nothing took it: no Messages on this page
             tell('Sending it in Messages…')

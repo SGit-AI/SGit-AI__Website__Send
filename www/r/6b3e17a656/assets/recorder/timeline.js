@@ -100,7 +100,11 @@ $('#rec-save').addEventListener('click', () => saveAs(new TextEncoder().encode(J
 $('#rec-copy').addEventListener('click', e => copy(asText(kept), e.currentTarget))
 $('#rec-clear').addEventListener('click', () => { for (const k of Object.keys(localStorage)) if (k.startsWith(KEPT)) localStorage.removeItem(k); opened = new Map(); show() })
 try { $('#rec-hand').hidden = window.top !== window || !localStorage.getItem('send.sgit.ai.feedback-on') } catch { /* it stays hidden */ }
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/recorder/timeline.js
 $('#rec-hand').addEventListener('click', async () => { const p = kept.find(x => x.key === picked) ?? kept[0]; await import('/r/6b3e17a656/assets/feedback/button.mjs').catch(() => {}); if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { to: READER, text: brief(kept, p) } }))) status(says, 'Messages does not open here. Copy it as text instead.', 'error') })
+========
+$('#rec-hand').addEventListener('click', async () => { const p = kept.find(x => x.key === picked) ?? kept[0]; await import('/r/1ac65c6b9e/assets/feedback/button.mjs').catch(() => {}); if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { to: READER, text: brief(kept, p) } }))) status(says, 'Messages does not open here. Copy it as text instead.', 'error') })
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/recorder/timeline.js
 $('.rec-kinds').addEventListener('change', draw); $('#rec-only').addEventListener('change', visits); let typed = 0; $('#rec-find').addEventListener('input', () => { clearTimeout(typed); typed = setTimeout(draw, 200) })
 try { tidy() } catch { /* no storage */ }
 let soon = 0; addEventListener('storage', e => { if (e.key && e.key !== ON && !e.key.startsWith(KEPT)) return; clearTimeout(soon); soon = setTimeout(() => { if (!$('.rec-one[open]') && !document.activeElement?.closest?.('#rec-visits, #rec-line')) show(); else kept = all() }, 400) })          // another tab wrote. What somebody reads now does not jump

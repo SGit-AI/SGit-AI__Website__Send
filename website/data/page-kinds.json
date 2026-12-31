@@ -11,6 +11,7 @@
   "admin/media": {"talks": ["server", "vault-files"], "why": "its large files are in a public vault", "picture": true, "media": true},
   "admin/numbers": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/requests": {"talks": []},
+  "admin/review": {"talks": []},
   "admin/status": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/timeline": {"talks": []},
   "briefing": {"talks": [], "closed": true, "picture": true},

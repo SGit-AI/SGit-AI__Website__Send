@@ -1,0 +1,14 @@
+/* /admin/review/ (Issues__Send #1045) */
+.r-cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.r-cards .r-card { background: var(--sg-panel); border: 1px solid var(--sg-border); border-radius: 18px; display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.r-cards .r-card :is(h2, p, ol) { margin: 0; }
+.r-cards .r-card h2 { font-size: 1.3rem; }
+.r-cards .r-card ol { list-style: none; padding: 0; }
+.r-cards .r-card li { border-top: 1px solid var(--sg-border); }
+.r-cards .r-card li:last-child { border-bottom: 1px solid var(--sg-border); }
+.r-cards .r-card li a { color: var(--sg-text); display: grid; gap: 2px 8px; grid-template-columns: 1.5em 1fr; min-height: 44px; padding: 10px 0; text-decoration: none; }
+.r-cards .r-card li b { color: var(--sg-text-heading); font-weight: 600; }
+.r-cards .r-card li a:hover b { text-decoration: underline; }
+.r-cards .r-card small { color: var(--sg-text-muted); font-size: .92rem; grid-column: 2; }
+.r-cards .r-card .r-said { color: var(--sg-accent); font-weight: 650; }
+.r-cards .r-card .r-go { margin-top: auto; }

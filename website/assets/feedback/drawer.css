@@ -19,3 +19,5 @@ html.fb-open .fb-button { display: none; }
 @media (min-width: 900px) { html.fb-open body { margin-right: var(--fb-width, 430px); } }
 @media (max-width: 899px) { .fb-pane { border: 0; width: 100%; } .fb-edge { display: none; } html.fb-open { overflow: hidden; } }
 .fb-button { background: var(--sg-accent); border-radius: var(--sg-radius-pill); bottom: 16px; box-shadow: var(--sg-lift); color: var(--sg-bg); font-weight: 650; padding: 8px 16px; position: fixed; right: 16px; text-decoration: none; z-index: 40; }
+@media (max-width: 649px) { .fb-button { padding: 8px 12px; transition: transform .2s; } .fb-button.fb-away:not(:focus-visible) { transform: translateY(80px); } }
+@media (max-width: 649px) and (prefers-reduced-motion: reduce) { .fb-button { transition: none; } }

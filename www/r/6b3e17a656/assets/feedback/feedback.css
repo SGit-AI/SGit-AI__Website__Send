@@ -62,6 +62,8 @@
 #feedback .fb-way p { margin: 0; }
 #feedback .fb-way .row-actions { margin-top: 8px; }
 #feedback .fb-way .progress:empty { display: none; }
+#feedback .fb-way summary { cursor: pointer; min-height: 32px; align-content: center; }
+#feedback .fb-way:has(> details:not([open])) { padding-block: 4px; }
 .fb-message.fb-answer { align-self: flex-start; }
 .fb-answer .fb-bubble { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: 16px 16px 16px 4px; }
 #feedback .fb-answer .fb-state { justify-content: flex-start; }

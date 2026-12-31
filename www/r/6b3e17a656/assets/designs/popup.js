@@ -41,7 +41,11 @@ const one = make('div', { class: 'one', hidden: true },
     said, stage)
 const dialog = make('dialog', { 'aria-labelledby': 'title' }, make('div', { class: 'top' }, heading, button('Close', () => dialog.close())), all, one)
 const root = make('div', { id: 'designs-popup' }).attachShadow({ mode: 'open' })
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/designs/popup.js
 const css = make('link', { rel: 'stylesheet', href: '/r/6b3e17a656/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
+========
+const css = make('link', { rel: 'stylesheet', href: '/r/d3cf3bda5e/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
+>>>>>>>> origin/send-design-275b:www/r/d3cf3bda5e/assets/designs/popup.js
 root.append(css, dialog)
 
 export async function open(from, which) {
@@ -129,6 +133,6 @@ dialog.addEventListener('cancel', e => { if (bare) { e.preventDefault(); alone(f
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })    // beside it
 dialog.addEventListener('close', () => {
     alone(false); overview(false)
-    const menu = (opener.closest('.ni-theme') || !opener.getClientRects().length) && ['.ni-you .nl', '.nav-toggle'].map(s => document.querySelector(s)).find(x => x?.getClientRects().length)
+    const menu = (opener.closest('.ni-theme') || !opener.getClientRects().length) && [...document.querySelectorAll('.ni-theme .nl, .nav-toggle')].find(x => x.getClientRects().length)
     ;(menu || opener).focus()
 })

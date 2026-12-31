@@ -12,7 +12,11 @@ const how = `Look for three dots, an arrow or a compass in the corner of this wi
 
 const line = el('details', { className: 'inside-app', id: 'inside-app' }, el('summary', { textContent: `You are inside ${app}. Better in ${real}` }),
     el('p', { textContent: 'Here a picture or a file may not be saved, Google does not let you sign in, and a key that you make stays in this app. The app can also see what is on this page.' }), el('p', { textContent: how }), address())
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/app/inside.js
 document.head.append(el('link', { rel: 'stylesheet', href: '/r/6b3e17a656/assets/inside.css' })); const place = el('aside'); place.setAttribute('aria-label', 'Inside another app'); place.append(line); document.querySelector('main')?.before(place)
+========
+document.head.append(el('link', { rel: 'stylesheet', href: '/r/1ac65c6b9e/assets/inside.css' })); const place = el('aside'); place.setAttribute('aria-label', 'Inside another app'); place.append(line); document.querySelector('main')?.before(place)
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/app/inside.js
 root.dataset.insideName = app
 
 document.addEventListener('saved', e => show(e.detail.blob, e.detail.name))

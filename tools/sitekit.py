@@ -306,7 +306,7 @@ class Site:
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
             if '<!-- examples -->' in page['body']: page['body'] = page['body'].replace('<!-- examples -->', examples_page.page(examples_page.load(self.root)))          # website/data/examples.json (Issues__Send #493)
             if '<!-- letters -->' in page['body']: page['body'] = page['body'].replace('<!-- letters -->', letters_page.page(letters_page.load(self.root)))          # website/data/letters.json (Issues__Send #571)
-            return bounty.put(page['body']).replace('<!-- languages -->', lang.links(self.root)).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()).replace('<!-- media waiting -->', str(sum(i['state'] == 'waiting' for i in media.load(self.root)[0]['items']))).replace('<!-- version -->', self.version['version']), []
+            return bounty.put(page['body']).replace('<!-- languages -->', lang.links(self.root)).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()).replace('<!-- review -->', self.review_html()).replace('<!-- media waiting -->', str(sum(i['state'] == 'waiting' for i in media.load(self.root)[0]['items']))).replace('<!-- version -->', self.version['version']), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
@@ -352,6 +352,14 @@ class Site:
             note = f'<p>{e(sec["note"])}</p>' if sec.get('note') else ''
             out.append(f'<section class="{"h-first" if sec.get("first") else "h-more"}"><h2 id="{slug(sec["title"])}">{e(sec["title"])}</h2>{note}\n<ul class="h-links">\n{links}</ul></section>')
         return '\n'.join(out)
+
+    def review_html(self):
+        """The workflows of /admin/review/, from website/data/review.json: each step leads to its real page, and names the agent who makes that part (Issues__Send #1045)."""
+        e, data = html.escape, lambda f: json.loads((self.root / 'website' / 'data' / f).read_text(encoding='utf-8')); names, out = {p['id']: p['name'] for p in data('people.json')['people']}, []
+        for w in data('review.json')['workflows']:
+            steps = ''.join(f'<li><a data-step="{e(w["id"])}/{n}" href="{e(s["page"])}"><span>{n}.</span><b>{e(s["title"])}</b><small>{e(names[s["agent"]])}</small><small class="r-said"></small></a></li>' for n, s in enumerate(w['steps'], 1))
+            out.append(f'<section class="r-card"><h2 id="{e(w["id"])}">{e(w["title"])}</h2><p>{e(w["who"])}</p><ol>{steps}</ol><p class="r-go"><a class="h-btn" data-step="{e(w["id"])}/1" href="{e(w["steps"][0]["page"])}">Start</a></p></section>')
+        return '<div class="r-cards">' + '\n'.join(out) + '</div>'
 
     def prompt_page(self, page):
         """A page with a prompt from website/data/prompts/: to read, to copy, and as prompt.md beside it, which is the file as it is."""
@@ -506,7 +514,7 @@ class Site:
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
-            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
+            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}"{"" if s["href"].startswith("/") else " rel=" + chr(34) + "noreferrer" + chr(34)}>{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
@@ -555,7 +563,7 @@ class Site:
         return '\n'.join(f'<meta {k}="{n}" content="{html.escape(str(v))}">' for k, n, v in tags)
 
     # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
-    DRAWER = tuple(f'/admin/{p}' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/', 'links/', 'requests/', 'timeline/'))
+    DRAWER = tuple(f'/admin/{p}' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/', 'links/', 'requests/', 'review/', 'timeline/'))
     # These pages may talk to few or none, and still hold the drawer of messages, which is of the same origin and can read the page around it (security, 30 December 2026). So: a page stands here only while it holds in memory
     # nothing but what is public or what the storage of this site gives to every page of ours. No key, no token, no secret that somebody types. A page that holds one is taken off, and Messages opens there in a second window
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive

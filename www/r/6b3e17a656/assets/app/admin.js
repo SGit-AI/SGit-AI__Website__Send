@@ -45,7 +45,11 @@ const talks = (() => { try { return window.top === window && !!localStorage.getI
 const answered = () => { try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(DONE)) ?? {}).filter(([, at]) => at > Date.now() - FORTNIGHT)) } catch { return {} } }
 const ask = (to, about, words, two) => { if (!talks || !/^[a-z0-9][a-z0-9.@-]{0,79}$/.test(to)) return false
     const b = el('button', { type: 'button', className: two ? 'h-btn h-btn--two' : 'h-btn' }, words); if (about) b.setAttribute('aria-label', `${words}: ${about.title}`)
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/app/admin.js
     b.onclick = async () => { await import('/r/6b3e17a656/assets/feedback/button.mjs').catch(() => {}); if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { to, ...about } }))) location.href = '/feedback/?on=' + encodeURIComponent(location.pathname) }          // no drawer here: the page of it
+========
+    b.onclick = async () => { await import('/r/1ac65c6b9e/assets/feedback/button.mjs').catch(() => {}); if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { to, ...about } }))) location.href = '/feedback/?on=' + encodeURIComponent(location.pathname) }          // no drawer here: the page of it
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/app/admin.js
     return el('p', { className: 'a-do' }, b) }
 const failed = () => `This did not load. Last try: ${clock(new Date())}`
 const again = (at, draw) => { const b = el('button', { type: 'button', className: 'h-btn h-btn--two' }, 'Try again'); b.onclick = () => { b.disabled = true; draw() }; at.replaceChildren(el('p', { className: 'a-bad', role: 'alert' }, failed() + '.'), b) }

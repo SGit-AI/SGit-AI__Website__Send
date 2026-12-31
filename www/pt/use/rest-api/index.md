@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/rest-api/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/use/rest-api/> · send.sgit.ai v0.2.75*
 
 # A página da API REST, send.sgit.ai
 

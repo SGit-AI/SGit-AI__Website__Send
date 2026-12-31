@@ -5,7 +5,11 @@ const ONE_PICTURE = 20 * 1024 * 1024          // LIMITS.file in secret/file-pict
 import { MOST_WORDS, withWords, reserved } from './words.mjs'
 
 export function start(place, changed) {
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/app/with-files.js
     if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/r/6b3e17a656/assets/with-files.css', id: 'with-files-css' }))
+========
+    if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/r/1ac65c6b9e/assets/with-files.css', id: 'with-files-css' }))
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/app/with-files.js
     let files = [], urls = []
     const list = h('ul', { class: 'added-files', id: 'added-files' }), says = h('p', { class: 'muted', id: 'with-files-says', hidden: '' }, 'Your words and these files go in one picture, and open only for them.'),
         unsigned = h('p', { class: 'muted', id: 'with-files-unsigned', hidden: '' }, 'With a file, they cannot see that it is from you. Tell them in the chat.'),          // when this browser cannot sign for them (Issues__Send #882)

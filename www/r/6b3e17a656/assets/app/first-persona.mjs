@@ -57,7 +57,11 @@ export async function offer({ loadApi } = {}) {
     return made.name
 }
 
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/app/first-persona.mjs
 const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/6b3e17a656/assets/first-line.css', onload: ok, onerror: ok })) })
+========
+const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/1ac65c6b9e/assets/first-line.css', onload: ok, onerror: ok })) })
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/app/first-persona.mjs
 
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')

@@ -11,7 +11,11 @@ const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: 
 const told = new Map()                 // what the server said, by the id of the entry; only while this page is open
 const chosen = new Set()               // the files chosen to stop together, by id; only while this page is open
 let shown = FIRST, text = '', show = 'all', names = new Map()          // names: contacts by the fingerprint of their key, to find a file by the person
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/app/sent.js
 document.head.append(h('link', { rel: 'stylesheet', href: '/r/6b3e17a656/assets/sent.css' }))
+========
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/1ac65c6b9e/assets/sent.css' }))
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/app/sent.js
 
 const host = e => new URL(e.endpoint).host
 const files = () => ring.list({ kind: K.TRANSFER })

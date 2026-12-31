@@ -27,6 +27,7 @@ import { count as tally } from '../obs/count.js'
 
 const send = await loadApi()
 const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
+if (!job.what && job.who === 'person' && /\bwho\b/.test(job.decided ?? '')) $('#via-box').before($('#who-box'))          // a page for a file to one person (issue 303): the field for their key stays right after the file, also once it is chosen
 const el = {
     zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'), picture: $('#picture'),
     result: $('#result'), token: $('#token-notice'), free: $('#free-note'), expires: $('#expires'), secret: $('#secret-text'), secretSays: $('#secret-says'), count: $('#secret-count'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),

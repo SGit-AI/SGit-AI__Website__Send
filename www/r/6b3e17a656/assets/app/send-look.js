@@ -4,7 +4,11 @@ import { pictureType, mediaType, textOf, kindOf, ends, plainName, MOST_PIXELS } 
 import { square } from './gallery.js'
 
 let styles = null
+<<<<<<<< HEAD:www/r/6b3e17a656/assets/app/send-look.js
 export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/6b3e17a656/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
+========
+export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/1ac65c6b9e/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
+>>>>>>>> origin/send-design-275b:www/r/1ac65c6b9e/assets/app/send-look.js
 
 const START = 64 * 1024, LINES = 12, LETTERS = 700, TILES = 4, LOOKED = 60, PATIENCE = 5000
 const start = async file => new Uint8Array(await file.slice(0, START).arrayBuffer())
