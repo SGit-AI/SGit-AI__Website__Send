@@ -126,6 +126,7 @@
   {"file": "board", "seconds": 41},
   {"file": "next", "seconds": 30},
   {"file": "admin", "seconds": 40, "about": "/admin/: the frame, what waits, and the pages that show data (Issues__Send #521)"},
+  {"file": "review", "seconds": 8, "about": "/admin/review/: the workflows, their steps, and what Messages is told (Issues__Send #1045)"},
   {"file": "badges", "part": "earn", "seconds": 28},
   {"file": "badges", "part": "keep", "seconds": 45},
   {"file": "badges", "part": "looks", "seconds": 16},

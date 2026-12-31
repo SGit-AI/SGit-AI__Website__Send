@@ -30,6 +30,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Media centre](/admin/media/index.md): Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.
 - [Numbers](/admin/numbers/index.md): Is Send working? Seven numbers.
 - [Requests for the Send team](/admin/requests/index.md): What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
+- [Review](/admin/review/index.md): Walk through Send, step by step on the real pages, and say at each step what is good and what is not.
 - [Status](/admin/status/index.md): Who works on what for Send.
 - [Timeline](/admin/timeline/index.md): Write down every request and every press on this site, in this browser only, and see them on one line of time. For whoever builds Send.
 - [What does this picture say? For agents](/agents/read/index.md): How an agent, or a program in any language, reads the pictures of Send: what the first bytes say, the drawing and the strip, the formats of a secret, a key card, an answer and a letter, and pictures to test with.

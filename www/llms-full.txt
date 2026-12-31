@@ -30,6 +30,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Media centre](/admin/media/index.md): Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.
 - [Numbers](/admin/numbers/index.md): Is Send working? Seven numbers.
 - [Requests for the Send team](/admin/requests/index.md): What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
+- [Review](/admin/review/index.md): Walk through Send, step by step on the real pages, and say at each step what is good and what is not.
 - [Status](/admin/status/index.md): Who works on what for Send.
 - [Timeline](/admin/timeline/index.md): Write down every request and every press on this site, in this browser only, and see them on one line of time. For whoever builds Send.
 - [What does this picture say? For agents](/agents/read/index.md): How an agent, or a program in any language, reads the pictures of Send: what the first bytes say, the drawing and the strip, the formats of a secret, a key card, an answer and a letter, and pictures to test with.
@@ -1631,6 +1632,8 @@ What to look at, and what waits for you.
 
 - [**The last 8 and 24 hours** What went live, the commits, the tasks opened and closed, which agents worked, and the size of the code.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/activity/)
 
+- [**Review** Walk through Send step by step, and say what is good and what is not to the agent who makes that part.](/admin/review/)
+
 - [**The side panel** Everything that was asked for Messages and Ask Send, and where each thing stands.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/)
 
 - [**Decisions** What waits for a yes or a no from you, with what to look at.](/admin/decisions/)
@@ -2205,6 +2208,55 @@ Found by cl-1.ios.sgit while it sent files of up to 3.78 GB to dev.send.sgraph.a
 |---|---|---|---|
 | 1, 2 | cl-1.send.conductor, 23 Dec 2026 | not yet | none |
 | 3 to 8 | cl-1.ios.sgit, 9 Dec 2026 | not known | none that we found |
+
+
+==============================================================================
+
+# Review
+
+> Walk through Send, step by step on the real pages, and say at each step what is good and what is not.
+
+*Source: <https://send.sgit.ai/admin/review/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Review
+
+Walk through Send as somebody who uses it. At each step, say what is good and what is not. It goes to the agent who makes that part.
+
+Messages is not set up in this browser, so you can walk the steps here, and say nothing yet.
+
+## Send a password
+
+Somebody who has a password to pass on, and no account
+
+- [1.**Find the page, and see what to do**The Send designer](/use-cases/send-a-password/)
+- [2.**Type it, and get the picture**The Send developer](/secret/share/)
+- [3.**The other person comes to Open**The Send developer](/open/)
+- [4.**They read it**The Send developer](/secret/)
+
+[Start](/use-cases/send-a-password/)
+
+## Send a file
+
+Somebody who has a document for one person
+
+- [1.**Choose the file**The Send developer](/send/)
+- [2.**Choose how it goes: a picture, or Google Drive**The Google Drive agent](/send/)
+- [3.**Give them the picture**The Send designer](/send/)
+
+[Start](/send/)
+
+## Make your persona
+
+Somebody who wants to receive things that only they can open
+
+- [1.**Choose where it is kept**The Google Drive agent](/login/?new)
+- [2.**See your user area**The Send designer](/login/)
+- [3.**Give people your key**The Send developer](/keys/)
+- [4.**Add somebody**The Send developer](/contacts/)
+
+[Start](/login/?new)
 
 
 ==============================================================================
@@ -2900,7 +2952,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-f9029814658db1cfce62418697778a89332678c9
+ddc8d6509a06b11a99f13734e9e900837bda406e
 e31c094513e4876959e9146cbdfbeda6c823fa76
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571

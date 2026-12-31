@@ -1,0 +1,30 @@
+/* test_review.mjs: /admin/review/ (Issues__Send #1045): the workflows, each step on its real page, and what the page tells Messages about it.
+ *
+ *   SEND_API=<checkout> node --test tests/test_review.mjs */
+import { test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import * as M from './browser.mjs'
+const { go, visitor, WAIT } = M, data = async f => JSON.parse(await readFile(path.join(M.ROOT, 'website/data', f), 'utf8'))
+before(M.start); after(M.end)
+const KEY = 'send.sgit.ai.review', LOOK = 'send.sgit.ai.messages-look', kept = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), key)
+
+test('review.json: each step is on a page that is there, each agent is in people.json, and an id says one step', async () => {
+    const d = await data('review.json'), ids = new Set((await data('people.json')).people.map(p => p.id)), { STEP } = await import('data:text/javascript,' + encodeURIComponent((await readFile(path.join(M.ROOT, 'website/assets/app/review.mjs'), 'utf8')).match(/^export const .*$/m)[0]))
+    const steps = d.workflows.flatMap(w => w.steps.map((s, i) => ({ ...s, id: `${w.id}/${i + 1}` }))); assert.ok(steps.length >= 11); assert.equal(new Set(steps.map(s => s.id)).size, steps.length)
+    for (const s of steps) { assert.match(s.id, STEP); assert.ok(ids.has(s.agent), `${s.id}: ${s.agent}`); assert.ok(existsSync(path.join(M.WWW, s.page.split('?')[0], 'index.html')), `${s.id}: ${s.page}`) }
+    for (const p of d.parts) assert.ok(ids.has(p.agent), p.part); assert.ok(d.parts.some(p => !p.pages.length), 'somebody for all the rest')
+})
+test('where Messages is set up, a press on a step goes to its page with the panel open, and keeps its id and nothing else; what was said is shown; without Messages nothing is kept', async () => {
+    const v = await visitor({ viewport: { width: 1280, height: 900 } }), { page } = v; await go(page, '/admin/review/'); assert.ok(await page.isVisible('#r-without')); assert.equal(await page.locator('.r-card').count(), 3); assert.equal(new Set(await page.locator('.r-card h2').evaluateAll(h => h.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'the titles stand in one line'); await M.look(page, 'review-1280')
+    for (const width of [390, 320]) { await page.setViewportSize({ width, height: 800 }); await go(page, '/admin/review/'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`); await M.look(page, 'review-' + width) } await page.setViewportSize({ width: 1280, height: 900 }); await go(page, '/admin/review/')
+    await page.click('[data-step="file/2"]'); await page.waitForURL('**/send/'); assert.equal(await kept(page, KEY), null, 'nothing is kept where there is no Messages')
+    await page.evaluate(() => localStorage.setItem('send.sgit.ai.feedback-on', '1')); await go(page, '/admin/review/'); assert.ok(await page.isHidden('#r-without'))
+    await page.click('li [data-step="file/2"]'); await page.waitForURL('**/send/'); const k = await kept(page, KEY); assert.deepEqual(Object.keys(k).sort(), ['at', 'step']); assert.equal(k.step, 'file/2'); assert.equal((await kept(page, LOOK)).open, true); await page.waitForSelector('#fb-pane:not([hidden])', { timeout: WAIT })
+    // as Messages will write it; a word that is not ours is not shown
+    await page.evaluate(([key, k]) => localStorage.setItem(key, JSON.stringify({ ...k, said: { 'file/1': 'fine', 'file/2': 'said', 'password/1': '<b>odd</b>' } })), [KEY, k]); await go(page, '/admin/review/'); const file = page.locator('.r-card').nth(1)
+    assert.deepEqual(await file.locator('.r-said').allInnerTexts(), ['Good as it is', 'You said something', '']); assert.equal(await file.locator('.r-go a').innerText(), 'Go on'); assert.equal(await file.locator('.r-go a').getAttribute('data-step'), 'file/3'); assert.equal(await page.locator('.r-card').first().locator('.r-said').first().innerText(), ''); assert.equal(await page.locator('.r-card').first().locator('.r-go a').innerText(), 'Start')
+    await page.evaluate(() => localStorage.setItem('send.sgit.ai.review', '{broken')); await go(page, '/admin/review/'); assert.equal(await file.locator('.r-go a').innerText(), 'Start'); await v.context.close()
+})

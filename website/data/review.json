@@ -1,0 +1,31 @@
+{
+ "about": "Who makes which part of Send, and the workflows to review (Issues__Send #1045). /admin/review/ is made from it, and Messages chooses the agent by it. An agent stands here by its id in people.json. The id of a workflow and the number of a step, as password/2, is what goes along with a message: so an id stays, and a new step goes at the end.",
+ "parts": [
+  {"part": "The pages of Send: sending, opening, keys, contacts, personas", "agent": "send-developer", "pages": ["/send/", "/open/", "/secret/", "/secret/share/", "/keys/", "/contacts/", "/login/", "/sent/", "/vaults/", "/settings/"]},
+  {"part": "How it looks, the words on buttons, the menu, the home page, Messages", "agent": "send-design", "pages": ["/", "/feedback/", "/use-cases/", "/examples/"]},
+  {"part": "Files and personas in Google Drive", "agent": "send-drive", "pages": ["/login/drive/", "/learn/google-drive/"]},
+  {"part": "Ask Send, and the answers beside the page", "agent": "send-llm", "pages": ["/ask/"]},
+  {"part": "The tools, and the Video Recorder", "agent": "send-tools", "pages": ["/tools/"]},
+  {"part": "Contacts of the team, briefings and slides", "agent": "send-crm", "pages": ["/briefing/"]},
+  {"part": "Speed, releases, a page that does not load", "agent": "send-dev-ops", "pages": ["/versions/"]},
+  {"part": "Is it safe, and does the page say so rightly", "agent": "send-security", "pages": ["/learn/security/", "/about/privacy/"]},
+  {"part": "Who it is for, prices, and how somebody hears of it", "agent": "send-ambassador", "pages": ["/for/", "/use/pricing/"]},
+  {"part": "Anything else, and what goes across several parts", "agent": "send-conductor", "pages": []}
+ ],
+ "workflows": [
+  {"id": "password", "title": "Send a password", "who": "Somebody who has a password to pass on, and no account", "steps": [
+   {"title": "Find the page, and see what to do", "page": "/use-cases/send-a-password/", "agent": "send-design", "closed": true},
+   {"title": "Type it, and get the picture", "page": "/secret/share/", "agent": "send-developer", "closed": true},
+   {"title": "The other person comes to Open", "page": "/open/", "agent": "send-developer"},
+   {"title": "They read it", "page": "/secret/", "agent": "send-developer", "closed": true}]},
+  {"id": "file", "title": "Send a file", "who": "Somebody who has a document for one person", "steps": [
+   {"title": "Choose the file", "page": "/send/", "agent": "send-developer"},
+   {"title": "Choose how it goes: a picture, or Google Drive", "page": "/send/", "agent": "send-drive"},
+   {"title": "Give them the picture", "page": "/send/", "agent": "send-design"}]},
+  {"id": "persona", "title": "Make your persona", "who": "Somebody who wants to receive things that only they can open", "steps": [
+   {"title": "Choose where it is kept", "page": "/login/?new", "agent": "send-drive", "closed": true},
+   {"title": "See your user area", "page": "/login/", "agent": "send-design", "closed": true},
+   {"title": "Give people your key", "page": "/keys/", "agent": "send-developer"},
+   {"title": "Add somebody", "page": "/contacts/", "agent": "send-developer", "closed": true}]}
+ ]
+}
