@@ -88,9 +88,8 @@
 .u-panel .u-size li { border-left: 4px solid var(--sg-accent); padding-left: 10px; }
 [data-decided~=file] :is(#what-box, #or-type, #swap-line, #examples) { display: none; }
 [data-decided~=file] #send-form[data-stage=start] :is(#token-notice, #go-row, #where-box) { display: none; }
-[data-decided~=file][data-decided~=who] #more[open] { border: 0; padding: 0; }
-[data-decided~=file][data-decided~=who] #more[open] > #who-box { margin-left: 0; margin-right: 0; }
-[data-decided~=file][data-decided~=who] #send-form[data-stage=start] #more[open] > summary { display: none; }
+[data-decided~=file][data-decided~=who] #a-file > #who-box { border: 0; margin: var(--sg-sp-3) 0 0; min-width: 0; padding: 0; }
+[data-decided~=file][data-decided~=who] #send-form[data-stage=start] #more { display: none; }
 .u-free a { color: inherit; }
 .u-group > .u-cards + p { margin: 14px 0 0; }
 .u-or a { color: var(--sg-glow-link); font-weight: 600; }
