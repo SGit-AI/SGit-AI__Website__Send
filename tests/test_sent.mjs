@@ -85,6 +85,36 @@ for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep keyboard focus du
     } finally { release(); await v.context.close() }
 })
 
+// #1046. Visiting again shows history, never another request or a new verdict.
+for (const [path, past] of [['/sent/', /^Worked today at \d\d:\d\d$/], ['/pt/sent/', /^Funcionava hoje às \d\d:\d\d$/]]) {
+    test(path + ' remembers a success here and drops it on a later negative reply', async () => {
+        const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+        let calls = 0
+        try {
+            await page.clock.setFixedTime(new Date(2027, 0, 2, 11, 45))
+            await have(page, [{ label: 'fern.txt', transferId: 'fern', value: 'fern/' + A }])
+            const before = await kept(page)
+            await page.route(M.api.base + '/api/transfers/info/**', route =>
+                route.fulfill({ json: { status: ++calls === 1 ? 'completed' : 'deleted', download_count: 0 } }))
+            await go(page, path)
+            assert.equal(calls, 0)
+            await page.click('#ask-all')
+            await page.waitForSelector('#sent [data-state=works]')
+            assert.deepEqual(await kept(page), before)
+            await page.reload()
+            await says(page, '#sent [data-state=open] .sg-status', past)
+            assert.equal(calls, 1)
+            await page.click('#ask-all')
+            await page.waitForSelector('#sent [data-state=gone]')
+            await page.reload()
+            await page.waitForSelector('#sent [data-state=open]')
+            assert.doesNotMatch(await page.innerText('#sent .sg-status'), past)
+            assert.equal(calls, 2)
+            clean(v)
+        } finally { await v.context.close() }
+    })
+}
+
 /* #487 and #605 F. Local simulation, two independent browser contexts.
  * Use the recognised local address in the identity file. Route only that address
  * to the in-memory API on its temporary port. No Drive and no external service. */
