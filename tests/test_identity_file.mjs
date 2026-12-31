@@ -50,7 +50,7 @@ describe('the file of a persona (605 piece F)', () => {
         assert.deepEqual(ring, ['made-up.txt']); clean(two); await two.context.close()
     })
     test('the language of a persona is in its file, and comes in with it; a file without one, from an older page, comes in with none, and one that is not ours is left out (#74)', async () => {
-        const v = await visitor(), { page } = v; await saveOne(page); await go(page, '/login/?lang=pt'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].look.lang === 'pt', null, { timeout: WAIT })
+        const v = await visitor(), { page } = v; await saveOne(page); await go(page, '/login/'); await page.click('.sg-lang a[lang="pt"]'); await page.waitForURL(/\/pt\/login\//); await page.waitForFunction(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].look.lang === 'pt', null, { timeout: WAIT })
         await go(page, '/pt/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }); const body = String((await M.saved(page, () => page.click('#take-file'))).body), json = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.equal(json.identity.look.lang, 'pt'); clean(v); await v.context.close()
         const { lang, ...rest } = json.identity.look, as = look => JSON.stringify({ ...json, identity: { ...json.identity, look } })
         for (const [text, want] of [[body, 'pt'], [as(rest), undefined], [as({ ...rest, lang: 'fr' }), undefined], [as({ ...rest, lang: ['pt'] }), undefined], [as({ ...rest, lang: '../../x' }), undefined]]) {

@@ -978,6 +978,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Sending a vault key to a registry over an append lane | proposed |  | sgit.ai/docs/send-a-vault-key; not built here |
 | The user area, since v0.2.41: it begins with your name and three things that you can do; the ways in are this browser, with one press, or your own Google Drive | trial | v0.2.41 | `website/assets/app/login.js`, `tests/test_login.mjs` (Issues__Send #605) |
 | Personas, since v0.2.42: change who you are from the top right of every page, on this page or in a new tab; each persona has its own colour, theme and design, kept with it | trial | v0.2.42 | `website/assets/app/persona-switch.mjs`, `tests/test_switch.mjs`, `tests/test_persona.mjs` (Issues__Send #665) |
+| The language of a persona, since v0.2.75: the one that the person presses at the top of a page stays with the persona of that tab, in this browser, in its file and in its copy in Google Drive. Two tabs can have two languages. With no persona, or with none chosen, it is the language of the browser | trial | v0.2.75 | `website/assets/app/persona-lang.mjs`, `tests/test_paint.mjs`, `tests/test_identity_file.mjs`, `tests/test_google.mjs` in Chromium; not tried in Safari or on two real devices (Issues__Send #74) |
 | Swap keys in one window, since v0.2.41: choose, paste or drop, with the name on each key | trial | v0.2.41 | `tests/test_swap.mjs` (Issues__Send #649) |
 | The field for one person's key takes a key card too, since v0.2.53: it goes on with the name on the card, and comparing is an offer behind one line. A changed card, a known name with another key, your own card and an answer to a card are each told, and an answer goes to the home page | trial | v0.2.53 | `assets/app/who.js` takeCard, `assets/app/swap.js` cardForField, `tests/test_cases.mjs` (Issues__Send #831) |
 
@@ -1104,7 +1105,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 114 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 115 trial, 1 working.
 
 
 ==============================================================================
@@ -2898,8 +2899,8 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-f9029814658db1cfce62418697778a89332678c9
-e31c094513e4876959e9146cbdfbeda6c823fa76
+b90261d6bcb16056b3b14a74791037d85f82dab0
+a7126ec2cb05a257018df8c7e803e6a02656c420
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
 ```

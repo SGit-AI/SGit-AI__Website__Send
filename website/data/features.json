@@ -814,7 +814,7 @@
           "evidence": "`website/assets/app/persona-switch.mjs`, `tests/test_switch.mjs`, `tests/test_persona.mjs` (Issues__Send #665)"
         },
         {
-          "feature": "The language of a persona, since v0.2.75: the one chosen at the top of a page stays with the persona of that tab, in this browser, in its file and in its copy in Google Drive. Two tabs can have two languages. With no persona, or with none chosen, it is the language of the browser",
+          "feature": "The language of a persona, since v0.2.75: the one that the person presses at the top of a page stays with the persona of that tab, in this browser, in its file and in its copy in Google Drive. Two tabs can have two languages. With no persona, or with none chosen, it is the language of the browser",
           "status": "trial",
           "since": "v0.2.75",
           "counted": "no: it is a choice of the persona, kept with it, and no server hears of it",
