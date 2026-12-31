@@ -16,8 +16,10 @@ A tag counts only when its commit is in the history of what is published, so tha
 --history origin/dev: for a rehearsal on a branch that is joined for the next version. Such a branch does not have the commits of the releases, which are made on dev.
 """
 import concurrent.futures
+import email.utils
 import io
 import json
+import random
 import re
 import shutil
 import subprocess
@@ -29,6 +31,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT, DAY, LEAST, MOST = Path(__file__).resolve().parent.parent, 86400, 5, 14
+RATE, LONGEST, SURE = 40, 600, 6          # how many files in a second --look asks for at first, and for how many seconds at most in all. SURE: so many files of each build are asked for past every cache from the first, because a cache can still have a file that is gone (cl-1.security.semgrep)
 BUILD, ID, TAG = re.compile(r'/r/([0-9a-f]{10})/assets/'), re.compile(r'[0-9a-f]{10}'), re.compile(r'v(\d+)\.(\d+)\.(\d+)')
 ASK = {'User-Agent': 'open-tabs-check', 'Cache-Control': 'no-cache'}
 
@@ -79,27 +82,51 @@ def add(root=ROOT, now=None, live=None, anyway=False, history='HEAD'):
 
 
 def get(url, how='GET'):
-    """(status, body), and 0 for no answer."""
+    """(status, body, how many seconds it asks us to wait), and 0 for no answer."""
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=ASK, method=how), timeout=30) as r: return r.status, r.read()
-    except urllib.error.HTTPError as e: return e.code, b''
-    except OSError: return 0, b''
+        with urllib.request.urlopen(urllib.request.Request(url, headers=ASK, method=how), timeout=30) as r: return r.status, r.read(), 0
+    except urllib.error.HTTPError as e: return e.code, b'', wait_for(e.headers.get('Retry-After'))
+    except OSError: return 0, b'', 0
+
+
+def wait_for(said, now=None):
+    """The seconds of a Retry-After, which is a number or a date. 0 when it says nothing that we understand."""
+    try: return max(0, int(said))
+    except (TypeError, ValueError): pass
+    try: return max(0, int(email.utils.parsedate_to_datetime(said).timestamp() - (now or time.time())))
+    except (TypeError, ValueError): return 0
 
 
 def now_live(site):
+    asked_to = 0
     for wait in (0, 3, 9):
-        time.sleep(wait); status, body = get(f'{site}/send/?via=synthetic-checks&open-tabs={int(time.time())}'); found = status == 200 and BUILD.search(body.decode('utf-8', 'replace'))
+        time.sleep(max(wait, min(60, asked_to))); status, body, asked_to = get(f'{site}/send/?via=synthetic-checks&open-tabs={int(time.time())}'); found = status == 200 and BUILD.search(body.decode('utf-8', 'replace'))
         if found: return found[1]
     return None
 
 
-def look(site, root=ROOT, waits=(0, 5, 15, 30)):
-    """The files of the builds in www/r/ that are not at the live site: [(address, status)], and how many were asked for. What is not there is asked for again after a while: a new file needs a moment until it is everywhere."""
-    files = [f.relative_to(root / 'www').as_posix() for b in sorted((root / 'www/r').iterdir()) if ID.fullmatch(b.name) for f in sorted(b.rglob('*')) if f.is_file()]; gone = [(f, None) for f in files]
-    for wait in waits:
-        time.sleep(wait if gone else 0); stamp = int(time.time())          # so that no old answer on the way counts
-        with concurrent.futures.ThreadPoolExecutor(24) as pool: gone = [(f, s) for (f, _), s in zip(gone, pool.map(lambda x: get(f'{site}/{x[0]}?via=synthetic-checks&open-tabs={stamp}', 'HEAD')[0], gone)) if s != 200]
-    return gone, len(files)
+def look(site, root=ROOT, waits=(0, 5, 15, 30), rate=RATE, most=LONGEST):
+    """The files of the builds in www/r/ that are not at the live site: ([(address, status)], how many were asked for, [the addresses that nobody knows of]).
+    What is not there is asked for again after a while: a new file needs a moment until it is everywhere. 429 is no answer about a file: GitHub Pages says that we ask too much (run 52991270898, 31 December 2026: 1,263 files
+    were called missing). Then everything waits, as long as it asks for, and goes on at half the pace. When that never ends, those files are the third list, and nobody may call them there or missing."""
+    files = [f.relative_to(root / 'www').as_posix() for b in sorted((root / 'www/r').iterdir()) if ID.fullmatch(b.name) for f in sorted(b.rglob('*')) if f.is_file()]
+    began, gone, todo = time.monotonic(), [], list(files); unknown = []; of = {}
+    for f in files: of.setdefault(f.split('/')[1], []).append(f)
+    sure = {f for all_ in of.values() for f in random.sample(all_, min(SURE, len(all_)))}
+    for i, wait in enumerate(waits):
+        time.sleep(wait if todo else 0); gone = []
+        while todo:
+            if time.monotonic() - began > most: unknown = todo; break
+            now, todo = todo[:rate], todo[rate:]; second = time.monotonic(); past = f'&open-tabs={int(time.time())}'          # a first look may be answered on the way, as for a visitor. What is not there is asked for past every cache
+            with concurrent.futures.ThreadPoolExecutor(min(24, rate)) as pool: said = list(pool.map(lambda f: get(f'{site}/{f}?via=synthetic-checks{past if i or f in sure else ""}', 'HEAD'), now))
+            gone += [(f, s) for f, (s, _, _) in zip(now, said) if s not in (200, 429)]; slower = [f for f, (s, _, _) in zip(now, said) if s == 429]
+            if slower:
+                rest = min(120, max(20, *(w for s, _, w in said if s == 429))); rate = max(2, rate // 2); todo = slower + todo
+                print(f'the site says that we ask too much (429): {rest} seconds of rest, then {rate} files in a second. {len(todo)} are left', flush=True); time.sleep(rest)
+            else: time.sleep(max(0, 1 - (time.monotonic() - second)))
+        todo = [f for f, _ in gone]
+        if unknown or not todo: break
+    return gone, len(files), unknown
 
 
 if __name__ == '__main__':
@@ -108,9 +135,11 @@ if __name__ == '__main__':
     if args[:1] == ['--add'] and args[1:2] in ([], ['--live']) and len(args) in (1, 3):
         done = add(live=args[2] if len(args) > 2 else None, anyway=anyway, history=history); print('\n'.join(f'{v}: r/{b}, {what}' for v, b, what in done) or 'no version before this one')
     elif args[:1] == ['--look'] and len(args) == 2:
-        gone, asked = look(args[1], waits=(0,)) if say else look(args[1])
+        gone, asked, unknown = look(args[1], waits=(0,)) if say else look(args[1])
         for f, s in gone[:20]: print(f'::{"notice" if say else "error"}::{args[1]}/{f} says {s or "nothing"}: a page that is open cannot load it')
+        if len(gone) > 20: print(f'and {len(gone) - 20} more')
+        if unknown: print(f'::{"notice" if say else "error"}::{len(unknown)} of {asked} files: {args[1]} did not let us ask (429) for {LONGEST // 60} minutes, so nobody knows if they are there. Look again later: python3 tools/open_tabs.py --add, then --look {args[1]}')
         if say: print(f'{len(gone)} of {asked} files are not there now'); sys.exit(0)
-        if gone or not asked: sys.exit(f'{len(gone)} of {asked} files of the builds before are not there')
+        if gone or unknown or not asked: sys.exit(f'{len(gone)} of {asked} files of the builds before are not there, and of {len(unknown)} nobody knows')
         print(f'all {asked} files of {len(list((ROOT / "www/r").iterdir()))} builds are at {args[1]}')
     else: sys.exit(__doc__)

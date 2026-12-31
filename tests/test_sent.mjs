@@ -116,6 +116,27 @@ for (const [path, past] of [['/sent/', /^Worked today at \d\d:\d\d$/], ['/pt/sen
     })
 }
 
+// The user area and What you sent speak of the same files: they never disagree (cl-1.send.qa, 31 December 2026).
+test('the user area says of each file what What you sent says of it, after a check that worked and after one that did not, and asks nobody by itself', async () => {
+    const v = await visitor(), { page } = v
+    let calls = 0, status = 'completed'
+    try {
+        await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+        await page.evaluate(async ([ring, base, secret]) => {
+            const { current } = await import('/assets/app/accounts.mjs'), created = new Date(Date.now() - 60000).toISOString()
+            current().storage.setItem(ring, JSON.stringify({ version: 1, entries: ['fern', 'reed'].map(id => ({ id, kind: 'send-transfer', endpoint: base, created, size: 2048, link: 'https://send.sgit.ai/open/', label: `${id}.txt`, value: `${id}/${secret}`, transferId: id })) }))
+        }, [KEY, M.api.base, A])
+        await page.route(M.api.base + '/api/transfers/info/**', route => { calls++; return route.fulfill({ json: { status: route.request().url().includes('fern') ? status : 'deleted', download_count: 0 } }) })
+        const list = async () => { await go(page, '/sent/'); await page.waitForSelector('#sent li', { timeout: WAIT }); return Object.fromEntries(await page.locator('#sent li').evaluateAll(l => l.map(x => [x.querySelector('h3').innerText, x.querySelector('.sg-status').innerText]))) }
+        const area = async () => { await go(page, '/login/'); await page.waitForFunction(() => /fern\.txt/.test(document.querySelector('main').innerText), null, { timeout: WAIT }); const text = await page.innerText('main'); return Object.fromEntries(['fern.txt', 'reed.txt'].map(n => [n, new RegExp(`^${n}: (.*)$`, 'm').exec(text)?.[1]])) }
+        const same = async (what, fern) => { const said = await list(), n = calls; assert.match(said['fern.txt'], fern, what); assert.deepEqual(await area(), said, `${what}: the user area says the same`); assert.equal(calls, n, 'and it asked nobody') }
+        await same('before a check', /^Not checked$/)
+        await go(page, '/sent/'); await page.click('#ask-all'); await page.waitForSelector('#sent [data-state=works]', { timeout: WAIT }); await same('after a check that worked', /^Worked today at \d\d:\d\d$/)
+        status = 'deleted'; await go(page, '/sent/'); await page.click('#ask-all'); await page.waitForFunction(() => document.querySelectorAll('#sent [data-state=gone]').length === 2, null, { timeout: WAIT }); await same('after a check that did not', /^(?!Worked)/)
+        clean(v)
+    } finally { await v.context.close() }
+})
+
 /* #487 and #605 F. Local simulation, two independent browser contexts.
  * Use the recognised local address in the identity file. Route only that address
  * to the in-memory API on its temporary port. No Drive and no external service. */

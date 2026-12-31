@@ -2,7 +2,7 @@
 
 > Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, or in your own Google Drive up to 100 MB. They open it with two pictures or with their own key.
 
-*Source: <https://send.sgit.ai/use-cases/security-report/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/security-report/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

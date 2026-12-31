@@ -20,16 +20,16 @@ test('a step that is not counted, a no without a reason, and what is no text are
     assert.equal(wrong([row({ since: 'v0.1.7', counted: 'nothing' })]).length, 1, 'also on an old row, when it says something')
 })
 test('the page about the counting says each step that counts, and no other', () => {
-    assert.match(wrong([], CODE.replace("'file.sent'", "'file.sent', 'menu.opened'"))[0], /has to say the step menu\.opened once/); assert.match(wrong([], CODE, PAGE.replace('data-step="file.sent file.size', 'data-step="file.size'))[0], /step file\.sent once/); assert.match(wrong([], CODE.replace("'file.sent', ", ''), PAGE, '')[0], /says the step file\.sent, and .* does not count it/); assert.match(wrong([], 'nothing').join('\n'), /no list of STEPS/)
+    assert.match(wrong([], CODE.replace("'file.sent'", "'file.sent', 'menu.opened'"))[0], /has to say the step menu\.opened once/); assert.match(wrong([], CODE, PAGE.replace('data-step="file.sent file.size', 'data-step="file.size'))[0], /step file\.sent once/); assert.ok(wrong([], CODE.replace("'file.sent', ", ''), PAGE, '').some(x => /says the step file\.sent, and .* does not count it/.test(x))); assert.match(wrong([], 'nothing').join('\n'), /no list of STEPS/)
 })
 test('the gate asks it, about the site as it is', () => {
     assert.deepEqual(python('import counted; print(json.dumps(counted.main([])))'), []); assert.deepEqual(python("import check; g = check.Gate(); check.counted.main = lambda a: ['a made-up fault']; g.counted(); print(json.dumps(g.failures))"), ['a made-up fault']); assert.match(read('tools/check.py'), /self\.reality\(\); self\.counted\(\);/)
 })
 
-test('the four file counts of #853 are steps too: the page says each once, and a name that app/files-count.js does not send is refused', () => {
+test('the five file counts of #853 and #1108 are steps too: the page says each once, and a name that app/files-count.js does not send is refused', () => {
     assert.deepEqual(wrong([row({ counted: 'file.size, file.type, file.way' })]), [])
     assert.match(wrong([], CODE, PAGE.replace('data-step="file.sent file.size file.type file.way"', 'data-step="file.sent file.type file.way"'))[0], /has to say the step file\.size once/)
-    assert.match(wrong([], CODE, PAGE, FILES.replace("'file.way': WAYS", "'file.way': WAYS, 'file.name': WAYS"))[0], /has to say the step file\.name once/)
+    assert.match(wrong([], CODE, PAGE, FILES.replace("'file.way': WAYS", "'file.way': WAYS, 'file.name': WAYS"))[0], /has to say the step file\.name once/); assert.match(wrong([], CODE, PAGE.replace('data-step="file.chosen"', ''))[0], /has to say the step file\.chosen once/)
 })
 
 test('the page names each size step, type and way that app/files-count.js can send, as written, and no other (#853; the drain keeps the same lists)', () => {

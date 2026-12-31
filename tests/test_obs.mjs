@@ -91,7 +91,7 @@ test('the four steps carry a band at most, and free text is refused', async () =
     await context.close()
 })
 
-test('the files that were sent are four counts apart (Issues__Send #853): each note its own random number, no visitor, no country, no referrer, and only words of the lists', async () => {
+test('the files that were sent are five counts apart (Issues__Send #853, #1108): each note its own random number, no visitor, no country, no referrer, and only words of the lists', async () => {
     const { page, context } = await visitor()
     await page.goto(SITE + '/about/privacy/?via=synthetic-checks')
     await settle(page)
@@ -99,9 +99,9 @@ test('the files that were sent are four counts apart (Issues__Send #853): each n
         const m = await import('/assets/app/files-count.js'); m.WAIT.least = 10; m.WAIT.spread = 200
         m.countSent({ files: [{ name: 'Holiday photo.jpg', type: 'image/jpeg', size: 3 << 20 }, { name: 'Second.png', type: 'image/png', size: 2 << 20 }], bytes: 5 << 20, way: 'several' })
     })
-    await page.waitForFunction(() => window.SGObs.sent().filter(n => (n.note || n).type === 'event').length >= 5, null, { timeout: 10000 })
+    await page.waitForFunction(() => window.SGObs.sent().filter(n => (n.note || n).type === 'event').length >= 6, null, { timeout: 10000 })
     const all = (await notes(page)).map(n => n.note || n), view = all.find(n => n.type === 'view'), events = all.filter(n => n.type === 'event')
-    assert.deepEqual(events.map(e => [e.name, e.value ?? ''].join(':')).sort(), ['file.sent:', 'file.sent:', 'file.size:4m', 'file.type:image', 'file.way:several'])
+    assert.deepEqual(events.map(e => [e.name, e.value ?? ''].join(':')).sort(), ['file.chosen:', 'file.sent:', 'file.sent:', 'file.size:4m', 'file.type:image', 'file.way:several'])
     assert.ok(view.vid, 'the page view itself carries the visitor number here')
     for (const e of events) {
         assert.equal(e.vid, undefined); assert.equal(e.country, undefined); assert.equal(e.ref, ''); assert.notEqual(e.pv, view.pv, 'not the number of the page')

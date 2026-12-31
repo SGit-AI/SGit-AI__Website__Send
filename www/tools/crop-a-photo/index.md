@@ -2,7 +2,7 @@
 
 > Cut out a part of a photo, turn it left or right, or make it square. What you cut away is gone in the new file. Free, in your browser. Nothing is uploaded, no ads.
 
-*Source: <https://send.sgit.ai/tools/crop-a-photo/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/crop-a-photo/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

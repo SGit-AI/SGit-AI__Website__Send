@@ -2,7 +2,7 @@
 
 > Make a photo or a picture smaller than 500 KB, 1 MB, 2 MB or a size of your own. JPEG, PNG and WebP, one or several at once. Free, in your browser. Nothing is uploaded, no ads.
 
-*Source: <https://send.sgit.ai/tools/smaller-photo/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/smaller-photo/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

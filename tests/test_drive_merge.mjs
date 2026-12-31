@@ -43,6 +43,11 @@ describe('two devices, one persona (605 piece E)', () => {
         assert.throws(() => merge(file(), file({ keys: [key('sha256:aaaa'), key('sha256:bbbb')] })), e => e.code === 'EKEYS')
         assert.deepEqual(merge(file(), file({ keys: [] })).keys, file().keys, 'a file with no key at all is no other persona: ours go into it (#848)'); assert.throws(() => merge(file({ keys: [] }), file()), e => e.code === 'EKEYS', 'and keys never come out of one by themselves')
     })
+    test('what goes to Drive never has less of a key than what lies there: the half that only Drive has stays, and one that is here is not changed', () => {
+        const k = (sign, card) => ({ ...key('sha256:aaaa'), sign: sign && { private: sign, public: sign }, card }), keys = (mine, theirs) => merge(file({ keys: [mine] }), file({ keys: [theirs] })).keys
+        assert.deepEqual(keys(k(null, null), k('s', 'c')), [k('s', 'c')], 'half a key here'); assert.deepEqual(keys(k('s', 'c'), k(null, null)), [k('s', 'c')], 'half a key there')
+        assert.deepEqual(keys(k('s', null), k('t', 'c')), [k('t', 'c')], 'a card always goes with the key that signed it'); assert.deepEqual(keys(k(null, 'c'), k('t', 'd')), [k('t', 'd')], 'a card here without its key: the two of Drive, never one of each'); assert.deepEqual(keys(k(null, null), k('t', null)), [k('t', null)]); assert.deepEqual(keys(k('s', 'c'), k('t', 'd')), [k('s', 'c')], 'two cards: this browser\'s, as before')
+    })
     test('the same contact on both: this browser\'s copy, but a comparison made on the other device is kept', () => {
         const m = merge(file({ contacts: [person('sha256:1', 'Jo here')] }), file({ contacts: [person('sha256:1', 'Jo there', { compared: T, comparedCard: 'made-up-card' })] }))
         assert.equal(m.contacts.length, 1); assert.equal(m.contacts[0].name, 'Jo here'); assert.equal(m.contacts[0].compared, T); assert.equal(m.contacts[0].comparedCard, 'made-up-card')

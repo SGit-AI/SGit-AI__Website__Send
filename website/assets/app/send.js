@@ -122,7 +122,7 @@ async function takeAny(picked, entries = []) {
         const bar = h('progress', { max: '1', value: '0', 'aria-label': 'Making one zip' }), text = h('span', {}, `Making one zip of ${s.label(items)}`)
         several.className = 'several'; several.replaceChildren(h('p', {}, text), h('p', { class: 'several-bar' }, bar, button('Stop', () => { stop.abort(); begin() }, 'secondary', { id: 'stop-zip' })))
         const zip = await s.makeZip(items, name, { signal: stop.signal, progress: (done, whole) => { bar.value = whole ? done / whole : 1 } }); if (mine !== latest) return
-        maker = null; bundle = { items, label: s.label(items) }; list([zip])
+        maker = null; bundle = { items, label: s.label(items) }; list([zip]); chosen()
         several.className = 'several'; several.replaceChildren(h('details', {}, h('summary', {}, 'What is in it'), h('ul', { class: 'list' }, ...items.slice(0, 200).map(({ path, file }) => h('li', {}, h('span', { class: 'mono' }, path), ' ', h('span', { class: 'muted' }, bytesLabel(file.size)))), items.length > 200 && h('li', { class: 'muted' }, `And ${number(items.length - 200)} more.`))))
     } catch (e) { if (mine === latest && e.name !== 'AbortError') saySeveral(e.code === 'changed' ? `${e.path} has changed since you chose it. Choose the files once more.` : e.code === 'unread' ? `Your browser could not read ${e.path}. Nothing was sent. Leave it out, or choose the files once more.` : e.code === 'large' ? `${e.path} is too large. One file can have 100 MB at most.` : 'The files could not be read. Nothing was sent. Choose them once more.') }
     finally { if (maker === stop) maker = null }
@@ -157,14 +157,16 @@ function take(picked) {
     maker?.abort(); maker = null; bundle = null; several.className = 'several hidden'; several.replaceChildren()
     list(picked); if (picked.length) fileStage()
     const one = picked.length === 1 && isPicture(picked[0])
-    if (!one) return el.picture.replaceChildren()
+    if (!one) { if (picked.length) chosen(); return el.picture.replaceChildren() }
     const mine = latest, mineSays = h('p', { class: 'muted' }, 'Did somebody send you this picture? ', h('a', { href: '/open/' }, 'Open it'))
     // Nothing is offered to send before the page knows that it is not a picture that somebody sent to this person. On a slow line that took 12 seconds, and the form stood there as if nothing went on (#749)
     const plain = () => { if (el.picture.contains(wait)) el.picture.replaceChildren(mineSays); lookOver(); inView() }, wait = h('div', { id: 'looking-at' }, h('p', {}, 'Looking at the picture first: is it one that somebody sent you?'), h('progress', { 'aria-label': 'Looking at the picture' }))
     // another picture in the place of a file: what is not offered keeps its room, or the form falls together and grows again under the hand
     el.form.dataset.looking = before.length && document.querySelector('link[href*=send-file]')?.sheet ? 'again' : 'yes'; el.picture.replaceChildren(wait); lookTimer = setTimeout(() => wait.append(button('It is mine, I want to send it', () => { plain(); el.go.focus() }, 'secondary', { id: 'it-is-mine' })), 2500)
-    looking = lookAt(picked[0], latest, before); looking.then(() => { if (mine === latest) plain() }, () => { if (mine === latest) plain() })
+    looking = lookAt(picked[0], latest, before); looking.then(ours => { if (mine === latest) { plain(); if (!ours) chosen() } }, () => { if (mine === latest) { plain(); chosen() } })
 }
+/** A file of the person is there to be sent, and not one of our examples or a picture that somebody sent them: counted once for a page, before it is sent (#1108). */
+const chosen = () => { if (files.length && !examples.has(files[0])) import('./files-count.js').then(m => m.countChosen()).catch(() => {}) }
 let lookTimer = 0
 function lookOver() { clearTimeout(lookTimer); delete el.form.dataset.looking }
 async function lookAt(file, mine, before) {
