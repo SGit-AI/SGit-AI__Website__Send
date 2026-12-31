@@ -57,3 +57,10 @@ test('while a card is open, the question and "I already have something" are out 
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/'); await page.click('[data-make=card]'); await page.waitForSelector('#m-card #title', { timeout: WAIT }); assert.ok(await page.isHidden('.m-have')); assert.equal(await page.locator('h1').count(), 1); assert.ok((await page.locator('.m-top h1').boundingBox()).height <= 1)
     await page.click('#m-back'); await page.waitForSelector('.m-tiles', { timeout: WAIT }); assert.ok(await page.isVisible('.m-have')); assert.ok((await page.locator('.m-top h1').boundingBox()).height > 20); assert.deepEqual(v.faults, []); await v.context.close()
 })
+test('where no key is offered, the place of the key keeps its height too, and what stands below stays where it is; at another width it is measured anew (cl-1.send.qa, 31 December 2026)', async () => {
+    for (const [at] of BOTH) for (const width of [1280, 390]) {
+        const v = await visitor({ viewport: { width, height: 844 } }), { page } = v; let free; const held = new Promise(ok => { free = ok }); await page.route('**/your-key.mjs', async r => { await held; await r.continue() })
+        await go(page, at); const y = () => page.evaluate(() => Math.round(document.getElementById('start').getBoundingClientRect().top + scrollY)), before = await y(); assert.equal(await page.getAttribute('#your-key', 'data-state'), 'waiting'); free()
+        await page.waitForSelector('#your-key[data-state=link]', { timeout: WAIT }); assert.equal(await y(), before, `${at} ${width}`); await page.setViewportSize({ width: width - 40, height: 844 }); await page.waitForFunction(() => document.getElementById('your-key').style.minHeight === '', null, { timeout: WAIT }); await v.context.close()
+    }
+})
