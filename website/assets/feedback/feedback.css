@@ -52,8 +52,9 @@
 .fb-in-drawer, .fb-in-drawer body { height: 100%; }
 .fb-in-drawer .u-top .h-wrap { display: block; max-width: none; padding: 0; }
 .fb-in-drawer #feedback { border: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; max-width: none; min-height: 100vh; }
-.fb-in-drawer #feedback.fb-chat { align-content: stretch; grid-template-rows: auto auto minmax(9rem, 1fr) auto auto; height: 100vh; }
-.fb-in-drawer .fb-log { max-height: none; }
+.fb-in-drawer #feedback.fb-chat { display: flex; flex-direction: column; height: 100vh; }          /* what stands above and below the conversation comes and goes (the head, a review), so the conversation takes what is left */
+.fb-in-drawer #feedback.fb-chat > * { flex: none; margin: 0; }
+.fb-in-drawer #feedback.fb-chat > .fb-log { flex: 1 1 9rem; max-height: none; }
 /* a picture, small and large (issue 848) */
 #feedback .fb-see { background: none; border: 0; border-radius: 10px; cursor: zoom-in; min-height: 0; padding: 0; }
 .fb-large { background: var(--sg-bg); border: 0; border-radius: 14px; box-sizing: border-box; color: var(--sg-text); max-height: calc(100dvh - 16px); max-width: calc(100vw - 16px); overflow: auto; padding: 14px; }
@@ -103,3 +104,20 @@
 #feedback .fb-view > .progress:empty { display: none; }
 .fb-view-in { grid-row: 3; min-height: 0; }
 .fb-view .briefing-frame { height: 100%; min-height: 0; }
+/* for whom, in one row (cl-1.send.design) */
+#feedback .fb-to { align-items: center; display: grid; gap: 10px; grid-template-columns: auto 1fr; margin: 0 0 8px; }
+#feedback .fb-to[hidden] { display: none; }
+#feedback .fb-to :is(label, select) { margin: 0; }
+#feedback .fb-to select { min-height: 44px; min-width: 0; width: 100%; }
+/* the band of a review (issue 1045) */
+#feedback .fb-review { border-left: 3px solid var(--sg-accent); margin: 0 0 12px; padding: 2px 0 2px 12px; }
+#feedback .fb-review[hidden] { display: none; }
+#feedback .fb-review :is(p, h3) { margin: 0 0 6px; }
+#feedback .fb-review > p:first-child { align-items: baseline; display: flex; gap: 12px; justify-content: space-between; }
+#feedback .fb-review h3 { font-size: 1.05rem; }
+#feedback .fb-review #fb-step-who { margin: 10px 0 0; }
+#feedback .fb-review .btn[aria-pressed=true]::before { content: "\2713\00A0"; }
+#feedback .btn[hidden] { display: none; }
+/* on a phone Back is a sign, so that the three stand in one row */
+#feedback .fb-review .fb-sign { display: none; }
+@media (max-width: 420px) { #feedback .fb-review .fb-wide { display: none; } #feedback .fb-review .fb-sign { display: inline; } #feedback .fb-review .row-actions { flex-wrap: nowrap; gap: 8px; } #feedback .fb-review .row-actions .btn { padding-inline: 12px; } }

@@ -9,7 +9,7 @@
  *
  * Bytes: as a message (envelope.mjs), with a label of its own, so that the one is never taken for the other. */
 import { EnvelopeError, b64, unb64, canonical, join, encode, same, SIGN } from './envelope.mjs'
-export const V = 1, DOMAIN = 'send.sgit.ai answer v1\n', MARK = 'answers.', VAULT = 'fiyd2udj', FOLDER = '/answers', PICTURES = '/pictures'
+export const V = 1, DOMAIN = 'send.sgit.ai answer v1\n', MARK = 'answers.', VAULT = 'fiyd2udj', FOLDER = '/answers', PICTURES = '/pictures', AGENTS = '/agents', ARRIVED = 'arrived.txt'
 export const STATES = ['read', 'working', 'needs', 'done', 'no'], MOST = { text: 8000, tasks: 30, task: 300, re: 30, pictures: 6, picture: 2_000_000, choices: 6, payload: 200_000, brief: 3_000_000, asks: 12, notes: 40, own: 2000 }
 const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }, subtle = () => globalThis.crypto.subtle, ID = /^[0-9a-f]{32}$/, SUM = /^[0-9a-f]{64}$/, ITEM = /^[A-Za-z0-9_/-]{1,64}$/, KEY = { ...RSA, modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]) }
 
@@ -52,8 +52,9 @@ export async function seal({ send, body, privateKey, to }) {
     const key = await send.crypto.generateKey(), raw = send.crypto.base64urlToBytes(await send.crypto.exportKey(key))
     return b64(join(head, await send.crypto.wrapBytes(to, raw), await send.crypto.encryptBytes(key, encode(JSON.stringify({ b: b64(bytes), s: b64(sig) })), join(encode(DOMAIN), head))))
 }
-/** device: the fingerprint of the key with which this device signs. An answer says it too, inside what is signed. */
-export async function open({ send, payload, keys, signKey, device, now = Date.now() }) {
+/** device: the fingerprint of the key with which this device signs. An answer says it too, inside what is signed. signers: in place of signKey, a Map of id -> the key that signs, for the common lane
+ *  (#963): then it gives { body, by }, by the one whose key fits. */
+export async function open({ send, payload, keys, signKey, signers = null, device, now = Date.now() }) {
     if (typeof payload !== 'string' || payload.length > MOST.payload) throw new EnvelopeError('big')
     const all = unb64(payload.trim()), W = send.crypto.WRAPPED_BYTES; if (all.length < 9 + W + send.crypto.OVERHEAD) throw new EnvelopeError('damaged')
     if (all[0] !== V) throw new EnvelopeError(all[0] > V && all[0] < 32 ? 'newer' : 'damaged')
@@ -62,12 +63,14 @@ export async function open({ send, payload, keys, signKey, device, now = Date.no
         const raw = await send.crypto.unwrapBytes(keys.privateKey, all.subarray(9, 9 + W)), key = await send.crypto.importKey(send.crypto.bytesToBase64url(raw), ['decrypt'], { extractable: false })
         inner = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await send.crypto.decryptBytes(key, all.subarray(9 + W), join(encode(DOMAIN), head))))
     } catch { throw new EnvelopeError('damaged') }
-    const bytes = unb64(inner?.b); if (!await subtle().verify(SIGN, signKey, unb64(inner.s), join(encode(DOMAIN), head, bytes)).catch(() => false)) throw new EnvelopeError('unsigned')
+    const bytes = unb64(inner?.b), sig = unb64(inner.s); let by = null
+    for (const [id, key] of signers ?? [[null, signKey]]) if (await subtle().verify(SIGN, key, sig, join(encode(DOMAIN), head, bytes)).catch(() => false)) { by = [id]; break }
+    if (!by) throw new EnvelopeError('unsigned')
     let body; const text = new TextDecoder().decode(bytes); try { body = JSON.parse(text) } catch { throw new EnvelopeError('damaged') }
     if (canonical(clean(body)) !== text) throw new EnvelopeError('damaged')
     if (body.to !== device) throw new EnvelopeError('forOther')
     if (body.at > now + 2 * 86_400_000) throw new EnvelopeError('time')
-    return body
+    return signers ? { body, by: by[0] } : body
 }
 
 const AES = 'AES-GCM', sum = async bytes => [...new Uint8Array(await subtle().digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join(''), url = bytes => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')

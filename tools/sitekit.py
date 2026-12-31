@@ -302,6 +302,7 @@ class Site:
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
             if page['meta'].get('names'): self.names_module(page)
+            if page['meta'].get('steps'): self.steps_module(page)
             if '<!-- designs -->' in page['body']: self.designs_page(page)
             if '<!-- prices -->' in page['body']: page['body'] = page['body'].replace('<!-- prices -->', self.prices_html())
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
@@ -385,6 +386,12 @@ class Site:
         """The names of our agents for Messages, as a module, because /feedback/ may reach only the lane and the answers: "the Send conductor", and not cl-1.send.conductor. From people.json; no key is in it."""
         who = [p for p in json.loads((self.root / 'website' / 'data' / 'people.json').read_text(encoding='utf-8'))['people'] if p.get('agent')]
         page['files'] = {'assets/feedback/names.js': '/* Made by tools/sitekit.py from website/data/people.json: the names of our agents, for Messages. */\n' f"export const NAMES = {json.dumps({p['agent'].split('@')[0]: p['name'] for p in who}, indent=1, ensure_ascii=False)}\n"}
+
+    def steps_module(self, page):
+        """The steps of /admin/review/ for Messages, as a module, because /feedback/ may reach only the lane and the answers (Issues__Send #1045). From review.json and people.json."""
+        read = lambda name: json.loads((self.root / 'website' / 'data' / name).read_text(encoding='utf-8')); who = {p['id']: p for p in read('people.json')['people']}
+        steps = {f"{w['id']}/{n}": {'workflow': w['title'], 'title': s['title'], 'page': s['page'], 'n': n, 'of': len(w['steps']), 'id': s['agent'], 'agent': who[s['agent']]['agent'].split('@')[0], 'name': who[s['agent']]['name']} for w in read('review.json')['workflows'] for n, s in enumerate(w['steps'], 1)}
+        page['files'] = {**page.get('files', {}), 'assets/feedback/review-steps.js': '/* Made by tools/sitekit.py from website/data/review.json and people.json: the steps of a review, for Messages. */\n' f"export const STEPS = {json.dumps(steps, indent=1, ensure_ascii=False)}\n"}
 
     def designs(self):
         """website/data/designs.json: the designs of the home page. One entry there is one design, everywhere."""
