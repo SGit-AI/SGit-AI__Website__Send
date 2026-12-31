@@ -23,6 +23,7 @@ const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
 /** The vault with the answers is read at one address, which the policy of this page names. A redirect would lead out of that, so it is refused (security, 29 December). */
 const fetched = window.fetch.bind(window), READ = `${U.HOSTS[0]}/api/vault/read/${A.VAULT}/`; window.fetch = (at, how) => String(at?.url ?? at).startsWith(READ) ? fetched(at, { ...how, redirect: 'error' }) : fetched(at, how)
+if (!drawer) { const n = new URLSearchParams(location.search).get('for') ?? ''; if (/^[0-9a-f]{32}$/.test(n) && current()) { const line = new BroadcastChannel('send.sgit.ai.messages'); line.postMessage({ taken: n }); line.close() } }          // opened by notHere() of another persona: this window has its own now, before anything is loaded
 const box = $('#feedback'), send = await loadApi(), params = new URLSearchParams(location.search), at = params.get('on') ?? '/'
 const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
@@ -198,14 +199,15 @@ const STANDS = { here: () => 'Arrived', opened: n => `Opened by ${n}`, unknown: 
 const CHANNEL = 'send.sgit.ai.messages', NONCE = /^[0-9a-f]{32}$/, nameFor = agent => Object.hasOwn(NAMES, agent) ? NAMES[agent].replace(/^The /, 'the ') : agent
 function notHere(account) {
     const here = localStorage.getItem(HERE), has = list().filter(a => a.id !== account?.id && (() => { try { return !!localStorage.getItem(prefix(a.id) + U.KEY) } catch { return false } })()).reverse().sort((a, b) => (b.id === here) - (a.id === here)), named = a => a.name || 'a persona with no name', me = account?.name || 'this persona'
-    const pressed = h('p', { id: 'fb-not-taken', role: 'alert', tabindex: '-1' }), opened = h('p', { id: 'fb-opened', class: 'progress', role: 'status' }); let about = null
+    const pressed = h('p', { id: 'fb-not-taken', role: 'status', tabindex: '-1' }), opened = h('p', { id: 'fb-opened', class: 'progress', role: 'status' }); let about = null
     const inTab = () => { try { return !!sessionStorage.getItem(TAB) } catch { return true } }
     function openAs(a) {
         if (!drawer && !inTab()) { const was = localStorage.getItem(HERE); use(a.id); if (was) localStorage.setItem(HERE, was); return location.reload() }          // this window alone: a new tab begins as before
-        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE); line.close() }
-        line.onmessage = e => { if (e.data?.ask !== nonce) return; line.postMessage({ answer: nonce, about }); back() }; setTimeout(() => back(), 20_000)          // the new window has taken its persona when it asks
+        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE) }
+        /** The new window says first that it has taken its persona, and asks for whom when it is ready. A browser does not tell whether it blocked a window, so only that word counts as opened (cl-1.send.qa). */
+        line.onmessage = e => { if (e.data?.taken === nonce) { clearTimeout(late); back(); status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`) } else if (e.data?.ask === nonce) { line.postMessage({ answer: nonce, about }); line.close() } }
+        const late = setTimeout(() => { back(); line.close(); status(opened, 'The window did not open. This browser may have blocked it: allow windows for this site, and press again.', 'error') }, 5000); setTimeout(() => line.close(), 60_000); status(opened, 'Opening another window\u2026')
         startNext(a.id); const width = Math.max(320, Math.min(520, screen.availWidth)); window.open(`/feedback/?on=${encodeURIComponent(on)}&for=${nonce}`, '_blank', matchMedia('(max-width: 899px)').matches ? 'noopener' : `popup,noopener,width=${width},height=${Math.max(600, innerHeight)}`)          // noopener: a window that knows this one would begin with a copy of its persona
-        status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`)
     }
     const small = has.length ? `Or set it up for ${me} too: you need a picture from ${READERS[0].name}.` : `It needs a picture. Ask ${READERS[0].name} for one.`
     box.replaceChildren(...has.length ? [h('h2', { id: 'fb-not-here' }, has.length === 1 ? `Your messages are with ${named(has[0])}` : 'Your messages are with other personas'), h('p', {}, account?.name ? `You are ${account.name} now. Each persona has its own messages.` : 'Each persona has its own messages.'), pressed,
@@ -213,7 +215,7 @@ function notHere(account) {
         : [h('h2', { id: 'fb-not-here' }, 'Messages is not set up in this browser'), pressed, h('p', {}, small)])
     if (drawer) addEventListener('message', e => {
         if (e.source !== window.parent || e.origin !== location.origin || e.data?.fb !== 'about') return; if ('picture' in e.data) return tell({ fb: 'to-agent', state: 'refused', name: '' }); const a = asked(e.data); if (!a) return; about = e.data
-        pressed.textContent = ''; requestAnimationFrame(() => { pressed.textContent = `Nothing was sent to ${nameFor(a.re.to)}${has.length ? ' yet' : ''}.`; pressed.focus() })
+        pressed.textContent = ''; requestAnimationFrame(() => { pressed.textContent = `Nothing was sent to ${nameFor(a.re.to)}${has.length ? ' yet' : ''}.`; (box.querySelector('.btn') ?? pressed).focus() })          // the way on has the focus, and the line is read out
     })
 }
 async function write(account) {
@@ -229,7 +231,7 @@ async function write(account) {
     text.value = mem.has.draft; let soon = 0
     /** The pages that the next message is about: each one on which something was written or added to it, up to eight. */
     const pagesNow = () => { const p = mem.has.pages ?? []; return p.includes(on) ? p : [...p, on].slice(-8) }, aboutNow = h('span', { class: 'muted', id: 'fb-on' }), about = () => { aboutNow.textContent = `About ${pagesNow().join(', ')}` }
-    const draft = () => { clearTimeout(soon); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
+    const begun = () => { const s = R.now(); if (s) R.begin(s.step, !!text.value.trim()) }, draft = () => { clearTimeout(soon); begun(); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
     const chip = h('p', { class: 'fb-for', id: 'fb-for', hidden: true })
     const drawFor = () => { const re = mem.has.re; chip.hidden = !re; chip.replaceChildren(...re ? [h('span', {}, forWords(re)), button('\u2715', () => { mem.save({ re: null }); drawFor(); text.focus() }, 'fb-link', { 'aria-label': `Not for ${re.to}` })] : []) }
     const forThem = a => { if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; if (agentOf(a.re.to)) mem.has.dest = agentOf(a.re.to).id; draft(); drawFor(); drawTo(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } }
@@ -242,7 +244,7 @@ async function write(account) {
     const band = h('section', { class: 'fb-review', id: 'fb-review', 'aria-label': 'Review', hidden: true })
     const walk = id => { R.to(id); atStep(); const s = R.now(); if (s && R.pathOf(s) !== on) { if (drawer) window.parent.location.assign(s.page); else window.open(s.page, '_blank', 'noopener') } else band.querySelector('h3')?.focus() }          // steps on one page do not load it again: what one has begun there stays
     function atStep() {
-        const s = R.now(), was = mem.has.step ?? '', is = s?.step ?? ''; if (was !== is) { const begun = { ...mem.has.begun, [was]: text.value }; if (!begun[was].trim()) delete begun[was]; text.value = begun[is] ?? ''; delete begun[is]; mem.has.begun = begun; mem.has.step = is; if (s && agentOf(s.id)) mem.has.dest = s.id; draft() }
+        const s = R.now(), was = mem.has.step ?? '', is = s?.step ?? ''; if (was !== is) { const begun = { ...mem.has.begun, [was]: text.value }; if (!begun[was].trim()) delete begun[was]; text.value = begun[is] ?? ''; delete begun[is]; mem.has.begun = begun; mem.has.step = is; if (R.stepOf(was)) R.begin(was, !!begun[was]); if (s && agentOf(s.id)) mem.has.dest = s.id; draft() }
         drawTo(); drawWay()
     }
     function drawBand() {
@@ -363,7 +365,7 @@ async function write(account) {
             if (m.dest) { if (!m.sent) await toOne(m) } else if (!m.sent) await part(m, m.reply ? `Answers to ${m.reply.n}.` : m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : `${headOf(m.re)}${stepHead(m)}${m.text}${m.pages?.length > 1 ? `\n\nPages: ${m.pages.join(' ')}` : ''}`, images[0] ?? null)
             for (; !m.dest && m.sent < images.length;) await part(m, `Picture ${m.sent + 1} of ${images.length}, for the message ${m.id}.`, images[m.sent])
             if ((m.thumbs?.length ?? 0) > (m.went ?? 0)) m.steps.push(['Not all of the pictures went along: they were only in the page that was closed', Date.now(), '', true])
-            m.state = 'server'; whole.delete(m.id); if (R.stepOf(m.step)) { R.say(m.step, 'said'); drawBand() } if (drawer && m.re?.title) tell({ fb: 'went', title: m.re.title })
+            m.state = 'server'; whole.delete(m.id); if (R.stepOf(m.step)) { R.say(m.step, 'said'); R.begin(m.step, R.now()?.step === m.step && !!text.value.trim()); drawBand() } if (drawer && m.re?.title) tell({ fb: 'went', title: m.re.title })
         } catch (e) { m.state = 'failed'; m.why = `${plainly(e)}${m.sent ? ' The words are there, and not all of the pictures.' : ''}`; const s = m.steps.at(-1); if (s && !s[1]) { s[1] = Date.now(); s[3] = true } }
         await mem.save({}); draw(shown.has(m.id) ? m.id : undefined)
     }
