@@ -1,0 +1,84 @@
+# Once a week, all the tests in the browser with the date 45 days ahead (Issues__Send #535, #1030): a date that somebody wrote into a test, a page or a stored file shows itself weeks before the day on which it would stop a release.
+# It holds up nothing: no release and no branch waits for it, and it never counts as the green run of a release (tools/green.py takes runs of ci.yml alone).
+# Red: the summary of the run says which parts, and what to do. No token here can write anything, so nobody gets a message from it but the one whom GitHub tells: cl-1.send.conductor looks at the last run at its wake.
+name: later
+on:
+  schedule:
+    - cron: '41 3 * * 1'          # Monday, 03:41 UTC: no release then, and not on the full hour, when GitHub is late. It runs on the files of dev
+  workflow_dispatch:
+    inputs:
+      days:
+        description: How many days ahead
+        type: number
+        default: 45
+permissions:
+  contents: read
+concurrency:
+  group: later
+  cancel-in-progress: false
+jobs:
+  parts:
+    name: later, machine ${{ matrix.machine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false          # it is there to show all of them
+      max-parallel: 5          # a run of a branch or a release does not wait for its machines
+      matrix:
+        machine: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      # From here to the next note: the same steps as the job parts of ci.yml, word for word. tests/test_later_run.mjs says when they differ
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with:
+          node-version: 22
+      - id: pin
+        name: Which API checkout the test runs against (tests/api.json)
+        run: |
+          echo "repo=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["repository"])')" >> "$GITHUB_OUTPUT"
+          echo "ref=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["ref"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          repository: ${{ steps.pin.outputs.repo }}
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .api
+      # Without --with-deps. GitHub's ubuntu-24.04 has every library that Chromium asks for, and the packages it added were nine of fonts, none of which draws a letter on our pages. They came from a server of
+      # Ubuntu's that held up v0.2.15 and v0.2.24 (Issues__Send #534). If a library is missing one day, Chromium does not start and the tests are red. If the font changes, the last line is red.
+      # 1.63.0 and not 1.56.1: its Chromium 141 hung now and then when a canvas measured a text (measureText), 38 of 2,479 pictures, and Chromium 153 not once in 711 (Issues__Send #534).
+      - name: Playwright and Chromium
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.10.2
+          npx playwright install chromium
+          for f in sans-serif:DejaVuSans.ttf serif:DejaVuSerif.ttf monospace:DejaVuSansMono.ttf; do fc-match "${f%%:*}" | grep -q "^${f#*:}:" || { echo "::error::${f%%:*} is $(fc-match "${f%%:*}") and not ${f#*:}"; exit 1; }; done
+      # The end of the same steps
+      - name: The later date for the Python programs
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends faketime=0.9.10-2.1 libfaketime=0.9.10-2.1          # the version of Ubuntu 24.04, signed by Ubuntu. When it is gone, this is red and says so
+      - name: The tests, some days from now
+        env:
+          SEND_API: ${{ github.workspace }}/.api
+          AXE: ${{ github.workspace }}/node_modules/axe-core
+          GROUP: ${{ matrix.machine }}/${{ strategy.job-total }}
+          TOOLS: ${{ runner.temp }}/tools
+          DAYS: ${{ inputs.days || 45 }}
+        run: |
+          set -euo pipefail
+          [[ "$DAYS" =~ ^[1-9][0-9]{0,3}$ ]] || { echo "::error::days is a number from 1 to 9999"; exit 1; }
+          node tests/run.mjs --group "$GROUP" --install "$TOOLS"
+          node tests/run.mjs --group "$GROUP" --at-once 2 --go-on --later "$DAYS"
+  word:
+    needs: parts
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: What to do now
+        run: |
+          {
+            echo "## Something stops working in some weeks"
+            echo "A part is red with a later date. The red machines above say which one, and the line to run it again."
+            echo "1. Run that part without \`--later\`. Red too: it is a fault of today, and not one of the date."
+            echo "2. Green without it: find the date, in the test, in a stored file or in a page, and repair it before its day."
+          } >> "$GITHUB_STEP_SUMMARY"

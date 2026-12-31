@@ -51,6 +51,7 @@
   {"file": "open_tabs", "part": "all", "seconds": 5, "about": "a page that is open keeps its code after a release: the builds of the last day go along by themselves, and without the live one nothing is published (Issues__Send #528)"},
   {"file": "short", "part": "all", "seconds": 1, "about": "a failure about two long runs of bytes is a short line, and does not take the memory of the machine"},
   {"file": "memory", "part": "all", "seconds": 5, "about": "a test that takes too much memory is stopped and named, before it takes the machine"},
+  {"file": "later_run", "part": "all", "seconds": 1, "about": "the weekly run of the tests with a later date: the machines of ci.yml, every part, no right to write, and never the green run of a release (Issues__Send #535)"},
   {"file": "green", "part": "all", "seconds": 2, "about": "when a release may leave out the tests in the browser: a whole green run of exactly the same files, and with any one thing wrong all of them run (Issues__Send #534)"},
   {"file": "keyscan_pieces", "part": "all", "seconds": 8, "about": "the leak tripwire reads a text in pieces, each one once: keys of every kind, at random places in real pages, are found as in the whole text"},
   {"file": "keyscan_exception", "part": "all", "seconds": 1, "about": "the one named exception of the leak tripwire: identity-file.mjs may hold its PEM line, and a real key in it, or the line elsewhere, still fails"},
