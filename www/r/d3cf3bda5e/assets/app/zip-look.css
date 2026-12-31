@@ -1,0 +1,3 @@
+/* app/zip-look.css, with its comments: website/assets/app/zip-look.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.zip-folder .zip-folder { margin-left: var(--sg-sp-4); }
+.zip-folder > summary { cursor: pointer; padding: var(--sg-sp-1) 0; }
