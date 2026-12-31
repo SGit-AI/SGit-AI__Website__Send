@@ -77,3 +77,7 @@ test('for the count, a card says two steps by name and nothing else: the first l
     await ready(); await page.locator('#events input').nth(1).check(); await ready(); await page.evaluate(() => { navigator.clipboard.write = () => Promise.reject(new Error('made up')) }); if (await page.isVisible('#copy')) { await page.click('#copy'); await page.waitForTimeout(300) } assert.deepEqual(await steps(), [])
     await page.fill('#text', 'A made-up secret greeting'); assert.deepEqual(await steps(), ['["make-a-card","write"]']); await ready(); await M.saved(page, () => page.click('#save')); await page.waitForFunction(() => steps.length === 2, null, { timeout: WAIT }); assert.deepEqual(await steps(), ['["make-a-card","write"]', '["make-a-card","hand-over"]']); assert.deepEqual(v.faults, []); await v.context.close()
 })
+test('while the card is on its way, the word to wait is in the language of the page', async () => {
+    const v = await visitor(), { page } = v; let free; const held = new Promise(ok => { free = ok }); await page.route('**/tools/cards.mjs', async r => { await held; await r.continue() })
+    await go(page, '/pt/'); await page.click('[data-make=card]'); const wait = pt('One moment.'); await page.waitForFunction(w => document.getElementById('m-says').textContent === w, wait, { timeout: WAIT }); free(); await page.waitForSelector('#m-card #title', { state: 'attached', timeout: WAIT }); await v.context.close()
+})
