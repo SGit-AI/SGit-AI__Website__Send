@@ -16,7 +16,7 @@ let dressed = null, busy = false
 export async function press(anchor) {
     if (busy) return; busy = true
     try {
-        await (dressed ??= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/90a7805b56/assets/persona.css', onload: ok, onerror: no }))))
+        await (dressed ??= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/91cbc4f654/assets/persona.css', onload: ok, onerror: no }))))
         return openPersonas(anchor)
     } finally { busy = false }
 }
