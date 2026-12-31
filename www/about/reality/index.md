@@ -316,6 +316,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Admin, since v0.2.61: a question that waits is answered in Messages beside the page, for the agent who asked, and one can write to an agent by name | trial | v0.2.61 | `website/assets/app/admin.js`, `website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228) |
 | Your own Send, since v0.2.62: one command builds these pages for an address and a server of your own, and a page says how to run both | trial | v0.2.62 | `tools/own.mjs`, `/use/your-own/`, `tests/test_own.mjs` (Issues__Send #882) |
 | Review in Admin, since v0.2.75: three workflows step by step on the real pages, with Messages beside each page, and each page in its narrow look while Messages stands beside it | trial | v0.2.75 | `website/data/review.json`, `assets/app/review.mjs`, `assets/feedback/narrow.mjs`, `tests/test_review.mjs` (Issues__Send #1045, #848) |
+| A file that is chosen is counted, since v0.2.77, also when it is not sent: once while a page is open, and nothing about the file | trial | v0.2.77 | `website/assets/app/files-count.js`, `/about/privacy/`, `tests/test_files_count.mjs`, `tests/test_file.mjs` (Issues__Send #1108) |
 | When a part of our own code does not load, since v0.2.75: one note says so, and if the page was of the live version or an older one | trial | v0.2.75 | `website/assets/obs/missing.js`, `/about/privacy/`, `tests/test_missing.mjs` (Issues__Send #528) |
 | The timeline in Admin, since v0.2.61: every visit on one line, and each press with what came of it, the slow things first | trial | v0.2.61 | `website/assets/recorder/`, `tests/test_timeline.mjs` (Issues__Send #655) |
 
@@ -329,4 +330,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 123 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 124 trial, 1 working.
