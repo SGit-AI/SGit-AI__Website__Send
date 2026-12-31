@@ -146,6 +146,7 @@
   {"file": "letter_page", "part": "all", "seconds": 45, "about": "a letter on the site: opened on /open/ and in the home box, refused for another key and on /secret/ (Issues__Send #574)"},
   {"file": "webp", "part": "all", "seconds": 13, "pip": ["pillow"], "about": "the reader of WebP for the programs for agents: its numbers against the RFC, its dots against libwebp, and thousands of changed files (Issues__Send #713)"},
   {"file": "people_cards", "seconds": 6, "about": "the key cards of our agents in the list that comes with the page (Issues__Send #963)"},
+  {"file": "see_inside", "seconds": 60, "pip": ["pillow"], "about": "See what is inside a picture: the viewer v0.2.0 held to its hashes, no address reached, a picture of Send to /open/, a photo to the photo tool, in English and Portuguese (Issues__Send #977)"},
   {"file": "send_program", "part": "read", "seconds": 60, "pip": ["pillow"], "about": "the program for agents says what a picture is and opens it, by code alone, and refuses what is not whole (Issues__Send #713)"},
   {"file": "send_program", "part": "make", "seconds": 50, "about": "the same program makes a secret, with every drawing, and a persona"},
   {"file": "send_program", "part": "sign", "seconds": 25, "about": "a secret that a persona signed: whose key it was, and each way in which it does not fit"},

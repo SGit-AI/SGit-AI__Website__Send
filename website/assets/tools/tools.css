@@ -118,3 +118,8 @@
 #hand-on > :not(:first-child), #tool-on > .h-btns { margin-top: 12px; }
 #hand-on input[type="file"] { max-width: 100%; min-width: 0; width: 100%; }          /* its own width follows the letters of the system, and is wider than a small phone */
 #routes[hidden], #hand-on [hidden] { display: none; }
+
+/* /tools/see-inside/ (#977): the viewer on the page's own ground, and its lists with their numbers, which the site's lists leave out (cl-1.send.tools) */
+#see { --si-page: transparent; }
+#see .si-md ol { list-style: decimal; }
+#see .si-md ul { list-style: disc; }

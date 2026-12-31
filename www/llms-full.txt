@@ -116,6 +116,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Make a password: a strong, random password generator](/tools/password/index.md): A free password generator that runs in your browser. Choose the length and the characters, and see how strong the password is, as a number. Nothing that you type or make is sent or kept, no ads, no account.
 - [See and remove what a photo says: an EXIF viewer and remover](/tools/photo-data/index.md): A free tool that shows the hidden data of a photo, the place where it was taken, the time and the phone, and removes it, in your browser. JPEG, PNG and WebP, one photo or several. Nothing is uploaded, no map is loaded, no ads.
 - [Read a key: its kind, its size and its fingerprint](/tools/read-a-key/index.md): Paste a public key, PEM, OpenSSH or JWK, and see what kind it is, how large, and its fingerprint. Check whether two keys are the same. Free, in your browser. Nothing that you type or make is sent or kept, no ads.
+- [See what is inside a picture: files, notes and hidden data](/tools/see-inside/index.md): A free tool that shows what a picture carries besides the drawing: files packed behind it, the notes of a camera or a program, and bytes after its end. Read in your browser, sent nowhere, no ads.
 - [Make a UUID: a free UUID and GUID generator](/tools/uuid/index.md): A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.
 - [Use cases](/use-cases/index.md): What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 - [Ask a client for a password or an API key, securely](/use-cases/ask-for-a-secret/index.md): You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
@@ -1009,6 +1010,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Save a generated password or passphrase as an encrypted file for `/open/`. By default the key travels in the file, so anyone with the file can read it. You can choose one person instead. Saving as plain text is a separate choice. | trial | v0.1.58 | `assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs` |
 | The card creator (Issues__Send #525): a picture for the new year, a birthday, congratulations, a thank-you, good luck or one's own words, in the seven drawings. Its drawing is the message, up to 1,400 bytes, encrypted, with the key in the same picture, and the page says so. `/secret/` opens it as a message and not as a password, with the way to send one back | trial | v0.2.14 | `/tools/cards/`, `assets/tools/cards.mjs`, `tests/test_tools.mjs`, in Chromium only; no real chat was tried |
 | Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret | trial | v0.1.56 | `/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs` |
+| See what is inside a picture (Issues__Send #977): the files of a ZIP behind or inside it, the notes in its data and the bytes after its end, read in the browser with the viewer of images.tool.sovereignweb.site v0.2.0, copied and held to its hashes. A picture of Send is said, with Open it; a photo goes to the photo tool. The page can reach no address | trial | v0.2.75 | `/tools/see-inside/`, `assets/tools/see-inside.mjs`, `assets/vendor/see-inside/v0.2.0/`, `tests/test_see_inside.mjs`, in Chromium only |
 | See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. "Change" comes next | trial | v0.1.61 | `/tools/photo-data/`, `assets/secret/photo-read.mjs`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
 | In the photo tool (Issues__Send #451, second slice): one kind at a time (the place, the time, the phone, names, numbers), and changes (the time, a title, the author, the rights, a place that one types), written as a new Exif with every dot, which way is up and the colours kept, and a sentence that such data proves nothing; "Send it" takes the copy to the box that sends, by the note of the tab and one IndexedDB place that the home page deletes as it takes the photo | trial | v0.1.62 | `assets/secret/photo-edit.mjs`, `assets/app/photo-in.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
 | The tools work with the internet switched off; they store nothing, and the page itself makes no request after it is loaded; a sealed counting frame sends two notes, that the page was opened and left | shipped | v0.1.21 | `strict: yes` in each page, `tests/test_tools.mjs` |
@@ -1118,7 +1120,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 114 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 115 trial, 1 working.
 
 
 ==============================================================================
@@ -2912,7 +2914,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-f9029814658db1cfce62418697778a89332678c9
+3458a1b74b99a73743961bd232450887c407cc6a
 e31c094513e4876959e9146cbdfbeda6c823fa76
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -9402,6 +9404,8 @@ What do you want to do?
 
 - [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
 
+- [**See what is inside a picture** Files, notes and bytes that it carries behind the drawing](/tools/see-inside/)
+
 - [**Make a password** A long, random one, as you need it](/tools/password/)
 
 - [**Make a passphrase** Random words that you can say, type and remember](/tools/passphrase/)
@@ -9833,6 +9837,35 @@ Nothing that you type or make is sent, and nothing is kept. [How to check that](
 ## Do you have a password for somebody?
 
 [Send it to somebody](/use-cases/send-a-password/), encrypted in a picture.
+
+
+==============================================================================
+
+# See what is inside a picture: files, notes and hidden data
+
+> A free tool that shows what a picture carries besides the drawing: files packed behind it, the notes of a camera or a program, and bytes after its end. Read in your browser, sent nowhere, no ads.
+
+*Source: <https://send.sgit.ai/tools/see-inside/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# See what is inside a picture
+
+A picture can carry files, notes and more behind what you see. It is read in your browser, and sent nowhere.
+
+This page needs JavaScript, because it looks inside the picture in your browser. Switch it on and load the page again.
+
+## What can a picture carry?
+
+A PNG, JPEG or WebP is a file like any other. After the drawing there can be a ZIP with files in it, and inside it there are often notes: where and when a photo was taken, which program made it, or text that somebody wrote there. A picture viewer shows none of it.
+
+## How it works
+
+Your browser reads the bytes of the picture. Nothing of it leaves this page: its policy allows no connection. A file inside is unpacked only when you open it, and shown as text, never run.
+
+**What it cannot find.** A message hidden in the colours of the picture, or a virus: this page is no scanner. A picture that was posted or sent in a chat has usually lost what was behind it, so look at the file that was saved.
+
+The viewer is open source, version 0.2.0, held to the hashes it was published with. [How to check that nothing is sent](/tools/#check)
 
 
 ==============================================================================
@@ -11654,7 +11687,7 @@ There is one for ChatGPT and one for Claude. Everything that counts is written o
 
 <figure class="shot"><img src="/assets/use-cases/licence-inside.webp" width="900" height="922" alt="A list with the title 12 files in a ZIP: START-HERE.md, POLICY.md, HOW-WE-WORK.md, CARDS.md, WHAT-WE-PROTECT.md, CHECK-YOUR-ENVIRONMENT.md, SWITCHES.md, TRY-IT.md, SHORT.txt, RULES.txt, policy.json and LICENCE.txt." loading="lazy" decoding="async"><figcaption>The saved picture carries twelve small text files behind it. You can read each one.</figcaption></figure>
 
-A picture can carry files that you do not see. This one does, and it says so. **Look before you give any picture to an AI:** [see what is inside a picture](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). Your browser reads it there, and sends it nowhere. It lists files and notes: it does not find a message hidden in the colours, and the words on the picture you read yourself.
+A picture can carry files that you do not see. This one does, and it says so. **Look before you give any picture to an AI:** [see what is inside a picture](/tools/see-inside/). Your browser reads it there, and sends it nowhere. It lists files and notes: it does not find a message hidden in the colours, and the words on the picture you read yourself.
 
 **When you copy and paste a picture, the files behind it are usually lost.** The words on it stay.
 

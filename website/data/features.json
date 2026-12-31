@@ -902,6 +902,14 @@
           "evidence": "`/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-see-inside",
+          "feature": "See what is inside a picture (Issues__Send #977): the files of a ZIP behind or inside it, the notes in its data and the bytes after its end, read in the browser with the viewer of images.tool.sovereignweb.site v0.2.0, copied and held to its hashes. A picture of Send is said, with Open it; a photo goes to the photo tool. The page can reach no address",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`/tools/see-inside/`, `assets/tools/see-inside.mjs`, `assets/vendor/see-inside/v0.2.0/`, `tests/test_see_inside.mjs`, in Chromium only",
+          "counted": "no: the page can reach no address, so it counts only its own view, as every page does, and nothing of a picture"
+        },
+        {
           "id": "tool-photo-data",
           "feature": "See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. \"Change\" comes next",
           "status": "trial",

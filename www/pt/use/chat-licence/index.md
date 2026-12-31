@@ -26,7 +26,7 @@ Há uma para o ChatGPT e outra para o Claude, as duas em inglês. Tudo o que con
 
 A imagem guardada leva atrás de si doze pequenos ficheiros de texto. Podes ler cada um.
 
-Uma imagem pode levar ficheiros que não vês. Esta leva, e di-lo. **Olha antes de dares uma imagem a uma IA:** [vê o que está dentro de uma imagem](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). É o teu navegador que a lê ali, e não a envia para lado nenhum. Mostra ficheiros e notas: não encontra uma mensagem escondida nas cores, e as palavras que estão na imagem lês tu.
+Uma imagem pode levar ficheiros que não vês. Esta leva, e di-lo. **Olha antes de dares uma imagem a uma IA:** [vê o que está dentro de uma imagem](/pt/tools/see-inside/). É o teu navegador que a lê ali, e não a envia para lado nenhum. Mostra ficheiros e notas: não encontra uma mensagem escondida nas cores, e as palavras que estão na imagem lês tu.
 
 **Quando copias e colas uma imagem, os ficheiros atrás dela costumam perder-se.** As palavras que estão nela ficam.
 
