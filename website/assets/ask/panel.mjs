@@ -110,7 +110,7 @@ function draw() {
     const at = document.activeElement?.dataset?.tool; foot.querySelector('.switches').replaceChildren(...listed(page).map(t => { const i = el('input', { type: 'checkbox', checked: !off.includes(t.name), onchange: () => port.postMessage({ tool: t.name, on: i.checked }) }); i.dataset.tool = t.name; return el('div', { className: 'tool' }, el('label', { className: 'tick' }, i, el('span', {}, t.does[lang], ' ', el('code', { className: 'low', textContent: '/' + t.cmd }))), trial(t)) })); if (at) foot.querySelector(`[data-tool="${at}"]`)?.focus()
 }
 const back = () => { undo = false; port.postMessage({ undo: 1 }) }
-function first() { log.append(el('div', { className: 'box first choices' }, el('h1', { textContent: T.title }), el('p', { className: 'low', textContent: T.lead }), ...offered(page).map(question), ...mayAsk(page) ? [button('pick', T.model, model), el('p', { className: 'low goes', textContent: T.goes })] : [])) }
+function first() { log.append(el('div', { className: 'box first choices' }, el('h1', { textContent: T.title }), el('p', { className: 'low', textContent: T.lead }), ...offered(page).map(question), ...mayAsk(page) ? [el('p', { className: 'low goes', textContent: T.goes }), button('pick', T.model, model)] : [])) }
 
 function hear({ data: m }) {
     if (m.id) return waiting.get(m.id)?.(m)
