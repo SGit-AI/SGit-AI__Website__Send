@@ -92,6 +92,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Share a secret or a password, encrypted](/secret/share/index.md): Send one secret as a picture. It is encrypted in your browser, and the address that you send with it carries nothing.
 - [Send a file or a secret, encrypted in your browser](/send/index.md): Encrypt a file or secret in your browser for anyone with the picture or one person with their key. For a file, you can also send two pictures in separate chats.
 - [What you sent](/sent/index.md): The files that this browser sent with Send. The day, where each one is, and if it still works. Share a picture again, forget a file here, or stop it for everybody. The list stays in this browser.
+- [What you used, and what is left](/sent/used/index.md): The files that you sent and that should still work, what ends this week, the room that Send uses in your Google Drive, and the room that is left. For you alone, we do not see these numbers.
 - [Settings](/settings/index.md): Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 - [Skills](/skills/index.md): Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.
 - [Send, as storyboards](/storyboards/index.md): How send.sgit.ai works, drawn: for everyone, the four things a person does (send a file, say a token aloud, keep files in a vault, keep the keys); under the hood, what the bytes look like, the two kinds of API, how an agent hands a result over, and what can go wrong. Each board links to the page where you can do it for real.
@@ -846,6 +847,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Send one file as a transfer: envelope, encrypt here, upload; handed over as a picture, as a link and a picture, or as the link from before with the key and a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
 | Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then | trial | v0.1.59 | `assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried |
 | Write to one of our agents, and it can answer: the key card of the persona goes along inside the seal, and can be left out with one press. Open says "Signed by one of our agents", only for a key card in the list that comes with the page | working | v0.2.70 | `assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963) |
+| What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone | trial | v0.2.75 | `assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490) |
 | A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again | trial | v0.2.69 | `assets/app/drive-step.mjs`, `assets/app/in-step.mjs`, `tests/test_google.mjs` with two devices and a pretend Google; no real account was tried (Issues__Send #866, #968) |
 | A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
 | The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so | trial | v0.2.55 | `assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496) |
@@ -1104,7 +1106,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 114 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 115 trial, 1 working.
 
 
 ==============================================================================
@@ -2898,7 +2900,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-f9029814658db1cfce62418697778a89332678c9
+9759c7454f08457ef9ae5d3575add65178cf19a5
 e31c094513e4876959e9146cbdfbeda6c823fa76
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -8110,6 +8112,8 @@ Check if they still work Then our server sees that one browser asks about all of
 
 Looking in this browser…
 
+[What you used, and what is left](/sent/used/)
+
 This page needs JavaScript, because the list is kept only in your browser.
 
 ## Forget it here, or stop it for everybody
@@ -8123,6 +8127,40 @@ This page needs JavaScript, because the list is kept only in your browser.
 A secret that you typed, and a file that is whole inside its picture. This browser keeps nothing of them, so we cannot show them, and nobody can stop them. Files in a vault are in [Vaults](/vaults/).
 
 Whoever uses this browser can see this list, and can open the files. The keys are under [Keys](/keys/). There you can also save them, or remove everything from this browser.
+
+
+==============================================================================
+
+# What you used, and what is left
+
+> The files that you sent and that should still work, what ends this week, the room that Send uses in your Google Drive, and the room that is left. For you alone, we do not see these numbers.
+
+*Source: <https://send.sgit.ai/sent/used/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# What you used, and what is left
+
+For you alone. These numbers are made in your browser, and we do not see them.
+
+…
+Looking in this browser…
+
+This page needs JavaScript, because what it shows is kept in your browser.
+
+## Files that you sent
+
+Files inside a picture are not on this list: nothing keeps them but the picture.
+
+From the list in this browser. We do not ask our server here, so a file that was opened as often as it may be can still be counted. [What you sent](/sent/) can ask.
+
+## Your Google Drive
+
+From Google, straight to this browser. Google does not tell us how often a file was opened.
+
+## The number at the top
+
+[What it counts, and what things cost](/use/credit/)
 
 
 ==============================================================================
@@ -11733,6 +11771,8 @@ A password or a short text2p250 for £5
 - Load the page again. The number says £5.00.
 
 This deletes everything that Send keeps here: your personas, your keys and your contacts too. Save them as a file first.
+
+[What you used, and what is left](/sent/used/): your files, and the room in your Google Drive.
 
 An access key for our server is something else: a £5 pack, once. [How to get an access key for our server](/use/pricing/#get-a-key)
 

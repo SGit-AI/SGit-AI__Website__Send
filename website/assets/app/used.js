@@ -16,10 +16,10 @@ const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month
 
 function drawFiles(said = '') {
     const u = ofFiles(files()), n = u.over.length
-    $('used-now').textContent = String(u.works.length); $('used-says').textContent = u.works.length === 1 ? 'file of yours should still work' : 'files of yours should still work'
-    $('used-files').replaceChildren(h('dl', {},
+    $('used-now').hidden = !u.works.length; $('used-now').textContent = String(u.works.length); $('used-says').textContent = !u.works.length ? n ? 'No file on your list still works.' : 'Nothing on the list yet.' : u.works.length === 1 ? 'file of yours should still work' : 'files of yours should still work'
+    $('used-files').replaceChildren(!u.works.length && !n ? h('p', {}, h('a', { class: 'btn', href: `${/^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''}/send/`, id: 'used-send' }, 'Send a file')) : h('dl', {},
         line('The room they take', room(u.room), u.unsized ? many(u.unsized, 'For one of them we do not know the size.', x => `For ${x} of them we do not know the size.`) : 'As you chose them. Encrypted they are a little larger.'),
-        line('With no end date, or none that we know', String(u.noEnd)), line('Ended, or stopped by you', String(n))),
+        line('No end date', String(u.noEnd), 'Or not known.'), line('Ended, or stopped by you', String(n))),
         u.soon.length ? h('h3', {}, many(u.soon.length, 'One file ends this week', x => `${x} files end this week`)) : '', u.soon.length ? h('ul', { class: 'used-soon' }, u.soon.map(s => h('li', {}, h('b', { translate: 'no' }, s.name), ' ', h('span', { class: 'muted' }, day(s.ends))))) : '',
         n ? h('p', { class: 'row-actions' }, button(many(n, 'Clear away the one that has ended', x => `Clear away the ${x} that have ended`), clear, 'secondary', { id: 'used-clear' })) : '', h('p', { class: 'progress', role: 'status', id: 'used-files-says', tabindex: '-1' }))
     if (said) { status($('used-files-says'), said, 'ok'); $('used-files-says').focus() }
