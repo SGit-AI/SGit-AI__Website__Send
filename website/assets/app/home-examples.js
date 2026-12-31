@@ -1,7 +1,7 @@
 /* home-examples.js: the nine made-up examples of the home page (Issues__Send #496, the drawing that Dinis Cruz approved on 29 December 2026), and "What do you want to send?" below them.
  * Everything that they say stands in the page, in its language: each small picture is a button with the name, what is inside, how many pages, and the use case it is about. This script only shows
  * one of them. Nothing moves by itself. It sends nothing, and keeps nothing: another example at the next load is known from the history entry of this page alone. */
-const $ = id => document.getElementById(id), all = [...document.querySelectorAll('#x-small button')], N = all.length, folder = '/assets/examples/home/'
+const $ = id => document.getElementById(id), all = [...document.querySelectorAll('#x-small button')], N = all.length, { folder } = $('x-small').dataset          // of the page's own language (#820)
 const it = i => { const b = all[i]; return { id: b.dataset.x, name: b.querySelector('b').textContent, says: b.querySelector('span').textContent, pages: Number(b.dataset.n), front: b.dataset.front, to: b.dataset.to, one: b.dataset.one } }
 /** Pages with two arrows. from: the example that it shows. */
 function pager(img, back, on, count, first = () => {}) {

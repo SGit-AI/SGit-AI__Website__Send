@@ -103,6 +103,7 @@
 .x-small a { display: none; }
 .x-small button { aspect-ratio: 4 / 5; background: var(--x-veil); border: 3px solid transparent; border-radius: 12px; cursor: pointer; display: block; font-size: 1px; opacity: .75; overflow: hidden; padding: 0; position: relative; width: 100%; }
 .x-ready button::before { background: url(/assets/examples/home/small.webp) calc(var(--n) * 12.5%) 0 / 900% 100%; border-radius: 8px; content: ""; inset: 0; position: absolute; }
+:lang(pt) .x-ready button::before { background-image: url(/assets/pt/examples/home/small.webp); }
 .x-small li:nth-child(2) { --n: 1; }
 .x-small li:nth-child(3) { --n: 2; }
 .x-small li:nth-child(4) { --n: 3; }
