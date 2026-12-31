@@ -57,7 +57,7 @@ export async function offer({ loadApi } = {}) {
     return made.name
 }
 
-const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/539e6250ae/assets/first-line.css', onload: ok, onerror: ok })) })
+const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/r/8654822eb3/assets/first-line.css', onload: ok, onerror: ok })) })
 
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')

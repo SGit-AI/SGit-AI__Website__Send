@@ -1,7 +1,7 @@
 /* secret/given.mjs, with its comments: website/assets/secret/given.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 export const easy = t => new Set(t.toLowerCase().split(' ')).size < 5 && !(t.length >= 16 && new Set(t).size >= 10)
 export const OWN = 'application/x-send-encrypted'
-const ADDRESS = /<img\b[^<>]{0,4096}?\ssrc\s{0,9}=\s{0,9}["']?(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*|(?:blob:|https:\/\/|http:\/\/1)[\w:/.-]+)(?=["'\s>])/gi
+const ADDRESS = /<img\b[^<>]{0,4096}?\ssrc\s{0,9}=\s{0,9}["']?(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*|(?:blob:|https:\/\/|http:\/\/(?:1|localhost))[\w:/.-]+)(?=["'\s>])/gi
 const MOST = 56e6
 
 export const mayHold = (data, field) => { const has = k => [...data?.types ?? []].includes(k); return has('Files') || has(OWN) || !field && has('text/html') }
