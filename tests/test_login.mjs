@@ -173,6 +173,14 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}, 1366 x 768: a first 
     clean(v); await v.context.close()
 })
 
+test('a file saved before the first card was given out brings the same card back: the same number, and the key that signs, in another browser', async () => {
+    const v = await visitor(), w = await visitor(), number = page => page.evaluate(async () => { await (await import('/assets/app/api.js')).loadApi(); const all = await (await import('/assets/app/keystore.js')).myKeys.list(), kc = await import('/assets/secret/key-card.mjs'); return [all.length, all[0].fingerprint, (await kc.readCard(Uint8Array.from(atob(all[0].card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).compare] })
+    await go(v.page, '/login/'); await v.page.click('#start'); await v.page.waitForSelector('#take-file', { timeout: WAIT }); const file = await M.saved(v.page, () => v.page.click('#take-file'))          // at once: no card was shown yet
+    await go(v.page, '/keys/'); await v.page.waitForSelector('#save-card', { timeout: WAIT }); const given = await number(v.page)
+    await go(w.page, '/login/'); await w.page.click('#from-file summary'); await w.page.setInputFiles('#from-file-input', { name: file.name, mimeType: 'text/plain', buffer: file.body }); await w.page.waitForSelector('#mine', { timeout: WAIT }); await go(w.page, '/keys/'); await w.page.waitForSelector('#save-card', { timeout: WAIT })
+    assert.deepEqual(await number(w.page), given); assert.equal(given[0], 1); clean(v); clean(w); await v.context.close(); await w.context.close()
+})
+
 for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: Keys says what it knows of the file of the persona; the backup form there sends a persona file to the user area and keeps nothing; "Try it" to one's own key says it is one's own (#1031, problems 1, 2, 3, 4)`, async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, say = (t, ...x) => lang ? pt(t, ...x) : x.reduce((a, y) => a.replace('{}', y), t), backup = () => page.locator('#about-my-key [data-backup]').innerText()
     await go(page, `${lang}/keys/`); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#about-my-key', { timeout: WAIT }); await page.click('#about-my-key summary')

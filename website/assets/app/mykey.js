@@ -71,7 +71,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     function facts(k, offered = false) {
         return h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k.fingerprint), h('dt', {}, 'In this browser since'), h('dd', {}, String(k.created).slice(0, 10)),
-            h('dt', {}, 'Backup'), h('dd', { 'data-backup': k.fingerprint }, k.before ? 'From before, in this browser only. It is not in the file of your persona, nor in Google Drive.' : k.backup === false ? offered ? NOW : tabOnly ? 'None' : identity ? inFile(k) : NEVER : SAVED))          // a key from "Swap keys" (issue 410) is made with no backup first
+            h('dt', {}, 'Backup'), h('dd', { 'data-backup': k.fingerprint }, k.before ? 'From before, in this browser only. It is not in the file of your persona, nor in Google Drive.' : k.backup === false ? offered ? NOW : tabOnly ? 'None' : identity ? k.until ? 'None' : inFile(k) : NEVER : SAVED))          // a key from "Swap keys" (issue 410) is made with no backup first
     }
 
     /** A key of a persona leaves only in the file of the persona. The page knows only whether such a file was saved from this browser, and when (#1031, problem 2). */

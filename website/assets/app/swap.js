@@ -37,7 +37,8 @@ export async function mine(send, name, once = false) {
     const out = leaves() && !(once && !k)          // an identity's keys can be taken out as a file; a key for one exchange never (#605)
     const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, out, ['sign'])
     let entry
-    if (k) { entry = { ...k, signingBackup: false }; fresh = { fingerprint: k.fingerprint, sign: signing.privateKey } }
+    if (k) { const { filed: _, ...was } = k; entry = { ...was, signingBackup: false };          // filed: a file saved before now does not have what is made here (#1031)
+        fresh = { fingerprint: k.fingerprint, sign: signing.privateKey } }
     else {
         const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: out })          // outside an identity, what is kept cannot be taken out
         entry = { fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: await send.keys.publicKeyText(kept.publicKey), created: new Date().toISOString(), backup: false }
