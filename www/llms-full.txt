@@ -191,31 +191,31 @@ Drop it anywhere on this page, or paste itA file, a folder or a password
 ## Your card
 Something else
 
-Change how it looks
-
 This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
 
-The language of the card
-
 What is it for?
-
-Where is the message?
-
-The words that carry your message
-
-The line at the top of the card
-
-Everybody who sees the picture can read these words.
 
 Your message, inside the picture
 
 Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
 
+Share the cardSave the pictureCopy the picture
+
+Change how it looks
+
+The line at the top of the card
+
+Everybody who sees the picture can read these words.
+
 The drawing
 
 The colours
 
-Share the cardCopy the pictureSave the picture
+Where is the message?
+
+The words that carry your message
+
+The language of the card
 
 A line to send with it
 
@@ -3090,7 +3090,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-8927ec34112ed38dd77f33f5564438a30eb6be4d
+6065958b3e8af77c3a4b2009c0b8b90302b7ab2b
 227829fa44413a40baf9929968d2463064fdb2bf
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -9781,27 +9781,29 @@ The drawing or the words on the card are your message, encrypted. Your friend dr
 
 This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
 
-The language of the card
-
 What is it for?
-
-Where is the message?
-
-The words that carry your message
-
-The line at the top of the card
-
-Everybody who sees the picture can read these words.
 
 Your message, inside the picture
 
 Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
 
+Share the cardSave the pictureCopy the picture
+
+Change how it looks
+
+The line at the top of the card
+
+Everybody who sees the picture can read these words.
+
 The drawing
 
 The colours
 
-Share the cardCopy the pictureSave the picture
+Where is the message?
+
+The words that carry your message
+
+The language of the card
 
 A line to send with it
 

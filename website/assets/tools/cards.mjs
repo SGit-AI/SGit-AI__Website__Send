@@ -27,7 +27,9 @@ const PATIENCE = 4000          // some browsers on a phone never answer when a p
 const canCopy = !!(window.ClipboardItem && navigator.clipboard?.write)
 const MOST = 1400, NAME = 'a-card-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
 /** Where the message is: in the drawing; in a word, with the drawing under it; or in words alone (drawn/words.mjs, which comes with the first of these). */
-const MODES = ['In the drawing', 'In a word and the drawing', 'In words alone'], YEAR = String(new Date(Date.now() + 183 * 86400000).getFullYear())
+const MODES = ['In the drawing', 'In one large word', 'In large words, with no drawing'], YEAR = String(new Date(Date.now() + 183 * 86400000).getFullYear())
+/** Under the message, because people asked where their words are (#1128). */
+const WHERE = ['Your message is hidden in the drawing. Your friend reads it when they open the picture.', 'Your message is hidden in the large words. Your friend reads it when they open the picture.']
 const NOTES = ['', 'At most 12 letters: a name, a year, a greeting. Everybody who sees the picture can read it.', 'Up to three short lines, of at most 12 letters each. Everybody who sees the picture can read them.']
 const NOT = { ELONG: 'At most 12 letters in a line, please.', EFINE: 'This word has too many small details for a card. Take fewer letters, or another drawing.', ESMALL: 'These letters are too small to hold a message. Take fewer of them.', ELOAD: 'The part of this page that draws words did not load. Load the page again.' }
 const SAYS = { ready: 'Your card is ready.', making: 'Making the card', example: 'Write a message, and the card is made.', long: 'This message is too long for a card. Make it shorter.', error: 'The card could not be made. Load the page again.' }
@@ -36,15 +38,16 @@ let told = '', file = null, made = null, maker = null, given = { title: '', text
 
 function choices(box, name, rows, on = 0) {
     $(box).lastElementChild.replaceChildren(...rows.map(([value, text], i) => {
-        const label = document.createElement('label'), input = Object.assign(document.createElement('input'), { type: 'radio', name, value, checked: i === on, autocomplete: 'off' })
-        label.append(input, text); return label
+        const label = document.createElement('label'), words = Object.assign(document.createElement('span'), { textContent: text }), input = Object.assign(document.createElement('input'), { type: 'radio', name, value, checked: i === on, autocomplete: 'off' })
+        label.append(input, words); return label
     }))
 }
-const options = $('invitation-options')
-const editWords = options && Object.assign(document.createElement('button'), {
+/** The choices that most people never need are folded: here, and on the page for an invitation, which has a fold of its own and puts more into it. */
+const invitation = $('invitation-example'), options = invitation ? $('invitation-options') : $('card-options')
+const editWords = Object.assign(document.createElement('button'), {
     id: 'edit-words', type: 'button', className: 'btn', textContent: 'Edit words', hidden: true
 })
-// Only the invitation can hide this field. Leave the choices and focus alone until asked (#887, #919).
+// The fold can hide this field. Leave the choices and focus alone until asked (#887, #919).
 function notice(state, card) {
     if (editWords) {
         const limit = state === 'error' && card?.code === 'ELONG'
@@ -68,7 +71,7 @@ const live = keepCard({ image: $('card'), limit: MOST, name: NAME, pause: 900, g
     for (const id of ['copy', 'save', 'share', 'try']) $(id).disabled = !file
     if (file) $('share').hidden = !navigator.canShare?.({ files: [file] })
     $('card').classList.toggle('c-press', !!file && !$('share').hidden)
-    $('copy').classList.toggle('secondary', !$('share').hidden)
+    $('save').classList.toggle('secondary', !$('share').hidden)
     const now = notice(state, card)
     if (now !== told || state !== 'making') say($('says'), now); told = now          // once, and not again at each letter
 } })
@@ -91,10 +94,11 @@ function make(soon) {
 }
 /** The choice of where the message is. The maker of words is loaded once. */
 async function mode() {
-    const m = chosen('mode'); $('word-box').hidden = !m; $('drawings').hidden = m === 2; $('word').rows = m === 2 ? 3 : 1; $('word-note').textContent = NOTES[m]
+    const m = chosen('mode'); $('word-box').hidden = !m; $('drawings').hidden = m === 2; $('word').rows = m === 2 ? 3 : 1; $('word-note').textContent = NOTES[m]; where(m)
     if (m && !maker) try { maker = await import('../secret/drawn/words.mjs') } catch { $('modes').querySelector('input').checked = true; mode(); say($('says'), NOT.ELOAD); return }
     make(true)
 }
+const where = m => { if (!invitation) $('where').textContent = WHERE[m && 1] }
 const moods = (on = 0) => choices('moods', 'mood', DRAWINGS[chosen('drawing')].moods.map((m, i) => [i, m.name]), on)
 
 /** What came from an occasion is replaced by the next one, or by the same one in another language. What the person wrote never is. */
@@ -126,25 +130,27 @@ async function language(i) {
 }
 function begin() {
     const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === (/^(?!en)\w\w/.exec(document.documentElement.lang)?.[0] ?? navigator.language.slice(0, 2))))          // a page in another language makes its cards in that one
-    given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('word-box').hidden = true; $('drawings').hidden = false
+    given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('word-box').hidden = true; $('drawings').hidden = false; where(0)
     choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine)
     events($('invitation-example') ? EVENTS.findIndex(e => e[0] === 'My own words') : 0)
     occasion()
     if (mine) language(mine); else make(true)
 }
 
-// Only the invitation has this disclosure. Move the existing controls before filling them in.
-if (options) {
-    editWords.setAttribute('aria-controls', 'word')
-    editWords.setAttribute('aria-describedby', 'says')
-    editWords.addEventListener('click', () => {
-        options.open = true
-        $('word').focus()
-    })
-    $('save').parentElement.prepend(editWords)
-    const form = $('languages').parentElement
+editWords.setAttribute('aria-controls', 'word')
+editWords.setAttribute('aria-describedby', 'says')
+editWords.addEventListener('click', () => {
+    options.open = true
+    $('word').focus()
+})
+$('save').parentElement.prepend(editWords)
+// An invitation begins with its words: the form on one side, the card on the other, and the occasions folded too.
+if (invitation) {
+    const all = $('card-options').parentElement, of = name => all.querySelector(`.${name}`), form = document.createElement('div'), card = of('c-card')
     options.append(...['languages', 'events', 'modes', 'word-box', 'drawings', 'moods'].map(id => $(id)))
-    form.append(options)
+    $('text').rows = 5; $('text').setAttribute('aria-describedby', 'text-note'); $('where').remove(); $('card-options').before(of('c-title-box')); $('card-options').remove()
+    all.className = 'c-two'; form.className = 't-card'; card.classList.add('t-card'); all.prepend(form)
+    form.append(of('c-title-box'), of('c-text-box'), options); card.append($('says'), $('save').parentElement, ...of('c-line').children, of('c-try')); of('c-do').remove(); of('c-line').remove()
     if (canCopy) {
         const hint = Object.assign(document.createElement('p'), {
             id: 'paste-first', className: 't-note',
@@ -170,7 +176,7 @@ if ($('invitation-example')) $('title').addEventListener('input', () => {
     }
 })
 $('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.') })
-$('copy').hidden = !canCopy; if (!canCopy) $('save').classList.remove('secondary')
+$('copy').hidden = !canCopy
 $('copy').addEventListener('click', async () => {
     const button = $('copy'), label = 'Copy the picture', word = (text, then) => { button.textContent = text; if (then) setTimeout(() => { button.textContent = label }, 2500) }; let timer
     word('Copying'); say($('says'), 'Copying the picture')

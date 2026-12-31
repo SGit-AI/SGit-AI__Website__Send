@@ -29,8 +29,8 @@ function swipe(at, go) {
 
     let maker = null
     const look = href => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: no })))
-    /** The looks first, so that nothing stands there bare. What the card is for stays in sight, above its words; the other choices are folded, as on the page for an invitation. When a part does not come, the way of the link is still there. */
-    const load = () => maker ??= Promise.all([look('/assets/tools/tools.css'), look('/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { $('title').parentElement.before($('events')); place.querySelector('[data-tool]').hidden = false })
+    /** The looks first, so that nothing stands there bare. When a part does not come, the way of the link is still there. */
+    const load = () => maker ??= Promise.all([look('/assets/tools/tools.css'), look('/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { place.querySelector('[data-tool]').hidden = false })
     function turn(on) { place.hidden = !on; tiles.hidden = on; $('make').classList.toggle('m-on', on) }
     card.addEventListener('click', async e => {
         if (!plain(e)) return; e.preventDefault(); if (history.state?.make !== 'card') history.pushState({ make: 'card' }, ''); turn(true); $('m-card-h').focus({ preventScroll: true }); $('make').scrollIntoView({ block: 'start' }); if (!maker) $('m-says').textContent = 'One moment.'
