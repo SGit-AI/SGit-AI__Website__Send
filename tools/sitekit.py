@@ -502,7 +502,7 @@ class Site:
         bare = lambda h: h.removesuffix('share/')                 # the menu goes straight to /secret/share/, and /secret/ belongs there too
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
             hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
-            return max((len(h) + (1000 if h == url else 0) for h in hrefs if url.startswith(h)), default=0)
+            return max((len(h) + (1000 if h == url else 0) + url.startswith(group['href']) for h in hrefs if url.startswith(h)), default=0)          # a card stands under Send too, and belongs to Tools
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
