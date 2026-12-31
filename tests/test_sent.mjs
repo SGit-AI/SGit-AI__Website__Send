@@ -5,6 +5,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import * as M from './browser.mjs'
+import { pt } from './lang.mjs'
 const { visitor, go, says, look, saved, picture, WAIT } = M
 before(M.start); after(M.end)
 
@@ -86,7 +87,7 @@ for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep keyboard focus du
 })
 
 // #1046. Visiting again shows history, never another request or a new verdict.
-for (const [path, past] of [['/sent/', /^Worked today at \d\d:\d\d$/], ['/pt/sent/', /^Funcionava hoje às \d\d:\d\d$/]]) {
+for (const [path, past] of [['/sent/', /^Worked today at \d\d:\d\d$/], ['/pt/sent/', new RegExp('^' + pt('Worked today at {}', '\\d\\d:\\d\\d') + '$')]]) {
     test(path + ' remembers a success here and drops it on a later negative reply', async () => {
         const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
         let calls = 0
