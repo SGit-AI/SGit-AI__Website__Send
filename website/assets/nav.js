@@ -20,6 +20,15 @@
         window.addEventListener('hashchange', keepTopic)
         window.addEventListener('pageshow', keepTopic)
     }
+    // Only a language link that replaces this tab can lose the draft (#1046).
+    document.querySelectorAll('.sg-lang a[hreflang], a[data-other][hreflang], a[data-lang][hreflang]').forEach(a => a.addEventListener('click', e => {
+        if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank') return
+        const has = s => document.querySelector(s)
+        if (!has('.letter-write-box [data-draft]') && !(has('#result.hidden') &&
+            (has('#start-text')?.textLength || has('#secret-text')?.textLength || has('#kept-text:not(.hidden)')))) return
+        const question = 'Changing language will discard your draft. Change language?'
+        if (!confirm(globalThis.sgWords?.(question) || question)) e.preventDefault()
+    }))
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
     document.addEventListener('touchstart', e => import('/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
