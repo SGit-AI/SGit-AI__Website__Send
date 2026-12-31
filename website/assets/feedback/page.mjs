@@ -5,7 +5,8 @@
 import { drawer } from './framed.mjs'          // first: in a frame of another site nothing after it runs
 import { loadApi } from '../app/api.js'
 import { $, h, button, copy, status } from '../app/ui.js'
-import { current, start } from '../app/accounts.mjs'
+import { current, start, list, prefix, use, startNext, HERE, TAB } from '../app/accounts.mjs'
+import { NAMES } from './names.js'
 import { myKeys } from '../app/keystore.js'
 import { firstKey } from '../app/mykey.js'
 import { takeNote } from '../secret/pass-on.mjs'
@@ -20,7 +21,7 @@ const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
 /** The vault with the answers is read at one address, which the policy of this page names. A redirect would lead out of that, so it is refused (security, 29 December). */
 const fetched = window.fetch.bind(window), READ = `${U.HOSTS[0]}/api/vault/read/${A.VAULT}/`; window.fetch = (at, how) => String(at?.url ?? at).startsWith(READ) ? fetched(at, { ...how, redirect: 'error' }) : fetched(at, how)
-const box = $('#feedback'), send = await loadApi(), at = new URLSearchParams(location.search).get('on') ?? '/'
+const box = $('#feedback'), send = await loadApi(), params = new URLSearchParams(location.search), at = params.get('on') ?? '/'
 const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
 const DB = 'feedback', FIRST = 'send.sgit.ai.feedback-sent'
@@ -182,9 +183,34 @@ function shownFrom(where, text) { const u = URL.createObjectURL(fromData(text) ?
  *  { id, at, on, to, text, thumbs, sent, state: 'sending' | 'failed' | 'server', why, steps: [[words, at, more]] }; sent: how many of its parts the server has; went: how many of its pictures.
  *  The lane takes one picture with each message, so each one after the first goes in a part of its own. */
 const STATE = { sending: 'Sending\u2026', failed: 'Not sent. It is still here', server: 'On the server' }, ANSWERED = { read: 'Read', working: 'Working on it', needs: 'Needs you', done: 'Done', no: 'Not planned' }, ISSUES = 'https://github.com/SovereignWebsite/Issues__Send/issues/', EVERY = 20_000
+/** This persona has no Messages, and each persona has its own (#848; Dinis, 31 December 2026: "To each persona"). The button "Messages", and "Write to them" in Admin, stand in every persona of a browser
+ *  where one has it; so say with which one it is, and open it with one press. The words are of cl-1.send.design.
+ *  Beside a page it opens in a window of its own, as that persona: the page and its persona stay as they are. A window with nothing but this page changes over in place, but never from a persona that lives
+ *  only in its tab, which would end. For whom one wanted to write goes along through a channel between the two windows, once, and is kept nowhere. */
+const CHANNEL = 'send.sgit.ai.messages', NONCE = /^[0-9a-f]{32}$/, nameFor = agent => Object.hasOwn(NAMES, agent) ? NAMES[agent].replace(/^The /, 'the ') : agent
+function notHere(account) {
+    const here = localStorage.getItem(HERE), has = list().filter(a => a.id !== account?.id && (() => { try { return !!localStorage.getItem(prefix(a.id) + U.KEY) } catch { return false } })()).reverse().sort((a, b) => (b.id === here) - (a.id === here)), named = a => a.name || 'a persona with no name', me = account?.name || 'this persona'
+    const pressed = h('p', { id: 'fb-not-taken', role: 'alert', tabindex: '-1' }), opened = h('p', { id: 'fb-opened', class: 'progress', role: 'status' }); let about = null
+    const inTab = () => { try { return !!sessionStorage.getItem(TAB) } catch { return true } }
+    function openAs(a) {
+        if (!drawer && !inTab()) { const was = localStorage.getItem(HERE); use(a.id); if (was) localStorage.setItem(HERE, was); return location.reload() }          // this window alone: a new tab begins as before
+        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE); line.close() }
+        line.onmessage = e => { if (e.data?.ask !== nonce) return; line.postMessage({ answer: nonce, about }); back() }; setTimeout(() => back(), 20_000)          // the new window has taken its persona when it asks
+        startNext(a.id); const width = Math.max(320, Math.min(520, screen.availWidth)); window.open(`/feedback/?on=${encodeURIComponent(on)}&for=${nonce}`, '_blank', matchMedia('(max-width: 899px)').matches ? 'noopener' : `popup,noopener,width=${width},height=${Math.max(600, innerHeight)}`)          // noopener: a window that knows this one would begin with a copy of its persona
+        status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`)
+    }
+    const small = has.length ? `Or set it up for ${me} too: you need a picture from ${READERS[0].name}.` : `It needs a picture. Ask ${READERS[0].name} for one.`
+    box.replaceChildren(...has.length ? [h('h2', { id: 'fb-not-here' }, has.length === 1 ? `Your messages are with ${named(has[0])}` : 'Your messages are with other personas'), h('p', {}, account?.name ? `You are ${account.name} now. Each persona has its own messages.` : 'Each persona has its own messages.'), pressed,
+        h('p', { class: 'row-actions' }, has.length > 3 ? h('a', { class: 'btn', href: '/login/', target: '_top', id: 'fb-choose-persona' }, 'Choose a persona') : has.map((a, i) => button(`Open Messages as ${named(a)}`, () => openAs(a), i ? 'secondary' : ''))), opened, h('p', { class: 'muted' }, small)]
+        : [h('h2', { id: 'fb-not-here' }, 'Messages is not set up in this browser'), pressed, h('p', {}, small)])
+    if (drawer) addEventListener('message', e => {
+        if (e.source !== window.parent || e.origin !== location.origin || e.data?.fb !== 'about') return; if ('picture' in e.data) return tell({ fb: 'to-agent', state: 'refused', name: '' }); const a = asked(e.data); if (!a) return; about = e.data
+        pressed.textContent = ''; requestAnimationFrame(() => { pressed.textContent = `Nothing was sent to ${nameFor(a.re.to)}${has.length ? ' yet' : ''}.`; pressed.focus() })
+    })
+}
 async function write(account) {
     const kept = keptOf(account), me = kept && await signer(account)
-    if (!kept || !me) return box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.'))
+    if (!kept || !me) return notHere(account)
     let setup, who; try { setup = await U.read(U.text({ ...kept, bundle: { ...kept.to } })); who = await readerOf(setup) } catch (e) {          // a device that was set up for somebody else, or whose set-up was changed
         const other = kept.to?.fingerprint && !READERS.some(r => r.key.startsWith(kept.to.fingerprint))
         return box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong', role: 'alert' }, other ? `${ONLY}, and this device is set up for another reader: ${kept.to.fingerprint}. So it sends nothing. Give the picture from ${READERS[0].name} again to change it.` : `What this device keeps to write to ${READERS[0].name} is damaged or was changed, so it sends nothing. Give the picture again.`), h('p', {}, 'What you wrote before is still kept in this browser.'))
@@ -198,7 +224,8 @@ async function write(account) {
     const draft = () => { clearTimeout(soon); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
     const chip = h('p', { class: 'fb-for', id: 'fb-for', hidden: true })
     const drawFor = () => { const re = mem.has.re; chip.hidden = !re; chip.replaceChildren(...re ? [h('span', {}, forWords(re)), button('\u2715', () => { mem.save({ re: null }); drawFor(); text.focus() }, 'fb-link', { 'aria-label': `Not for ${re.to}` })] : []) }
-    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) { if (e.data?.fb === 'about' && 'picture' in e.data) tell({ fb: 'to-agent', state: 'refused', name: '' }); return } if (a.agent) return toAgent(a); if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; draft(); drawFor(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } })
+    const forThem = a => { if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; draft(); drawFor(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } }
+    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) { if (e.data?.fb === 'about' && 'picture' in e.data) tell({ fb: 'to-agent', state: 'refused', name: '' }); return } a.agent ? toAgent(a) : forThem(a) })
     text.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(draft, 300) }); addEventListener('visibilitychange', () => { if (document.hidden && text.value !== mem.has.draft) draft() })
     text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click() } })
     for (const m of mem.has.sent) if (m.state === 'sending') { m.state = 'failed'; m.why = 'The page was closed while it was on its way.' }
@@ -402,10 +429,11 @@ async function write(account) {
             h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.'),
             h('p', {}, h('a', { href: 'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/', target: '_blank', rel: 'noopener noreferrer', id: 'fb-asked' }, 'What was asked for this panel, and where it stands'))))
     memoryChanged = () => { draw(); drawWay() }; about(); drawFor(); drawPictures(); drawWay(); draw()
+    if (!drawer && NONCE.test(params.get('for') ?? '')) { const nonce = params.get('for'), line = new BroadcastChannel(CHANNEL); line.onmessage = e => { if (e.data?.answer !== nonce) return; line.close(); const a = e.data.about && asked(e.data.about); if (a && !a.agent) forThem(a) }; line.postMessage({ ask: nonce }); setTimeout(() => line.close(), 20_000); history.replaceState(null, '', `/feedback/?on=${encodeURIComponent(on)}`) }          // opened by notHere() of another persona: for whom, once
     check(true); setInterval(check, EVERY); addEventListener('visibilitychange', () => { if (!document.hidden) check() })
 }
 
 const note = drawer ? null : takeNote(['feedback'])          // the drawer shares the notes of this tab with the page beside it: one that is there is for that page
 if (note) { try { await offer(await U.read(note.sealed)) } catch (e) { box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong' }, e.message)) } }
-else { const account = current(); if (account) await write(account); else box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.')) }
+else { const account = current(); if (account) await write(account); else notHere(null) }
 if (drawer) tell('fb-ready')
