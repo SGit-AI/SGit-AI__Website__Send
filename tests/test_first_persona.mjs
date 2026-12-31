@@ -349,4 +349,11 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         await lockSecret(b, 'another made-up secret')
         assert.equal((await stored(b)).accounts.length, 1, 'one persona')
     })
+    test('on a small phone the line at the lower edge never lies over the button that sends (cl-1.send.qa, 31 December 2026)', async () => {
+        for (const [width, height] of [[320, 568], [360, 640]]) for (const at of ['/', '/send/']) {
+            const v = await visitor({ userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', viewport: { width, height }, isMobile: true, hasTouch: true }), { page } = v; await v.context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })          // as a person has it: a driven browser gets no line
+            await go(page, at); await page.waitForSelector('.first-line', { timeout: WAIT }); await page.waitForSelector('#paste-button:not(.waits)', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.waitForSelector('#send-form:not([data-looking]) #go', { timeout: WAIT }); await page.waitForTimeout(1200)
+            const hit = await page.evaluate(() => { const g = document.querySelector('#go').getBoundingClientRect(); return [.1, .5, .9].map(y => document.elementFromPoint(g.left + g.width / 2, g.top + g.height * y)?.closest('#go, .first-line')?.id ?? 'nothing') }); assert.deepEqual(hit, ['go', 'go', 'go'], `${width} x ${height}, ${at}`); await v.context.close()
+        }
+    })
 })
