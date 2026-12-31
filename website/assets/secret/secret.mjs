@@ -402,6 +402,7 @@ async function take(files, beside, { half = false } = {}) {
         try { r = hold.give(P.which(bytes)) } catch (e) { return say('open-status', e.message) }
         if (r.waiting) { say('open-status', `${r.waiting} Choose the picture with the ${r.next} now, or paste or drop it here.`); return true }
         pairMark = r.joined.mark; if (!r.joined.inner) return receive(r.joined.sealed)
+        if (r.joined.inner === 'access.') { hold.forget(); say('open-status', 'These two pictures are an access key for sending files. Give both to the page that opens pictures, /open/: this page passes no access key in two pictures on.'); return true }          // in a note it would look like one open picture, which Settings refuses (#522 step 5)
         kind = r.joined.inner === 'file.' ? 'file' : 'access-key'; sealed = r.joined.sealed
     }
     if (!['access-key', 'file'].includes(kind)) return receive(bytes)

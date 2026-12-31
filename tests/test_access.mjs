@@ -28,10 +28,26 @@ async function card(v, { server = api.base, key = api.token, text = pack({ serve
     }, [...bytes]), 'base64'))
 }
 async function toMake(v) { await go(v.page, '/keys/access-card/'); await v.page.waitForSelector('#card-make:not([disabled])', { timeout: WAIT }); return v.page }
-/** Fills the form in as a person does, and gives the picture as a file, with its passphrase. */
+/** Fills the form in as a person does, for one person (the test agent Lamp), and gives the picture as a file. No words any more (#522 step 5). */
 async function make(v, { name = 'The Ferncombe team', key = api.token, days = '7' } = {}) {
-    const page = await toMake(v), phrase = await page.inputValue('#phrase'); await page.fill('#access-key', key); await page.fill('#card-name', name); await page.selectOption('#card-days', days)
-    await page.click('#card-make'); await page.waitForSelector('#access-picture', { timeout: WAIT }); return { phrase, file: await saved(page, () => page.click('#save-picture')) }
+    const page = await toMake(v); await page.fill('#their-key', lamp.publicKey); await says(page, '#their-key-says', /This is the key/); await page.fill('#access-key', key); await page.fill('#card-name', name); await page.selectOption('#card-days', days)
+    await page.click('#card-make'); await page.waitForSelector('#access-picture', { timeout: WAIT }); return { file: await saved(page, () => page.click('#save-picture')) }
+}
+/** The same in two pictures: { data, key }, each as it is saved. again: on the page of the pair before, with "Make another one". */
+async function makePair(v, { name = 'The Ferncombe team', key = api.token, again = false } = {}) {
+    const page = v.page; if (again) await page.click('#again'); else await toMake(v)
+    await choice(page, 'input[name=who][value=pair]'); await page.fill('#access-key', key); await page.fill('#card-name', name); await page.click('#card-make'); await page.waitForSelector('#access-key-picture', { timeout: WAIT })
+    return { data: await saved(page, () => page.click('#save-picture')), key: await saved(page, () => page.click('#save-key-picture')) }
+}
+/** Two pictures as a stranger could make them, with any content: [data, key]. The inside is sealed as the open kind with the mark, as pair.mjs does. */
+async function pairOf(v, { text = pack({ server: api.base, key: api.token }), template = TEMPLATE } = {}) {
+    if (!v.page.url().startsWith('http')) await go(v.page, '/404.html')
+    return (await v.page.evaluate(async ([text, template]) => {
+        const [P, { drawAccess }, { toPng }, { loadApi }] = await Promise.all([import('/assets/secret/pair.mjs'), import('/assets/secret/access-card.mjs'), import('/assets/secret/drawn/png.mjs'), import('/assets/app/api.js')]), send = await loadApi()
+        const m = P.mark(), sealed = await send.secret.seal({ text, template: P.template(template, m), opens: 'open', endsAt: new Date(Date.now() + 864e5) }), halves = P.split(sealed, m, 'access.'), out = []
+        for (const bytes of [halves.part, halves.key]) { const c = document.createElement('canvas'); drawAccess(c, { bytes, name: 'the test', line: '', opens: 'pair', until: 'It has no end date' }); let s = ''; for (const x of new Uint8Array(await (await toPng(c)).arrayBuffer())) s += String.fromCharCode(x); out.push(btoa(s)) }
+        return out
+    }, [text, template])).map(b => picture(Buffer.from(b, 'base64')))
 }
 const PAGES = {
     send: { open: toSend, box: '#access', give: (page, f) => page.setInputFiles('#file', f) },
@@ -56,20 +72,20 @@ describe('make', { concurrency: 1, skip: skip('make') }, () => {
         const sealed = Uint8Array.of(18, 0, 1, 2); assert.deepEqual(whatIs(toCard(sealed)), { kind: 'access-key', sealed }); assert.equal(whatIs(sealed).kind, 'secret')
         const w = cardWords({ name: 'Maren', line: '', opens: 'person', until: 'x' }); assert.match(w.title, /access key/); assert.match(w.who, /^For Maren\. Only their own key/); assert.match(cardAlt({ name: 'Maren', line: 'Call me', opens: 'passphrase', until: 'x.' }), /large key on a ticket[\s\S]*access key for sending files[\s\S]*For Maren\. It asks for the words\.[\s\S]*Call me\. x\. Beta\.$/)
     })
-    test('the page: the key is hidden, there is always a lock, and what is missing is said at its place', async () => {
-        const v = await visitor(), page = await toMake(v); assert.equal(await page.getAttribute('#access-key', 'type'), 'password'); assert.deepEqual(await page.locator('input[name=who]').evaluateAll(a => a.map(x => [x.value, x.checked])), [['passphrase', true], ['person', false]]); assert.equal((await page.inputValue('#phrase')).split(' ').length, 6)
+    test('the page: the key is hidden, no words to choose and no picture for whoever has it, and what is missing is said at its place', async () => {
+        const v = await visitor(), page = await toMake(v); assert.equal(await page.getAttribute('#access-key', 'type'), 'password'); assert.deepEqual(await page.locator('input[name=who]').evaluateAll(a => a.map(x => [x.value, x.checked])), [['person', true], ['pair', false]])
+        assert.equal(await page.locator('input[name=who][value=passphrase], input[name=who][value=open]').count(), 0, 'no choice of words, so that it cannot come back (#522 step 5)'); for (const way of ['person', 'pair']) { await choice(page, `input[name=who][value=${way}]`); assert.equal(await page.isVisible('#phrase'), false, `no field for words: ${way}`) } await choice(page, 'input[name=who][value=person]')
         await page.click('#card-make'); await says(page, '#key-says', /Paste the access key first/); await page.fill('#access-key', 'made up key'); await page.click('#card-make'); await says(page, '#key-says', /cannot be right/); await page.fill('#access-key', 'made-up-key-1234'); await page.click('#card-make'); await says(page, '#name-says', /who it is for/)
-        await page.fill('#card-name', 'Maren'); await page.fill('#card-line', 'it is made-up-key-1234'); await page.click('#card-make'); await says(page, '#name-says', /The access key itself stands/)
-        const words = await page.inputValue('#phrase'); await page.fill('#card-line', words); await page.click('#card-make'); await says(page, '#name-says', /The passphrase itself stands/); await page.fill('#card-line', '')
-        await page.fill('#phrase', 'easy'); await page.click('#card-make'); await says(page, '#phrase-note', /too easy to guess/); await page.click('#phrase-make'); await page.click('#card-make'); await says(page, '#key-says', /does not accept this access key[\s\S]*Nothing was made/); assert.equal(await page.locator('#access-picture').count(), 0)
+        await page.fill('#card-name', 'Maren'); await page.fill('#card-line', 'it is made-up-key-1234'); await page.click('#card-make'); await says(page, '#name-says', /The access key itself stands/); await page.fill('#card-line', '')
+        await choice(page, 'input[name=who][value=pair]'); await page.click('#card-make'); await says(page, '#key-says', /does not accept this access key[\s\S]*Nothing was made/); assert.equal(await page.locator('#access-picture').count(), 0)
         await page.click('#key-show'); assert.equal(await page.getAttribute('#access-key', 'type'), 'text'); assert.deepEqual(await tokens(page), []); quiet(v, 'made-up-key-1234', page)
     })
     test('the picture: ready, read back, with other colours; the box is empty after it, and the key is in no text, no file name and no storage', async () => {
         const v = await visitor(), { file } = await make(v), { page } = v; assert.equal(file.name, 'send-access-key.png'); assert.ok(file.body.length < 320000); await unseen(page, api.token); quiet(v, api.token, page); assert.deepEqual(await tokens(page), [])
-        const alt = await page.getAttribute('#access-picture', 'aria-label'); assert.match(alt, /large key on a ticket/); assert.match(alt, /For The Ferncombe team\. It asks for the words/); assert.match(await page.innerText('#result'), /tell them the passphrase, another way[\s\S]*Whoever has both can open it/); assert.match(await page.innerText('#result'), new RegExp(`ends in ${TAIL(api.token)}`)); assert.match(await page.inputValue('#message'), /send\.sgit\.ai\/send\/\n/)
+        const alt = await page.getAttribute('#access-picture', 'aria-label'); assert.match(alt, /large key on a ticket/); assert.match(alt, /For The Ferncombe team\. Only their own key opens it/); assert.match(await page.innerText('#result'), new RegExp(`ends in ${TAIL(api.token)}`)); assert.match(await page.inputValue('#message'), /send\.sgit\.ai\/send\/\nUse the browser that has your own key/)
         await page.click('#drawings summary'); await page.waitForSelector('#drawings [name=mood]'); assert.equal(await page.locator('#drawings [name=artwork]').count(), 0); assert.equal(await page.locator('#drawings [name=mood]').count(), 3); await page.locator('#drawings [name=mood]').nth(1).check(); await says(page, '#picture-says', /other colours now\. It holds the same key/); assert.equal(await page.getAttribute('#access-picture', 'aria-label'), alt)
         const next = await saved(page, () => page.click('#save-picture')); assert.notDeepEqual(next.body, file.body)
-        const sealed = await page.evaluate(async b64 => { const { inPicture } = await import('/assets/app/picture.js'); const x = await inPicture(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })); return [x.kind, x.sealed[0] & 15] }, next.body.toString('base64')); assert.deepEqual(sealed, ['access-key', 2]); assert.deepEqual(faults(v), [])
+        const sealed = await page.evaluate(async b64 => { const { inPicture } = await import('/assets/app/picture.js'); const x = await inPicture(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })); return x.kind }, next.body.toString('base64')); assert.equal(sealed, 'access-key'); assert.deepEqual(faults(v), [])
     })
     test('the server does not answer: the picture is made, and the page says that the key was not tried', async () => {
         const v = await visitor(); await v.context.route(`${api.base}/**`, r => r.abort()); await make(v, { key: 'made-up-key-1234' }); assert.match(await v.page.innerText('#result'), /We could not ask the server if this key works/)
@@ -77,10 +93,10 @@ describe('make', { concurrency: 1, skip: skip('make') }, () => {
 })
 
 describe('take: another visitor gives it to each page', { concurrency: 2, skip: skip('take') }, () => {
-    for (const [name, at] of Object.entries(PAGES)) test(`/${name}/: wrong words, then the right ones, a question, the server says that it works, and then a file goes out`, async () => {
-        const maker = await visitor({ watch: true }), { phrase, file } = await make(maker), v = await visitor(), { page } = v; await at.open(page)
+    for (const [name, at] of Object.entries(PAGES)) test(`/${name}/: an old picture with words (made before #522 step 5) still opens: wrong words, then the right ones, a question, the server says that it works, and then a file goes out`, async () => {
+        const maker = await visitor({ watch: true }), file = await card(maker), phrase = WORDS, v = await visitor(), { page } = v; await at.open(page)
         if (name === 'send') await page.setInputFiles('#file', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up note') })           // chosen before the picture came
-        await at.give(page, picture(file.body)); await says(page, at.box, /This is an access key for sending files/); if (name === 'secret') assert.equal(page.url(), origin + '/settings/')
+        await at.give(page, file); await says(page, at.box, /This is an access key for sending files/); if (name === 'secret') assert.equal(page.url(), origin + '/settings/')
         await unlock(page, 'six other words that are wrong'); await says(page, '#unlock-says', /did not open/); assert.deepEqual(await tokens(page), [])
         const asked = v.sent.length; await unlock(page, phrase); await says(page, at.box, /Keep this access key in your browser\?/); const text = await page.innerText(at.box); assert.match(text, new RegExp(new URL(api.base).host)); assert.ok(text.includes(TAIL(api.token)))
         assert.deepEqual(await tokens(page), []); assert.equal(await page.evaluate(() => sessionStorage.length), 0); assert.deepEqual(v.sent.slice(asked).filter(s => s.includes(api.base)), [], 'the server was not asked before the yes'); await unseen(page, api.token)
@@ -113,6 +129,27 @@ describe('take: another visitor gives it to each page', { concurrency: 2, skip: 
         await PAGES.send.open(page); await give(page, 'paste', f); await says(page, '#access', /This is an access key/); await PAGES.send.open(page); await give(page, 'drop', f, '#drop'); await says(page, '#access', /This is an access key/); assert.ok(await page.isHidden('#picked'))
         await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#got-file', f); await says(page, '#got-picture', /access key for sending files, encrypted in a picture[\s\S]*did not keep it/); await page.click('#got-picture button');await page.waitForURL('**/settings/')      // the box "Did somebody send you something?" has ids of its own on the home page (#385)
         await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#key-picture', f); await says(page, '#add-says', /access key for sending files, and not the key of a person/); assert.deepEqual(await tokens(page), [])
+    })
+})
+
+describe('two pictures (#522 step 5)', { concurrency: 2, skip: skip('take') }, () => {
+    test('made: the name on one, only the key on the other; opened on /open/ in both orders by a browser with no key; nothing is kept and no request carries the key before the yes', async () => {
+        const maker = await visitor({ watch: true }), { data, key } = await makePair(maker), mp = maker.page
+        assert.match(data.name, /^send-access-data-[a-z0-9]{4}\.png$/); assert.match(key.name, /^send-key-[a-z0-9]{4}\.png$/); assert.match(await mp.getAttribute('#access-picture', 'aria-label'), /For The Ferncombe team\. It opens only together with its key picture/)
+        assert.match(await mp.innerText('#result'), /Never send the two in the same chat/); assert.match(await mp.inputValue('#message'), /send\.sgit\.ai\/open\//); await unseen(mp, api.token); quiet(maker, api.token, mp); assert.deepEqual(await tokens(mp), [])
+        for (const [first, second] of [[data, key], [key, data]]) {
+            const v = await visitor(), { page } = v; await toOpen(page); const asked = v.sent.length
+            await page.setInputFiles('#open-picture', picture(first.body)); await page.waitForSelector('#pair-next', { timeout: WAIT }); assert.deepEqual(await tokens(page), [])
+            await page.setInputFiles('#open-picture', picture(second.body)); await says(page, '#open-box', /Keep this access key in your browser\?/); assert.ok((await page.innerText('#open-box')).includes(TAIL(api.token)))
+            assert.deepEqual(await tokens(page), []); assert.equal(await page.evaluate(() => sessionStorage.length), 0); assert.deepEqual(v.sent.slice(asked).filter(s => s.includes(api.token)), [], 'no request carries the key before the press (security)'); await unseen(page, api.token)
+            await page.click('#access-yes'); await says(page, '#open-box', /It works\. You can send files now/); assert.deepEqual(await tokens(page), [[api.token, api.base]]); quiet(v, api.token, page); assert.deepEqual(faults(v), []); await v.context.close()
+        }
+    })
+    test('given to /secret/, /send/ and /settings/: they say to give both to Open, and keep and pass on nothing', async () => {
+        const v = await visitor(), { page } = v, [data, key] = await pairOf(v)
+        await PAGES.secret.open(page); await PAGES.secret.give(page, data); await says(page, '#open-status', /Choose the picture with the key/); await PAGES.secret.give(page, key); await says(page, '#open-status', /an access key for sending files\. Give both to the page that opens pictures/); assert.ok(page.url().endsWith('/secret/')); assert.equal(await page.evaluate(() => sessionStorage.length), 0)
+        for (const [name, box] of [['send', '#picture'], ['settings', '#access']]) for (const half of [data, key]) { await PAGES[name].open(page); await PAGES[name].give(page, half); await says(page, box, /one of two pictures\. Give both to the page that opens pictures/) }
+        assert.deepEqual(await tokens(page), []); await unseen(page, api.token)
     })
 })
 
@@ -151,6 +188,14 @@ describe('strangers', { concurrency: 1, skip: skip('strangers') }, () => {
         await says1({ endsAt: new Date(now - DAY), now: now - 2 * DAY }, /This picture ended on[\s\S]*it can still work/); await says1({ opens: 'open' }, /It is not encrypted/); await says1({ change: b => { b[40] ^= 1; return b } }, /changed on the way, or a newer version/)
         await says1({ text: `2\n${api.base}\n${api.token}` }, /A newer version of our page/, true); await says1({ text: 'only words', template: '' }, /not an access key that our pages make/, true); await says1({ text: `1\n${api.base}\n<img src=x onerror=alert(1)>` }, /not an access key that our pages make/, true); assert.equal(await page.locator('#open-box img').count(), 0); assert.deepEqual(v.faults, [])
     })
+    test('two pictures: one half alone, halves of two pairs, a pair with no access key inside, and one picture that says it is joined, are all refused', async () => {
+        const maker = await visitor(), one = await makePair(maker), two = await makePair(maker, { again: true }), v = await visitor(), { page } = v, at = '#open-box'
+        await toOpen(page); await page.setInputFiles('#open-picture', picture(one.data.body)); await page.waitForSelector('#pair-next', { timeout: WAIT }); assert.equal(await page.locator('#access-yes').count(), 0)
+        await toOpen(page); await page.setInputFiles('#open-picture', picture(one.data.body)); await page.waitForSelector('#pair-next', { timeout: WAIT }); await page.setInputFiles('#open-picture', picture(two.key.body)); await says(page, '#progress', /do not belong together/); assert.equal(await page.locator('#access-yes').count(), 0)
+        const [d, k] = await pairOf(v, { text: 'a made-up note', template: 'note' }); await toOpen(page); await page.setInputFiles('#open-picture', d); await page.waitForSelector('#pair-next', { timeout: WAIT }); await page.setInputFiles('#open-picture', k); await says(page, at, /not an access key that our pages make[\s\S]*Nothing was kept/)
+        const joined = await card(v, { opens: 'open', template: `${TEMPLATE}-abcd` }); await toOpen(page); await page.setInputFiles('#open-picture', joined); await says(page, at, /It is not encrypted[\s\S]*Nothing was kept/)          // "joined" is set by our code alone, never by what a picture says (security)
+        assert.deepEqual(await tokens(page), []); assert.equal(await page.locator('#access-yes').count(), 0)
+    })
     test('an access key in the picture of a normal secret: /secret/ does not show it, and neither does /open/ for one person', async () => {
         const v = await visitor(), { page } = v, f = await card(v, { bare: true }); await PAGES.secret.open(page); await page.setInputFiles('#file', f); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.fill('#phrase', WORDS); await page.click('#ask-button'); await says(page, '#unknown', /an access key for sending files, but it did not come in one of our pictures/); await unseen(page, api.token); assert.equal(await page.textContent('#read-text'), '')
     })
@@ -163,11 +208,12 @@ describe('strangers', { concurrency: 1, skip: skip('strangers') }, () => {
 describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`the page that makes it, and the question on /send/, ${colorScheme}, ${width} px`, async () => {
         const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), at = `${width}-${colorScheme}`, page = await toMake(v); await look(page, `access-make-${at}`)
-        const { phrase, file } = await make(v); await look(page, `access-made-${at}`); await page.click('#drawings summary'); await page.waitForSelector('#drawings [name=mood]'); await look(page, `access-colours-${at}`)
-        await toSend(page); await page.setInputFiles('#file', picture(file.body)); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await look(page, `access-words-${at}`); await page.keyboard.type(phrase); await page.keyboard.press('Enter'); await page.waitForSelector('#access-yes', { timeout: WAIT }); await look(page, `access-question-${at}`); assert.equal(await page.locator('#access li').count(), 2, 'no word about an own key where there is none')
+        await make(v); await look(page, `access-made-${at}`); await page.click('#drawings summary'); await page.waitForSelector('#drawings [name=mood]'); await look(page, `access-colours-${at}`)
+        await makePair(v); await look(page, `access-pair-${at}`); const file = await card(v), phrase = WORDS          // the question, with an old picture with words
+        await toSend(page); await page.setInputFiles('#file', file); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await look(page, `access-words-${at}`); await page.keyboard.type(phrase); await page.keyboard.press('Enter'); await page.waitForSelector('#access-yes', { timeout: WAIT }); await look(page, `access-question-${at}`); assert.equal(await page.locator('#access li').count(), 2, 'no word about an own key where there is none')
         // With the keyboard alone: the title of the question has the focus, and the first button comes next.
         assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H2'); await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'access-yes'); await page.keyboard.press('Enter'); await says(page, '#access', /It works/)
-        await setToken(page, OTHER); await PAGES.settings.open(page); await PAGES.settings.give(page, picture(file.body)); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await page.keyboard.type(phrase); await page.keyboard.press('Enter'); await page.waitForSelector('#access-yes', { timeout: WAIT }); await look(page, `access-question-two-${at}`)
+        await setToken(page, OTHER); await PAGES.settings.open(page); await PAGES.settings.give(page, file); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await page.keyboard.type(phrase); await page.keyboard.press('Enter'); await page.waitForSelector('#access-yes', { timeout: WAIT }); await look(page, `access-question-two-${at}`)
         await PAGES.settings.open(page); await look(page, `access-settings-${at}`)
     })
 })
