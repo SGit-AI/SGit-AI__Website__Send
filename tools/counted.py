@@ -6,6 +6,8 @@ A row of website/data/features.json that names v0.2.50 or a later version has a 
   "file.sent"                  a step of website/assets/obs/count.js; several with a comma between them
   "no: the page is closed"     nothing is counted, and why, in one sentence
 A step is in STEPS of count.js (or APART of app/files-count.js, the five file counts of #853 and #1108), and /about/privacy/ says it: a line of its list has data-step with the name. So nothing is counted that the page does not say, and it says nothing that is not counted.
+
+The same for the list of jobs and steps that a browser writes for its person (website/data/usage-units.json, the copy of cl-1.send.billing's catalogue): each step, and each thing around the jobs, has a field `count`. It is "page view", a step as above, or "no: " and why. A job says in its `count` how it begins and ends, each in the same way (Dinis, 31 December 2026: the count is to be aligned with the billing).
 """
 import json
 import re
@@ -48,9 +50,32 @@ def wrong(features, code, page, files=''):
                 if s not in known: yield f'{at} is counted by "{s}", and that is no step of assets/obs/count.js: {", ".join(known)}'
 
 
+
+def units(catalogue, known):
+    """The list of jobs and steps: each `count` is true, and no step is without one."""
+    def one(at, has):
+        if not isinstance(has, str): return f'{at} does not say what is counted. Give it "count": "page view", a step that is counted, or "no: " and why'
+        if has.startswith('no:'): return None if len(has[3:].strip()) >= 10 and ' ' in has[3:].strip() else f'{at} is not counted, and does not say why. Write "no: " and some words'
+        if has != 'page view' and has not in known: return f'{at} is counted by "{has}", and nothing counts that: {", ".join(known)}'
+
+    def walk(step, at):
+        inside = step.get('steps')
+        if not inside: yield one(at, step.get('count'))
+        for s in inside or []: yield from walk(s, f'website/data/usage-units.json: "{s.get("id")}"')
+    jobs = catalogue.get('jobs')
+    if not jobs or not catalogue.get('around'): yield 'website/data/usage-units.json: no jobs, or nothing around them, was found'
+    for job in jobs or []:
+        at, has = f'website/data/usage-units.json: the job "{job.get("id")}"', job.get('count')
+        if not isinstance(has, dict) or not has: yield f'{at} does not say in "count" how its beginning and its end are counted'
+        else: yield from filter(None, (one(f'{at}, "{k}",', v) for k, v in has.items()))
+        yield from filter(None, walk(job, at)) if job.get('steps') else [f'{at} has no steps']
+    for a in catalogue.get('around') or []: yield from filter(None, [one(f'website/data/usage-units.json: "{a.get("id")}"', a.get('count'))])
+
+
 def main(args):
     read = lambda p: (ROOT / p).read_text(encoding='utf-8')
-    return list(wrong(json.loads(Path(args[0]).read_text(encoding='utf-8') if args else read('website/data/features.json')), read('website/assets/obs/count.js'), read('website/pages/about/privacy/index.html'), read('website/assets/app/files-count.js')))
+    known = steps(read('website/assets/obs/count.js'), read('website/assets/app/files-count.js'))
+    return list(units(json.loads(read('website/data/usage-units.json')), known)) + list(wrong(json.loads(Path(args[0]).read_text(encoding='utf-8') if args else read('website/data/features.json')), read('website/assets/obs/count.js'), read('website/pages/about/privacy/index.html'), read('website/assets/app/files-count.js')))
 
 
 if __name__ == '__main__':
