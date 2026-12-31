@@ -149,15 +149,19 @@ async function several(all) {
     async function run() {
         const mine = ++round; done.clear(); zip.disabled = true; for (const r of rows) r.lastChild.textContent = 'Waiting…'
         for (const [i, f] of files.entries()) {
-            const line = rows[i].lastChild; let p; if (f.size <= goal && Object.values(TYPES).includes(f.type)) { done.set(i, f); line.textContent = `${size(f.size)}, small already. It stays as it is.`; continue }
-            line.textContent = 'Making it…'
-            try { p = await open(f); if (mine !== round) return; if (p.moves) throw { code: 'moves' }; const r = await smaller(p, {}, { most: goal }); if (mine !== round) return; done.set(i, r.blob); line.textContent = `${size(f.size)} before, ${size(r.blob.size)} now` } catch (e) { if (mine !== round) return; if (e.code === 'not-smaller') { done.set(i, f); line.textContent = 'It is small already, so it stays as it is.' } else line.textContent = why(e) } finally { p?.close() }
+            const line = rows[i].lastChild; let p; line.textContent = 'Making it…'
+            if (f.size <= goal && Object.values(TYPES).includes(f.type)) {          // small already: no dot of it changes, and only what it says about the person comes off, by the module that Send uses
+                const c = await import('../secret/photo-data.mjs').then(m => m.strip(f)).catch(() => null); if (mine !== round) return
+                if (c?.blob && !c.unchanged) { done.set(i, c.blob); line.textContent = `${size(f.size)}, small already. Only its hidden data came off.` } else line.textContent = 'It does not read as it should, so its hidden data could not be taken off. It is not in the ZIP.'
+                continue
+            }
+            try { p = await open(f); if (mine !== round) return; if (p.moves) throw { code: 'moves' }; const r = f.size <= goal ? await make(p) : await smaller(p, {}, { most: goal }); if (r.blob.size > goal) throw { code: 'most' }; if (mine !== round) return; done.set(i, r.blob); line.textContent = `${size(f.size)} before, ${size(r.blob.size)} now` } catch (e) { if (mine !== round) return; line.textContent = why(e) } finally { p?.close() }
         }
         zip.disabled = !done.size; say(told, done.size === files.length ? '' : done.size ? `${done.size} of ${files.length} go into the ZIP.` : 'None of them could be made smaller.')
     }
     async function save() {
         zip.disabled = true
-        try { const { writeZip } = await import('../app/zip.js'); saveAs(await writeZip([...done].map(([i, b]) => ({ path: b === files[i] ? files[i].name : `${files[i].name.replace(/\.[^.]*$/, '') || 'photo'}${END[b.type]}`, file: b }))), 'smaller-photos.zip', 'application/zip'); say(told, 'Saved. In the photos that were made smaller, the place, the time and the phone are gone.') } catch { say(told, 'That did not work in this browser. Nothing was saved.') } finally { zip.disabled = false }
+        try { const { writeZip } = await import('../app/zip.js'); saveAs(await writeZip([...done].map(([i, b]) => ({ path: `${files[i].name.replace(/\.[^.]*$/, '') || 'photo'}${END[b.type || files[i].type]}`, file: b }))), 'smaller-photos.zip', 'application/zip'); say(told, 'Saved. The place, the time and the phone are in none of them.') } catch { say(told, 'That did not work in this browser. Nothing was saved.') } finally { zip.disabled = false }
     }
     run()
 }

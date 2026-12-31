@@ -17,9 +17,9 @@
  "In the new file, what is under the cover is gone. Your original still has it.": "No ficheiro novo, o que está por baixo desapareceu. O teu original ainda o tem.",
  "It cannot be made as small as that. Choose a larger size, or JPEG as the kind of file.": "Não consegue ficar tão pequena. Escolhe um tamanho maior, ou JPEG como tipo de ficheiro.",
  "It cannot be made smaller without taking dots away. Choose a size, or JPEG as the kind of file.": "Não fica mais pequena sem perder pontos. Escolhe um tamanho, ou JPEG como tipo de ficheiro.",
+ "It does not read as it should, so its hidden data could not be taken off. It is not in the ZIP.": "Não se lê como devia, por isso não foi possível tirar os dados escondidos. Não está no ZIP.",
  "It has fewer dots, because a phone could not draw more.": "Tem menos pontos, porque um telemóvel não conseguiria desenhar mais.",
  "It has fewer dots, so it is less sharp when it is shown large.": "Tem menos pontos, por isso é menos nítida quando se mostra em grande.",
- "It is small already, so it stays as it is.": "Já é pequena, por isso fica como está.",
  "JPEG is the smallest for a photo. PNG keeps the sharp edges of a drawing, and what is see-through.": "Para uma fotografia, JPEG é o mais pequeno. PNG guarda os contornos nítidos de um desenho, e o que é transparente.",
  "Look at the new picture": "Vê a imagem nova",
  "Making it…": "A preparar…",
@@ -35,7 +35,7 @@
  "Save the new picture": "Guardar a imagem nova",
  "Save them as a ZIP": "Guardar num ZIP",
  "Saved, as a new file. The place, the time and the phone are not in it. Look at it before you share it.": "Guardada, como um ficheiro novo. O lugar, a hora e o telemóvel não estão nela. Vê-a antes de a partilhares.",
- "Saved. In the photos that were made smaller, the place, the time and the phone are gone.": "Guardado. Nas fotografias que ficaram mais pequenas, o lugar, a hora e o telemóvel desapareceram.",
+ "Saved. The place, the time and the phone are in none of them.": "Guardado. O lugar, a hora e o telemóvel não estão em nenhuma delas.",
  "Send it, encrypted": "Enviar, encriptada",
  "Take the last one away": "Tirar a última",
  "The colour of the cover": "A cor que tapa",
@@ -66,5 +66,5 @@
  "{} before, {} now": "{} antes, {} agora",
  "{} dots, {} from the left and {} from the top.": "{} pontos, {} a contar da esquerda e {} a contar de cima.",
  "{} of {} go into the ZIP.": "{} de {} vão para o ZIP.",
- "{}, small already. It stays as it is.": "{}, já é pequena. Fica como está."
+ "{}, small already. Only its hidden data came off.": "{}, já é pequena. Só saíram os dados escondidos."
 }

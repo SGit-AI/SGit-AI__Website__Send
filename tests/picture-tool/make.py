@@ -17,7 +17,7 @@ tiff = b'II*\0' + struct.pack('<I', 8) + ifd([(0x0112, 3, 1, 1)], 26) + ifd([(0x
 plain = io.BytesIO(); photo.save(plain, 'JPEG', quality=95); plain = plain.getvalue(); block = b'Exif\0\0' + tiff; box = io.BytesIO()
 with zipfile.ZipFile(box, 'w') as z: z.writestr('old.jpg', second)
 (to / 'preview.jpg').write_bytes(plain[:2] + b'\xff\xe1' + struct.pack('>H', len(block) + 2) + block + plain[2:] + second + box.getvalue())
-side = Image.new('RGB', (300, 200), 'blue'); ImageDraw.Draw(side).rectangle([0, 0, 99, 99], fill='red'); turned = Image.Exif(); turned[0x0112] = 6
+side = Image.new('RGB', (300, 200), 'blue'); ImageDraw.Draw(side).rectangle([0, 0, 99, 99], fill='red'); turned = Image.Exif(); turned[0x0112] = 6; turned[0x010F] = 'Madeup'
 side.save(to / 'side.jpg', quality=95, subsampling=0, exif=turned)                # shown upright it is 200 x 300, with the red at the top right
 photo.crop((0, 0, 400, 300)).save(to / 'photo.webp', lossless=True)
 clear = Image.new('RGBA', (400, 300), (0, 0, 0, 0)); ImageDraw.Draw(clear).ellipse([100, 50, 300, 250], fill=(0, 128, 0, 255)); clear.save(to / 'clear.png')
