@@ -369,7 +369,7 @@ details.under { display: block; }
 @media (max-width: 559.9px) {
     .tiles label:not(:has(input:checked)) small { display: none; }
     .sg-form .tiles label { min-height: 44px; }
-    body[data-page="/send/"] h1 { margin-top: 0; }
+    body[data-page="/send/"] h1 { font-size: 1.75rem; margin-top: 0; }          /* in Portuguese too, the box stands clear of the line at the lower edge */
     .sg-form .tiles label { gap: var(--sg-sp-2); padding: 10px var(--sg-sp-3); }
     #send-form .drop { min-height: 112px; padding: var(--sg-sp-4); }
 }

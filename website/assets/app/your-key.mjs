@@ -6,53 +6,64 @@
  *   #your-key, and in it: k-pic an <img>, k-name a field, k-give the large button (an <a>), k-got a button, k-no a button, k-says a line with role=status. k-beside: hidden, until it does something
  * It starts when the place comes near the screen. Nothing is sent to us, and nothing is counted. */
 import { status, saveAs, sure } from './ui.js'
-import { DECLINED, mayOffer } from './first-persona.mjs'
+import { DECLINED, mayOffer, oldHere } from './first-persona.mjs'
 import { fits } from '../secret/name-rule.mjs'
 
 const LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? '', at = id => document.getElementById(id)
 const un = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const WORDS = 'This is my key for SGit Send. Give this picture to send.sgit.ai, and you can send me things that only I can open. Send me yours back.'
-let who = null, made = null, drawing = null, round = 0, busy = false, noWords = ''          // who: { id, name, card }, id null while it is in memory only. made: the picture of just that card, or null
+let who = null, made = null, drawing = null, round = 0, busy = false          // who: { id, name, card }, id null while it is in memory only. made: the picture of just that card, or null
 const says = (text, kind = '') => status(at('k-says'), text, kind)
 
 /** Whose key it is now: the persona of this tab, with its card, or the one in memory. null: none here. */
 async function whose() {
     const A = await import('./accounts.mjs'), a = A.current()
-    if (a) { const api = await import('./api.js'), send = await api.loadApi(), k = await (await import('./swap.js')).mine(send); return { id: a.id, name: k.name, card: un(k.card) } }
+    if (a) {
+        const api = await import('./api.js'); await api.rebind(); (await import('./keystore.js')).reopen()          // another tab may have started this persona since this page was loaded: else a key would be made outside of it, and given (cl-1.send.qa, #848)
+        const all = (await (await import('./identity-store.mjs')).keysIn(a.keys)).filter(k => !k.until), half = k => !k.before && !(k.signingKey && k.card), last = all.sort((x, y) => String(y.created).localeCompare(String(x.created)))[0]
+        if (!last || a.drive && all.some(half)) return { a, last }          // a look makes no key. Half of one, as "Start" on /login/ leaves it, is completed as Keys does it; but not when the other half may lie in their Google Drive
+        if (!half(last) && last.card && last.name === a.name) return { id: a.id, name: last.name, card: un(last.card) }
+        const send = await api.loadApi(), k = await (await import('./swap.js')).mine(send); return { id: a.id, name: k.name, card: un(k.card) }
+    }
     const f = globalThis.sendFirst; return f?.pending && f.card() ? { id: null, name: f.name(), card: f.card() } : null
 }
 async function draw() {
     const mine = ++round; made = null; const next = await whose(); if (mine !== round) return
-    who = next; if (!who) return none()
+    who = next?.card ? next : null; if (!who) return none(next?.last || !next && await oldHere())
     const [{ makePicture }, kc] = await Promise.all([import('./paper.js'), import('../secret/key-card.mjs')]), { compare } = await kc.readCard(who.card)
     const plain = who.name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40)
     const p = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, who.card), name: who.name, compare, filename: `public-key${plain && '-of-' + plain}.png`, image: true }); if (mine !== round) return
     made = p; const img = at('k-pic'), old = img.src; img.src = p.canvas.src; img.alt = p.canvas.alt; img.removeAttribute('aria-label'); if (old.startsWith('blob:')) URL.revokeObjectURL(old)
     const field = at('k-name'); if (document.activeElement !== field) field.value = who.name
-    const go = at('k-give'); go.textContent = `Give the key of ${who.name}`; go.setAttribute('role', 'button'); at('k-no').textContent = noWords; at('k-no').hidden = false; at('your-key').dataset.state = 'ready'
+    const go = at('k-give'); go.textContent = `Give the key of ${who.name}`; go.setAttribute('role', 'button'); at('k-no').hidden = false; at('your-key').dataset.state = 'ready'; words()
 }
 const redraw = () => drawing = draw().catch(e => { made = null; says(e.message, 'error') })
-/** No key here: 'waiting', the one in memory is not made yet; 'none', the person said no; 'link', this browser has something from before that only they can answer for. In the last two the large button is a link to Keys. */
-function none() {
+/** No key to give here: 'waiting', the one in memory is not made yet; 'none', the person said no, and the large button makes another; 'link', the large button leads to Keys. there: a key of theirs is on Keys, so the words of the page
+ *  are true; without one they ask to make it. */
+function none(there = false) {
     let no = false; try { no = !!localStorage.getItem(DECLINED) } catch { /* no storage */ }
-    at('your-key').dataset.state = no ? 'none' : mayOffer() ? 'waiting' : 'link'; if (no) at('k-no').textContent = 'Make a new one'; at('k-no').hidden = !no
+    const state = no ? 'none' : mayOffer() && !there ? 'waiting' : 'link', give = at('k-give'); at('your-key').dataset.state = state; at('k-no').hidden = true; if (state === 'link') give.removeAttribute('role'); else give.setAttribute('role', 'button')          // a press before the key is there waits for it
+    if (state === 'waiting' || there) return words(); at('your-key').querySelector('h2').textContent = 'Your key: make it, and give it away'; give.textContent = 'Make my key'
 }
+/** The words of the page, as they were before a no: they are true again. */
+let first = null
+function words() { const h = at('your-key').querySelector('h2'); if (first && h.textContent !== first[0]) h.textContent = first[0]; if (first && at('your-key').dataset.state !== 'ready') at('k-give').textContent = first[1] }
 
 /** The persona is kept before its key is given to anybody. Gives false when it is another one by now, as after a change in another tab: then the picture is drawn again, and it wants a new press. */
 async function kept() {
     const A = await import('./accounts.mjs')
-    if (!who.id) { const a = globalThis.sendFirst?.pending ? await globalThis.sendFirst.keep() : A.current(); if (!a) throw new Error('This browser did not keep your key, so it was not given to anybody. A private window can be the reason.'); const is = await whose(); if (is.card.length !== who.card.length || is.card.some((x, i) => x !== who.card[i])) return false; who = { ...who, id: a.id }; return true }
+    if (!who.id) { const a = globalThis.sendFirst?.pending ? await globalThis.sendFirst.keep() : A.current(); if (!a) throw new Error('This browser did not keep your key, so it was not given to anybody. A private window can be the reason.'); const is = await whose(); if (is?.card?.length !== who.card.length || is.card.some((x, i) => x !== who.card[i])) return false; who = { ...who, id: a.id }; return true }
     return A.current()?.id === who.id
 }
 async function give(e) {
-    const state = at('your-key').dataset.state; if (state === 'none' || state === 'link') return          // the link goes to Keys
-    e.preventDefault(); if (busy) return; busy = true
+    const state = at('your-key').dataset.state; if (state === 'link') return          // it goes to Keys
+    e.preventDefault(); if (state === 'none') return anew(); if (busy) return; busy = true
     try {
         if (!made || other()) {          // pressed before the key was there, or right after a letter of the name: never the picture of before
             says('One moment. Your key is being drawn…'); if (!who) await Promise.race([new Promise(ok => document.addEventListener('send-first', ok, { once: true })), new Promise(ok => setTimeout(ok, 10000))])
             await rename(); await drawing; if (!made) return location.assign(at('k-give').href); says('')
         }
-        const file = made.file, ok = kept(), changed = async () => { await redraw(); says('You are somebody else here by now. This is that key: press once more to give it.') }
+        const file = made.file, ok = kept(), changed = async () => { await redraw(); says(who ? 'You are somebody else here by now. This is that key: press once more to give it.' : '') }
         if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
             if (!await ok) return await changed()
             try { await navigator.share({ files: [file], text: WORDS }); says('Shared. We cannot see whether it arrived. When they send you theirs, give it to Send here.', 'ok') }
@@ -80,18 +91,20 @@ async function rename() {
     await redraw()
 }
 
-/** "I do not want it". In memory: dropped. Kept, and nothing in it but its key: deleted, after a question. With anything else in it, the user area says what goes, and deletes it there. */
+/** After a no, the person asks for a key: the no goes, and the empty list that the last persona left, which says to first-persona.mjs that somebody was here. */
+async function anew() { const A = await import('./accounts.mjs'); try { localStorage.removeItem(DECLINED); if (localStorage.getItem(A.ACCOUNTS) === '[]') localStorage.removeItem(A.ACCOUNTS) } catch { /* no storage */ } location.reload() }
+
+/** "Not here". In memory: dropped. Kept, and nothing in it but its key: deleted, after a question. With anything else in it, or a second key, the user area says what goes, and deletes it there. */
 async function no() {
-    if (at('your-key').dataset.state === 'none') { const A = await import('./accounts.mjs'); try { localStorage.removeItem(DECLINED); if (localStorage.getItem(A.ACCOUNTS) === '[]') localStorage.removeItem(A.ACCOUNTS) } catch { /* none */ } return location.reload() }          // an empty list, left by the last persona that was deleted, says to first-persona.mjs that somebody was here: this press asks for a new one
     if (!who) return
     const A = await import('./accounts.mjs'), a = A.current()
     if (a) {
-        const more = a.drive || a.ends === 'tab' || A.names(localStorage, a.id).some(k => !k.endsWith('/' + A.LOOK)) || (await (await import('./identity-store.mjs')).contactsIn(a.keys)).length
+        const S = await import('./identity-store.mjs'), more = a.drive || a.ends === 'tab' || A.names(localStorage, a.id).some(k => !k.endsWith('/' + A.LOOK)) || (await S.contactsIn(a.keys)).length || (await S.keysIn(a.keys)).length > 1
         if (more) return location.assign(`${LANG}/login/`)
         if (!sure('Delete this key from this browser? If you gave it to somebody, what they send you with it opens nowhere any more.')) return
         A.end(a.id); try { localStorage.setItem(DECLINED, '1') } catch { /* then for this page */ } globalThis.sendBar?.(null)
     } else globalThis.sendFirst?.decline()
-    round++; who = made = drawing = null; const img = at('k-pic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.removeAttribute('src'); img.alt = ''; at('k-name').value = ''; const go = at('k-give'); go.textContent = 'To Keys'; go.removeAttribute('role'); none(); says('Deleted. No key is kept here.', 'ok')
+    round++; who = made = drawing = null; const img = at('k-pic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.removeAttribute('src'); img.alt = ''; at('k-name').value = ''; none(); says('Deleted. No key is kept here.', 'ok')
 }
 
 /** Their key, as a picture: read here, and answered in the box that sends. */
@@ -109,7 +122,7 @@ function got() {
 }
 
 function start() {
-    noWords = at('k-no').textContent
+    first = [at('your-key').querySelector('h2')?.textContent, at('k-give').textContent]
     at('k-give').addEventListener('click', give); at('k-give').addEventListener('keydown', e => { if (e.key === ' ' && at('k-give').getAttribute('role') === 'button') { e.preventDefault(); at('k-give').click() } })
     at('k-name').addEventListener('input', () => { clearTimeout(typed); typed = setTimeout(() => rename().catch(e => says(e.message, 'error')), 500) }); at('k-name').addEventListener('change', () => rename().catch(e => says(e.message, 'error')))
     at('k-got').addEventListener('click', got); at('k-no').addEventListener('click', () => no().catch(e => says(e.message, 'error'))); if (at('k-beside')) at('k-beside').hidden = true
