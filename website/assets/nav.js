@@ -25,7 +25,7 @@
         if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank') return
         const has = s => document.querySelector(s)
         if (!has('.letter-write-box [data-draft]') && !(has('#result.hidden') &&
-            (has('#start-text')?.textLength || has('#secret-text')?.textLength || has('#kept-text:not(.hidden)')))) return
+            (has('#start-text')?.textLength || has('#secret-text')?.textLength || has('#kept-text:not(.hidden)') || has('#picked:not(.hidden) li')))) return          // a file that was chosen and not sent is lost the same way (cl-1.send.conductor)
         const question = 'Changing language will discard your draft. Change language?'
         if (!confirm(globalThis.sgWords?.(question) || question)) e.preventDefault()
     }))
