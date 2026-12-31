@@ -12,6 +12,8 @@ What waits for you comes first.
 
 ## Waits for you
 
+Reading the questions.
+
 Reading what waits.
 
 ## Send today

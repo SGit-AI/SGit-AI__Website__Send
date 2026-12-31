@@ -113,6 +113,23 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await v.context.close()
         }
     })
+    test('every other page with the field for a public key takes a key card too, in English and Portuguese, and says what an answer is; what is made on /send/ opens with that key (#831)', async () => {
+        const L = await import(path.join(ROOT, 'website/static/test-agents/letters.mjs')), kc = await import(path.join(ROOT, 'website/assets/secret/key-card.mjs')), { KEY_DRAWING } = await import(path.join(ROOT, 'website/assets/secret/drawn/index.mjs'))
+        const agent = async name => { const p = await send.keys.makeKeyPair(), card = await kc.makeCard({ encryptKey: p.publicKey, signing: await kc.makeSigningKey(), name }); return { p, card, read: await kc.readCard(card) } }, [lamp, other] = await Promise.all(['Lamp Made-Up', 'Other Made-Up'].map(agent))
+        const png = Buffer.from(await L.keyPicture(lamp.card)), { bytes } = await kc.makeAnswer({ send, mine: other.card, to: lamp.read }), answer = Buffer.from(await L.draw({ bytes: kc.toStrip(kc.ANSWER, bytes), drawing: KEY_DRAWING, words: { title: 'Other Made-Up', who: 'made up', how: 'made up', note: '', until: 'made up' } }))
+        const all = (await readdir(WWW, { recursive: true })).filter(f => /(^|\/)index\.html$/.test(f) && !/^r\//.test(f)), pages = []; for (const f of all) if (/id="their-picture"/.test(await readFile(path.join(WWW, f), 'utf8'))) pages.push('/' + f.replace(/index\.html$/, ''))
+        for (const p of ['/', '/send/', '/pt/send/', '/keys/access-card/', at('file-for-one-person')]) assert.ok(pages.includes(p), p + ' has the field'); const named = 'Calls themselves {}, not compared yet', left = pages.filter(p => !/\/(for-one-person|between-agents)\/$/.test(p))          // for-one-person: the test above; between-agents: decided, nobody chooses there
+        const one = async p => {
+            const v = await visitor(), { page } = v, there = p.startsWith('/pt/'); await go(page, p); await page.waitForSelector('#who-person', { state: 'attached', timeout: WAIT })
+            if (p !== '/take/') { await page.waitForFunction(() => { const r = document.querySelector('input[name=who][value=person]'); r.checked = false; r.click(); return document.querySelector('#their-picture-button').checkVisibility() }, null, { timeout: WAIT, polling: 300 }) }          // /take/ shows it when a tool has given something
+            await page.setInputFiles('#their-picture', picture(answer))
+            if (p === '/keys/access-card/') { await says(page, '#their-key-says', /Drop it in the box at the top of the home page/); assert.equal(await page.locator('#their-answer-open').count(), 0) } else await page.waitForSelector('#their-answer-open', { state: 'attached', timeout: WAIT })
+            await page.setInputFiles('#their-picture', picture(png)); await page.waitForSelector('#their-card-name', { state: 'attached', timeout: WAIT }); assert.equal(await page.textContent('#their-card-name'), there ? pt(named, 'Lamp Made-Up') : named.replace('{}', 'Lamp Made-Up'), p); assert.equal(await page.textContent('#their-print'), lamp.read.fingerprint, p)
+            if (/^(\/pt)?\/send\/$/.test(p)) { await page.evaluate(() => document.querySelector('input[name=what][value=secret]').click()); await page.fill('#secret-text', PASSWORD); assert.equal((await send.secret.open(send.secret.fromText(send.link.findSecret(await result(page))), { privateKey: lamp.p.privateKey })).text, PASSWORD, p) }
+            assert.deepEqual(v.faults, [], p); await v.context.close()
+        }
+        while (left.length) await Promise.all(left.splice(0, 3).map(one))
+    })
     test('between agents: a person encrypts something for Crumb and sees it opened, and the warning is there before', async () => {
         const v = await visitor(), { page } = v; await go(page, at('between-agents')); await says(page, '#their-key-says', /Everybody can read this\. Made-up content only/); assert.equal(await page.locator('#open-as').count(), 0); assert.match(await page.inputValue('#secret-text'), /made-up/)
         for (const decided of ['#their-key', '#contact-row', '#no-contacts', '#their-picture-button', '#keep-them']) assert.ok(await page.isHidden(decided), decided + ' is decided')

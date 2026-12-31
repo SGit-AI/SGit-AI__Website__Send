@@ -591,7 +591,8 @@ class Site:
              'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp',
              'admin-data':    'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/',   # the files of what waits, who works and the numbers, to read, on five pages of Admin only (Issues__Send #521)
              'admin-issues':  'https://sovereignwebsite.github.io/Issues__Send/',   # the published files of our issues, to read, on /admin/issues/ alone (Issues__Send #515)
-             'admin-comments': 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/',   # the comments of the issue that is open, to read, with no token, on /admin/issues/ alone (Issues__Send #515)
+             'admin-comments': 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/',   # the comments of the issue that is open, to read, with no token, on /admin/issues/, and of those with a question for Dinis on /admin/ (Issues__Send #515, #521)
+             'admin-search':  'https://api.github.com/search/issues',   # which of our issues have a question for Dinis, to read, with no token, on /admin/ alone (Issues__Send #521)
              'admin-activity': 'https://maestro.agent.sovereignweb.site/observatory/data/activity.json',   # one file, exactly: what our agents did on GitHub, to read, on /admin/activity/ alone (Issues__Send #1052)
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6',   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)
              'feedback-new':  'https://dev.send.sgraph.ai/api/vault/append/write/2jf9zxr7',   # the lane and the vault of answers of cl-2.send.feedback: beside the old pair until that one is empty (Issues__Send #963)

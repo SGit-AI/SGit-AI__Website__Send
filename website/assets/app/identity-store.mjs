@@ -2,7 +2,7 @@
  * it would make a database by a look), for /login/ and /login/drive/. Taking an identity in, from a file (piece F) or from Google Drive (piece E), is here
  * once: always a new identity, never merged, all or nothing, read back before it is said to be done. What passes between the two pages goes by these
  * stores of this browser, never by an address. */
-import { list, current, start as startAccount, end, setDrive, RING, REMOVED } from './accounts.mjs'
+import { list, current, start as startAccount, end, setDrive, filesDb, RING, REMOVED } from './accounts.mjs'
 
 /** The heading of the way to Google Drive on the first page of an identity. /login/drive/ sends people to it by these words, so they stand here once. */
 export const TO_DRIVE = 'Keep it in my Google Drive'
@@ -17,6 +17,15 @@ export async function keysIn(name) { const d = name && await db(name); if (!d) r
 export async function contactsIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('contacts') ? await ask(d.transaction('contacts').objectStore('contacts').getAll()) : [] } finally { d.close() } }
 /** How many keys of its own a store holds, without reading them: a count, so that no private part comes into the page for it (security, 30 Dec). */
 export async function keysCount(name) { const d = name && await db(name); if (!d) return 0; try { return d.objectStoreNames.contains('mine') ? await ask(d.transaction('mine').objectStore('mine').count()) : 0 } finally { d.close() } }
+
+/** Does this persona keep files in this browser, also in the bin? Counted, and not read; and no empty database is made by asking. What cannot be asked counts as yes, because the answer decides if a press deletes. */
+export async function hasFiles(id) {
+    const name = filesDb(id); if (!(await indexedDB.databases?.().then(l => l.some(d => d.name === name), () => true) ?? true)) return false
+    return new Promise(ok => {
+        let none = false; const r = indexedDB.open(name); r.onupgradeneeded = () => { none = true; r.transaction.abort() }; r.onblocked = () => ok(true); r.onerror = () => ok(!none)
+        r.onsuccess = async () => { const d = r.result; d.onversionchange = () => d.close(); try { ok(d.objectStoreNames.contains('entries') && await ask(d.transaction('entries').objectStore('entries').count()) > 0) } catch { ok(true) } finally { d.close() } }
+    })
+}
 
 /** Whether a store holds the private key of this fingerprint: counted too, and not read. */
 export async function holdsKey(name, print) { const d = name && await db(name); if (!d) return false; try { return d.objectStoreNames.contains('mine') && await ask(d.transaction('mine').objectStore('mine').count(print)) > 0 } finally { d.close() } }

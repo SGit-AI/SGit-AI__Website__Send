@@ -113,6 +113,9 @@ describe('signin: the sign-in with Google, kept in this browser (#658)', { concu
     test('the page about privacy says what is kept of a sign-in, and that it goes', async () => {
         const { page } = await visitor(await google()); await page.goto(origin + '/about/privacy/'); const said = await page.evaluate(() => { let e = document.querySelector('#google-drive'), t = ''; while ((e = e.nextElementSibling) && e.tagName !== 'H2') t += e.textContent; return t })
         for (const words of [/kept in this browser, encrypted, for up to an hour/, /deleted when you disconnect, when you sign out/, /name, email address and photo[\s\S]*gone when it closes/, /We get no sign-in/]) assert.match(said, words)
+        // the same names as on the page about security, and what it means, on the page itself
+        const names = () => page.locator('main a[href$=".sovereignweb.site/"]').evaluateAll(l => l.map(a => a.getAttribute('href'))), here = await names(); assert.equal(here.length, 6); assert.match(said, /each of these sites can read a persona that you keep in your Drive, and Send can read what they keep there/)
+        await page.goto(origin + '/learn/security/'); assert.deepEqual(here, await names())
     })
     for (const at of ['/learn/security/', '/pt/learn/security/']) test(`the page about security names each site that is set up for the same sign-in, once, with its address: ${at}`, async () => {
         const { page } = await visitor(await google()), names = ['', 'wellness.', 'mykneescore.', 'metrics.', 'supplements.'].map(s => `${s ? s : ''}health.sovereignweb.site`).concat('health-check.template.sovereignweb.site')

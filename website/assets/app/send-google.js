@@ -32,6 +32,10 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     }
 
     async function signIn(another = false) {
+        if (navigator.onLine === false) {          // with no connection the window shows only an error of the browser, and this page would wait for it with no end (a walk of 31 December, offline just before the press)
+            const filed = !!el.picked?.textContent.trim()          // "Another account" and the box's own button can be pressed with no file chosen: then there is no file to speak of
+            const e = Object.assign(new Error(filed ? 'There is no connection now. Your file is still here: connect again, and press once more.' : 'There is no connection now. Connect again, and press once more.'), { why: 'offline' }); draw(e.message, 'error'); throw e
+        }
         draw('Waiting for the Google window…')
         try { await google.signIn({ another, onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok'); redraw() }
         catch (e) { if (e.why !== 'again') { draw(e.message, 'error'); throw e } }
@@ -106,6 +110,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     function takeBack({ file, name, fileId, entry, previewId }) {
         const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
         back.addEventListener('click', async () => {
+            if (navigator.onLine === false) return status(tells, 'There is no connection now. Nothing was taken back yet: connect again, and press once more.', 'error')          // the Google window would show only an error of the browser, and this would wait for it (#1225)
             back.disabled = true
             try {
                 if (!google.isSignedIn()) { status(tells, 'Sign in with Google once more, in the small window.'); await google.signIn({ onClosed: () => { back.disabled = false } }) }

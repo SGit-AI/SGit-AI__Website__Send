@@ -11,7 +11,7 @@ const A = await import(path.join(import.meta.dirname, '../website/assets/app/acc
 class Store { constructor(o = {}) { this.m = new Map(Object.entries(o)) } get length() { return this.m.size } key(i) { return [...this.m.keys()][i] ?? null } getItem(k) { return this.m.has(k) ? this.m.get(k) : null } setItem(k, v) { this.m.set(k, String(v)) } removeItem(k) { this.m.delete(k) } }
 const idb = () => ({ deleted: [], deleteDatabase(n) { this.deleted.push(n) } })
 /** The two databases of a persona: its keys, and the key of its sign-in with Google (#658). */
-const both = id => ['send.sgit.ai.keys.' + id, 'send.sgit.ai.google.' + id]
+const both = id => ['send.sgit.ai.keys.' + id, 'send.sgit.ai.files.' + id, 'send.sgit.ai.google.' + id]
 const BEFORE = { 'send.sgit.ai.keyring.v1': '{"version":1,"entries":[{"id":"old","label":"from before"}]}', 'sgit.send.ui.theme': 'night' }
 const T0 = Date.parse('2026-12-26T13:00:00Z')
 

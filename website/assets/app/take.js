@@ -29,6 +29,9 @@ function asWhom() {
     return h('div', { id: 'take-as' }, h('p', { class: 'row-actions' }, h('span', {}, me ? ['You send it as', ' ', name(me)] : 'You have no persona in this browser. You can send it all the same.'), change || ''), others.length ? row : '')
 }
 
+/** A recording is counted (#1108): that it came here, and that it was handed over (../obs/jobs.mjs). Only from the recorder. A page that loads again, as after "Change", gets the same recording once more, and that is no second one. */
+const again = performance.getEntriesByType('navigation')[0]?.type === 'reload', count = (tool, step) => { if (tool === 'Video Recorder' && !(again && step === 'arrived')) document.dispatchEvent(new CustomEvent('send-job', { detail: ['record-something', step] })) }
+
 let taken = null
 async function take(e, port, tool) {
     const given = e.data.file, tell = (is, why) => port.postMessage(why ? { is, why } : { is }), no = (why, words) => { tell('not-sent', why); place.replaceChildren(says, h('p', { class: 'row-actions' }, backTo(tool))); status(says, words, 'error') }
@@ -37,7 +40,7 @@ async function take(e, port, tool) {
     if (!kind) return no('stopped', 'What came is not something that this tool can give to Send. Nothing was sent.')
     if (given.size > kind.most) return no('large', `This is ${bytesLabel(given.size)}, and Send takes up to ${bytesLabel(kind.most)} of this kind. Nothing was sent, and it is still in the tool. Save it there.`)
     const film = new File([given], nameFor(given.name, kind), { type: kind.type }), input = $('#file'), bag = new DataTransfer()
-    taken = film; bag.items.add(film); input.files = bag.files; const same = input.files[0], isIt = f => [film, same].includes(f?.madeFrom ?? f); let came = false
+    taken = film; count(tool, 'arrived'); bag.items.add(film); input.files = bag.files; const same = input.files[0], isIt = f => [film, same].includes(f?.madeFrom ?? f); let came = false
     /** Another file in the box, or none, did not come from the tool, and the page does not say so any more (#1123). came: the tool's own was in the box once. */
     const from = () => status(says, `From: ${tool}. It is still there too.`, 'ok')
     document.addEventListener('send-box', ({ detail }) => { if (!taken) return; if (isIt(detail)) { if (came) from(); came = true } else if (came) status(says, `What came from ${tool} is no longer in the box. It is still in the tool.`) })
@@ -47,7 +50,7 @@ async function take(e, port, tool) {
     const sent = ({ type, detail }) => {
         if (!taken || !isIt(detail)) return          // another file that the person chose here is not the tool's; a picture without its hidden data is (madeFrom: send.js)
         if (type === 'send-result' && $('input[name=where]:checked').value === 'picture') return after.replaceChildren()          // the film is in a picture that only this page has: not sent before somebody saved, copied or shared it (cl-1.send.tools, 30 Dec)
-        taken = null; tell('sent'); place.replaceChildren(says); status(says, `From: ${tool}. It knows that this was sent, and nothing more.`, 'ok'); after.replaceChildren(h('p', { class: 'row-actions' }, backTo(tool)))
+        taken = null; tell('sent'); count(tool, 'hand-over'); place.replaceChildren(says); status(says, `From: ${tool}. It knows that this was sent, and nothing more.`, 'ok'); after.replaceChildren(h('p', { class: 'row-actions' }, backTo(tool)))
     }
     for (const e of ['send-result', 'send-given']) document.addEventListener(e, sent)
 }
@@ -56,12 +59,12 @@ const backTo = tool => button(`Back to: ${tool}`, () => window.close(), 'seconda
 if (!opener) alone('This page takes what you made with one of our tools.')
 else {
     const load = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-    const ask = () => { for (const at of Object.keys(TOOLS)) opener.postMessage({ is: 'ready', v: 1, load }, at) }, again = setInterval(ask, OFTEN), late = setTimeout(() => alone('Nothing has come. Go back to the tool, and send it from there once more.'), LATE)
+    const ask = () => { for (const at of Object.keys(TOOLS)) opener.postMessage({ is: 'ready', v: 1, load }, at) }, asking = setInterval(ask, OFTEN), late = setTimeout(() => alone('Nothing has come. Go back to the tool, and send it from there once more.'), LATE)
     let got = false
     addEventListener('message', e => {
         const tool = Object.hasOwn(TOOLS, e.origin) && TOOLS[e.origin]
         if (got || !tool || e.source !== opener || e.data?.is !== 'file' || e.data.v !== 1 || e.ports.length !== 1) return
-        got = true; clearInterval(again); clearTimeout(late); take(e, e.ports[0], tool)
+        got = true; clearInterval(asking); clearTimeout(late); take(e, e.ports[0], tool)
     })
     ask()
 }

@@ -72,6 +72,17 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const b = await visitor(g); await b.page.goto(link); await b.page.waitForSelector('#get'); const d = await openAndSave(b.page); assert.ok(d.body.equals(file.buffer), 'byte for byte')
         assert.deepEqual(a.faults, []); assert.deepEqual(b.faults, [])
     })
+    test('offline just before the press, 390 px: the page says so in plain words, opens no Google window, and the file is still there; back online, one press goes on', async () => {
+        const file = fileOf(400), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { lost: true, viewport: { width: 390, height: 844 } }), { page } = a
+        let windows = 0; a.context.on('page', () => windows++)
+        await page.goto(origin + '/send/'); await page.waitForSelector('#google-sign-in', { state: 'attached' }); await page.waitForLoadState('networkidle'); await a.context.setOffline(true)
+        await page.evaluate(() => document.querySelector('#google-sign-in').click()); await says(page, '#google-says', /^There is no connection now\. Connect again, and press once more\.$/)          // the box's own button, with no file: no file is spoken of
+        await a.context.setOffline(false); await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
+        await a.context.setOffline(true); await page.click('#go'); await says(page, '#google-says', /^There is no connection now\. Your file is still here: connect again, and press once more\.$/)
+        assert.equal(windows, 0, 'no Google window, which would show only an error of the browser'); assert.match(await page.innerText('#picked'), /quarterly-tulips/, 'the file is still chosen')
+        await a.context.setOffline(false); const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')
+        assert.match(await oldLink(page), /#g\.[\w-]+/, 'back online, the same press sends it')
+    })
     test('the whole way: sign in, a lost connection, the link, another browser with no account, the same bytes and name, and take back', async () => {
         const file = fileOf(5_000_000), g = await pretendGoogle({ size: lockedSize(file), drops: 2, cut: true }), a = await visitor(g)
         await ready(a, file); assert.deepEqual(elsewhere(a), [], 'nothing goes to Google before the person asks')
@@ -313,6 +324,14 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         fc.data = Buffer.from(fb.data); await clash(c); await c.page.click('#keys-mine'); await says(c.page, '#drive-says', /Your Google Drive has this browser's persona now/)
         assert.ok(String(fc.data).includes(pc) && !String(fc.data).includes(pb), 'this browser\'s persona is in Drive now')
         for (const v of people) await v.context.close()
+    })
+    test('take it back with no connection: the page says so in plain words, takes nothing back, and opens no window; back online, one press takes it back', async () => {
+        const file = fileOf(800), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { viewport: { width: 390, height: 844 } })
+        await ready(a, file); await signIn(a); await send(a); let windows = 0; a.context.on('page', () => windows++)
+        await a.page.click('.take-back > summary'); await a.context.setOffline(true); await a.page.click('#take-back')
+        await says(a.page, '#take-back-says', /^There is no connection now\. Nothing was taken back yet: connect again, and press once more\.$/)
+        assert.equal(windows, 0, 'no Google window'); const [f] = g.files.values(); assert.ok(!f.trashed, 'nothing was taken back'); assert.ok(await a.page.isEnabled('#take-back'), 'the button can be pressed again')
+        await a.context.setOffline(false); await a.page.click('#take-back'); await says(a.page, '#result', /does not open any more/)
     })
     test('take it back: the link stops, the file is in the bin, the keys page says so; and signing out ends the sign-in at Google', async () => {
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)

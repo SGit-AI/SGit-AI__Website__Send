@@ -66,6 +66,17 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         }
     })
 
+    test('a file that the persona keeps in this browser (#508) counts as something in it: "Not here" deletes nothing, and asking makes no database; when a persona ends, its files go too, also with a page open that reads them, and those of another persona stay', async () => {
+        const v = await visitor(); await asTest(v); const { page } = v, dbs = () => page.evaluate(async () => (await indexedDB.databases()).map(d => d.name).sort()), id = () => page.evaluate(() => import('/assets/app/accounts.mjs').then(A => A.current()?.id ?? null))
+        const file = (p, bin) => p.evaluate(async bin => { const [A, { browserPlace }] = await Promise.all([import('/assets/app/accounts.mjs'), import('/assets/app/place-browser.mjs')]); window.place = browserPlace({ db: A.filesDb(A.current().id), sealed: () => true }); const e = await place.write(new Blob(['made up'])); if (bin) await place.bin(e.id); return e.id }, bin)
+        await go(page, '/use-cases/'); await offered(page); await page.click('#first-keep'); await page.waitForSelector('#first-line[data-says=kept]', { timeout: WAIT }); const one = await id()
+        assert.equal(await page.evaluate(id => import('/assets/app/identity-store.mjs').then(S => S.hasFiles(id)), one), false); assert.ok(!(await dbs()).some(n => /files/.test(n)), 'asking makes none')
+        await file(page, true); await page.click('#first-no'); await page.waitForURL('**/login/', { timeout: WAIT }); assert.equal(await id(), one, 'a file in the bin is something too: nothing is deleted'); assert.ok((await dbs()).includes('send.sgit.ai.files.' + one)); assert.equal(v.asked, '')
+        await go(page, '/login/?new'); await page.waitForSelector('#start', { timeout: WAIT }); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); const two = await id(); assert.notEqual(two, one); await file(page)
+        const other = await v.context.newPage(); await go(other, '/use-cases/'); await file(other); await page.evaluate(id => import('/assets/app/accounts.mjs').then(A => A.end(id)), two)
+        await page.waitForFunction(async n => !(await indexedDB.databases()).some(d => d.name === n), 'send.sgit.ai.files.' + two, { timeout: 10000 }); await page.waitForTimeout(1000); assert.ok(!(await dbs()).includes('send.sgit.ai.files.' + two), 'the page that was open made no new one'); await other.close()
+        assert.equal(await page.evaluate(id => import('/assets/app/identity-store.mjs').then(S => S.hasFiles(id)), one), true, 'the other persona keeps its files'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('sending is the first act: the persona that was shown is kept, with its key and card, and the bar names it', async () => {
         const v = await visitor(); await asTest(v); const { page } = v
         await go(page, '/send/'); await offered(page); const name = await page.evaluate(() => globalThis.sendFirst.name())

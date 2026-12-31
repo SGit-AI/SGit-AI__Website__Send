@@ -35,6 +35,13 @@
           "evidence": "`assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490)"
         },
         {
+          "feature": "What Send keeps, and where, on `/kept/`: everything in this browser, by purpose and size, what lies in your Google Drive after you sign in, and the vaults that this browser has a key for. For each, who can read it and how you take it away. The page only looks",
+          "status": "trial",
+          "since": "v0.2.83",
+          "counted": "no: what it shows is for the person and nobody else; the page counts its visits as every page does",
+          "evidence": "`assets/app/kept.mjs`, `assets/app/kept-names.mjs`, `tests/test_kept.mjs` with a pretend Google and a made-up vault; no real account was tried (Issues__Send #509)"
+        },
+        {
           "feature": "What is in your Google Drive, on `/drive/`: each file, preview and persona of Send, and what our other sites keep there, with a look inside. Also the hidden folder of our apps, which Google shows to nobody: see it, save it, delete it. Private keys are never drawn",
           "status": "trial",
           "since": "v0.2.76",
@@ -845,7 +852,7 @@
           "status": "trial",
           "since": "v0.2.53",
           "counted": "no: the card is read in this browser, and only what is then sent counts, as secret.made or file.sent",
-          "evidence": "`assets/app/who.js` takeCard, `assets/app/swap.js` cardForField, `tests/test_cases.mjs` (Issues__Send #831)"
+          "evidence": "`assets/app/who.js` takeCard, `assets/app/swap.js` inField, `tests/test_cases.mjs` (Issues__Send #831)"
         }
       ]
     },
@@ -1397,6 +1404,7 @@
         {"feature": "An access key without a passphrase, since v0.2.80: for one person, or in two pictures that go two ways; the two programs of /use/rest-api/ do the same, and pictures from before still open", "status": "trial", "since": "v0.2.80", "counted": "no: nothing about an access key is counted", "evidence": "`/keys/access-card/`, `/use/rest-api/`, `tests/test_access.mjs`, `tests/test_rest.mjs` (Issues__Send #522)"},
         {"feature": "Use Send, since v0.2.80: a skill as a zip, with which an agent that can run programs makes and opens our pictures; and /agents/make/, for who writes such a program, with values to test it", "status": "trial", "since": "v0.2.80", "counted": "no: a skill runs at the agent, and we do not hear of it", "evidence": "`/skills/`, `/agents/make/`, `tests/test_skills.mjs`, `tests/test_nine.mjs` (Issues__Send #824)"},
         {"feature": "What each thing costs: this browser keeps a list of the pages, the presses and what was sent, with a price for each, and the number at the top goes down from £5.00. Nobody has to pay, nothing stops at zero, and a button on Credit stops the list. It never leaves the browser", "status": "trial", "since": "v0.2.79", "counted": "no: the list is of one person and stays in their browser", "evidence": "`website/assets/usage/`, `/use/credit/`, `/use/pricing/`, `tests/test_usage.mjs`, `tests/test_credit.mjs`; Chromium only (Issues__Send #82)"},
+        {"feature": "A recording that comes from our video recorder is counted, since v0.2.83: that it came here, and that it was handed over; once while a page is open, and nothing about the recording", "status": "trial", "since": "v0.2.83", "counted": "record-something.arrived, record-something.hand-over", "evidence": "`website/assets/app/take.js`, `website/assets/obs/jobs.mjs`, `/about/privacy/`, `tests/test_take.mjs` (Issues__Send #1108)"},
         {"feature": "A card that is made on the home page is counted, since v0.2.79: that somebody began to write on it, and that it was taken along; once while a page is open, and never which card or what", "status": "trial", "since": "v0.2.79", "counted": "make-a-card.write, make-a-card.hand-over", "evidence": "`website/assets/tools/cards.mjs`, `website/assets/obs/jobs.mjs`, `/about/privacy/`, `tests/test_jobs.mjs` (Issues__Send #1108, #1102)"},
         {"feature": "What was begun and not finished is counted, since v0.2.79: a password that somebody began to type, and a sending that failed or was stopped; once while a page is open, and never why or what", "status": "trial", "since": "v0.2.79", "counted": "pass-a-password.type, send-a-file.failed, send-a-file.stopped, pass-a-password.failed, pass-a-password.stopped", "evidence": "`website/assets/obs/jobs.mjs`, `/about/privacy/`, `tests/test_jobs.mjs` (Issues__Send #1108)"},
         {"feature": "A file that is chosen is counted, since v0.2.77, also when it is not sent: once while a page is open, and nothing about the file", "status": "trial", "since": "v0.2.77", "counted": "file.chosen", "evidence": "`website/assets/app/files-count.js`, `/about/privacy/`, `tests/test_files_count.mjs`, `tests/test_file.mjs` (Issues__Send #1108)"},

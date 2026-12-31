@@ -3,12 +3,13 @@ title: Admin
 description: What waits for Dinis, and how Send is today: on one screen.
 look: product
 index: no
-policy: [admin-data]
+policy: [admin-data, admin-search, admin-comments]
 ---
 <div class="h-wrap h-admin a-page">
 <div class="h-admin__top"><h1>Overview</h1>
 <p class="h-lead">What waits for you comes first.</p></div>
 <section aria-labelledby="waits"><h2 id="waits">Waits for you <span class="a-n" id="waits-n" hidden></span></h2>
+<div id="needs"><p class="a-load">Reading the questions.</p></div>
 <div class="a-cards" id="waiting" data-media="<!-- media waiting -->"><p class="a-load">Reading what waits.</p></div></section>
 <section aria-labelledby="today"><h2 id="today">Send today</h2>
 <div class="a-tiles"><a class="a-tile" href="/versions/"><b>Live</b><strong><!-- version --></strong><small>The version of this page</small></a>
@@ -17,4 +18,5 @@ policy: [admin-data]
 <a class="a-tile" href="/admin/numbers/" id="t-numbers"><b>Numbers</b><strong>...</strong><small></small></a></div></section>
 <noscript><p>This page reads its data with JavaScript.</p></noscript>
 </div>
+<script type="module" src="/assets/app/needs.js"></script>
 <script type="module" src="/assets/app/admin.js"></script>

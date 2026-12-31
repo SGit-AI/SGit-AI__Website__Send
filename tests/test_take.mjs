@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { pretend } from './pretend-google.mjs'
 import { parts } from './stop.mjs'
-import { start, end, visitor, origin, look, WWW } from './browser.mjs'
+import { start, end, visitor, origin, look, WWW, countSteps } from './browser.mjs'
 import path from 'node:path'
 
 const TOOL = 'https://video-recorder.tool.sovereignweb.site', MAKER = 'https://openrouter.platform.sovereignweb.site', T = { timeout: 15000 }
@@ -43,6 +43,14 @@ describe('take: a film that a tool gives to Send', { concurrency: 4, skip: parts
         await Promise.all([w.waitForEvent('download'), w.click('#give-save')]); await t.until(2); assert.deepEqual(await t.heard(), [{ is: 'taken' }, { is: 'sent' }]); await says(w, /It knows that this was sent, and nothing more/); await look(w, 'take-sent')
         assert.ok((await t.page.evaluate(() => window.ready)).every(m => JSON.stringify(Object.keys(m)) === '["is","v","load"]' && /^[0-9a-f]{32}$/.test(m.load)))
         await closes(w, '#take-back-to'); assert.deepEqual(t.v.faults, []); await t.v.context.close()
+    })
+    test('a recording is counted when it comes and when it is handed over, each once, with nothing of it; loaded again it is the same one; what another tool gives is none (#1108)', async () => {
+        const mine = async w => (await w.evaluate(() => (window.__steps ?? []).map(s => s.join(':')))).filter(s => /^record-something/.test(s)), until = (w, step) => w.waitForFunction(s => window.__steps?.some(x => x[0] === s), step, T), more = { options: { token: true } }
+        const t = await tool(more); await countSteps(t.v.context); const w = await t.open(); await inBox(w); await until(w, 'record-something.arrived'); await w.click('label:has(input[name=via][value=picture])'); await w.click('#go'); await w.waitForSelector('#result:not(.hidden)', T); await w.waitForTimeout(400); assert.deepEqual(await mine(w), ['record-something.arrived'], 'the picture is only on this page yet')
+        await Promise.all([w.waitForEvent('download'), w.click('#give-save')]); await until(w, 'record-something.hand-over'); assert.deepEqual(await mine(w), ['record-something.arrived', 'record-something.hand-over']); const all = await w.evaluate(() => JSON.stringify(window.__steps)); assert.ok(!/trip|made-up|mp4/i.test(all)); assert.deepEqual(t.v.faults, []); await t.v.context.close()
+        const o = await tool(more); await countSteps(o.v.context); const x = await o.open(); await inBox(x); await until(x, 'record-something.arrived'); await x.reload(); await inBox(x); await o.until(2); await x.waitForTimeout(1000); assert.deepEqual(await mine(x), [], 'the same recording once more')
+        await x.click('label:has(input[name=via][value=picture])'); await x.click('#go'); await x.click('#give-save'); await until(x, 'record-something.hand-over'); assert.deepEqual(await mine(x), ['record-something.hand-over']); await o.v.context.close()
+        const p = await tool({ ...more, at: MAKER, name: 'a.txt', type: 'text/plain', body: 'made up' }); await countSteps(p.v.context); const y = await p.open(); await says(y, /From: Make with OpenRouter/); await until(y, 'file.chosen'); await y.waitForTimeout(500); assert.deepEqual(await mine(y), []); await p.v.context.close()
     })
     test('"Do not send it": the tool hears not sent, and the window closes', async () => {
         const t = await tool({ head: WEBM, name: '', type: 'audio/webm' }), w = await t.open(); await inBox(w); const got = await chosen(w); assert.deepEqual([got.name, got.type], ['film.webm', 'audio/webm'])

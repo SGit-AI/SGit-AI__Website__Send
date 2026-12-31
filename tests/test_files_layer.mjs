@@ -15,8 +15,8 @@ const run = parts('memory', 'database')
 /** A lock for the tests: AES-GCM with a key of its own, behind a mark. How a persona locks is another module, and read by security. The page gets the same function. */
 const lockOf = async raw => { const mark = [77, 65, 68, 69], key = await crypto.subtle.importKey('raw', new Uint8Array(32).fill(raw), 'AES-GCM', false, ['encrypt', 'decrypt']); return {
     sealed: b => mark.every((x, i) => b[i] === x),
-    async seal(b) { const iv = crypto.getRandomValues(new Uint8Array(12)); return new Blob([new Uint8Array(mark), iv, await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, b)]) },
-    async open(b) { try { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(4, 16) }, key, b.slice(16))) } catch { throw Object.assign(new Error('not for this persona'), { code: 'ENOKEY' }) } } } }
+    async seal(b) {  const iv = crypto.getRandomValues(new Uint8Array(12)); return new Blob([new Uint8Array(mark), iv, await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, b)]) },
+    async open(b) { try { return { bound: true, bytes: new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(4, 16) }, key, b.slice(16))) } } catch { throw Object.assign(new Error('not for this persona'), { code: 'ENOKEY' }) } } } }
 const blob = t => new Blob([t]), code = async (f, want, why) => assert.rejects(f, e => { assert.equal(e.name, 'PlaceFault', String(e)); assert.equal(e.code, want, why); return true })
 const all = async (files, o) => { const out = { entries: [], done: [], faults: {} }; for await (const x of files.list(o)) { if (x.entries) out.entries.push(...x.entries); if (x.done) out.done.push(x.place); if (x.fault) out.faults[x.place] = x.fault } return out }
 
@@ -45,6 +45,12 @@ describe('one list over all places (508)', { skip: run.skip('memory') }, () => {
         const r = await all(files); assert.deepEqual(r.done.sort(), ['browser', 'far']); assert.deepEqual(r.entries.map(e => e.name).sort(), ['Rent 2026.txt', 'Rent 2027.txt'], 'and not the list itself'); const e = r.entries.find(e => e.id === a.id); assert.deepEqual([e.folder, e.for, e.words, e.kind, e.place], ['Home', 'Ada', { model: 'made-up-1', price: '0.02' }, 'text/plain', 'far']); assert.equal(r.entries.find(e => e.id === b.id).from, a.id)
         const o = await files.open(b); assert.equal(await o.blob.text(), 'two'); assert.deepEqual([o.name, o.kind, o.from], ['Rent 2027.txt', 'text/plain', a.id]); assert.equal(o.blob.type, 'application/octet-stream', 'no type of a file runs on a page of ours')
         for (const p of [home, far.place]) for await (const page of p.list()) for (const e of page) { assert.ok(Object.keys(e).every(k => ['id', 'place', 'size', 'made', 'changed', 'version', 'from'].includes(k))); const raw = Buffer.from(await (await p.read(e.id)).arrayBuffer()).toString('latin1'); assert.doesNotMatch(raw, /Rent|Home|Ada|made-up-1|two/) }
+    })
+    test('the size as the person knows it stands in the list, and the place holds another; a list from before has none, and none is guessed; a list that cannot be read is said with what it means (cl-2.send.design, 1119)', async () => {
+        const { files, names, home, far, lock } = await made(); const a = await files.save(blob('seven b'), { name: 'a.txt', bytes: 999 }, { place: 'far' }); await files.save(blob(''), { name: 'empty.txt' }, { place: 'far' }); assert.equal(a.bytes, 7, 'counted here, not told')
+        let r = await all(files), by = n => r.entries.find(e => e.name === n); assert.equal(by('a.txt').bytes, 7); assert.ok(by('a.txt').size > 7); assert.equal(by('empty.txt').bytes, 0)
+        for (const bad of [undefined, -1, 1.5, '7', 1e300]) { await names.change(l => { const k = [...l.keys()].find(k => k.endsWith(a.id)); l.set(k, { ...l.get(k), bytes: bad }) }); r = await all(files); assert.ok(!('bytes' in by('a.txt')), String(bad)) }
+        const other = await lockOf(2), said = []; for await (const x of filesOf({ places: [home, far.place], lock: other, names: namesIn(home, other) }).list()) if (x.place === null) said.push(x.words); assert.equal(said.length, 1); assert.match(said[0], /without names and folders\. Each file still says its own name/)
     })
     test('a place that never answers holds up no other, and one that is signed out says so; the list can be stopped', { timeout: 20000 }, async () => {
         const { files, far, lock, names, home } = await made(); await files.save(blob('here'), { name: 'here.txt' }, { place: 'browser' }); await files.save(blob('there'), { name: 'there.txt' }, { place: 'far' })

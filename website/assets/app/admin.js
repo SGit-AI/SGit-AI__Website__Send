@@ -85,7 +85,9 @@ const draw = {
         const part = (id, title, kids, none) => el('section', { 'aria-labelledby': id }, el('h2', { id, tabIndex: -1 }, `${title} (${kids.length})`), ...kids.length ? kids : [el('p', {}, none)])
         const cards = d.waiting.map(one), looks = d.review.map(see), still = (list, nodes) => nodes.filter((_, i) => !Object.hasOwn(done, list[i].title)), gone = [...cards.filter((_, i) => Object.hasOwn(done, d.waiting[i].title)), ...looks.filter((_, i) => Object.hasOwn(done, d.review[i].title))]
         return [from(d), !talks && el('p', { className: 'a-from' }, 'Messages is not set up in this browser, so you cannot answer here. Answer in your own session with Claude, or ask there for the picture that sets it up.'), part('ask', 'Your word', still(d.waiting, cards), 'Nothing waits for your word.'), part('look', 'To look at', still(d.review, looks), 'Nothing to look at.'),
-            gone.length && part('said', 'You answered, and the list does not say it yet', gone), el('details', {}, el('summary', {}, `Decided (${d.done.length})`), el('ul', {}, ...d.done.map(x => el('li', {}, el('b', {}, x.when + ': '), ...lines(x.text)))))].filter(Boolean)
+            gone.length && el('details', { id: 'said' }, el('summary', {}, `Answered here (${gone.length})`),
+                el('p', {}, 'These replies were sent from this browser. The published list still shows the questions as open.'), ...gone),
+            el('details', {}, el('summary', {}, `Decided (${d.done.length})`), el('ul', {}, ...d.done.map(x => el('li', {}, el('b', {}, x.when + ': '), ...lines(x.text)))))].filter(Boolean)
     },
     status: d => [from(d), el('ul', { className: 'a-list' }, ...d.working.map(w => el('li', {}, el('h2', {}, w.what), el('p', {}, ...lines(w.state)), el('small', {}, w.who, ' · ', ...issues([w.issue])), ask(w.who, null, 'Write to them', true))))],
     agents(d) {
@@ -105,7 +107,12 @@ document.addEventListener('messages-went', e => {          // an answer reached 
 })
 if (data) (async function show() {
     try { data.replaceChildren(...draw[data.dataset.page](await read(data.dataset.page))) } catch { return again(data, show) }
-    const see = new URLSearchParams(location.search).get('see'), to = /^(d\d{1,3}|look)$/.test(see) && document.getElementById(see); if (to) { to.focus({ preventScroll: true }); to.scrollIntoView() }
+    const see = new URLSearchParams(location.search).get('see'), to = /^(d\d{1,3}|look)$/.test(see) && document.getElementById(see)
+    if (to) {
+        const fold = to.closest('details#said')
+        if (fold) fold.open = true
+        to.focus({ preventScroll: true }); to.scrollIntoView()
+    }
 })()
 
 const waiting = $('#waiting')
@@ -114,9 +121,9 @@ if (waiting) {
     const pieces = media ? [card('/admin/media/', `${media} to approve in Media`, 'Films, carousels and pictures', 'See them')] : []
     ;(async function show() {
         try {
-            const d = await read('decisions'), done = answered(), waits = d.waiting.map((w, i) => ({ ...w, i: i + 1 })).filter(w => !Object.hasOwn(done, w.title)), look = d.review.filter(r => !Object.hasOwn(done, r.title)), sum = waits.length + look.length + media; number(waits.length + look.length)
-            waiting.replaceChildren(...waits.slice(0, 3).map(w => card(`/admin/decisions/?see=d${w.i}`, w.title, w.agent, 'Read it')), ...waits.length > 3 ? [card(`/admin/decisions/?see=d${waits[3].i}`, `${waits.length - 3} more for your word`, waits[3].title, 'See them')] : [],
-                ...look.length ? [card('/admin/decisions/?see=look', `${look.length} to look at`, look[0].title, 'See them')] : [], ...pieces, ...sum ? [] : [el('p', {}, 'Nothing waits for you.')], from(d)); $('#waits-n').textContent = sum; $('#waits-n').hidden = !sum
+            const d = await read('decisions'), done = answered(), waits = d.waiting.map((w, i) => ({ ...w, i: i + 1 })).filter(w => !Object.hasOwn(done, w.title)), look = d.review.filter(r => !Object.hasOwn(done, r.title)); number(waits.length + look.length)
+            waiting.replaceChildren(...waits.length ? [card(`/admin/decisions/?see=d${waits[0].i}`, `${waits.length} for your word`, waits[0].title, 'See them')] : [],
+                ...look.length ? [card('/admin/decisions/?see=look', `${look.length} to look at`, look[0].title, 'See them')] : [], ...pieces, from(d))
         } catch { const box = el('div', { className: 'a-lost' }); again(box, show); waiting.replaceChildren(box, ...pieces) }
     })()
     const tile = async (name, value) => { const t = $('#t-' + name), [strong, small] = [t.querySelector('strong'), t.querySelector('small')]; try { const d = await read(name); strong.textContent = value(d); small.replaceWith(when(d.checked_at)) } catch { strong.textContent = 'Not known'; strong.className = 'a-bad'; small.textContent = failed() } }

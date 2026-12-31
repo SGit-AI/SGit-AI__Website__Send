@@ -36,6 +36,18 @@ const SAYS = { ready: 'Your card is ready.', making: 'Making the card', example:
 /** For the count of the home page (cl-1.send.dev-ops): only the name of a step, and never a word, a name or a size. Where no count is loaded, as on /tools/cards/, nobody hears it. */
 const step = name => document.dispatchEvent(new CustomEvent('send-job', { detail: ['make-a-card', name] }))
 const chosen = name => Number(document.querySelector(`input[name=${name}]:checked`).value)
+/** On a phone the card is far above the fold when somebody chooses its colours (#1128): a small copy stays at the top of the fold, with what the page says about the card.
+ * It is too small to hold the message, so it is a drawing on a canvas that no reader opens and nobody can drag, and hidden from whoever hears the page: they have #card and #says. */
+const seen = Object.assign(document.createElement('div'), { id: 'card-seen' }), seenCard = Object.assign(document.createElement('canvas'), { width: 144, height: 180 }), seenSays = document.createElement('p')
+seen.ariaHidden = 'true'; seen.append(seenCard, seenSays)
+async function showSeen(card) {
+    if (!card) return
+    try {
+        const picture = await createImageBitmap(card.file, { resizeWidth: 144, resizeHeight: 180, resizeQuality: 'high' })
+        if (made === card) seenCard.getContext('2d').drawImage(picture, 0, 0, 144, 180)          // a newer one may be there already
+        picture.close()
+    } catch { seenCard.hidden = true }          // a browser that cannot do this shows the words alone
+}
 let told = '', file = null, made = null, maker = null, given = { title: '', text: '', line: '', word: '' }, words = { EVENTS, TITLE: CARD.title, line }, sealed = null
 
 function choices(box, name, rows, on = 0) {
@@ -75,6 +87,7 @@ const live = keepCard({ image: $('card'), limit: MOST, name: NAME, pause: 900, g
     $('card').classList.toggle('c-press', !!file && !$('share').hidden)
     $('save').classList.toggle('secondary', !$('share').hidden)
     const now = notice(state, card)
+    seen.dataset.ready = !!made; seenSays.textContent = now; showSeen(made)
     if (now !== told || state !== 'making') say($('says'), now); told = now          // once, and not again at each letter
 } })
 /** What is written in large letters: capitals, one line with a drawing and up to three alone. When there is nothing, the word of the occasion. */
@@ -139,6 +152,7 @@ function begin() {
     if (mine) language(mine); else make(true)
 }
 
+options.querySelector('summary').after(seen)
 editWords.setAttribute('aria-controls', 'word')
 editWords.setAttribute('aria-describedby', 'says')
 editWords.addEventListener('click', () => {
@@ -207,5 +221,5 @@ $('try').addEventListener('click', () => {
     else location.href = '/secret/'
 })
 $('copy-line').addEventListener('click', () => copy($('line').value, $('says'), $('line'), 'The line is copied.'))
-leaving(() => { live.clear(); file = made = sealed = null; $('text').value = $('word').value = '' }, begin)
+leaving(() => { live.clear(); seenCard.width = 144; file = made = sealed = null; $('text').value = $('word').value = '' }, begin)
 begin()

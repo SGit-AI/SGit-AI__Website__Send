@@ -39,13 +39,13 @@ describe('Admin', { concurrency: 3 }, () => {
         assert.deepEqual(await v.page.$$eval('.a-out', a => a.map(x => x.textContent)), menu.filter(l => !l.href.startsWith('/')).map(l => l.title))
         assert.ok(!(await readFile(path.join(WWW, 'index.html'), 'utf8')).includes('a-nav')); await v.context.close()
     })
-    test('the overview: what waits comes first with its number, three questions by name, and each tile says from when it is', async () => {
+    test('the overview: what waits comes first, the cards say how many and name the oldest, and each tile says from when it is', async () => {
         const v = await open('/admin/'), { page } = v; await page.waitForSelector('.a-go'); await page.waitForFunction(() => !/\.\.\./.test(document.querySelector('.a-tiles').textContent))
-        assert.equal(await page.innerText('#waits-n'), String(5 + 1 + media)); assert.equal(await page.innerText('.a-nav [data-count=decisions]'), '6')
-        assert.deepEqual(await page.$$eval('.a-go b', b => b.map(x => x.textContent)), ['Made-up question 1', 'Made-up question 2', 'Made-up question 3', '2 more for your word', '1 to look at', ...media ? [`${media} to approve in Media`] : []])
+        assert.equal(await page.innerText('.a-nav [data-count=decisions]'), '6')
+        assert.deepEqual(await page.$$eval('.a-go b', b => b.map(x => x.textContent)), ['5 for your word', '1 to look at', ...media ? [`${media} to approve in Media`] : []])
         assert.match(await page.innerText('#t-agents'), /1 of 2 at work\s+From /); assert.match(await page.innerText('#t-numbers'), /1 of 2 counted\s+Old: from 1 December/); assert.match(await page.innerText('#t-status'), /1 tasks?\s+The file does not say from when it is/)
         assert.deepEqual(v.read.sort(), ['GET agents/agents.json', 'GET decisions/decisions.json', 'GET kpis/kpis.json', 'GET status/status.json'])
-        await page.getByRole('link', { name: /Made-up question 2/ }).click(); await page.waitForSelector('#d2'); assert.equal(await page.evaluate(() => document.activeElement.id), 'd2'); assert.ok(!page.url().includes('#')); assert.deepEqual(v.faults, []); await v.context.close()
+        await page.getByRole('link', { name: /5 for your word Made-up question 1/ }).click(); await page.waitForSelector('#d1'); assert.equal(await page.evaluate(() => document.activeElement.id), 'd1'); assert.ok(!page.url().includes('#')); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('a file that does not come is said, with the time of the try and a button, and what did come stays', async () => {
         const answer = { 'decisions/decisions.json': 500, 'agents/agents.json': { v: 2 } }, v = await open('/admin/', { answer }), { page } = v; await page.waitForSelector('.a-lost button')
@@ -55,6 +55,32 @@ describe('Admin', { concurrency: 3 }, () => {
         await w.page.getByRole('button', { name: 'Try again' }).click(); await w.page.waitForSelector('#d1'); assert.equal(await w.page.locator('[role=alert]').count(), 0); await w.context.close()
     })
     const put = (over, more = {}) => ({ answer: { 'decisions/decisions.json': { ...files()['decisions/decisions.json'], waiting: [{ ...waits(1)[0], ...over }], ...more } } })
+    test('open decisions first, replies in this browser folded separately from decided items', async () => {
+        const v = await open('/admin/decisions/', { viewport: { width: 320, height: 700 } }), { page } = v
+        try {
+            await page.waitForSelector('#d1')
+            assert.equal(await page.locator('#said').count(), 0)
+            await page.evaluate(() => localStorage.setItem('send.sgit.ai.answered', JSON.stringify({
+                'Made-up question 1': Date.now(), 'A made-up page': Date.now()
+            })))
+            await page.reload()
+            await page.waitForSelector('#said > summary')
+            assert.equal(await page.innerText('#ask'), 'Your word (4)')
+            assert.equal(await page.innerText('#look'), 'To look at (0)')
+            assert.equal(await page.innerText('#said > summary'), 'Answered here (2)')
+            assert.equal(await page.locator('#said article').count(), 2)
+            assert.equal(await page.locator('#d1').isVisible(), false)
+            assert.equal(await page.locator('#d2').isVisible(), true)
+            await page.locator('#said > summary').press('Enter')
+            await page.waitForSelector('#d1')
+            assert.equal(await page.locator('#data > details[open]').count(), 1)
+            await page.locator('#said > summary').press('Enter')
+            await page.waitForSelector('#d1', { state: 'hidden' })
+            await go(page, '/admin/decisions/?see=d1')
+            await page.waitForSelector('#said[open] #d1:focus')
+            assert.deepEqual(v.faults, [])
+        } finally { await v.context.close() }
+    })
     test('what comes from the file is text: markup stays words, and a link goes only to exact places', async () => {
         const wrong = ['https://stranger.example/a', 'https://github.com.stranger.example/SovereignWebsite/Issues__Send/issues/1', 'http://github.com/SovereignWebsite/Issues__Send/issues/1', 'https://a:b@github.com/SovereignWebsite/Issues__Send/issues/1', 'https://github.com:8443/SovereignWebsite/Issues__Send/issues/1',
             'https://github.com/stranger/Issues__Send/issues/1', 'https://github.com/SovereignWebsite/Issues__Send/../../stranger/x', 'https://github.com/SovereignWebsite/Issues__Send/issues/1?to=x', 'https://github.com/SovereignWebsite/Issues__Send/issues/1#x', 'https://github.com/SovereignWebsite/Issues__Send/issues/new', 'https://claude.ai/code/' + session, 'javascript:alert(1)', 'data:text/html,x', '//github.com/x', 'https://send.sgit.ai/%2e%2e//x', 'https://xn--github-0ra.com/SovereignWebsite/Issues__Send/issues/1']
@@ -65,7 +91,7 @@ describe('Admin', { concurrency: 3 }, () => {
     })
     test('while the files are not signed: the page says where the words come from, and shows neither the words to say nor a session', async () => {
         for (const at of ['/admin/', '/admin/decisions/', '/admin/agents/', '/admin/status/', '/admin/numbers/']) {
-            const v = await open(at), { page } = v; await page.waitForSelector('.a-from'); assert.match(await page.innerText('.a-from'), /These words come from conductor\.agents\.sovereignweb\.site, and are not signed yet\. (From|Old: from|The file does not say)/, at)
+            const v = await open(at), { page } = v; await page.waitForSelector('#waiting .a-from, #data .a-from'); assert.match(await page.innerText('#waiting .a-from, #data .a-from'), /These words come from conductor\.agents\.sovereignweb\.site, and are not signed yet\. (From|Old: from|The file does not say)/, at)
             const text = await page.innerText('main'); assert.doesNotMatch(text, /Yes, number|session_|Copy these words|Open the session/, at); assert.equal(await page.locator('a[href*="claude.ai"]').count(), 0, at); assert.deepEqual(v.sent.filter(r => !r.startsWith('GET') && !r.includes('/append/write/')), []); await v.context.close()
         }
     })

@@ -33,13 +33,16 @@ function hold(id, local) {
 /** Deletes what a closed tab left, only when no tab holds its lock; without Web Locks, by the age alone. Its entry goes when the database has gone. */
 function drop(id, local, idb, locks) {
     const gone = () => { const t = read(local, TABS, {}); delete t[id]; local.setItem(TABS, JSON.stringify(t)) }
-    const go = () => { unsign(id, idb); let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
+    const go = () => { unsign(id, idb); noFiles(id, idb); let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
     if (locks) locks.request(LOCK(id), { ifAvailable: true }, lock => { if (lock) go() }).catch(() => {}); else go()
 }
 /** #605: the identity of this tab (CHOSEN), and a tab that signed out and takes none (OUT), in sessionStorage. HERE is the one used last: a new tab begins with it. */
 export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
 /** The sign-in with Google that an identity keeps (google-keep.mjs, #658): a record in its storage, and a database with the key of it. Both go when it ends, and when it signs out. */
 export const SIGNED = 'send.sgit.ai.google.signed', signedDb = id => 'send.sgit.ai.google' + (id ? '.' + id : '')
+/** The databases of a persona: its keys and contacts, and the files that it keeps in this browser (place-browser.mjs, #508). They go together, and there is one place that says which. */
+export const filesDb = id => 'send.sgit.ai.files.' + id
+const noFiles = (id, idb) => { try { idb?.deleteDatabase(filesDb(id)) } catch { /* nothing kept there */ } }
 const unsign = (id, idb) => { try { idb?.deleteDatabase(signedDb(id)) } catch { /* nothing kept there */ } }
 /** Who takes an identity leaves nothing of a sign-in from before it: no button inside the identity would reach that one (security, round 279). */
 const before = (local, idb) => { local.removeItem(SIGNED); unsign('', idb) }
@@ -56,7 +59,7 @@ function finish(id, local, idb) {
     const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
     if (a && !a.ending) { a.ending = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
     for (const k of names(local, id)) local.removeItem(k)
-    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb)
+    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noFiles(id, idb); unsign(id, idb)
     if (local.getItem(HERE) === id) local.removeItem(HERE)
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
     told?.postMessage({ ended: id })          // other tabs drop what they hold of it, and let go of its database
@@ -173,7 +176,7 @@ export function rename(id, name, { local = globalThis.localStorage, session = gl
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
-    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
+    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noFiles(id, idb); unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
     if (session.getItem(CHOSEN) === id) session.removeItem(CHOSEN)
     finish(id, local, idb)
 }

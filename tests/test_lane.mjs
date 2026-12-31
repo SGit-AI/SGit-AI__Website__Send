@@ -89,9 +89,9 @@ describe('the common lane: what is refused, and an error never carries a word of
         const b = bytes(p); b[0] = 4; await fails(opened(b.toString('base64')), 'newer')
     })
     test('a record of another form, also when it is signed by a pinned browser: a field more, a link, a page with a key in it, spaces, words after the end', async () => {
-        const r = made(), as = (x, o) => forged(typeof x === 'string' ? x : E.canonical(x), o)
-        for (const bad of [{ ...r, more: 1 }, { ...r, on: 'https://example.com/' }, { ...r, on: '/open/#k' }, { ...r, text: '' }, { ...r, v: 2 }, { ...r, id: 'x' }, { ...r, at: '1' }, { ...r, re: { title: 'x', seen: 'y', item: 'waiting 1' } }, { ...r, re: { title: 'x', seen: 'ab'.repeat(32), item: 'waiting 1', more: 1 } }, { ...r, answers: 'x' }, { ...r, step: 'tulip <b>' }, { ...r, step: '../x/1' }, { ...r, step: 'password/0' }, [], 'null', '{', JSON.stringify(r, null, 1), '\ufeff' + E.canonical(r)]) await fails(opened(await as(bad)), 'damaged')
-        await fails(opened(await as(r, { tail: 7 })), 'damaged'); await fails(opened(await as(r, { over: 60_000 })), 'damaged')
+        const r = made(), signed = (x, o) => forged(typeof x === 'string' ? x : E.canonical(x), o)
+        for (const bad of [{ ...r, more: 1 }, { ...r, on: 'https://example.com/' }, { ...r, on: '/open/#k' }, { ...r, text: '' }, { ...r, v: 2 }, { ...r, id: 'x' }, { ...r, at: '1' }, { ...r, re: { title: 'x', seen: 'y', item: 'waiting 1' } }, { ...r, re: { title: 'x', seen: 'ab'.repeat(32), item: 'waiting 1', more: 1 } }, { ...r, answers: 'x' }, { ...r, step: 'tulip <b>' }, { ...r, step: '../x/1' }, { ...r, step: 'password/0' }, [], 'null', '{', JSON.stringify(r, null, 1), '\ufeff' + E.canonical(r)]) await fails(opened(await signed(bad)), 'damaged')
+        await fails(opened(await signed(r, { tail: 7 })), 'damaged'); await fails(opened(await signed(r, { over: 60_000 })), 'damaged')
     })
     test('the page cannot make one that the agent would refuse', async () => {
         for (const over of [{ on: '/x/?a=1' }, { text: '  ' }, { text: 'x'.repeat(20_001) }, { to: 'sha256:abcd' }, { from: undefined }, { w: NaN }, { re: { title: 'x' } }]) assert.throws(() => made(over), TypeError, JSON.stringify(over))

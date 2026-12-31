@@ -56,7 +56,7 @@ When a file is in the box, ready to be sent, one note counts that. When somethin
 
 ## What was begun and not finished
 
-To see where sending is hard, we count seven more steps. Each goes on its own in the same way as the notes about files: with no random number of this browser, at its own moment, and once at most while a page is open.
+To see where sending is hard, we count nine more steps. Each goes on its own in the same way as the notes about files: with no random number of this browser, at its own moment, and once at most while a page is open.
 
 - **A password or a text was begun** in the box for a secret. Never what was typed, or how long it was.
 
@@ -67,6 +67,10 @@ To see where sending is hard, we count seven more steps. Each goes on its own in
 - **Somebody began to write on a card** that is made on the home page. Never what was written, or which card.
 
 - **That card was taken along**: copied, saved or shared. Never where to. The page for cards among the tools counts neither of the two.
+
+- **A recording came here** from our video recorder. Never what is in it, how long it is or what it is called.
+
+- **That recording was handed over**, as a link or as a picture. Never to whom.
 
 We keep these and the five about files only as counts for each day, never as notes, and never next to a visitor number. A public page shows any count under 5 as "fewer than 5"; our private vault keeps the exact small counts. Until 29 December 2026 a file that was sent was one step of the notes, with its size in one of five bands; those stay as they were.
 
@@ -100,9 +104,13 @@ Your browser talks to Google itself. We get no sign-in, no file, no file name, a
 
 - **The encrypted file** is in your Drive until you remove it. Google holds it, and can see its size, its date and who fetches it. It has a name that Send makes up, and not the name of your file.
 
-- **A persona that you keep in your Drive** is a file with its keys, not encrypted, until you delete it. Google can read it, and so can every site that shares this sign-in: [which sites, and what it means](/learn/security/#persona-in-drive). We do not get it.
+- **A persona that you keep in your Drive** is a file with its keys, not encrypted, until you delete it. Google can read it, and so can every site that shares this sign-in, named below. [What it means, and how to take it back](/learn/security/#persona-in-drive). We do not get it.
 
-What Send and our other sites can see in your Drive is on [the page about security](/learn/security/#google-drive).
+**Other sites of ours share this sign-in with Send.** Google treats them as one app. So each of these sites can read a persona that you keep in your Drive, and Send can read what they keep there with the same sign-in.
+
+They are [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/), and two more sites of ours. There can be more addresses in the same Google project than these.
+
+What each side can see in your Drive is on [the page about security](/learn/security/#google-drive).
 
 ## Ask Send
 

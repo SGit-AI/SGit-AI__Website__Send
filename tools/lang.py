@@ -7,14 +7,14 @@ No word of a translation stands in code. The build makes from them what a browse
   python3 tools/lang.py unused pt                 the sentences that no page has any more; with --remove they go
 
 A translator reads website/lang/<language>/terms.json first, and then new.json. Nothing else has to be read. A new language is a folder: settings.json, card.json, and the files that `missing` fills.
-ask.json has the words of Ask Send that stand on no page: its questions, its buttons. What it quotes from a page is found in the words of that page (quote).
+messages.json has the few words of Messages that come in this language, though its page is in English (assets/feedback/full.mjs). ask.json has the words of Ask Send that stand on no page: its questions, its buttons. What it quotes from a page is found in the words of that page (quote).
 {} stands for what changes, for example a name or a number; {1} and {2} give them another order; {!} is a name that a sender gave, which stays as it is."""
 import fnmatch, html, json, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MOST = 12 * 1024                                                # of one file, in bytes: a translator never reads more than that for one sentence
-OTHER = {'settings', 'card', 'terms', 'ask'}                           # files of a language that are not lists of sentences
+OTHER = {'settings', 'card', 'terms', 'ask', 'messages'}                           # files of a language that are not lists of sentences
 
 DAYS, MONTHS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(), 'January February March April May June July August September October November December'.split()
 HOST = re.compile(r'https?://|\b(?:[a-z0-9-]+\.)+(?:ai|app|br|co|com|dev|eu|io|me|net|org|pt|uk)\b', re.I)          # an address, or what looks like one
@@ -46,6 +46,8 @@ def write(out, root=ROOT):
             (at / f'{slug(url)}.mjs').write_text(made.format(c) + f"import {{ speak }} from '../say.mjs'\nspeak({value(settings)}, {value(words)}, {value(links)})\n", encoding='utf-8')
         card = folder(root) / c / 'card.json'
         if card.exists(): (at / 'card.mjs').write_text(made.format(c) + f'export default {value({**read(card), "english": settings["english"]})}\n', encoding='utf-8'); cards.append([c, settings['name']])
+        messages = folder(root) / c / 'messages.json'
+        if messages.exists(): (at / 'messages.mjs').write_text(made.format(c) + f'export default {value(read(messages))}\n', encoding='utf-8')
     (out / 'assets' / 'lang' / 'cards.mjs').write_text(f'/* Made by tools/lang.py: the languages that a card can have, besides English. */\nexport const CARDS = {value(cards)}\n', encoding='utf-8')
 
 def quote(words, text):

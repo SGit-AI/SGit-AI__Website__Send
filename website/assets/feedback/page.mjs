@@ -90,7 +90,7 @@ function pictureFor(d) {
     return { agent: { name: agent.name, fingerprint: agent.fingerprint }, picture: { type: p.type, bytes: p.bytes } }
 }
 /** When a part of this page is not there any more, because Send was renewed while the page stood open: what to do, and not the name of a file. What was written is kept, encrypted, and is there again. */
-const plainly = e => /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e?.message ?? '') ? 'Send was renewed while this page was open. Load the page again: your words stay here.' : e.message
+const plainly = e => /^(QuotaExceededError|NS_ERROR_DOM_QUOTA_REACHED)$/.test(e?.name ?? '') ? 'This browser has no room left. Take something out of the list What you sent, then try again.' : /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e?.message ?? '') ? 'Send was renewed while this page was open. Load the page again: your words stay here.' : e.message
 /** What stands before the words, so that the signature covers it: for whom, to which question, and which file that question was read from. */
 const headOf = re => re ? [`For: ${re.to}`, re.title && `Answer to: ${re.title}`, re.seen && `In decisions.json with the SHA-256 ${re.seen}${re.item ? `, ${re.item}` : ''}`].filter(Boolean).join('\n') + '\n\n' : ''
 /** The step of a review, for the one who reads and tells the agent; to an agent itself it goes as a field (lane.mjs). */
@@ -110,7 +110,7 @@ async function offer(setup) {
                 account.storage.setItem(U.KEY, U.kept(setup)); localStorage.setItem(U.ON, '1')
                 if (fresh) return location.reload()          // the modules of this page asked who one is before there was an identity: its keys are found from the next load on
                 write(account)
-            } catch (e) { status(says, e.message, 'error') }
+            } catch (e) { status(says, plainly(e), 'error') }
         }, change ? 'secondary' : '', { id: 'fb-yes' }), no = button('No', () => { box.replaceChildren(h('p', {}, change ? 'Nothing was changed.' : 'Nothing was kept.')) }, change ? '' : 'secondary', { id: 'fb-no' })
     box.replaceChildren(h('h2', {}, other ? `Change it to ${who}?` : change ? 'Use this new picture from now on?' : 'Set up feedback on this device?'),
         other ? h('p', { id: 'fb-was' }, 'This device is set up for another reader: ', h('strong', {}, was.to?.label || 'a reader with no name'), ', with the key ', h('code', {}, String(was.to?.fingerprint ?? '')), '.') : change ? h('p', { id: 'fb-was' }, 'The reader and the lane stay the same. Only the access to the lane is another one.') : '',
@@ -156,7 +156,15 @@ async function memory(account) {
     const BEGUN = ['draft', 'next', 'pages', 're'], begunIn = h => JSON.stringify([h.draft || '', (h.next ?? []).map(p => p.name)]), NONE = begunIn({}), mine_ = new Set([begunIn(has)]); let theirs = null
     const begunThere = h => { const k = begunIn(h); theirs = k === NONE || mine_.has(k) ? null : Object.fromEntries(BEGUN.filter(f => h[f] !== undefined).map(f => [f, h[f]])) }, whole = () => { const k = begunIn(has); if (k !== NONE) { mine_.add(k); if (mine_.size > 50) mine_.delete(mine_.values().next().value) } return k === NONE && theirs ? { ...has, ...theirs } : has }
     /** One after another, so that a slow write never takes the place of a newer one. Once the history is under its own name, the old name is taken away. */
-    const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(whole()); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))); if (get(OLD) && !keepOld) account.storage.removeItem(OLD); for (const at of freed.splice(0)) account.storage.removeItem(at) } catch (e) { console.warn('not kept', e.code ?? e.name); if (e.name === 'QuotaExceededError') import('../app/no-room.js').then(m => m.tell()).catch(() => {}) } }) }
+    /** A full browser (#848): behind, the history that stands here is not in the storage yet; left, what is not kept of the ways. Both stay in this page, which says so (full.mjs) and tries again as soon as something was taken
+     *  out, in this tab or another one. was: it happened in this tab, so another tab can have a list without what was written here. */
+    const left = {}, noRoom = e => e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED', full = () => behind || Object.keys(left).length > 0; let behind = false, was = false, told = false, soon = 0
+    const say = () => { if (full() !== told) { told = !told; import('./full.mjs').then(m => told ? m.tell() : m.gone()).catch(() => {}) } }, notKept = e => { console.warn('not kept', e.code ?? e.name); return noRoom(e) }
+    const again = () => { clearTimeout(soon); if (full()) soon = setTimeout(async () => { for (const id of Object.keys(left)) await setWay(id, {}); if (behind) await save({}) }, 200) }
+    addEventListener('storage', e => { if ((e.newValue?.length ?? 0) < (e.oldValue?.length ?? 1)) again() }); addEventListener('visibilitychange', () => { if (!document.hidden) again() })
+    const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(whole()); return last = last.then(async () => {
+        try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))) } catch (e) { if (notKept(e)) { behind = was = true; say() } return false }
+        behind = false; say(); try { if (get(OLD) && !keepOld) account.storage.removeItem(OLD); for (const at of freed.splice(0)) account.storage.removeItem(at) } catch (e) { notKept(e) } return true }) }          // true: it is kept
     /** Messages can be open in two tabs: what the other one wrote is taken over, or a draft here would put an old list back over it. The draft here stays.
      *  What a tab of before writes under the old name is joined in, never put in the place of this list, and kept under the new name at once. */
     addEventListener('storage', async e => {
@@ -165,11 +173,11 @@ async function memory(account) {
         try {
             const new_ = await opened(e.newValue)
             if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ })); if (draft) has.draft = draft; keepOld = false; memoryChanged(); save({}); return }          // the words here stay; with none here, the old tab's
-            begunThere(new_); const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : POSTING.has(m.id) || mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE)
+            begunThere(new_); const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => (m.state === 'sending' || was) && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : POSTING.has(m.id) || mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE); if (was) has.sent = has.sent.sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, MOST_SENT)
             const had = new Set((has.answers ?? []).map(a => a.n)), newer = f => (new_[f]?.at ?? 0) > (has[f]?.at ?? 0) ? new_[f] : has[f]
             Object.assign(has, { read: has.read ?? new_.read, last: Math.max(has.last ?? 0, new_.last ?? 0), looked: newer('looked'), looks: newer('looks'), answers: [...has.answers ?? [], ...(new_.answers ?? []).filter(a => !had.has(a.n))].slice(-200), got: [...new Set([...has.got ?? [], ...new_.got ?? []])] })          // and the answers that it got: joined, because each tab can know some that the other does not
             has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged()
-            if (new_.sent.some(m => m.state !== 'server' && has.sent.find(x => x.id === m.id)?.state === 'server')) save({})          // a tab from before a release wrote an older state over it: what arrived is kept again. That tab does not answer, so it ends here (cl-1.send.qa)
+            if (was && has.sent.some(m => !new_.sent.some(x => x.id === m.id)) || new_.sent.some(m => m.state !== 'server' && has.sent.find(x => x.id === m.id)?.state === 'server')) save({})          // a tab from before a release wrote an older state over it: what arrived is kept again. That tab does not answer, so it ends here (cl-1.send.qa)
         } catch { /* of another key */ }
     })
     if (moved || ends) save({})          // joined from the old name, or opened with a key that ends: kept at once under the new name with one that stays, also when nobody writes (cl-1.send.qa)
@@ -177,9 +185,9 @@ async function memory(account) {
     const kept = async id => { try { return (await opened(get(KEPT))).sent.find(m => m.id === id) } catch { return null } }
     /** For each vault of answers that this browser reads: { read, the key; last, the number of the last answer from there; sign, who signs them }. Closed as the history is, and in a place of its own, because a tab from before
      *  this release writes its whole list back and knows nothing of these. */
-    const ways = async () => { try { return await opened(get(WAYS)) ?? {} } catch { return {} } }
-    const setWay = (id, change) => last = last.then(async () => { try { const w = await ways(); w[id] = { ...w[id], ...change }; account.storage.setItem(WAYS, send.secret.toText(await send.secret.seal({ text: JSON.stringify(w), endsAt: null, opens: 'person', to: publicKey }))) } catch (e) { console.warn('not kept', e.code ?? e.name) } })
-    return { has, save, lost, kept, ways, setWay }
+    const ways = async () => { let w = {}; try { w = await opened(get(WAYS)) ?? {} } catch { /* none yet */ } for (const id of Object.keys(left)) w[id] = { ...w[id], ...left[id] }; return w }
+    const setWay = (id, change) => last = last.then(async () => { try { const w = await ways(); w[id] = { ...w[id], ...change }; account.storage.setItem(WAYS, send.secret.toText(await send.secret.seal({ text: JSON.stringify(w), endsAt: null, opens: 'person', to: publicKey }))); for (const x of Object.keys(left)) delete left[x]; say(); return true } catch (e) { if (notKept(e)) { left[id] = { ...left[id], ...change }; say() } return false } })
+    return { has, save, lost, kept, ways, setWay, full }
 }
 /** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
@@ -253,8 +261,8 @@ async function write(account) {
     const device = await E.signerOf(me.publicKey), deviceWhole = await wholeOf(me.publicKey), mem = await memory(account), store = await pictureStore(account).catch(() => null)          // with no store everything works as before, but a picture is only small
     const team = my.agents ? AGENTS : []
     /** The way of each vault (memory). What a tab from before has, `read` and `last`, is that of the first vault. A picture that brought the key is emptied of it once it stands here, encrypted (security). */
-    await firstWay(mem); await mem.setWay(my.answers, { sign: setup.to.sign, ...setup.read ? { read: setup.read } : {} }); let ways = await mem.ways(); const reads = () => ways[my.answers]?.read
-    if (setup.read && reads() === setup.read) { delete setup.read; account.storage.setItem(U.KEY, U.kept(setup)) }
+    await firstWay(mem); const stands = await mem.setWay(my.answers, { sign: setup.to.sign, ...setup.read ? { read: setup.read } : {} }); let ways = await mem.ways(); const reads = () => ways[my.answers]?.read
+    if (stands && setup.read && reads() === setup.read) { delete setup.read; account.storage.setItem(U.KEY, U.kept(setup)) }
     addEventListener('storage', async e => { if (e.key?.endsWith(WAYS)) { ways = await mem.ways(); drawWay() } })          // another tab got a key
     const text = h('textarea', { id: 'fb-text', rows: '3', maxlength: String(E.LIMITS.text - 2500), placeholder: 'Write, or paste a picture', 'aria-label': 'Your message' }), says = h('p', { class: 'progress', role: 'status', id: 'fb-says' })
     const log = h('div', { id: 'fb-log', class: 'fb-log', role: 'log', 'aria-label': `What you wrote to ${who}`, tabindex: '0' }), whole = new Map(), shown = new Map()          // whole: the pictures of what is not sent yet, in this page only; shown: which details are open
@@ -368,7 +376,7 @@ async function write(account) {
         const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
         const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
         done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
-        await bring(payload, step, done); account.storage.setItem(FIRST, setup.to.fingerprint); m.sent++; if (image) m.went = (m.went ?? 0) + 1; await mem.save({})          // kept after each part, so that a tab that closes on the way does not make the next one begin again
+        await bring(payload, step, done); try { account.storage.setItem(FIRST, setup.to.fingerprint) } catch { /* no room for it: the key goes along once more, and the message has arrived all the same */ } m.sent++; if (image) m.went = (m.went ?? 0) + 1; await mem.save({})          // kept after each part, so that a tab that closes on the way does not make the next one begin again
     }
     /** The one way into the lane, for both kinds. */
     async function bring(payload, step, done) {
@@ -507,7 +515,7 @@ async function write(account) {
         const signKey = r === my ? setup.to.signKey : await crypto.subtle.importKey('spki', Uint8Array.from(atob(sign.replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0)), { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify']); if (await wholeOf(signKey) !== r.signs) return
         const v = await send.vault.openReadOnly(send.vault.client({ endpoint: setup.endpoint }), read), files = (await send.vault.listFolder(v, A.FOLDER)).map(f => /^(\d{8})\.txt$/.exec(f.name)).filter(Boolean).map(f => [Number(f[1]), f[0]]).filter(([n]) => n > 0).sort((a, b) => a[0] - b[0])
         if (last && (files.at(-1)?.[0] ?? 0) < last) throw new Error('The server gave an older list of answers than before. What you have stays.')
-        const keys = files.at(-1)?.[0] > last ? await answerKeys(account) : null, known = new Set(mem.has.sent.map(m => m.id)), got = async (n, more) => { await mem.save({ ...r.answers === FIRST_WAY ? { last: n } : {}, ...more }); await mem.setWay(r.answers, { last: n }) }
+        const keys = files.at(-1)?.[0] > last ? await answerKeys(account) : null, known = new Set(mem.has.sent.map(m => m.id)), got = async (n, more) => { if (await mem.save({ ...r.answers === FIRST_WAY ? { last: n } : {}, ...more })) await mem.setWay(r.answers, { last: n }) }          // its number counts only once the answer is kept: in a full browser it is asked for again (#848)
         for (const [n, name] of files.filter(([n]) => n > last).slice(-100)) {
             let a; try { a = await A.open({ send, payload: await send.vault.readText(v, A.FOLDER, name), keys, signKey, device }); if (a.n !== n) throw new Error('its number') } catch { all.wrong++; continue }
             const re = a.re.filter(id => known.has(id)), more = r === my ? { looked: { at: a.at, next: a.next } } : {}
@@ -555,7 +563,7 @@ async function write(account) {
             h('p', {}, 'It goes, encrypted, to ', goesTo, '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '. ', copyDevice), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.'),
             h('p', {}, h('a', { href: 'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/', target: '_blank', rel: 'noopener noreferrer', id: 'fb-asked' }, 'What was asked for this panel, and where it stands'))))
     addEventListener('storage', e => { if (e.key === R.KEY) atStep() }); addEventListener('pageshow', () => atStep())
-    memoryChanged = () => { draw(); drawWay() }; about(); drawFor(); atStep(); drawPictures(); drawWay(); draw()
+    memoryChanged = () => { draw(); drawWay() }; about(); drawFor(); atStep(); drawPictures(); drawWay(); draw(); if (mem.full()) import('./full.mjs').then(m => m.tell()).catch(() => {})          // the box was filled anew
     if (!drawer && NONCE.test(params.get('for') ?? '')) { const nonce = params.get('for'), line = new BroadcastChannel(CHANNEL); line.onmessage = e => { if (e.data?.answer !== nonce) return; line.close(); const a = e.data.about && asked(e.data.about); if (a && !a.agent) forThem(a) }; line.postMessage({ ask: nonce }); setTimeout(() => line.close(), 20_000); history.replaceState(null, '', `/feedback/?on=${encodeURIComponent(on)}`) }          // opened by notHere() of another persona: for whom, once
     check(true); setInterval(check, EVERY); addEventListener('visibilitychange', () => { if (!document.hidden) check() })
 }

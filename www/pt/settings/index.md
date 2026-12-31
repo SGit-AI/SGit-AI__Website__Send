@@ -40,3 +40,5 @@ Carregar a API de outra cópia (só neste navegador)
 Para programadores. Aceita uma versão no nosso próprio endereço, por exemplo `https://api.send.sgit.ai/v0.1.3`, e mais nada. Uma cópia deste site na tua própria máquina também aceita uma cópia da API que lá esteja, por exemplo `http://localhost:8788/v0.1.3`. Enquanto estiver ligada, todas as páginas o dizem. Não muda nada para outras pessoas.
 
 Guardar o servidor e confirmar
+
+[O que o Send guarda, e onde](/pt/kept/)
