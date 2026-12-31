@@ -38,12 +38,12 @@ export const DID = { nothing: w('Nothing was made on this page yet'), unsent: w(
 
 const NONE = w('nothing')
 export const TOOLS = [
-    { name: 'docs.search', kind: 'read', input: { words: 'text' }, leaves: NONE, says: w('Looked in the pages of Send') },
-    { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: w('Read what our page says') },
-    { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: w('Looked at this page') },
-    { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: w('Showed where it is') },
-    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page') },
-    { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down') },
+    { name: 'docs.search', kind: 'read', input: { words: 'text' }, leaves: NONE, says: w('Looked in the pages of Send'), does: w('Look in the pages of Send'), eg: 'photo' },
+    { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: w('Read what our page says'), does: w('Read a ready answer'), eg: 'price' },
+    { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: w('Looked at this page'), does: w('Look at this page') },
+    { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: w('Showed where it is'), does: w('Show where something is'), eg: '' },
+    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page'), does: w('Open another page'), eg: '/sent/' },
+    { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down'), does: w('See what the Timeline wrote down') },
 ]
 export const MODEL = [
     TOOLS.find(t => t.name === 'docs.search'), { name: 'docs.page', kind: 'read', input: { page: Object.keys(PAGES), about: 'text' }, leaves: w('the text of this page of ours'), says: w('Read one of our pages') }, TOOLS.find(t => t.name === 'page.look'),

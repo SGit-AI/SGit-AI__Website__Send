@@ -62,7 +62,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
         else if (m.size === 'half') { heights('half'); sized() }
         else if (names.includes(m.tool) && typeof m.on === 'boolean') { keep(local, OFF, names.filter(n => n === m.tool ? !m.on : off().includes(n))); say({ off: off() }) }
         else if (m.close) close()
-        else if (m.model && !asks) { asks = openModel({ pane, page, lang, theme, title: W.ask, run: call => run(call, page, lang), close, back: () => { asks = null; if (frame) frame.hidden = on !== 1; heights('half'); sized() } }); if (asks) frame.hidden = true }
+        else if (m.model && !asks) { asks = openModel({ pane, page, lang, theme, title: W.ask, run: call => run(call, page, lang), close, back: late => { asks = null; if (frame) frame.hidden = on !== 1; heights('half'); sized(); if (late) say({ nomodel: 1 }) } }); if (asks) frame.hidden = true }
     }
     const open = () => {
         if (frame) return

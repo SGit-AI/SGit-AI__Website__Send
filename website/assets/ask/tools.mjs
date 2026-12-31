@@ -47,13 +47,14 @@ export const PLACES = {
 export const DID = { nothing: w('Nothing was made on this page yet'), unsent: w('Something here is not sent yet') }
 
 const NONE = w('nothing')
+/** does: what the tool is, in the list where one tries it; says: the step, when it was done. eg: an example for what it needs; page.show takes the first place of the page. */
 export const TOOLS = [
-    { name: 'docs.search', kind: 'read', input: { words: 'text' }, leaves: NONE, says: w('Looked in the pages of Send') },
-    { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: w('Read what our page says') },
-    { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: w('Looked at this page') },
-    { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: w('Showed where it is') },
-    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page') },
-    { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down') },
+    { name: 'docs.search', kind: 'read', input: { words: 'text' }, leaves: NONE, says: w('Looked in the pages of Send'), does: w('Look in the pages of Send'), eg: 'photo' },
+    { name: 'docs.read', kind: 'read', input: { answer: ANSWERS.map(a => a.id) }, leaves: NONE, says: w('Read what our page says'), does: w('Read a ready answer'), eg: 'price' },
+    { name: 'page.look', kind: 'read', input: {}, leaves: NONE, says: w('Looked at this page'), does: w('Look at this page') },
+    { name: 'page.show', kind: 'undo', input: { place: 'place' }, pages: Object.keys(PLACES), leaves: NONE, says: w('Showed where it is'), does: w('Show where something is'), eg: '' },
+    { name: 'page.go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page'), does: w('Open another page'), eg: '/sent/' },
+    { name: 'debug.read', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down'), does: w('See what the Timeline wrote down') },
 ]
 /** What a model may ask for, and no more: these three read. It asks for them at ask.send.sgit.ai, and model.mjs answers. */
 export const MODEL = [

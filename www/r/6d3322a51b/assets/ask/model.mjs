@@ -11,7 +11,7 @@ const found = (text, lang) => { const all = find(text, lang).map(h => h.answer ?
 export function openModel({ pane, page, lang, theme, title, run, back, close }) {
     if (!mayAsk(page)) return null
     const frame = Object.assign(document.createElement('iframe'), { title, className: 'fb-waits ask-frame ask-model', referrerPolicy: 'no-referrer' }); frame.setAttribute('sandbox', SANDBOX)
-    let port, here = false; const say = m => port?.postMessage(m), end = () => { clearTimeout(slow); port?.close(); port = null; frame.remove() }, slow = setTimeout(() => { if (!here) { end(); back() } }, 10000)
+    let port, here = false; const say = m => port?.postMessage(m), end = () => { clearTimeout(slow); port?.close(); port = null; frame.remove() }, slow = setTimeout(() => { if (!here) { end(); back(true) } }, 10000)
     async function told({ data: m }) {
         if (m === 'ask-here') { here = true; frame.classList.remove('fb-waits'); return say({ hello: 1, page, lang, theme: theme(), tools: MODEL.map(t => ({ name: t.name, about: t.says[lang], input: Object.fromEntries(Object.entries(t.input).map(([k, v]) => [k, Array.isArray(v) ? v : 'text'])), ...t.name === 'docs.page' && { names: Object.fromEntries(Object.keys(PAGES).map(p => [p, PAGES[p][lang]])) } })) }) }
         if (!here || !m || typeof m !== 'object') return

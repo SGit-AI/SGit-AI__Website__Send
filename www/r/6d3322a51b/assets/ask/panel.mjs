@@ -9,8 +9,9 @@ const WORDS = {
     from: w('From our page {}, word for word.'), none: w('No page of ours says this in these words. Try other words, or press a question.'), fits: w('These may fit:'), other: w('Not that? These may fit:'),
     show: w('Show {}'), here: w('You are here now:'), shown: w('Marked on the page: {}'), working: w('Looking. Stop is there.'),
     ready: w('The answer is there. Choose Read answer.'), read: w('Read answer'), answer: w('The answer'), undo: w('Undo'),
-    close: w('Close Ask Send'), more: w('What it may do'), tools: w('Switch off what you do not want. It then cannot run, also when somebody types it.'), leaves: w('Leaves your browser: nothing.'),
+    close: w('Close Ask Send'), more: w('What it may do'), tools: w('Try one here, or type it in the box. Switch off what you do not want: it then cannot run, also when somebody types it.'), leaves: w('Leaves your browser: nothing.'),
     asked: w('Asked for'), came: w('Came back'), nothing: w('nothing more'), stopped: w('Stopped. The steps with a tick are done, and nothing after them.'),
+    try_: w('Try'), nomodel: w('Ask Send with a model does not answer at the moment. Here are the ready answers again.'),
     late: w('The page did not answer.'), anyway: w('Something on this page is not sent yet. If you go, it may be lost.'), leave: w('Go all the same'), stay: w('Stay here'),
     unrecorded: w('The Timeline is not switched on, so nothing is written down.'), recorded: w('{} requests, {} failed, {} errors. The longest took {} s.'), no: { unknown: w('There is no such tool.'), off: w('This is switched off.'), page: w('This does not work on this page.'), input: w('It needs something else. For example: /docs.search photo'), press: w('Another page opens only when you press.'), hidden: w('That part does not show just now.') },
 }
@@ -67,6 +68,8 @@ async function tool(call, q) {
 const send = box => { const q = box.value.trim(); if (!q) return box.focus(); box.value = ''; if (q === '/model') return mayAsk(page) ? port.postMessage({ model: 1 }) : log.append(el('p', { className: 'low', textContent: T.no.page })); const call = typed(q); call ? tool(call, q) : search(q) }
 const stop = () => { run++; busy = false; log.append(el('p', { className: 'low', textContent: T.stopped })); draw(); say(T.stopped) }
 
+const trial = t => { const b = button('pick try', T.try_, () => { if (busy) return; if (!('eg' in t)) return tool({ name: t.name, input: {} }, `/${t.name}`); const box = foot.querySelector('.ask input'), start = `/${t.name} `; box.value = start + (t.eg || Object.keys(PLACES[page])[0]); box.focus(); box.setSelectionRange(start.length, box.value.length) }); b.disabled = off.includes(t.name); b.setAttribute('aria-label', `${T.try_}: ${t.does[lang]}`); return b }
+
 function draw() {
     const small = size === 'line' && line; log.hidden = foot.hidden = !!small; short.hidden = !small
     if (small) short.replaceChildren(el('p', { textContent: line }), ...undo ? [button('pick', T.undo, back)] : [], button('go', T.answer, () => port.postMessage({ size: 'half' })))
@@ -76,7 +79,7 @@ function draw() {
         foot.append(el('div', { className: 'ask' }, box, act, Object.assign(button('go read', T.read), { hidden: true })), el('details', { className: 'what' }, el('summary', { textContent: T.more }), el('p', { className: 'low', textContent: `${T.tools} ${T.leaves}` }), el('div', { className: 'switches' })))
     }
     foot.querySelector('.act').textContent = busy ? T.stop : T.search
-    const at = document.activeElement?.dataset?.tool; foot.querySelector('.switches').replaceChildren(...listed(page).map(t => { const i = el('input', { type: 'checkbox', checked: !off.includes(t.name), onchange: () => port.postMessage({ tool: t.name, on: i.checked }) }); i.dataset.tool = t.name; return el('label', { className: 'tick' }, i, el('span', {}, t.says[lang], ' ', el('code', { className: 'low', textContent: '/' + t.name }))) })); if (at) foot.querySelector(`[data-tool="${at}"]`)?.focus()
+    const at = document.activeElement?.dataset?.tool; foot.querySelector('.switches').replaceChildren(...listed(page).map(t => { const i = el('input', { type: 'checkbox', checked: !off.includes(t.name), onchange: () => port.postMessage({ tool: t.name, on: i.checked }) }); i.dataset.tool = t.name; return el('div', { className: 'tool' }, el('label', { className: 'tick' }, i, el('span', {}, t.does[lang], ' ', el('code', { className: 'low', textContent: '/' + t.name }))), trial(t)) })); if (at) foot.querySelector(`[data-tool="${at}"]`)?.focus()
 }
 const back = () => { undo = false; port.postMessage({ undo: 1 }) }
 function first() { log.append(el('div', { className: 'box first choices' }, el('h1', { textContent: T.title }), el('p', { className: 'low', textContent: T.lead }), ...offered(page).map(question))) }
@@ -84,6 +87,7 @@ function first() { log.append(el('div', { className: 'box first choices' }, el('
 function hear({ data: m }) {
     if (m.id) return waiting.get(m.id)?.(m)
     if (m.hello && !log.isConnected) { page = m.page; lang = m.lang === 'pt' ? 'pt' : 'en'; T = speak(lang); off = m.off; document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en-GB'; document.body.append(log, foot, short, live); log.setAttribute('aria-label', T.title); const a = ANSWERS.find(a => a.id === m.last); if (a) { log.append(el('p', { className: 'low', textContent: `${T.here} ${PAGES[page][lang]}` })); answer(a) } else first(); draw() }
+    if (m.nomodel) { log.append(el('p', { className: 'low', textContent: T.nomodel })); log.lastChild.scrollIntoView(); say(T.nomodel) }
     if (m.theme) document.documentElement.dataset.theme = m.theme; if (m.off) off = m.off; if (m.size) { size = m.size; if (size !== 'line') line = '' }
     if (log.isConnected) draw()
 }
