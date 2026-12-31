@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/skills/> · send.sgit.ai v0.2.72*
+*<https://send.sgit.ai/pt/skills/> · send.sgit.ai v0.2.73*
 
 # Skills, send.sgit.ai
 

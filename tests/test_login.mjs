@@ -145,8 +145,8 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture 
 
 /** Security's words beside the warning on Keys, for a key in a persona (cl-1.security.semgrep, Issues__Send #291, way (b) of #988 problem 2). */
 const KEEP = ['To keep this key when the browser is cleared, save this persona as a file:', 'Take it with you →', '. That file holds your private keys and is not encrypted, so keep it like a password, and never send it to anyone.']
-for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: beside the warning on Keys, a key in a persona has a link to "Take it with you" that saves nothing by itself and opens the user area there; a key outside one keeps its own words (#291)`, async () => {
-    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, words = lang ? KEEP.map(w => pt(w)) : KEEP, saved = []
+for (const lang of ['', '/pt']) for (const [width, height] of [[390, 844], [1366, 768]]) test(`${lang || 'English'}, ${width} px: beside the warning on Keys, a key in a persona has a link to "Take it with you" that saves nothing by itself and opens the user area there; a key outside one keeps its own words (#291)`, async () => {
+    const v = await visitor({ viewport: { width, height } }), { page } = v, words = lang ? KEEP.map(w => pt(w)) : KEEP, saved = []          // a laptop too: there the button was below the fold (#1031)
     page.on('download', d => saved.push(d.suggestedFilename()))
     await M.keyFromBackup(page, undefined, `${lang}/keys/`); await page.waitForSelector('#public-picture', { timeout: WAIT })
     assert.equal(await page.locator('#keep-as-file').count(), 0, 'a key outside a persona: no link to a persona file')
@@ -158,8 +158,18 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: beside the w
     await page.click('#to-take'); await page.waitForSelector('#take-file', { timeout: WAIT }); await page.waitForFunction(() => document.activeElement?.id === 'h-where', null, { timeout: WAIT })
     assert.equal(new URL(page.url()).pathname, `${lang}/login/`); assert.ok(await page.locator('#take-file').isVisible())
     assert.ok(await page.evaluate(() => { const r = document.querySelector('#take-file').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), '"Take it with you" is in sight')
+    assert.ok(await page.evaluate(() => document.querySelector('#h-where').getBoundingClientRect().top >= parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) - 2), 'its heading below the top bar')
     assert.deepEqual(saved, [], 'the link saves nothing by itself'); assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note is taken')
     await page.reload(); await page.waitForSelector('#take-file', { timeout: WAIT }); await page.waitForTimeout(300); assert.notEqual(await page.evaluate(() => document.activeElement?.id), 'h-where', 'once only: loaded again, the area starts at its top')
+    clean(v); await v.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 1366 x 768: a first key made on Keys, then the link to "Take it with you": the button is in sight, under the top bar (#1031)`, async () => {
+    const v = await visitor({ viewport: { width: 1366, height: 768 } }), { page } = v          // the way of the visitor of #1031: nothing before, the key made on Keys, which starts the persona
+    await go(page, `${lang}/keys/`); await page.click('#make-key', { timeout: WAIT }); await page.click('#to-take', { timeout: WAIT }); await page.waitForSelector('#take-file', { timeout: WAIT })
+    await page.waitForFunction(() => document.activeElement?.id === 'h-where', null, { timeout: WAIT }); await page.waitForTimeout(500)
+    const at = await page.evaluate(() => ({ head: document.querySelector('#h-where').getBoundingClientRect().top, pad: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop), take: document.querySelector('#take-file').getBoundingClientRect(), high: innerHeight }))
+    assert.ok(at.take.top >= 0 && at.take.bottom <= at.high, `"Take it with you" is in sight: ${JSON.stringify(at)}`); assert.ok(at.head >= at.pad - 2, 'its heading below the top bar')
     clean(v); await v.context.close()
 })
 

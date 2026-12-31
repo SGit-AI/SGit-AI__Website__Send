@@ -30,7 +30,7 @@ function works(g) {
 }
 const actions = (f) => {
   if (f.actions) return f.actions.map(({ href, label }) => `<a class="link" href="${esc(local(href))}">${esc(label)}</a>`).join('<br>');
-  return f.see ? `<a class="link" href="${local(f.see)}">See it<span class="vh">: ${esc(f.title)}</span></a>` : '';
+  return f.see ? `<a class="link" href="${esc(local(f.see))}">See it<span class="vh">: ${esc(f.title)}</span></a>` : '';
 };
 const item = (f) => `<li data-feature="${f.entry}" data-state="${f.status}"><b>${esc(f.title)}</b><p>${esc(f.text)}</p>${actions(f)}</li>`;
 const href = (g) => g.button.to === 'talk' ? (contact.talk ? `mailto:${contact.talk}?subject=${encodeURIComponent('Send: ' + g.name)}` : '#talk') : local(g.button.to);

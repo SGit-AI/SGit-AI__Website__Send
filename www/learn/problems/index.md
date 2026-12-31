@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.72 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -169,7 +169,7 @@ Without the key nobody can open the file. We do not have it.
 
 ### It is for me, and this browser does not have my key {#other-key}
 
-**You see:** "This file is encrypted for one person, and their key is not in this browser." For a secret it says "This secret".
+**You see:** "This file is encrypted for one person, and their key is not in this browser." For a message it says "This message".
 
 **Why:** the sender encrypted it for one key. A key lives in the browser where it was made. This is another browser, another device, or a browser that was cleared.
 

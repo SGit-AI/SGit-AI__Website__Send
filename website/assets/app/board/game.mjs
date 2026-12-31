@@ -128,7 +128,7 @@ const PLAY = [
     const chosen = new Set(); put([]); IDS.forEach((id) => { keyOf(id); mark(id, 'not chosen'); }); mark('owen', '');
     const ask = () => { const box = show(PRIVATE, 'Your draft, on your own screen. Nobody else has seen it.', false); $('b-screen').replaceChildren(box, el('p', { className: 'b-row' }, el('button', { type: 'button', className: 'b-go', id: 'b-wall', onclick: wall }, chosen.size ? `Encrypt it and put it on the screen, for: ${[...chosen].map((id) => PEOPLE[id].name).join(', ')}` : 'Choose who has to know'))); $('b-wall').disabled = !chosen.size; };
     press = (id) => { if (id === 'owen') return say('Owen has no key, so it cannot be for him.'); if (chosen.has(id)) chosen.delete(id); else chosen.add(id); seats[id].b.setAttribute('aria-pressed', String(chosen.has(id))); mark(id, chosen.has(id) ? 'chosen' : 'not chosen', chosen.has(id) ? 'ok' : ''); ask(); };
-    drop = async () => {}; ask(); say('Press the people who have to know now.');
+    drop = async () => {}; ask(); say('Press the people who have to know now. Press again to remove a choice.');
     async function wall() {
       const wrong = [...chosen].filter((id) => !PRIVATE_FOR.includes(id)), missing = PRIVATE_FOR.filter((id) => !chosen.has(id));
       if (wrong.length) return slip(`Not ${PEOPLE[wrong[0]].name}: ${PRIVATE_WHY[wrong[0]]}`);

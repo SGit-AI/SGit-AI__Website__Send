@@ -270,7 +270,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         assert.match(wanted, /^(\d{5} ){7}\d{5}$/); assert.equal(await number(ana, benName), wanted); assert.equal(await number(ben, 'Ana Made-Up'), wanted)
         await ana.page.click(`button[aria-label="Send to ${benName}"]`); await ana.page.waitForFunction(w => document.querySelector('#their-key-says .compare')?.textContent === w, wanted, { timeout: WAIT })
         await home(ana.page); await give(ana.page, 'my-answer.png', answer); await ana.page.click('#swap-keep', { timeout: WAIT })
-        await ana.page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); assert.equal(await ana.page.innerText('#to-notice'), `For ${benName} (not compared). Type a secret or choose a file. Only they can open it.`)
+        await ana.page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); assert.equal(await ana.page.innerText('#to-notice'), `For ${benName} (not compared). Write a message or choose a file. Only they can open it.`)
         await ana.page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) }); await ana.page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // the line goes with the person
     })
     test('the backup is offered with the card already, and stays when the name changes; a name that is too long says so; a key card given to another page is named', async () => {
@@ -420,10 +420,10 @@ describe('Alex on a computer, Bea on a phone: the answer dropped where step 1 sa
     })
     test('"Keep Bea and write to them": the writer says "Write to Bea", Bea is the one person chosen, and the secret opens only for Bea', async () => {
         const { page } = alex; await home(page); await give(page, 'my-answer.png', answer); await page.click('#swap-keep', { timeout: WAIT })          // given to the box, so that this step stands alone
-        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea: a secret or a file', null, { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea', null, { timeout: WAIT })
         assert.ok(await page.isChecked('input[name=who][value=person]'), 'one person, with their key'); assert.equal(await page.inputValue('#contact'), await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).find(c => c.name === 'Bea')?.fingerprint), 'and that person is Bea')
         assert.ok(await page.isVisible('#to-notice')); assert.match(await page.innerText('#to-notice'), /^For Bea \(not compared\)\./)
-        await page.fill('#start-text', BEA_SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT }); assert.equal(await page.innerText('#stage-title'), 'Write to Bea: a secret or a file', 'while she stays chosen')
+        await page.fill('#start-text', BEA_SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT }); assert.equal(await page.innerText('#stage-title'), 'Write to Bea', 'while she stays chosen')
         await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT }); secret = await saved(page, '#live-save')
         await home(bea.page); await give(bea.page, 'send-secret.png', secret); await bea.page.waitForSelector('#secret-text', { timeout: WAIT }); assert.equal(await bea.page.innerText('#secret-text'), BEA_SECRET)
         const carl = await visitor(); await home(carl.page); await give(carl.page, 'send-secret.png', secret); await carl.page.waitForFunction(() => /encrypted for one person, and their key is not in this browser/.test(document.querySelector('main').innerText), null, { timeout: WAIT }); await carl.context.close()
@@ -431,11 +431,11 @@ describe('Alex on a computer, Bea on a phone: the answer dropped where step 1 sa
     test('the answer read on /open/: "Keep Bea and write to them" goes to the writer, which says "Write to Bea"', async () => {
         const { page } = alex; await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: 'my-answer.png', mimeType: 'image/png', buffer: answer })
         await page.click('#swap-keep', { timeout: WAIT }); await page.waitForURL('**/send/', { timeout: WAIT })
-        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea: a secret or a file', null, { timeout: WAIT })
-        assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(await page.isVisible('#to-notice'), 'the line is in sight, and not only on the page'); assert.match(await page.innerText('#to-notice'), /^For Bea \(not compared\)\. Type a secret or choose a file\. Only they can open it\./)
+        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent === 'Write to Bea', null, { timeout: WAIT })
+        assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(await page.isVisible('#to-notice'), 'the line is in sight, and not only on the page'); assert.match(await page.innerText('#to-notice'), /^For Bea \(not compared\)\. Write a message or choose a file\. Only they can open it\./)
         await page.evaluate(() => { const c = document.querySelector('#contact'); c.dataset.bea = c.value; c.value = ''; c.dispatchEvent(new Event('change', { bubbles: true })) }); await page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // nobody, or somebody else: never the name of Bea over the box
         await page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) })
-        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent !== 'Write to Bea: a secret or a file', null, { timeout: WAIT }); await page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // another way: the title and the line go with her
+        await page.waitForFunction(() => document.querySelector('#stage-title')?.textContent !== 'Write to Bea', null, { timeout: WAIT }); await page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // another way: the title and the line go with her
         assert.deepEqual(alex.faults, []); assert.deepEqual(bea.faults, [])
     })
 })

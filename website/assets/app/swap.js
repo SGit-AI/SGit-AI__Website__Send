@@ -334,7 +334,7 @@ export async function answerOld({ send, text, place }) {
 /** The box chooses them, and a line above it says for whom it is, until another person or another way is chosen. */
 async function writeTo(sendTo, c) {
     await sendTo(c.publicText); const line = document.querySelector('#to-notice'), form = document.querySelector('#send-form'); if (!line || !form) return
-    line.replaceChildren(h('strong', {}, c.compared ? `For ${c.name}.` : `For ${c.name} (not compared).`), ' Type a secret or choose a file. Only they can open it.'); line.classList.remove('hidden')          // only if the key is theirs: the two words say so until they compared (security, #844, #867)
+    line.replaceChildren(h('strong', {}, c.compared ? `For ${c.name}.` : `For ${c.name} (not compared).`), ' Write a message or choose a file. Only they can open it.'); line.classList.remove('hidden')          // only if the key is theirs: the two words say so until they compared (security, #844, #867)
     const still = () => { if (form.querySelector('#contact').value === c.fingerprint && form.querySelector('input[name=who][value=person]').checked) return; line.classList.add('hidden'); form.removeEventListener('change', soon) }, soon = () => setTimeout(still, 50)
     form.addEventListener('change', soon)
 }

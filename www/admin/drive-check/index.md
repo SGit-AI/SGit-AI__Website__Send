@@ -2,7 +2,7 @@
 
 > A check for Issues__Send 605: sign in with Google and see the files that Send made in your Drive, also those made on another device.
 
-*Source: <https://send.sgit.ai/admin/drive-check/> · send.sgit.ai v0.2.72 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/drive-check/> · send.sgit.ai v0.2.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

@@ -2,7 +2,7 @@
 
 > What waits for a yes or a no from Dinis, with what to look at.
 
-*Source: <https://send.sgit.ai/admin/decisions/> · send.sgit.ai v0.2.72 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/decisions/> · send.sgit.ai v0.2.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

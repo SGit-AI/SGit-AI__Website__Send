@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.72*
+*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.73*
 
 # Informar uma administração sobre segurança, num jogo com encriptação a sério, send.sgit.ai
 
@@ -8,7 +8,7 @@
 
 # Informar uma administração, e mais ninguém
 
-És a nova pessoa à frente da segurança. Quatro pessoas têm de decidir, e cada uma quer ouvi-lo de outra maneira. Joga em cinco níveis curtos.
+És a nova pessoa à frente da segurança. Quatro pessoas têm de decidir, e cada uma quer ouvi-lo de outra maneira. Podes começar em qualquer dos cinco níveis. Se mudares de língua, o jogo recomeça.
 
 Grátis. Sem conta. As pessoas são inventadas, e a encriptação é a sério.
 
@@ -43,7 +43,7 @@ Toda a gente na sala a consegue ver. Só as duas pessoas para cujas chaves foi f
 Posso fazer isto com a minha administração?
 As peças já existem: trocam cartões, e depois envias cartas, ou um segredo para uma só pessoa. Cada imagem abre para uma só pessoa, por isso quatro pessoas recebem quatro imagens. O Send é uma beta, por isso começa por uma coisa pequena.
 A encriptação é a sério?
-Sim. O teu navegador faz seis chaves RSA de 4096 bits quando carregas em Começar. No terceiro nível, a pessoa errada tenta abrir uma imagem com a chave dela, e a imagem não abre.
+Sim. O teu navegador faz seis chaves RSA de 4096 bits quando começas a jogar, pelo botão inicial ou por um nível à tua escolha. No terceiro nível, a pessoa errada tenta abrir uma imagem com a chave dela, e a imagem não abre.
 Porque há dois cartões que dizem Tom?
 Qualquer pessoa pode escrever um nome num cartão. Só um número que comparas com a pessoa verdadeira, numa chamada, mostra de quem é o cartão.
 Posso jogar num telemóvel, ou com o teclado?

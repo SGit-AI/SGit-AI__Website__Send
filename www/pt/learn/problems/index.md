@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.72*
+*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.73*
 
 # Quando alguma coisa corre mal, send.sgit.ai
 
@@ -169,7 +169,7 @@ Sem a chave ninguém consegue abrir o ficheiro. Nós não a temos.
 
 ### É para mim, e este navegador não tem a minha chave
 
-**Vês:** "Este ficheiro está encriptado para uma só pessoa, e a chave dela não está neste navegador." Quando é um segredo, diz "Este segredo".
+**Vês:** "Este ficheiro está encriptado para uma só pessoa, e a chave dela não está neste navegador." Quando é uma mensagem, diz "Esta mensagem".
 
 **Porquê:** quem te enviou encriptou-o para uma só chave. Uma chave vive no navegador onde foi feita. Este é outro navegador, outro aparelho, ou um navegador que foi limpo.
 
