@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/drive/> · send.sgit.ai v0.2.76*
+*<https://send.sgit.ai/pt/drive/> · send.sgit.ai v0.2.77*
 
 # O que está no teu Google Drive, send.sgit.ai
 

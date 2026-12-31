@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.76*
+*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.77*
 
 # Enviar muitas fotografias numa galeria que só essa pessoa pode abrir, send.sgit.ai
 

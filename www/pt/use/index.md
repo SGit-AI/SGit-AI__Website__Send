@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/> · send.sgit.ai v0.2.76*
+*<https://send.sgit.ai/pt/use/> · send.sgit.ai v0.2.77*
 
 # Exemplos de código, envia a partir da tua página, de um script ou do teu portátil, send.sgit.ai
 

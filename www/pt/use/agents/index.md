@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/agents/> · send.sgit.ai v0.2.76*
+*<https://send.sgit.ai/pt/use/agents/> · send.sgit.ai v0.2.77*
 
 # Para agentes, send.sgit.ai
 

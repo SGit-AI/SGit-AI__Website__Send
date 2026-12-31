@@ -1,0 +1,13 @@
+{
+ "version": "v0.2.77",
+ "files": {
+  "bar.en.inc": "9166f400f5e2b48bf3f325dab41d696292c35685dcf912050917e34e737e7b37",
+  "bar.pt.inc": "c9e42cbf75b45edc0c48662aef17cf3f4077f942c2d8da8e16a285669b61d6e7",
+  "foot.en.inc": "1eca21509ffbcd6ead66f1254e18e99e01bf851e2d8cbd6f824313818a44a23f",
+  "foot.pt.inc": "f3d13dd738a27e49a8dce8364bfe0cd9b44d4361a31bc0ebd84130f4952f4f64",
+  "frame-put.mjs": "7068279a9607bc590bbe3d6f62aa08656364cd66048a66edb856e9b2d100159f",
+  "frame.css": "15bcb928216e42c6a33bfd1ed3b32d9bc32ee9f61dcc693712578cba5c85eb4a",
+  "menu.js": "0586556b414921a55c02e3bd87225e2c930a3f8ffd77c0d721d2f9e1db0c0eb0"
+ },
+ "hash": "629f79b8fe77f2aa1d3a77fd0f0998a1cf73657e29eb6fba2b6288bb267d3d0d"
+}

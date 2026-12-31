@@ -2,7 +2,7 @@
 
 > The files that you sent and that should still work, what ends this week, the room that Send uses in your Google Drive, and the room that is left. For you alone, we do not see these numbers.
 
-*Source: <https://send.sgit.ai/sent/used/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/sent/used/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
