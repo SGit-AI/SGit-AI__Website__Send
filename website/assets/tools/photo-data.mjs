@@ -175,6 +175,8 @@ async function all() {
     finally { if (mine === round) for (const button of zipButtons) button.disabled = false }
 }
 
+// a photo from /tools/see-inside/ (#977): encrypted in this browser by ../app/photo-in.js, the key in the note of the tab only; read once, and gone
+if (/"noun":"look-photo"/.test((() => { try { return sessionStorage.getItem('send.sgit.ai.pass-on') ?? '' } catch { return '' } })())) import('../secret/pass-on.mjs').then(p => p.takeNote(['look-photo'])).then(n => n && import('../app/photo-in.js').then(m => m.take(n.sealed))).then(got => { if (got?.file) take([got.file]) }).catch(() => {})
 $('choose').addEventListener('click', () => $('photos').click())
 $('photos').addEventListener('change', () => { take($('photos').files); $('photos').value = '' })
 for (const button of zipButtons) button.addEventListener('click', all)

@@ -17,7 +17,7 @@ import { v4, v7, shape, make as uuids } from '../website/assets/tools/ids.mjs'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { parts } from './stop.mjs'
 
-const TOOLS = ['photo-data', 'password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'cards'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand', 'cards')
+const TOOLS = ['photo-data', 'see-inside', 'password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'cards'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand', 'cards')
 const { WORDS } = await import(path.join(path.resolve(process.env.SEND_API ?? path.join(ROOT, '..', 'SGit-AI__Website__Send__API')), 'releases', JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release, 'send/send-words.js'))
 let folder
 before(async () => { await start(); folder = await mkdtemp(path.join(tmpdir(), 'send-tools-')) })
