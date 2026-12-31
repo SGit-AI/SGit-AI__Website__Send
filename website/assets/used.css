@@ -1,0 +1,11 @@
+/* used.css: /sent/used/ (#490), on top of credit.css: the lines with a number at their end */
+.used .credit-top h1 { font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.4rem); line-height: 1.08; }
+.used dl { margin: 0; }
+.used dl > div { align-items: baseline; border-bottom: 1px solid var(--sg-border); display: grid; gap: 0 12px; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0; }
+.used dt { font-weight: 400; }
+.used dt small { color: var(--sg-text-muted); display: block; }
+.used dd { font-variant-numeric: tabular-nums; font-weight: 700; margin: 0; text-align: end; }
+.used .row-actions, .used h3 + ul { margin-top: 14px; }
+.used-soon { list-style: none; padding: 0; }
+.used-soon li { margin: 0; overflow-wrap: anywhere; padding: 6px 0; }
+.used-room { accent-color: var(--sg-accent); display: block; height: 14px; margin: 12px 0 4px; width: 100%; }

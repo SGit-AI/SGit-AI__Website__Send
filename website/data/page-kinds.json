@@ -30,6 +30,7 @@
   "secret/done": {"talks": []},
   "secret/share": {"talks": [], "closed": true, "picture": true},
   "send": {"talks": ["server", "vault-files", "drive", "drive-sign-out", "drive-photo"], "why": "the box that sends: to a Send server, into a vault, or into somebody's own Google Drive, with the photo of whoever is signed in there", "picture": true, "media": true},
+  "sent/used": {"talks": ["server", "drive"], "why": "adds up what Send keeps in somebody's own Google Drive, and the room left. It asks no Send server: a candidate for less"},
   "sent": {"talks": ["server"], "why": "asks if a file that was sent is still there, and stops it", "picture": true},
   "settings": {"talks": ["server"], "why": "asks the server if the access key works"},
   "take": {"talks": ["server", "vault-files", "drive", "drive-sign-out", "drive-photo"], "why": "the box that sends, for a file that a tool of ours gave to this window", "picture": true, "media": true},

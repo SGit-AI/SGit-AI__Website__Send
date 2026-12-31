@@ -47,3 +47,5 @@ export async function listMine() {
     } while (page)
     return all.filter(f => isFileId(f.id))
 }
+/** How much room the whole Google account has, as Google says it: { limit, usage, usageInDriveTrash }, numbers as text; no limit when there is none (#490). It is asked for by /sent/used/ only. */
+export const roomLeft = async () => (await (await call(`${GOOGLE.drive}/about?` + new URLSearchParams({ fields: 'storageQuota(limit,usage,usageInDriveTrash)' }))).json()).storageQuota ?? null
