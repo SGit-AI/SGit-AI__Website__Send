@@ -28,6 +28,13 @@
           "evidence": "`assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963)"
         },
         {
+          "feature": "What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone",
+          "status": "trial",
+          "since": "v0.2.75",
+          "counted": "no: its numbers are for the person and nobody else; the page counts its visits as every page does",
+          "evidence": "`assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490)"
+        },
+        {
           "feature": "A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again",
           "status": "trial",
           "since": "v0.2.69",
