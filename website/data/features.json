@@ -28,7 +28,7 @@
           "evidence": "`assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963)"
         },
         {
-          "feature": "What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone. How many uses an access key has left it does not know yet",
+          "feature": "What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone",
           "status": "trial",
           "since": "v0.2.75",
           "counted": "no: its numbers are for the person and nobody else; the page counts its visits as every page does",

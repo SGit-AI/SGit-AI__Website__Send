@@ -49,9 +49,6 @@ async function look(press) {
     } catch (e) { if (e.why === 'again') return; if (!google.isSignedIn()) offer(); status(says, e.message, 'error') }
 }
 
-const keys = ring.list({ kind: K.ACCESS_TOKEN })
-$('used-keys').replaceChildren(...keys.length ? [h('dl', {}, keys.map(k => line(h('span', { translate: 'no' }, k.label || 'Without a name'), 'We do not know', `Uses left, for ${new URL(k.endpoint).host}`))), h('p', { class: 'muted' }, 'Only our server knows how many uses are left, and this page does not ask it yet.')]
-    : [h('p', {}, 'You have none, and you need none to send through your own Google Drive or in a picture.')])
 $('used-credit').textContent = `${money(credit().left)} left.`
 drawFiles()
 if (!google.configured()) $('used-drive').replaceChildren(h('p', {}, 'Google Drive is not switched on here.'))

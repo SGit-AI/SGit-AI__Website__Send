@@ -9,3 +9,4 @@
 .used-soon { list-style: none; padding: 0; }
 .used-soon li { margin: 0; overflow-wrap: anywhere; padding: 6px 0; }
 .used-room { accent-color: var(--sg-accent); display: block; height: 14px; margin: 12px 0 4px; width: 100%; }
+.used > .credit-soft > section { background: var(--sg-bg-secondary); border-radius: 22px; padding: clamp(20px, 2.4vw, 26px); }
