@@ -1,0 +1,21 @@
+/* feedback/drawer.css, with its comments: website/assets/feedback/drawer.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.fb-pane { background: var(--sg-bg); border-left: 1px solid var(--sg-border); bottom: 0; box-shadow: var(--sg-lift); color: var(--sg-text); display: grid; grid-template-rows: auto minmax(0, 1fr); position: fixed; right: 0; top: 0; width: var(--fb-width, 430px); z-index: 60; }
+.fb-edge { bottom: 0; cursor: ew-resize; left: -6px; position: absolute; top: 0; touch-action: none; width: 12px; }
+.fb-edge::before { background: var(--sg-control-border); border-radius: 3px; content: ""; height: 44px; left: 4px; position: absolute; top: calc(50% - 22px); width: 5px; }
+.fb-edge:is(:hover, :focus-visible)::before, .fb-moving .fb-edge::before { background: var(--sg-accent); }
+.fb-moving { cursor: ew-resize; user-select: none; }
+.fb-moving .fb-pane iframe { pointer-events: none; }
+.fb-pane[hidden] { display: none; }
+.fb-pane__bar { align-items: center; border-bottom: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 8px 6px 18px; }
+.fb-pane__bar strong { color: var(--sg-text-heading); flex: 1; }
+.fb-pane__bar a { align-items: center; display: flex; min-height: 44px; }
+@media (max-width: 899px) { .fb-pane__bar a { display: none; } }
+.fb-x { background: none; border: 0; border-radius: var(--sg-radius); color: var(--sg-text-heading); cursor: pointer; font: inherit; min-height: 44px; min-width: 44px; }
+.fb-pane iframe { border: 0; grid-area: 2 / 1; height: 100%; width: 100%; }
+.fb-pane iframe.fb-waits { visibility: hidden; }
+.fb-pane__wait { color: var(--sg-text-muted); grid-area: 2 / 1; margin: 24px 18px; }
+.fb-pane__wait:has(+ iframe:not(.fb-waits)) { visibility: hidden; }
+html.fb-open .fb-button { display: none; }
+@media (min-width: 900px) { html.fb-open body { margin-right: var(--fb-width, 430px); } }
+@media (max-width: 899px) { .fb-pane { border: 0; width: 100%; } .fb-edge { display: none; } html.fb-open { overflow: hidden; } }
+.fb-button { background: var(--sg-accent); border-radius: var(--sg-radius-pill); bottom: 16px; box-shadow: var(--sg-lift); color: var(--sg-bg); font-weight: 650; padding: 8px 16px; position: fixed; right: 16px; text-decoration: none; z-index: 40; }

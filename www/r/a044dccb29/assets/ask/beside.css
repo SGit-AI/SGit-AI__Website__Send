@@ -1,0 +1,21 @@
+/* ask/beside.css, with its comments: website/assets/ask/beside.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.ask-tabs { display: flex; flex: 1; gap: 2px; }
+.ask-tab { background: none; border: 0; border-bottom: 3px solid transparent; color: var(--sg-text); cursor: pointer; font: inherit; font-weight: 650; min-height: 44px; padding: 4px 10px; }
+.ask-tab[aria-selected=true] { border-color: var(--sg-accent); color: var(--sg-text-heading); }
+.ask-tall { display: none; }
+.fb-pane [hidden] { display: none; }
+.ask-ring { border-radius: 10px; outline: 4px solid var(--sg-amber, #F6A623); outline-offset: 4px; }
+@media (max-width: 899px) {
+    html:is(.ask-half, .ask-line).fb-open { overflow: auto; }
+    html:is(.ask-half, .ask-line) .fb-pane { border-top: 1px solid var(--sg-border); border-radius: 16px 16px 0 0; top: auto; }
+    .fb-pane__bar:has(.ask-tall:not([hidden])) { flex-wrap: nowrap; gap: 4px; padding-left: 8px; }
+    .ask-tabs:has(+ .ask-tall:not([hidden])) { min-width: 0; }
+    .ask-tab { padding: 4px 8px; }
+    :is(.ask-tall, .fb-x) { flex: none; }
+    .ask-tall { background: none; border: 1px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); cursor: pointer; display: block; font: inherit; min-height: 44px; min-width: 44px; }
+    html.ask-half .fb-pane { height: 62vh; height: 62dvh; }
+    html.ask-half body { padding-bottom: 62vh; }
+    html.ask-line .fb-pane { height: 72px; }
+    html.ask-line .fb-pane__bar { display: none; }
+    html.ask-line body { padding-bottom: 80px; }
+}
