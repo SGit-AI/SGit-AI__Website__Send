@@ -36,6 +36,7 @@
   {"file": "lives_drive", "part": "all", "seconds": 60, "about": "a persona in Google Drive, on two browsers, over ten days: its key, what is added, forgotten and added again (Issues__Send #848)"},
   {"file": "open_other", "part": "all", "seconds": 24, "about": "a message for another persona of the same browser, and a message is called one (Issues__Send #844)"},
   {"file": "vault_list", "part": "all", "seconds": 1, "about": "one row for the two ways to open a vault (Issues__Send #1046)"},
+  {"file": "lane_agent", "part": "all", "seconds": 6, "about": "the side of an agent in the common lane: open once, receipt, answer (Issues__Send #963)"},
   {"file": "lean", "part": "all", "seconds": 5, "about": "the code that travels is the code of the repository without its comments (Issues__Send #845)"},
   {"file": "lang", "part": "way", "seconds": 73, "about": "/open/, /secret/ and /secret/share/ in Portuguese, and no English word on the way (Issues__Send #554)"},
   {"file": "lang", "part": "picture", "seconds": 25, "about": "the words on a picture made on a Portuguese page, and for who cannot see it (Issues__Send #581)"},
