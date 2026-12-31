@@ -13,8 +13,6 @@
 £5.00
 restam das £5.00 com que começas
 
-Ainda não se pode pagar. Nada fica à espera disso: tudo funciona.
-
 O número precisa de JavaScript, porque fica guardado no teu navegador. Sem ele, podes continuar a usar tudo de graça.
 
 ## O que usaste
