@@ -96,6 +96,7 @@ try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feed
 // /admin/timeline/, and never on a closed page, as /secret/ is (security): those count through a frame, with a script[data-count]. The page after a payment counts nothing at all: one knows it by its first script
 function record() { try { if (!document.querySelector('script[data-count], script[src$="/credit-back.js"]') && localStorage.getItem('send.sgit.ai.recorder')) import('/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
 record(); addEventListener('storage', record)
+addEventListener('load', function () { if ((window.SG_OBS_CONFIG || {}).enabled) import('/assets/obs/missing.js').catch(function () {}) })
 /* #605, #665: the bar names the persona of this tab (accounts.mjs), and the press opens the menu (app/persona-switch.mjs). */
 try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))

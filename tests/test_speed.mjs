@@ -51,13 +51,13 @@ test('a drawing whose secret was read is not opened either while the QR reader i
     gone = false; await page.setInputFiles('#file', lake); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await v.context.close()
 })
 const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html')).sort(), named = async f => [...(await readFile(path.join(WWW, f), 'utf8')).matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)
-const LATER = /\/jsQR\.js$|\/designs\/(list|popup)\.js$|\/picture-file-look\.js$/                    // after the page works, or after a press; /open/ reads pictures sooner when it is idle. And people-to-add.js where a page begins with one person: our agents come after the contacts, and the box works without them (#963); /contacts/ needs it at once, and names it
+const LATER = /\/jsQR\.js$|\/designs\/(list|popup)\.js$|\/picture-file-look\.js$|\/obs\/missing\.js$/                    // after the page works, or after a press; /open/ reads pictures sooner when it is idle. And people-to-add.js where a page begins with one person: our agents come after the contacts, and the box works without them (#963); /contacts/ needs it at once, and names it. /obs/missing.js comes after the load and brings /obs/count.js, where the page did not ask for that before (#528)
 test('the head of each page names every module that the page loads by itself, and no other one', async () => {
     const v = await visit({ html: t => t.replace(/<link rel="modulepreload"[^>]*>\n/g, '') }), { page } = v; let with_modules = 0
     for (const f of pages) {
         const text = await readFile(path.join(WWW, f), 'utf8'), list = await named(f); if (!text.includes('type="module"')) { assert.deepEqual(list, [], f); continue }
         with_modules++; v.asked.length = 0; await page.goto(`${SITE}/${f.replace('index.html', '')}`); if (f !== 'index.html') await page.waitForLoadState('networkidle')      // the home page loads its box a second after the load, on purpose (#385)
-        const plain = new Set([...text.matchAll(/<script(?![^>]*type="module")[^>]* src="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)), asked = new Set(v.asked.filter(u => /\.m?js$/.test(u) && !plain.has(u) && !LATER.test(u) && !(u.endsWith('/people-to-add.js') && !list.includes(u)) && !u.includes('/obs/config.js') && !u.includes('/obs/count-config.js') && !u.includes('/obs/sg-obs.js')))
+        const plain = new Set([...text.matchAll(/<script(?![^>]*type="module")[^>]* src="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)), late = v.asked.findIndex(u => u.endsWith('/obs/missing.js')), asked = new Set(v.asked.filter(u => /\.m?js$/.test(u) && !plain.has(u) && !LATER.test(u) && !(u.endsWith('/people-to-add.js') && !list.includes(u)) && !(u.endsWith('/obs/count.js') && late >= 0 && v.asked.indexOf(u) > late) && !u.includes('/obs/config.js') && !u.includes('/obs/count-config.js') && !u.includes('/obs/sg-obs.js')))
         assert.deepEqual([...asked].sort(), [...list].sort(), f)
     }
     assert.ok(with_modules > 25); await v.context.close()

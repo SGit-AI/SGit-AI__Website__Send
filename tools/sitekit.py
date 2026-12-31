@@ -731,7 +731,7 @@ class Site:
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
         counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
-        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps, the files sent, and when its own code does not load, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         wide = '\n<script src="/assets/wide.js" defer></script>' if re.search(r'<(table|pre)[ >]', body_html) and not page['url'].startswith(('/open/', '/secret/')) else ''          # a table or some code that is wider than the screen, with the keyboard. On those two what they have fits, and tests/test_pages.mjs says when it does not
@@ -776,7 +776,7 @@ class Site:
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
-        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps, the files sent, and when its own code does not load, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
@@ -913,6 +913,7 @@ class Site:
         (out / 'ask').mkdir(exist_ok=True); (out / 'ask/panel.htm').write_text(versions.rewrite(self.ask_frame(), rid), encoding='utf-8')          # the panel of Ask Send (Issues__Send #951)
         self.ask_texts(out)
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
+        (out / 'version.js').write_text(f'export default {json.dumps(self.version["version"])}\n', encoding='utf-8')          # the same as code: the policy of our main pages lets them load that from here, and not read version.json (obs/missing.js)
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
         (out / 'llms-full.txt').write_text(self.llms_txt() + '\n\n' + ('\n\n' + '=' * 78 + '\n\n').join(full), encoding='utf-8')
         (out / 'sitemap.xml').write_text(self.sitemap(), encoding='utf-8')

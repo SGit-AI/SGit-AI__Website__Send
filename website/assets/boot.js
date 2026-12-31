@@ -27,7 +27,7 @@
     addEventListener('drop', function (e) { root.classList.remove('dragging'); if (!files(e) || e.defaultPrevented) return; e.preventDefault(); keep(e.dataTransfer.files) })
     d.addEventListener('change', function (e) { if (!take && e.target.type === 'file') keep(e.target.files) }, true)
     addEventListener('paste', function (e) { var c = e.clipboardData; if (e.defaultPrevented || !c || !c.files.length || /^(input|textarea)$/i.test(e.target.tagName)) return; e.preventDefault(); keep(c.files) })          // a pasted picture too
-    addEventListener('error', function (e) { if (e.target === window || /^(script|link)$/i.test(e.target.tagName)) fail() }, true)          // a module that did not arrive, or did not fit the others
+    addEventListener('error', function (e) { var code = /^(script|link)$/i.test(e.target.tagName); if (code) window.codeMissing = 1; if (code || e.target === window) fail() }, true)          // a module that did not arrive, or did not fit the others
     addEventListener('unhandledrejection', function (e) { var r = e.reason; if (r && (r.name === 'SyntaxError' || BROKEN.test(r.message || ''))) fail() })          // anything else before the page is ready is not a broken page
     d.addEventListener('click', function (e) {          // a button that leads to another of our pages answers at once: the next page may take a moment to come
         var a = e.target.closest && e.target.closest('a.h-btn[href^="/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return

@@ -1,5 +1,5 @@
 // count.js (#206): a step is a name and at most one coarse band; never a file, a link, a key, an id or a person's words
-export const STEPS = ['file.sent', 'share.opened', 'secret.made', 'secret.opened', 'secret.read', 'picture.unread', 'next.pressed']          // secret.read: one of our pictures was read; picture.unread: a picture given to be opened, with nothing of ours found (#574); next.pressed: the one next step of /open/ was pressed, and nothing about what was opened (#606)
+export const STEPS = ['file.sent', 'share.opened', 'secret.made', 'secret.opened', 'secret.read', 'picture.unread', 'next.pressed', 'code.missing']          // secret.read: one of our pictures was read; picture.unread: a picture given to be opened, with nothing of ours found (#574); next.pressed: the one next step of /open/ was pressed, and nothing about what was opened (#606); code.missing: a part of our own code did not load, missing.js (#528)
 
 export function sizeBand(bytes) {
     const mb = 1024 * 1024
