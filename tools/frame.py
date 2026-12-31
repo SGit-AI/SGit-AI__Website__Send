@@ -20,7 +20,7 @@ tools/build.py calls write() on every build, after the pages are written, so the
   latest.json                          { version, hash, at }: only says that something newer is there
 
 A version that is out never changes (cl-1.send.conductor): website/frames/<version>/ holds each one that was released (python3 tools/frame.py
---freeze, at a release), and write() puts those into www/frame/ as they are. If the frame of the current version differs from a frozen copy of
+--freeze, in the next version, before its number moves), and write() puts those into www/frame/ as they are. If the frame of the current version differs from a frozen copy of
 the same version, the build fails: the version has to move first."""
 import hashlib
 import html
@@ -207,8 +207,13 @@ def write(www):
     return version
 
 
+def early(version, frozen=FROZEN):
+    """What is wrong when the frame of the version that is being made is kept already, or None: it can still change, and the build of a copy (tools/own.mjs) has another one and stops (run 52965830034)."""
+    return f'website/frames/{version}/ is there, and {version} is the version that is being made. A frame is frozen in the next version, before tools/version.json moves: take the folder away' if (frozen / version).exists() else None
+
+
 def freeze():
-    """At a release: the frame of this version, as www/ has it, is kept in website/frames/ for good."""
+    """In the next version, before its number moves: the frame of this version, as www/ has it, is kept in website/frames/ for good."""
     www = ROOT / 'www'; version = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))['version']
     to = FROZEN / version
     if to.exists(): sys.exit(f'{version} is frozen already')

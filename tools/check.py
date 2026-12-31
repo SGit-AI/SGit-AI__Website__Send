@@ -45,6 +45,7 @@ import sys
 
 from pathlib import Path
 
+import frame
 import free
 import versions
 import counted
@@ -572,6 +573,7 @@ class Gate:
         if not data['versions'] or data['versions'][0]['version'] != v['version']:
             self.fail(f"website/data/versions.json's newest entry is not {v['version']}")
         if not re.match(r'^v\d+\.\d+\.\d+$', v['version']): self.fail('tools/version.json: not vX.Y.Z')
+        if wrong := frame.early(v['version']): self.fail(wrong)
         for page in WWW.rglob('*.html'):
             if page.name == '404.html': continue
             if f'data-version="{v["version"]}"' not in page.read_text(encoding='utf-8'):
