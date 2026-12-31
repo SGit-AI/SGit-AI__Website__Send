@@ -35,7 +35,7 @@ const el = {
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]'), pictureWay = $('input[name=where][value=picture]')
 const FIRST_WAY = job.way ?? 'google'          // or 'picture'
 let files = []
-{ const before = globalThis.sendHalf; globalThis.sendHalf = () => (files.length && !document.querySelector('#sent-note') ? 'A file is chosen, and not sent yet.' : '') || before?.() || '' }          // the menu of the personas asks before it changes this tab (#665)
+{ const before = globalThis.sendHalf; globalThis.sendHalf = () => (document.querySelector('#sent-note') ? '' : files.length ? 'A file is chosen, and not sent yet.' : document.querySelector('#secret-text')?.value.trim() ? 'A secret is typed, and not sent yet.' : '') || before?.() || '' }          // the menu of the personas asks before it changes this tab (#665)
 let wayBefore = null          // how files went before an example was tried: a real file goes that way again
 const examples = new WeakSet()          // the files that are examples of ours, and not of the person: the page says so as long as one of them is chosen (issue 605)
 const access = $('#access')           // an access key that came as a picture is asked about here
