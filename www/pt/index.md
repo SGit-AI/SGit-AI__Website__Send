@@ -8,13 +8,11 @@
 
 # O que queres fazer?
 
-Faz aqui, e envia a alguém. Grátis, e sem conta.
+Faz aqui, e envia a alguém. Não é preciso conta.
 
 - [**Um cartão**A tua mensagem está no desenho](/pt/tools/cards/)
 
-- [**Uma carta**Só para uma pessoa](/pt/use-cases/write-to-each-other/)
-
-- [**Uma gravação**Tu, ou o teu ecrã](https://video-recorder.tool.sovereignweb.site/)
+- [**Uma gravação**Tu ou o teu ecrã, noutra página nossa](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
 ## Já tenho alguma coisa
 

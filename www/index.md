@@ -8,13 +8,11 @@
 
 # What do you want to make?
 
-Make it here, and send it to somebody. Free, and with no account.
+Make it here, and send it to somebody. No account needed.
 
 - [**A card**Your message is in the drawing](/tools/cards/)
 
-- [**A letter**For one person alone](/use-cases/write-to-each-other/)
-
-- [**A recording**Yourself, or your screen](https://video-recorder.tool.sovereignweb.site/)
+- [**A recording**Yourself or your screen, on another page of ours](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
 ## I already have something
 

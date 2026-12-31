@@ -31,14 +31,16 @@ function swipe(at, go) {
     const look = href => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: no })))
     /** The looks first, so that nothing stands there bare. What the card is for stays in sight, above its words; the other choices are folded, as on the page for an invitation. When a part does not come, the way of the link is still there. */
     const load = () => maker ??= Promise.all([look('/assets/tools/tools.css'), look('/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { $('title').parentElement.before($('events')); place.querySelector('[data-tool]').hidden = false })
-    function turn(on) { place.hidden = !on; tiles.hidden = on }
+    function turn(on) { place.hidden = !on; tiles.hidden = on; $('make').classList.toggle('m-on', on) }
     card.addEventListener('click', async e => {
-        if (!plain(e)) return; e.preventDefault(); turn(true); $('m-card-h').focus({ preventScroll: true }); $('make').scrollIntoView({ block: 'start' }); if (!maker) $('m-says').textContent = 'One moment.'
+        if (!plain(e)) return; e.preventDefault(); if (history.state?.make !== 'card') history.pushState({ make: 'card' }, ''); turn(true); $('m-card-h').focus({ preventScroll: true }); $('make').scrollIntoView({ block: 'start' }); if (!maker) $('m-says').textContent = 'One moment.'
         try { await load(); $('m-says').textContent = '' } catch { location.href = card.href }
     })
     // one's own key, once the page is there: the part "This is your key" is a link to Keys until then (cl-1.send.persona)
     const mine = () => import('./your-key.mjs').catch(() => {}); if (document.readyState === 'complete') mine(); else addEventListener('load', mine, { once: true })
-    $('m-back').addEventListener('click', () => { turn(false); card.focus({ preventScroll: true }) })
+    $('m-back').addEventListener('click', () => { if (history.state?.make === 'card') history.back(); else { turn(false); card.focus({ preventScroll: true }) } })
+    addEventListener('popstate', e => { const on = e.state?.make === 'card'; if (on && !place.hidden || !on && place.hidden) return; if (on) return card.click(); turn(false); card.focus({ preventScroll: true }) })          // the back button of a phone is how people leave a card: it goes back to what one can make, and not out of the page
+    if (history.state?.make === 'card') card.click()          // the page was loaded again while a card was open
 }
 
 // 1. The examples

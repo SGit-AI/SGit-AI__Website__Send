@@ -40,3 +40,20 @@ test('the place of the key does not grow when the key comes, and nothing below i
         await page.waitForSelector('#your-key[data-state=ready]', { timeout: WAIT }); if (before) assert.ok(Math.abs(await high() - before) <= 40, `${at} ${width}: ${before}, then ${await high()}`); assert.ok(await page.isVisible('#k-pic')); await look(page, `make-key-${at === '/' ? 'en' : 'pt'}-${width}`); await v.context.close()
     }
 })
+test('the back button from the card goes back to the three, and not out of the page; the words that were typed are there when the card is opened again (cl-1.send.qa, 31 December 2026)', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, words = 'Made up: tea on Sunday', open = async () => { await page.click('[data-make=card]'); await page.waitForSelector('#m-card #title', { timeout: WAIT }) }
+    await go(page, '/learn/'); await page.evaluate(() => { location.href = '/' }); await page.waitForSelector('[data-make=card]', { timeout: WAIT }); await page.waitForLoadState('networkidle'); await open(); await page.fill('#m-card #title', words); await page.goBack(); await page.waitForTimeout(500)
+    assert.equal(await page.evaluate(() => location.pathname), '/', 'still on the home page'); assert.ok(await page.isVisible('.m-tiles')); await open(); assert.equal(await page.inputValue('#m-card #title'), words)
+    await page.reload(); await page.waitForSelector('#m-card #title', { timeout: WAIT }); assert.ok(await page.isHidden('.m-tiles'), 'after a reload the card is still open'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('the card on the home page in Portuguese has no sentence in English (cl-1.send.qa, 31 December 2026)', async () => {
+    const v = await visitor({ locale: 'pt-PT', viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/pt/'); await page.waitForLoadState('networkidle'); await page.click('[data-make=card]'); await page.waitForSelector('#m-card #title', { timeout: WAIT }); await page.waitForTimeout(800)
+    assert.doesNotMatch(await page.innerText('#m-card'), /\b(the|you|your|before|with|paste)\b/i); await v.context.close()
+})
+test('no way on the first screen is a dead end for somebody who has the key of nobody: no letter, and the recording says that it opens another page and leads to the recorder itself (#1127, #1129)', async () => {
+    for (const [at] of BOTH) { const v = await visitor(), { page } = v; await go(page, at); assert.deepEqual(await page.$$eval('.m-tiles a', l => l.map(a => a.getAttribute('href').replace('/pt/', '/'))), ['/tools/cards/', 'https://video-recorder.tool.sovereignweb.site/v0.2.2/']); assert.match(await page.innerText('.m-tiles li:last-child'), /another page|outra página/); assert.doesNotMatch(await page.innerText('.m-top'), /free|grátis/i); await v.context.close() }
+})
+test('while a card is open, the question and "I already have something" are out of the way, and come back with the three; the page keeps its one large heading', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/'); await page.click('[data-make=card]'); await page.waitForSelector('#m-card #title', { timeout: WAIT }); assert.ok(await page.isHidden('.m-have')); assert.equal(await page.locator('h1').count(), 1); assert.ok((await page.locator('.m-top h1').boundingBox()).height <= 1)
+    await page.click('#m-back'); await page.waitForSelector('.m-tiles', { timeout: WAIT }); assert.ok(await page.isVisible('.m-have')); assert.ok((await page.locator('.m-top h1').boundingBox()).height > 20); assert.deepEqual(v.faults, []); await v.context.close()
+})

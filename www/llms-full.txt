@@ -176,13 +176,11 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 
 # What do you want to make?
 
-Make it here, and send it to somebody. Free, and with no account.
+Make it here, and send it to somebody. No account needed.
 
 - [**A card**Your message is in the drawing](/tools/cards/)
 
-- [**A letter**For one person alone](/use-cases/write-to-each-other/)
-
-- [**A recording**Yourself, or your screen](https://video-recorder.tool.sovereignweb.site/)
+- [**A recording**Yourself or your screen, on another page of ours](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
 
 ## I already have something
 
@@ -3089,7 +3087,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-f55f96cc5ae5ed646a80db2f33506de7151c8e22
+198ddc01bb9737f78e29ccfebf837152612b78b6
 227829fa44413a40baf9929968d2463064fdb2bf
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
