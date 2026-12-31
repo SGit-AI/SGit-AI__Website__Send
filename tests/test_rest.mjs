@@ -10,7 +10,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
-import { ROOT, WWW, WAIT, start, end, stop, visitor, go, toOpen, look, saved } from './browser.mjs'
+import { ROOT, WWW, WAIT, start, end, stop, visitor, go, toOpen, look, saved, says, agents } from './browser.mjs'
 import { twin, memory, TWIN_KEY } from '../tools/twin/send.mjs'
 
 try { execFileSync('python3', ['-c', 'import cryptography, segno'], { stdio: 'ignore' }) } catch { stop('run this first: python3 -m pip install cryptography segno') }
@@ -46,11 +46,11 @@ async function room(name = 'report.pdf') {
 /** Runs commands in bash. Only pip is taken out. The access key, which is also what is typed, and the address of the server are ours. */
 const run = (cwd, script, env = {}) => new Promise(ok => { const child = execFile('bash', ['-c', 'set -euo pipefail\n' + script.replace(/^pip install .*$/gm, ':').replace('SEND_HOST=https://send.sgraph.ai', `SEND_HOST=${host}`)],
     { cwd, env: { PATH: process.env.PATH, HOME: process.env.HOME, PYTHONUTF8: '1', NODE_OPTIONS: `--import=${path.join(box, 'release.mjs')}`, SEND_HOST: host, SEND_ACCESS_KEY: TWIN_KEY, ...env } }, (e, out, err) => ok({ code: e?.code ?? 0, out: out + err })); child.stdin.on('error', () => {}); child.stdin.end((env.SEND_ACCESS_KEY ?? TWIN_KEY) + '\n') })
-/** Gives the picture to /open/ in a new browser, and gives { name, body } of what a person saves there. */
-async function opened(picture, words) {
+/** Gives the picture, or the two pictures of a pair one after the other, to /open/ in a new browser, and gives { name, body } of what a person saves there. own: a private key that the browser holds. */
+async function opened(pictures, { own = null } = {}) {
     const v = await visitor(), { page } = v; await page.goto('about:blank'); await v.context.addInitScript(h => { if (location.protocol === 'http:') localStorage.setItem('send.sgit.ai.endpoint', h) }, host)
-    await toOpen(page); await page.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: picture })
-    if (words) { await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await page.fill('#unlock-phrase', words); await page.press('#unlock-phrase', 'Enter') }
+    await toOpen(page); if (own) await page.evaluate(async text => { const { myKeys } = await import('/assets/app/keystore.js'), s = await import('/api/v0.1.3/send/send-keys.js'), k = await s.importPrivateKey(text); await myKeys.put({ fingerprint: k.fingerprint ?? await s.fingerprint(k.publicKey), privateKey: k.privateKey, publicText: await s.publicKeyText(k.publicKey), created: '2026-12-31', backup: true }) }, own)
+    for (const [i, picture] of [pictures].flat().entries()) { if (i) await page.waitForSelector('#pair-next', { timeout: WAIT }); await page.setInputFiles('#open-picture', { name: `p${i}.png`, mimeType: 'image/png', buffer: picture }) }
     await page.waitForSelector('#save-file', { timeout: WAIT }); const shown = await page.locator('main').innerText(); const got = await saved(page, () => page.click('#save-file'))
     assert.deepEqual(v.faults, []); await v.context.close(); return { shown, name: got.name, text: got.body.toString() }
 }
@@ -66,13 +66,28 @@ for (const [title, heading] of [['Python', 'Python'], ['JavaScript', 'JavaScript
     const at = await room(), did = await run(at, commands(md, heading)); assert.equal(did.code, 0, did.out); threeCalls(); await serverKnowsNothing(at, 'report.pdf')
     assert.ok(!did.out.includes(TWIN_KEY)); assert.equal((await stat(path.join(at, 'report.pdf.private.json'))).mode & 0o777, 0o600)
     const made = JSON.parse(log[0].body), days = (made.expires_at - Date.now()) / 86400e3; assert.ok(days > 6.9 && days <= 7, `${days} days`)
-    const { shown, ...got } = await opened(await readFile(path.join(at, 'report.pdf.png'))); assert.ok(shown.includes('report.pdf')); assert.deepEqual(got, { name: 'report.pdf', text: TEXT })
+    assert.match(did.out, /report\.pdf\.png and report\.pdf\.key\.png open it at https:\/\/send\.sgit\.ai\/open\/, together\. Send them by two different ways/)
+    const { shown, ...got } = await opened([await readFile(path.join(at, 'report.pdf.png')), await readFile(path.join(at, 'report.pdf.key.png'))]); assert.ok(shown.includes('report.pdf')); assert.deepEqual(got, { name: 'report.pdf', text: TEXT })
     if (process.env.SHOTS) { await mkdir(process.env.SHOTS, { recursive: true }); await copyFile(path.join(at, 'report.pdf.png'), path.join(process.env.SHOTS, `rest-${title}.png`)) }
 })
-for (const program of ['python3 send_file.py send', 'node send-file.mjs']) test(`${program}: a passphrase, and a name with other letters`, async () => {
-    const at = await room(NAME), words = '  six  made-up words é here now ', did = await run(at, `${program} '${NAME}'`, { SEND_WORDS: words }); assert.equal(did.code, 0, did.out); assert.match(did.out, /with your passphrase/)
-    const got = await opened(await readFile(path.join(at, NAME + '.png')), 'six made-up words é here now'); assert.equal(got.text, TEXT); assert.ok(got.shown.includes(NAME), got.shown)          // the page shows the name. The name of the saved file depends on the language of the machine
-})
+const lamp = agents.find(a => a.id === 'lamp'), exists = f => stat(f).then(() => true, () => false)
+for (const program of ['python3 send_file.py send', 'node send-file.mjs']) {
+    test(`${program}: SEND_WORDS is set, so it stops before it sends anything, and says what to use now (#522 step 5)`, async () => {
+        const at = await room(), did = await run(at, `${program} report.pdf`, { SEND_WORDS: 'six made-up words' }); assert.notEqual(did.code, 0); assert.match(did.out, /SEND_WORDS is set[\s\S]*Nothing was sent[\s\S]*two pictures[\s\S]*--for THEIR-KEY[\s\S]*--anybody/)
+        assert.equal(log.length, 0); assert.ok(!await exists(path.join(at, 'report.pdf.png'))); assert.ok(!await exists(path.join(at, 'report.pdf.encrypted')))
+    })
+    test(`${program} --anybody, and a name with other letters: one picture for whoever has it`, async () => {
+        const at = await room(NAME); await writeFile(path.join(at, NAME + '.key.png'), 'from before'); const did = await run(at, `${program} '${NAME}' --anybody`); assert.equal(did.code, 0, did.out); assert.match(did.out, /for whoever has it/); assert.ok(!await exists(path.join(at, NAME + '.key.png')), 'a key picture from before is gone')
+        const got = await opened(await readFile(path.join(at, NAME + '.png'))); assert.equal(got.text, TEXT); assert.ok(got.shown.includes(NAME), got.shown)          // the page shows the name. The name of the saved file depends on the language of the machine
+    })
+    test(`${program} --for THEIR-KEY: only their key opens it; a file that is no public key stops it before anything is sent`, async () => {
+        const at = await room(); await writeFile(path.join(at, 'lamp.txt'), lamp.publicKey + '\n'); await writeFile(path.join(at, 'wrong.txt'), 'not a key')
+        let did = await run(at, `${program} report.pdf --for wrong.txt`); assert.notEqual(did.code, 0); assert.match(did.out, /is not a public key[\s\S]*Nothing was sent/); assert.equal(log.length, 0)
+        did = await run(at, `${program} report.pdf --for lamp.txt`); assert.equal(did.code, 0, did.out); assert.ok(did.out.includes(`only with the key ${lamp.fingerprint}`), did.out)
+        const png = await readFile(path.join(at, 'report.pdf.png')); assert.equal((await opened(png, { own: lamp.privateKey })).text, TEXT)
+        const v = await visitor(); await toOpen(v.page); await v.page.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: png }); await says(v.page, '#no-key', new RegExp(lamp.fingerprint)); await v.context.close()
+    })
+}
 test('check it and take it back, with Python, whoever sent it', async () => {
     for (const program of ['python3 send_file.py send', 'node send-file.mjs']) {
         const at = await room(); assert.equal((await run(at, `${program} report.pdf`)).code, 0)
@@ -93,11 +108,10 @@ while True:
     screen += data
     if answers and screen.endswith(b': '): time.sleep(.3); os.write(fd, answers.pop(0).encode() + b'\\r')
 sys.stdout.buffer.write(screen); sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))`, ...command], { cwd, timeout: WAIT, env: { PATH: process.env.PATH, HOME: process.env.HOME, PYTHONUTF8: '1', NODE_OPTIONS: `--import=${path.join(box, 'release.mjs')}`, SEND_HOST: host } }, (e, out, err) => e ? no(new Error(out + err)) : ok(out)))
-for (const command of [['python3', 'send_file.py', 'send', 'report.pdf'], ['node', 'send-file.mjs', 'report.pdf']]) test(`${command[0]}: it asks for the access key and the passphrase, and shows neither`, async () => {
-    const at = await room(), screen = await typed(at, command, [TWIN_KEY, 'made-up words one', 'made-up words two', 'six  made-up words', 'six made-up words']); threeCalls(); await serverKnowsNothing(at, 'report.pdf')
-    assert.match(screen, /access key \(it is not shown\)/); assert.match(screen, /That was not the same/); assert.match(screen, /with your passphrase/); assert.ok(!screen.includes(TWIN_KEY) && !screen.includes('made-up words'), screen)
-    assert.equal((await opened(await readFile(path.join(at, 'report.pdf.png')), 'six made-up words')).text, TEXT)
-    const open = await room(); assert.match(await typed(open, command, [TWIN_KEY, '']), /for whoever has it/)
+for (const command of [['python3', 'send_file.py', 'send', 'report.pdf'], ['node', 'send-file.mjs', 'report.pdf']]) test(`${command[0]}: it asks for the access key and does not show it, and asks for no words`, async () => {
+    const at = await room(), screen = await typed(at, command, [TWIN_KEY]); threeCalls(); await serverKnowsNothing(at, 'report.pdf')
+    assert.match(screen, /access key \(it is not shown\)/); assert.doesNotMatch(screen, /passphrase/i); assert.match(screen, /together/); assert.ok(!screen.includes(TWIN_KEY), screen)
+    assert.equal((await opened([await readFile(path.join(at, 'report.pdf.key.png')), await readFile(path.join(at, 'report.pdf.png'))])).text, TEXT, 'the key picture first')
 })
 test('files with a key in them are always new, and only their owner can read them', async () => {
     for (const script of ['python3 send_file.py send report.pdf', 'node send-file.mjs report.pdf', commands(md, 'curl')]) {
