@@ -10,7 +10,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import path from 'node:path'
 import { TYPES } from '../tools/serve.mjs'
 import { pretend, SCOPE, CLIENT, KEY, UNIT } from './pretend-google.mjs'
@@ -291,6 +291,15 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await a.page.goto(origin + '/login/drive/'); const pa = await popup(a, '#start-drive'); await pa.click('#yes'); await areaOf(a.page)
         await b.page.goto(origin + '/login/drive/'); const pb = await popup(b, '#from-drive'); await pb.click('#yes'); await b.page.click('[data-drive-file]'); await areaOf(b.page); await b.page.click('#to-drive-page'); await b.page.waitForSelector('#drive-sync'); b.page.once('popup', () => assert.fail('signed in already (#658)')); await b.page.click('#drive-sync'); await says(b.page, '#drive-says', /In step/)
         const at = await b.page.evaluate(() => Object.keys(localStorage).filter(k => k.endsWith('send.sgit.ai.google.signed'))); assert.equal(at.length, 1); assert.match(at[0], /^send\.sgit\.ai\.acct\./); await a.context.close(); await b.context.close()
+    })
+    test('a browser that took a persona while its file had no key never writes it over the one in Drive, which has one: the press is not there, the program refuses it too, and it can take that one (cl-1.send.qa, cl-1.send.persona)', async () => {
+        const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }, a = await visitor(on, { accept: true }), b = await visitor(on, { accept: true })
+        await a.page.goto(origin + '/login/drive/'); await (await popup(a, '#start-drive')).click('#yes'); await areaOf(a.page); const f = [...g.files.values()].at(-1), whole = f.data, text = String(whole), at = text.indexOf('\n{') + 1, print = JSON.parse(text.slice(at)).keys[0].fingerprint
+        const none = JSON.stringify({ ...JSON.parse(text.slice(at)), keys: [] }, null, 2); f.data = Buffer.from(text.slice(0, at).replace(/^sha256: .*$/m, 'sha256: ' + createHash('sha256').update(none).digest('hex')) + none + '\n'); f.rev++          // as such a file was made until v0.2.75
+        await b.page.goto(origin + '/login/drive/'); await (await popup(b, '#from-drive')).click('#yes'); await b.page.click('[data-drive-file]'); await areaOf(b.page); f.data = whole; f.rev++; const rev = f.rev          // and then the first browser brought its key
+        await b.page.goto(origin + '/login/drive/'); await b.page.click('#drive-sync'); await b.page.waitForSelector('#keys-choice'); assert.match(await b.page.innerText('#keys-choice'), /has a key, and this one has none yet/); assert.equal(await b.page.locator('#keys-mine').count(), 0)
+        const said = await b.page.evaluate(async () => { const src = document.querySelector('script[src*="login-drive"]').src, mod = n => import(new URL(n, src).href), [S, A, G] = await Promise.all(['drive-step.mjs', 'accounts.mjs', 'google.js'].map(mod)), t = await S.tools(G), me = A.current(); return t.D.overwrite({ send: t.send, google: t.google, mine: await S.mineNow(t, me), fileId: me.drive.fileId }).then(() => 'written', e => e.code) })
+        assert.equal(said, 'ENOKEYS'); assert.equal(f.rev, rev, 'nothing was written'); await b.page.click('#keys-theirs'); await says(b.page, '#drive-says', /is here, from your Google Drive/); assert.ok(String(f.data).includes(print)); assert.deepEqual([...a.faults, ...b.faults], []); await a.context.close(); await b.context.close()
     })
     test('piece E, the keys in Drive are not these: the person chooses, either Drive\'s as another persona or this one written over Drive\'s (conductor)', async () => {
         const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }, people = []

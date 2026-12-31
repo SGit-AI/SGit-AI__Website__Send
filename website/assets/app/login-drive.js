@@ -44,10 +44,11 @@ async function drivePart(account) {
     } catch (e) { tell(e.message) } }
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); await step(await driveTools(), account); await draw({ said: 'In step with your Google Drive.' })
-    } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose()) } }
+    } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose((await keysIn(account.keys)).some(k => !k.until && !k.before))) } }
     /** The keys in Drive are not this browser's: never merged, so the person chooses, and both ways say what they cost (conductor, after security). */
-    const choose = () => h('div', { id: 'keys-choice' }, h('p', {}, 'The persona in your Google Drive has other keys than this one. Choose which to keep:'),
-        h('p', { class: 'row-actions' }, button("Put this browser's persona in my Google Drive", mineWins, 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another persona', theirsToo, 'secondary', { id: 'keys-theirs' })))
+    // mine: has this one a key that would go into the file? With none, a press would take the key out of Drive (cl-1.send.qa), so that press is not there; overwrite() refuses it too
+    const choose = mine => h('div', { id: 'keys-choice' }, h('p', {}, mine ? 'The persona in your Google Drive has other keys than this one. Choose which to keep:' : 'The persona in your Google Drive has a key, and this one has none yet.'),
+        h('p', { class: 'row-actions' }, mine && button("Put this browser's persona in my Google Drive", mineWins, 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another persona', theirsToo, 'secondary', { id: 'keys-theirs' })))
     const mineWins = async () => { try {
         if (!sure("Write this browser's persona over the one in your Google Drive? A device that uses the one in Drive keeps its own copy, but is no longer in step, and what was sent to its key does not open here. The one in your Drive stays in its version history for a while.")) return          // Drive keeps earlier revisions of a file (security round 255)
         const t = await driveTools(), r = await t.D.overwrite({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })

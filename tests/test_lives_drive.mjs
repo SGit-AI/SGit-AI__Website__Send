@@ -3,6 +3,7 @@
  *   SEND_API=<checkout> node --test tests/test_lives_drive.mjs */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { pretend } from './pretend-google.mjs'
 import { start, end, visitor, origin, says, go, picture, saved, WAIT } from './browser.mjs'
 
@@ -37,6 +38,14 @@ describe('a persona in Google Drive, on two browsers, day after day', () => {
         await go(page, '/login/?new'); await page.waitForSelector('#start', { timeout: WAIT }); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); const old = await page.innerText('#mine'); await go(page, '/keys/'); await page.waitForSelector('#my-key', { timeout: WAIT }); const before = (await keys())[old]; assert.equal(before.length, 1)
         await go(page, '/login/?new'); await page.waitForSelector('a#from-drive', { timeout: WAIT }); await yes(page, '#from-drive'); await page.waitForSelector('#new-name', { timeout: WAIT }); await page.fill('#new-name', 'Quiet Heron'); await page.click('#make-new'); await area(page)
         const now = await keys(); assert.deepEqual(now[old], before, 'the one from before has its own key and no other'); assert.equal(now['Quiet Heron'].length, 1); assert.equal(g.files.size, had + 1); assert.ok([...g.files.values()].some(f => String(f.data).includes(now['Quiet Heron'][0])), 'and its file in Drive has it'); await v.context.close()
+    })
+    test('a browser that took a persona while its file had no key: in step, it is not offered to write its own over the one in Drive, which has the key now; it can take that one (cl-1.send.qa, 31 December 2026)', async () => {
+        const f = [...g.files.values()].find(f => /Quiet-Heron/.test(f.name)), whole = f.data, text = String(whole), at = text.indexOf('\n{') + 1, print = JSON.parse(text.slice(at)).keys[0].fingerprint; assert.ok(print)
+        const none = JSON.stringify({ ...JSON.parse(text.slice(at)), keys: [] }, null, 2); f.data = Buffer.from(`${text.slice(0, at).replace(/^sha256: .*$/m, `sha256: ${createHash('sha256').update(none).digest('hex')}`)}${none}\n`); f.rev = (f.rev ?? 0) + 1          // as "Continue with Google" made it until v0.2.75
+        const v = await browserOf(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#from-drive', { timeout: WAIT }); await yes(page, '#from-drive'); await page.click(`[data-drive-file="${f.id}"]`, { timeout: WAIT }); await area(page); f.data = whole; f.rev++          // and then the first browser brought its key
+        await go(page, '/login/drive/'); await page.waitForSelector('#drive-sync', { timeout: WAIT }); const asked = page.waitForEvent('popup', { timeout: 4000 }).then(p => p.click('#yes'), () => false); await page.click('#drive-sync'); await asked; await page.waitForSelector('#keys-choice', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(500)
+        assert.equal(await page.locator('#keys-mine').count(), 0, 'here is no key: one press would take the key out of Drive'); if (await page.locator('#keys-theirs').count()) { await page.click('#keys-theirs'); await says(page, '#drive-says', /is here, from your Google Drive/) }
+        assert.ok(String(f.data).includes(print), 'Drive has the key still'); assert.ok((await all(page)).keys.includes(print), 'and this browser has it now'); await v.context.close()
     })
     test('the next day the sign-in has ended: everything is there without Google, what is new waits here, and one press brings both in step', async () => {
         const p = await come(a, 1), q = await come(b, 1); assert.deepEqual((await all(p)).people, ['Ben Made-Up'], 'no sign-in is needed to see it'); assert.deepEqual((await all(q)).files, ['one.txt'])
