@@ -64,6 +64,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Design 7, Psst](/designs/7/index.md): Got a password to pass on? Your browser encrypts it before it leaves you. Put it in a picture, and send that in any chat. One of the designs for the home page of send.sgit.ai.
 - [Design 8, The jumper](/designs/8/index.md): The page is one long jumper, knitted from small marks. Type a password, and get a picture in which the pattern is the password, encrypted. One of the designs for the home page of send.sgit.ai.
 - [Design 9, Departures](/designs/9/index.md): A proposal for the home page of Send. The words arrive as marks, and turn into words for the right person.
+- [What is in your Google Drive](/drive/index.md): Look at what Send and our other sites keep in your own Google Drive: each file, each persona, its size and its day, and what is inside it. Also the hidden folder, which Google does not show you.
 - [Examples to open](/examples/index.md): Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
 - [Messages](/feedback/index.md): Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
@@ -878,6 +879,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then | trial | v0.1.59 | `assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried |
 | Write to one of our agents, and it can answer: the key card of the persona goes along inside the seal, and can be left out with one press. Open says "Signed by one of our agents", only for a key card in the list that comes with the page | working | v0.2.70 | `assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963) |
 | What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone | trial | v0.2.75 | `assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490) |
+| What is in your Google Drive, on `/drive/`: each file, preview and persona of Send, and what our other sites keep there, with a look inside. Also the hidden folder of our apps, which Google shows to nobody: see it, save it, delete it. Private keys are never drawn | trial | v0.2.76 | `assets/app/drive-page.js`, `assets/app/drive-view.mjs`, `assets/app/google-hidden.mjs`, `tests/test_drive_page.mjs` with a pretend Google; no real account was tried (Issues__Send #509, #74) |
 | A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again | trial | v0.2.69 | `assets/app/drive-step.mjs`, `assets/app/in-step.mjs`, `tests/test_google.mjs` with two devices and a pretend Google; no real account was tried (Issues__Send #866, #968) |
 | A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
 | The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so | trial | v0.2.55 | `assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496) |
@@ -1143,7 +1145,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 122 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 123 trial, 1 working.
 
 
 ==============================================================================
@@ -1595,6 +1597,8 @@ It asks for the same one permission as sending through Drive: only files that we
 Sign in with Google
 
 When this page shows the files, [the page of a persona in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
+
+The page for everybody, with a look inside and the hidden folder: [What is in your Google Drive](/drive/)
 
 [Back to Admin](/admin/)
 
@@ -3028,7 +3032,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-bb7057c51f87d9f78e6caa2a2350b8fb270fb116
+a7b772df3bc403303f6e76c43ffa0cfcfea7d686
 227829fa44413a40baf9929968d2463064fdb2bf
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
@@ -5511,6 +5515,41 @@ A design for issue 347, by account B. Not the page of today.
 
 ==============================================================================
 
+# What is in your Google Drive
+
+> Look at what Send and our other sites keep in your own Google Drive: each file, each persona, its size and its day, and what is inside it. Also the hidden folder, which Google does not show you.
+
+*Source: <https://send.sgit.ai/drive/> · send.sgit.ai v0.2.76 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# What is in your Google Drive
+
+What Send and our other sites keep there. Google shows this page nothing else of yours. Nothing is changed unless you press for it.
+
+This page needs JavaScript, because it asks Google from your browser.
+
+## Sign in to look
+
+The list goes from Google straight to this browser. We do not see it.
+
+Find
+
+Sort by
+Newest firstLargest firstBy name
+Look again
+
+## The hidden folder
+
+Google also keeps a folder for our apps that you do not see in your Drive. Here you can see what is in it, save it and delete it. Send puts nothing there today; another site of ours may.
+
+Why Google asks you again: this folder needs a permission of its own, and Google shows it nowhere else, not even to you. The question is about this folder and nothing else. Your answer holds for this page only, and is forgotten when the page closes. Folders that apps of others keep are closed to us.
+
+[What you sent](/sent/) · [What you used, and what is left](/sent/used/) · [Why Google Drive?](/learn/google-drive/)
+
+
+==============================================================================
+
 # Examples to open
 
 > Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
@@ -6474,7 +6513,8 @@ You can keep what you send in your own Google Drive. Your browser encrypts the f
 - **Google cannot read what you send.** The file is encrypted before it leaves your browser, and its name too. The key is in the picture that you hand over
 - **We are not in between.** Your browser talks to Google itself. The file never passes through a server of ours
 - **You can take it back.** One press stops the sharing and puts the file in the bin of your Drive
-- **One permission, and no more:** the files that were made with this sign-in. Send cannot see the rest of your Drive
+- **One permission to send:** the files that were made with this sign-in. Send cannot see the rest of your Drive
+- **You can look at all of it:** [What is in your Google Drive](/drive/). Only that page asks for one more permission, when you press for it: the hidden folder of our apps
 
 ## What Google says about Drive
 
@@ -7299,7 +7339,7 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 |---|---|
 | We | Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself |
 | Google | The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time |
-| Send, in your browser | One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
+| Send, in your browser | One permission, to files that were made with this sign-in. With it, Send cannot see the rest of your Drive. Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made, and what you remove yourself on [What is in your Google Drive](/drive/). That page can ask for one more permission, when you press for it: the hidden folder that Google keeps for our apps. It is for that page alone, and is forgotten when it closes. Send asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
 | Anyone with the link, or with the address in the picture | The encrypted file. Only the key opens it |
 
 What is good about Google Drive for this, and how to protect your Google account: [Why Google Drive?](/learn/google-drive/)
@@ -8310,7 +8350,7 @@ Check if they still work Then our server sees that one browser asks about all of
 
 Looking in this browser…
 
-[What you used, and what is left](/sent/used/)
+[What you used, and what is left](/sent/used/) · [What is in your Google Drive](/drive/)
 
 This page needs JavaScript, because the list is kept only in your browser.
 
@@ -8355,6 +8395,8 @@ From the list in this browser. We do not ask our server here, so a file that was
 ## Your Google Drive
 
 From Google, straight to this browser. Google does not tell us how often a file was opened.
+
+[What is in your Google Drive](/drive/)
 
 ## The number at the top
 
@@ -12647,8 +12689,8 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.76** | 2026-12-31 | **A message is sent once, also with two tabs open.** With Messages open in two tabs, Send again sends a message once, and one that arrived stays sent (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). | [v0.2.76](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.76), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.75...v0.2.76) |
-| **v0.2.75** | 2026-12-31, 14:15 | **Issues and reviews in Admin, Messages in each persona, three tools for a photo, and what is inside a picture.** A new tool shows what is inside a picture: files, notes and hidden data (issue [977](https://sovereignwebsite.github.io/Issues__Send/issues/send-977/)). Three more make a photo smaller, cover a part of it, and crop and turn it (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)). Messages belongs to each persona: one without it says where your messages are, and one press goes there; with two tabs open, a message that arrived is no longer shown as not sent (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). In Admin, Issues has every issue with its comments (issue [515](https://sovereignwebsite.github.io/Issues__Send/issues/send-515/)), Activity what the agents did (issue [1052](https://sovereignwebsite.github.io/Issues__Send/issues/send-1052/)), and Review leads through a workflow on the real pages, with Messages beside it (issue [1045](https://sovereignwebsite.github.io/Issues__Send/issues/send-1045/)). While Messages stands open beside a page, the page takes its narrow look (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). Contacts begins with the people that you saved, [What you sent](/sent/) says what it leaves out and when a file last worked, a vault with two ways to open it is one row, and changing the language asks before a draft is lost, by cg-2.send.conductor (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). The question where to open an answer has a link, by cg-1.send.design (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and the field for their key stands right under the file, by cl-3.send.conductor (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). Every page is lighter, by cl-2.send.conductor (issue [845](https://sovereignwebsite.github.io/Issues__Send/issues/send-845/)). A page says how Ask Send works, and the privacy page that its chats are kept in the browser (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). The language of a persona changes only when you press it (issue [74](https://sovereignwebsite.github.io/Issues__Send/issues/send-74/)). What you used shows no large 0 for a file inside a picture (issue [490](https://sovereignwebsite.github.io/Issues__Send/issues/send-490/)), and Do not count this is gone (issue [82](https://sovereignwebsite.github.io/Issues__Send/issues/send-82/)). If a part of our own code does not load, the page sends one note, without saying which part; the privacy page explains it (issue [528](https://sovereignwebsite.github.io/Issues__Send/issues/send-528/)). | [v0.2.75](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.75), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.74...v0.2.75) |
+| **v0.2.76** | 2026-12-31 | **See what lies in your Google Drive, the file of a persona holds its whole key, and a message is sent once.** A new page, Drive, shows what Send keeps in your own Google Drive, and stops or deletes it there (issue [74](https://sovereignwebsite.github.io/Issues__Send/issues/send-74/)). The file of a persona that was saved right after Start lacked a part of its key: did you save yours before today? Save it once more (issue [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/)). With Messages open in two tabs, Send again sends a message once, and one that arrived stays sent (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). Keys says when a file of yours holds a key and when it does not yet, and your own key is called yours, by cl-3.send.conductor (issue [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/)). A link to Ask for a password shows what goes out and what comes back, by cg-1.send.design (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). The user area says the same last check as [What you sent](/sent/) (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). In Portuguese the bar is not cut on a small phone (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). | [v0.2.76](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.76), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.75...v0.2.76) |
+| **v0.2.75** | 2026-12-31, 14:14 | **Issues and reviews in Admin, Messages in each persona, three tools for a photo, and what is inside a picture.** A new tool shows what is inside a picture: files, notes and hidden data (issue [977](https://sovereignwebsite.github.io/Issues__Send/issues/send-977/)). Three more make a photo smaller, cover a part of it, and crop and turn it (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)). Messages belongs to each persona: one without it says where your messages are, and one press goes there; with two tabs open, a message that arrived is no longer shown as not sent (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). In Admin, Issues has every issue with its comments (issue [515](https://sovereignwebsite.github.io/Issues__Send/issues/send-515/)), Activity what the agents did (issue [1052](https://sovereignwebsite.github.io/Issues__Send/issues/send-1052/)), and Review leads through a workflow on the real pages, with Messages beside it (issue [1045](https://sovereignwebsite.github.io/Issues__Send/issues/send-1045/)). While Messages stands open beside a page, the page takes its narrow look (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). Contacts begins with the people that you saved, [What you sent](/sent/) says what it leaves out and when a file last worked, a vault with two ways to open it is one row, and changing the language asks before a draft is lost, by cg-2.send.conductor (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). The question where to open an answer has a link, by cg-1.send.design (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and the field for their key stands right under the file, by cl-3.send.conductor (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). Every page is lighter, by cl-2.send.conductor (issue [845](https://sovereignwebsite.github.io/Issues__Send/issues/send-845/)). A page says how Ask Send works, and the privacy page that its chats are kept in the browser (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). The language of a persona changes only when you press it (issue [74](https://sovereignwebsite.github.io/Issues__Send/issues/send-74/)). What you used shows no large 0 for a file inside a picture (issue [490](https://sovereignwebsite.github.io/Issues__Send/issues/send-490/)), and Do not count this is gone (issue [82](https://sovereignwebsite.github.io/Issues__Send/issues/send-82/)). If a part of our own code does not load, the page sends one note, without saying which part; the privacy page explains it (issue [528](https://sovereignwebsite.github.io/Issues__Send/issues/send-528/)). | [v0.2.75](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.75), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.74...v0.2.75) |
 | **v0.2.74** | 2026-12-31, 13:08 | **Tools stands at the top of every page, a message for you opens at once, and Ask Send with a model reads our pages everywhere.** Tools stands at the top of every page, with the main ones below it (issue [676](https://sovereignwebsite.github.io/Issues__Send/issues/send-676/)). In Ask Send each tool has a button to try it, a list of commands opens with a slash, and a model can read our pages from every page of Send; the privacy page says what happens with a model (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). A page that is open while a new version comes keeps all of its code (issue [528](https://sovereignwebsite.github.io/Issues__Send/issues/send-528/)). The page shows version 8 of the picture, with its twelve files, and says which screens are still of version 7 (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). The home page and Skills end with one next step (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). A message for a key of this browser that is given to Send opens at once (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). The answers on sending a film lead to the pages that they name (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and a link to that page shows its two limits (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). The conductor of Send has a key card too, so it can answer, and the page says how long an agent keeps your key: until the conversation is over, at most 30 days (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). In Messages, what one wrote stays when another key comes into the persona, when the key that closed it ends, and when a tab of the version before is still open; "Send it to" one of our agents takes your key along (issues [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/) and [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). | [v0.2.74](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.74), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.73...v0.2.74) |
 | **v0.2.73** | 2026-12-31, 10:55 | **Two personas in one browser: Open says whose message it is, and opens it with one press.** When a message is for another persona of the same browser, Open names it and goes on as that persona after one press, and a message to a person is called a message (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). The link to keep a key shows the button on a laptop too (issue [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/)). The Boardroom says that one can start at any level (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and a link to it shows the game (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). | [v0.2.73](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.73), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.72...v0.2.73) |
 | **v0.2.72** | 2026-12-31, 10:55 | **The pages for companies and for people with agents lead to where a file is stopped.** On the pages for IT companies and for people who work with AI agents, files with an end have two links: one to choose the limits, and one to learn how to stop a file (issue [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). On the Portuguese page for IT companies the example cards are in Portuguese (issue [820](https://sovereignwebsite.github.io/Issues__Send/issues/send-820/)). Tools says how many UUIDs one can make and which browsers the two recorders were tried in (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)), and a link to the [UUID](/tools/uuid/) tool shows its own picture (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). | [v0.2.72](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.72), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.71...v0.2.72) |

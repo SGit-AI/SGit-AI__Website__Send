@@ -64,6 +64,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Design 7, Psst](/designs/7/index.md): Got a password to pass on? Your browser encrypts it before it leaves you. Put it in a picture, and send that in any chat. One of the designs for the home page of send.sgit.ai.
 - [Design 8, The jumper](/designs/8/index.md): The page is one long jumper, knitted from small marks. Type a password, and get a picture in which the pattern is the password, encrypted. One of the designs for the home page of send.sgit.ai.
 - [Design 9, Departures](/designs/9/index.md): A proposal for the home page of Send. The words arrive as marks, and turn into words for the right person.
+- [What is in your Google Drive](/drive/index.md): Look at what Send and our other sites keep in your own Google Drive: each file, each persona, its size and its day, and what is inside it. Also the hidden folder, which Google does not show you.
 - [Examples to open](/examples/index.md): Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
 - [Messages](/feedback/index.md): Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.

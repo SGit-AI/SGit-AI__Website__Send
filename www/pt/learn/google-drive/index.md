@@ -19,7 +19,8 @@ Podes guardar o que envias no teu próprio Google Drive. O teu navegador encript
 - **A Google não consegue ler o que envias.** O ficheiro é encriptado antes de sair do teu navegador, e o nome também. A chave está na imagem que entregas
 - **Não estamos no meio.** O teu navegador fala diretamente com a Google. O ficheiro nunca passa por um servidor nosso
 - **Podes voltar atrás.** Um toque acaba com a partilha e põe o ficheiro no lixo do teu Drive
-- **Uma só autorização, e mais nada:** os ficheiros que foram feitos com esta entrada. O Send não consegue ver o resto do teu Drive
+- **Uma autorização para enviar:** os ficheiros que foram feitos com esta entrada. O Send não consegue ver o resto do teu Drive
+- **Podes ver tudo:** [O que está no teu Google Drive](/pt/drive/). Só essa página pede mais uma autorização, quando carregas no botão: a pasta escondida das nossas aplicações
 
 ## O que a Google diz do Drive
 

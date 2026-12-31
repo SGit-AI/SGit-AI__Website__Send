@@ -16,7 +16,7 @@ Check if they still work Then our server sees that one browser asks about all of
 
 Looking in this browser…
 
-[What you used, and what is left](/sent/used/)
+[What you used, and what is left](/sent/used/) · [What is in your Google Drive](/drive/)
 
 This page needs JavaScript, because the list is kept only in your browser.
 

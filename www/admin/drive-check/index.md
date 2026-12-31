@@ -16,4 +16,6 @@ Sign in with Google
 
 When this page shows the files, [the page of a persona in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
 
+The page for everybody, with a look inside and the hidden folder: [What is in your Google Drive](/drive/)
+
 [Back to Admin](/admin/)
