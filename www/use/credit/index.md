@@ -13,8 +13,6 @@
 £5.00
 left of the £5.00 that you start with
 
-Paying is not open yet. Nothing waits for it: everything works.
-
 The number needs JavaScript, because it is kept in your browser. Everything on this site stays free to use without it.
 
 ## What you used

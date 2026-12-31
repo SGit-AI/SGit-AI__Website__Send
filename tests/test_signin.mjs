@@ -125,7 +125,7 @@ describe('signin: the sign-in with Google, kept in this browser (#658)', { concu
         for (const url of ['/secret/', '/keys/', '/contacts/', '/login/', '/settings/', '/sent/', '/use-cases/ask-for-a-secret/', '/use-cases/for-one-person/', ...tools]) {
             const loaded = []; const see = r => { if ((url === one ? /\/app\/google-keep\.mjs/ : /\/app\/google(-keep)?\.m?js/).test(r.url())) loaded.push(r.url()) }; page.on('request', see); await page.goto(origin + url); await page.waitForLoadState('load'); if (url === one) await page.waitForTimeout(800); page.off('request', see); assert.deepEqual(loaded, [], url)
             assert.doesNotMatch(await readFile(path.join(WWW, url, 'index.html'), 'utf8'), url === one ? /googleapis\.com|\/app\/google-keep/ : /googleapis\.com|\/app\/google(-keep)?\.m?js/, url)
-            const said = await page.evaluate(() => new Promise(ok => { addEventListener('securitypolicyviolation', e => ok(e.blockedURI), { once: true }); fetch('https://www.googleapis.com/drive/v3/about').then(() => ok('reached'), () => setTimeout(() => ok('failed'), 300)) })); assert.match(said, /^https:\/\/www\.googleapis\.com/, url)
+            v.refuses = /www\.googleapis\.com\/drive\/v3\/about/; const said = await page.evaluate(() => new Promise(ok => { addEventListener('securitypolicyviolation', e => ok(e.blockedURI), { once: true }); fetch('https://www.googleapis.com/drive/v3/about').then(() => ok('reached'), () => setTimeout(() => ok('failed'), 300)) })); assert.match(said, /^https:\/\/www\.googleapis\.com/, url)
         }
     })
 })

@@ -6,7 +6,9 @@
 .credit-top h1 + p { font-size: clamp(1.15rem, 1rem + .8vw, 1.45rem); line-height: 1.4; margin-top: 12px; max-width: 20em; }
 .credit-top output { color: var(--cr-mint); display: block; font-size: clamp(3rem, 1.6rem + 5vw, 4.6rem); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
 .credit-top output.minus { color: var(--cr-low); }
-#credit-pay { margin-top: 14px; }
+#credit-pay { margin-top: 14px; min-height: 3em; }
+#credit-know { font-size: .95rem; line-height: 1.45; list-style: none; margin-top: 12px; padding: 0; }
+#credit-know li { margin: 0; padding: 2px 0; }
 .credit-two { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 .credit-two > section { border: 2px solid var(--sg-border); border-radius: 22px; min-width: 0; padding: clamp(20px, 2.4vw, 26px); }
 .credit-soft > section { background: var(--sg-bg-secondary); border-color: transparent; }
@@ -33,3 +35,19 @@
 .credit-warn { border-left: 4px solid var(--sg-warn); padding-left: 14px; }
 .credit ol + .credit-warn { margin-top: 14px; }
 @media (min-width: 820px) { .credit-top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .credit-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.used-box ul { list-style: none; padding: 0; }
+.used-box li { align-items: center; border-bottom: 1px solid var(--sg-border); display: grid; gap: 0 12px; grid-template-columns: 3.4em minmax(0, 1fr) auto; margin: 0; min-height: 40px; padding: 4px 0; }
+.used-box :is(li b, td + td) { font-variant-numeric: tabular-nums; }
+.used-box small { color: var(--sg-text-muted); font-weight: 400; overflow-wrap: anywhere; }
+.used-box time { color: var(--sg-text-muted); }
+.used-box th { border: 0; padding: 8px 8px 8px 0; text-align: start; }
+.used-box th + th { text-align: end; }
+.used-box .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; min-height: 44px; padding: 0; text-align: start; text-decoration: underline; }
+.used-box .sg-warn { margin: 0 0 12px; }
+.used-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.used-tab { background: none; border: 1px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); cursor: pointer; font: inherit; min-height: 44px; padding: 6px 14px; }
+.used-tab[aria-pressed=true] { background: var(--sg-accent); border-color: var(--sg-accent); color: var(--sg-on-accent); font-weight: 700; }
+.used-edit td { background: var(--sg-bg-secondary); }
+.used-edit select { min-height: 44px; }
+.used-steps li { grid-template-columns: minmax(0, 1fr) auto; min-height: 0; }
+.used-box summary { cursor: pointer; }

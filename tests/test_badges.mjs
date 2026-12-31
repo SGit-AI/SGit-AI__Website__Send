@@ -37,7 +37,7 @@ const besides = async page => { const all = await storage(page), credit = all.lo
 const day = page => page.evaluate(() => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) })
 const earned = async (page, ...ids) => { today ??= await day(page); return Object.fromEntries(ids.map(i => [i, today])) }
 // /open/ asks for its own icon with the time as the only thing after ?, so that no cache answers for the host (Issues__Send #749): the request says no more than itself
-const only = v => { for (const s of v.sent) { assert.match(s, /^GET (http:\/\/127\.0\.0\.1:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:)/); for (const w of [SECRET, FILE, KEY, maren.print.slice(7)]) assert.ok(!s.includes(w), `${w} was sent`); assert.doesNotMatch(s.split(' ')[1].replace(/\/assets\/icon\.svg\?\d+$/, ''), /[?#]/, 'nothing goes along in an address'); assert.match(s, / $/, 'and nothing in a body') } assert.deepEqual(v.faults, []) }
+const only = v => { for (const s of v.sent) { assert.match(s, /^GET (http:\/\/localhost:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:)/); for (const w of [SECRET, FILE, KEY, maren.print.slice(7)]) assert.ok(!s.includes(w), `${w} was sent`); assert.doesNotMatch(s.split(' ')[1].replace(/\/assets\/icon\.svg\?\d+$/, ''), /[?#]/, 'nothing goes along in an address'); assert.match(s, / $/, 'and nothing in a body') } assert.deepEqual(v.faults, []) }
 /** Chooses Maren, or somebody else, on /send/. */
 const forKey = async (page, text, print) => { await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', text); await says(page, '#their-key-says', new RegExp(print)) }
 const again = async (page, text) => { await page.click('#again'); return lockSecret(page, text) }

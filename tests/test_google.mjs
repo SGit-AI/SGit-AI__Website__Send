@@ -152,7 +152,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await off.page.goto(origin + '/login/drive/'); await off.page.waitForSelector('#drive-off'); await off.context.close()
         const a = await visitor(on, { accept: true }), b = await visitor(on, { accept: true })
         await a.page.goto(origin + '/login/'); await a.page.click('#start'); await a.page.waitForSelector('#to-drive-page', { timeout: 10000 })
-        assert.equal(await a.page.evaluate(async () => { try { await fetch('https://www.googleapis.com/drive/v3/about'); return 'reached' } catch { return 'refused' } }), 'refused', '/login/ reaches nothing outside (security round 252)')
+        a.refuses = /www\.googleapis\.com\/drive\/v3\/about/; assert.equal(await a.page.evaluate(async () => { try { await fetch('https://www.googleapis.com/drive/v3/about'); return 'reached' } catch { return 'refused' } }), 'refused', '/login/ reaches nothing outside (security round 252)')
         assert.doesNotMatch(await a.page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content), /googleapis/)
         await a.page.click('#to-drive-page'); await a.page.waitForSelector('#to-drive', { timeout: 10000 })
         assert.match(await a.page.innerText('#drive-risk'), /not encrypted[\s\S]*Google can read it[\s\S]*our other sites that share this sign-in[\s\S]*copy it to its disk[\s\S]*shared by mistake/)

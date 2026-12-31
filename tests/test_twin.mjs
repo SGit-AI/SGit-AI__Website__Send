@@ -68,7 +68,7 @@ describe('the trial copy of Send', () => {
         await wrong('offline'); await page.locator('#via-transfer').click(); await page.click('#go'); await says(page, '#progress', /No connection to the server/); v.quiet(); await v.context.close()
     })
     test('nothing gets past it: the policy refuses what does not go through the door; and "Empty it" leaves nothing', async () => {
-        const v = await visitor(), { page } = v; await page.goto(at + '/send/'); await page.waitForLoadState('networkidle')
+        const v = await visitor({ refuses: /api\/info\/health/ }), { page } = v; await page.goto(at + '/send/'); await page.waitForLoadState('networkidle')
         const tried = await page.evaluate(async () => { const f = document.createElement('iframe'); document.body.append(f); const plain = f.contentWindow.fetch; return { real: await plain('https://send.sgraph.ai/api/info/health').then(() => 'sent', () => 'refused'), door: await fetch('https://example.com/').then(() => 'sent', e => e.message) } })
         assert.deepEqual(tried, { real: 'refused', door: 'Failed to fetch' }); await page.evaluate(() => localStorage.setItem('send.twin.v1/x', '1')); await Promise.all([page.waitForURL(at + '/'), page.click('[data-twin-empty]')]); await page.waitForLoadState('networkidle')
         assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => /twin\.v1|simulation/.test(k))), []); await v.context.close()

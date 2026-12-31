@@ -20,7 +20,7 @@ export const ANSWERS = [
     { id: 'price', page: '/use/pricing/', on: ['/', '/use/pricing/', '/use/', '/use/chat-licence/', '/use-cases/', '/for/'], q: w('What does it cost? Do I need an account?'), more: w('price free pay money sign up register'),
         says: [s('Opening is free. You need no account and no access key.'), s('Sending a file inside a picture is free*, up to 20 MB: no account, no server.')] },
     { id: 'five-pounds', page: '/use/credit/', on: ['/use/pricing/', '/use/credit/'], q: w('It says £5.00 at the top. Do I have to pay?'), more: w('number top owe charged money'),
-        says: [s('Paying is not open yet. Nothing waits for it: everything works.')] },
+        says: [s('Use it for free. If it is worth something to you, pay for it.')] },
     { id: 'how-large', page: '/', on: ['/send/', '/answers/can-google-read-my-drive/', '/answers/photos-without-losing-quality/', '/use-cases/'], q: w('How large can my file be?'), more: w('size limit big MB maximum'),
         says: [s('Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive.')] },
     { id: 'why-google', page: '/learn/google-drive/', on: ['/send/', '/learn/google-drive/', '/answers/can-google-read-my-drive/'], q: w('What can Send see in my Google Drive?'), more: w('account permission sign in access'),

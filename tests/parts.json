@@ -182,6 +182,7 @@
   {"file": "ask", "part": "all", "seconds": 1, "about": "Ask Send, step 1: the ready answers against our own pages, the list of tools, and the search. No browser and no model (Issues__Send #951)"},
   {"file": "answers_back", "part": "all", "seconds": 40, "about": "the way back of Messages: a private vault, the read key as a picture for one browser, and what is not believed (Issues__Send #654)"},
   {"file": "credit", "seconds": 40, "about": "the number at the top: what it keeps, where, and that nothing of it leaves the browser (Issues__Send #82)"},
+  {"file": "usage", "part": "all", "seconds": 60, "about": "what somebody uses: off for everybody, the list, the bill, the number that follows, and a job that is charged once (cl-1.send.billing)"},
   {"file": "briefing", "seconds": 5, "about": "a picture with several signed files in it: read strictly, and the reply that comes out (Issues__Send #857)"},
   {"file": "briefing_page", "seconds": 60, "about": "that picture on /open/, /send/ and the home page, in a frame that can talk to nobody (Issues__Send #857)"},
   {"file": "feedback", "part": "all", "seconds": 2, "about": "one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)"},

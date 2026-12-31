@@ -54,7 +54,7 @@ When a file is in the box, ready to be sent, one note counts that. When somethin
 
 - **A file was sent**: one note for each file, at most 15 for one send. **The size** of what was sent, all together, as one of twelve steps that double: under 1 MB (`u1m`), from 1 MB (`1m`), 2 MB (`2m`), 4 MB (`4m`), 8 MB (`8m`), 16 MB (`16m`), 32 MB (`32m`), 64 MB (`64m`), 128 MB (`128m`), 256 MB (`256m`), 512 MB (`512m`), and 1 GB and more (`1g`). Never the size itself. **The type**, as one of these words: `image`, `video`, `audio`, `pdf`, `text`, `doc`, `sheet`, `slides`, `archive`, `code` or `other`. Your browser works it out from the file, and only the word leaves: never the name, nor its ending. **How it went**, as one of these words: `direct` (through our server at once), `parts` (through our server in parts), `drive` (into your own Google Drive), `picture` (in a picture) or `several` (several files together).
 
-We keep these five only as counts for each hour, never as notes, and never next to a visitor number. A public page shows any count under 5 as "fewer than 5"; our private vault keeps the exact small counts. Until 29 December 2026 a file that was sent was one step of the notes, with its size in one of five bands; those stay as they were.
+We keep these five only as counts for each day, never as notes, and never next to a visitor number. A public page shows any count under 5 as "fewer than 5"; our private vault keeps the exact small counts. Until 29 December 2026 a file that was sent was one step of the notes, with its size in one of five bands; those stay as they were.
 
 ## What is not in the notes
 
@@ -69,6 +69,8 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 ## The number at the top
 
 It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
+
+On trial, and only where you switch it on yourself: a longer list, of each page that you open and how often you press something, with the hour and the price. It never says what you type, a name, a key, or the words of a button. The secret pages, Open, Keys, Contacts and your persona stand in it as "a private page". It stays in this browser, for whoever uses it, and the notes above never have anything of it. After 30 days only totals are left, and after 90 days one number. You can stop it, and clear it.
 
 When you pay, you do it on a page of Stripe, and Stripe brings you back to a page of ours with the number of that payment in the address. Our page takes it out of the address at once, adds £5.00, and keeps 16 letters and digits made from it (part of its SHA-256), of the newest 50 payments, so that none is added twice. That page counts nothing and sends nothing. We do not check the payment there: Stripe tells us of it in its own way, and not what you use here.
 

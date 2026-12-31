@@ -84,7 +84,7 @@ describe('Ask Send in the drawer', () => {
 describe('Ask Send: what security asked for', () => {
     test('the frame is in a sandbox that allows scripts alone: it reads nothing of the page or its storage, and its policy refuses every address', async () => {
         const { v, page } = await opened(); assert.equal(await page.getAttribute(PANEL, 'sandbox'), 'allow-scripts'); const frame = page.frames().find(f => f.url().endsWith('/ask/panel.htm'))
-        const got = await frame.evaluate(async () => { const no = async f => { try { await f(); return 'yes' } catch { return 'no' } }; return { origin, page: await no(() => parent.document.body), store: await no(() => localStorage.length), own: await no(() => fetch('/llms.txt')), other: await no(() => fetch('https://example.com/')), top: await no(() => { top.location.href = '/open/' }) } })
+        v.refuses = /llms\.txt|example\.com/; const got = await frame.evaluate(async () => { const no = async f => { try { await f(); return 'yes' } catch { return 'no' } }; return { origin, page: await no(() => parent.document.body), store: await no(() => localStorage.length), own: await no(() => fetch('/llms.txt')), other: await no(() => fetch('https://example.com/')), top: await no(() => { top.location.href = '/open/' }) } })
         assert.deepEqual({ ...got, top: 0 }, { origin: 'null', page: 'no', store: 'no', own: 'no', other: 'no', top: 0 }); await page.waitForTimeout(300); assert.equal(new URL(page.url()).pathname, '/send/', 'the frame cannot lead the page away'); await v.context.close()
     })
     test('the name of a file and a typed text never reach the frame', async () => {

@@ -99,7 +99,7 @@ describe('make: a password and a passphrase', { skip: skip('make') }, () => {
     test('the policy of each page is the strict one, and the browser refuses to send', async () => {
         for (const p of ['', ...TOOLS.map(t => t + '/')]) {
             const html = await readFile(path.join(WWW, 'tools', p, 'index.html'), 'utf8'), rule = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1]; assert.match(rule, /^default-src (&#x27;|')none/); assert.doesNotMatch(rule, /connect-src|unsafe|\*/); const inline = [...html.matchAll(/<script(?![^>]*src=)(?! type="importmap")[^>]*>([^]*?)<\/script>/g)]; assert.equal(inline.length, 1); assert.ok(rule.includes(`sha256-${createHash('sha256').update(inline[0][1]).digest('base64')}`), p)
-            const { page, faults } = await visitor(); await go(page, '/tools/' + p); assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused'); assert.ok(faults.some(f => /Content Security Policy/.test(f)))
+            const { page, faults } = await visitor({ refuses: /\/icon/ }); await go(page, '/tools/' + p); assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused'); assert.ok(faults.some(f => /Content Security Policy/.test(f)))
         }
     })
     test('a page that does not load its code says so, and a page inside another page does not work', async () => {
@@ -385,7 +385,7 @@ for (const path of ['/tools/uuid/', '/pt/tools/uuid/']) test(path + ' copy the d
     } finally { await v.context.close() }
 })
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
-    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:(?:r\/[0-9a-f]{10}\/)?assets|api\/v\d+\.\d+\.\d+)\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
+    const ours = r => /^GET (http:\/\/localhost:\d+\/(?:(?:r\/[0-9a-f]{10}\/)?assets|api\/v\d+\.\d+\.\d+)\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
     async function opens(picture) {
         const o = await visitor(); await go(o.page, '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: picture.body })
         await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); const got = await o.page.textContent('#read-text'); await o.context.close(); return got
@@ -402,7 +402,7 @@ describe('hand on: what a tool made goes on, and the tools still reach no server
         assert.equal(await page.locator('#tool-words, #tool-told').count(), 0, 'no words'); assert.ok(await page.isChecked('input[name=tool-who][value=open]')); assert.match(await page.innerText('body'), SAYS_PICTURE)
         const picture = await saved(page, () => page.click('#save-tool-card')); assert.equal(picture.name, file)
         assert.deepEqual(v.sent.slice(before).filter(r => !ours(r)), [], 'only our own code was fetched; nothing left the page'); assert.ok(!v.sent.some(r => /^(POST|PUT)/.test(r)))
-        assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused', 'the policy still refuses every connection')
+        v.refuses = /\/icon/; assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused', 'the policy still refuses every connection')
         assert.equal(await opens(picture), made, 'it opens on another device, with nothing more')
         await page.click('#another'); const next = await text(page, 'made'); assert.notEqual(next, made); await page.waitForSelector('#tool-card[data-state=ready]', { timeout: WAIT })
         const leaves = () => page.evaluate(() => !dispatchEvent(new Event('beforeunload', { cancelable: true })))

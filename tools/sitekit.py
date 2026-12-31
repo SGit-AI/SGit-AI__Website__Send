@@ -27,6 +27,7 @@ import examples_page, letters_page, media
 import modules
 import people
 import rsakey
+import usage
 import versions
 PAGES = ROOT / 'website' / 'pages'
 WWW   = ROOT / 'www'
@@ -884,6 +885,7 @@ class Site:
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
         (out / free.FILE).write_text(free.module(self.free), encoding='utf-8')
         lang.write(out, self.root)                                  # the other languages, from website/lang/ (tools/lang.py)
+        usage.write(out, self)                                      # what the log of usage may write (tools/usage.py)
         rendered = []
         for page in self.pages:                                    # first every body, for the files that pages make (people-to-add.js), which are code too
             body, headings = self.render_body(page); rendered.append((page, body, headings))
