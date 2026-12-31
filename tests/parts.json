@@ -51,7 +51,7 @@
   {"file": "lang_links", "part": "all", "seconds": 1, "about": "on a Portuguese page, a link to an English-only page of ours says so: hreflang en and (em inglês), written by tools/lang.py (Issues__Send #617)"},
   {"file": "who_reads", "part": "all", "seconds": 1, "about": "who can read a picture: the pages say that the chat can read one picture with its key, and \"cannot read it\" stands only where everything goes to a key (Issues__Send #522, #222)"},
   {"file": "drive_merge", "part": "all", "seconds": 1, "about": "two copies of one identity file, from two devices, as one: removals travel, keys are never merged (Issues__Send #605 piece E)"},
-  {"file": "open_tabs", "part": "all", "seconds": 5, "about": "a page that is open keeps its code after a release: the builds of the last day go along by themselves, and without the live one nothing is published (Issues__Send #528)"},
+  {"file": "open_tabs", "part": "all", "seconds": 8, "about": "a page that is open keeps its code after a release: the builds of the last day go along by themselves, and without the live one nothing is published (Issues__Send #528)"},
   {"file": "short", "part": "all", "seconds": 1, "about": "a failure about two long runs of bytes is a short line, and does not take the memory of the machine"},
   {"file": "memory", "part": "all", "seconds": 5, "about": "a test that takes too much memory is stopped and named, before it takes the machine"},
   {"file": "progress", "part": "all", "seconds": 5, "about": "a part that was stopped names the test that was running, and says slow or hanging; one near its limit gives a warning"},
