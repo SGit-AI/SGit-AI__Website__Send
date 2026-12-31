@@ -259,6 +259,10 @@ async function draw() {
     el.count.textContent = all.length ? `(${all.length})` : ''
     $('#export').disabled = !all.length
     drawReady(all); drawTeam(all)
+    // Move the list, including its status and badge, only when the order changes (#1046).
+    const list = $('#contact-list'), target = all.length ? $('#add') : $('#team')
+    if (list.nextElementSibling !== target) target.before(list)
+    $('#jump-add').hidden = !all.length
     el.people.replaceChildren(...rows)
 }
 
@@ -334,6 +338,7 @@ input.addEventListener('change', async () => {
 const unfold = () => { const at = location.hash && document.getElementById(location.hash.slice(1)); if (at?.tagName === 'DETAILS') { at.open = true; at.scrollIntoView() } }
 addEventListener('hashchange', unfold); unfold()
 await draw(); unfold()          // once more: the list above it has its height now
+if (location.hash === '#add' || location.hash === '#list') $(location.hash).scrollIntoView()
 for (const a of document.querySelectorAll('main a[href^="#"]')) a.addEventListener('click', () => { const at = $(a.getAttribute('href')); if (at?.tagName === 'DETAILS') at.open = true })
 if (chosen.files.length) takePicture([...chosen.files])
 else if (el.text.value) take(el.text.value, 'a pasted key')   // given before this code was here
