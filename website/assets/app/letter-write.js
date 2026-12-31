@@ -33,7 +33,7 @@ export async function writeBox({ send, place, contact, name = '', made = () => {
             const me = await kc.readCard(fromB64(k.card)), now = await contacts.get(contact.fingerprint) ?? contact, to = await kc.readCard(fromB64(now.card))
             const echo = now.echo && now.mineCard === hexOf(me.id) ? fromB64(now.echo) : null
             const { bytes, ask } = await L.writeLetter({ send, kc, mine: { card: fromB64(k.card), signingKey: k.signingKey }, to, text: text.value, echo })
-            await contacts.put({ ...now, expect: b64(ask), mineCard: hexOf(me.id) })          // their answer brings this number back
+            await contacts.update(now.fingerprint, () => ({ expect: b64(ask), mineCard: hexOf(me.id) }))          // their answer brings this number back
             const names = shown.checked ? { from: k.name, to: now.name } : {}, [{ drawCard, own }, { envelope }, { toPng }] = await Promise.all([import('../secret/drawn/engine.mjs'), import('../secret/drawn/stamp.mjs'), import('../secret/drawn/png.mjs')])
             const canvas = h('canvas', { role: 'img', id: 'letter-picture', 'aria-label': `The picture of your letter${shown.checked ? ` to ${now.name}` : ''}: an envelope with a stamp and a seal. Its small marks are the encrypted letter.` })
             const drawing = envelope({ key: shown.checked ? me.id : true, turn: s => own({ s }).s }); drawCard(canvas, { bytes: L.toStrip(bytes), drawing, mood: 0, words: own({ says: drawing.says, ...letterWords(names) }) })          // in the language of the page, as every picture that one makes (#820)
