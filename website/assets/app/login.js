@@ -14,7 +14,7 @@ import { personasInDrive } from './personas-in-drive.mjs'
 import { isOn, isAhead, lastStep } from './in-step.mjs'
 import { askAhead } from './google-ahead.mjs'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
-import { rows } from './sent-list.mjs'
+import { rows, checked } from './sent-list.mjs'
 import { mayOffer, nothingBefore } from './first-persona.mjs'          // #843: small, and named in the head of the page
 
 const box = document.getElementById('login'), prog = document.getElementById('progress')
@@ -26,7 +26,7 @@ const time = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit',
 
 /** The files that this browser sent, as /sent/ shows them. Read straight from the keyring of this browser: no API, no server. */
 function sent(from = current()?.storage ?? localStorage) {
-    try { return rows((JSON.parse(from.getItem(RING)) ?? { entries: [] }).entries.filter(e => e.kind === 'send-transfer')) } catch { return [] }
+    try { const entries = (JSON.parse(from.getItem(RING)) ?? { entries: [] }).entries.filter(e => e.kind === 'send-transfer'); return rows(entries, { told: checked(from, entries) }) } catch { return [] }          // with the last check that /sent/ remembers, so both say the same
 }
 
 const ENDS = { never: 'When I remove it', day: 'After one day', tab: 'When I close this tab' }
