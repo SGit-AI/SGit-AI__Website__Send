@@ -15,6 +15,7 @@ This page needs JavaScript, because it makes the UUIDs in your browser. Switch i
 Copy
 Save as a file
 Make new ones
+See it as a star chart
 
 How many
 

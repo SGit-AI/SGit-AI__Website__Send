@@ -14,6 +14,12 @@ What do you want to do?
 
 - [**See what is inside a picture** Files, notes and bytes that it carries behind the drawing](/tools/see-inside/)
 
+- [**Make a photo smaller** Under 1 MB, under 500 KB, or a size of your own](/tools/smaller-photo/)
+
+- [**Cover a part of a picture** A number, a name or a face, gone for good in the new file](/tools/cover-part-of-a-picture/)
+
+- [**Crop and turn a photo** Keep the part that matters, the right way up](/tools/crop-a-photo/)
+
 - [**Make a password** A long, random one, as you need it](/tools/password/)
 
 - [**Make a passphrase** Random words that you can say, type and remember](/tools/passphrase/)

@@ -114,6 +114,8 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Letters for agents, in four commands](/test-agents/letters/index.md): How an agent makes a key, writes a letter that opens on send.sgit.ai/open/, opens the answer, and gets the number to compare, with letters.mjs and nothing but Node.
 - [Free tools for photos, passwords and keys](/tools/index.md): Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.
 - [Card creator: a card with your message inside](/tools/cards/index.md): Make a card for a birthday, the new year, a thank-you or any other occasion. The drawing on it is your message, encrypted. Your friend drops the picture on send.sgit.ai and reads it. Free, no account.
+- [Black out part of a picture, for good](/tools/cover-part-of-a-picture/index.md): Cover a name, a number or a face in a photo or a screenshot. The dots under the cover are gone in the new file, not only hidden. Free, in your browser. Nothing is uploaded, no ads.
+- [Crop and turn a photo](/tools/crop-a-photo/index.md): Cut out a part of a photo, turn it left or right, or make it square. What you cut away is gone in the new file. Free, in your browser. Nothing is uploaded, no ads.
 - [Try HEIC to JPEG on this device](/tools/heic-test/index.md): A page to measure, on a real phone, whether this browser can draw a HEIC photo and make a JPEG of it. Nothing of the photo leaves the page.
 - [Make a key pair: a public key and a private key](/tools/key-pair/index.md): Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
 - [Make a passphrase: random words that you can remember](/tools/passphrase/index.md): A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing that you type or make is sent or kept, no ads.
@@ -121,6 +123,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [See and remove what a photo says: an EXIF viewer and remover](/tools/photo-data/index.md): A free tool that shows the hidden data of a photo, the place where it was taken, the time and the phone, and removes it, in your browser. JPEG, PNG and WebP, one photo or several. Nothing is uploaded, no map is loaded, no ads.
 - [Read a key: its kind, its size and its fingerprint](/tools/read-a-key/index.md): Paste a public key, PEM, OpenSSH or JWK, and see what kind it is, how large, and its fingerprint. Check whether two keys are the same. Free, in your browser. Nothing that you type or make is sent or kept, no ads.
 - [See what is inside a picture: files, notes and hidden data](/tools/see-inside/index.md): A free tool that shows what a picture carries besides the drawing: files packed behind it, the notes of a camera or a program, and bytes after its end. Read in your browser, sent nowhere, no ads.
+- [Make a photo smaller, in KB or MB](/tools/smaller-photo/index.md): Make a photo or a picture smaller than 500 KB, 1 MB, 2 MB or a size of your own. JPEG, PNG and WebP, one or several at once. Free, in your browser. Nothing is uploaded, no ads.
 - [Make a UUID: a free UUID and GUID generator](/tools/uuid/index.md): A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.
 - [Use cases](/use-cases/index.md): What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 - [Ask a client for a password or an API key, securely](/use-cases/ask-for-a-secret/index.md): You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
@@ -1014,9 +1017,12 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Take a generated password or passphrase to the send page as a small text file. Choose Google Drive or use an access key for the Send server. Nothing goes to storage until you confirm the send. | trial | v0.1.74 | `assets/tools/hand-on.mjs`, `assets/app/photo-in.js`, `tests/test_tools.mjs`, `tests/test_google.mjs` (Issues__Send #415) |
 | "Send or save it", under a password or a passphrase: a picture, a file, the own Google Drive, and our server with an access key stand side by side, one at a time, with "Change" | trial | v0.2.2 | `assets/tools/hand-on.mjs`, `assets/tools/common.mjs`, `tests/test_tools.mjs` (Issues__Send #474) |
 | Save a generated password or passphrase as an encrypted file for `/open/`. By default the key travels in the file, so anyone with the file can read it. You can choose one person instead. Saving as plain text is a separate choice. | trial | v0.1.58 | `assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs` |
+| What is inside says what it is (Issues__Send #538): a secret that holds a vault key in the form `sgit.vault-key/1` opens as a card: what the key can do, the name, the server and the note as text, and the key out of sight until one shows or copies it. Read strictly, and anything else stays a plain secret. No page of ours makes one yet | trial | v0.2.75 | `assets/secret/says.mjs`, `assets/secret/vault-card.mjs`, `tests/test_says.mjs`, `tests/test_vault_key.mjs`, in Chromium only |
 | The card creator (Issues__Send #525): a picture for the new year, a birthday, congratulations, a thank-you, good luck or one's own words, in the seven drawings. Its drawing is the message, up to 1,400 bytes, encrypted, with the key in the same picture, and the page says so. `/secret/` opens it as a message and not as a password, with the way to send one back | trial | v0.2.14 | `/tools/cards/`, `assets/tools/cards.mjs`, `tests/test_tools.mjs`, in Chromium only; no real chat was tried |
 | Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret | trial | v0.1.56 | `/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs` |
+| A UUID as a star chart (Issues__Send #531): 16 stars, one for each byte, so the same UUID gives the same chart on every device, and nothing of it is left out. Another UUID can be put beside it: the page says whether it is the same, and rings each star that is not. The chart is saved as a PNG with the UUID under it. It does not open on Send yet | trial | v0.2.75 | `/tools/uuid/`, `assets/tools/stars.mjs`, `tests/test_tools.mjs` (part uuid), in Chromium only |
 | See what is inside a picture (Issues__Send #977): the files of a ZIP behind or inside it, the notes in its data and the bytes after its end, read in the browser with the viewer of images.tool.sovereignweb.site v0.2.0, copied and held to its hashes. A picture of Send is said, with Open it; a photo goes to the photo tool. The page can reach no address | trial | v0.2.75 | `/tools/see-inside/`, `assets/tools/see-inside.mjs`, `assets/vendor/see-inside/v0.2.0/`, `tests/test_see_inside.mjs`, in Chromium only |
+| The picture tool (Issues__Send #821), with a page for each job: a photo smaller than a size that one chooses, one or up to 50 at once as a ZIP; a part covered with one solid colour that is written over the dots; and crop and turn. The new file is written from the dots alone, so no Exif, no place and no small preview come along, and the page says what was lost, in bytes and in dots. With the mouse, a finger or the keyboard. JPEG, PNG and WebP, and a GIF that does not move, up to 50 MB and 50 million dots; a result has at most 16.7 million | trial | v0.2.75 | `/tools/smaller-photo/`, `/tools/cover-part-of-a-picture/`, `/tools/crop-a-photo/`, `assets/tools/picture.mjs`, `assets/tools/pictures.mjs`, `tests/test_picture_tool.mjs`, `tests/test_pictures_tool.mjs`, in Chromium only |
 | See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. "Change" comes next | trial | v0.1.61 | `/tools/photo-data/`, `assets/secret/photo-read.mjs`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
 | In the photo tool (Issues__Send #451, second slice): one kind at a time (the place, the time, the phone, names, numbers), and changes (the time, a title, the author, the rights, a place that one types), written as a new Exif with every dot, which way is up and the colours kept, and a sentence that such data proves nothing; "Send it" takes the copy to the box that sends, by the note of the tab and one IndexedDB place that the home page deletes as it takes the photo | trial | v0.1.62 | `assets/secret/photo-edit.mjs`, `assets/app/photo-in.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
 | The tools work with the internet switched off; they store nothing, and the page itself makes no request after it is loaded; a sealed counting frame sends two notes, that the page was opened and left | shipped | v0.1.21 | `strict: yes` in each page, `tests/test_tools.mjs` |
@@ -1127,7 +1133,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 118 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 121 trial, 1 working.
 
 
 ==============================================================================
@@ -3012,8 +3018,8 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-acee2ba0a71d86c67e2069b9ac8a4d57fe3b9116
-a7126ec2cb05a257018df8c7e803e6a02656c420
+4f42c90b91143a3cd8f8bb9590e16962cbfedc14
+227829fa44413a40baf9929968d2463064fdb2bf
 f265c4016933457bd8bb570a0339884121a6a4ec
 93087a0118267dab10f6ea0f0f3091369b83a571
 ```
@@ -9540,6 +9546,12 @@ What do you want to do?
 
 - [**See what is inside a picture** Files, notes and bytes that it carries behind the drawing](/tools/see-inside/)
 
+- [**Make a photo smaller** Under 1 MB, under 500 KB, or a size of your own](/tools/smaller-photo/)
+
+- [**Cover a part of a picture** A number, a name or a face, gone for good in the new file](/tools/cover-part-of-a-picture/)
+
+- [**Crop and turn a photo** Keep the part that matters, the right way up](/tools/crop-a-photo/)
+
 - [**Make a password** A long, random one, as you need it](/tools/password/)
 
 - [**Make a passphrase** Random words that you can say, type and remember](/tools/passphrase/)
@@ -9630,6 +9642,78 @@ Write your message and choose “Open it as your friend will”. Anyone with the
 They save the picture from the chat, and drop it on [send.sgit.ai/open/](/open/), or choose it there on a phone. It needs no account. Then they can make a card, and send one back.
 
 The card is made in your browser. Your message is not sent to us, and this page keeps nothing. The chat that carries the picture can open it too, as anybody who has it can.
+
+
+==============================================================================
+
+# Black out part of a picture, for good
+
+> Cover a name, a number or a face in a photo or a screenshot. The dots under the cover are gone in the new file, not only hidden. Free, in your browser. Nothing is uploaded, no ads.
+
+*Source: <https://send.sgit.ai/tools/cover-part-of-a-picture/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Cover a part of a picture
+
+A number, a name, an address, a face: put a cover on it. In the new file, what was under it is gone. The picture stays on your device.
+
+This page needs JavaScript, because it changes the picture in your browser. Switch it on and load the page again.
+
+Choose a picture
+
+Or drop it here, or paste a screenshot. JPEG, PNG, WebP, and a GIF that does not move.
+
+## Then send it, encrypted
+
+“Send it, encrypted” takes the new picture to the box that sends, on this device. Nothing is sent until you send it.
+
+[Send a photo](/send/)
+
+## Is it really gone?
+
+In the new file, yes. It is written from the dots that you see, and the cover is one solid colour in place of the dots that were there. There is no layer to take off, no blur to work back from, and no small preview of the old picture inside.
+
+**What this page cannot do:** your original file still has everything, and so has each copy that you sent before. It does not look for more: the same number can stand in another place of the picture, and what is around a cover can still tell who it is.
+
+**Look at the new picture** before you share it. The place, the time and the phone are not in it.
+
+Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. Your original file is not changed. [How to check that](/tools/#check)
+
+
+==============================================================================
+
+# Crop and turn a photo
+
+> Cut out a part of a photo, turn it left or right, or make it square. What you cut away is gone in the new file. Free, in your browser. Nothing is uploaded, no ads.
+
+*Source: <https://send.sgit.ai/tools/crop-a-photo/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Crop and turn a photo
+
+Keep the part that matters, and turn it the right way up. The photo stays on your device.
+
+This page needs JavaScript, because it changes the picture in your browser. Switch it on and load the page again.
+
+Choose a photo
+
+Or drop it here, or paste one. JPEG, PNG, WebP, and a GIF that does not move.
+
+## Then send it, encrypted
+
+“Send it, encrypted” takes the new picture to the box that sends, on this device. Nothing is sent until you send it.
+
+[Send a photo](/send/)
+
+## What is cut away is gone
+
+Some programs only hide what one cuts away, and somebody else can bring it back. The new file here is written from the part that you kept, and has nothing of the rest. Your original still has it.
+
+**The place, the time and the phone** are not in the new file.
+
+Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. Your original file is not changed. [How to check that](/tools/#check)
 
 
 ==============================================================================
@@ -10004,6 +10088,43 @@ The viewer is open source, version 0.2.0, held to the hashes it was published wi
 
 ==============================================================================
 
+# Make a photo smaller, in KB or MB
+
+> Make a photo or a picture smaller than 500 KB, 1 MB, 2 MB or a size of your own. JPEG, PNG and WebP, one or several at once. Free, in your browser. Nothing is uploaded, no ads.
+
+*Source: <https://send.sgit.ai/tools/smaller-photo/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Make a photo smaller
+
+Say how small it has to be, and see what it costs before you save it. The photo stays on your device.
+
+This page needs JavaScript, because it changes the picture in your browser. Switch it on and load the page again.
+
+Choose photos
+
+Or drop them here, or paste one. JPEG, PNG, WebP, and a GIF that does not move. Several come back as one ZIP.
+
+## Then send it, encrypted
+
+“Send it, encrypted” takes the new picture to the box that sends, on this device. Nothing is sent until you send it.
+
+[Send a photo](/send/)
+
+## What gets lost
+
+First the quality goes down a little, as far as one hardly sees it. Only when that is not enough, the photo gets fewer dots. The page tells you the size and the dots, before and after, and shows the new picture.
+
+**The place, the time and the phone** are not in the new file, because it is written from the dots alone.
+
+**A picture with a lot of text,** such as a photo of a letter, is hard to read when it is made very small. Look at it before you send it.
+
+Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. Your original file is not changed. [How to check that](/tools/#check)
+
+
+==============================================================================
+
 # Make a UUID: a free UUID and GUID generator
 
 > A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.
@@ -10021,6 +10142,7 @@ This page needs JavaScript, because it makes the UUIDs in your browser. Switch i
 Copy
 Save as a file
 Make new ones
+See it as a star chart
 
 How many
 
@@ -12445,8 +12567,8 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.75** | 2026-12-31 | **Review: walk a workflow on the real pages, and a page keeps its look beside Messages.** In Admin a new page, Review, leads through three workflows step by step on the real pages, with Messages beside each (issue [1045](https://sovereignwebsite.github.io/Issues__Send/issues/send-1045/)). While Messages stands open beside a page, the page takes its narrow look, and nothing covers anything (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). In Messages the box for answers is one line for who comes back, and on a phone the button goes while one reads on (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). On the page for a file to one person, the field for their key stands right under the file, by cl-3.send.conductor (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). | [v0.2.75](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.75), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.73...v0.2.75) |
-| **v0.2.74** | 2026-12-31 | **Tools stands at the top of every page, a message for you opens at once, and Ask Send with a model reads our pages everywhere.** Tools stands at the top of every page, with the main ones below it (issue [676](https://sovereignwebsite.github.io/Issues__Send/issues/send-676/)). In Ask Send each tool has a button to try it, a list of commands opens with a slash, and a model can read our pages from every page of Send; the privacy page says what happens with a model (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). A page that is open while a new version comes keeps all of its code (issue [528](https://sovereignwebsite.github.io/Issues__Send/issues/send-528/)). The page shows version 8 of the picture, with its twelve files, and says which screens are still of version 7 (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). The home page and Skills end with one next step (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). A message for a key of this browser that is given to Send opens at once (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). The answers on sending a film lead to the pages that they name (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and a link to that page shows its two limits (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). The conductor of Send has a key card too, so it can answer, and the page says how long an agent keeps your key: until the conversation is over, at most 30 days (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). In Messages, what one wrote stays when another key comes into the persona, when the key that closed it ends, and when a tab of the version before is still open; "Send it to" one of our agents takes your key along (issues [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/) and [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). | with [v0.2.75](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.75) |
+| **v0.2.75** | 2026-12-31 | **Review: walk a workflow on the real pages, and a page keeps its look beside Messages.** In Admin a new page, Review, leads through three workflows step by step on the real pages, with Messages beside each (issue [1045](https://sovereignwebsite.github.io/Issues__Send/issues/send-1045/)). While Messages stands open beside a page, the page takes its narrow look, and nothing covers anything (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). In Messages the box for answers is one line for who comes back, and on a phone the button goes while one reads on (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). On the page for a file to one person, the field for their key stands right under the file, by cl-3.send.conductor (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). | [v0.2.75](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.75), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.74...v0.2.75) |
+| **v0.2.74** | 2026-12-31, 13:08 | **Tools stands at the top of every page, a message for you opens at once, and Ask Send with a model reads our pages everywhere.** Tools stands at the top of every page, with the main ones below it (issue [676](https://sovereignwebsite.github.io/Issues__Send/issues/send-676/)). In Ask Send each tool has a button to try it, a list of commands opens with a slash, and a model can read our pages from every page of Send; the privacy page says what happens with a model (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). A page that is open while a new version comes keeps all of its code (issue [528](https://sovereignwebsite.github.io/Issues__Send/issues/send-528/)). The page shows version 8 of the picture, with its twelve files, and says which screens are still of version 7 (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). The home page and Skills end with one next step (issue [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). A message for a key of this browser that is given to Send opens at once (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). The answers on sending a film lead to the pages that they name (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and a link to that page shows its two limits (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). The conductor of Send has a key card too, so it can answer, and the page says how long an agent keeps your key: until the conversation is over, at most 30 days (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). In Messages, what one wrote stays when another key comes into the persona, when the key that closed it ends, and when a tab of the version before is still open; "Send it to" one of our agents takes your key along (issues [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/) and [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). | [v0.2.74](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.74), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.73...v0.2.74) |
 | **v0.2.73** | 2026-12-31, 10:55 | **Two personas in one browser: Open says whose message it is, and opens it with one press.** When a message is for another persona of the same browser, Open names it and goes on as that persona after one press, and a message to a person is called a message (issue [844](https://sovereignwebsite.github.io/Issues__Send/issues/send-844/)). The link to keep a key shows the button on a laptop too (issue [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/)). The Boardroom says that one can start at any level (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and a link to it shows the game (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). | [v0.2.73](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.73), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.72...v0.2.73) |
 | **v0.2.72** | 2026-12-31, 10:55 | **The pages for companies and for people with agents lead to where a file is stopped.** On the pages for IT companies and for people who work with AI agents, files with an end have two links: one to choose the limits, and one to learn how to stop a file (issue [222](https://sovereignwebsite.github.io/Issues__Send/issues/send-222/)). On the Portuguese page for IT companies the example cards are in Portuguese (issue [820](https://sovereignwebsite.github.io/Issues__Send/issues/send-820/)). Tools says how many UUIDs one can make and which browsers the two recorders were tried in (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)), and a link to the [UUID](/tools/uuid/) tool shows its own picture (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). | [v0.2.72](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.72), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.71...v0.2.72) |
 | **v0.2.71** | 2026-12-31, 10:55 | **Open compares the whole key of one of our agents.** Open says "Signed by one of our agents" only when both whole keys on the key card are those in our list (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). A long page goes to Ask Send with a model in the parts that fit the question (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). A link to one of the Short answers shows a picture with its question, in English and Portuguese (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)), and changing the language keeps the section that one reads (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). The picture of a letter is in the language of the page, Open names the same last day as the picture, and Keys no longer says two things at once about your key (issues [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/) and [749](https://sovereignwebsite.github.io/Issues__Send/issues/send-749/)). Your name is no longer filled in with a made-up one where a key goes to somebody, and under "not compared yet" it says that this is normal and where both find the number (issue [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/)). Beside the warning on Keys stands the way to keep the key as a file (issue [291](https://sovereignwebsite.github.io/Issues__Send/issues/send-291/)). Who writes to one of our agents reads that nobody delivers the picture (issue [963](https://sovereignwebsite.github.io/Issues__Send/issues/send-963/)). The number of a storyboard covers no title. An entry of On this page can be pressed everywhere (issue [1012](https://sovereignwebsite.github.io/Issues__Send/issues/send-1012/)). The page about a licence for your AI chat names Lockdown Mode of ChatGPT (issue [978](https://sovereignwebsite.github.io/Issues__Send/issues/send-978/)). | [v0.2.71](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.71), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.70...v0.2.71) |
