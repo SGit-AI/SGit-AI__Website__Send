@@ -23,7 +23,7 @@ const PAGES = cases.filter(c => c.page).map(c => c.id), on = (page, id) => page.
 /** Nothing but plain requests for files, and none of `hidden` in a request, in storage as text, in the address or in the console. */
 async function quiet(v, ...hidden) {
     const kept = await v.page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie + location.href), all = [v.sent.join('\n'), kept, v.said.join('\n')].join('\n')
-    for (const s of v.sent) assert.match(s, /^GET (http:\/\/127\.0\.0\.1:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:)/)
+    for (const s of v.sent) assert.match(s, /^GET (http:\/\/localhost:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:)/)
     for (const h of hidden) for (const form of [h, encodeURIComponent(h), Buffer.from(h).toString('base64').replace(/=+$/, '').slice(0, -1), Buffer.from(h).toString('base64url').slice(0, -1)]) assert.ok(!all.includes(form), `"${h.slice(0, 12)}…" left the page`)
     assert.deepEqual(await v.page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]), ['send.sgit.ai.endpoint'], 'only what browser.mjs put there')
     assert.deepEqual(v.faults, [])
@@ -252,7 +252,9 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             await page.waitForSelector('#try:enabled', { timeout: WAIT })
             assert.equal(await page.locator('#invitation-options').count(), 0)
             assert.equal(await page.locator('#paste-first').count(), 0)
-            assert.equal(await page.locator('#edit-words').count(), 0)
+            assert.ok(await page.isHidden('#edit-words'))
+            assert.ok(await page.isHidden('#languages'), 'folded, as on the invitation (#1128)')
+            await page.click('#card-options summary')
             assert.ok(await page.isVisible('#languages'))
             assert.equal(await page.inputValue('#title'), 'Happy New Year!')
             await page.check('input[name=event][value="1"]')

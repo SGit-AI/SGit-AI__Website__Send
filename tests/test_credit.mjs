@@ -10,6 +10,8 @@ import { PRICES, PAY } from '../website/assets/app/prices.mjs'
 
 before(start, { timeout: WAIT }); after(end)
 const KEY = 'send.sgit.ai.credit', kept = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY), put = (page, x) => page.evaluate(([k, x]) => localStorage.setItem(k, typeof x === 'string' ? x : JSON.stringify(x)), [KEY, x]), top = page => page.innerText('.row > .cr')
+/** What stands beside the button: the words of Dinis Cruz, 31 December 2026. */
+const KNOW = ['Pay £5, once. Nothing renews.', 'The number is kept in this browser. If the browser is cleared, it is gone, and what you paid too.', 'This is not an access key for our server. That is the Starter Pack.']
 const today = () => new Date().toISOString().slice(0, 10)
 async function sendText(page, text) { await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type(text); await page.waitForSelector('#live-card[data-state=ready]', { timeout: WAIT }); await page.click('#go'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT }); if (await page.isVisible('#save-picture')) await page.click('#save-picture') }
 
@@ -93,7 +95,15 @@ describe('the number at the top (#82)', { concurrency: 2 }, () => {
     test('with an address for paying there is one plain link, "Pay £5", in the same tab, with nothing of ours in it and no word of where one comes from', async () => {
         const v = await visitor(), { page } = v, to = 'https://buy.stripe.com/made_up'; await page.route('**/app/prices.mjs', async r => { const got = await r.fetch(); await r.fulfill({ response: got, body: (await got.text()).replace(/PAY = '[^']*'/, `PAY = '${to}'`) }) })
         const src = await readFile(path.join(WWW, '../website/assets/app/prices.mjs'), 'utf8'); assert.match(src, /PAY = '(https:\/\/buy\.stripe\.com\/[A-Za-z0-9_]+)?'/, 'an address of Stripe, or none')
-        await go(page, '/use/credit/'); const a = page.locator('#credit-pay a'); await a.waitFor({ timeout: WAIT }); assert.deepEqual([await a.innerText(), await a.getAttribute('href'), await a.getAttribute('target'), await a.getAttribute('rel')], ['Pay £5', to, null, 'noreferrer']); assert.doesNotMatch(await page.innerText('main'), /not open yet/); assert.equal(await page.locator('script[src*="stripe"]').count(), 0); await v.context.close()
+        await go(page, '/use/credit/'); const a = page.locator('#credit-pay a'); await a.waitFor({ timeout: WAIT }); assert.deepEqual([await a.innerText(), await a.getAttribute('href'), await a.getAttribute('target'), await a.getAttribute('rel')], ['Pay £5', to, null, 'noreferrer']); assert.doesNotMatch(await page.innerText('main'), /not open yet/); assert.deepEqual(await page.locator('#credit-know li').allInnerTexts(), KNOW); assert.equal(await a.getAttribute('aria-describedby'), 'credit-know');
+        for (const p of ['use/credit/index.html', 'pt/use/credit/index.html', 'use/credit/index.md']) assert.doesNotMatch(await readFile(path.join(WWW, p), 'utf8'), /not open yet|Ainda não se pode pagar/, `${p}: whether one can pay is said from PAY alone`); assert.doesNotMatch(await readFile(path.join(WWW, '../website/assets/ask/answers.mjs'), 'utf8'), /not open yet/, 'and by no ready answer')
+        assert.equal(await page.locator('script[src*="stripe"]').count(), 0); await v.context.close()
+    })
+    test('with an address for paying the page holds at 1280, 390 and 320, light and dark, English and Portuguese: no sideways scroll, axe, and the lines are translated', async () => {
+        for (const lang of ['', '/pt']) for (const width of [1280, 390, 320]) for (const colorScheme of ['light', 'dark']) {
+            const v = await visitor({ viewport: { width, height: 800 }, colorScheme }), { page } = v; await page.route('**/app/prices.mjs', async r => { const got = await r.fetch(); await r.fulfill({ response: got, body: (await got.text()).replace(/PAY = '[^']*'/, "PAY = 'https://buy.stripe.com/made_up'") }) })
+            await go(page, `${lang}/use/credit/`); await page.waitForSelector('#credit-know li', { timeout: WAIT }); await look(page, `credit-pay${lang.replace('/', '-')}-${width}-${colorScheme}`); const said = await page.locator('#credit-know li').allInnerTexts(); assert.equal(said.length, 3); if (lang) said.forEach((x, i) => assert.notEqual(x, KNOW[i])); else assert.deepEqual(said, KNOW); await v.context.close()
+        }
     })
     describe('after a payment, /use/credit/thanks/', { concurrency: 2 }, () => {
         const PAGE = '/use/credit/thanks/', LIVE = 'cs_live_a1Made0Up', back = async (page, id, more = '') => { await go(page, `${PAGE}?session_id=${id}${more}`); await page.waitForSelector('body[data-thanks]', { timeout: WAIT }); return [await page.getAttribute('body', 'data-thanks'), await page.innerText('#thanks-left')] }

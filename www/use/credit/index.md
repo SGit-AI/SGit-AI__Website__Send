@@ -2,7 +2,7 @@
 
 > Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
 
-*Source: <https://send.sgit.ai/use/credit/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/credit/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,8 +12,6 @@
 
 £5.00
 left of the £5.00 that you start with
-
-Paying is not open yet. Nothing waits for it: everything works.
 
 The number needs JavaScript, because it is kept in your browser. Everything on this site stays free to use without it.
 

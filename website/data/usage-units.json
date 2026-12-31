@@ -1,0 +1,326 @@
+{
+ "schema": "billing.units/1",
+ "version": "0.1.2",
+ "site": "send.sgit.ai",
+ "currency": "GBP",
+ "prices_in": "tenths of a penny",
+ "start": 5000,
+ "jobs": [
+  {
+   "id": "send-a-file",
+   "name": "Send a file",
+   "price": 50,
+   "charge": "steps",
+   "rest": 25,
+   "steps": [
+    {
+     "id": "send-a-file.open",
+     "name": "Open Send",
+     "price": 5
+    },
+    {
+     "id": "send-a-file.choose",
+     "name": "Choose the file",
+     "price": 5
+    },
+    {
+     "id": "send-a-file.way",
+     "name": "Choose the way: in a picture, or through Google Drive",
+     "price": 5
+    },
+    {
+     "id": "send-a-file.encrypt",
+     "name": "Encrypt it",
+     "price": 5
+    },
+    {
+     "id": "send-a-file.hand-over",
+     "name": "Hand it over: copy, share or save",
+     "price": 5
+    }
+   ],
+   "on": false,
+   "state": "proposed",
+   "area": "send",
+   "value": "Somebody has my file, and nobody else could read it on the way",
+   "page": "/send/",
+   "today": 50,
+   "price_by": "Dinis Cruz, 31 December 2026, 13:47:28Z, event 347b2dd2-6637-4dd8-be70-81f56fde2fd5: \"Keep it at 5p\"",
+   "proof": {
+    "what": "The picture or the link was copied, shared or saved",
+    "sure": "left-here"
+   },
+   "count": {
+    "begun": "send-a-file",
+    "finished": "file.sent"
+   }
+  },
+  {
+   "id": "pass-a-password",
+   "name": "Send a password",
+   "price": 20,
+   "charge": "steps",
+   "rest": 5,
+   "steps": [
+    {
+     "id": "pass-a-password.type",
+     "name": "Type it",
+     "price": 5
+    },
+    {
+     "id": "pass-a-password.picture",
+     "name": "Put it in a picture",
+     "price": 5
+    },
+    {
+     "id": "pass-a-password.hand-over",
+     "name": "Hand it over: copy, share or save",
+     "price": 5
+    }
+   ],
+   "on": false,
+   "state": "proposed",
+   "area": "send",
+   "value": "A password went to somebody, and does not stay readable in a chat",
+   "page": "/send/",
+   "today": 20,
+   "proof": {
+    "what": "The picture was copied, shared, saved or dragged",
+    "sure": "left-here"
+   },
+   "count": {
+    "begun": "pass-a-password",
+    "finished": "secret.made"
+   }
+  },
+  {
+   "id": "make-a-card",
+   "name": "Make a card with a message inside",
+   "price": 20,
+   "charge": "steps",
+   "rest": 5,
+   "steps": [
+    {
+     "id": "make-a-card.choose",
+     "name": "Choose a card",
+     "price": 5
+    },
+    {
+     "id": "make-a-card.write",
+     "name": "Write on it",
+     "price": 5
+    },
+    {
+     "id": "make-a-card.hand-over",
+     "name": "Hand it over: copy, share or save",
+     "price": 5
+    }
+   ],
+   "on": false,
+   "state": "proposed",
+   "area": "send",
+   "value": "Somebody got a card that I made for them",
+   "page": "/tools/cards/",
+   "closed": true,
+   "proof": {
+    "what": "The card was copied, shared or saved",
+    "sure": "left-here"
+   },
+   "count": {
+    "begun": "make-a-card",
+    "finished": "/count/job-make-a-card.htm"
+   }
+  },
+  {
+   "id": "write-to-each-other",
+   "name": "Write to each other, in private",
+   "price": 100,
+   "charge": "steps",
+   "rest": 30,
+   "steps": [
+    {
+     "id": "swap-cards",
+     "name": "Swap cards, once",
+     "price": 40,
+     "charge": "steps",
+     "rest": 5,
+     "steps": [
+      {
+       "id": "swap-cards.mine",
+       "name": "Give them the picture of my card",
+       "price": 10
+      },
+      {
+       "id": "swap-cards.theirs",
+       "name": "Take in theirs",
+       "price": 10
+      },
+      {
+       "id": "compare-a-number",
+       "name": "Compare a number on a call",
+       "price": 15,
+       "charge": "steps",
+       "rest": 5,
+       "steps": [
+        {
+         "id": "compare-a-number.read",
+         "name": "Read it out",
+         "price": 5
+        },
+        {
+         "id": "compare-a-number.same",
+         "name": "Say that it is the same",
+         "price": 5
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "write-a-letter",
+     "name": "Write a letter",
+     "price": 30,
+     "charge": "steps",
+     "rest": 10,
+     "steps": [
+      {
+       "id": "write-a-letter.who",
+       "name": "Choose who it is for",
+       "price": 5
+      },
+      {
+       "id": "write-a-letter.write",
+       "name": "Write it",
+       "price": 10
+      },
+      {
+       "id": "write-a-letter.hand-over",
+       "name": "Hand it over",
+       "price": 5
+      }
+     ]
+    }
+   ],
+   "on": false,
+   "state": "proposed",
+   "area": "people",
+   "value": "The two of us can write to each other, and nobody else can read it",
+   "page": "/use-cases/write-to-each-other/",
+   "closed": true,
+   "proof": {
+    "what": "A letter was handed over, and the number was compared",
+    "sure": "person-says"
+   },
+   "count": {
+    "begun": "write-to-each-other",
+    "finished": "/count/job-write-to-each-other.htm"
+   }
+  },
+  {
+   "id": "ask-for-a-secret",
+   "name": "Ask somebody for a password",
+   "price": 40,
+   "charge": "whole",
+   "rest": 10,
+   "steps": [
+    {
+     "id": "ask-for-a-secret.key",
+     "name": "Make my public key",
+     "price": 10
+    },
+    {
+     "id": "ask-for-a-secret.give",
+     "name": "Give it to them",
+     "price": 10
+    },
+    {
+     "id": "ask-for-a-secret.open",
+     "name": "Open what they sent back",
+     "price": 10
+    }
+   ],
+   "on": false,
+   "state": "idea",
+   "area": "people",
+   "value": "Somebody could give me a secret, without an account",
+   "page": "/use-cases/ask-for-a-secret/",
+   "closed": true,
+   "proof": {
+    "what": "Their answer was opened here",
+    "sure": "seen-here"
+   },
+   "count": {
+    "begun": "ask-for-a-secret"
+   },
+   "count_note": "No end is counted yet: secret.opened counts every secret that is opened, also one that nobody asked for"
+  },
+  {
+   "id": "clean-a-photo",
+   "name": "Take the place out of a photo",
+   "price": 10,
+   "charge": "steps",
+   "rest": 5,
+   "steps": [
+    {
+     "id": "clean-a-photo.choose",
+     "name": "Choose the photo",
+     "price": 2
+    },
+    {
+     "id": "clean-a-photo.save",
+     "name": "Save it without the place",
+     "price": 3
+    }
+   ],
+   "on": false,
+   "state": "proposed",
+   "area": "protect",
+   "value": "My photo went without the place where it was taken",
+   "page": "/tools/photo-data/",
+   "closed": true,
+   "proof": {
+    "what": "The clean photo was saved",
+    "sure": "seen-here"
+   },
+   "count": {
+    "begun": "clean-a-photo",
+    "finished": "/count/job-clean-a-photo.htm"
+   }
+  }
+ ],
+ "around": [
+  {
+   "id": "page",
+   "name": "A page opened, or opened again",
+   "price": 10,
+   "on": false,
+   "state": "proposed",
+   "note": "Each time. Not when it is a step of a job"
+  },
+  {
+   "id": "press",
+   "name": "A press",
+   "price": 1,
+   "on": false,
+   "state": "proposed",
+   "note": "Not when it is a step of a job"
+  },
+  {
+   "id": "ask-send",
+   "name": "A question to Ask Send",
+   "price": 10,
+   "on": false,
+   "state": "idea",
+   "note": "The model is paid by the person, at OpenRouter"
+  },
+  {
+   "id": "open-what-was-sent",
+   "name": "Something opened that somebody sent you",
+   "price": 10,
+   "on": false,
+   "state": "proposed",
+   "today": 0,
+   "note": "Dinis, 31 December 2026: it costs something too. The 1p is a proposal, and the words on the site change on the same day"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 
 > Make a card for a birthday, the new year, a thank-you or any other occasion. The drawing on it is your message, encrypted. Your friend drops the picture on send.sgit.ai and reads it. Free, no account.
 
-*Source: <https://send.sgit.ai/tools/cards/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/cards/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,27 +12,29 @@ The drawing or the words on the card are your message, encrypted. Your friend dr
 
 This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
 
-The language of the card
-
 What is it for?
-
-Where is the message?
-
-The words that carry your message
-
-The line at the top of the card
-
-Everybody who sees the picture can read these words.
 
 Your message, inside the picture
 
 Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
 
+Share the cardSave the pictureCopy the picture
+
+Change how it looks
+
+The line at the top of the card
+
+Everybody who sees the picture can read these words.
+
 The drawing
 
 The colours
 
-Share the cardCopy the pictureSave the picture
+Where is the message?
+
+The words that carry your message
+
+The language of the card
 
 A line to send with it
 

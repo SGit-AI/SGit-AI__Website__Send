@@ -2,7 +2,7 @@
 
 > You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

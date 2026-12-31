@@ -100,6 +100,9 @@ function browserNotes(counted, identity, tabOnly) {
         ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
         ['send.sgit.ai.badges', 'Progress towards badges'],
         ['send.sgit.ai.credit', 'Number at the top, and what was used'],
+        ['send.sgit.ai.used-on', 'The list of what you do here is switched on'],
+        ['send.sgit.ai.used.days', 'What you did here, older days as totals'],
+        ['send.sgit.ai.used.worth', 'What you changed on the bill'],
         ['send.sgit.ai.endpoint', 'Server for transfers'],
         ['sgit.send.ui.theme', 'Page colours'],
         ['send.sgit.ai.lang', 'Language of the pages'],
@@ -136,6 +139,7 @@ function browserNotes(counted, identity, tabOnly) {
         if (scoped?.[1] === 'send.sgit.ai.keyring.v1') return 'Keyring for one persona'
         if (scoped?.[1] === 'send.sgit.ai.removed') return 'Record of items removed from one persona'
         if (/^send\.sgit\.ai\.rec\.\d+\.[a-z0-9]+$/.test(key)) return 'One visit of a page, for the timeline in Admin'
+        if (/^send\.sgit\.ai\.used\.\d{4}-\d\d-\d\d$/.test(key)) return 'What you did here on one day'
         return known.get(key) ?? 'Other entry'
     }
     function list(get) {

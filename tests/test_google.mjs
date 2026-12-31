@@ -152,7 +152,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await off.page.goto(origin + '/login/drive/'); await off.page.waitForSelector('#drive-off'); await off.context.close()
         const a = await visitor(on, { accept: true }), b = await visitor(on, { accept: true })
         await a.page.goto(origin + '/login/'); await a.page.click('#start'); await a.page.waitForSelector('#to-drive-page', { timeout: 10000 })
-        assert.equal(await a.page.evaluate(async () => { try { await fetch('https://www.googleapis.com/drive/v3/about'); return 'reached' } catch { return 'refused' } }), 'refused', '/login/ reaches nothing outside (security round 252)')
+        a.refuses = /www\.googleapis\.com\/drive\/v3\/about/; assert.equal(await a.page.evaluate(async () => { try { await fetch('https://www.googleapis.com/drive/v3/about'); return 'reached' } catch { return 'refused' } }), 'refused', '/login/ reaches nothing outside (security round 252)')
         assert.doesNotMatch(await a.page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content), /googleapis/)
         await a.page.click('#to-drive-page'); await a.page.waitForSelector('#to-drive', { timeout: 10000 })
         assert.match(await a.page.innerText('#drive-risk'), /not encrypted[\s\S]*Google can read it[\s\S]*our other sites that share this sign-in[\s\S]*copy it to its disk[\s\S]*shared by mistake/)
@@ -340,7 +340,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await keyFromBackup(page);          // a key outside of a persona, from its backup (#843 c)
         await page.waitForSelector('#receive-key', { state: 'attached' }); const theirs = await page.textContent('#receive-key'), compare = await page.innerText('.compare')
         await a.page.goto(`${origin}/send/#${theirs}`); await a.page.waitForSelector('#their-print'); assert.equal(await a.page.innerText('#their-key-says .compare'), compare); await a.page.setInputFiles('#file', file); assert.ok(await a.page.isChecked('input[name=via][value=google]')); assert.ok(await a.page.isHidden('#token-notice')); await signIn(a); const link = await send(a); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
-        assert.match(await a.page.innerText('#result'), /Only the owner of the key[\s\S]*Compare this/); await page.goto(link); await page.waitForSelector('#get-row:not(.hidden), #get:visible'); const d = await openAndSave(page); assert.ok(d.body.equals(file.buffer))
+        assert.match(await a.page.innerText('#result'), /Only the owner of the key[\s\S]*For somebody who has only the text of this key, compare this/); await page.goto(link); await page.waitForSelector('#get-row:not(.hidden), #get:visible'); const d = await openAndSave(page); assert.ok(d.body.equals(file.buffer))
         await c.page.goto(link); await c.page.waitForSelector('#no-key'); assert.ok(await c.page.isHidden('#get')); assert.deepEqual(elsewhere(c), []); assert.deepEqual([...a.faults, ...b.faults, ...c.faults], [])
     })
     for (const [width, height] of [[320, 640], [1280, 900]]) test(`"Drive connected", ${width} px: who it is, before one sends; another account takes its place, and a "no" leaves the first; it is in no link and kept nowhere; disconnect (#448)`, async () => {

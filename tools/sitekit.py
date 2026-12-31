@@ -27,6 +27,7 @@ import examples_page, letters_page, media
 import modules
 import people
 import rsakey
+import usage
 import versions
 PAGES = ROOT / 'website' / 'pages'
 WWW   = ROOT / 'www'
@@ -589,6 +590,8 @@ class Site:
              'admin-comments': 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/',   # the comments of the issue that is open, to read, with no token, on /admin/issues/ alone (Issues__Send #515)
              'admin-activity': 'https://maestro.agent.sovereignweb.site/observatory/data/activity.json',   # one file, exactly: what our agents did on GitHub, to read, on /admin/activity/ alone (Issues__Send #1052)
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6',   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)
+             'feedback-new':  'https://dev.send.sgraph.ai/api/vault/append/write/2jf9zxr7',   # the lane and the vault of answers of cl-1.send.feedback: beside the old pair until that one is empty (Issues__Send #963)
+             'answers-new':   'https://dev.send.sgraph.ai/api/vault/read/6p3bxsyt/',
              'answers':       'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/'}   # the vault with the answers, to read, on /feedback/ alone (Issues__Send #654)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/briefing/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/', '/use-cases/send-an-invitation/', '/use/credit/thanks/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
     SILENT = ('/use/credit/thanks/',)          # closed, and not even counted: its address comes with the id of a payment (Issues__Send #82, security 30 Dec)
@@ -884,6 +887,7 @@ class Site:
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
         (out / free.FILE).write_text(free.module(self.free), encoding='utf-8')
         lang.write(out, self.root)                                  # the other languages, from website/lang/ (tools/lang.py)
+        usage.write(out, self)                                      # what the log of usage may write (tools/usage.py)
         rendered = []
         for page in self.pages:                                    # first every body, for the files that pages make (people-to-add.js), which are code too
             body, headings = self.render_body(page); rendered.append((page, body, headings))

@@ -345,7 +345,7 @@ class Gate:
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
             only = ['https:']
             notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
-            notes = notes or (rel.as_posix() == 'feedback/index.html' and set(rule.get('connect-src', [])) <= {'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp', 'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/'})          # /feedback/ writes to its lane, and to nothing else (Issues__Send #228), and reads the one vault with the answers (#654)
+            notes = notes or (rel.as_posix() == 'feedback/index.html' and set(rule.get('connect-src', [])) <= {'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp', 'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/', 'https://dev.send.sgraph.ai/api/vault/append/write/2jf9zxr7', 'https://dev.send.sgraph.ai/api/vault/read/6p3bxsyt/'})          # /feedback/ writes to its lane, and to nothing else (Issues__Send #228), and reads the one vault with the answers (#654)
             notes = notes or (rel.as_posix() in ADMIN_READS and rule.get('connect-src') == ['https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # five pages of Admin read the files of one folder, and reach nothing else (Issues__Send #521)
             notes = notes or (rel.as_posix() == 'admin/issues/index.html' and rule.get('connect-src') == ['https://sovereignwebsite.github.io/Issues__Send/', 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /admin/issues/ reads the published files of our issues and asks GitHub for the comments of one, and reaches nothing else (Issues__Send #515)
             notes = notes or (rel.as_posix() == 'admin/activity/index.html' and rule.get('connect-src') == ['https://maestro.agent.sovereignweb.site/observatory/data/activity.json', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /admin/activity/ reads one file, and reaches nothing else (Issues__Send #1052)
@@ -382,6 +382,9 @@ class Gate:
     def speed(self):
         """Every module that a page needs is named in its head, and no other one (tools/modules.py), after the import map with the hashes and with its own hash.
         And no page is over its budget: the most requests, and KB of our own files as they travel, before it works. The code of the API counts as requests here."""
+        print('== usage: the copy of the units is the one that was read')
+        import usage
+        if problem := usage.wrong(ROOT): self.fail(problem)
         print('== speed: the modules in the head, and tools/budget.json')
         read, budget, (base, _) = lambda a: (WWW / a).read_text(encoding='utf-8'), json.loads((ROOT / 'tools' / 'budget.json').read_text(encoding='utf-8'))['pages'], modules.pinned()
         for page in sorted(WWW.rglob('index.html')):

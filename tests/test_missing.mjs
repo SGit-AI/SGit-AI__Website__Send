@@ -34,7 +34,7 @@ test('"current" when the page is of the live version, "unknown" when it cannot t
 })
 test('what is missing already when the page comes is counted too; a file that is not our code, and a browser that is offline, are not', async () => {
     const v = await visitor('v99.0.0'), { page } = v; v.gone = /\/secret\/drag\.mjs$/; await ready(page, '/send/'); await come(page); assert.equal((await code(page)).length, 1); await v.context.close()
-    const w = await visitor(); await ready(w.page, '/open/'); await w.page.evaluate(() => fetch('/nothing-here.json').catch(() => {})); await w.page.evaluate(() => new Promise(ok => { const i = new Image(); i.onerror = ok; i.src = '/assets/none.svg' })); await w.page.waitForTimeout(500); assert.deepEqual(await code(w.page), [])
+    const w = await visitor({ refuses: /nothing-here\.json/ }); await ready(w.page, '/open/'); await w.page.evaluate(() => fetch('/nothing-here.json').catch(() => {})); await w.page.evaluate(() => new Promise(ok => { const i = new Image(); i.onerror = ok; i.src = '/assets/none.svg' })); await w.page.waitForTimeout(500); assert.deepEqual(await code(w.page), [])
     await w.page.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false })); await late(w.page); await w.page.waitForTimeout(500); assert.deepEqual(await code(w.page), []); await w.context.close()
 })
 test('a closed page loads nothing of it', async () => { const v = await visitor(), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); await ready(page, '/secret/'); assert.ok(!asked.some(u => /obs\/missing/.test(u))); await late(page); assert.equal(await page.evaluate(() => 'SGObs' in window), false); await v.context.close() })

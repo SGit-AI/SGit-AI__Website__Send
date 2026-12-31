@@ -2,7 +2,7 @@
  * address out of it, of a picture that is whole in it or is ours. No other server is asked, and it stops at the next < and after 4,096 letters. */
 export const easy = t => new Set(t.toLowerCase().split(' ')).size < 5 && !(t.length >= 16 && new Set(t).size >= 10)
 export const OWN = 'application/x-send-encrypted'
-const ADDRESS = /<img\b[^<>]{0,4096}?\ssrc\s{0,9}=\s{0,9}["']?(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*|(?:blob:|https:\/\/|http:\/\/1)[\w:/.-]+)(?=["'\s>])/gi
+const ADDRESS = /<img\b[^<>]{0,4096}?\ssrc\s{0,9}=\s{0,9}["']?(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*|(?:blob:|https:\/\/|http:\/\/(?:1|localhost))[\w:/.-]+)(?=["'\s>])/gi
 const MOST = 56e6          // letters: 40 MB as base64
 
 /** While it is dragged a page sees only the kinds. field: a box for text. */

@@ -49,6 +49,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
     with:
       known: ${{ !inputs.full }}          # a push asks. By hand the switch says, and it is on. "[full tests]" in the message of a commit does the same for a push (tools/green.py)
+      go_on: true          # a part that is red stops no other in a deploy, so one run shows all of them, and "Re-run failed jobs" runs only the machine that was red. Nothing is tried again by itself, and nothing red is published (Dinis Cruz, 31 Dec 2026; Issues__Send #534). A branch stops at the first one, as before
     permissions:
       contents: read
   tag:

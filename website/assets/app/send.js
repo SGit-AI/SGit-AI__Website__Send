@@ -14,7 +14,7 @@ import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
-import { takeNote } from '../for.js'
+import { takeNote, noteCard } from '../for.js'
 import { leaveNote, takeNote as passed } from '../secret/pass-on.mjs'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
@@ -137,16 +137,17 @@ const lookPlace = $('#file-look'); let looked = null
 async function showLook() {
     const file = files[0], items = bundle?.items; if (looked?.file === file && file) return
     looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
-    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
+    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (f !== file) f.madeFrom = file; if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
     if (looked !== mine) return made.close()
-    mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
+    mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); if (brought) seen = false; inView()
 }
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
 /** A Google Drive that is connected is the way that is chosen first, also where our server could take the file (Dinis Cruz, 30 Dec 2026, #936 point 4). */
 function fileStage() { handCode(); if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; const connected = FIRST_WAY === 'google' && google.canSend() && google.signedIn(); if (connected || !cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
 /** On a short screen the box comes to the top, once, when the look of the file is there and its styles with it, so that the ways and the main button are seen together (issue 426). Never again after that: somebody may read. */
-let seen = true
-function inView() { if (seen || el.form.dataset.looking) return; seen = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
+let seen = true, brought = false          // brought: the page brought it into view, and nobody has touched anything since. Then what the small picture moves, when it comes later, is made up for
+for (const what of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(what, () => { brought = false }, { passive: true, capture: true })
+function inView() { if (seen || el.form.dataset.looking) return; seen = brought = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
 
 const OURS = 'This is one of our pictures, with a secret in it. Did somebody send it to you? Then give it once more to the page that opens it: this page does not pass it on.'
 let latest = 0             // a slow look at an earlier picture says nothing once something else was chosen
@@ -165,8 +166,8 @@ function take(picked) {
     el.form.dataset.looking = before.length && document.querySelector('link[href*=send-file]')?.sheet ? 'again' : 'yes'; el.picture.replaceChildren(wait); lookTimer = setTimeout(() => wait.append(button('It is mine, I want to send it', () => { plain(); el.go.focus() }, 'secondary', { id: 'it-is-mine' })), 2500)
     looking = lookAt(picked[0], latest, before); looking.then(ours => { if (mine === latest) { plain(); if (!ours) chosen() } }, () => { if (mine === latest) { plain(); chosen() } })
 }
-/** A file of the person is there to be sent, and not one of our examples or a picture that somebody sent them: counted once for a page, before it is sent (#1108). */
-const chosen = () => { if (files.length && !examples.has(files[0])) import('./files-count.js').then(m => m.countChosen()).catch(() => {}) }
+/** A file of the person is there to be sent, and not one of our examples or a picture that somebody sent them: counted once for a page, before it is sent (#1108), and the same moment is a step on the bill (#82). */
+const chosen = () => { if (!files.length || examples.has(files[0])) return; tell('send-a-file', 'choose'); import('./files-count.js').then(m => m.countChosen()).catch(() => {}) }
 let lookTimer = 0
 function lookOver() { clearTimeout(lookTimer); delete el.form.dataset.looking }
 async function lookAt(file, mine, before) {
@@ -428,7 +429,7 @@ function count() {
     el.secretSays.dataset.long = over > 0 ? 'yes' : 'no'
     return over
 }
-el.secret.addEventListener('input', () => { wakeUp(); count(); feed() })
+el.secret.addEventListener('input', () => { wakeUp(); count(); feed(); if (el.secret.value) tell('pass-a-password', 'type') })
 
 // ---------- the picture is the message, all the time while somebody types (issue 406) ----------
 const canCopy = !!(navigator.clipboard?.write && window.ClipboardItem), canShare = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([], 'send-secret.png', { type: 'image/png' })] })
@@ -450,6 +451,8 @@ if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
 let taken = false          // did the picture that stands there leave this page, copied, shared, saved or dragged?
 const out = () => { taken = true; if (!counted) { counted = true; tally('secret.made'); used('secret') } }
+/** For the list of what was used, usage/log.mjs, where somebody switched it on: a step of a job is done, or it stopped or failed (#82). Nobody listens otherwise. */
+function tell(...detail) { document.dispatchEvent(new CustomEvent('send-job', { detail })) }
 /** The number at the top (#82). */
 const used = kind => { import('./credit.mjs').then(m => m.note(kind)).catch(() => {}) }
 /** What starts in the press itself, because some browsers only allow it there. The picture may still be on its way: then a promise goes in. */
@@ -481,7 +484,7 @@ el.form.addEventListener('submit', async e => {
     if (!askFirstForWhom()) return                                                          // from one person to everybody: never without a question that names them (Issues__Send #844)
     const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && !both() && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
-    busy = true; begun = usedFree = false; draw(); newBadges(); let view = null
+    busy = true; begun = usedFree = false; draw(); newBadges(); let view = null; if (what() === 'secret' && !both()) tell('pass-a-password', 'picture'); else tell('send-a-file', 'encrypt')
     el.result.classList.add('hidden')
     status(el.prog, '')
     try {
@@ -506,11 +509,13 @@ el.form.addEventListener('submit', async e => {
             if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === files[0] ? looked.node : null, again: againRow(), ...words && { called: line.called(items.length) } }); status(el.prog, ''); showIt(over.heading); counted853({ files: bundle ? bundle.items.map(i => i.file) : [files[0]], bytes: file.size, way: 'picture', kind: bundle ? 'archive' : undefined }); used('file') }
             else if (where === 'vault') await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })), view)
             else { const sent = await (where === 'google' ? google.send(file, how, view) : sendTransfer(file, how, view)); await handOverFile(file, how, sent, await next, words ? line.called(items.length) : undefined) }
+            if (!['picture', 'google'].includes(where)) tell(null, 'own-key')          // it went, and the number loses nothing: with an access key it is paid already
         }
         if (secret) who.clear()                                 // for a file the words are still needed: they go with the next one
         if (!job.what) noteIt(secret, how)                       // a page for one job keeps no badges
     } catch (err) {
         const ours = what() === 'file' && !google.radio.checked        // Google has words of its own
+        tell(null, view?.signal.aborted ? 'stopped' : 'failed')
         if (view?.signal.aborted) status(el.prog, err.why === 'stopped' ? err.message : 'Stopped. Nothing was sent.')          // Cancel. The file is still chosen
         else if (usedFree && err.code === 'EAUTH') {
             status(el.prog, '', 'error'); el.prog.append(...noneLeft(begun ? 'The sending was not finished, so there is no link. ' : 'Nothing was sent. '))
@@ -761,7 +766,7 @@ async function arrive() {
         return tell('That link had a private key in it. We took it out of the address and kept nothing. A private key is only for its owner. Ask for the picture with their public key.')
     }
     if (at.kind !== 'recipient') return
-    const to = await who.choose(at.to)
+    const to = await who.choose(at.to, note ? noteCard : null)
     if (to && testAgent(to.fingerprint)) { $('input[name=what][value=secret]').checked = true; draw() }          // what works with no access key
     const mine = to && !testAgent(to.fingerprint) && !!await myKeys.get(to.fingerprint).catch(() => null)          // one's own key, known by the keys this browser holds, never by a name (#1031, problem 4)
     if (mine) { const small = document.querySelector('input[name=who][value=person] + span small'); if (small) small.textContent = 'only where your key is: this browser, or your persona from its file' }

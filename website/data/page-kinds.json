@@ -20,7 +20,7 @@
   "contacts": {"talks": [], "closed": true},
   "drive": {"talks": ["drive"], "why": "shows what Send and our other sites keep in somebody's own Google Drive and its hidden folder. It holds the permission for that folder in memory, so it reaches Google and no server (cl-1.security.semgrep)"},
   "examples": {"talks": ["server", "vault-files"], "why": "its large files are in a public vault", "picture": true, "media": true},
-  "feedback": {"talks": ["feedback", "answers"], "why": "writes to the lane for feedback, and to nothing else; reads the one vault with the answers", "picture": true},
+  "feedback": {"talks": ["feedback", "answers", "feedback-new", "answers-new"], "why": "writes to the lane for feedback, and to nothing else; reads the one vault with the answers. Two of each while the reader changes (#963)", "picture": true},
   "google": {"talks": []},
   "keys": {"talks": ["server"], "why": "says if a transfer still works, and stops it, on each server that this browser has an access key for", "picture": true},
   "keys/access-card": {"talks": ["server"], "why": "asks the server if the access key works, before it goes on a card"},

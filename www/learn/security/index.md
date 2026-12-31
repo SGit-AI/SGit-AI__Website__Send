@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -76,7 +76,7 @@ The sign-in is kept in this browser, encrypted with a key of this browser that c
 
 ## A film that a tool gives to Send {#take}
 
-A tool of ours on a site of its own can give its film to Send, on [a page made for that](/take/). The film goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one film at a time, and looks at its size and its first bytes before anything else. Nothing is sent before you press the button on Send.
+A tool of ours on a site of its own can give what you made there to Send: a film, a picture, a sound or a text, on [a page made for that](/take/). It goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one file at a time, and only the kinds that this site may give. It looks at the size and at the bytes themselves, and not at the name, before anything else. Nothing is sent before you press the button on Send.
 
 The tool hears only if the film was taken, and if it was sent or not. It never hears who you are on Send, who it went to, the link or the key. On the list today: `video-recorder.tool.sovereignweb.site`.
 

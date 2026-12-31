@@ -2,7 +2,7 @@
 
 > What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 
-*Source: <https://send.sgit.ai/learn/what-a-letter-proves/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/what-a-letter-proves/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

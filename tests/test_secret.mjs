@@ -185,7 +185,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         assert.equal(await a.page.textContent('#say-words'), words)
         for (const v of [a, b]) {
             assert.ok(v.sent.length > 5); await clean(v, text, 'tulip-ladder-42', words, png.toString('base64').slice(200, 240), '\x89PNG', 's.E')
-            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets|api\/v[\d.]+\/(send|vendor))\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets|api\/v[\d.]+\/(send|vendor))\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
+            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets|api\/v[\d.]+\/(send|vendor))\/[\w./-]*\n|http:\/\/localhost:\d+\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets|api\/v[\d.]+\/(send|vendor))\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
         }
     })
     test('"turn off your internet": with the page open and no network, it makes, saves and opens a picture, of both kinds, on the same page and on another', async () => {
@@ -308,7 +308,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         assert.ok(got.text.includes(PAGE) && !/#|tulip|s\.E/.test(got.text) && !got.text.includes(words)); await clean(v, 'tulip-ladder-42', words)
     })
     test('the check for leaks does notice one', async () => {
-        const v = await visitor(); await v.page.goto(base)
+        const v = await visitor({ refuses: /\/x\?secret/ }); await v.page.goto(base)
         await fetch(base + '?x=' + encodeURIComponent(PHRASE), { headers: { 'user-agent': await v.page.evaluate(() => navigator.userAgent) } })
         assert.ok(v.sent.some(s => leaks(s, PHRASE)))
         const r = await v.page.evaluate(() => Promise.all([fetch('/x?secret').then(() => 'sent', () => 'refused'), new Promise(ok => { try { document.body.innerHTML = 'x'; ok('changed') } catch { ok('refused') } })]))
@@ -783,7 +783,7 @@ describe('Back: each step is an entry, and what a sender made is still there (is
     const guest = async (options = {}) => { const v = await visitor({ from: keeps, ...options }); await v.context.addInitScript(() => { const now = Date.now; addEventListener('pageshow', e => { if (e.persisted) Date.now = () => now() + window.later }) }); v.page.on('dialog', d => d.accept().catch(() => {})); return v }
     /** Nothing in any storage, in the address or in the state of the history but the name of the step. */
     async function bare(v, ...hidden) {
-        const at = await v.page.evaluate(() => ({ href: location.href, state: JSON.stringify(history.state) })); assert.match(at.state, /^\{"step":"[a-z]+"\}$/); assert.match(at.href, /^http:\/\/127\.0\.0\.1:\d+\/[\w/-]*$/)
+        const at = await v.page.evaluate(() => ({ href: location.href, state: JSON.stringify(history.state) })); assert.match(at.state, /^\{"step":"[a-z]+"\}$/); assert.match(at.href, /^http:\/\/localhost:\d+\/[\w/-]*$/)
         await clean(v, ...hidden)
     }
     const all = async page => await page.evaluate(() => document.documentElement.outerHTML) + await body(page)
@@ -1070,7 +1070,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     const answered = page => page.waitForSelector('#picture button:not(#it-is-mine)', { timeout: WAIT })          // that one stands there while a slow machine still looks
     /** Nothing but plain GETs for files, and the picture is in none of them and in no storage. */
     const quiet = async (v, png) => {
-        for (const s of v.sent) assert.match(s, /^(GET\n|(?:blob:)?http:\/\/127\.0\.0\.1:\d+\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/)
+        for (const s of v.sent) assert.match(s, /^(GET\n|(?:blob:)?http:\/\/localhost:\d+\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/)
         for (const s of v.sent) assert.ok(!leaks(s, png.toString('base64').slice(200, 240)) && !s.includes('s.E'))
         assert.deepEqual([...v.hosts].sort(), pin.served ? [new URL(base).origin] : [new URL(base).origin, pin.host]); assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
     }

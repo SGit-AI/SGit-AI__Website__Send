@@ -21,6 +21,14 @@ export async function mineNow(t, account) {
     return t.F.write({ send: t.send, account, keys: await keysIn(account.keys), contacts: await contactsIn(account.keys).catch(() => []), ring: { entries: entriesOf(account) }, removed: goneOf(account) })
 }
 
+/** Half a key here (it encrypts, but has no key that signs and no card yet) takes its other half from Drive's file before anything is written, and is made whole here only when Drive has none. Else two devices give out
+ *  two cards for one key, with two numbers to compare. Drive is read for it only when a key is half: once for each. */
+async function whole(t, account) {
+    if (!(await keysIn(account.keys)).some(k => !k.until && !k.before && !(k.signingKey && k.card))) return
+    const { text } = await t.google.readIdentity(account.drive.fileId), theirs = text.trim() ? (await t.F.read({ send: t.send, text })).keys : []          // a file that read() refuses stops it here: nothing is made or written
+    await (await import('./persona-save.mjs')).completeKeys(t.send, account.keys, theirs)
+}
+
 /** What Drive gives, put beside what is here now. before: what was here when it was asked. New or changed here since then: this browser's stays. Gone there: it goes here, unless it was changed here since. */
 export function beside(here, before, got, keyOf, gone) {
     const was = new Map(before.map(x => [keyOf(x), JSON.stringify(x)])), theirs = new Map(got.map(x => [keyOf(x), x])), out = []
@@ -47,6 +55,7 @@ const fresh = id => { const a = current(); return a?.id === id && a.drive ? a : 
 
 export const step = (t, { id }) => one(id, async () => {
     const account = fresh(id); if (!account) return null
+    await whole(t, account)
     const fileId = account.drive.fileId, last = lastStep(account), before = { entries: entriesOf(account), contacts: await contactsIn(account.keys) }, me = whoIs(account), sum = await stateOf(account)
     // the name and the look: the one that was changed. Not changed here since the last time: Drive's, which another device may have changed
     const r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId, theirName: !!last && last.who === me })

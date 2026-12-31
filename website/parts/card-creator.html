@@ -1,29 +1,30 @@
 <noscript><p class="t-msg">This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.</p></noscript>
-<div data-tool="cards" class="c-two" hidden>
-<div class="t-card">
-<fieldset id="languages"><legend>The language of the card</legend><div class="c-chips"></div></fieldset>
-<fieldset id="events"><legend>What is it for?</legend><div class="c-chips"></div></fieldset>
+<div data-tool="cards" class="c-make" hidden>
+<fieldset id="events" class="c-events"><legend>What is it for?</legend><div class="c-chips"></div></fieldset>
+<div class="c-card">
+<div class="live c-pic"><img id="card" alt="" width="1600" height="2000"></div>
+</div>
+<div class="c-text-box"><label class="t-label" for="text">Your message, inside the picture</label>
+<textarea class="c-text" id="text" rows="3" autocomplete="off" aria-describedby="where text-note"></textarea>
+<p class="t-note" id="where"></p>
+<p class="t-note" id="text-note">Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, <a href="/secret/share/">share a secret</a>.</p></div>
+<div class="c-do"><p class="t-says" id="says" role="status"></p>
+<div class="h-btns"><button type="button" class="btn" id="share" hidden>Share the card</button><button type="button" class="btn" id="save">Save the picture</button><button type="button" class="btn secondary" id="copy">Copy the picture</button></div></div>
+<details id="card-options"><summary>Change how it looks</summary>
+<div class="c-title-box"><label class="t-label" for="title">The line at the top of the card</label>
+<input class="c-text" id="title" type="text" maxlength="36" autocomplete="off" aria-describedby="title-note">
+<p class="t-note" id="title-note">Everybody who sees the picture can read these words.</p></div>
+<fieldset id="drawings"><legend>The drawing</legend><div class="c-chips"></div></fieldset>
+<fieldset id="moods"><legend>The colours</legend><div class="c-chips"></div></fieldset>
 <fieldset id="modes"><legend>Where is the message?</legend><div class="c-chips"></div></fieldset>
 <div id="word-box" hidden><label class="t-label" for="word">The words that carry your message</label>
 <textarea class="c-text" id="word" rows="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="word-note"></textarea>
 <p class="t-note" id="word-note"></p></div>
-<div><label class="t-label" for="title">The line at the top of the card</label>
-<input class="c-text" id="title" type="text" maxlength="36" autocomplete="off" aria-describedby="title-note">
-<p class="t-note" id="title-note">Everybody who sees the picture can read these words.</p></div>
-<div><label class="t-label" for="text">Your message, inside the picture</label>
-<textarea class="c-text" id="text" rows="5" autocomplete="off" aria-describedby="text-note"></textarea>
-<p class="t-note" id="text-note">Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, <a href="/secret/share/">share a secret</a>.</p></div>
-<fieldset id="drawings"><legend>The drawing</legend><div class="c-chips"></div></fieldset>
-<fieldset id="moods"><legend>The colours</legend><div class="c-chips"></div></fieldset>
-</div>
-<div class="t-card c-card">
-<div class="live c-pic"><img id="card" alt="" width="1600" height="2000"></div>
-<p class="t-says" id="says" role="status"></p>
-<div class="h-btns"><button type="button" class="btn" id="share" hidden>Share the card</button><button type="button" class="btn" id="copy">Copy the picture</button><button type="button" class="btn secondary" id="save">Save the picture</button></div>
-<div><label class="t-label" for="line">A line to send with it</label>
-<textarea class="c-text" id="line" rows="3" autocomplete="off"></textarea></div>
-<div class="h-btns"><button type="button" class="btn secondary" id="copy-line">Copy the line</button></div>
+<fieldset id="languages"><legend>The language of the card</legend><div class="c-chips"></div></fieldset>
+</details>
+<div class="c-line"><label class="t-label" for="line">A line to send with it</label>
+<textarea class="c-text" id="line" rows="3" autocomplete="off"></textarea>
+<div class="h-btns"><button type="button" class="btn secondary" id="copy-line">Copy the line</button></div></div>
 <div class="c-try"><p class="t-label">Try it before you send it</p><div class="h-btns"><button type="button" class="btn secondary" id="try">Open it as your friend will</button></div>
 <p class="t-note">It opens in a new tab. Your card stays here.</p></div>
-</div>
 </div>

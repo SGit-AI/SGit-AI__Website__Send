@@ -1,4 +1,4 @@
-/* test_take.mjs: /take/, a film that a tool gives to Send (Issues__Send #858, #866). The tool is a stand-in at its own address, answered here; nothing goes out. Every name is made up.
+/* test_take.mjs: /take/, a film, a picture, a sound or a text that a tool gives to Send (Issues__Send #858, #866, #1123). The tool is a stand-in at its own address, answered here; nothing goes out. Every name is made up.
  *
  *   node --test tests/test_take.mjs */
 import { describe, test, before, after } from 'node:test'
@@ -10,7 +10,7 @@ import { parts } from './stop.mjs'
 import { start, end, visitor, origin, look, WWW } from './browser.mjs'
 import path from 'node:path'
 
-const TOOL = 'https://video-recorder.tool.sovereignweb.site', T = { timeout: 15000 }
+const TOOL = 'https://video-recorder.tool.sovereignweb.site', MAKER = 'https://openrouter.platform.sovereignweb.site', T = { timeout: 15000 }
 const cleanup = []
 before(start); after(async () => { for (const f of cleanup) f(); await end() })
 
@@ -19,11 +19,12 @@ const PAGE = () => `<!doctype html><title>tool</title><button id="go">Send it</b
 window.heard=[];window.ready=[];let last;
 document.querySelector('#go').onclick=()=>{window.w=window.open('${origin}/take/','_blank')};
 addEventListener('message',e=>{if(e.source!==window.w||e.origin!=='${origin}')return;ready.push(e.data);if(e.data?.is!=='ready'||e.data.v!==1||e.data.load===last)return;last=e.data.load;const c=new MessageChannel();window.port=c.port1;c.port1.onmessage=m=>heard.push(m.data);window.w.postMessage({is:'file',v:1,file:window.film,...window.more},'${origin}',[c.port2])})</script>`
+const { sniff, cleanText, nameFor, know, MOST } = await import(path.join(WWW, '..', 'website/assets/app/take-kinds.mjs'))
 const MP4 = [0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d], WEBM = [0x1A, 0x45, 0xDF, 0xA3]
-async function tool({ at = TOOL, head = MP4, size = 3000, name = 'Made-up trip.mp4', type = 'video/mp4', more = {}, options = {} } = {}) {
-    const v = await visitor({ server: false, accept: true, ...options }), { context, page } = v, body = Buffer.concat([Buffer.from(head), randomBytes(Math.min(size, 5000))])
+async function tool({ at = TOOL, head = MP4, size = 3000, name = 'Made-up trip.mp4', type = 'video/mp4', more = {}, options = {}, body: whole = null } = {}) {
+    const v = await visitor({ server: false, accept: true, ...options }), { context, page } = v, body = whole ? Buffer.from(whole) : Buffer.concat([Buffer.from(head), randomBytes(Math.min(size, 5000))])
     await context.route(at + '/**', r => r.fulfill({ contentType: 'text/html', body: PAGE() })); await page.goto(at + '/')
-    await page.evaluate(([b64, size, name, type, more]) => { const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); window.more = more; window.film = new File(size > b.length ? [b, new Uint8Array(size - b.length)] : [b], name, { type }) }, [body.toString('base64'), size, name, type, more])
+    await page.evaluate(([b64, size, name, type, more, exact]) => { window.exact = exact; const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); window.more = more; window.film = new File(size > b.length && !window.exact ? [b, new Uint8Array(size - b.length)] : [b], name, { type }) }, [body.toString('base64'), size, name, type, more, !!whole])
     const open = async () => { const [w] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); return w }
     return { v, page, body, open, heard: () => page.evaluate(() => window.heard), until: n => page.waitForFunction(n => window.heard.length >= n, n, T) }
 }
@@ -63,19 +64,50 @@ describe('take: a film that a tool gives to Send', { concurrency: 4, skip: parts
         await t.until(2); assert.deepEqual((await t.heard())[1], { is: 'sent' }); assert.equal(g.files.size, 1); const [f] = g.files.values(); assert.ok(!Buffer.from(f.data).includes(t.body.subarray(20, 60)), 'encrypted'); await w.waitForSelector('#take-back-to'); assert.deepEqual(t.v.faults, []); await t.v.context.close()
     })
     test('too large, not a film, not a file: said on both sides, and nothing is in the box', async () => {
-        for (const [o, why, words] of [[{ size: 100 * 1024 * 1024 + 1 }, 'large', /Send takes up to 100/], [{ head: [0x4d, 0x5a, 0x90, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, 'stopped', /not a film that Send knows/], [{ more: { file: 'https://example.com/a.mp4' } }, 'stopped', /is not a film/]]) {
+        for (const [o, why, words] of [[{ size: 100 * 1024 * 1024 + 1 }, 'large', /Send takes up to 100/], [{ head: [0x4d, 0x5a, 0x90, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, 'stopped', /not something that this tool can give/], [{ more: { file: 'https://example.com/a.mp4' } }, 'stopped', /is not a file/]]) {
             const t = await tool(o), w = await t.open(); await says(w, words); await t.until(1); assert.deepEqual(await t.heard(), [{ is: 'not-sent', why }]); assert.ok(await w.isHidden('#send-form')); assert.equal(await chosen(w), undefined); await t.v.context.close()
         }
+    })
+    const text = 'Dear Ada,\n\n<b>made up</b> <script>window.ran = 1</script> é\n', from = async (w, words = /From: Make with OpenRouter/) => { await says(w, words); await w.waitForSelector('#send-form[data-stage="file"]', T) }
+    /** A PNG of one dot, with a line of text in it as some makers leave one. */
+    const PNG = async page => Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 40; c.getContext('2d').fillRect(0, 0, 40, 40); const b = new Uint8Array(await (await new Promise(ok => c.toBlob(ok))).arrayBuffer()), table = [...Array(256)].map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0 }), say = new TextEncoder().encode('tEXtSoftware\0Made-up model'), crc = ~say.reduce((x, y) => table[(x ^ y) & 255] ^ x >>> 8, -1) >>> 0, four = n => [n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255]; return [...b.slice(0, 33), ...four(say.length - 4), ...say, ...four(crc), ...b.slice(33)] }))
+    test('a picture, a sound and a text from the other tool: each comes byte for byte, by what it is; the text is a .txt with no name from the tool, and nothing of it runs; the tool hears taken and sent', async () => {
+        const p = await visitor(), png = await PNG(p.page); await p.context.close()
+        const mp3 = Buffer.concat([Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, 0, 0, 0, 0]), randomBytes(3000)])
+        for (const [body, type, name, want, kind, shot] of [[png, 'image/png', 'A made-up hill.webp', 'A made-up hill.png', 'image/png', 'take-picture'], [mp3, 'audio/mpeg', '', 'sound.mp3', 'audio/mpeg', 'take-sound'], [Buffer.from(text), 'text/plain;charset=utf-8', 'Dear Ada.html', 'text.txt', 'text/plain', 'take-text']]) {
+            const t = await tool({ at: MAKER, body, type, name }), w = await t.open(); await from(w); await t.until(1); assert.deepEqual(await t.heard(), [{ is: 'taken' }]); await w.waitForTimeout(500)
+            const got = await chosen(w); assert.deepEqual([got.name, got.type], [want, kind]); assert.ok(Buffer.from(got.bytes).equals(body), want + ' byte for byte'); assert.equal(await w.evaluate(() => window.ran), undefined); await look(w, shot)
+            await w.click('label:has(input[name=via][value=picture])'); await w.click('#go'); await w.waitForSelector('#result:not(.hidden)', T); await Promise.all([w.waitForEvent('download'), w.click('#give-save')]); await t.until(2); assert.deepEqual((await t.heard())[1], { is: 'sent' }, want); assert.deepEqual(t.v.faults, []); await t.v.context.close()
+        }
+    })
+    test('each tool gives only its own kinds, and a kind over its limit is refused: said on both sides, and nothing is in the box', async () => {
+        const png = [0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10], svg = '<svg xmlns="http://www.w3.org/2000/svg"/>'
+        for (const [o, why, words] of [[{ head: png, type: 'image/png' }, 'stopped', /not something that this tool can give/], [{ at: MAKER }, 'stopped', /not something that this tool can give/], [{ at: MAKER, body: svg, type: 'image/svg+xml', name: 'a.svg' }, 'stopped', /not something/], [{ at: MAKER, body: '<!doctype html><p>made up', type: 'text/html', name: 'a.png' }, 'stopped', /not something/],
+            [{ at: MAKER, head: png, type: 'image/png', size: 30 * 1024 * 1024 + 1 }, 'large', /takes up to 30/], [{ at: MAKER, body: 'a'.repeat(1024 * 1024 + 1), type: 'text/plain' }, 'large', /takes up to 1/]]) {
+            const t = await tool(o), w = await t.open(); await says(w, words); await t.until(1); assert.deepEqual(await t.heard(), [{ is: 'not-sent', why }]); assert.ok(await w.isHidden('#send-form')); assert.equal(await chosen(w), undefined); await t.v.context.close()
+        }
+    })
+    test('what it is, by its bytes: phone pictures are no film, an unknown brand is refused, a text with control characters or damaged letters is none', async () => {
+        const b = (...x) => Uint8Array.from(x.flatMap(y => typeof y === 'string' ? [...y].map(c => c.charCodeAt(0)) : y)), box = brand => b(0, 0, 0, 24, 'ftyp', brand), what = x => sniff(x)?.end ?? null
+        for (const brand of ['isom', 'iso5', 'mp42', 'avc1', 'M4V ', 'qt  ']) assert.equal(what(box(brand)), 'mp4', brand); assert.equal(what(box('M4A ')), 'm4a'); for (const brand of ['heic', 'heix', 'mif1', 'msf1', 'avif', 'avis', 'crx ', 'abcd']) assert.equal(what(box(brand)), null, brand)
+        assert.equal(what(b('RIFF', 0, 0, 0, 0, 'WEBP')), 'webp'); assert.equal(what(b('RIFF', 0, 0, 0, 0, 'WAVE')), 'wav'); assert.equal(what(b('RIFF', 0, 0, 0, 0, 'AVI ')), null); assert.equal(what(b('OggS', 0)), 'ogg'); assert.equal(what(b(0xff, 0xfb, 0x90, 0)), 'mp3'); assert.equal(what(b(0xff, 0xd8, 0xff, 0xe0)), 'jpg'); assert.equal(what(b('GIF89a')), null); assert.equal(what(b()), null)
+        assert.ok(cleanText(Buffer.from(text))); for (const bad of [b('a', 0, 'b'), b('a', 0x1b, '[31m'), b(0xc3, 0x28), b(0xc2, 0x85)]) assert.ok(!cleanText(bad)); assert.equal(await know(new Blob([b('a', 0)], { type: 'text/plain' }), ['text']), null); assert.equal(await know(new Blob(['made up'], { type: 'image/png' }), ['text', 'picture']), null, 'said to be a picture, and is none'); assert.equal((await know(new Blob(['made up']), ['text'])).most, MOST.text)
+        assert.equal(nameFor('../<i>Ada</i>.exe', { what: 'picture', end: 'png' }), 'i Ada i.png'); assert.equal(nameFor('Dear Ada', { what: 'text', end: 'txt' }), 'text.txt')
+    })
+    test('in Portuguese: the page speaks it when something came and when it was refused, and the switch at the top works (it did nothing until v0.2.77)', async () => {
+        const t = await tool({ at: MAKER, body: text, type: 'text/plain', options: { viewport: { width: 390, height: 844 } } }), w = await t.open(); await from(w); await Promise.all([w.waitForEvent('load'), w.locator('a[href="?lang=pt"]:visible').first().click()]); await from(w, /De: Make with OpenRouter\. Também continua lá/); assert.equal(await w.innerText('h1'), JSON.parse(await readFile(path.join(WWW, '..', 'website/lang/pt/take.json'), 'utf8'))['Send what a tool made']); assert.equal(await w.innerText('#take-stop'), 'Não enviar'); await look(w, 'take-pt'); assert.deepEqual(t.v.faults, []); await t.v.context.close()
+        const o = await tool({ at: MAKER, options: { locale: 'pt-PT', viewport: { width: 390, height: 844 }, colorScheme: 'dark' } }), x = await o.open(); await says(x, /não é algo que esta ferramenta possa dar ao Send/); await look(x, 'take-pt-no'); await o.v.context.close()
+        const { pages, whole } = JSON.parse(await readFile(path.join(WWW, '..', 'website/lang/pages.json'), 'utf8')); for (const at of Object.keys(pages).filter(u => !whole.includes(u))) { const page = await readFile(path.join(WWW, at, 'index.html'), 'utf8'); assert.ok(/<a [^>]*data-lang lang="pt"/.test(page), at + ' can change its language') }
     })
     test('nobody else: a site that is not on the list hears nothing and gets nothing in; another window is not the opener; a second film is not taken; the name of the tool never comes from the message', async () => {
         const bad = await tool({ at: 'https://video-recorder.tool.sovereignweb.site.example.com' }), b = await bad.open(); await b.waitForLoadState(); await b.waitForTimeout(700); assert.deepEqual(await bad.page.evaluate(() => window.ready), [], 'it hears nothing')
         await bad.page.evaluate(o => window.w.postMessage({ is: 'file', v: 1, file: window.film }, o, [new MessageChannel().port2]), origin); await b.waitForTimeout(300); assert.ok(await b.isHidden('#send-form')); assert.match(await b.innerText('#take-says'), /Waiting/); await bad.v.context.close()
         const t = await tool({ more: { from: 'Your bank' } }), w = await t.open(); await inBox(w); assert.doesNotMatch(await w.innerText('body'), /Your bank/)
         await t.page.evaluate(o => window.w.postMessage({ is: 'file', v: 1, file: new File([window.film], 'second.mp4') }, o, [new MessageChannel().port2]), origin); await w.waitForTimeout(300); assert.equal((await chosen(w)).name, 'Made-up trip.mp4')
-        const frame = await tool(), x = await frame.v.context.newPage(); await x.goto(origin + '/take/'); await says(x, /takes a film from one of our tools/); await x.evaluate(() => window.postMessage({ is: 'file', v: 1, file: new File(['x'], 'x.mp4') }, '*', [new MessageChannel().port2])); await x.waitForTimeout(200); assert.ok(await x.isHidden('#send-form')); assert.equal(await x.getAttribute('#take li a', 'href'), TOOL + '/'); await look(x, 'take-alone')
+        const frame = await tool(), x = await frame.v.context.newPage(); await x.goto(origin + '/take/'); await says(x, /takes what you made with one of our tools/); await x.evaluate(() => window.postMessage({ is: 'file', v: 1, file: new File(['x'], 'x.mp4') }, '*', [new MessageChannel().port2])); await x.waitForTimeout(200); assert.ok(await x.isHidden('#send-form')); assert.equal(await x.getAttribute('#take li a', 'href'), TOOL + '/'); await look(x, 'take-alone')
         await t.v.context.close(); await frame.v.context.close()
     })
     test('the list is short: one site each, https, and no address that many sites share', async () => {
-        const code = await readFile(path.join(WWW, '..', 'website/assets/app/take.js'), 'utf8'), all = [.../const TOOLS = \{([^}]*)\}/.exec(code)[1].matchAll(/'(https?:[^']*)':/g)].map(m => m[1]); assert.deepEqual(all, [TOOL])
+        const code = await readFile(path.join(WWW, '..', 'website/assets/app/take.js'), 'utf8'), all = [.../const TOOLS = \{([^}]*)\}/.exec(code)[1].matchAll(/'(https?:[^']*)':/g)].map(m => m[1]); assert.deepEqual(all, [TOOL, MAKER])
     })
 })

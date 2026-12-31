@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.77*
+*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.78*
 
 # O número no topo, send.sgit.ai
 
@@ -12,8 +12,6 @@
 
 £5.00
 restam das £5.00 com que começas
-
-Ainda não se pode pagar. Nada fica à espera disso: tudo funciona.
 
 O número precisa de JavaScript, porque fica guardado no teu navegador. Sem ele, podes continuar a usar tudo de graça.
 

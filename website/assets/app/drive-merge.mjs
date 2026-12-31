@@ -11,8 +11,8 @@ export class MergeError extends Error { constructor(code, message) { super(messa
 const LISTS = { contacts: c => c.fingerprint, sent: e => e.id, other: e => e.id }
 
 /** The keys that go to Drive, which never have less of a key than what lies there. For the same key: with no card here, the card of Drive and the key that signed it, for only a card that somebody was given is compared;
- *  and the key that signs of Drive, when there is none here. A card that is here stays. A browser that took a persona until v0.2.75 can hold half a key, and its next step took the other half out of Drive (cl-1.send.qa). */
-export const fuller = (mine, theirs) => (mine.keys ?? []).map(k => { const t = (theirs.keys ?? []).find(x => x.fingerprint === k.fingerprint); return !t?.sign ? k : !k.card && t.card ? { ...k, sign: t.sign, card: t.card } : !k.sign ? { ...k, sign: t.sign } : k })
+ *  and the key that signs of Drive, when there is none here. A card that is here with the key that signed it stays. A browser that took a persona until v0.2.75 can hold half a key, and its next step took the other half out of Drive (cl-1.send.qa). */
+export const fuller = (mine, theirs) => (mine.keys ?? []).map(k => { const t = (theirs.keys ?? []).find(x => x.fingerprint === k.fingerprint); return !t?.sign ? k : !(k.card && k.sign) && t.card ? { ...k, sign: t.sign, card: t.card } : !k.sign ? { ...k, sign: t.sign } : k })
 
 export function merge(mine, theirs, { now = Date.now(), theirName = false } = {}) {          // theirName: the name and the look were not changed here, so Drive's stay (#866 step 2)
     const prints = f => (f.keys ?? []).map(k => k.fingerprint).sort().join(' ')

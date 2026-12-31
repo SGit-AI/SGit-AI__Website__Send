@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.77*
+*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.78*
 
 # Enviar um ficheiro ou uma palavra-passe, encriptados | Send
 
@@ -6,11 +6,72 @@
 
 ---
 
-# Envia uma imagem. Está tudo lá dentro.
+# O que queres fazer?
+
+Faz aqui, e envia a alguém. Não é preciso conta.
+
+- [**Um cartão**A tua mensagem está no desenho](/pt/tools/cards/)
+
+- [**Uma gravação**Tu ou o teu ecrã, noutra página nossa](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
+
+## Já tenho alguma coisa
+
+Larga-a em qualquer sítio desta página, ou cola-aUm ficheiro, uma pasta ou uma palavra-passe
+
+[Escolher um ficheiro](#start)[Uma palavra-passe](/pt/use-cases/send-a-password/)[Abrir o que recebi](/open/?lang=pt)
+
+## O teu cartão
+Outra coisa
+
+Esta página precisa de JavaScript, porque faz o cartão no teu navegador. Liga-o e carrega a página de novo.
+
+Para que é?
+
+A tua mensagem, dentro da imagem
+
+Quem tiver a imagem consegue abri-la: a chave também lá está. Por isso escreve uma saudação, e não uma palavra-passe. Para uma palavra-passe, [partilha um segredo](/secret/share/?lang=pt).
+
+Partilhar o cartãoGuardar a imagemCopiar a imagem
+
+Mudar o aspeto
+
+A linha no topo do cartão
+
+Quem vir a imagem consegue ler estas palavras.
+
+O desenho
+
+As cores
+
+Onde está a mensagem?
+
+As palavras que levam a tua mensagem
+
+A língua do cartão
+
+Uma linha para enviar com ele
+
+Copiar a linha
+
+Experimenta antes de enviares
+
+Abri-lo como a outra pessoa o vai abrir
+
+Abre num separador novo. O teu cartão fica aqui.
+
+## Esta é a tua chave. Dá-a.
+
+Quem a tiver pode enviar-te coisas que só tu consegues abrir. É só para isso que serve: não abre nada.
+
+O teu nome na chave
+
+[Dar a tua chave a alguém](/pt/keys/)Está ao meu ladoRecebi a chave de alguém
+
+Não é secreta. A metade que abre as coisas fica no teu navegador. Aqui não
+
+## Envia uma imagem. Está tudo lá dentro.
 
 Uma viagem, um contrato, um filme, um relatório inteiro. Envia-se em qualquer chat, e abre no navegador. Nada para instalar. Sem conta, até 20 MB na imagem.
-
-[Enviar um ficheiro](#start)[Enviar uma palavra-passe](/pt/use-cases/send-a-password/)[Abrir o que recebi](/open/?lang=pt)
 
 - **Uma viagem** O plano, 8 fotografias, um mapa e quanto custa[Enviar vários ficheiros juntos](/pt/use-cases/several-files/)
 - **Um convite** Quando, e onde fica no mapa[Fazer um convite](/pt/use-cases/send-an-invitation/)
@@ -276,12 +337,6 @@ Não recebemos nada e não guardamos nada. Quem receber a imagem consegue lê-la
 - [**Várias pessoas**Uma imagem para cada pessoa, feita com a chave dela. Mais ninguém a pode abrir.](/pt/use-cases/for-one-person/)
 - [**Uma pessoa**Só essa pessoa a pode abrir: nem o chat, nem nós. Antes disso, envia-te a chave dela.](/pt/use-cases/file-for-one-person/)
 - [**O teu próprio Google Drive**Para ficheiros grandes, até 100 MB, com a tua conta Google. O Google não consegue ler o que envias.](/pt/use-cases/send-a-film/)
-
-## Só para uma pessoa
-
-Troquem as chaves uma vez, numa imagem. Depois disso, o que escreverem só se abre para os dois.
-
-[Trocar chaves com alguém](/pt/use-cases/write-to-each-other/)
 
 ## Antes de enviares
 

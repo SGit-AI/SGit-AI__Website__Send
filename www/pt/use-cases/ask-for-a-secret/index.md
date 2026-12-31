@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.77*
+*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.78*
 
 # Pedir a um cliente uma palavra-passe ou uma chave de API, em segurança, send.sgit.ai
 
@@ -53,7 +53,7 @@ A tua imagem e esta mensagem. A página faz as duas por ti.
 ### No chat
 
 Envia-me a palavra-passe, por favor, de maneira que só eu a consiga abrir.
-Guarda esta imagem: é a minha chave pública. Depois escolhe-a nesta página:
+Guarda esta imagem da minha chave pública. Nesta página, escolhe-a em «A imagem com a chave pública dessa pessoa».
 [https://send.sgit.ai/use-cases/for-one-person/](/pt/use-cases/for-one-person/)
 
 Enviei-te um segredo numa imagem. Guarda a imagem e depois abre-a aqui: [https://send.sgit.ai/open/](/open/?lang=pt)
