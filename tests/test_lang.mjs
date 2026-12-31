@@ -228,6 +228,8 @@ test('changing language asks before losing a draft on Send (#1046)', { skip: ski
         await foot.click()
         await page.waitForURL(origin + '/send/?lang=en')
         assert.equal(v.asked, '')
+        await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('Made up.') }); await page.waitForSelector('#picked:not(.hidden) li', { timeout: WAIT })
+        await page.locator('.sg-lang a[hreflang="pt"]').click(); assert.match(v.asked, /discard your draft/, 'a file that was chosen and not sent is asked for too')
         assert.deepEqual(v.faults, [])
     } finally { await v.context.close() }
 })
