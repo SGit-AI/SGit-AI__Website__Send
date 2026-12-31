@@ -26,6 +26,27 @@ async function have(page, list) {
     await page.reload(); await page.waitForSelector('#sent li')
 }
 
+// #1046. The lead can change with the persona. Keep the scope above the controls and outside the list.
+for (const [path, scope, empty] of [
+    ['/sent/', /Send server or Google Drive.*“In a picture”.*messages to contacts/, /This list is empty\./],
+    ['/pt/sent/', /servidor do Send ou pelo Google Drive.*«Numa imagem».*mensagens.*contactos/, /A lista está vazia\./]
+]) test(path + ' explains missing pictures and messages even with no files', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    try {
+        for (const populated of [false, true]) {
+            if (populated) await have(page, [{ label: 'sample.txt', value: 'sample/' + A, transferId: 'sample' }])
+            await go(page, path)
+            if (populated) await says(page, '#sent li', /sample\.txt/)
+            else await says(page, '#none', empty)
+            await says(page, '#sent-scope', scope)
+            assert.ok(await page.locator('#sent-scope').isVisible())
+            assert.equal(await page.locator('.sg-lead ~ #sent-scope ~ #ask-row ~ #sent').count(), 1)
+        }
+        assert.deepEqual(toServer(v), [])
+        clean(v)
+    } finally { await v.context.close() }
+})
+
 // #487. Hold the first simulated response until the keyboard has moved on.
 for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep keyboard focus during a slow status check', async () => {
     const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
@@ -141,7 +162,7 @@ test('a file sent on a phone can be stopped on a computer after moving the perso
 
 describe('what this browser sent', () => {
     test('nothing sent: it says so, offers one thing, and asks nobody', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/sent/'); await says(page, '#sent', /sent no files yet/)
+        const v = await visitor(), { page } = v; await go(page, '/sent/'); await says(page, '#sent', /This list is empty\./)
         assert.equal(await page.locator('#ask-all').isVisible(), false); assert.equal(await page.locator('#find').isVisible(), false, 'no search for an empty list'); assert.equal(await page.locator('#sent a[href="/send/"]').count(), 1); assert.deepEqual(toServer(v), []); await look(page, 'sent-none'); clean(v); await v.context.close()
     })
     test('a sent file: from the page after the sending to the list; no key is shown; "Share again" gives the picture that opens it, byte for byte', async () => {
