@@ -79,17 +79,18 @@ async function makePairCard({ key, name, line, works }) {
     const until = untilLine(new Date(Date.now() + days * 86400e3)), card = { which: 'drawAccess', bytes: made.data, opens: 'pair', name, line, until, filename: `send-access-data-${made.mark}.png` }, data = await makePicture(card)
     data.canvas.id = 'access-picture'
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, 'The two pictures are ready. Send them by two different ways'), ways = handOut(data, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' })
-    const keyUrl = URL.createObjectURL(made.key.file), message = h('textarea', { id: 'message', rows: '5', readonly: true })
+    const shown = await createImageBitmap(made.key.file), keyPicture = h('canvas', { id: 'access-key-picture', width: shown.width, height: shown.height, role: 'img', 'aria-label': made.key.alt ?? '' }); keyPicture.getContext('2d').drawImage(shown, 0, 0)          // drawn, as the other one is: the policy of this page shows no blob:
+    const message = h('textarea', { id: 'message', rows: '5', readonly: true })
     message.value = `These two pictures are an access key, so that you can send files with SGit Send. Save both, then give both here: https://send.sgit.ai/open/\nThe second one comes another way.`
     el.result.replaceChildren(heading,
         h('div', { class: 'two hand-out' },
             h('div', { class: 'as-picture' }, h('p', {}, h('b', {}, '1. In one chat:'), ' the picture with the name.'), data.canvas, ways.filter(Boolean), says),
-            h('div', {}, h('p', {}, h('b', {}, '2. In another chat, or by e-mail:'), ` the key picture, pair ${made.mark}.`), h('img', { id: 'access-key-picture', src: keyUrl, alt: made.key.alt ?? '', width: '300', height: '375' }),
+            h('div', {}, h('p', {}, h('b', {}, '2. In another chat, or by e-mail:'), ` the key picture, pair ${made.mark}.`), h('div', { class: 'as-picture' }, keyPicture),
                 row(button('Save the key picture', () => saveAs(made.key.file, made.key.file.name, 'image/png'), 'secondary', { id: 'save-key-picture' })),
                 h('p', {}, 'Whoever has both can send with this key. Never send the two in the same chat.'),
                 works ? h('p', {}, 'The server accepts this key. It ends in ', h('strong', { class: 'mono' }, tail(key)), '.') : h('p', { class: 'sg-warn' }, 'We could not ask the server if this key works.'),
                 h('label', { for: 'message' }, 'A message to go with the first one'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })),
-                h('p', { class: 'muted' }, `Our pages open the pictures until ${until.replace(/\.$/, '')}. After that the access key itself still works, until you end it on the server.`))),
-        row(button('Make another one', () => { URL.revokeObjectURL(keyUrl); el.result.classList.add('hidden'); el.result.replaceChildren(); el.name.value = el.line.value = ''; who.start('person'); el.key.focus() }, 'secondary', { id: 'again' })))
+                h('p', { class: 'muted' }, `${until.replace(/^Our page opens it/, 'Our page opens them').replace(/\.$/, '')}. After that the access key itself still works, until you end it on the server.`))),
+        row(button('Make another one', () => { el.result.classList.add('hidden'); el.result.replaceChildren(); el.name.value = el.line.value = ''; who.start('person'); el.key.focus() }, 'secondary', { id: 'again' })))
     el.result.classList.remove('hidden'); heading.focus()
 }
