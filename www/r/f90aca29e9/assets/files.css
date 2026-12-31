@@ -1,0 +1,50 @@
+/* files.css, with its comments: website/assets/files.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.fs [hidden][hidden] { display: none; }
+.fs { padding-block: 18px 40px; }
+.fs h1 { font-size: clamp(1.75rem, 1.35rem + 2vw, 2.6rem); line-height: 1.08; margin: 0; }
+.fs h2 { font-size: 1.3rem; margin-top: 32px; }
+.fs-lead { margin: 6px 0 0; }
+.fs-top { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.fs-top .btn { margin: 0; padding-inline: 14px; }
+.fs-door { background: var(--sg-bg-secondary); border-radius: 16px; margin-top: 12px; padding: 14px 16px; }
+.fs-door p { margin: 0; }
+.fs-door p + p { margin-top: 10px; }
+.fs-panel { margin-top: 12px; }
+.fs-panel p { margin: 0; }
+.fs-panel label { color: var(--sg-text-heading); display: block; font-weight: 650; margin-bottom: 4px; }
+.fs-panel input { background: var(--sg-panel); border: 1.5px solid var(--sg-control-border); border-radius: 12px; box-sizing: border-box; color: var(--sg-text); font: inherit; min-height: 48px; padding: 8px 14px; width: 100%; }
+.fs-places { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fs-places button { background: var(--sg-panel); border: 1.5px solid var(--sg-control-border); border-radius: 99px; color: var(--sg-text); cursor: pointer; font: inherit; font-weight: 600; min-height: 44px; padding: 0 14px; }
+.fs-places button[aria-pressed=true] { background: var(--sg-tint); border-color: var(--sg-accent); box-shadow: inset 0 0 0 1px var(--sg-accent); }
+.fs small { color: var(--sg-text-muted); font-size: .92rem; }
+.fs > .progress { margin: 10px 0 0; }
+.fs > .progress:empty { display: none; }
+.fs > .progress .btn { margin: 6px 0 0; }
+#fs-count { margin: 12px 0 4px; }
+#fs-count:focus { outline: none; }
+.fs .fs-list { list-style: none; margin: 0; padding: 0; }
+.fs-list > li { border-top: 1px solid var(--sg-border); margin: 0; }
+.fs-list > li:last-child { border-bottom: 1px solid var(--sg-border); }
+.fs-row { align-items: center; background: none; border: 0; border-radius: 12px; color: var(--sg-text); cursor: pointer; display: grid; font: inherit; gap: 0 12px; grid-template-columns: 32px minmax(0, 1fr); min-height: 64px; padding: 8px 4px; text-align: start; width: 100%; }
+.fs-row:hover { background: var(--sg-bg-secondary); }
+.fs-row[aria-expanded=true] { background: var(--sg-tint); }
+.fs-row b, .fs-row small { display: block; overflow-wrap: anywhere; }
+.fs-row b { color: var(--sg-text-heading); font-weight: 650; line-height: 1.25; }
+.fs-state { display: flex; flex-wrap: wrap; font-size: .95rem; gap: 0 8px; grid-column: 2; }
+.fs-state small { order: -1; }
+.fs svg.icon { fill: none; height: 28px; stroke: var(--sg-accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 28px; }
+.fs svg.icon .mark { fill: var(--sg-warn); stroke: none; }
+.fs-more { padding: 4px 4px 14px 48px; }
+.fs-more p { margin: 0; }
+.fs-more p + p { margin-top: 6px; }
+.fs-more a { align-items: center; display: inline-flex; font-weight: 650; min-height: 44px; }
+.fs-empty { border: 1.5px solid var(--sg-border); border-radius: 18px; margin-top: 14px; padding: 20px 18px; }
+.fs-empty h2 { margin: 0; }
+.fs-empty p:first-child { margin: 0; }
+@media (min-width: 700px) {
+  #fs-find { display: none; }
+  .fs-panel[hidden][hidden] { display: block; }
+  .fs .fs-panel.fs-none { display: none; }
+  .fs-row { grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .fs-state { display: block; grid-column: 3; text-align: end; }
+}

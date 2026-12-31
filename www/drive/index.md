@@ -28,4 +28,4 @@ Google also keeps a folder for our apps that you do not see in your Drive. Here 
 
 Why Google asks you again: this folder needs a permission of its own, and Google shows it nowhere else, not even to you. The question is about this folder and nothing else. Your answer holds for this page only, and is forgotten when the page closes. Folders that apps of others keep are closed to us.
 
-[What you sent](/sent/) · [What you used, and what is left](/sent/used/) · [Why Google Drive?](/learn/google-drive/)
+[Your files, in one list](/files/) · [What you sent](/sent/) · [What you used, and what is left](/sent/used/) · [Why Google Drive?](/learn/google-drive/)

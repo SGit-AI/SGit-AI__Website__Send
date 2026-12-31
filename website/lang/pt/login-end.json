@@ -1,7 +1,5 @@
 {
- "1 contact": "1 contacto",
  "1 file sent": "1 ficheiro enviado",
- "1 key": "1 chave",
  "A card in this file is not the card of its key. Nothing was kept.": "Um cartão deste ficheiro não é o cartão da sua chave. Nada ficou guardado.",
  "A key in this file does not match its own public half. Nothing was kept.": "Uma chave deste ficheiro não corresponde à sua própria metade pública. Nada ficou guardado.",
  "A key in this file is already in this browser, in the persona {}. Keep a second copy of it, in a new persona?": "Uma chave deste ficheiro já está neste navegador, na persona {!}. Guardar uma segunda cópia dela, numa nova persona?",
@@ -45,7 +43,5 @@
  "is here, from your Google Drive:": "está aqui, vinda do teu Google Drive:",
  "on its Google Drive page.": "na página dela do Google Drive.",
  "{} It is {}. Leave it out of the file, and save the rest?": "{!} É {!}. Deixar isso fora do ficheiro, e guardar o resto?",
- "{} contacts": "{} contactos",
- "{} files sent": "{} ficheiros enviados",
- "{} keys": "{} chaves"
+ "{} files sent": "{} ficheiros enviados"
 }

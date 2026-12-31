@@ -100,6 +100,7 @@
  "Why Google asks you again: this folder needs a permission of its own, and Google shows it nowhere else, not even to you. The question is about this folder and nothing else. Your answer holds for this page only, and is forgotten when the page closes. Folders that apps of others keep are closed to us.": "Porque é que a Google te pergunta outra vez: esta pasta precisa de uma autorização própria, e a Google não a mostra em mais lado nenhum, nem a ti. A pergunta é sobre esta pasta e nada mais. A tua resposta vale só para esta página, e é esquecida quando a página se fecha. As pastas das aplicações de outros estão fechadas para nós.",
  "You did not agree in the Google window, so this page cannot look into the hidden folder.": "Não aceitaste na janela da Google, por isso esta página não pode ver a pasta escondida.",
  "You keep it with Send, encrypted. Google has neither its name nor its key.": "Guarda-lo com o Send, encriptado. A Google não tem o nome dele nem a chave.",
+ "Your files, in one list": "Os teus ficheiros, numa só lista",
  "Your name, your keys, your contacts and what you sent. It is not encrypted: whoever can read this Drive can be this persona.": "O teu nome, as tuas chaves, os teus contactos e o que enviaste. Não está encriptado: quem puder ler este Drive pode ser esta persona.",
  "empty": "vazio",
  "there, and not shown": "existe, e não se mostra"

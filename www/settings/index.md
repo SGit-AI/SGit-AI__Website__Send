@@ -40,3 +40,5 @@ Load the API from another copy (this browser only)
 For developers. It takes a release on our own host, for example `https://api.send.sgit.ai/v0.1.3`, and nothing else. A copy of this site that your own machine serves also takes a copy of the API there, for example `http://localhost:8788/v0.1.3`. While it is on, every page says so. Other readers are not affected.
 
 Save the server and check
+
+[What Send keeps, and where](/kept/)

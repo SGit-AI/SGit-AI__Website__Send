@@ -69,11 +69,13 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [What is in your Google Drive](/drive/index.md): Look at what Send and our other sites keep in your own Google Drive: each file, each persona, its size and its day, and what is inside it. Also the hidden folder, which Google does not show you.
 - [Examples to open](/examples/index.md): Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
 - [Messages](/feedback/index.md): Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
+- [Your files](/files/index.md): The files that you sent with Send, in one list: from this browser, and from your own Google Drive when you ask for it. Find one by its name or by who it was for, and see how it stands.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 - [People who hand over logins](/for/handing-over-logins/index.md): Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
 - [MSPs](/for/msps/index.md): Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.
 - [Back from Google](/google/index.md): Where the Google sign-in window comes back to. It hands the answer to the page of Send that asked, and closes.
+- [What Send keeps, and where](/kept/index.md): Everything that Send keeps for you in this browser, in your own Google Drive and in vaults: what it is, how large it is, who can read it, and how you take it away.
 - [Keys](/keys/index.md): Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
 - [Give somebody an access key as a picture](/keys/access-card/index.md): Put an access key in a picture, encrypted for one person, or in two pictures that go by two ways. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 - [How it works: your file is encrypted in your browser](/learn/index.md): What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
@@ -958,6 +960,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then | trial | v0.1.59 | `assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried |
 | Write to one of our agents, and it can answer: the key card of the persona goes along inside the seal, and can be left out with one press. Open says "Signed by one of our agents", only for a key card in the list that comes with the page | working | v0.2.70 | `assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963) |
 | What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone | trial | v0.2.75 | `assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490) |
+| What Send keeps, and where, on `/kept/`: everything in this browser, by purpose and size, what lies in your Google Drive after you sign in, and the vaults that this browser has a key for. For each, who can read it and how you take it away. The page only looks | trial | v0.2.83 | `assets/app/kept.mjs`, `assets/app/kept-names.mjs`, `tests/test_kept.mjs` with a pretend Google and a made-up vault; no real account was tried (Issues__Send #509) |
 | What is in your Google Drive, on `/drive/`: each file, preview and persona of Send, and what our other sites keep there, with a look inside. Also the hidden folder of our apps, which Google shows to nobody: see it, save it, delete it. Private keys are never drawn | trial | v0.2.76 | `assets/app/drive-page.js`, `assets/app/drive-view.mjs`, `assets/app/google-hidden.mjs`, `tests/test_drive_page.mjs` with a pretend Google; no real account was tried (Issues__Send #509, #74) |
 | A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again | trial | v0.2.69 | `assets/app/drive-step.mjs`, `assets/app/in-step.mjs`, `tests/test_google.mjs` with two devices and a pretend Google; no real account was tried (Issues__Send #866, #968) |
 | A tool of ours gives a film, a picture, a sound or a text to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
@@ -1234,7 +1237,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 133 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 134 trial, 1 working.
 
 
 ==============================================================================
@@ -3336,7 +3339,7 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-60f418e9d14c72399b4ba66236c4f9f71f63180e
+87cfb9a70d698442cae19024013dc838041690b7
 43b62b751bddc19a89659f7944bea6d96c627b12
 f265c4016933457bd8bb570a0339884121a6a4ec
 998bb0eeb547921bd235467adfc27cc4536e672c
@@ -4349,7 +4352,7 @@ Google also keeps a folder for our apps that you do not see in your Drive. Here 
 
 Why Google asks you again: this folder needs a permission of its own, and Google shows it nowhere else, not even to you. The question is about this folder and nothing else. Your answer holds for this page only, and is forgotten when the page closes. Folders that apps of others keep are closed to us.
 
-[What you sent](/sent/) · [What you used, and what is left](/sent/used/) · [Why Google Drive?](/learn/google-drive/)
+[Your files, in one list](/files/) · [What you sent](/sent/) · [What you used, and what is left](/sent/used/) · [Why Google Drive?](/learn/google-drive/)
 
 
 ==============================================================================
@@ -4585,6 +4588,35 @@ Say what you saw, and add pictures. Only the one who reads it can open it.
 This page needs JavaScript, because it encrypts in your browser.
 
 Looking in this browser…
+
+
+==============================================================================
+
+# Your files
+
+> The files that you sent with Send, in one list: from this browser, and from your own Google Drive when you ask for it. Find one by its name or by who it was for, and see how it stands.
+
+*Source: <https://send.sgit.ai/files/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Your files
+
+What you sent, in one list. We cannot see this list.
+
+This page needs JavaScript, because the list is kept only in your browser.
+
+FindGoogle Drive too
+
+The list goes from Google straight to this browser. We do not see it.
+
+Find a file
+
+## What is not in this list
+
+Files that you sent inside a picture, secrets, and messages. This browser keeps nothing of them that this list could show. Files in a vault are in [Vaults](/vaults/).
+
+[What you sent](/sent/) · [What is in your Google Drive](/drive/) · [What you used, and what is left](/sent/used/) · [What Send keeps, and where](/kept/)
 
 
 ==============================================================================
@@ -4957,6 +4989,56 @@ This page needs JavaScript. It is where Google brings you back to when you sign 
 
 ==============================================================================
 
+# What Send keeps, and where
+
+> Everything that Send keeps for you in this browser, in your own Google Drive and in vaults: what it is, how large it is, who can read it, and how you take it away.
+
+*Source: <https://send.sgit.ai/kept/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# What Send keeps, and where
+
+In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. What you sent, one by one, is on [Your files](/files/).
+
+…
+Looking in this browser…
+
+This page needs JavaScript, because what it shows is kept in your browser.
+
+## This browser
+
+Whoever uses this browser can get at what is here. We cannot: nothing of it is sent to us by itself, only the number for counting visits.
+
+Look again
+
+### Take it away
+
+One button [takes everything out of this browser](/keys/#device). It says first what you would lose. A single persona ends on [its own page](/login/), and it takes its things with it.
+
+## Google Drive
+
+Google sees the name, the size and the day of each file. What you sent or keep is encrypted, and Google cannot read it. A persona is not encrypted.
+
+### Take it away
+
+On [What is in your Google Drive](/drive/) you see each file, look inside, and delete it. It lies in the bin of your Drive for 30 days more. The hidden folder is on that page too.
+
+## Vaults
+
+A vault lies on a server, encrypted. The server sees how large it is, and not what is in it. Whoever has one of its keys can read it.
+
+### Take it away
+
+Take its key out on [Keys](/keys/#keyring), and this browser cannot open the vault any more. The vault stays on the server, for everybody who has a key: Send has no button yet that deletes it.
+
+## And what you sent
+
+A file that you sent without Google Drive lies on the Send server, encrypted, until its end or until you stop it. [What you sent](/sent/) lists each one, and [what you used, and what is left](/sent/used/) adds them up.
+
+
+==============================================================================
+
 # Keys
 
 > Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
@@ -4998,6 +5080,8 @@ Some pages promise to keep nothing: [Share a secret as a picture](/secret/), [th
 ## This device
 
 Did you use a computer that is not yours, or that you do not trust any more? One button takes out everything that Send keeps in this browser: your key, the keyring with your access key, your contacts, your badges, the design that you chose for the home page and the other settings. It asks first.
+
+[What Send keeps, and where](/kept/): in this browser, in your Google Drive and in vaults.
 
 
 ==============================================================================
@@ -7154,7 +7238,7 @@ Check if they still work Then our server sees that one browser asks about all of
 
 Looking in this browser…
 
-[What you used, and what is left](/sent/used/) · [What is in your Google Drive](/drive/)
+[Your files, in one list with Google Drive](/files/) · [What you used, and what is left](/sent/used/) · [What is in your Google Drive](/drive/) · [What Send keeps, and where](/kept/)
 
 This page needs JavaScript, because the list is kept only in your browser.
 
@@ -7251,6 +7335,8 @@ Load the API from another copy (this browser only)
 For developers. It takes a release on our own host, for example `https://api.send.sgit.ai/v0.1.3`, and nothing else. A copy of this site that your own machine serves also takes a copy of the API there, for example `http://localhost:8788/v0.1.3`. While it is on, every page says so. Other readers are not affected.
 
 Save the server and check
+
+[What Send keeps, and where](/kept/)
 
 
 ==============================================================================

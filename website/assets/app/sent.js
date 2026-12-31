@@ -8,7 +8,7 @@
 import { loadApi, settings, accountNow } from './api.js'
 import { $, h, button, status, failed, bytesLabel, sure } from './ui.js'
 import { leaveNote } from '../secret/pass-on.mjs'
-import { rows, matching, counts, google, forKey, nameOf, CHECKS } from './sent-list.mjs'
+import { rows, matching, counts, google, forKey, nameOf, CHECKS, AT } from './sent-list.mjs'
 
 const FIRST = 20
 const send = await loadApi(), cfg = settings(send), ring = cfg.ring, K = send.KEYRING_KINDS
@@ -114,7 +114,7 @@ function one(r) {
     if (alive && google(e)) why.push(['To stop it for everybody, ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(e.fileId)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'open it in your Google Drive'), '. Stop sharing it there, or delete it.'])
     else if (alive && !stop) why.push(!e.deleteSecret ? 'You cannot stop it from here.' : [`To stop it for everybody, you need an access key for ${host(e)}. Put it in `, h('a', { href: '/settings/' }, 'Settings'), '. ', e.ends ? 'Or wait: it ends by itself.' : ''])
     if (r.people.length) why.unshift(`For ${r.people[0]}.`)
-    return h('li', { 'data-state': state }, h('div', { class: 'sent-head' }, pick || '', h('h3', { translate: 'no' }, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
+    return h('li', { 'data-state': state, 'data-file': e.id }, h('div', { class: 'sent-head' }, pick || '', h('h3', { translate: 'no' }, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
         h('p', {}, says), why.map(w => h('p', { class: 'muted' }, w)),
         h('div', { class: 'row-actions' }, openFile, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
 }
@@ -257,5 +257,13 @@ function refreshList() {
 addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') { checks(); refreshList() } })          // sent, stopped or removed in another tab
 checks()
 draw()
+/** From "Your files" (#1119): begin at that file, also when it stands below the first ones. */
+function reach() {
+    let id = null; try { id = sessionStorage.getItem(AT); sessionStorage.removeItem(AT) } catch { /* no storage: the list begins at its top */ }
+    if (!id || !files().some(e => e.id === id)) return
+    shown = Infinity; draw(); const head = el.box.querySelector(`[data-file="${CSS.escape(id)}"] h3`); if (!head) return
+    head.tabIndex = -1; head.scrollIntoView({ block: 'center' }); head.focus({ preventScroll: true })
+}
+reach()
 /** The names of contacts, so that a file locked for one person can be found by that person. Only read when such a file is in the list, so that a visit makes no store. */
 if (files().some(forKey)) import('./keystore.js').then(m => m.contacts.list()).then(list => { names = new Map(list.map(c => [c.fingerprint, c.name])); refreshList() }, () => {})

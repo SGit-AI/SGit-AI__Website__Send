@@ -1,0 +1,31 @@
+---
+title: What Send keeps, and where
+description: Everything that Send keeps for you in this browser, in your own Google Drive and in vaults: what it is, how large it is, who can read it, and how you take it away.
+look: product
+index: no
+policy: [server, vault-files, drive]
+head: <link rel="stylesheet" href="/assets/credit.css"><link rel="stylesheet" href="/assets/kept.css">
+---
+<div class="h-wrap credit kp">
+<section class="credit-top"><div><h1>What Send keeps, and where</h1><p>In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. What you sent, one by one, is on <a href="/files/">Your files</a>.</p></div>
+<div><output id="kp-total">…</output><p id="kp-count">Looking in this browser…</p></div></section>
+<noscript><p class="sg-warn">This page needs JavaScript, because what it shows is kept in your browser.</p></noscript>
+<div class="kp-three">
+<section aria-labelledby="h-browser"><h2 id="h-browser">This browser</h2>
+<p>Whoever uses this browser can get at what is here. We cannot: nothing of it is sent to us by itself, only the number for counting visits.</p>
+<ul id="kp-browser" class="kp-list"></ul>
+<p id="kp-browser-says" class="progress" role="status"></p>
+<p class="row-actions"><button type="button" class="btn secondary" id="kp-again">Look again</button></p>
+<h3>Take it away</h3><p>One button <a href="/keys/#device">takes everything out of this browser</a>. It says first what you would lose. A single persona ends on <a href="/login/">its own page</a>, and it takes its things with it.</p></section>
+<section aria-labelledby="h-drive"><h2 id="h-drive">Google Drive</h2>
+<p>Google sees the name, the size and the day of each file. What you sent or keep is encrypted, and Google cannot read it. A persona is not encrypted.</p>
+<div id="kp-drive"></div><p id="kp-drive-says" class="progress" role="status"></p>
+<h3>Take it away</h3><p>On <a href="/drive/">What is in your Google Drive</a> you see each file, look inside, and delete it. It lies in the bin of your Drive for 30 days more. The hidden folder is on that page too.</p></section>
+<section aria-labelledby="h-vaults"><h2 id="h-vaults">Vaults</h2>
+<p>A vault lies on a server, encrypted. The server sees how large it is, and not what is in it. Whoever has one of its keys can read it.</p>
+<ul id="kp-vaults" class="kp-list"></ul>
+<h3>Take it away</h3><p>Take its key out on <a href="/keys/#keyring">Keys</a>, and this browser cannot open the vault any more. The vault stays on the server, for everybody who has a key: Send has no button yet that deletes it.</p></section>
+</div>
+<div class="credit-soft"><section aria-labelledby="h-sent"><h2 id="h-sent">And what you sent</h2><p>A file that you sent without Google Drive lies on the Send server, encrypted, until its end or until you stop it. <a href="/sent/">What you sent</a> lists each one, and <a href="/sent/used/">what you used, and what is left</a> adds them up.</p></section></div>
+</div>
+<script type="module" src="/assets/app/kept-page.js"></script>

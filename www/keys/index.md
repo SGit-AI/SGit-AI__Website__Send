@@ -39,3 +39,5 @@ Some pages promise to keep nothing: [Share a secret as a picture](/secret/), [th
 ## This device
 
 Did you use a computer that is not yours, or that you do not trust any more? One button takes out everything that Send keeps in this browser: your key, the keyring with your access key, your contacts, your badges, the design that you chose for the home page and the other settings. It asks first.
+
+[What Send keeps, and where](/kept/): in this browser, in your Google Drive and in vaults.

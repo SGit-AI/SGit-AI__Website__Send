@@ -36,7 +36,7 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
         personas.length ? list : '', none, personas.length > 1 && personas.some(p => !p.alone) && h('p', { class: 'persona-note', id: 'persona-next' }, 'A new tab starts as the persona you used last.'),          // security, point 4 of the plan of #665
         h('ul', { class: 'persona-does' }, does('persona-fresh', 'plus', 'A new persona', guard(null, () => go('fresh'))), does('persona-file', 'open', 'Bring one in from a file', guard(null, () => go('file')))),
         current != null && h('ul', { class: 'persona-does' }, does('persona-look', 'look', 'Colour and look', () => go('look')), h('li', {}, h('a', { class: 'persona-do', id: 'persona-area', href: area }, icon('people'), h('span', {}, 'User area'))),
-            ...[['key', '/keys/', 'Your key, and the keyring'], ['people', '/contacts/', 'Your contacts'], ['file', '/sent/', 'What you sent']].map(([draw, href, words]) => h('li', {}, h('a', { class: 'persona-do', href: area.replace(/login\/$/, '') + href.slice(1) }, icon(draw), h('span', {}, words)))),
+            ...[['key', '/keys/', 'Your key, and the keyring'], ['people', '/contacts/', 'Your contacts'], ['file', '/files/', 'Your files']].map(([draw, href, words]) => h('li', {}, h('a', { class: 'persona-do', href: area.replace(/login\/$/, '') + href.slice(1) }, icon(draw), h('span', {}, words)))),
             does('persona-out', 'leave', 'Sign out of this tab', guard(null, () => go('signOut')))))
     const box = h('dialog', { class: 'persona-box persona-menu', 'aria-labelledby': 'persona-title' }, inside)
     box.addEventListener('keydown', e => {          // the arrows go through the list, as in the menus of a computer; Tab works too

@@ -11,6 +11,8 @@
 const DAY = { dateStyle: 'long' }
 const day = t => new Date(t).toLocaleDateString('en-GB', DAY), time = t => new Date(t).toLocaleString('en-GB', { ...DAY, timeStyle: 'short' })
 
+/** Which file /sent/ begins at, for one visit from "Your files" (#1119): the id of the entry in this browser, in this tab, taken away as soon as it is read. It opens nothing. */
+export const AT = 'send.sgit.ai.sent.at'
 export const google = e => e.where === 'google-drive'
 /** The name as the person knows it, without what the keyring adds for itself. */
 export const nameOf = e => String(e.label ?? '').replace(/ \((?:taken back|in your Google Drive)\)$/, '').replace(/ \((?:with a passphrase|for the key [^()]*)\)$/, '')
