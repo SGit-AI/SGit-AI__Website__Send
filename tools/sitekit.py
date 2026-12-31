@@ -563,7 +563,7 @@ class Site:
         return '\n'.join(f'<meta {k}="{n}" content="{html.escape(str(v))}">' for k, n, v in tags)
 
     # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
-    DRAWER = tuple(f'/admin/{p}' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/', 'links/', 'requests/', 'timeline/'))
+    DRAWER = tuple(f'/admin/{p}' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/', 'links/', 'requests/', 'review/', 'timeline/'))
     # These pages may talk to few or none, and still hold the drawer of messages, which is of the same origin and can read the page around it (security, 30 December 2026). So: a page stands here only while it holds in memory
     # nothing but what is public or what the storage of this site gives to every page of ours. No key, no token, no secret that somebody types. A page that holds one is taken off, and Messages opens there in a second window
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
