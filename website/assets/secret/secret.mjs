@@ -12,7 +12,7 @@
  * Text from a secret is put on the page only with textContent; the policy (tools/sitekit.py) refuses innerHTML.
  */
 import { open, inspect, tidy, fromText, toText, randomWords, findSecret } from './api.mjs'
-import { TEMPLATES, CARD } from './templates.mjs'
+import { TEMPLATES, CARD, SAYS as SAYS_TEMPLATE, shownAs } from './templates.mjs'
 import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
@@ -115,7 +115,7 @@ function leaveStep() {
     for (const id of ['secret-error', 'words-error', 'words-note', 'make-error', 'ask-error', 'paste-error']) say(id, '')
     for (const id of ['secret', 'words', 'phrase', 'pasted']) $(id).removeAttribute('aria-invalid')
     $('block-box').open = $('message-box').open = false
-    busy($('ask-button'), false)
+    busy($('ask-button'), false); dropVaultKey()
 }
 /** Lets go of all that a sender made. */
 function clearMine() {
@@ -135,7 +135,7 @@ function clearReceived({ keep = false } = {}) {
     for (const id of ['read-text', 'read-label', 'steps', 'open-error', 'ask-until', 'read-until', 'read-open', 'paste-damaged']) $(id).replaceChildren()
     for (const id of ['phrase', 'pasted', 'file']) $(id).value = ''
     for (const id of ['read-steps', 'read-next', 'paste-damaged']) show($(id), false)
-    busy($('ask-button'), false)
+    busy($('ask-button'), false); dropVaultKey()
 }
 const clear = () => { clearMine(); clearReceived() }
 /** The sender is somewhere else, and the ten minutes run. A page kept for Back does not run, so `tooLong` is asked before anything comes back. */
@@ -474,7 +474,7 @@ async function openNow(options) {
     if (error) return refuse(error, noun)
     if (got.template === 'feedback' && got.text.startsWith('feedback.')) return toFeedback(got.text, options)          // the picture that sets feedback up: a press here, and /feedback/ asks again (Issues__Send #228)
     show($('copy-secret'), true); show($('hide'), true); show($('to-feedback-row'), false)
-    go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun)          // a pair: it says both pictures
+    go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun); drawVaultKey(got.template, false, m ? 'pair' : noun)          // a pair: it says both pictures
 }
 /** A picture that sets feedback up goes on to /feedback/ only with a press: it comes from whoever made it, and this page cannot tell who that is. Its text is never shown: it holds a token. */
 function toFeedback(text, options) {
@@ -510,10 +510,10 @@ async function openIt(event) {
     { const named = String(got?.template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, ''); if (['access-key', 'file', 'key'].includes(named)) error = { code: named === 'access-key' ? 'ECARD' : 'EFILECARD' } }          // a key is never shown as a message, whatever mark its name ends in (security, #522 b)
     if (error) return refuse(error, noun)
     go('read'); held.text = got.text
-    drawSecret(got, true, noun)
+    drawSecret(got, true, noun); drawVaultKey(got.template, true, noun)
 }
 function drawSecret({ template: id, endsAt }, locked, noun) {
-    const t = [CARD, ...TEMPLATES].find(x => x.id === String(id ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, '')) ?? TEMPLATES[0]          // a secret from a pair ends its template in the mark (#522 c)
+    const t = shownAs(id)          // a name that it does not know, such as SAYS (#538) on this page, is a plain secret
     say('read-label', t.opened); reveal(true)
     $('steps').replaceChildren(...t.steps.map(parts => {
         const li = document.createElement('li')
@@ -525,6 +525,21 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
     back.onclick = () => { if (t === CARD && /^pt/.test(document.documentElement.lang)) back.href = '/pt/tools/cards/' }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
     say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too. So can the chat or e-mail service that carried it, unless the chat is end-to-end encrypted, and so can whoever has its backups.`)
     say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${untilWords(endsAt, when)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
+}
+/** A vault key (#538 step 4a): its card stands where the two buttons were, and the box with the plain text and the buttons are out of sight. Any other secret: as it was.
+ *  The card and says.mjs load only for a secret with the template SAYS, which is out of sight until it is read. */
+function dropVaultKey() { const c = document.getElementById('vault-key'); c?.forget(); c?.remove() }
+async function drawVaultKey(template, locked, noun) {
+    dropVaultKey()
+    const plain = [$('read-text').parentElement, $('copy-secret').parentElement], turn = round, says = String(template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, '') === SAYS_TEMPLATE.id
+    for (const e of plain) show(e, !says)
+    if (!says) return
+    const { vaultKeyIn, vaultCard } = await import('./vault-card.mjs').catch(() => ({})), fields = turn === round && vaultKeyIn?.(template, held.text)          // when the card does not load, the text stands there as it came
+    if (turn !== round) return
+    for (const e of plain) show(e, !fields)
+    if (!fields) return
+    $('read-text').textContent = ''
+    $('copy-secret').parentElement.before(vaultCard(fields, { anyone: locked ? 'words' : noun === 'pair' ? 'pair' : noun }))
 }
 function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on; showGiven() }
 

@@ -302,6 +302,8 @@ async function secret(sealed, source, current) {
     tally('secret.opened')
     let text = got.text
     const { lastDay } = await import('../secret/carry.mjs'), until = !got.endsAt ? '' : got.endsAt - Date.now() <= 90000000 ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ` Our page opens it until ${lastDay(got.endsAt)}, and may open it up to two days longer.`; if (!current()) return          // the day of the picture, as after sending (#749)
+    const vaultKey = await import('../secret/vault-card.mjs').catch(() => null), fields = vaultKey?.vaultKeyIn(got.template, got.text); if (!current()) return
+    if (fields) return vaultKeyHere(vaultKey.vaultCard, fields, { person, as, signedBy, back, until })          // a vault key (#538 step 4a): its card, in the place of the text
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': `The ${it}` })
     let open = false
     const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : `Show the ${it}`; if (given.width) given.hidden = !on }          // the drawing is the secret too: Hide takes it away with the text
@@ -311,6 +313,15 @@ async function secret(sealed, source, current) {
     el.box.replaceChildren(h('h2', {}, 'It is open'), signedBy || '', h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? signedBy && ['named', 'compared', 'own', 'ours'].includes(signedBy.dataset?.state) ? '' : 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too.' : '']),
         ...(as ? [demo.bothSides(as, [shown, ways], demo.onlyLocked(sealed))] : [shown, ways, back]),
         h('p', { class: 'muted' }, `${signedBy?.dataset?.state === 'ours' ? 'The agent wrote the text in this box.' : 'The sender wrote the text in this box, not us.'}${signedBy && ['named', 'compared', 'own', 'ours'].includes(signedBy.dataset?.state) ? '' : ' We cannot say who the sender is.'} This page keeps nothing.${until}`))
+}
+
+/** A vault key that was opened here: its card (../secret/vault-card.mjs), and Close it. For one person: no sentence about others; with the key of a test agent, everybody has it. */
+function vaultKeyHere(vaultCard, fields, { person, as, signedBy, back, until }) {
+    const card = vaultCard(fields, { anyone: person && !as ? null : 'picture' })
+    forget = () => { forget = () => {}; card.forget(); showGiven(); el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
+    el.box.replaceChildren(h('h2', {}, 'It is open'), signedBy || '', h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : person && !['named', 'compared', 'own', 'ours'].includes(signedBy?.dataset?.state) ? 'Your key opened it, in this browser. ' : ''), card,
+        row(button('Close it', () => forget(), 'secondary', { id: 'close-secret' })), back,
+        h('p', { class: 'muted' }, `This page keeps nothing.${until}`))
 }
 
 /** What the server says of a link that opens nothing any more, as the code of the error that a download would give. It is asked before anything is offered. */

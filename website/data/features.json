@@ -902,6 +902,14 @@
           "evidence": "`assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs`"
         },
         {
+          "id": "says-vault-key",
+          "feature": "What is inside says what it is (Issues__Send #538): a secret that holds a vault key in the form `sgit.vault-key/1` opens as a card: what the key can do, the name, the server and the note as text, and the key out of sight until one shows or copies it. Read strictly, and anything else stays a plain secret. No page of ours makes one yet",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`assets/secret/says.mjs`, `assets/secret/vault-card.mjs`, `tests/test_says.mjs`, `tests/test_vault_key.mjs`, in Chromium only",
+          "counted": "no: that a secret was read is counted as any other one, and not that it was a vault key"
+        },
+        {
           "id": "tool-cards",
           "feature": "The card creator (Issues__Send #525): a picture for the new year, a birthday, congratulations, a thank-you, good luck or one's own words, in the seven drawings. Its drawing is the message, up to 1,400 bytes, encrypted, with the key in the same picture, and the page says so. `/secret/` opens it as a message and not as a password, with the way to send one back",
           "status": "trial",
