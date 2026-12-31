@@ -1,6 +1,6 @@
 ---
 title: Give somebody an access key as a picture
-description: Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
+description: Put an access key in a picture, encrypted for one person, or in two pictures that go by two ways. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 policy: [server]
 ---
 <h1>Give somebody an access key</h1>
@@ -17,15 +17,15 @@ policy: [server]
   <p id="name-note" class="muted">It stands on the picture. Whoever sees the picture can read it.</p>
   <label for="card-line">A line of your own, if you like</label>
   <input id="card-line" type="text" maxlength="70" placeholder="Questions? Call me." aria-describedby="line-note">
-  <p id="line-note" class="muted">Everybody can read this too. Never put the passphrase here.</p>
+  <p id="line-note" class="muted">Everybody can read this too.</p>
   <label for="card-days">Our pages open the picture for</label>
   <select id="card-days" aria-describedby="days-note"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select>
   <p id="days-note" class="muted">This ends the picture, and not the access key.</p>
   <fieldset id="who-box">
     <legend>Who can open it?</legend>
     <div class="tiles">
-      <label><input type="radio" name="who" value="passphrase" checked><span>Whoever has the picture and a passphrase <small>you tell them the words another way</small></span></label>
-      <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
+      <label><input type="radio" name="who" value="person" checked><span>One person, with their key <small>only their key opens it. Nobody else can, and not you</small></span></label>
+      <label><input type="radio" name="who" value="pair"><span>Two pictures <small>for a group, or for somebody without a key. Whoever has both can send with this key. Send them by two different ways, never in the same chat</small></span></label>
     </div>
     <div id="who-open" class="hidden"></div>
 <!-- part: who -->
@@ -37,12 +37,12 @@ policy: [server]
 <h2>What they do</h2>
 <ol>
 <li>They save your picture, and give it to <a href="/send/">the page that sends</a>. <a href="/open/">Open</a>, <a href="/secret/">the page for secrets</a> and <a href="/settings/">Settings</a> take it too.</li>
-<li>They type the passphrase that you told them. For one person, the browser uses their key, and there are no words.</li>
+<li>For one person, their browser uses their key, and there are no words. With two pictures, they give both to <a href="/open/">Open</a>.</li>
 <li>The page asks if this browser should keep the access key. After yes it asks the server if the key works, and then they choose a file.</li>
 </ol>
 <h2>What you should know</h2>
 <ul>
-<li><strong>Whoever has the picture and the words can send with this key.</strong> They can also give the key to others.</li>
+<li><strong>Whoever can open it can send with this key:</strong> the person with their key, or whoever has both pictures. They can also give the key to others.</li>
 <li><strong>The end date is for the picture only.</strong> The access key works until its uses are gone, or until you end it on the server. This page cannot end a key.</li>
 <li><strong>Who keeps what:</strong> we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. This page asks the server once if the key works.</li>
 <li>The key is nowhere on the picture as text. The page that opens it never shows it either, only its last letters.</li>

@@ -208,7 +208,7 @@ async function pairHere(bytes, file, want) {
     try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
     const text = send.secret.toText(sealed)
     if (inner === 'file.') return fileKey(text, file, want, mark)
-    return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))          // 'access.'
+    return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true, joined: mark }).catch(e => failed(el.prog, e))          // 'access.': the open kind is taken only so, after rejoin() and checked() (#522 step 5)
 }
 
 /** A key card, or the answer to one, swapped on this page. "Write to" goes to the box that sends, with the key in a note of this tab, never in an address. */

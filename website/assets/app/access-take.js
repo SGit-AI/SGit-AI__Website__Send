@@ -13,7 +13,7 @@ export const tail = key => '…' + key.slice(key.length > 12 ? -4 : -1)
 const letters = key => h('strong', { class: 'mono' }, tail(key)), host = server => h('strong', {}, new URL(server).host)
 
 /** sealed: the locked bytes. box: an empty place for all of it. current: is it still about this picture? kept: called when the key is in the browser. ways: the way on from there. */
-export async function takeAccess({ send, box, sealed, current = () => true, kept = () => {}, ways = () => row(h('a', { class: 'btn', href: '/send/' }, 'Send a file')) }) {
+export async function takeAccess({ send, box, sealed, current = () => true, kept = () => {}, ways = () => row(h('a', { class: 'btn', href: '/send/' }, 'Send a file')), joined = null }) {          // joined: the mark of a pair, given only by pairHere in open.js after rejoin() and checked(), for 'access.' (#522 step 5, security). Never read from the secret, a note or the address
     const show = (title, ...inside) => { if (!current()) return; const top = h('h2', { tabindex: '-1' }, title); box.replaceChildren(top, ...inside.flat().filter(Boolean)); box.classList.remove('hidden'); top.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }) }
     const stop = (...why) => show('We did not take this access key', h('p', { class: 'sg-warn' }, ...why), h('p', {}, 'Nothing was kept.'))
     const close = () => show('Nothing was kept', h('p', {}, 'The access key is not in this browser. The picture still opens, until its end date.'))
@@ -22,12 +22,12 @@ export async function takeAccess({ send, box, sealed, current = () => true, kept
     let label
     try { label = send.secret.inspect(sealed) } catch { return stop('This picture was changed on the way, or a newer version of our page made it. Load this page again, and try once more. If that does not help: ', FRESH) }
     if (label.ended) return stop(`This picture ended on ${when(label.endsAt)}, and our pages do not open it any more. That says nothing about the access key in it: it can still work. `, FRESH)
-    if (label.opens === 'open') return stop('It is not encrypted, so everybody who saw this picture has the key. Our pages make no such pictures. ', FRESH)
+    if (label.opens === 'open' && !joined) return stop('It is not encrypted, so everybody who saw this picture has the key. Our pages make no such pictures. ', FRESH)
 
     const place = h('div', { id: 'unlock' })
     show('This is an access key for sending files', h('p', {}, 'With it, this browser can send files. Not sure who it is from? Call the person you think sent it, before you open it.'), place)
     let got
-    try { got = card.unpack((await unlockSecret({ send, box: place, sealed: send.secret.toText(sealed), noun: 'access key' })).got) } catch (e) {
+    try { const opened = (await unlockSecret({ send, box: place, sealed: send.secret.toText(sealed), noun: 'access key' })).got; got = card.unpack(joined ? { ...opened, template: (await import('../secret/pair.mjs')).checked(opened, joined) } : opened) } catch (e) {
         return stop(e.code === 'ECARDNEW' ? 'A newer version of our page made this picture. Load this page again, and try once more.' : e.code === 'ECARD' ? ['What is in this picture is not an access key that our pages make. ', FRESH] : ['It did not open. ', FRESH])
     }
     if (current()) question()
