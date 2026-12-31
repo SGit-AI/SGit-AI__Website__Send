@@ -64,7 +64,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         if (!mine.length && identity) { await firstKey(send); return draw() }          // every identity has a key from its first second, a tab's too, made again in each page (#605, principle 4)
         if (!mine.length) return start()
         if (identity && !job.message && (!mine[0].card || mine[0].until)) { await (await import('./swap.js')).mine(send).catch(() => {}); mine = lasting(await myKeys.list()) }          // the picture here is the card: made before the number is read, or the page would say the number of the key alone until it is loaded again, and never the one that the other person sees (#833)
-        for (const k of mine) k.compare = await numberOf(send, job.message ? { publicText: k.publicText } : k)          // with a message, the picture is the key alone: its number, and not that of a card made on another page (#833)
+        for (const k of mine) { k.compare = await numberOf(send, job.message ? { publicText: k.publicText } : k); if (k.card && !job.message) k.alone = await numberOf(send, { publicText: k.publicText }) }          // alone: the number for somebody who has only the text of the key (#833)          // with a message, the picture is the key alone: its number, and not that of a card made on another page (#833)
         const [first, ...older] = mine
         box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'tab-only' }, 'This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.') : '', newest(first, offered), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
     }
@@ -83,7 +83,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         if (saved) return `The file that you saved from this browser on ${saved} does not have this key yet. Save your persona again with Take it with you.`          // a key made or brought in after that file (cl-3.maestro)
         return 'None yet. Save your persona as a file with Take it with you: if this browser is cleared without one, this key is lost, with everything encrypted for it.'
     }
-    const numbers = k => [compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
+    const numbers = k => [compareLine(k), k.alone && k.alone !== k.compare && h('div', { id: 'text-only-compare' }, compareLine({ compare: k.alone, textOnly: true })), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
         k.card && !job.message && h('p', { id: 'swapped-compare' }, 'Did you swap keys with them? Then compare the number beside their name in ', h('a', { href: '/contacts/' }, 'your contacts'), '. They see the same one.')].filter(Boolean)
     /** The one number of a key to compare (Issues__Send #833): with a card, the card's own, from both of its keys (128 bits), which the other person sees in their contacts and
  *  where they send; without a card, the text of the key that encrypts, which is all that they have of it. */
@@ -100,7 +100,7 @@ async function numberOf(send, k) {
         const named = identity && !job.message
         const copyKey = button('secondary', 'Copy the key as text', () => copy(k.publicText, copyKey), { id: 'copy-key' })
         const message = job.message && h('textarea', { id: 'ask-message', rows: 7, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
-        if (message) message.value = forFriend(`${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address()}`)
+        if (message) message.value = forFriend(`${job.message}\nSave this picture of my public key. On this page, choose it under “The picture with their public key”.\n${address()}`)
         return h('div', { class: 'card my-key', 'data-key': k.fingerprint },
             named ? [h('h3', {}, 'Give this to people'), h('p', {}, 'It is your key, with your name on it. With it they can send you something that only you can open. It is not secret.'), withName()]
                 : [h('h3', {}, message ? '1. Send them your public key' : 'Your public key'),
@@ -111,7 +111,7 @@ async function numberOf(send, k) {
             !message && !named && cardPlace(),
             h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only encrypt too.'),
                 h('p', { class: 'mono link-box', id: 'receive-key', tabindex: '0', role: 'region', 'aria-label': 'Your public key as text' }, k.publicText), row(copyKey)),
-            row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, job.page ? page : HERE_LANG + page), { id: 'try-it' })),          // "Try it" is for oneself, so in the language of this page; the address for others stays without one (#988)
+            row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, job.page ? page : HERE_LANG + page, job.message ? null : k.card), { id: 'try-it' })),          // "Try it" is for oneself, so in the language of this page; the address for others stays without one (#988)
             named ? h('details', { class: 'under', id: 'about-my-key' }, h('summary', {}, 'About this key'), facts(k, offered), ...numbers(k)) : [facts(k, offered), ...numbers(k)],
             h('p', { class: 'muted' }, job.message ? ['Open the answer in this browser: your key is here.', ' ', h('span', { id: 'if-lost' }, k.backup === false ? LOSE : AGAIN)] : LOSE),
             identity && !job.message && !k.before ? keepAsFile() : '',          // a key in a persona leaves only in the persona's file, from the one place that hands it out (cl-1.security.semgrep, #988 problem 2, (b))

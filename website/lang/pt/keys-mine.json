@@ -33,7 +33,7 @@
  "Put my name on it": "Pôr o meu nome",
  "Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else's.": "Lê isto a quem te envia alguma coisa, numa chamada por exemplo. Se vir o mesmo, tem a tua chave e não a de outra pessoa.",
  "Save a backup of this key": "Guardar uma cópia de segurança desta chave",
- "Save this picture: it is my public key. Then choose it on this page:": "Guarda esta imagem: é a minha chave pública. Depois escolhe-a nesta página:",
+ "Save this picture of my public key. On this page, choose it under “The picture with their public key”.": "Guarda esta imagem da minha chave pública. Nesta página, escolhe-a em «A imagem com a chave pública dessa pessoa».",
  "Saved. Keep the words apart from the file.": "Guardado. Guarda as palavras longe do ficheiro.",
  "Show my card for swapping keys": "Mostrar o meu cartão para trocar chaves",
  "The backup can no longer be made from this tab.": "A cópia de segurança já não pode ser feita a partir deste separador.",

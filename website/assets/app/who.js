@@ -12,7 +12,9 @@ const ASK = page => `Please open ${page} and make your key there. Then send me t
 const EASY = 'This is too easy to guess. Somebody who gets what you send can let a program try millions. Use the words that we make.'
 
 /** The longer text that two people compare. compare is a part of who.js's recipient: { publicKey, fingerprint, label, compare }. */
-export const compareLine = to => h('p', {}, 'Compare this: ', h('strong', { class: 'mono compare' }, to.compare))
+/** The number to compare. textOnly: it is the number of the key alone, because only its text came; with a card the owner sees another one first, so it is said under its own words (#833, note 24). */
+export const TEXT_ONLY = 'For somebody who has only the text of this key, compare this:'
+export const compareLine = to => h('p', {}, to.textOnly && !to.known ? TEXT_ONLY : 'Compare this:', ' ', h('strong', { class: 'mono compare' }, to.compare))
 
 /** What the person has to know about who can open it, for the result of /send/ and of /keys/access-card/. how: what who.read() gave. thing: what they hand over. under: it stands under a title that says it already. */
 export function whoLine(how, thing = 'link', { under = false } = {}) {
@@ -42,6 +44,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
     const words = $('#phrase'), shown = $('#phrase-show'), note = $('#phrase-note'), box = $('#their-key'), said = $('#their-key-says')
     const pick = $('#contact'), keepBox = $('#keep-them'), keepName = $('#keep-name'), keepSays = $('#keep-says'), picture = $('#their-picture')
     const chosen = $('#to-chosen'), ways = [$('#key-ways'), $('#key-ways-more')]
+    let card = null          // the key card that came with the key from another page ("Try it" on Keys), checked before it is used (#833)
     let made = '', recipient = null, latest = 0, refused = false, waiting = null, people = [], ours = [], along = null, from = '', loaded = null
 
     const opens = () => $('input[name=who]:checked').value
@@ -178,7 +181,9 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
         refused = false
         from = where ?? (/#\s*to\./.test(box.value) ? 'their link to receive' : 'a pasted key')
         try {
-            const r = await named(await recipientFrom(send, box.value))
+            const base = await recipientFrom(send, box.value), alone = base.compare, given = card; card = null
+            const r = await named(base); r.textOnly = !r.known && r.compare === alone          // only the text of a key that is no contact: the number of the key alone, said so; a contact's number is the one beside its name
+            if (given) try { const read = await (await import('../secret/key-card.mjs')).readCard(Uint8Array.from(atob(given.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))); if (await send.keys.fingerprint(read.encryptKey) === r.fingerprint) { r.compare = read.compare; r.textOnly = false } } catch { /* a card that does not read: the key alone, said so */ }
             await loaded                                                                    // the names of the others, to say when two look the same
             if (mine === latest) setRecipient(r)
         } catch (e) {
@@ -222,9 +227,9 @@ export function whoCanOpen({ send, onChange, onEdit = () => {}, onText = () => {
             return { opens: 'person', to: recipient, along: !!along?.on() }
         },
         /** Somebody's public key came with the person: as a note from another page, or in an old link. Gives the recipient, or null when it is damaged. */
-        async choose(text) {
+        async choose(text, withCard = null) {          // withCard: the card of that key, from Keys (#833)
             $('input[name=who][value=person]').checked = true
-            box.value = text; draw(); await (waiting = take())
+            card = typeof withCard === 'string' ? withCard : null; box.value = text; draw(); await (waiting = take())
             return recipient
         },
         /** "Send to them" on /contacts/. Gives the recipient, or null when that contact is not here any more. */

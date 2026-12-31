@@ -48,22 +48,48 @@ el.create.addEventListener('submit', async e => {
 })
 $('#create').disabled = false       // off in the page: a press before this code is here would do nothing, and say nothing
 
-async function open(entry, keep = '') {
+// Compare only what the list shows. A file can change without changing its size.
+const fileList = files => JSON.stringify(files.map(f => JSON.stringify([f.path, String(f.size)])).sort())
+const savePaths = new WeakMap()
+let latest = 0, opening = false
+
+async function open(entry, keep = '', previous = null) {
+    const turn = ++latest
+    opening = true
     try {
-        status(el.prog, 'Opening…')
+        status(el.prog, previous === null ? 'Opening…' : 'Checking the file list…')
         await send.vault.ready()
         const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: cfg.token })
         const v = entry.kind === send.KEYRING_KINDS.READ_KEY ? await send.vault.openReadOnly(sg, entry.value) : await send.vault.openVault(sg, entry.value)
         const readKey = v.writable ? await send.vault.readKeyOf(v) : entry.value
         const files = await send.vault.listAll(v)
         const log = v.writable ? await send.vault.history(v, { limit: 20 }) : []
+        if (turn !== latest) return
+        if (previous !== null) keep = previous === fileList(files) ? 'File names and sizes are the same.' : 'The file list has changed.'
         status(el.prog, keep, keep ? 'ok' : '')
         const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
         const picker = h('input', { id: 'add-files', type: 'file', multiple: true, 'aria-label': 'Files to add' }), add = button('Encrypt, commit and publish', put, '', { id: 'add' })
-        const save = f => button('Save', async () => { try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { failed(el.prog, err) } })
+        // Read focus after the reply. Someone may have tabbed to Save while waiting.
+        const active = previous === null ? null : document.activeElement
+        let target
+        const save = f => {
+            const control = button('Save', async () => { try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { failed(el.prog, err) } })
+            savePaths.set(control, f.path)
+            if (savePaths.has(active) && savePaths.get(active) === f.path) target = control
+            return control
+        }
+        const again = button('Check file list', async () => {
+            if (opening || add.disabled) return
+            if (picker.files.length) return status(el.prog, 'You have files selected. Add them or clear the selection before checking.')
+            again.setAttribute('aria-disabled', 'true')
+            picker.disabled = true
+            try { await open(entry, '', fileList(files)) }
+            finally { picker.disabled = false; again.removeAttribute('aria-disabled') }
+        }, 'secondary', { id: 'check-files' })
+        const restore = active && (active === el.box.querySelector('#check-files') || savePaths.has(active))
         el.box.replaceChildren(h('h2', {}, v.name || entry.label, ' ', h('span', { class: `sg-status ${v.writable ? 'sg-status-proposed' : 'sg-status-shipped'}` }, v.writable ? 'read and write' : 'read only')),
             h('div', { class: 'two' },
-                h('div', {}, h('h3', {}, 'Files'),
+                h('div', {}, h('h3', {}, 'Files'), again,
                     h('ul', { class: 'list', id: 'files' }, files.length ? files.map(f => h('li', {}, h('span', { class: 'mono' }, f.path), ' ', muted(bytesLabel(f.size || 0)), ' ', save(f))) : h('li', { class: 'muted' }, 'No files yet.')),
                     v.writable && row(picker, add),
                     log.length > 0 && [h('h3', {}, 'History'), h('ul', { class: 'list' }, log.map(c => h('li', {},
@@ -74,6 +100,7 @@ async function open(entry, keep = '') {
                     row(copyButton(link, 'Copy link', ''), copyButton(readKey, 'Copy read key')), qrOf(send, link),
                     h('p', { class: 'muted' }, 'Whoever has this can read everything in the vault, every version too, and can change nothing. ', h('code', { class: 'mono' }, `sgit clone ${readKey}`), ' on a laptop gets the same.'),
                     v.writable && h('p', { class: 'muted' }, 'The vault key is in ', h('a', { href: '/keys/' }, 'your keys'), ' and in no link on this page.'))))
+        if (restore) (target ?? again).focus()
         async function put() {
             const picked = [...picker.files]
             if (!picked.length) return
@@ -88,5 +115,6 @@ async function open(entry, keep = '') {
                 open(entry, `Committed ${w.added} new and ${w.updated} updated file(s)${p.merged ? ', merged with another device\'s commits' : ''}.`)
             } catch (err) { failed(el.prog, err); add.disabled = false }
         }
-    } catch (err) { failed(el.prog, err) }
+    } catch (err) { if (turn === latest) failed(el.prog, err) }
+    finally { if (turn === latest) opening = false }
 }

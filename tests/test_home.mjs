@@ -127,6 +127,13 @@ describe('home: what you give to the home page, and where it sends you', { concu
             await page.check('input[name=via][value=picture]'); await page.waitForTimeout(100); assert.equal((await see()).y, y, at); assert.equal(await page.innerText('#go'), 'Make the picture'); assert.ok((await see()).go, at); await context.close()
         }
     })
+    test('the small picture of a file comes late, as on a slow phone: the main button keeps its air at the lower edge, and nothing moves under it (cl-1.send.qa, 31 December 2026)', async () => {
+        const maker = await visitor(), photo = Buffer.from(await maker.page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 80, height: 60 }); c.getContext('2d').fillRect(0, 0, 40, 60); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64'); await maker.context.close()
+        for (const [width, height] of [[320, 568], [360, 640], [390, 844]]) {
+            const { page, context } = await visitor({ viewport: { width, height } }); await page.route(/\/send-look\.js/, async r => { await new Promise(ok => setTimeout(ok, 1500)); await r.continue() }); await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', { name: 'a photo.jpg', mimeType: 'image/jpeg', buffer: photo })
+            await page.waitForSelector('#look img', { timeout: WAIT }); await page.waitForSelector('#send-form:not([data-looking]) #go', { timeout: WAIT }); await page.waitForTimeout(400); const air = await page.evaluate(() => Math.round(innerHeight - document.querySelector('#go').getBoundingClientRect().bottom)); assert.ok(air >= 12, `${air} px of air under the button, ${width} x ${height}`); await context.close()
+        }
+    })
     test('"Save the picture" beside it saves the picture of a secret at once, and what was saved opens', async () => {
         for (const width of [1280, 390]) {
             const v = await visitor({ viewport: { width, height: 844 }, acceptDownloads: true }), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await page.waitForSelector('#live-card[data-state=ready]', { timeout: WAIT })
