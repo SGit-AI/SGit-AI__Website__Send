@@ -1,11 +1,11 @@
 ---
 title: Prices
-description: Opening is free, and so is a secret as a picture. {{free:One small file at a time is free too, while there are free ones left. For more you need an access key, and this page says how to get one.||A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one.}} What we plan is further down.
+description: What you do here takes a little off the number at the top, and nobody has to pay. {{free:One small file at a time is free too, while there are free ones left. For more you need an access key, and this page says how to get one.||A file goes inside a picture or through your own Google Drive, or through our server with an access key. This page says how to get one.}} What we plan is further down.
 ---
 
 # Prices
 
-- **Opening is free.** You need no account and no access key.
+- **Opening is [free*](/use/credit/).** You need no account and no access key.
 - **Sending a secret is [free*](/use/credit/),** in [a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/).
 {{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
 - **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is [free*](/use/credit/),** up to 20 MB: no account, no server.
@@ -24,7 +24,7 @@ An access key has a use limit and can be revoked. It belongs to one server. Your
 
 ## Free* {#free}
 
-Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you send takes a little off. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
+Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you do here takes a little off: a page, a press, and more for something that you send. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
 
 [Send a file to one person using their public key](/use-cases/file-for-one-person/): that is free* in the same way.
 
@@ -33,7 +33,9 @@ Use it for free. If it is worth something to you, pay for it. The number at the 
 - **Your own server:** run the server and these pages yourself, at your own address. No access key from us, no bill from us. [Run your own Send](/use/your-own/).
 - **The code in your own site:** embedding api.send.sgit.ai is free, under Apache-2.0.
 
-## What will not be charged for {#never}
+## What nobody ever has to pay for {#never}
+
+Whatever the number at the top says, also below zero:
 
 - Opening a link, ever. The recipient did not choose this site.
 - Reading a vault with its read key, or cloning it with sgit.

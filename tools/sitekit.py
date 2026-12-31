@@ -539,7 +539,9 @@ class Site:
         """The table of /use/credit/, from the one place for prices (assets/app/prices.mjs) and the words of the list (credit-page.mjs), so that it is there with no JavaScript too."""
         at = self.root / 'website/assets/app'; code = (at / 'prices.mjs').read_text(encoding='utf-8'); start, prices = int(re.search(r'START = (\d+)', code)[1]), re.findall(r'(\w+): (\d+)', re.search(r'PRICES = \{([^}]*)\}', code)[1])
         says = dict(re.findall(r"(\w+): '([^']+)'", re.search(r'SAYS = \{([^}]*)\}', (at / 'credit-page.mjs').read_text(encoding='utf-8'))[1]))
-        return ''.join(f'<tr><td>{html.escape(says[k])}</td><td translate="no">{p}p</td><td>{start // int(p)} for £{start // 100}</td></tr>' if int(p) else f'<tr><td>{html.escape(says[k])}</td><td>Free</td><td></td></tr>' for k, p in prices)
+        around = {'page': 'A page that you open, also again', 'press': 'A press'}; units = {u['id']: u['price'] for u in json.loads((self.root / 'website/data/usage-units.json').read_text(encoding='utf-8'))['around']}          # in tenths of a penny (tools/usage.py)
+        more = ''.join(f'<tr><td>{says_it}</td><td translate="no">{units[u] / 10:g}p</td><td>{start * 10 // units[u]} for £{start // 100}</td></tr>' for u, says_it in around.items())
+        return ''.join(f'<tr><td>{html.escape(says[k])}</td><td translate="no">{p}p</td><td>{start // int(p)} for £{start // 100}</td></tr>' if int(p) else f'<tr><td>{html.escape(says[k])}</td><td>Free</td><td></td></tr>' for k, p in prices) + more
 
     def credit_html(self, page):
         """The number of the honesty box (Issues__Send #82), beside one's own name; and in the menu, on the line of Prices, for a narrow screen, where the bar has no room; nav.js puts the number of this browser there. Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""

@@ -14,6 +14,7 @@
  "It is in a part of the page that is closed, so do not wait for it to be visible. If it failed,": "Está numa parte fechada da página, por isso não esperes que fique visível. Se falhou,",
  "It uses the password at once, and writes only one word in its log: opened.": "Usa logo a palavra-passe, e escreve uma só palavra no registo: opened (aberto).",
  "Let two AI agents share a secret, send.sgit.ai": "Fazer com que dois agentes de IA partilhem um segredo, send.sgit.ai",
+ "No account and no access key.": "Sem conta e sem chave de acesso.",
  "No. The private key of Crumb is public, so everybody can open what is sent to it. For something real, the receiver makes its own key.": "Não. A chave privada de Crumb é pública, por isso toda a gente consegue abrir o que lhe é enviado. Para uma coisa a sério, quem recebe faz a sua própria chave.",
  "One agent encrypts it with the key of the other: what stands in a chat or a log is encrypted. Use this page when one agent has to pass something to another, or to you.": "Um agente encripta-o com a chave do outro: o que fica num chat ou num registo está encriptado. Usa esta página quando um agente tem de passar alguma coisa a outro, ou a ti.",
  "Only logging in? A password manager is safer: the agent need not see the password.": "Só para entrar numa conta? Um gestor de palavras-passe é mais seguro: o agente não precisa de ver a palavra-passe.",

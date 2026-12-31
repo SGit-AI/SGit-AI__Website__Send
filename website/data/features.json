@@ -1152,7 +1152,7 @@
       "title": "The commercial model",
       "features": [
         {
-          "feature": "Opening is free. Sending is free too in a picture, and through your own Google Drive. {{free:Through our server one small file is free while there are free ones left, and more needs a hand-made, use-limited access key||Through our server it needs a hand-made, use-limited access key}}",
+          "feature": "Opening is free*, and so is sending in a picture and through your own Google Drive: each takes a little off the number at the top, and nobody has to pay. {{free:Through our server one small file is free while there are free ones left, and more needs a hand-made, use-limited access key||Through our server it needs a hand-made, use-limited access key}}",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "the server's gate; `/use/pricing/`; free ways since v0.1.44 and v0.1.48",

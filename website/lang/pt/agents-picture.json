@@ -1,4 +1,5 @@
 {
+ ", and needs no access key.": ", e não precisa de chave de acesso.",
  ", are the ids on the page. We keep them: a test of ours fails when one changes.": ", são os identificadores na página. Mantemo-los estáveis. Se algum mudar, um dos nossos testes falha.",
  ". The page finishes the picture first, so you do not have to wait. The browser downloads it as a file, and then": ". A página prepara a imagem antes de a guardar. O navegador guarda a imagem como ficheiro. Depois, espera até que",
  "/ For agents: pass a password as a picture": "/ Para agentes: passar uma palavra-passe numa imagem",

@@ -1,5 +1,5 @@
-/* log.mjs: what somebody did on this site, and what it cost, in this browser and for whoever uses it (Dinis Cruz, 31 December 2026; Issues__Send #82). A trial: nothing is written before the person switches it on,
- * at /use/credit/?try=usage. It sends nothing, and the counting of the site (../obs/), Ask Send, a persona, its file and Google Drive never get it. The form was read by cl-1.security.semgrep (31 December 2026).
+/* log.mjs: what somebody did on this site, and what it cost, in this browser and for whoever uses it (Dinis Cruz, 31 December 2026; Issues__Send #82). On for everybody, from the first page (Dinis Cruz: "all actions even opening or re-opening a page should cost something"),
+ * said in one line at the first visit (first.mjs), and off with one press at /use/credit/. A robot and a driven browser write nothing. It sends nothing, and the counting of the site (../obs/), Ask Send, a persona, its file and Google Drive never get it. The form was read by cl-1.security.semgrep (31 December 2026).
  *
  *   send.sgit.ai.used.<day>    the lines of one day: [{ t, u, p, c }]. t: the hour, 0 to 23, and never the minute. u: a unit. p: a page of the list that the build makes, 'private', or 'other'. c: tenths of a penny.
  *                              A job (use-cases.md of cl-1.send.billing) is one line: { t, j, s, e, c }. j: its id. s: which steps were done. e: done, stopped or failed. Each step costs a little, once; the rest comes when it worked;
@@ -13,7 +13,9 @@ export const ON = 'send.sgit.ai.used-on', KEPT = 'send.sgit.ai.used.', OLD = `${
 /** Of the number at the top these are taken off by app/credit.mjs already: here they are only written down. */
 const COUNTED = ['file', 'drive', 'secret'], JOB = { file: 'send-a-file', drive: 'send-a-file', secret: 'pass-a-password' }, ENDS = ['done', 'stopped', 'failed'], KINDS = [...Object.keys(PRICE), ...COUNTED, ...Object.keys(JOBS)], DAY = /^\d{4}-\d\d-\d\d$/, whole = (n, most) => Number.isInteger(n) && n >= 0 && n <= most
 const store = () => globalThis.localStorage, get = k => { try { return JSON.parse(store().getItem(k)) } catch { return null } }, put = (k, x) => { try { store().setItem(k, JSON.stringify(x)); return true } catch { return false } }
-export const isOn = () => { try { return store().getItem(ON) === 'yes' } catch { return false } }
+const robot = () => navigator.webdriver || /HeadlessChrome|PhantomJS|Lighthouse|bot|crawl|spider|slurp/i.test(navigator.userAgent)
+/** The person said 'yes' (the line was closed, or it was switched on again) or 'no' (switched off). Nothing said: on, and the line is there. */
+export const said = () => { try { return store().getItem(ON) } catch { return 'no' } }, isOn = () => { const s = said(); return s === 'yes' || s !== 'no' && !robot() }
 const two = n => String(n).padStart(2, '0'), dayOf = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`, back = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayOf(d) }
 /** The page that stands here, from the list of the build and never as the address says it: { p, open }. */
 export function here(path = location.pathname) { const at = path.replace(/^\/[a-z]{2}(?=\/)/, x => x === '/pt' ? '' : x), kind = Object.hasOwn(PAGES, at) ? PAGES[at] : null; return { p: kind === null ? 'other' : kind === 'private' ? 'private' : at, open: kind === '' } }
@@ -72,13 +74,15 @@ export function end(e, j = now?.j, price = JOBS[j]?.price) {
 }
 /** The lines go, and the number stays. */
 export function clear() { const w = worths(), o = older(); for (const d of days()) fold(d, o, w); put(OLD, { v: 1, before: o.before, days: {} }); try { store().removeItem(WORTH) } catch { /* none */ } show() }
+/** The line of the first visit was read (first.mjs): it does not come again. */
+export const agree = () => { try { store().setItem(ON, 'yes') } catch { /* no storage */ } }
 /** Switched on or off by the person. Off: nothing more is written, and what is there stays until it is cleared. */
-export function turn(on) { try { if (on) store().setItem(ON, 'yes'); else store().removeItem(ON) } catch { /* no storage: then not here */ } show(); if (on) begin() }
+export function turn(on) { try { store().setItem(ON, on ? 'yes' : 'no') } catch { /* no storage: then not here */ } show(); if (on) begin() }
 let going = false
 /** Each page that is opened, also again and also with Back, and each press of a person. nav.js calls it, on every page but the one after a payment. */
 export function begin() {
     if (!isOn()) return; if (!going) { going = true; tidy(); addEventListener('pageshow', e => { if (e.persisted) used('page') }); addEventListener('storage', e => { if (!isOn()) now = rest = null; if (e.key === null || e.key.startsWith('send.sgit.ai.used')) show() })
         document.addEventListener('click', e => { if (e.isTrusted && e.target?.closest?.('a[href], button, summary, select, input:is([type=checkbox], [type=radio], [type=file]), [role=button]')) used('press') }, { capture: true, passive: true })
         document.addEventListener('send-job', e => { const [j, s] = Array.isArray(e.detail) ? e.detail : []; if (s === 'stopped' || s === 'failed') end(s); else if (s === 'own-key') { if (now) end('done', now.j, 0) } else step(j, s) }); addEventListener('pagehide', () => end('stopped')) }
-    used('page')
+    used('page'); if (said() === null) import('./first.mjs').then(m => m.tell()).catch(() => {})
 }

@@ -100,7 +100,7 @@ function browserNotes(counted, identity, tabOnly) {
         ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
         ['send.sgit.ai.badges', 'Progress towards badges'],
         ['send.sgit.ai.credit', 'Number at the top, and what was used'],
-        ['send.sgit.ai.used-on', 'The list of what you do here is switched on'],
+        ['send.sgit.ai.used-on', 'Whether what you do here is written down'],
         ['send.sgit.ai.used.days', 'What you did here, older days as totals'],
         ['send.sgit.ai.used.worth', 'What you changed on the bill'],
         ['send.sgit.ai.endpoint', 'Server for transfers'],

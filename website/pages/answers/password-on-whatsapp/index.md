@@ -28,7 +28,7 @@ Change that password. It is the only step that ends it: deleting the message doe
     - You give that picture to [Send a secret to one person](/use-cases/for-one-person/), and type the password. You get a picture back
     - You send them that picture. It opens in the browser where they made their key
 
-Free, with no account, for you or for them. The password is encrypted in your browser, and we never get it.
+[Free*](/use/credit/), with no account, for you or for them. The password is encrypted in your browser, and we never get it.
 
 **What this does not do.** The picture stays in the chat too. It is of no use without their key. But if somebody ever copies that key, they can open the picture. So change an important password afterwards all the same.
 

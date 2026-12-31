@@ -1,5 +1,6 @@
 {
  ", the part about the life of a secret": ", a parte sobre a vida de um segredo",
+ ", with no account. Your browser does the encrypting, and we never get the key. Is the developer an AI agent? Then": ", sem conta. Quem encripta é o teu navegador, e nós nunca recebemos a chave. Quem programa é um agente de IA? Então",
  ". You get a picture, and send it in the same chat. Only their key opens it": ". Recebes uma imagem, e envias essa imagem no mesmo chat. Só a chave dela a abre",
  "/ How to send an API key to a developer": "/ Como enviar uma chave de API a quem programa",
  "Best is not to send one. If you have to: make a new key for that person, let it do little, encrypt it for them alone, and switch it off afterwards.": "O melhor é não enviar nenhuma. Se tiver de ser: faz uma chave nova para essa pessoa, que possa fazer pouco, encripta-a só para ela, e desliga-a no fim.",

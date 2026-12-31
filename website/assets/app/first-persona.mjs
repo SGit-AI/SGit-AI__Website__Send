@@ -93,6 +93,7 @@ function show() {
     if (line || !document.querySelector('nav.site') || document.getElementById('your-key')) return          // the home page shows the key itself
     if (/^(\/pt)?\/keys\/$/.test(location.pathname)) return          // that page says that no key is kept yet, and has the button: "ready" beside it reads as if there were one already (#210, 30 December 2026)
     try { if (sessionStorage.getItem(CLOSED)) return } catch { /* then it shows */ }
+    if (document.getElementById('used-first')) return addEventListener('send-used-first', () => { if (made) show() }, { once: true })          // one line at a time: first what things cost (usage/first.mjs)
     const p = document.createElement('p'), words = document.createElement('span'), change = document.createElement('a'), x = document.createElement('button')
     p.id = 'first-line'; p.className = 'first-line'; p.setAttribute('role', 'status')
     words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line

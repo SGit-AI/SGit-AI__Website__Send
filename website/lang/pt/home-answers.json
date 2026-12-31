@@ -16,10 +16,12 @@
  "No, because we never had the key. If you sent the file, look under Keys in the same browser.": "Não, porque nunca tivemos a chave. Se foste tu que enviaste o ficheiro, procura em Chaves, no mesmo navegador.",
  "No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, and often the chat service can too, so send it to the right person. To keep it from the chat, send two pictures in two different chats, or encrypt it for one person with their key.": "Não. A chave está na imagem que envias, e nunca a recebemos. Quem tiver a imagem consegue abrir o ficheiro, e muitas vezes o serviço de chat também, por isso envia-a à pessoa certa. Para que o chat não o abra, envia duas imagens em dois chats diferentes, ou encripta para uma só pessoa com a chave dela.",
  "No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, so send it to the right person. Or add a passphrase, or send a link in one chat and the picture with the key in another.": "Não. A chave está na imagem que envias, e nunca a recebemos. Quem tiver a imagem consegue abrir o ficheiro, por isso envia-a à pessoa certa. Ou junta palavras secretas, ou envia um link num chat e a imagem com a chave noutro.",
+ "No. They drop the picture on this page, or open the link. Nobody has to pay for opening.": "Não. Larga a imagem nesta página, ou abre o link. Ninguém tem de pagar para abrir.",
  "No. They drop the picture on this page, or open the link. Opening is free.": "Não. Larga a imagem nesta página, ou abre o link. Abrir é grátis.",
  "Pick something small, and send it to a friend.": "Escolhe uma coisa pequena, e envia-a a um amigo.",
  "Read the page for agents": "Ler a página para agentes",
  "Sending and opening are free": "Enviar e abrir é grátis",
+ "Sending and opening are free*": "Enviar e abrir é grátis*",
  "Stop leaving passwords in chats. Send one as two pictures, in two different chats. One alone opens nothing.": "Deixa de pôr palavras-passe em chats. Envia-as em duas imagens, em dois chats diferentes. Uma sozinha não abre nada.",
  "Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.": "Deixa de pôr palavras-passe em chats. Envia-as dentro de uma imagem, e diz as palavras que a abrem numa chamada.",
  "Take the code": "Levar o código",
@@ -38,6 +40,7 @@
  "Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.": "O teu agente envia-te um ficheiro, a ti ou a outro agente. Ninguém o cola num chat.",
  "an access key, £5": "uma chave de acesso, £5",
  "page.": "do site.",
+ "says how. The person who gets a file does not have to pay, or sign up.": "diz como. Quem recebe um ficheiro não tem de pagar, nem de se inscrever.",
  "says how. The person who gets a file does not pay, and does not sign up.": "diz como. Quem recebe um ficheiro não paga, nem se inscreve.",
  "the number at the top": "o número no topo"
 }

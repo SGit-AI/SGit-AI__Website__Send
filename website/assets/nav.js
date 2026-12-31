@@ -90,7 +90,7 @@
     var all = document.querySelectorAll('.cr'); if (!all[0]) return
     window.sendCredit = function () {
         var n = 500; try { var e = JSON.parse(localStorage.getItem('send.sgit.ai.credit')); if (e.v === 1 && Number.isInteger(e.left) && Math.abs(e.left) <= 1e5) n = e.left } catch (x) { /* none */ }
-        n -= (window.sendUsed || 0) / 10          // usage/log.mjs, where it is switched on
+        n -= (window.sendUsed || 0) / 10          // usage/log.mjs
         var says = (n < 0 ? '-' : '') + '£' + (Math.abs(n) / 100).toFixed(2)
         all.forEach(function (cr) { cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0) })
     }
@@ -106,8 +106,8 @@ try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feed
 // /admin/timeline/, and never on a closed page, as /secret/ is (security): those count through a frame, with a script[data-count]. The page after a payment counts nothing at all: one knows it by its first script
 function record() { try { if (!document.querySelector('script[data-count], script[src$="/credit-back.js"]') && localStorage.getItem('send.sgit.ai.recorder')) import('/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
 record(); addEventListener('storage', record)
-// what somebody did here, and what it cost: only where the person switched it on (#82). Not on the page after a payment
-try { if (localStorage.getItem('send.sgit.ai.used-on') === 'yes' && !document.querySelector('script[src$="/credit-back.js"]')) import('/assets/usage/log.mjs').then(function (m) { m.begin() }).catch(function () {}) } catch (e) { /* no storage */ }
+// what somebody did here, and what it cost: for everybody, unless switched off (#82). Not in a driven browser, nor on the page after a payment
+try { var usedOn = localStorage.getItem('send.sgit.ai.used-on'); if ((usedOn === 'yes' || usedOn !== 'no' && !navigator.webdriver) && !document.querySelector('script[src$="/credit-back.js"]')) import('/assets/usage/log.mjs').then(function (m) { m.begin() }).catch(function () {}) } catch (e) { /* no storage */ }
 addEventListener('load', function () { if ((window.SG_OBS_CONFIG || {}).enabled) import('/assets/obs/missing.js').catch(function () {}) })
 /* #605, #665: the bar names the persona of this tab (accounts.mjs), and the press opens the menu (app/persona-switch.mjs). */
 try {
