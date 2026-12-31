@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/cover-part-of-a-picture/> · send.sgit.ai v0.2.77*
+*<https://send.sgit.ai/pt/tools/cover-part-of-a-picture/> · send.sgit.ai v0.2.78*
 
 # Tapar uma parte de uma imagem, de vez, send.sgit.ai
 

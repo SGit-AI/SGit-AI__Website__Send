@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/can-google-read-my-drive/> · send.sgit.ai v0.2.77*
+*<https://send.sgit.ai/pt/answers/can-google-read-my-drive/> · send.sgit.ai v0.2.78*
 
 # A Google consegue ler os meus ficheiros no Google Drive?, send.sgit.ai
 

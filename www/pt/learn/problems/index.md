@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.77*
+*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.78*
 
 # Quando alguma coisa corre mal, send.sgit.ai
 

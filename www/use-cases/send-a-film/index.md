@@ -2,7 +2,7 @@
 
 > Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-film/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-film/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

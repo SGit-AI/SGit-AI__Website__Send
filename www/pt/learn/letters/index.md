@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/letters/> · send.sgit.ai v0.2.77*
+*<https://send.sgit.ai/pt/learn/letters/> · send.sgit.ai v0.2.78*
 
 # As letras são a mensagem, send.sgit.ai
 
