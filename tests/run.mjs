@@ -13,12 +13,13 @@
  *   node tests/run.mjs --install <folder>    puts there what each part needs from Python, apart for each set; run again with TOOLS=<folder>. A part then finds
  *                                            what its own line in parts.json names, and nothing that is there for another part. Without TOOLS it finds what this machine has
  *
- * SEND_API and AXE as in browser.mjs. A part that skips, that ran no test, or that takes five times as long as it does at GitHub (never under three minutes), is a failure. So is a list that is not complete: it is checked first, each time. */
+ * SEND_API and AXE as in browser.mjs. A part that skips, that ran no test, or that takes five times as long as it does at GitHub (never under three minutes), or that holds more than 3 GB of memory (memory.mjs), is a failure. So is a list that is not complete: it is checked first, each time. */
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, chmodSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { watch } from './memory.mjs'
 
 const HERE = import.meta.dirname, end = why => { console.error(`::error::${why}`); process.exit(1) }
 const { parts: all, apart, chromium: AT_GITHUB } = JSON.parse(readFileSync(path.join(HERE, 'parts.json'), 'utf8'))
@@ -112,12 +113,13 @@ function run(p) {
     return new Promise(ok => {
         const began = Date.now(), env = later(days, { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '', ...p.browser && p.browser !== 'usual' && { ONLY_CHROMIUM: p.browser } }); let out = ''
         const child = spawn(process.execPath, ['--test', '--test-reporter=tap', path.join('tests', `test_${p.file}.mjs`)], { cwd: path.join(HERE, '..'), env, detached: true })
-        const stop = () => { try { process.kill(-child.pid, 'SIGKILL') } catch { /* it has ended */ } }, limit = Math.max(180, 5 * p.seconds), clock = setTimeout(() => { late = true; stop() }, limit * 1000); let late = false
+        const stop = () => { try { process.kill(-child.pid, 'SIGKILL') } catch { /* it has ended */ } }, limit = Math.max(180, 5 * p.seconds), clock = setTimeout(() => { late = true; stop() }, limit * 1000); let late = false, heavy = ''
+        const unwatch = watch(child.pid, held => { heavy = held; stop() })
         running.add(stop); child.stdout.on('data', d => { out += d }); child.stderr.on('data', d => { out += d })
         child.on('close', code => {
-            clearTimeout(clock); running.delete(stop)
+            clearTimeout(clock); unwatch(); running.delete(stop)
             const count = w => Number(out.match(new RegExp(`^# ${w} (\\d+)`, 'm'))?.[1] ?? 0), skip = out.match(/^(?:# )?SKIP.*/m)?.[0]
-            const why = late ? `it was stopped after ${limit} seconds, and ${p.seconds} are usual: something hangs` : skip ? `it skipped: ${skip}` : code !== 0 ? (out.match(/^ *not ok \d+ - .*/m)?.[0].trim() ?? `it ended with ${code}`) : count('pass') < 1 ? 'no test ran' : ''
+            const why = heavy ? `it was stopped, because it held ${heavy} of memory, and a machine of GitHub ends when it has no more` : late ? `it was stopped after ${limit} seconds, and ${p.seconds} are usual: something hangs` : skip ? `it skipped: ${skip}` : code !== 0 ? (out.match(/^ *not ok \d+ - .*/m)?.[0].trim() ?? `it ended with ${code}`) : count('pass') < 1 ? 'no test ran' : ''
             ok({ name: `${name(p)}${p.version ? `, Chromium ${p.version}` : ''}`, again: `${again(p)}${p.browser ? ` --in ${p.browser}` : ''}${days ? ` --later ${days}` : ''}`, why, out, pass: count('pass'), seconds: Math.round((Date.now() - began) / 1000) })
         })
     })
