@@ -6,6 +6,7 @@
  *       people  entry -> [names], who it was for (a contact's name, or the fingerprint of the key)
  *   matching(rows, { text, show })         -> the rows whose name or people hold every word of text, in the group show ('all', 'works', 'ended', 'stopped')
  *   counts(rows)                           -> { all, works, ended, stopped }
+ *   checked(store, entries)                -> Map id -> { worked }: the last check that /sent/ remembers, for told
  */
 const DAY = { dateStyle: 'long' }
 const day = t => new Date(t).toLocaleDateString('en-GB', DAY), time = t => new Date(t).toLocaleString('en-GB', { ...DAY, timeStyle: 'short' })
@@ -37,6 +38,14 @@ export function stateOf(e, s, now = Date.now()) {
             : `Worked on ${time(s.worked)}`
     }
     return ['open', word, until ? `It should work ${until}${e.most ? `, or until it was opened ${e.most === 1 ? 'once' : `${e.most} times`}` : ''}.` : 'We do not know its end date here. Check if it still works.']
+}
+/** The last time each file was seen to work, as /sent/ keeps it in this persona in this browser (#1046), for every page that lists them: so the user area and
+ *  What you sent say the same (cl-1.send.qa). Only times that can be right: a whole number, not in the future, not before the file was made. */
+export const CHECKS = 'send.sgit.ai.sent-checks.v1'
+export function checked(store, entries = [], now = Date.now()) {
+    const made = new Map(entries.map(e => [e.id, Date.parse(e.created)])), out = new Map()
+    try { for (const [id, worked] of JSON.parse(store?.getItem(CHECKS)) ?? []) if (Number.isSafeInteger(worked) && worked > 0 && worked <= now && !(worked < made.get(id))) out.set(id, { worked }) } catch { /* nothing remembered */ }
+    return out
 }
 const GROUP = { stopped: 'stopped', ended: 'ended', gone: 'ended', works: 'works', open: 'works' }
 

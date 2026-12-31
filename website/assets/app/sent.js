@@ -8,7 +8,7 @@
 import { loadApi, settings, accountNow } from './api.js'
 import { $, h, button, status, failed, bytesLabel, sure } from './ui.js'
 import { leaveNote } from '../secret/pass-on.mjs'
-import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
+import { rows, matching, counts, google, forKey, nameOf, CHECKS } from './sent-list.mjs'
 
 const FIRST = 20
 const send = await loadApi(), cfg = settings(send), ring = cfg.ring, K = send.KEYRING_KINDS
@@ -159,7 +159,7 @@ async function stopIt(e, name, at, pressed) {
 // #1046. Keep only the local entry id and the time it worked, in this persona in this browser.
 // Never put the check in the keyring that can travel to Drive. A fresh reply always wins.
 function checks(changes = new Map()) {
-    const key = 'send.sgit.ai.sent-checks.v1', now = Date.now()
+    const key = CHECKS, now = Date.now()
     try {
         const store = accountNow()?.storage ?? localStorage, raw = store.getItem(key)
         if (!raw && !changes.size) return
