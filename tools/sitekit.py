@@ -929,7 +929,7 @@ class Site:
             for lang_ in ('en', 'pt'):
                 f = out / ('' if lang_ == 'en' or 'one: true' in more else lang_) / url.strip('/') / 'index.md'
                 if not f.exists(): raise SystemExit(f'Ask Send can read {url}, and {f.relative_to(out)} is not there')
-                to = out / 'ask/text' / lang_ / f"{url.strip('/').replace('/', '-') or 'home'}.mjs"; to.parent.mkdir(parents=True, exist_ok=True)
+                to = out / 'ask/text' / lang_ / f"{url.strip('/').replace('/', '-') or 'home'}.mjs"; to.exists() and sys.exit(f'Ask Send: two pages would have the text {to.relative_to(out)}'); to.parent.mkdir(parents=True, exist_ok=True)
                 to.write_text(f'/* Made by the build from {f.relative_to(out).as_posix()}. */\nexport default {json.dumps(f.read_text(encoding="utf-8"), ensure_ascii=False)}\n', encoding='utf-8')
 
     def other_twins(self, out, made):

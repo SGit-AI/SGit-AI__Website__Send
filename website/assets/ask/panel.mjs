@@ -115,7 +115,7 @@ function first() { log.append(el('div', { className: 'box first choices' }, el('
 function hear({ data: m }) {
     if (m.id) return waiting.get(m.id)?.(m)
     if (m.hello && !log.isConnected) { page = m.page; lang = m.lang === 'pt' ? 'pt' : 'en'; T = speak(lang); off = m.off; document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en-GB'; document.body.append(log, foot, short, live); log.setAttribute('aria-label', T.title); const a = ANSWERS.find(a => a.id === m.last); if (a) { log.append(el('p', { className: 'low', textContent: `${T.here} ${PAGES[page][lang]}` })); answer(a) } else first(); draw() }
-    if (m.nomodel) opened(false); if (m.model) opened(true)
+    if (m.again && log.isConnected && !opening && !busy) model(); if (m.nomodel) opened(false); if (m.model) opened(true)
     if (m.theme) document.documentElement.dataset.theme = m.theme; if (m.off) off = m.off; if (m.size) { size = m.size; if (size !== 'line') line = '' }
     if (log.isConnected) draw()
 }

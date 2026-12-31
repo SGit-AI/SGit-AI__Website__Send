@@ -56,9 +56,9 @@ export const TOOLS = [
     { name: 'page.go', cmd: 'go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page'), does: w('Open another page') },
     { name: 'debug.read', cmd: 'timeline', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down'), does: w('See what the Timeline wrote down') },
 ]
-/** What a model may ask for, and no more: these three read. It asks for them at ask.send.sgit.ai, and model.mjs answers. */
+/** What a model may ask for, and no more. Three read; two act on what the person sees, and can be undone: another page opens, a place is marked (Dinis, 31 December 2026: "also be able to open pages (and control the site) from the llm"). Nothing here sends, deletes, signs or changes a setting. It asks for them at ask.send.sgit.ai, and model.mjs answers: modelMay(). */
 export const MODEL = [
-    TOOLS.find(t => t.name === 'docs.search'), { name: 'docs.page', kind: 'read', input: { page: Object.keys(PAGES), about: 'text' }, leaves: w('the text of this page of ours'), says: w('Read one of our pages') }, TOOLS.find(t => t.name === 'page.look'),
+    TOOLS.find(t => t.name === 'docs.search'), { name: 'docs.page', kind: 'read', input: { page: Object.keys(PAGES), about: 'text' }, leaves: w('the text of this page of ours'), says: w('Read one of our pages'), does: w('Read a page of Send') }, ...['page.look', 'page.show', 'page.go'].map(n => TOOLS.find(t => t.name === n)),
 ]
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k)
 /** Is there no panel on this page? */
@@ -78,6 +78,10 @@ export function may(call, { page, off = [], pressed = false, reaches = REACHES, 
 }
 /** May Ask Send with a model stand on this page? */
 export const mayAsk = page => own(PAGES, page) && !PAGES[page].closed && !PAGES[page].never
+/** May a model ask for this, on this page, by itself? As may(), and another page only where it can stand too: a closed page, Keys and Settings open when the person presses the button, and not otherwise. */
+export const modelMay = (call, { page, off }) => { const r = may(call, { page, off, tools: MODEL }); return r.no ? r : call.name === 'page.go' && !mayAsk(call.input.page) ? { no: 'press' } : r }
+/** The tools of a model on this page, with what it can choose from. */
+export const forModel = (page, off, lang) => MODEL.filter(t => !off.includes(t.name) && (!t.pages || t.pages.includes(page))).map(t => ({ name: t.name, about: t.says[lang], does: t.does[lang], input: t.name === 'page.go' ? { page: Object.keys(PAGES).filter(mayAsk) } : t.name === 'page.show' ? { place: Object.keys(PLACES[page]) } : t.input, ...t.name === 'docs.page' && { names: Object.fromEntries(Object.keys(PAGES).map(p => [p, PAGES[p][lang]])) } }))
 /** What this page offers, for the panel, and later for a model: a tool that is off is not in it at all. */
 export const listed = (page, off = [], reaches = REACHES) => none(page, reaches) ? [] : TOOLS.filter(t => !off.includes(t.name) && (!t.pages || t.pages.includes(page)))
 /** "/search photo", or "/docs.search photo", as a call, or null when it is a question. A tool with one input takes the rest of the line. */
