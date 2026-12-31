@@ -32,10 +32,13 @@
 .m-name { margin: 18px 0 0; }
 .m-name label { display: block; font-weight: 650; }
 .m-name input { background: var(--sg-bg); border: 1px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; max-width: 24rem; min-height: 50px; padding: 0 14px; width: 100%; }
-.m-small button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; min-height: 44px; padding: 0; text-decoration: underline; }
+.m-small button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; margin: -10px 0; padding: 10px 0; text-decoration: underline; }
 .m-pic { aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; }
 .m-pic > * { display: block; height: 100%; width: 100%; }
-.m-pic > [hidden] { display: none; }
+.m-key:not([data-state=ready]) img, .m-key[data-state=ready] .m-pic svg { display: none; }
+.m-key[data-state=waiting] :is(.m-name, #k-got) { visibility: hidden; }          /* its place is kept, so that nothing moves when the key is there */
+.m-key:is([data-state=none], [data-state=link]) :is(.m-name, #k-got) { display: none; }
+.m-key[data-state=waiting] #k-no { display: inline; visibility: hidden; }
 @media (max-width: 760px) {
     .m-top { padding: 14px 0 22px; }
     .m-tiles { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 14px; }

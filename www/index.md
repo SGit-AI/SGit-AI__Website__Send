@@ -67,7 +67,7 @@ Whoever has it can send you things that only you can open. That is all it does: 
 
 Your name on it
 
-[Give your key to somebody](/keys/)They are beside me[I got a key from somebody](/use-cases/write-to-each-other/)
+[Give your key to somebody](/keys/)They are beside meI got a key from somebody
 
 It is not secret. The half that opens things stays in your browser. Not here
 

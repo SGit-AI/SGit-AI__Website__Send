@@ -67,7 +67,7 @@ Quem a tiver pode enviar-te coisas que só tu consegues abrir. É só para isso 
 
 O teu nome na chave
 
-[Dar a tua chave a alguém](/pt/keys/)Está ao meu lado[Recebi a chave de alguém](/pt/use-cases/write-to-each-other/)
+[Dar a tua chave a alguém](/pt/keys/)Está ao meu ladoRecebi a chave de alguém
 
 Não é secreta. A metade que abre as coisas fica no teu navegador. Aqui não
 

@@ -36,6 +36,8 @@ function swipe(at, go) {
         if (!plain(e)) return; e.preventDefault(); turn(true); $('m-card-h').focus({ preventScroll: true }); $('make').scrollIntoView({ block: 'start' }); if (!maker) $('m-says').textContent = 'One moment.'
         try { await load(); $('m-says').textContent = '' } catch { location.href = card.href }
     })
+    // one's own key, once the page is there: the part "This is your key" is a link to Keys until then (cl-1.send.persona)
+    const mine = () => import('./your-key.mjs').catch(() => {}); if (document.readyState === 'complete') mine(); else addEventListener('load', mine, { once: true })
     $('m-back').addEventListener('click', () => { turn(false); card.focus({ preventScroll: true }) })
 }
 

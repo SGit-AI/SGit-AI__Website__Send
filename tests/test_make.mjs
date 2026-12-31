@@ -33,3 +33,10 @@ test('when the code of the card does not come, the press leads to the page of th
 test('the key stands on the home page, below what one makes and above the examples, and leads to Keys', async () => {
     for (const [at] of BOTH) { const v = await visitor(), { page } = v; await go(page, at); const y = await page.evaluate(() => ['#make', '#your-key', '#x-car', '#start'].map(s => document.querySelector(s).getBoundingClientRect().top)); assert.deepEqual([...y].sort((a, b) => a - b), y); assert.match(await page.getAttribute('#k-give', 'href'), /^(\/pt)?\/keys\/$/); await v.context.close() }
 })
+test('the place of the key does not grow when the key comes, and nothing below it moves', async () => {
+    for (const [at] of BOTH) for (const width of [1280, 390]) {
+        const v = await visitor({ viewport: { width, height: 844 } }), { page } = v; await v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } }); await go(page, at)
+        const high = () => page.evaluate(() => document.getElementById('your-key').offsetHeight), before = await page.evaluate(() => document.getElementById('your-key').dataset.state) === 'waiting' ? await high() : null
+        await page.waitForSelector('#your-key[data-state=ready]', { timeout: WAIT }); if (before) assert.ok(Math.abs(await high() - before) <= 40, `${at} ${width}: ${before}, then ${await high()}`); assert.ok(await page.isVisible('#k-pic')); await look(page, `make-key-${at === '/' ? 'en' : 'pt'}-${width}`); await v.context.close()
+    }
+})
