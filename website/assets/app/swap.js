@@ -51,6 +51,16 @@ export async function mine(send, name, once = false) {
     await myKeys.put(entry)
     return entry
 }
+/** One key of a persona made whole: its key that signs, when it has none, and its card, with the name of the persona. What is there already stays. Read again just before it is written, so that two tabs do not make two. */
+export async function makeWhole(send, fingerprint) {
+    const make = async () => {
+        const k = await myKeys.get(fingerprint); if (!k || k.signingKey && k.card) return k
+        const { filed: _, ...was } = k, entry = { ...was, name: fits(accountNow()?.name ?? '') || k.name || madeUpName() }
+        if (!k.signingKey) { const s = await kc.makeSigningKey(); entry.signingKey = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', s.privateKey), P256, leaves(), ['sign']); entry.signingPublic = s.publicKey; entry.signingBackup = false }
+        entry.card = b64(await cardOf(send, entry, entry.name)); await myKeys.put(entry); return entry
+    }
+    return navigator.locks ? navigator.locks.request('send.sgit.ai.whole-key', make) : make()
+}
 const cardOf = async (send, entry, name) => kc.makeCard({ encryptKey: (await send.keys.readPublicKey(entry.publicText)).publicKey, signing: { publicKey: entry.signingPublic, privateKey: entry.signingKey }, name })
 
 /** The same key with another name on its card. */

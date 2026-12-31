@@ -33,7 +33,7 @@
   {"file": "lang_keys", "part": "all", "seconds": 107, "about": "/pt/send/, /pt/keys/, /pt/contacts/, /pt/sent/, /pt/settings/ and /pt/vaults/, with no English word, nor in a question of the browser (Issues__Send #581)"},
   {"file": "lang_home", "part": "all", "seconds": 102, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/pt/, the home page in Portuguese: a secret, a file, a photo, a key and a swap, with no English word (Issues__Send #581)"},
   {"file": "later", "part": "all", "seconds": 5, "about": "the date of the tests, some days later: node tests/run.mjs --later 30 (Issues__Send #535)"},
-  {"file": "lives_drive", "part": "all", "seconds": 75, "about": "a persona in Google Drive, on two browsers, over ten days: its key, what is added, forgotten and added again (Issues__Send #848)"},
+  {"file": "lives_drive", "part": "all", "seconds": 110, "about": "a persona in Google Drive, on two browsers, over ten days: its key, what is added, forgotten and added again (Issues__Send #848)"},
   {"file": "open_other", "part": "all", "seconds": 24, "about": "a message for another persona of the same browser, and a message is called one (Issues__Send #844)"},
   {"file": "vault_list", "part": "all", "seconds": 1, "about": "one row for the two ways to open a vault (Issues__Send #1046)"},
   {"file": "lane_agent", "part": "all", "seconds": 6, "about": "the side of an agent in the common lane: open once, receipt, answer (Issues__Send #963)"},
