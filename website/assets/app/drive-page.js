@@ -18,7 +18,7 @@ const when = t => Number.isNaN(Date.parse(t)) ? '' : new Date(t).toLocaleString(
 const KIND = { all: ['All of it', 'drive'], file: ['Files of Send', 'file'], persona: ['Personas', 'people'], preview: ['Previews', 'look'], other: ['Other sites of ours', 'browser'], hidden: ['Hidden folder', 'secret'], bin: ['In the bin', 'bin'] }
 const SUB = { file: 'Encrypted, made by Send' }, ONE = { file: 'An encrypted file', persona: 'A persona of Send', preview: 'The preview of a large file', other: 'A file of another site of ours', hidden: 'In the hidden folder of our apps', bin: 'In the bin of your Drive' }
 const send = await loadApi(), entries = () => settings(send).ring.list({ kind: send.KEYRING_KINDS.TRANSFER }), MOST = 1024 * 1024, FIRST = 256
-let seen = null, hidden = null, all = [], show = { kind: 'all', words: '', order: 'new' }, open = null, own = null, turn = 0          // seen: the files of the Drive, hidden: those of the hidden folder; null while nobody looked
+let seen = null, hidden = null, all = [], show = { kind: 'all', words: '', order: 'new' }, open = null, own = null, turn = 0, era = 0          // seen: the files of the Drive, hidden: those of the hidden folder; null while nobody looked. era: goes up when it is signed out, so that an answer that was on its way then is dropped
 
 const nameOf = r => r.name ?? ONE[r.kind === 'bin' ? 'file' : r.kind], mineOf = async () => own ??= await import('./google-identity.mjs')
 const fact = (words, value, set = {}) => value === '' || value == null ? '' : h('div', {}, h('dt', {}, words), h('dd', set, value))
@@ -121,7 +121,7 @@ function away(r, prog) {
     if (r.kind === 'bin') return act('Bring it back', '', m => m.bin(r.file.id, false), 'It is back in your Google Drive.')
     if (r.kind === 'hidden') return act('Delete it for good', `Delete "${name}" from the hidden folder?\n\nThe app of ours that made it may need it. Google has no bin for this folder: it is gone at once, and nobody can bring it back. You can save a copy first.`, () => secret.destroy(r.file.id), 'It is deleted from the hidden folder.')
 }
-async function again(said, kind = 'ok') { const files = google.isSignedIn() && seen ? await (await mineOf()).listAll() : seen, h2 = secret.isOpen() ? await secret.list() : hidden; seen = files; hidden = h2; fresh(); status(says, said, kind); says.focus(); doors() }
+async function again(said, kind = 'ok') { const mine = era, files = google.isSignedIn() && seen ? await (await mineOf()).listAll() : seen, h2 = secret.isOpen() ? await secret.list() : hidden; if (mine !== era) return; seen = files; hidden = h2; fresh(); status(says, said, kind); says.focus(); doors() }
 
 // --- signing in --------------------------------------------------------------------------------------------------
 function fresh() {
@@ -131,11 +131,12 @@ function fresh() {
 /** Where a sign-in has ended, its button is there again. The list stays as it was seen. */
 function doors() { if (!google.isSignedIn()) $('dv-door').hidden = false; if (!secret.isOpen()) door() }
 /** Signed out here or in another tab: the lists go, out of the page too, and what this page may do in the hidden folder. */
-function offer() { seen = hidden = null; secret.forget(); show = { kind: 'all', words: '', order: show.order }; $('dv-words').value = ''; fresh(); for (const x of ['dv-list', 'dv-kinds', 'dv-none']) $(x).replaceChildren(); door() }
+function offer() { era++; seen = hidden = null; secret.forget(); show = { kind: 'all', words: '', order: show.order }; $('dv-words').value = ''; fresh(); for (const x of ['dv-list', 'dv-kinds', 'dv-none']) $(x).replaceChildren(); door() }
 async function load(press) {
+    let mine = era
     try {
         if (press) { status(says, 'Signing in with Google…'); await google.signIn({ onClosed: () => status(says, 'The Google window looks closed. If you closed it, press the button again.') }) }
-        status(says, 'Looking in your Google Drive…'); const files = await (await mineOf()).listAll(), more = secret.isOpen() ? await secret.list() : hidden; if (!google.isSignedIn()) return offer()
+        status(says, 'Looking in your Google Drive…'); mine = era; const files = await (await mineOf()).listAll(), more = secret.isOpen() ? await secret.list() : hidden; if (mine !== era) return; if (!google.isSignedIn()) return offer()
         seen = files; hidden = more; fresh(); status(says, ''); doors()
     } catch (e) { if (e.why === 'again') return; if (!google.isSignedIn()) offer(); else doors(); status(says, e.message, 'error') }
 }
@@ -144,7 +145,8 @@ function door() { $('dv-hidden-button').replaceChildren(hidden && secret.isOpen(
 async function lookIn() {
     try {
         status(hides, 'Signing in with Google…'); await secret.lookIn({ onClosed: () => status(hides, 'The Google window looks closed. If you closed it, press the button again.') })
-        status(hides, 'Looking in the hidden folder…'); const [files, who, me] = await Promise.all([secret.list(), secret.email(), google.isSignedIn() ? google.whoAmI().then(x => x?.email ?? null, () => null) : null])
+        status(hides, 'Looking in the hidden folder…'); const mine = era, [files, who, me] = await Promise.all([secret.list(), secret.email(), google.isSignedIn() ? google.whoAmI().then(x => x?.email ?? null, () => null) : null])
+        if (mine !== era || !secret.isOpen()) { status(hides, ''); return door() }          // signed out in the meantime
         hidden = files; show = { ...show, kind: 'hidden', words: '' }; $('dv-words').value = ''; fresh(); door(); status(hides, who && me && who !== me ? `This is the hidden folder of ${short(who)}, another account than the one of the list.` : '')
         $('dv-kinds').querySelector('[data-kind=hidden]').focus()
     } catch (e) { if (e.why !== 'again') status(hides, e.message, 'error') }

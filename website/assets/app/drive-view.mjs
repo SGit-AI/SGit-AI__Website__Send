@@ -42,7 +42,9 @@ export function pick(list, { kind = 'all', words = '', order = 'new' } = {}) {
 export class Cover { constructor(value, may) { this.length = typeof value === 'string' ? value.length : null; this.may = may; if (may) this.value = value } }          // may: a press may show it. Else what is under it is not even here
 const ENTRY = { id: 1, kind: 1, label: 1, created: 1, ends: 1, size: 1, where: 1, fileId: 1, revoked: 1 }
 const SHOWN = { about: 1, format: 1, version: 1, made: 1, identity: { name: 1, ends: 1, until: 1, look: { colour: 1, mode: 1, band: 1, tab: 1, lang: 1 } }, keys: [{ fingerprint: 1, created: 1 }], contacts: [{ name: 1, fingerprint: 1, created: 1, compared: 1 }], sent: [ENTRY], other: [ENTRY], removed: [{ list: 1, at: 1 }] }
-const SECRET = /key|secret|token|passw|passphrase|private|credential|seed|mnemonic|^pin$|^pw$/i
+const SECRET = /key|secret|token|passw|passphrase|private|credential|seed|mnemonic|auth(?!or(?!iz))|bearer|cookie|jwt|signature|session[_-]?(?:id|key)|^session$|^pin$|^pw$/i
+/** The same inside a text: a name of that kind with a value after it, a bearer, a private key, or the start of a JWT. */
+const INSIDE = /(?:key|secret|token|passw\w*|passphrase|credentials?|authorization|cookie)["']?\s*[:=]\s*\S|\bbearer\s+\S|-----BEGIN|\beyJ[\w-]{8,}\./i
 export function covered(json, kind) {
     const persona = (x, on) => {
         if (x === null) return x
@@ -52,6 +54,7 @@ export function covered(json, kind) {
     }
     const other = (x, name) => {
         if (x !== null && name && SECRET.test(name) && typeof x !== 'boolean') return new Cover(x, true)
+        if (typeof x === 'string' && INSIDE.test(x)) return new Cover(x, true)
         if (Array.isArray(x)) return x.map(y => other(y, ''))
         return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, other(v, k)])) : x
     }
