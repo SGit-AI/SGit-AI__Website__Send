@@ -236,6 +236,7 @@
     "alt": "Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper."
   },
   "previews": [
+    {"pages": ["/use-cases/ask-for-a-secret/"], "image": "/assets/preview-ask.jpg", "local": {"pt": "/assets/preview-ask-pt.jpg"}, "width": 1200, "height": 630, "alt": "Ask for a password. Send your public key. Get an encrypted reply"},
     {"pages": ["/answers/"], "image": "/assets/preview-answer-index.jpg", "local": {"pt": "/assets/preview-answer-index-pt.jpg"}, "width": 1200, "height": 630, "alt": "Short answers about sending things safely"},
     {"pages": ["/answers/password-on-whatsapp/"], "image": "/assets/preview-answer-password.jpg", "local": {"pt": "/assets/preview-answer-password-pt.jpg"}, "width": 1200, "height": 630, "alt": "Is it safe to send a password on WhatsApp?"},
     {"pages": ["/tools/smaller-photo/"], "image": "/assets/preview-picture-smaller.jpg", "local": {"pt": "/assets/preview-picture-smaller-pt.jpg"}, "width": 1200, "height": 630, "alt": "Make a photo smaller, in KB or MB"},
