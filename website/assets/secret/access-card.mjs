@@ -27,7 +27,7 @@ export const toCard = sealed => withMark(ACCESS, sealed)
 
 /** All that the card says, in the order in which it is read. */
 export const cardWords = ({ name, line, opens, until }) => ({
-    title: 'An access key for sending files', who: `For ${name}. ${opens === 'person' ? 'Only their own key opens it.' : opens === 'pair' ? 'It opens only together with its key picture.' : 'It asks for the words.'}`, how: 'Save this picture. Then choose it at send.sgit.ai/send/',
+    title: 'An access key for sending files', who: `For ${name}. ${opens === 'person' ? 'Only their own key opens it.' : opens === 'pair' ? 'It opens only together with its key picture.' : 'It asks for the words.'}`, how: opens === 'pair' ? 'Save both pictures. Then give both to send.sgit.ai/open/' : 'Save this picture. Then choose it at send.sgit.ai/send/',
     note: line || 'Not sure who sent you this? Call them first.', until: `${until.replace(/\.$/, '')}. Beta.`,
 })
 /** The same for somebody who cannot see it. */
