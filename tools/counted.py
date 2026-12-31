@@ -5,7 +5,7 @@
 A row of website/data/features.json that names v0.2.50 or a later version has a field `counted`. It is one of these:
   "file.sent"                  a step of website/assets/obs/count.js; several with a comma between them
   "no: the page is closed"     nothing is counted, and why, in one sentence
-A step is in STEPS of count.js (or APART of app/files-count.js, the four file counts of #853), and /about/privacy/ says it: a line of its list has data-step with the name. So nothing is counted that the page does not say, and it says nothing that is not counted.
+A step is in STEPS of count.js (or APART of app/files-count.js, the five file counts of #853 and #1108), and /about/privacy/ says it: a line of its list has data-step with the name. So nothing is counted that the page does not say, and it says nothing that is not counted.
 """
 import json
 import re
@@ -16,7 +16,7 @@ ROOT, FROM = Path(__file__).resolve().parent.parent, (0, 2, 50)
 
 
 def steps(code, files=''):
-    """The names in STEPS of count.js, and those of APART in app/files-count.js: the four file counts that go on their own (Issues__Send #853)."""
+    """The names in STEPS of count.js, and those of APART in app/files-count.js: the five file counts that go on their own (Issues__Send #853, #1108)."""
     found = re.search(r'^export const STEPS = \[([^\]]*)\]', code, re.M)
     apart = re.search(r'^export const APART = \{([^}]*)\}', files, re.M)
     names = re.findall(r"'([\w.-]+)'", found[1]) if found else []
