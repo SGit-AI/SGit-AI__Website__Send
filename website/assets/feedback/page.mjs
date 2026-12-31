@@ -161,7 +161,9 @@ async function memory(account) {
             if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ })); if (draft) has.draft = draft; keepOld = false; memoryChanged(); save({}); return }          // the words here stay; with none here, the old tab's
             const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : POSTING.has(m.id) || mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE)
             if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers, got: new_.got ?? has.got, looks: new_.looks ?? has.looks })          // and the answers that it got
-            has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
+            has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged()
+            if (new_.sent.some(m => m.state !== 'server' && has.sent.find(x => x.id === m.id)?.state === 'server')) save({})          // a tab from before a release wrote an older state over it: what arrived is kept again. That tab does not answer, so it ends here (cl-1.send.qa)
+        } catch { /* of another key */ }
     })
     if (moved || ends) save({})          // joined from the old name, or opened with a key that ends: kept at once under the new name with one that stays, also when nobody writes (cl-1.send.qa)
     /** One message as it is kept now, also when this tab has not heard yet what another one wrote. */
