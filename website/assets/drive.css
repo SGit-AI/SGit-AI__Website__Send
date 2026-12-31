@@ -1,5 +1,5 @@
 /* drive.css: /drive/ (#509), on top of credit.css: the kinds, the list, and beside it one file */
-.dv [hidden] { display: none; }
+.dv [hidden][hidden] { display: none !important; }
 .dv .credit-top h1 { font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.4rem); line-height: 1.08; }
 .dv .credit-top h1 + p { max-width: 30em; }
 .dv-door, .dv-hidden { border: 2px solid var(--sg-border); border-radius: 22px; padding: clamp(20px, 2.4vw, 26px); }

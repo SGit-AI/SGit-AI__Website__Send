@@ -32,7 +32,7 @@ function draw() {
     $('dv-list').replaceChildren(...list.map(r => h('li', { 'data-file': r.file.id }, h('button', { type: 'button', class: 'dv-row', 'aria-expanded': String(open === r.file.id), onclick: () => open === r.file.id ? shut(true) : look(r) },
         icon(KIND[r.kind][1]), h('span', {}, h('b', { translate: r.name === null ? null : 'no' }, nameOf(r)), h('small', {}, h('span', {}, SUB[r.kind] ?? ONE[r.kind]), ' · ', h('span', { translate: 'no' }, when(r.file.createdTime)))), h('span', { class: 'dv-size', translate: 'no' }, r.file.size ? bytesLabel(Number(r.file.size)) : '')))))
     $('dv-none').hidden = list.length > 0; $('dv-none').textContent = show.kind === 'hidden' && !hidden?.length ? 'The hidden folder is empty: none of our apps keeps anything there.' : all.length ? 'Nothing here has those words.' : 'There is nothing of Send in this Google Drive yet.'
-    $('dv-find').hidden = all.length < 2
+    for (const x of document.querySelectorAll('#dv-find p')) x.hidden = all.length < 2
 }
 function shut(back = false) { const was = open; open = null; turn++; side.replaceChildren(); side.hidden = true; for (const b of document.querySelectorAll('.dv-row[aria-expanded=true]')) b.setAttribute('aria-expanded', 'false'); if (back) document.querySelector(`[data-file="${was}"] .dv-row`)?.focus() }
 /** On a wide screen what a file is stands beside the list, on a narrow one under its row. */
@@ -69,7 +69,7 @@ async function within(r, box, prog) {
     try {
         const m = await mineOf(), locked = r.kind === 'file' || r.kind === 'preview' || r.kind === 'bin' && r.name === null || !!r.entry, { bytes, whole } = await m.peek(r.file.id, locked ? FIRST : MOST, askOf(r)), text = locked ? null : asText(bytes, !whole); if (!here()) return
         const drawn = text !== null || isMe(r) ? inWords(r, text ?? '', whole) : asBytes(r, bytes.subarray(0, FIRST), whole && bytes.length <= FIRST); status(prog, ''); box.replaceChildren(...drawn)
-    } catch (e) { if (here()) { status(prog, e.message, 'error') } }
+    } catch (e) { if (here()) status(prog, e.message, 'error'); doors() }
 }
 function asBytes(r, bytes, whole) {
     const table = h('pre', { class: 'dv-hex', translate: 'no', tabindex: '0', role: 'group', 'aria-label': 'The first bytes of the file' }, hex(bytes).map(l => h('span', {}, h('i', {}, l.at), ` ${l.bytes.padEnd(47)}  `, h('b', {}, l.text), '\n')))
@@ -81,7 +81,8 @@ function inWords(r, text, whole) {
     if (json) return [h('h3', {}, 'What it holds'), h('p', {}, kind === 'persona' ? 'Private keys, and the keys of what you sent, are not shown here.' : 'What sounds like a secret is covered. Press to see it.'), h('div', { class: 'dv-tree' }, tree(json, true))]
     if (kind === 'persona') return [h('p', { class: 'sg-warn' }, whole ? 'This file cannot be read as a persona, so nothing of it is shown.' : 'This persona is too large to look at here. Its own page can bring it in.')]          // never as text: its keys would stand there
     if (/^\s*[[{]/.test(text)) return [h('p', { class: 'sg-warn' }, whole ? 'Too deep, or damaged, to show safely here: this page could not cover what sounds like a secret in it. You can save a copy.' : 'Too large to show safely here: this page could not cover what sounds like a secret in it. You can save a copy.')]          // never uncovered (cl-1.security.semgrep)
-    return [h('h3', {}, whole ? 'What it holds' : 'How it begins'), h('pre', { class: 'dv-text', translate: 'no', tabindex: '0', role: 'group', 'aria-label': 'The text of the file' }, text)]
+    const place = h('div', {}, h('p', {}, 'This is a text, and this page cannot tell if there is a secret in it.'), button('Show the text', () => { const pre = h('pre', { class: 'dv-text', translate: 'no', tabindex: '0', role: 'group', 'aria-label': 'The text of the file' }, text); place.replaceChildren(pre); pre.focus() }, 'secondary', { id: 'dv-text' }))
+    return [h('h3', {}, whole ? 'What it holds' : 'How it begins'), place]
 }
 function tree(x, top = false) {
     const leaf = v => v instanceof Cover ? cover(v) : h('span', { class: 'dv-leaf', translate: 'no' }, v === null ? '·' : String(v))
@@ -99,7 +100,7 @@ function cover(c) {
 async function copyOf(r, prog) {
     const mine = turn; status(prog, 'Getting it from your Google Drive…')
     try { const blob = await (await mineOf()).fetchAll(r.file.id, askOf(r)); if (mine !== turn) return; saveAs(blob, r.file.name, r.file.mimeType || undefined); status(prog, r.kind === 'other' || r.kind === 'hidden' || r.kind === 'bin' && !r.entry ? 'Saved to this device.' : 'Saved, encrypted, as Google has it.', 'ok') }
-    catch (e) { if (mine === turn) status(prog, e.message, 'error') }
+    catch (e) { if (mine === turn) status(prog, e.message, 'error'); doors() }
 }
 
 // --- managing: each after a question that names it -----------------------------------------------------------------
@@ -107,34 +108,39 @@ async function copyOf(r, prog) {
 function away(r, prog) {
     const name = nameOf(r), act = (words, question, f, said) => button(words, async () => {
         if (question && !sure(question)) return; const mine = turn; status(prog, 'Asking Google…')
-        try { await f(await mineOf()); await again(said) } catch (e) { if (mine === turn) status(prog, e.message, 'error') }
+        let end = said, kind = 'ok'          // what it came to is always said, also when another file was pressed in the meantime, and when the new list does not come (cl-1.send.qa)
+        try { await f(await mineOf()) } catch (e) { if (!e.done) { if (mine === turn) status(prog, e.message, 'error'); else { status(says, `${name}: ${e.message}`, 'error'); says.focus() } return doors() } end = e.message; kind = 'error' }
+        try { await again(end, kind) } catch { shut(); status(says, end, kind); says.focus(); doors() }
     }, 'secondary', { id: 'dv-away' })
-    if (r.kind === 'file') return act('Stop it, and put it in the bin', `Stop "${name}" for everybody, and put it in the bin of your Google Drive?\n\nWhoever has its picture or link cannot get it any more. What somebody saved already stays with them.`, async m => {
-        const gone = await google.remove(r.file.id); if (r.file.properties?.preview) await google.remove(r.file.properties.preview).catch(() => {})
-        if (r.entry) settings(send).ring.update(r.entry.id, { label: `${name} (taken back)`, revoked: new Date().toISOString(), link: null }); if (gone.binned === false) throw new Error('It is stopped, but Google did not put it in the bin. You can do that in Google Drive.')
+    if (r.kind === 'file' || r.kind === 'preview' && !r.of) return act('Stop it, and put it in the bin', `Stop "${name}" for everybody, and put it in the bin of your Google Drive?\n\nWhoever has its picture or link cannot get it any more. What somebody saved already stays with them.`, async m => {
+        const gone = await google.remove(r.file.id), small = !r.file.properties?.preview || await google.remove(r.file.properties.preview).then(() => true, () => false)
+        if (r.entry) settings(send).ring.update(r.entry.id, { label: `${name} (taken back)`, revoked: new Date().toISOString(), link: null }); const but = words => { throw Object.assign(new Error(words), { done: true }) }          // the main thing is done, and this is what is left
+        if (gone.binned === false) but('It is stopped, but Google did not put it in the bin. You can do that in Google Drive.'); if (!small) but('The file is stopped. Its preview, a small picture of it, is not: stop that too, under Previews.')
     }, 'It is stopped, and in the bin of your Google Drive.')
     if (r.kind === 'other') return act('Put it in the bin', `Put "${name}" in the bin of your Google Drive?\n\nAnother site of ours made it, and may need it. Google keeps it in the bin for 30 days, and you can take it back until then.`, m => m.bin(r.file.id, true), 'It is in the bin of your Google Drive.')
     if (r.kind === 'bin') return act('Bring it back', '', m => m.bin(r.file.id, false), 'It is back in your Google Drive.')
     if (r.kind === 'hidden') return act('Delete it for good', `Delete "${name}" from the hidden folder?\n\nThe app of ours that made it may need it. Google has no bin for this folder: it is gone at once, and nobody can bring it back. You can save a copy first.`, () => secret.destroy(r.file.id), 'It is deleted from the hidden folder.')
 }
-async function again(said) { const files = google.isSignedIn() && seen ? await (await mineOf()).listAll() : seen, h2 = secret.isOpen() ? await secret.list() : hidden; seen = files; hidden = h2; fresh(); status(says, said, 'ok'); says.focus() }
+async function again(said, kind = 'ok') { const files = google.isSignedIn() && seen ? await (await mineOf()).listAll() : seen, h2 = secret.isOpen() ? await secret.list() : hidden; seen = files; hidden = h2; fresh(); status(says, said, kind); says.focus(); doors() }
 
 // --- signing in --------------------------------------------------------------------------------------------------
 function fresh() {
     all = rows(seen ?? [], entries(), hidden ?? []); shut(); const any = !!(seen || hidden); $('dv-in').hidden = !any; $('dv-door').hidden = !!seen
     if (any) draw(); else $('dv-total').textContent = $('dv-count').textContent = $('dv-binned').textContent = ''
 }
-/** Signed out here or in another tab: the lists go, and what this page may do in the hidden folder too. */
-function offer() { seen = hidden = null; secret.forget(); fresh(); door() }
+/** Where a sign-in has ended, its button is there again. The list stays as it was seen. */
+function doors() { if (!google.isSignedIn()) $('dv-door').hidden = false; if (!secret.isOpen()) door() }
+/** Signed out here or in another tab: the lists go, out of the page too, and what this page may do in the hidden folder. */
+function offer() { seen = hidden = null; secret.forget(); show = { kind: 'all', words: '', order: show.order }; $('dv-words').value = ''; fresh(); for (const x of ['dv-list', 'dv-kinds', 'dv-none']) $(x).replaceChildren(); door() }
 async function load(press) {
     try {
         if (press) { status(says, 'Signing in with Google…'); await google.signIn({ onClosed: () => status(says, 'The Google window looks closed. If you closed it, press the button again.') }) }
         status(says, 'Looking in your Google Drive…'); const files = await (await mineOf()).listAll(), more = secret.isOpen() ? await secret.list() : hidden; if (!google.isSignedIn()) return offer()
-        seen = files; hidden = more; fresh(); status(says, '')
-    } catch (e) { if (e.why === 'again') return; if (!google.isSignedIn()) offer(); status(says, e.message, 'error') }
+        seen = files; hidden = more; fresh(); status(says, ''); doors()
+    } catch (e) { if (e.why === 'again') return; if (!google.isSignedIn()) offer(); else doors(); status(says, e.message, 'error') }
 }
 const hides = $('dv-hidden-says'), short = who => who ? `${who[0]}…${who.slice(who.lastIndexOf('@'))}` : ''
-function door() { $('dv-hidden-button').replaceChildren(hidden ? h('p', { class: 'muted' }, 'It is open: its files are in the list above, under Hidden folder.') : googleButton('Continue with Google', () => lookIn(), { id: 'dv-hidden-in' })) }
+function door() { $('dv-hidden-button').replaceChildren(hidden && secret.isOpen() ? h('p', { class: 'muted' }, 'It is open: its files are in the list above, under Hidden folder.') : googleButton('Continue with Google', () => lookIn(), { id: 'dv-hidden-in' })) }
 async function lookIn() {
     try {
         status(hides, 'Signing in with Google…'); await secret.lookIn({ onClosed: () => status(hides, 'The Google window looks closed. If you closed it, press the button again.') })
@@ -144,6 +150,6 @@ async function lookIn() {
     } catch (e) { if (e.why !== 'again') status(hides, e.message, 'error') }
 }
 
-$('dv-words').addEventListener('input', e => { show.words = e.target.value; shut(); draw() }); $('dv-order').addEventListener('change', e => { show.order = e.target.value; shut(); draw() }); $('dv-again').addEventListener('click', () => seen ? load() : again('').catch(e => status(says, e.message, 'error')))
+$('dv-words').addEventListener('input', e => { show.words = e.target.value; shut(); draw() }); $('dv-order').addEventListener('change', e => { show.order = e.target.value; shut(); draw() }); $('dv-again').addEventListener('click', () => seen ? load() : again('').catch(e => { status(says, e.message, 'error'); doors() }))
 if (!google.configured()) $('dv-door').replaceChildren(h('p', {}, 'Google Drive is not switched on here.'))
 else { door(); $('dv-button').replaceChildren(googleButton('Sign in with Google', () => load(true), { id: 'dv-sign-in' })); google.ready.then(() => { if (google.isSignedIn()) load() }); google.onChange(() => { if (google.isSignedIn()) load(); else { offer(); status(says, '') } }) }          // another tab signed out: the list goes too
