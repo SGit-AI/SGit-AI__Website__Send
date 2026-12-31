@@ -24,6 +24,7 @@ async function driveTools() { const asked = base.isSignedIn() ? null : askGoogle
 const whose = t => t.google.whoAmI().then(({ email }) => /^[^@\s]+@[^@\s]+$/.test(email) ? `${[...email][0]}…${email.slice(email.lastIndexOf('@'))}` : '', () => '')
 /** The first time: its file, put in Drive. */
 async function keepIt(t, account) {
+    await (await import('./persona-save.mjs')).wholeKeys(t.send, account.keys)          // with the key that signs and the card, as a saved file has them: else each browser that takes it makes its own, with another number to compare (cl-1.send.qa)
     const mine = await mineNow(t, account), name = `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${mine.made.slice(0, 10)}.txt`
     setDrive(account.id, { ...await t.D.keepInDrive({ send: t.send, google: t.google, mine, name }), who: await whose(t) })
     await import('./badge-keep.js').then(m => m.earn('key-holder')).catch(() => {})          // kept in Drive, the key would outlive this browser: Key holder (the conductor)
