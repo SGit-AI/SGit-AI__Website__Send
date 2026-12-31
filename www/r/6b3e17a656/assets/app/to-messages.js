@@ -1,7 +1,7 @@
 /* app/to-messages.js, with its comments: website/assets/app/to-messages.js of github.com/SGit-AI/SGit-AI__Website__Send */
 import { accountNow } from './api.js'
 
-export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy }) {
+export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy, made }) {
     let messagesFor = null, messagesAsk = 0, carrying = false, messagesMade = ''          // made: this secret for this agent is a message in Messages now; its button comes back when the words or the person change (cl-1.send.design)
     const messagesKey = agent => `${agent.fingerprint}\n${$('#secret-text')?.value ?? ''}`
     function messagesSay(head, rest = '') { const says = $('#live-messages-says'), row = $('#live-messages').closest('p'); if (says.previousElementSibling !== row) row.after(says); says.replaceChildren(...head ? [h('strong', {}, head), rest ? ' ' : ''] : [], rest); says.classList.toggle('hidden', !head && !rest) }
@@ -25,9 +25,10 @@ export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy }
         const agent = messagesFor, b = e.currentTarget, tell = (line, head = '') => messagesSay(head, line)
         carrying = true; b.disabled = true
         try {
-            const file = live()?.now()?.file ?? (await wake().then(l => l.ready())).file, bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
+            const file = await made(),          // the same picture that Save gives, with the sender's key card when the tick says so (cl-1.send.dev-ops)
+                 bytes = new Uint8Array(await file.arrayBuffer()), { LIMITS } = await import('../feedback/envelope.mjs')
             if (bytes.length > LIMITS.image) return tell(`The picture is ${bytesLabel(bytes.length)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
-            await import('/r/a7230a3cd6/assets/feedback/button.mjs').catch(() => {})
+            await import('/r/6b3e17a656/assets/feedback/button.mjs').catch(() => {})
             const back = new Promise(ok => { document.addEventListener('messages-to-agent', ev => ok(ev.detail), { once: true }); setTimeout(() => ok({ state: 'failed' }), 120e3) })          // a frame that refused it says nothing
             if (document.dispatchEvent(new CustomEvent('messages-about', { cancelable: true, detail: { agent: agent.fingerprint, picture: { type: 'image/png', bytes }, trusted: true } }))) return tell('It was not sent. The picture is still here: copy it, or try again.')          // nothing took it: no Messages on this page
             tell('Sending it in Messages…')
