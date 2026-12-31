@@ -1,6 +1,6 @@
 # Send what a tool made
 
-> A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
+> What you made with one of our tools comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 
 *Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -8,9 +8,9 @@
 
 # Send what a tool made
 
-Waiting for the film…
+Waiting for what you made…
 
-This page needs JavaScript, because the film comes from another page of your browser. Switch it on, and send the film from the tool again.
+This page needs JavaScript, because what you made comes from another page of your browser. Switch it on, and send it from the tool again.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

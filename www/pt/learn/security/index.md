@@ -83,7 +83,7 @@ A sessão fica guardada neste navegador, encriptada com uma chave deste navegado
 
 ## Um filme que uma ferramenta dá ao Send
 
-Uma ferramenta nossa, num site próprio, pode dar o seu filme ao Send, numa [página feita para isso](/take/?lang=pt). O filme passa de uma janela do teu navegador para a outra, e não pela rede. O Send só o recebe de um site de uma lista curta no seu código, um filme de cada vez, e olha para o tamanho e os primeiros bytes antes de tudo o resto. Nada é enviado antes de carregares no botão no Send.
+Uma ferramenta nossa, num site próprio, pode dar ao Send o que lá fizeste: um filme, uma imagem, um som ou um texto, numa [página feita para isso](/take/?lang=pt). Passa de uma janela do teu navegador para a outra, e não pela rede. O Send só o recebe de um site de uma lista curta no seu código, um ficheiro de cada vez, e só os tipos que esse site pode dar. Olha para o tamanho e para os próprios bytes, e não para o nome, antes de tudo o resto. Nada é enviado antes de carregares no botão no Send.
 
 A ferramenta só fica a saber se o filme foi recebido, e se foi enviado ou não. Nunca fica a saber quem és no Send, para quem foi, a ligação ou a chave. Hoje na lista: `video-recorder.tool.sovereignweb.site`.
 

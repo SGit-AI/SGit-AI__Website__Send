@@ -62,7 +62,7 @@ Your picture and this message. The page writes both for you.
 ### In the chat
 
 Please send me the password, so that only I can open it.
-Save this picture: it is my public key. Then choose it on this page:
+Save this picture of my public key. On this page, choose it under “The picture with their public key”.
 [https://send.sgit.ai/use-cases/for-one-person/](/use-cases/for-one-person/)
 
 I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)

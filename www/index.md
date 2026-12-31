@@ -6,11 +6,72 @@
 
 ---
 
-# Send a picture. Everything is inside it.
+# What do you want to make?
+
+Make it here, and send it to somebody. No account needed.
+
+- [**A card**Your message is in the drawing](/tools/cards/)
+
+- [**A recording**Yourself or your screen, on another page of ours](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
+
+## I already have something
+
+Drop it anywhere on this page, or paste itA file, a folder or a password
+
+[Choose a file](#start)[A password](/use-cases/send-a-password/)[Open what I got](/open/)
+
+## Your card
+Something else
+
+This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
+
+What is it for?
+
+Your message, inside the picture
+
+Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
+
+Share the cardSave the pictureCopy the picture
+
+Change how it looks
+
+The line at the top of the card
+
+Everybody who sees the picture can read these words.
+
+The drawing
+
+The colours
+
+Where is the message?
+
+The words that carry your message
+
+The language of the card
+
+A line to send with it
+
+Copy the line
+
+Try it before you send it
+
+Open it as your friend will
+
+It opens in a new tab. Your card stays here.
+
+## This is your key. Give it away.
+
+Whoever has it can send you things that only you can open. That is all it does: it opens nothing.
+
+Your name on it
+
+[Give your key to somebody](/keys/)They are beside meI got a key from somebody
+
+It is not secret. The half that opens things stays in your browser. Not here
+
+## Send a picture. Everything is inside it.
 
 A trip, a contract, a film, a whole report. It goes in any chat, and opens in the browser. Nothing to install. No account, up to 20 MB in the picture.
-
-[Send a file](#start)[Send a password](/use-cases/send-a-password/)[Open what I got](/open/)
 
 - **A trip** The plan, 8 photos, a map and what it costs[Send several files together](/use-cases/several-files/)
 - **An invitation** When, and where on the map[Make an invitation](/use-cases/send-an-invitation/)
@@ -276,12 +337,6 @@ We get nothing and keep nothing. Whoever gets the picture can read it. So can th
 - [**Several people**One picture for each of them, made with their key. Nobody else can open it.](/use-cases/for-one-person/)
 - [**One person**Only they can open it: not the chat, and not us. They give you their key first.](/use-cases/file-for-one-person/)
 - [**Your own Google Drive**For large files, up to 100 MB, with your Google account. Google cannot read what you send.](/use-cases/send-a-film/)
-
-## For one person alone
-
-Give each other your key once, as a picture. After that, what you write opens only for the two of you.
-
-[Give each other your keys](/use-cases/write-to-each-other/)
 
 ## Before you send it
 

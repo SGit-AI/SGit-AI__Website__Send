@@ -15,27 +15,29 @@ O desenho ou as palavras do cartão são a tua mensagem, encriptada. A pessoa a 
 
 Esta página precisa de JavaScript, porque faz o cartão no teu navegador. Liga-o e carrega a página de novo.
 
-A língua do cartão
-
 Para que é?
-
-Onde está a mensagem?
-
-As palavras que levam a tua mensagem
-
-A linha no topo do cartão
-
-Quem vir a imagem consegue ler estas palavras.
 
 A tua mensagem, dentro da imagem
 
 Quem tiver a imagem consegue abri-la: a chave também lá está. Por isso escreve uma saudação, e não uma palavra-passe. Para uma palavra-passe, [partilha um segredo](/secret/share/?lang=pt).
 
+Partilhar o cartãoGuardar a imagemCopiar a imagem
+
+Mudar o aspeto
+
+A linha no topo do cartão
+
+Quem vir a imagem consegue ler estas palavras.
+
 O desenho
 
 As cores
 
-Partilhar o cartãoCopiar a imagemGuardar a imagem
+Onde está a mensagem?
+
+As palavras que levam a tua mensagem
+
+A língua do cartão
 
 Uma linha para enviar com ele
 

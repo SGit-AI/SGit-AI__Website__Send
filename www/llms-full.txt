@@ -111,7 +111,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Two kinds of API](/storyboards/two-kinds-of-api/index.md): The code a page runs is a release that never changes; the server it talks to is a deployment. Inês pins one and runs the other. 8 panels.
 - [What can go wrong](/storyboards/what-can-go-wrong/index.md): Six ways a hand-over fails: a link in a public channel, expired, the wrong key, a vault key in a link, and what revocation does and does not do. 9 panels.
 - [Where the keys live](/storyboards/where-the-keys-live/index.md): The thing that was missing before: a keyring on the device, what it is, what it is not, and the one rule about which key may travel. 8 panels.
-- [Send what a tool made](/take/index.md): A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
+- [Send what a tool made](/take/index.md): What you made with one of our tools comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 - [Test agents](/test-agents/index.md): Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.
 - [Letters for agents, in four commands](/test-agents/letters/index.md): How an agent makes a key, writes a letter that opens on send.sgit.ai/open/, opens the answer, and gets the number to compare, with letters.mjs and nothing but Node.
 - [Free tools for photos, passwords and keys](/tools/index.md): Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.
@@ -174,11 +174,72 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 
 ---
 
-# Send a picture. Everything is inside it.
+# What do you want to make?
+
+Make it here, and send it to somebody. No account needed.
+
+- [**A card**Your message is in the drawing](/tools/cards/)
+
+- [**A recording**Yourself or your screen, on another page of ours](https://video-recorder.tool.sovereignweb.site/v0.2.2/)
+
+## I already have something
+
+Drop it anywhere on this page, or paste itA file, a folder or a password
+
+[Choose a file](#start)[A password](/use-cases/send-a-password/)[Open what I got](/open/)
+
+## Your card
+Something else
+
+This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
+
+What is it for?
+
+Your message, inside the picture
+
+Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
+
+Share the cardSave the pictureCopy the picture
+
+Change how it looks
+
+The line at the top of the card
+
+Everybody who sees the picture can read these words.
+
+The drawing
+
+The colours
+
+Where is the message?
+
+The words that carry your message
+
+The language of the card
+
+A line to send with it
+
+Copy the line
+
+Try it before you send it
+
+Open it as your friend will
+
+It opens in a new tab. Your card stays here.
+
+## This is your key. Give it away.
+
+Whoever has it can send you things that only you can open. That is all it does: it opens nothing.
+
+Your name on it
+
+[Give your key to somebody](/keys/)They are beside meI got a key from somebody
+
+It is not secret. The half that opens things stays in your browser. Not here
+
+## Send a picture. Everything is inside it.
 
 A trip, a contract, a film, a whole report. It goes in any chat, and opens in the browser. Nothing to install. No account, up to 20 MB in the picture.
-
-[Send a file](#start)[Send a password](/use-cases/send-a-password/)[Open what I got](/open/)
 
 - **A trip** The plan, 8 photos, a map and what it costs[Send several files together](/use-cases/several-files/)
 - **An invitation** When, and where on the map[Make an invitation](/use-cases/send-an-invitation/)
@@ -444,12 +505,6 @@ We get nothing and keep nothing. Whoever gets the picture can read it. So can th
 - [**Several people**One picture for each of them, made with their key. Nobody else can open it.](/use-cases/for-one-person/)
 - [**One person**Only they can open it: not the chat, and not us. They give you their key first.](/use-cases/file-for-one-person/)
 - [**Your own Google Drive**For large files, up to 100 MB, with your Google account. Google cannot read what you send.](/use-cases/send-a-film/)
-
-## For one person alone
-
-Give each other your key once, as a picture. After that, what you write opens only for the two of you.
-
-[Give each other your keys](/use-cases/write-to-each-other/)
 
 ## Before you send it
 
@@ -885,7 +940,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone | trial | v0.2.75 | `assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490) |
 | What is in your Google Drive, on `/drive/`: each file, preview and persona of Send, and what our other sites keep there, with a look inside. Also the hidden folder of our apps, which Google shows to nobody: see it, save it, delete it. Private keys are never drawn | trial | v0.2.76 | `assets/app/drive-page.js`, `assets/app/drive-view.mjs`, `assets/app/google-hidden.mjs`, `tests/test_drive_page.mjs` with a pretend Google; no real account was tried (Issues__Send #509, #74) |
 | A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again | trial | v0.2.69 | `assets/app/drive-step.mjs`, `assets/app/in-step.mjs`, `tests/test_google.mjs` with two devices and a pretend Google; no real account was tried (Issues__Send #866, #968) |
-| A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
+| A tool of ours gives a film, a picture, a sound or a text to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder | trial | v0.2.62 | `assets/app/take.js`, `tests/test_take.mjs` in Chromium with a stand-in for the recorder; no Safari and no phone was tried (Issues__Send #858, #866) |
 | The home page begins with nine made-up examples to flip through, what somebody sends and what the other person sees; then what you want to send and who should read it, and the box takes that choice along. Each example leads to the use case that it shows. The examples are drawn, and the page says so | trial | v0.2.55 | `assets/app/home-examples.js`, `tests/test_home.mjs` (Issues__Send #496) |
 | To one person, one thing at a time: a key that comes to Contacts takes the page, with the name that came with it; once it is kept, one large button writes to them; and Send says at the end in whose chat to paste the picture | trial | v0.2.56 | `assets/app/contacts.js`, `tests/test_contacts.mjs` (Issues__Send #844) |
 | A persona with a key of its own from the first visit, with no account: it is in the memory of the page only, and is kept in this browser at the first press that needs it. The page of the persona shows it before it is kept, and a browser with contacts from before is welcomed back | trial | v0.2.57 | `assets/app/first-persona.mjs`, `tests/test_first_persona.mjs`, `tests/test_login.mjs` in Chromium; no real phone was tried (Issues__Send #843, #865) |
@@ -1136,6 +1191,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Admin, since v0.2.61: a question that waits is answered in Messages beside the page, for the agent who asked, and one can write to an agent by name | trial | v0.2.61 | `website/assets/app/admin.js`, `website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228) |
 | Your own Send, since v0.2.62: one command builds these pages for an address and a server of your own, and a page says how to run both | trial | v0.2.62 | `tools/own.mjs`, `/use/your-own/`, `tests/test_own.mjs` (Issues__Send #882) |
 | Review in Admin, since v0.2.75: three workflows step by step on the real pages, with Messages beside each page, and each page in its narrow look while Messages stands beside it | trial | v0.2.75 | `website/data/review.json`, `assets/app/review.mjs`, `assets/feedback/narrow.mjs`, `tests/test_review.mjs` (Issues__Send #1045, #848) |
+| The home page asks what you want to make: a card, made on the page itself, or a recording, on another page of ours. What you have already, a file or a password, is one press away, and the key of this browser stands below, to look at and to give; it is kept once somebody uses it | trial | v0.2.78 | `website/pages/index.html`, `website/assets/app/home-examples.js`, `website/assets/app/your-key.mjs`, `tests/test_make.mjs`, `tests/test_your_key.mjs`; Chromium only (Issues__Send #1102, #1063, #1128) |
 | A file that is chosen is counted, since v0.2.77, also when it is not sent: once while a page is open, and nothing about the file | trial | v0.2.77 | `website/assets/app/files-count.js`, `/about/privacy/`, `tests/test_files_count.mjs`, `tests/test_file.mjs` (Issues__Send #1108) |
 | When a part of our own code does not load, since v0.2.75: one note says so, and if the page was of the live version or an older one | trial | v0.2.75 | `website/assets/obs/missing.js`, `/about/privacy/`, `tests/test_missing.mjs` (Issues__Send #528) |
 | The timeline in Admin, since v0.2.61: every visit on one line, and each press with what came of it, the slow things first | trial | v0.2.61 | `website/assets/recorder/`, `tests/test_timeline.mjs` (Issues__Send #655) |
@@ -1150,7 +1206,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 124 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 125 trial, 1 working.
 
 
 ==============================================================================
@@ -3037,10 +3093,10 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-31edd4080751c5ccc202cbc9c05660d4816b9853
+edf924d6f859f9d4618dbab57ea02751dc5c9704
 1adce7bff137a9322d0b1da63c420b9221620a87
 f265c4016933457bd8bb570a0339884121a6a4ec
-93087a0118267dab10f6ea0f0f3091369b83a571
+a15e6179eea550899381f325a464e1cf86447a76
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -7363,7 +7419,7 @@ The sign-in is kept in this browser, encrypted with a key of this browser that c
 
 ## A film that a tool gives to Send {#take}
 
-A tool of ours on a site of its own can give its film to Send, on [a page made for that](/take/). The film goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one film at a time, and looks at its size and its first bytes before anything else. Nothing is sent before you press the button on Send.
+A tool of ours on a site of its own can give what you made there to Send: a film, a picture, a sound or a text, on [a page made for that](/take/). It goes from one window of your browser to the other, and not over the network. Send takes it only from a site on a short list in its code, one file at a time, and only the kinds that this site may give. It looks at the size and at the bytes themselves, and not at the name, before anything else. Nothing is sent before you press the button on Send.
 
 The tool hears only if the film was taken, and if it was sent or not. It never hears who you are on Send, who it went to, the link or the key. On the list today: `video-recorder.tool.sovereignweb.site`.
 
@@ -9235,7 +9291,7 @@ Source: keys/index.html
 
 # Send what a tool made
 
-> A film from the Video Recorder comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
+> What you made with one of our tools comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 
 *Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -9243,9 +9299,9 @@ Source: keys/index.html
 
 # Send what a tool made
 
-Waiting for the film…
+Waiting for what you made…
 
-This page needs JavaScript, because the film comes from another page of your browser. Switch it on, and send the film from the tool again.
+This page needs JavaScript, because what you made comes from another page of your browser. Switch it on, and send it from the tool again.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -9728,27 +9784,29 @@ The drawing or the words on the card are your message, encrypted. Your friend dr
 
 This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
 
-The language of the card
-
 What is it for?
-
-Where is the message?
-
-The words that carry your message
-
-The line at the top of the card
-
-Everybody who sees the picture can read these words.
 
 Your message, inside the picture
 
 Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
 
+Share the cardSave the pictureCopy the picture
+
+Change how it looks
+
+The line at the top of the card
+
+Everybody who sees the picture can read these words.
+
 The drawing
 
 The colours
 
-Share the cardCopy the pictureSave the picture
+Where is the message?
+
+The words that carry your message
+
+The language of the card
 
 A line to send with it
 
@@ -10437,7 +10495,7 @@ Your picture and this message. The page writes both for you.
 ### In the chat
 
 Please send me the password, so that only I can open it.
-Save this picture: it is my public key. Then choose it on this page:
+Save this picture of my public key. On this page, choose it under “The picture with their public key”.
 [https://send.sgit.ai/use-cases/for-one-person/](/use-cases/for-one-person/)
 
 I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
@@ -12692,7 +12750,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date and time (UTC) | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.78** | 2026-12-31 | **Each key of a persona is made whole by itself.** A browser that held only a part of a key of your persona completes it by itself, before it goes to your Google Drive (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). | [v0.2.78](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.78), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.77...v0.2.78) |
+| **v0.2.78** | 2026-12-31 | **The home page asks what you want to make.** The home page begins with What do you want to make? A card is made on the page itself, a recording is one press away, and so is a file that you have already (issue [1102](https://sovereignwebsite.github.io/Issues__Send/issues/send-1102/)). Your own key stands below, ready to give to somebody (issue [1063](https://sovereignwebsite.github.io/Issues__Send/issues/send-1063/)). On a phone the card comes first, and the choices are folded (issue [1128](https://sovereignwebsite.github.io/Issues__Send/issues/send-1128/)). A picture, a text or a sound that you made on our site for OpenRouter comes to Send in one press (issue [1123](https://sovereignwebsite.github.io/Issues__Send/issues/send-1123/)). On a small phone, the line about your key no longer lies over the button that sends. A browser that held only a part of a key of your persona completes it by itself, before it goes to your Google Drive (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). What we count of files is kept for each day, and not for each hour (issue [1108](https://sovereignwebsite.github.io/Issues__Send/issues/send-1108/)). | [v0.2.78](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.78), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.77...v0.2.78) |
 | **v0.2.77** | 2026-12-31, 16:21 | **Your persona in Google Drive always has its whole key.** Bring it in step now says In step only when the key of your persona is in the file in Google Drive too, and a device that holds less of the key never takes any of it out of Drive (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). A file that is chosen is counted, also when it is not sent: one number for each hour, and nothing about the file or about you (issue [1108](https://sovereignwebsite.github.io/Issues__Send/issues/send-1108/)). | [v0.2.77](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.77), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.76...v0.2.77) |
 | **v0.2.76** | 2026-12-31, 15:35 | **See what lies in your Google Drive, the file of a persona holds its whole key, and a message is sent once.** A new page, Drive, shows what Send keeps in your own Google Drive, and stops or deletes it there (issue [74](https://sovereignwebsite.github.io/Issues__Send/issues/send-74/)). The file of a persona that was saved right after Start lacked a part of its key: did you save yours before this version? Save it once more (issue [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/)). A new persona made with Continue with Google has its whole key too, and a persona with no key cannot be written over the one in your Google Drive (issue [1071](https://sovereignwebsite.github.io/Issues__Send/issues/send-1071/)). A persona put into Google Drive right after Start keeps one number to compare on every device, and when Drive has another key, the page says which press loses none (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). With Messages open in two tabs, Send again sends a message once, and one that arrived stays sent (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). Two tabs with Contacts open keep each other's changes, and We compared it counts only for the card that you saw (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). Ask Send can say which questions a page answers, and what changed since a version, by cg-2.send.conductor (issue [1051](https://sovereignwebsite.github.io/Issues__Send/issues/send-1051/)). Keys says when a file of yours holds a key and when it does not yet, and your own key is called yours, by cl-3.send.conductor (issue [210](https://sovereignwebsite.github.io/Issues__Send/issues/send-210/)). A link to Ask for a password shows what goes out and what comes back, by cg-1.send.design (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)). The user area says the same last check as [What you sent](/sent/) (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). In Portuguese the bar is not cut on a small phone (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). | [v0.2.76](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.76), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.75...v0.2.76) |
 | **v0.2.75** | 2026-12-31, 14:14 | **Issues and reviews in Admin, Messages in each persona, three tools for a photo, and what is inside a picture.** A new tool shows what is inside a picture: files, notes and hidden data (issue [977](https://sovereignwebsite.github.io/Issues__Send/issues/send-977/)). Three more make a photo smaller, cover a part of it, and crop and turn it (issue [821](https://sovereignwebsite.github.io/Issues__Send/issues/send-821/)). Messages belongs to each persona: one without it says where your messages are, and one press goes there; with two tabs open, a message that arrived is no longer shown as not sent (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). In Admin, Issues has every issue with its comments (issue [515](https://sovereignwebsite.github.io/Issues__Send/issues/send-515/)), Activity what the agents did (issue [1052](https://sovereignwebsite.github.io/Issues__Send/issues/send-1052/)), and Review leads through a workflow on the real pages, with Messages beside it (issue [1045](https://sovereignwebsite.github.io/Issues__Send/issues/send-1045/)). While Messages stands open beside a page, the page takes its narrow look (issue [848](https://sovereignwebsite.github.io/Issues__Send/issues/send-848/)). Contacts begins with the people that you saved, [What you sent](/sent/) says what it leaves out and when a file last worked, a vault with two ways to open it is one row, and changing the language asks before a draft is lost, by cg-2.send.conductor (issue [1046](https://sovereignwebsite.github.io/Issues__Send/issues/send-1046/)). The question where to open an answer has a link, by cg-1.send.design (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)), and the field for their key stands right under the file, by cl-3.send.conductor (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). Every page is lighter, by cl-2.send.conductor (issue [845](https://sovereignwebsite.github.io/Issues__Send/issues/send-845/)). A page says how Ask Send works, and the privacy page that its chats are kept in the browser (issue [951](https://sovereignwebsite.github.io/Issues__Send/issues/send-951/)). The language of a persona changes only when you press it (issue [74](https://sovereignwebsite.github.io/Issues__Send/issues/send-74/)). What you used shows no large 0 for a file inside a picture (issue [490](https://sovereignwebsite.github.io/Issues__Send/issues/send-490/)), and Do not count this is gone (issue [82](https://sovereignwebsite.github.io/Issues__Send/issues/send-82/)). If a part of our own code does not load, the page sends one note, without saying which part; the privacy page explains it (issue [528](https://sovereignwebsite.github.io/Issues__Send/issues/send-528/)). | [v0.2.75](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.75), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.74...v0.2.75) |

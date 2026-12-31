@@ -12,27 +12,29 @@ The drawing or the words on the card are your message, encrypted. Your friend dr
 
 This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
 
-The language of the card
-
 What is it for?
-
-Where is the message?
-
-The words that carry your message
-
-The line at the top of the card
-
-Everybody who sees the picture can read these words.
 
 Your message, inside the picture
 
 Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
 
+Share the cardSave the pictureCopy the picture
+
+Change how it looks
+
+The line at the top of the card
+
+Everybody who sees the picture can read these words.
+
 The drawing
 
 The colours
 
-Share the cardCopy the pictureSave the picture
+Where is the message?
+
+The words that carry your message
+
+The language of the card
 
 A line to send with it
 

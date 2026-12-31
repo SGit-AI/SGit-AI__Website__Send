@@ -43,10 +43,10 @@ git rev-parse \
 It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-31edd4080751c5ccc202cbc9c05660d4816b9853
+edf924d6f859f9d4618dbab57ea02751dc5c9704
 1adce7bff137a9322d0b1da63c420b9221620a87
 f265c4016933457bd8bb570a0339884121a6a4ec
-93087a0118267dab10f6ea0f0f3091369b83a571
+a15e6179eea550899381f325a464e1cf86447a76
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
