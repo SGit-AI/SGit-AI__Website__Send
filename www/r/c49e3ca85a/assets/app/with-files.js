@@ -5,7 +5,7 @@ const ONE_PICTURE = 20 * 1024 * 1024
 import { MOST_WORDS, withWords, reserved } from './words.mjs'
 
 export function start(place, changed) {
-    if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/r/f8e2c65c4e/assets/with-files.css', id: 'with-files-css' }))
+    if (!document.getElementById('with-files-css')) document.head.append(h('link', { rel: 'stylesheet', href: '/r/c49e3ca85a/assets/with-files.css', id: 'with-files-css' }))
     let files = [], urls = []
     const list = h('ul', { class: 'added-files', id: 'added-files' }), says = h('p', { class: 'muted', id: 'with-files-says', hidden: '' }, 'Your words and these files go in one picture, and open only for them.'),
         unsigned = h('p', { class: 'muted', id: 'with-files-unsigned', hidden: '' }, 'With a file, they cannot see that it is from you. Tell them in the chat.'),

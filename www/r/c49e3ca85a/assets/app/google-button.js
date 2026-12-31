@@ -3,7 +3,7 @@ import { h } from './ui.js'
 
 export const WORDS = ['Sign in with Google', 'Sign up with Google', 'Continue with Google']
 let styles = null
-const styled = () => { styles ??= document.head.appendChild(h('link', { rel: 'stylesheet', href: '/r/f8e2c65c4e/assets/google-button.css' })) }
+const styled = () => { styles ??= document.head.appendChild(h('link', { rel: 'stylesheet', href: '/r/c49e3ca85a/assets/google-button.css' })) }
 export function googleButton(words, onclick, { href, ...more } = {}) {
     if (!WORDS.includes(words)) throw new TypeError(`Google allows only: ${WORDS.join(', ')}`)
     styled(); const face = [h('img', { src: '/assets/google/g.png', alt: '', width: '22', height: '22' }), h('span', {}, words)]

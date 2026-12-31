@@ -28,6 +28,7 @@ const WHERE = ['Your message is hidden in the drawing. Your friend reads it when
 const NOTES = ['', 'At most 12 letters: a name, a year, a greeting. Everybody who sees the picture can read it.', 'Up to three short lines, of at most 12 letters each. Everybody who sees the picture can read them.']
 const NOT = { ELONG: 'At most 12 letters in a line, please.', EFINE: 'This word has too many small details for a card. Take fewer letters, or another drawing.', ESMALL: 'These letters are too small to hold a message. Take fewer of them.', ELOAD: 'The part of this page that draws words did not load. Load the page again.' }
 const SAYS = { ready: 'Your card is ready.', making: 'Making the card', example: 'Write a message, and the card is made.', long: 'This message is too long for a card. Make it shorter.', error: 'The card could not be made. Load the page again.' }
+const step = name => document.dispatchEvent(new CustomEvent('send-job', { detail: ['make-a-card', name] }))
 const chosen = name => Number(document.querySelector(`input[name=${name}]:checked`).value)
 let told = '', file = null, made = null, maker = null, given = { title: '', text: '', line: '', word: '' }, words = { EVENTS, TITLE: CARD.title, line }, sealed = null
 
@@ -151,7 +152,7 @@ $('events').addEventListener('change', () => { occasion(); make(true) })
 $('drawings').addEventListener('change', () => { moods(); make(true) })
 $('moods').addEventListener('change', () => make(true))
 $('modes').addEventListener('change', mode)
-for (const id of ['title', 'text', 'word']) $(id).addEventListener('input', () => make(false))
+for (const id of ['title', 'text', 'word']) $(id).addEventListener('input', () => { step('write'); make(false) })
 if ($('invitation-example')) $('title').addEventListener('input', () => {
     given.title = null
     if ($('line').value === given.line) {
@@ -159,17 +160,17 @@ if ($('invitation-example')) $('title').addEventListener('input', () => {
         $('line').value = given.line
     }
 })
-$('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.') })
+$('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.'); step('hand-over') })
 $('copy').hidden = !canCopy
 $('copy').addEventListener('click', async () => {
     const button = $('copy'), label = 'Copy the picture', word = (text, then) => { button.textContent = text; if (then) setTimeout(() => { button.textContent = label }, 2500) }; let timer
     word('Copying'); say($('says'), 'Copying the picture')
     try {
         await Promise.race([navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]), new Promise((_, no) => { timer = setTimeout(no, PATIENCE) })])
-        word('Copied', true); say($('says'), 'Copied. Paste it in the chat.')
+        word('Copied', true); step('hand-over'); say($('says'), 'Copied. Paste it in the chat.')
     } catch { word('Not copied', true); say($('says'), $('share').hidden ? 'Your browser did not copy it. Save it, and send it from there.' : 'Your browser did not copy it. Press "Share the card": you can send or copy it there.') } finally { clearTimeout(timer) }
 })
-const share = async () => { try { await navigator.share({ files: [file], text: $('line').value }) } catch (e) { if (e.name !== 'AbortError') say($('says'), 'It was not shared. Save it, and send it from there.') } }
+const share = async () => { try { await navigator.share({ files: [file], text: $('line').value }); step('hand-over') } catch (e) { if (e.name !== 'AbortError') say($('says'), 'It was not shared. Save it, and send it from there.') } }
 $('share').addEventListener('click', share)
 $('card').addEventListener('click', () => { if (file && !$('share').hidden) share() })
 $('try').addEventListener('click', () => {

@@ -22,7 +22,7 @@ function swipe(at, go) {
 
     let maker = null
     const look = href => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: no })))
-    const load = () => maker ??= Promise.all([look('/r/f8e2c65c4e/assets/tools/tools.css'), look('/r/f8e2c65c4e/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { place.querySelector('[data-tool]').hidden = false })
+    const load = () => maker ??= Promise.all([look('/r/c49e3ca85a/assets/tools/tools.css'), look('/r/c49e3ca85a/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { place.querySelector('[data-tool]').hidden = false })
     function turn(on) { place.hidden = !on; tiles.hidden = on; $('make').classList.toggle('m-on', on) }
     card.addEventListener('click', async e => {
         if (!plain(e)) return; e.preventDefault(); if (history.state?.make !== 'card') history.pushState({ make: 'card' }, ''); turn(true); $('m-card-h').focus({ preventScroll: true }); $('make').scrollIntoView({ block: 'start' }); if (!maker) $('m-says').textContent = 'One moment.'
