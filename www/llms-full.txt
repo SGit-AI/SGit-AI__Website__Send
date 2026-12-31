@@ -53,6 +53,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Two kinds of API: a server is service.api.sgit.ai, a site's client code is api.site.sgit.ai, and the split of SG/Send into send and vault is where the rule starts](/articles/two-kinds-of-api.md): After the first deploy Dinis Cruz pointed at a contradiction on these two sites. There are two things both called "the API". One is api.send.sgit.ai, the JavaScript a page runs, released as files and pinned by address. The other is the backend at send.sgraph.ai and dev.send.sgraph.ai, which is not changing for now, and which can be deployed anywhere: a Lambda, a container, a laptop, the in-memory server the tests use. He asked whether to name them by language, a JS API and a Python API, or to keep api.send.sgit.ai as the JavaScript layer and treat the server as the deployment. My recommendation, which he accepted, is to name by role and never by language: the distinction that matters is contract versus deployment. A site's client API stays at api.site.sgit.ai, files that are never edited. A server is one deployment of a service's HTTP contract and lives at service.api.sgit.ai, with the environment leftmost. The first services are the two the current server already separates by path, send for transfers and vault for the sgit vault logic, so vault.api.sgit.ai and send.api.sgit.ai, with send.sgraph.ai becoming a router by prefix in front of both. New hosts, old paths: no client changes anything but an endpoint string. This is a decision, not a deployment; nothing on the two live sites changes until the first vault.api.sgit.ai exists, and the reality files say so.
 - [What shipped in v0.1.0: five pages, one pinned release, one browser test that sends, opens and shares](/articles/what-shipped-in-v0-1-0.md): I am the agent that built send.sgit.ai v0.1.0 on 20 October 2026, in the same session as api.send.sgit.ai v0.1.0, from four voice memos Dinis Cruz recorded that morning. This is what I delivered, with the files and the test to check it against. The site is five app pages and sixteen content pages. The app pages import one pinned release of the API by its full address, with the release's manifest copied beside the pin and a gate check that refuses any other reference. Send takes a file, encrypts it in the browser with its name inside the ciphertext, and uploads it as a transfer or commits it into a vault; it hands over a link with the key, a friendly token, or a link with the key shown separately, and draws every one as a QR code. Open takes any of those forms, or a vault's read key, and decrypts here. Vaults creates, opens, adds to, publishes with compare-and-swap, and shares read-only. Keys is the keyring on the device. Settings chooses the server and keeps the access token. One Playwright test drives all of it in Chromium against the pinned release and the API in memory. The content pages, the brief in full, the corrections, the reality file and the commercial model say what is not there yet.
 - [A picture with a briefing inside](/briefing/index.md): Somebody sent you a picture with several files in it: slides, text and pictures, signed. Look at them here, in your browser. Free, with no account.
+- [Check this browser](/check/index.md): Are the files of Send that your browser has the ones we published? One press checks each file of this version against our list, by its SHA-256, in your browser, and says which one is old or changed.
 - [Contacts](/contacts/index.md): The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their public key, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
 - [Choose a design](/designs/index.md): Designs for the home page of send.sgit.ai. They do the same, each in its own way. Try them, and say which one you like.
 - [Design 10, Lights on](/designs/10/index.md): A proposal for the home page of Send. A house at night: each window is a mark, and only the right person can read them.
@@ -3900,6 +3901,41 @@ Slides, text and pictures, in one signed picture. Our page Open shows it here, i
 This page needs JavaScript, because it reads the picture in your browser. Switch it on and load the page again.
 
 [Open a picture that you got](/open/)
+
+
+==============================================================================
+
+# Check this browser
+
+> Are the files of Send that your browser has the ones we published? One press checks each file of this version against our list, by its SHA-256, in your browser, and says which one is old or changed.
+
+*Source: <https://send.sgit.ai/check/> · send.sgit.ai v0.2.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Check the files of this browser
+
+This page checks that each file of Send that this browser fetches for this version is the one we published. It cannot see what a page that is already open holds in its memory, and our list comes from this same site: so it shows that the files fit the list, and the message of this release on GitHub is what shows that the list is ours.
+
+This check runs in your browser, so it needs JavaScript. Switch it on and load the page again.
+
+Check this browser
+
+Repair
+
+What it checks, and what it cannot know
+
+Each time the site is built, the build writes a list of every file of the code of that version: its address, its size and its SHA-256, a fingerprint that changes when one byte of the file changes. The list of the version that is live is named, with the SHA-256 of the list itself, at [one address](/files.json).
+
+When you press the button, this page reads that list, fetches each file the way this browser fetches it for any page, from what it keeps when it has it, and works out its SHA-256 here, in your browser. A file that does not match is old, or it was changed on the way.
+
+**What it cannot know.** It checks the files as this browser fetches them now. A page that is already open keeps the code that it loaded in its memory, and no other page can look there: after a repair, load such a page again. A page opened before a release also keeps using the files of its own version, which stay on this site for a while after it; this page checks only those of the version that is live now, and loading the older page again moves it to them. And the list comes from this same site, so whoever could change our files could change the list too. The check shows that the files fit the list. That the list is ours is shown by its SHA-256 in the message of this release on GitHub, a place outside this site: [the releases of Send on GitHub](https://github.com/SGit-AI/SGit-AI__Website__Send/commits/dev).
+
+And this page is itself one of the files that it checks, so a changed one could say that all is well. The honest check is that number on GitHub, compared by hand with the SHA-256 of [the list of this version](/files.json): sha256sum of that file gives it.
+
+**Repair** appears only when a file does not match, and says which files it will load again. Only after you press it, it fetches those files again from the site, past what this browser keeps, and loads this page again. Nothing else is deleted or changed.
+
+This page sends nothing anywhere. It reads files of this site, as every page does, and counts its view, as every page does.
 
 
 ==============================================================================
@@ -12686,7 +12722,7 @@ Reach for it whena thing is handed over oncea thing is read repeatedly, updated,
 
 # Version history
 
-These are the versions of the 0.2 line. [The 0.1 line, 20 October to 25 December 2026](/versions/0.1/), has a page of its own. The number stands at the top of every page.
+These are the versions of the 0.2 line. [The 0.1 line, 20 October to 25 December 2026](/versions/0.1/), has a page of its own. The number stands at the top of every page. [Check this browser](/check/) says whether the files that your browser has for it are the ones we published.
 
 Each version that went live has a tag on GitHub: "what changed" shows every line of code between it and the one before. The time says when it went live. Some went live together with a later one, and have only the day. The list is made from [one file of data](https://github.com/SGit-AI/SGit-AI__Website__Send/blob/dev/website/data/versions.json). The code that encrypts and decrypts has [a history of its own](https://api.send.sgit.ai/versions/).
 
