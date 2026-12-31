@@ -402,9 +402,10 @@ let way = null                                             // the press that goe
 function hand(to) { if (busy) return; way = to; el.form.requestSubmit() }
 let toMessages = null
 const messagesOn = () => { try { return !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { return false } }
+async function pictureNow() { if (what() === 'secret' && !signer && who.now().person?.along) { signedFor = ''; signFor(true); await finding } return (live?.now() ?? await wake().then(l => l.ready())).file }
 function messagesWay() {
     if (!toMessages && !(what() === 'secret' && who.now().person?.to && messagesOn())) return Promise.resolve()
-    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy }))).then(m => m.way())
+    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy, made: pictureNow }))).then(m => m.way())
 }
 $('#live-share').addEventListener('click', () => hand('share')); $('#live-save').addEventListener('click', () => hand('save'))
 
