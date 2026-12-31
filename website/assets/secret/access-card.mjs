@@ -1,6 +1,7 @@
 /* access-card.mjs: an access key as a picture (issue 343): the words on it, the drawing, and what is locked in it.
  *
- * In the picture stand the letters "access." and then a sealed secret, as send-secret.js makes it, always with a passphrase or for one person. So a page knows what it has
+ * In the picture stand the letters "access." and then a sealed secret, as send-secret.js makes it, for one person (or, made before #522 step 5, with a passphrase). Or it is the data half of
+ * a pair (pair.mjs, inner "access."), whose key is a second picture. So a page knows what it has
  * before it opens anything. Inside, with the template name "access-key", are three lines: the version of this format, the server, and the key. The name of the person, the line
  * of the maker and the end date are only words on the picture. The access key itself is in nothing that a person can read: not on the card, not in the words for a screen reader. */
 import { drawCard } from './drawn/engine.mjs'
@@ -26,7 +27,7 @@ export const toCard = sealed => withMark(ACCESS, sealed)
 
 /** All that the card says, in the order in which it is read. */
 export const cardWords = ({ name, line, opens, until }) => ({
-    title: 'An access key for sending files', who: `For ${name}. ${opens === 'person' ? 'Only their own key opens it.' : 'It asks for the words.'}`, how: 'Save this picture. Then choose it at send.sgit.ai/send/',
+    title: 'An access key for sending files', who: `For ${name}. ${opens === 'person' ? 'Only their own key opens it.' : opens === 'pair' ? 'It opens only together with its key picture.' : 'It asks for the words.'}`, how: 'Save this picture. Then choose it at send.sgit.ai/send/',
     note: line || 'Not sure who sent you this? Call them first.', until: `${until.replace(/\.$/, '')}. Beta.`,
 })
 /** The same for somebody who cannot see it. */
