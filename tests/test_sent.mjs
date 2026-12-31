@@ -659,3 +659,12 @@ for (const path of ['/sent/', '/pt/sent/']) test(path + ' retry only the files t
         clean(v)
     } finally { await v.context.close() }
 })
+
+test('the user area reads the last check that What you sent keeps, so both say the same; a time that cannot be right is left out (cl-1.send.qa, #1046)', async () => {
+    const L = await import(M.ROOT + '/website/assets/app/sent-list.mjs'), now = new Date(2027, 0, 2, 11, 45).getTime(), at = new Date(2027, 0, 2, 9, 30).getTime()
+    const entries = [{ id: 'a', kind: 'send-transfer', label: 'fern.txt', created: '2026-12-01T10:00:00.000Z', transferId: 'fern' }, { id: 'b', kind: 'send-transfer', label: 'moss.txt', created: '2026-12-01T10:00:00.000Z', transferId: 'moss' }, { id: 'c', kind: 'send-transfer', label: 'reed.txt', created: '2027-01-02T10:00:00.000Z', transferId: 'reed' }]
+    const store = { getItem: k => k === L.CHECKS ? JSON.stringify([['a', at], ['b', now + 60e3], ['c', at]]) : null }, told = L.checked(store, entries, now)
+    assert.deepEqual([...told.keys()], ['a'], 'not one in the future, nor one before its file was made')
+    const words = Object.fromEntries(L.rows(entries, { told, now }).map(r => [r.name, r.word])); assert.match(words['fern.txt'], /^Worked today at \d\d:\d\d$/); assert.equal(words['moss.txt'], 'Not checked')
+    assert.deepEqual([...L.checked({ getItem: () => 'not json' }, entries, now)], [], 'a damaged store gives nothing')
+})
