@@ -34,7 +34,7 @@ function draw() {
     for (const id of chosen) if (!all.some(r => r.id === id && r.alive && stoppable(r.e))) chosen.delete(id)
     el.askRow.classList.toggle('hidden', !all.some(r => reachable(r.e) && !r.e.revoked))
     finder(all)
-    if (!all.length) return el.box.replaceChildren(h('p', { id: 'none' }, 'This browser sent no files yet, or somebody removed the list. '), h('p', {}, h('a', { class: 'btn', href: '/send/' }, 'Send a file')))
+    if (!all.length) return el.box.replaceChildren(h('p', { id: 'none' }, 'This list is empty.'), h('p', {}, h('a', { class: 'btn', href: '/send/' }, 'Send a file')))
     const found = matching(all, { text, show }), n = found.length
     const title = text || show !== 'all' ? (n === 0 ? 'No file matches' : n === 1 ? 'One file matches' : `${n} files match, the newest first`) : all.length === 1 ? 'One file' : `${all.length} files, the newest first`
     el.box.replaceChildren(h('h2', { id: 'how-many', 'aria-live': 'polite' }, title), stopBar(), h('ul', { class: 'list sent-list' }, found.slice(0, shown).map(one)),
