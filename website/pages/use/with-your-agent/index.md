@@ -28,7 +28,7 @@ A report, a table, a folder as a zip. Up to 20 MB. No server of ours gets it: th
 
 Give your agent the picture of your public key, as above, and say:
 
-> The picture is my public key. Read https://send.sgit.ai/agents/send/ and follow it. Put the report in a picture that only this key can open, and give me the picture. Do not write in our chat what is in the report, and delete your open copy of it.
+> The picture is my public key. Read https://send.sgit.ai/agents/send/ and follow it. Put the report in a picture that only this key can open, and give me the picture. Do not write in our chat what is in the report. Keep your copy until I say that I could open the picture, and delete it then.
 
 Drop the picture that you get on [Open](/open/). You see the file on the page, and can save it.
 

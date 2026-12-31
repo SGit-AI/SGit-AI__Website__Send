@@ -6,7 +6,7 @@ head: <script src="/assets/copy-quote.js" defer></script>
 
 # Say it, and your agent does it
 
-Your AI agent can send, open and write with Send, when it can run programs. You need no account. Copy a sentence, and give it to your agent.
+Your AI agent can make and open pictures of Send, and write letters with it, when it can run programs. You need no account. Copy a sentence, and give it to your agent.
 
 ## What works today {#today}
 
@@ -42,7 +42,8 @@ Unpack it where your agent looks for its skills. Or give it the file, and say:
 
 - **It asks you before it gets our program.** To read a picture, it needs no download
 - **It sends nothing.** Your agent makes a picture, and you send it
-- **We tried the version before this one** with five agents, all from one company, and changed what they stumbled on. It needs an agent that can run programs
+- **Eight agents have tried it,** all from one company: six an earlier version, and two this one. We changed what the first six stumbled on. It needs an agent that can run programs
+- **It names one release of our program, v0.2.73, on purpose.** That is the one that it was read and tried with, also when the site is newer
 
 [Read all of it](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/<!-- this version -->/skills/use-send) before you give it to your agent. That is a good habit with every skill.
 
