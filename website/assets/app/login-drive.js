@@ -24,7 +24,7 @@ async function driveTools() { const asked = base.isSignedIn() ? null : askGoogle
 const whose = t => t.google.whoAmI().then(({ email }) => /^[^@\s]+@[^@\s]+$/.test(email) ? `${[...email][0]}…${email.slice(email.lastIndexOf('@'))}` : '', () => '')
 /** The first time: its file, put in Drive. */
 async function keepIt(t, account) {
-    await (await import('./persona-save.mjs')).wholeKeys(t.send, account.keys)          // with the key that signs and the card, as a saved file has them: else each browser that takes it makes its own, with another number to compare (cl-1.send.qa)
+    await (await import('./persona-save.mjs')).wholeKeys(t.send, account.keys)          // with the key that signs and the card, as a saved file has them: else each browser that takes it makes its own, with another number to compare (cl-1.send.qa). Only here, where nothing is in Drive yet: later the whole one may lie there already, and is to be taken from it (cl-1.send.persona, completeKeys)
     const mine = await mineNow(t, account), name = `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${mine.made.slice(0, 10)}.txt`
     setDrive(account.id, { ...await t.D.keepInDrive({ send: t.send, google: t.google, mine, name }), who: await whose(t) })
     await import('./badge-keep.js').then(m => m.earn('key-holder')).catch(() => {})          // kept in Drive, the key would outlive this browser: Key holder (the conductor)
@@ -45,17 +45,18 @@ async function drivePart(account) {
     } catch (e) { tell(e.message) } }
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); await step(await driveTools(), account); await draw({ said: 'In step with your Google Drive.' })
-    } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose(await compared())) } }
-    /** What this browser has beside Drive: 'none' (no key here), 'all' (every key of Drive, and more), else 'other'. It says which press loses nothing (#848). */
+    } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose(...await compared())) } }
+    /** [has this one a key that would go into the file?, has it every key of the one in Drive?]: with all of them and one more, as "Continue with Google" left some until v0.2.75, no key is lost by writing it there (#848). The card says it too: a key whose signing half is only in Drive, or is another one there, would lose it. */
     const compared = async () => {
-        const here = new Set((await keysIn(account.keys)).filter(k => !k.until && !k.before).map(k => k.fingerprint)); if (!here.size) return 'none'
-        try { const t = await driveTools(), got = await t.F.read({ send: t.send, text: (await t.google.readIdentity(account.drive.fileId)).text }); return got.keys.length && got.keys.every(k => here.has(k.fingerprint)) ? 'all' : 'other' } catch { return 'other' }
+        const here = new Map((await keysIn(account.keys)).filter(k => !k.until && !k.before).map(k => [k.fingerprint, k])); if (!here.size) return [false, false]
+        try { const t = await driveTools(), got = await t.F.read({ send: t.send, text: (await t.google.readIdentity(account.drive.fileId)).text }); return [true, got.keys.length > 0 && got.keys.every(k => here.has(k.fingerprint) && (!k.card && !k.signingKey || k.card === here.get(k.fingerprint).card))] } catch { return [true, false] }
     }
     /** The keys in Drive are not this browser's: never merged, so the person chooses, and both ways say what they cost (conductor, after security). */
-    const choose = has => h('div', { id: 'keys-choice' }, h('p', {}, has === 'none' ? 'The persona in your Google Drive has a key, and this one has none yet. Take the one in your Google Drive.' : has === 'all' ? 'This browser has every key that is in your Google Drive, and one more. Put this browser\'s persona there: no key is lost.' : 'The persona in your Google Drive has other keys than this one. Choose which to keep:'),
-        h('p', { class: 'row-actions' }, has !== 'none' && button("Put this browser's persona in my Google Drive", mineWins, has === 'all' ? '' : 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another persona', theirsToo, 'secondary', { id: 'keys-theirs' })))
-    const mineWins = async () => { try {
-        if (!sure("Write this browser's persona over the one in your Google Drive? A device that uses the one in Drive keeps its own copy, but is no longer in step, and what was sent to its key does not open here. The one in your Drive stays in its version history for a while.")) return          // Drive keeps earlier revisions of a file (security round 255)
+    // mine: has this one a key that would go into the file? With none, a press would take the key out of Drive (cl-1.send.qa), so that press is not there; overwrite() refuses it too
+    const choose = (mine, all) => h('div', { id: 'keys-choice' }, h('p', {}, all ? 'This browser has every key that is in your Google Drive, and one more. Put this browser\'s persona there: no key is lost.' : mine ? 'The persona in your Google Drive has other keys than this one. Choose which to keep:' : 'The persona in your Google Drive has a key, and this one has none yet.'),
+        h('p', { class: 'row-actions' }, mine && button("Put this browser's persona in my Google Drive", () => mineWins(all), all ? '' : 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another persona', theirsToo, 'secondary', { id: 'keys-theirs' })))
+    const mineWins = async all => { try {
+        if (!sure(all ? 'Write this browser\'s persona over the one in your Google Drive? It has every key of that one. Another device that uses the one in Drive is then no longer in step, and asks.' : "Write this browser's persona over the one in your Google Drive? A device that uses the one in Drive keeps its own copy, but is no longer in step, and what was sent to its key does not open here. The one in your Drive stays in its version history for a while.")) return          // Drive keeps earlier revisions of a file (security round 255)
         const t = await driveTools(), r = await t.D.overwrite({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
         setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: "Your Google Drive has this browser's persona now." })
     } catch (e) { tell(e.message) } }
