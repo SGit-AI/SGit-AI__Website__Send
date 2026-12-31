@@ -92,9 +92,10 @@ async function offer(setup) {
 }
 
 const KEPT = 'send.sgit.ai.feedback-kept.2', OLD = 'send.sgit.ai.feedback-kept', MOST_SENT = 100, MOST = 5, GONE = 100
+const FURTHER = { sending: 1, failed: 2, server: 3 }, further = (x, y) => (FURTHER[y.state] ?? 0) > (FURTHER[x.state] ?? 0) ? y : x          // the same message twice: the one that got further, with its steps (cl-1.send.qa 0007)
 const join = (a, b) => {
-    const gone = new Set([...a.gone ?? [], ...b.gone ?? []]), ids = new Set(a.sent.map(m => m.id))
-    return { ...b, ...a, gone: [...gone].slice(-GONE), sent: [...a.sent, ...(b.sent ?? []).filter(m => !ids.has(m.id))].filter(m => !gone.has(m.id)).sort((x, y) => (y.at ?? 0) - (x.at ?? 0)),
+    const gone = new Set([...a.gone ?? [], ...b.gone ?? []]), theirs = new Map((b.sent ?? []).map(m => [m.id, m])), ids = new Set(a.sent.map(m => m.id))
+    return { ...b, ...a, draft: a.draft || b.draft || '', gone: [...gone].slice(-GONE), sent: [...a.sent.map(m => theirs.has(m.id) ? further(m, theirs.get(m.id)) : m), ...(b.sent ?? []).filter(m => !ids.has(m.id))].filter(m => !gone.has(m.id)).sort((x, y) => (y.at ?? 0) - (x.at ?? 0)),
         answers: [...(b.answers ?? []).filter(x => !(a.answers ?? []).some(y => y.n === x.n)), ...a.answers ?? []], picked: { ...b.picked, ...a.picked }, said: { ...b.said, ...a.said } }
 }
 let memoryChanged = () => {}
@@ -106,15 +107,16 @@ async function memory(account) {
     const before = text => { for (const at of ASIDE) { if (get(at) === text) return true; if (!get(at)) try { account.storage.setItem(at, text); return get(at) === text } catch { return false } } return false }
     if (raw) try { has = { ...has, ...await opened(raw) } } catch { lost = true; before(raw) }
     if (old) try { has = join(has, { sent: [], ...await opened(old) }); moved = true } catch { if (!raw) lost = true; if (before(old)) moved = true; else keepOld = true }          // no key opens it: it stays aside, closed, and comes back with its key; only then is the old name free. With no room aside, it stays where it is
-    for (const at of ASIDE) if (get(at)) try { has = join(has, { sent: [], ...await opened(get(at)) }); lost = false; moved = true; account.storage.removeItem(at) } catch { /* still closed */ }
+    const freed = []          // what stood aside and is joined now: taken away only after the list that holds it is saved (cl-1.send.conductor)
+    for (const at of ASIDE) if (get(at)) try { has = join(has, { sent: [], ...await opened(get(at)) }); lost = false; moved = true; freed.push(at) } catch { /* still closed */ }
     if (!key || key.until) key = (await myKeys.list()).find(k => !k.until) ?? await firstKey(send); const { publicKey } = await send.keys.readPublicKey(key.publicText)
-    const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(has); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))); if (get(OLD) && !keepOld) account.storage.removeItem(OLD) } catch (e) { console.warn('not kept', e.code ?? e.name) } }) }
+    const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(has); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))); if (get(OLD) && !keepOld) account.storage.removeItem(OLD); for (const at of freed.splice(0)) account.storage.removeItem(at) } catch (e) { console.warn('not kept', e.code ?? e.name) } }) }
     addEventListener('storage', async e => {
         const mine = name => e.key === name || e.key?.endsWith(`${account.id}/${name}`)
         if (!e.newValue || !(mine(KEPT) || mine(OLD))) return
         try {
             const new_ = await opened(e.newValue)
-            if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ }), { draft }); keepOld = false; memoryChanged(); save({}); return }
+            if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ })); if (draft) has.draft = draft; keepOld = false; memoryChanged(); save({}); return }          // the words here stay; with none here, the old tab's
             const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]; has.gone = [...gone].slice(-GONE)
             if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers })          // and the answers that it got
             has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
