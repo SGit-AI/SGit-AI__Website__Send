@@ -6,7 +6,7 @@
  *   result, and write it only if Drive's copy is still the one that was read; else read and merge again, three times at most. A refused file is
  *   never written over: the error says why, and this browser keeps its own copy. */
 import { read, asText, parsed } from './identity-file.mjs'
-import { merge } from './drive-merge.mjs'
+import { merge, fuller } from './drive-merge.mjs'
 
 /** Is something new in it? A file that says the same is not written again, so that no device makes a new version for nothing. */
 const inOrder = x => Array.isArray(x) ? x.map(inOrder) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, inOrder(x[k])])) : x, text = x => JSON.stringify(inOrder(x))
@@ -33,6 +33,7 @@ export async function keepInDrive({ send, google, mine, name }) {
  *  revision that was read. The other choice, Drive's as another identity of this browser, is the way in of piece F (identity-store.mjs keepNew). */
 export async function overwrite({ send, google, mine, fileId }) {
     if (!mine.keys?.length) throw Object.assign(new Error('This persona has no key yet, so it is not written over the one in your Google Drive. Nothing was changed.'), { code: 'ENOKEYS' })          // the one there may hold the only copy of its key
-    const { revision } = await google.readIdentity(fileId), out = await asText(mine); await read({ send, text: out })
+    const { text, revision } = await google.readIdentity(fileId), theirs = await read({ send, text }).then(() => parsed(text), () => null)          // one that cannot be read gives nothing, and is written over as before
+    const out = await asText(theirs ? { ...mine, keys: fuller(mine, theirs) } : mine); await read({ send, text: out })
     return { file: mine, revision: await google.writeIdentity(fileId, out, revision) }
 }
