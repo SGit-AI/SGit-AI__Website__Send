@@ -40,7 +40,8 @@ function draw() {
     box.replaceChildren(h('h2', {}, 'What you used'), h('p', {}, on ? `Each page that you open costs ${pence(PRICE.page)}, also when you open it again, and each press ${pence(PRICE.press)}. Nothing stops below zero, and nobody has to pay.` : 'Switched off: pages and presses are not written down, and cost nothing.'),
         ...on || some ? [h('div', { class: 'used-tabs' }, tab('did', 'What I did'), tab('bill', 'The bill')), h('div', { id: 'used-list' }, ...view === 'did' ? did(w) : bill(w))] : [],
         h('p', { class: 'muted' }, 'This browser writes down the page, the hour and the price. Never what you type, a name or a key, and we never see it. Whoever uses this browser can see it. After 30 days only totals are left.'),
-        h('p', { class: 'used-tabs' }, button(on ? 'Stop writing it down' : 'Write down what I do here', () => { turn(!on); draw() }, on ? 'secondary' : ''), ...some ? [button('Clear this list', () => { clear(); draw(); box.querySelector('h2').focus() }, 'secondary')] : []))
+        h('p', { class: 'used-tabs' }, button(on ? 'Stop writing it down' : 'Write down what I do here', () => { turn(!on); draw() }, on ? 'secondary' : ''), ...some ? [button('Clear this list', () => { clear(); draw(); box.querySelector('h2').focus() }, 'secondary')] : []),
+        ...on ? [h('p', { class: 'muted' }, 'This stops your list, and not our count of steps. That one has a switch of its own: ', h('a', { href: '/about/privacy/' }, 'What this site counts'), '.')] : [])
     box.querySelector('h2').tabIndex = -1
 }
 /** Takes the place of the section that is there. */
