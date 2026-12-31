@@ -164,7 +164,9 @@ async function memory(account) {
             has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
     })
     if (moved || ends) save({})          // joined from the old name, or opened with a key that ends: kept at once under the new name with one that stays, also when nobody writes (cl-1.send.qa)
-    return { has, save, lost }
+    /** One message as it is kept now, also when this tab has not heard yet what another one wrote. */
+    const kept = async id => { try { return (await opened(get(KEPT))).sent.find(m => m.id === id) } catch { return null } }
+    return { has, save, lost, kept }
 }
 /** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
@@ -367,7 +369,11 @@ async function write(account) {
             tell({ fb: 'to-agent', state: m.state, name: agent.name })
         } finally { carrying = false }
     }
-    const post = m => { POSTING.add(m.id); return deliver(m).finally(() => POSTING.delete(m.id)) }
+    /** One tab at a time sends a message: "Send again" can be pressed in two. A browser without locks sends as before (cl-1.security.semgrep). */
+    const post = m => {
+        const send = async () => { const kept = await mem.kept(m.id); if (kept?.state === 'server') { Object.assign(mem.has.sent.find(x => x.id === m.id) ?? m, kept); return draw() } POSTING.add(m.id); try { await deliver(m) } finally { POSTING.delete(m.id) } }          // it arrived from another tab meanwhile
+        return navigator.locks ? navigator.locks.request(`send.sgit.ai.post.${m.id}`, { ifAvailable: true }, lock => lock ? send() : status(says, 'This message is being sent in another tab.')) : send()
+    }
     async function deliver(m) {
         const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})
         try {
