@@ -15,12 +15,13 @@ head: <link rel="stylesheet" href="/assets/tools/tools.css">
 <li><a href="/tools/passphrase/"><b>Make a passphrase</b> <span>Random words that you can say, type and remember</span></a></li>
 <li><a href="/tools/key-pair/"><b>Make a key pair</b> <span>A public key to give away, and a private key to keep</span></a></li>
 <li><a href="/tools/read-a-key/"><b>Read a key</b> <span>What is it, what is its fingerprint, and are these two the same?</span></a></li>
-<li><a href="/tools/uuid/"><b>Make a UUID</b> <span>One, or 1,000. A name for a thing, not a secret</span></a></li>
+<li><a href="/tools/uuid/"><b>Make a UUID</b> <span>Choose from 1 to 1,000. A name for a thing, not a secret</span></a></li>
 <li><a href="/tools/cards/"><b>Make a card</b> <span>For a birthday, the new year or a thank-you, with your message inside the drawing</span></a></li>
 <li><a href="/secret/share/"><b>Share a secret as a picture</b> <span>Send a password to somebody, sealed in a picture</span></a></li>
 <li><a href="https://video-recorder.tool.sovereignweb.site/v0.2.2/"><b>Record a video</b> <span>Your screen, camera and sound, on a site of its own. Tried in Chromium only</span></a></li>
 <li><a href="https://narrated-review.tool.sovereignweb.site/v0.1.1/"><b>Talk through a screen</b> <span>Get the pictures, with what you said about each, on a site of its own. Tried in Chromium only</span></a></li>
 </ul>
+<p>Both recording tools were tested only in Chromium, the basis of Chrome and Edge.</p>
 <section class="t-how">
 <h2 id="check">Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.</h2>
 <p>You do not have to believe that. Check it:</p>
@@ -28,7 +29,7 @@ head: <link rel="stylesheet" href="/assets/tools/tools.css">
 <li><strong>Switch off the internet.</strong> Open a tool, and then switch the internet off. Everything on the page still works. Copy what you made, close the page, and switch the internet on again.</li>
 <li><strong>Look at the source.</strong> At the top of each of these pages stands a rule for your browser, <code>Content-Security-Policy</code>. It begins with <code>default-src 'none'</code>. The page may load its own code, its style and its pictures from our two addresses, and one small frame of ours that counts the visit, which cannot read the page. Your browser refuses every other connection.</li>
 </ul>
-<p>The last two stand on sites of their own, because a browser gives the camera, the screen and the microphone to a whole site. Their rule allows these pages no connection, and they count no visit. So far they were tried only in Chromium, which Chrome and Edge are built on.</p>
+<p>The video recorder and the screen walkthrough run on separate sites because a browser gives camera, screen and microphone access to a whole site. Their rule allows these pages no connection, and they count no visit.</p>
 <p>One note says that the page was opened and left. It holds which page, and nothing that you type or make. GitHub hosts this site and its code, and sees your internet address, as every host does.</p>
 </section>
 </div>

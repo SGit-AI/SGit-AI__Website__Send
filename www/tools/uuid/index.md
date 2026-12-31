@@ -8,7 +8,7 @@
 
 # Make a UUID
 
-Here is a new one. Copy it, or make more below.
+Choose how many you need below, then copy or save the list.
 
 This page needs JavaScript, because it makes the UUIDs in your browser. Switch it on and load the page again.
 

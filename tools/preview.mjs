@@ -57,4 +57,10 @@ for (const pic of site.previews.filter(p => p.image.startsWith('/assets/preview-
         await page.screenshot({ path: path.join(ROOT, 'website', image), type: 'jpeg', quality: 86 })
     }
 }
+const { uuidCard } = await import('./uuid-card.mjs')
+const uuid = site.previews.find(p => p.pages.includes('/tools/uuid/'))
+for (const [image, title] of [[uuid.image, uuid.alt], [uuid.local.pt, await pt('tools-uuid', uuid.alt)]]) {
+    await page.evaluate(uuidCard, title)
+    await page.screenshot({ path: path.join(ROOT, 'website', image), type: 'jpeg', quality: 86 })
+}
 await browser.close()

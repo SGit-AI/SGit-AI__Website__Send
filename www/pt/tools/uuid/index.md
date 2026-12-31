@@ -11,7 +11,7 @@
 
 # Fazer um UUID
 
-Aqui está um novo. Copia-o, ou faz mais em baixo.
+Escolhe em baixo quantos queres. Depois copia ou guarda a lista.
 
 Esta página precisa de JavaScript, porque faz os UUID no teu navegador. Liga-o e carrega a página de novo.
 
