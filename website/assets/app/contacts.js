@@ -302,7 +302,8 @@ async function person(c, all) {
         !c.compared && !test && h('p', {}, 'Do you want to be sure that nobody is in between? Read the text above to each other, on a call or in person. If it is the same, press the button.'),
         !c.compared && !test && row(button('We compared it', async () => {
             if (!sure(`Did ${c.name} read this to you, or see the same, on a call or in person?\n\n${compare}`)) return
-            await markCompared(c); await draw(); status(el.list, 'Noted, with the date of today.', 'ok'); newBadges(earn('contact'))
+            const kept = await markCompared(c); await draw()
+            if (kept?.compared && (kept.card ?? null) === (c.card ?? null)) { status(el.list, 'Noted, with the date of today.', 'ok'); newBadges(earn('contact')) } else status(el.list, kept ? `A newer card of ${c.name} came in since this page showed it. Compare its number, then press again.` : 'This contact is not in this browser any more.', 'error')          // another tab brought a newer card (cl-1.send.qa 0005)
         }, 'secondary', { 'aria-label': `We compared the key of ${c.name}` }))))
 }
 const remove = c => button('Remove', async () => {

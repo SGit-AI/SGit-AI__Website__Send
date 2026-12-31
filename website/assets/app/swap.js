@@ -194,11 +194,10 @@ async function keepAs(send, read, cardBytes, extra, both) {
     const r = await recipientFrom(send, await send.keys.publicKeyText(read.encryptKey)), here = await contacts.get(r.fingerprint)
     if (here) {
         if (!here.card || await idOf(here.card) !== hexOf(read.id)) return { conflict: here }
-        await contacts.put({ ...here, ...extra }); return { contact: await contacts.get(r.fingerprint) }
+        return { contact: await contacts.update(r.fingerprint, now => now.card === here.card ? { ...extra } : null) }
     }
     await keepContact(send, r, { name: read.name, from: 'a key card', both })
-    await contacts.put({ ...await contacts.get(r.fingerprint), card: b64(cardBytes), ...extra })
-    return { contact: await contacts.get(r.fingerprint) }
+    return { contact: await contacts.update(r.fingerprint, () => ({ card: b64(cardBytes), ...extra })) }
 }
 /** The press after the large warning: the new card takes the place of the old one, and nothing of before goes with it (compared, the numbers, what was seen). */
 async function replaceCard(old, cardBytes, extra) {
@@ -210,7 +209,7 @@ function replaceBox(conflict, cardBytes, extra, done) {
     const go = button(`Use this card for ${conflict.name}`, async () => { go.disabled = true; done(await replaceCard(conflict, cardBytes, extra)); go.replaceWith(h('p', { id: 'swap-replaced' }, `Kept as ${conflict.name}, not compared yet.`)) }, 'secondary', { id: 'swap-replace' })
     return h('div', { class: 'swap-replace' }, row(go))
 }
-const markCard = async (c, read) => contacts.put({ ...c, compared: new Date().toISOString(), comparedCard: hexOf(read.id) })
+const markCard = async (c, read) => contacts.update(c.fingerprint, now => now.card === c.card ? { compared: new Date().toISOString(), comparedCard: hexOf(read.id) } : null)          // only the card that was read, with what another tab kept meanwhile
 /** What a card that was not compared says: "calls themselves", and "compared" only when this very card was compared. The large warnings: another
  *  contact with this name, or a contact with this key that encrypts and another key that signs, or none. */
 async function about(read) {
@@ -244,7 +243,7 @@ function keptBox(c, read, normal = '') {
     const field = h('input', { id: 'swap-call-them', type: 'text', value: c.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
     const save = button('Save', async () => {
         const wanted = field.value.trim(); if (!wanted) return status(says, 'Type a name for them.', 'error')
-        try { const now = await contacts.get(c.fingerprint); await contacts.put({ ...now, name: wanted }); c = { ...now, name: wanted }; line.firstChild.textContent = `Kept in your contacts as ${wanted}, not compared yet.`; status(says, `They call themselves ${read.name}. You call them ${wanted}.`); edit.open = false } catch (e) { status(says, e.message, 'error') }
+        try { c = await contacts.update(c.fingerprint, () => ({ name: wanted })) ?? { ...c, name: wanted }; line.firstChild.textContent = `Kept in your contacts as ${wanted}, not compared yet.`; status(says, `They call themselves ${read.name}. You call them ${wanted}.`); edit.open = false } catch (e) { status(says, e.message, 'error') }
     }, 'secondary', { id: 'swap-call-save' })
     const edit = h('details', { id: 'swap-call' }, h('summary', {}, 'Change what I call them'), h('label', { for: field.id }, 'I call them'), field, row(save))
     return h('div', { class: 'swap-kept-box' }, line, normal, edit, says)
