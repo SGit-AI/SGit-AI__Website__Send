@@ -69,10 +69,20 @@ export async function offer({ loadApi } = {}) {
     if (!mayOffer()) { made = null; return null }          // another tab kept one while the keys were made
     await dressed(); if (!mayOffer()) { made = null; return null }
     show()
-    globalThis.sendFirst = { pending: true, keep, name: () => made?.name }
+    globalThis.sendFirst = { pending: true, keep, name: () => made?.name, card: () => made?.card, rename: another, decline }; document.dispatchEvent(new Event('send-first'))          // for a page that shows the key itself (your-key.mjs, #1063)
     addEventListener('storage', e => { if (!kept && (e.key === ACCOUNTS || e.key === HERE)) { made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false } })          // kept in another tab: that one is ours now
     return made.name
 }
+
+/** Another name, chosen on the page before anything is kept: on the card in memory too, so that the picture that is given is the card that is kept (#1063). */
+let chosen = false
+async function another(name) {
+    const m = made, { fits } = await import('../secret/name-rule.mjs'), n = fits(name); if (!m || !n || n === m.name) return
+    const { makeCard } = await import('../secret/key-card.mjs'), card = await makeCard({ encryptKey: m.pair.publicKey, signing: m.signing, name: n }); if (made !== m) return
+    made = { ...m, name: n, card }; chosen = true
+}
+/** "I do not want it": the key in memory is dropped, and that no is all that this browser keeps, until the person asks for a key. */
+export function decline() { made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false; try { localStorage.setItem(DECLINED, '1') } catch { /* then for this page */ } }
 
 /** Its look comes with it, and nobody else waits for that (cl-1.send.design). */
 const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/first-line.css', onload: ok, onerror: ok })) })
@@ -80,7 +90,7 @@ const dressed = () => new Promise(ok => { document.head.append(Object.assign(doc
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
     if (bar && !bar.hasAttribute('data-identity')) bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark
-    if (line || !document.querySelector('nav.site')) return
+    if (line || !document.querySelector('nav.site') || document.getElementById('your-key')) return          // the home page shows the key itself
     if (/^(\/pt)?\/keys\/$/.test(location.pathname)) return          // that page says that no key is kept yet, and has the button: "ready" beside it reads as if there were one already (#210, 30 December 2026)
     try { if (sessionStorage.getItem(CLOSED)) return } catch { /* then it shows */ }
     const p = document.createElement('p'), words = document.createElement('span'), change = document.createElement('a'), x = document.createElement('button')
@@ -131,7 +141,7 @@ export async function keep() {
     return navigator.locks.request(LOCK, async () => {
         const A = await import('./accounts.mjs')
         if (A.current() || kept) { kept = true; made = null; hide(); return A.current() }
-        const now = made, a = A.start('never', { name: now.name, unnamed: !NAME_FOR_THE_TAB })
+        const now = made, a = A.start('never', { name: now.name, unnamed: !NAME_FOR_THE_TAB && !chosen })
         try {
             const api = await import('./api.js'); await api.rebind(); const send = await api.loadApi(), K = await import('./keystore.js'); K.reopen()
             const out = K.leaves(), key = await send.keys.importPrivateKey(await send.keys.privateKeyPem(now.pair.privateKey), { extractable: out })
