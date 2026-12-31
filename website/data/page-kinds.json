@@ -3,6 +3,7 @@
  "pages": {
   "": {"talks": ["server", "vault-files", "drive", "drive-sign-out", "drive-photo"], "why": "the box that sends: to a Send server, into a vault, or into somebody's own Google Drive, with the photo of whoever is signed in there", "picture": true, "media": true},
   "admin": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
+  "admin/activity": {"talks": ["admin-activity"], "why": "reads one public file: what our agents did on GitHub"},
   "admin/agents": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/decisions": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/drive-check": {"talks": ["server", "drive"], "why": "lists the files in somebody's own Google Drive. It asks no Send server: a candidate for less"},
