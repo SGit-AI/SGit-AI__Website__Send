@@ -11,7 +11,7 @@ const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: 
 const told = new Map()
 const chosen = new Set()
 let shown = FIRST, text = '', show = 'all', names = new Map()
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/68e3ac7307/assets/sent.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/ed9d552852/assets/sent.css' }))
 
 const host = e => new URL(e.endpoint).host
 const files = () => ring.list({ kind: K.TRANSFER })

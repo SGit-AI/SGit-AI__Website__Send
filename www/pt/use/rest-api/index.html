@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/68e3ac7307/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/ed9d552852/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A página da API REST, send.sgit.ai</title>
 <meta name="description" content="Envia um ficheiro encriptado por script com curl, Python ou JavaScript. Vê como obter uma chave de acesso, fazer os três pedidos, retirar o ficheiro e lidar com limites e erros.">
@@ -27,24 +27,24 @@
 <meta name="twitter:description" content="Envia um ficheiro encriptado por script com curl, Python ou JavaScript. Vê como obter uma chave de acesso, fazer os três pedidos, retirar o ficheiro e lidar com limites e erros.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview-pt.jpg?v=3324c40a55427b22">
 <meta name="twitter:image:alt" content="Envia uma imagem. Está tudo lá dentro. A imagem de um porto, e o que sai dela: fotografias de uma viagem, um filme e uma folha de papel.">
-<script src="/r/68e3ac7307/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/68e3ac7307/assets/theme.js"></script>
-<script src="/r/68e3ac7307/assets/persona-paint.js"></script>
+<script src="/r/ed9d552852/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/ed9d552852/assets/theme.js"></script>
+<script src="/r/ed9d552852/assets/persona-paint.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/use/rest-api/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/use/rest-api/">
-<script src="/r/68e3ac7307/assets/lang.js"></script>
+<script src="/r/ed9d552852/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/68e3ac7307/assets/themes.css">
-<link rel="stylesheet" href="/r/68e3ac7307/assets/site.css">
-<script src="/r/68e3ac7307/assets/nav.js" defer></script>
-<script src="/r/68e3ac7307/assets/obs/config.js" defer></script>
-<script src="/r/68e3ac7307/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/ed9d552852/assets/themes.css">
+<link rel="stylesheet" href="/r/ed9d552852/assets/site.css">
+<script src="/r/ed9d552852/assets/nav.js" defer></script>
+<script src="/r/ed9d552852/assets/obs/config.js" defer></script>
+<script src="/r/ed9d552852/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/68e3ac7307/assets/wide.js" defer></script>
+<script src="/r/ed9d552852/assets/wide.js" defer></script>
 
-<script type="module" src="/r/68e3ac7307/assets/lang/pt/use-rest-api.mjs"></script>
-<link rel="modulepreload" href="/r/68e3ac7307/assets/lang/pt/use-rest-api.mjs">
-<link rel="modulepreload" href="/r/68e3ac7307/assets/lang/say.mjs">
+<script type="module" src="/r/ed9d552852/assets/lang/pt/use-rest-api.mjs"></script>
+<link rel="modulepreload" href="/r/ed9d552852/assets/lang/pt/use-rest-api.mjs">
+<link rel="modulepreload" href="/r/ed9d552852/assets/lang/say.mjs">
 </head>
 <body data-page="/use/rest-api/">
 <a class="sg-skip" href="#main">Saltar para a página</a>
@@ -77,15 +77,17 @@ export SEND_ACCESS_KEY=local-dev-token</code></pre>
 <p>Guarda uma cópia de <a href="/use/rest-api/send_file.py">send_file.py</a>. Depois, executa estes comandos.</p>
 <pre><code class="language-bash">pip install cryptography segno
 python3 send_file.py send report.pdf</code></pre>
-<p>Pede-te a chave de acesso e as palavras secretas. Não mostra nenhuma delas.</p>
-<p>Obténs <code>report.pdf.png</code>, uma imagem com um código QR. <strong>Envia essa imagem como ficheiro.</strong> Quem a recebe arrasta-a para <a href="/open/?lang=pt">send.sgit.ai/open/</a>. Assim obtém o relatório.</p>
-<p><strong>Sem palavras secretas, qualquer pessoa com a imagem pode abrir o ficheiro.</strong> <a href="/pt/tools/passphrase/">Seis palavras que ninguém consiga adivinhar</a> são uma boa escolha. Comunica-as por outra via, por exemplo por telefone.</p>
-<p><strong>O programa vai correr sem ninguém para responder?</strong> Configura o teu gestor de segredos para colocar a chave de acesso na variável de ambiente <code>SEND_ACCESS_KEY</code>. Guarda as palavras secretas em <code>SEND_WORDS</code>. Sem <code>SEND_WORDS</code> a imagem fica sem palavras secretas.</p>
+<p>Pede a tua chave de acesso, e não a mostra.</p>
+<p>Recebes duas imagens com um código QR: <code>report.pdf.png</code> e <code>report.pdf.key.png</code>. <strong>Envia-as por dois caminhos diferentes,</strong> por exemplo uma num chat e outra por e-mail, e cada uma como ficheiro. Quem receber as duas larga-as em <a href="/open/?lang=pt">send.sgit.ai/open/</a>, e tem o relatório. Uma delas sozinha não abre nada.</p>
+<p>Duas outras formas, ditas depois do nome do ficheiro:</p>
+<ul><li><code>--for their-key.txt</code>: uma imagem que só a chave dessa pessoa abre. O ficheiro tem a chave pública dela como texto, <code>to.…</code>, como <a href="/pt/keys/">Chaves</a> a dá</li><li><code>--anybody</code>: uma imagem, e quem a tiver pode abrir o ficheiro. Só quando é isso que queres</li></ul>
+<p><strong>Desde 31 de dezembro de 2026 faz duas imagens onde fazia uma,</strong> e não pede palavras secretas. Um script que levava só <code>report.pdf.png</code> tem agora uma metade que ninguém consegue abrir: leva <code>report.pdf.key.png</code> também, ou acrescenta <code>--anybody</code>.</p>
+<p><strong>O programa vai correr sem ninguém para responder?</strong> Configura o teu gestor de segredos para colocar a chave de acesso na variável de ambiente <code>SEND_ACCESS_KEY</code>. Se <code>SEND_WORDS</code> ainda estiver definida, o programa para antes de enviar seja o que for, e diz o que usar agora.</p>
 <p>Também recebes <code>report.pdf.private.json</code>, com a chave do ficheiro. Guarda-o só para ti. Nunca o envies. Com esse ficheiro, <code>python3 send_file.py open report.pdf</code> verifica o que está no servidor e <code>python3 send_file.py delete report.pdf</code> retira o ficheiro do servidor.</p>
 <h2 id="javascript">JavaScript</h2>
 <p>Guarda uma cópia de <a href="/use/rest-api/send-file.mjs">send-file.mjs</a>. Precisas de Node 22 ou mais recente. Não precisas de instalar pacotes.</p>
 <pre><code class="language-bash">node send-file.mjs report.pdf</code></pre>
-<p>Na primeira execução, o programa obtém a versão v0.1.3 do código da nossa página e guarda-a numa pasta ao lado do programa. Verifica todos os ficheiros antes de executar o código, mesmo que já o tenha usado. Faz as mesmas duas perguntas e cria a mesma imagem. Para uma página web há <a href="/pt/use/#page">um exemplo mais curto</a>.</p>
+<p>Da primeira vez, vai buscar o código publicado da nossa própria página, v0.1.3, e guarda-o numa pasta ao lado. De cada vez verifica cada ficheiro desse código antes de correr qualquer parte dele. Faz a mesma pergunta, aceita os mesmos <code>--for</code> e <code>--anybody</code>, e recebes as mesmas imagens. Para uma página web há <a href="/pt/use/#page">um exemplo mais curto</a>.</p>
 <h2 id="curl">curl</h2>
 <p><code>curl</code> consegue enviar ficheiros, mas não os encripta. O programa em Python faz o primeiro e o último passo. Tu fazes os três pedidos intermédios.</p>
 <p>Começa pela chave de acesso. Cola-a e carrega em Enter. A chave não aparece no ecrã.</p>
@@ -104,7 +106,7 @@ curl -sS --fail-with-body -H @key.txt -H &#x27;content-type: application/octet-s
 curl -sS --fail-with-body -H @key.txt -X POST $SEND_HOST/api/transfers/complete/$ID
 
 python3 send_file.py picture report.pdf $ID</code></pre>
-<p>A chave de acesso fica num ficheiro para não aparecer na lista de programas em execução. Apaga <code>key.txt</code> quando terminares. O último comando pede as palavras secretas.</p>
+<p>A chave de acesso fica num ficheiro para não aparecer na lista de programas em execução. Apaga <code>key.txt</code> quando acabares. O último comando faz as duas imagens; <code>--for their-key.txt</code> ou <code>--anybody</code> depois de <code>$ID</code> faz uma.</p>
 <h2 id="addresses">Os endereços</h2>
 <p>Todos começam por <code>https://send.sgraph.ai/api/transfers/</code>, exceto o último.</p>
 <table><thead><tr><th>Endereço</th><th>O que faz</th><th>Chave de acesso</th><th>Erros</th></tr></thead><tbody><tr><td>POST <strong>create</strong></td><td>Inicia uma transferência e devolve o identificador</td><td>sim</td><td>401, 409</td></tr><tr><td>POST <strong>upload/{id}</strong></td><td>Envia os bytes encriptados</td><td>sim</td><td>401, 404, 413</td></tr><tr><td>POST <strong>complete/{id}</strong></td><td>Confirma que o envio terminou</td><td>sim</td><td>401, 404</td></tr><tr><td>GET <strong>info/{id}</strong></td><td>A transferência ainda está disponível? Quantas vezes foi aberta?</td><td>não</td><td>404</td></tr><tr><td>GET <strong>download/{id}</strong></td><td>Obtém os bytes encriptados</td><td>não</td><td>404, 410</td></tr><tr><td>GET <strong>download-base64/{id}</strong></td><td>Obtém os mesmos bytes em texto, em JSON</td><td>não</td><td>404, 410</td></tr><tr><td>DELETE <strong>delete/{id}</strong></td><td>Tirar</td><td>sim</td><td>401, 403, 404</td></tr><tr><td>GET <strong>/api/info/health</strong></td><td>O servidor responde?</td><td>não</td><td>nenhum</td></tr></tbody></table>
