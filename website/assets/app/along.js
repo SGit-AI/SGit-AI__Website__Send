@@ -12,7 +12,7 @@ export async function along(r, after, changed) {
     const [card, place] = [await (await import('./signed.js')).answers(r.fingerprint), await undelivered(r).catch(() => null)]; for (const e of document.querySelectorAll('#along, #along-place')) e.remove()
     if (place) after.after(place); if (!card) return place && { on: () => false, gone() { place.remove() } }
     const tick = h('input', { type: 'checkbox', id: 'card-along', 'aria-describedby': 'along-note', onchange: () => changed() }); tick.checked = true
-    const box = h('div', { id: 'along' }, h('label', {}, tick, ' Your key goes with it, so they can answer'), h('p', { id: 'along-note', class: 'muted' }, 'They will also know a later message from this persona. With a text of more than 800 bytes it does not fit.'))
+    const box = h('div', { id: 'along' }, h('label', {}, tick, ' Your key goes with it, so they can answer'), h('p', { id: 'along-note', class: 'muted' }, 'They keep it until your conversation is over, at most 30 days, and know a later message from this persona by it. With a text of more than 800 bytes it does not fit.'))
     const picture = () => document.querySelector('input[name=what]:checked')?.value === 'secret' || (document.querySelector('input[name=where]:checked')?.value ?? 'picture') === 'picture', see = () => { box.hidden = !picture() }
     after.after(box); see(); document.addEventListener('change', see)
     return { on: () => box.isConnected && picture() && tick.checked, gone() { document.removeEventListener('change', see); box.remove(); place?.remove() } }
