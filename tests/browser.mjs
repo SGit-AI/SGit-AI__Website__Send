@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
 import './short.mjs'
-import { page as local } from '../tools/serve.mjs'
+import { page as local, SERVERS } from '../tools/serve.mjs'
 import { stop } from './stop.mjs'
 import { launch } from './chromium.mjs'
 import { CODE, patientDrawings, emptyPage, apart } from './code.mjs'
@@ -38,12 +38,17 @@ let server
 export async function start({ asIs = false, hear } = {}) {
     from = built(); if (!process.env.CI && newest(path.join(ROOT, 'website')) > from + 2000) stop('website/ is newer than www/. Build first: python3 tools/build.py')
     api = await startServer()
-    server = http.createServer(async (q, r) => { if (hear) { let body = ''; for await (const c of q) body += c; hear(q, body) } const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain', 'access-control-allow-origin': '*' }); r.end(p?.body) })
-    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
+    server = http.createServer(async (q, r) => { if (hear) { let body = ''; for await (const c of q) body += c; hear(q, body) } const p = await local(WWW, q.url, asIs, SERVERS); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain', 'access-control-allow-origin': '*' }); r.end(p?.body) })
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://localhost:${server.address().port}`          // and the servers at 127.0.0.1 (tools/serve.mjs)
     browser = await launch()
     setInterval(() => { if (built() !== from) { console.error(AGAIN); process.exit(1) } }, 1000).unref()          // at once, and not after a wait of a minute for something that is gone (#535)
 }
-export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error(AGAIN) }
+export async function end() {
+    const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error(AGAIN)
+    if (refused.size) throw new Error(`the policy of a page refused something, and no test expects it (a test that does says so: visitor({ refuses: /…/ }), or v.refuses):\n  ${[...refused].slice(0, 20).join('\n  ')}`)
+}
+/** What the policy of a page refused, in all tests of this file: a page that asks for what its policy does not allow does not work at send.sgit.ai, also when the test has another way (31 December 2026: Ask Send could not read our own pages). */
+const refused = new Set(), REFUSES = /Content Security Policy/, looking = new WeakSet()          // looking: the pages where axe is at work. It tries to add a style of its own, and that is no fault of the page
 
 /** What the clipboard of this page holds: how many items, their types, and the picture of the first one as bytes (empty when it has none). Chromium says
  *  "Clipboard data has changed" when the clipboard moved between read() and getType() (run 52654494850): then it is read again, up to three times, and the
@@ -62,13 +67,15 @@ export async function onClipboard(page) {
     }
 }
 /** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
+ *  refuses: what the policy of a page has to refuse in this test. Anything else that a policy refuses makes the file red at its end.
  *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. watch: when a wait fails and the page does not answer, say where its code stands (the debugger is on, so not for a test of speed). lost: requests get lost on purpose, and what the console says of them is no fault. */
-export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, watch = false, from = browser, ...options } = {}) {
+export async function visitor({ refuses = null, token = false, accept = true, clipboard = false, server = true, lost = false, watch = false, from = browser, ...options } = {}) {
     const context = await (clipboard ? await apart(browser) : from).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
-    const v = { context, sent: [], faults: [], said: [], asked: '', accept, open: new Map() }
+    const v = { context, sent: [], faults: [], said: [], asked: '', accept, refuses, open: new Map() }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
     context.on('request', r => v.open.set(r, Date.now())); for (const over of ['requestfinished', 'requestfailed']) context.on(over, r => v.open.delete(r))
     context.on('page', p => {
+        p.on('console', m => { if (REFUSES.test(m.text()) && !v.refuses?.test(m.text()) && !(looking.has(p) && /Applying inline style/.test(m.text()))) refused.add(`${p.url().replace(origin, '').split('#')[0]}: ${m.text().replaceAll(origin, '').slice(0, 300)}`) })
         p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { v.said.push(m.text()); if (m.type() === 'error' && !(lost && /Failed to load resource/.test(m.text()))) v.faults.push(m.text()) })
         if (accept !== null) p.on('dialog', d => { v.asked = d.message(); return v.accept ? d.accept() : d.dismiss() })
     })
@@ -143,13 +150,17 @@ export async function noFault(page, name, rules) {
     if (!axe) return
     // what is half way in or out has no contrast of its own, as a button that comes up in a quarter of a second: while it looks, nothing takes time
     const still = on => page.evaluate(on => { const have = document.adoptedStyleSheets.filter(s => !s.forAxe); if (on) { const s = Object.assign(new CSSStyleSheet(), { forAxe: true }); s.replaceSync('*, ::before, ::after { transition: none !important }'); have.push(s) } document.adoptedStyleSheets = have }, on)
-    const ask = async options => { await still(true); try { return await page.evaluate(`axe.run(${JSON.stringify({ resultTypes: ['violations', 'incomplete'], ...options })})`) } finally { await still(false) } }, found = r => r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`)
+    const ask = async options => { await still(true); looking.add(page); try { return await page.evaluate(`axe.run(${JSON.stringify({ resultTypes: ['violations', 'incomplete'], ...options })})`) } finally { await still(false); looking.delete(page) } }, found = r => r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`)
     if (await page.evaluate('typeof axe') === 'undefined') await page.evaluate(axe)          // loaded once for each page (#535)
     const r = await ask(rules && { runOnly: rules }); assert.deepEqual(found(r), [])
     if (!r.incomplete.some(x => x.id === 'color-contrast' && x.nodes.some(n => n.any[0]?.data?.messageKey === 'pseudoContent'))) return
     await page.evaluate(() => { const s = window.__plain = new CSSStyleSheet(); s.replaceSync('*::before, *::after { content: none !important }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s] })
     try { assert.deepEqual(found(await ask({ runOnly: { type: 'rule', values: ['color-contrast'] } })), [], 'with the decorations off') } finally { await page.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== window.__plain); delete window.__plain }) }
 }
+/** Does the page still hold what it gave the address blob:… to? 'there' or 'gone' for each. A fetch() of the test cannot say it: the policy of our pages refuses it for every blob:, there or not, and so such a test was green whatever the page did (found on 31 December 2026).
+ *  noteBlobs before the page is opened: it writes down what the page gives an address, and what it takes back. */
+export const noteBlobs = v => v.context.addInitScript(() => { const give = URL.createObjectURL, take = URL.revokeObjectURL, all = window.blobs = new Set(); URL.createObjectURL = x => { const u = give.call(URL, x); all.add(u); return u }; URL.revokeObjectURL = u => { all.delete(u); return take.call(URL, u) } })
+export const held = (page, urls) => page.evaluate(all => all.map(u => window.blobs.has(u) ? 'there' : 'gone'), urls)
 /** Goes to a page as a new visit, also when only the part after # differs. */
 export const go = async (page, to) => { await page.goto('about:blank').catch(e => { if (!/interrupted by another navigation/.test(e.message)) throw e }); await page.goto(to.startsWith('http') ? to : origin + to) }
 /** /send/ when its code runs. */

@@ -73,7 +73,7 @@ async function pressAll(page, box, text, name) {
 /** Nothing but requests for files, and nothing that was locked in one, in storage or in the console. */
 async function quiet(v, ...hidden) {
     const kept = await v.page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + location.href), all = [v.sent.join('\n'), kept, v.said.join('\n')].join('\n')
-    for (const s of v.sent) assert.match(s, /^GET (http:\/\/127\.0\.0\.1:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:)/)
+    for (const s of v.sent) assert.match(s, /^GET (http:\/\/localhost:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:)/)
     for (const h of hidden.filter(Boolean)) assert.ok(!all.includes(h), `"${h.slice(0, 12)}…" left the page`)
     assert.deepEqual(v.faults, [])
 }

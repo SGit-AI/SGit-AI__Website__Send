@@ -11,7 +11,7 @@ const urls = [...(await readFile(path.join(WWW, 'sitemap.xml'), 'utf8')).matchAl
 describe('every page on the smallest screen', () => {
     test('one title, no sideways slide, no error, and what is too wide can be reached with the keyboard', async () => {
         assert.ok(urls.length > 60); const wrong = [], v = await visitor({ viewport: { width: 320, height: 700 } }), { page } = v
-        await v.context.route(u => !['127.0.0.1', 'api.send.sgit.ai'].includes(u.hostname) && u.protocol === 'https:', r => r.abort())          // the drawings of the storyboards come from another site: not here
+        await v.context.route(u => !['127.0.0.1', 'localhost', 'api.send.sgit.ai'].includes(u.hostname) && u.protocol === 'https:', r => r.abort())          // the drawings of the storyboards come from another site: not here
         for (const u of urls) {
             const board = u.startsWith('/storyboards/'); v.faults.length = 0; await go(page, u); await page.waitForLoadState('load')
             await page.waitForFunction(() => [...document.querySelectorAll('h1')].some(x => x.checkVisibility()), null, { timeout: 5000 }).catch(() => {})          // an app page (/secret/share/) shows its title from its code, a moment after load: wait for it, not for load

@@ -160,7 +160,7 @@ test('no word of a translation stands in code, in a page or in a test, and each 
         const t = await readFile(path.join(ROOT, d, f), 'utf8'); assert.deepEqual(long.filter(x => t.includes(x)), [], `${d}/${f}`) }
     for (const [at, own, not] of [['/open/', 'open-swap', 'secret-share'], ['/secret/', 'secret-wrong', 'open-swap']]) {
         const v = await visitor(PT), { page } = v; await go(page, at); await english(page); const asked = await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('/lang/') && !n.endsWith('/say.mjs'))); assert.equal(asked.length, 1, at); assert.match(asked[0], new RegExp(`/lang/pt/${at.replaceAll('/', '')}\\.mjs$`))
-        const text = await page.evaluate(async a => (await fetch(a).catch(() => null))?.text(), asked[0]) ?? '', first = async f => Object.values(JSON.parse(await readFile(path.join(LANG, f + '.json'), 'utf8')))[5]; if (text) { assert.ok(text.includes(await first(own)), at); assert.ok(!text.includes(await first(not)), at) }
+        const got = await fetch(asked[0]), text = await got.text(), first = async f => Object.values(JSON.parse(await readFile(path.join(LANG, f + '.json'), 'utf8')))[5]; assert.equal(got.status, 200, at); assert.ok(text.includes(await first(own)), at); assert.ok(!text.includes(await first(not)), at)          // asked for by the test: the policy of /open/ and /secret/ lets the page itself not read it, and then this was left out
         await v.context.close()
     }
 })

@@ -41,7 +41,7 @@ describe('the Boardroom', { concurrency: 2 }, () => {
         const best = OPTIONS.filter(o => ['keys', 'backup', 'pay'].includes(o.id)); assert.equal(best.reduce((n, o) => n + o.cost, 0), BUDGET); for (const o of best) await page.check(`input[value=${o.id}]`); await page.locator('#b-screen button').click(); await says(/The board has decided/); await next(5)
         assert.equal(await page.locator('#b-screen a[href="/use-cases/write-to-each-other/"]').count(), 1)
 
-        assert.deepEqual(v.sent.filter(s => !/^GET (blob:|http:\/\/127\.0\.0\.1:\d+\/)/.test(s)), [], 'only files of this site were asked for'); assert.deepEqual(v.faults, []); assert.equal(await page.evaluate(async () => (await indexedDB.databases()).length + sessionStorage.length), 0); assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), ['send.sgit.ai.endpoint'], 'only what browser.mjs put there')
+        assert.deepEqual(v.sent.filter(s => !/^GET (blob:|http:\/\/localhost:\d+\/)/.test(s)), [], 'only files of this site were asked for'); assert.deepEqual(v.faults, []); assert.equal(await page.evaluate(async () => (await indexedDB.databases()).length + sessionStorage.length), 0); assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), ['send.sgit.ai.endpoint'], 'only what browser.mjs put there')
     })
     test('no key is made before Start; with double text, and in the light theme and the dark one, nothing is wider than the window', async () => {
         for (const colorScheme of ['light', 'dark']) for (const width of [320, 768]) {
