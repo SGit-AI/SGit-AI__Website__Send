@@ -1,4 +1,5 @@
 {
+ ". That file holds your private keys and is not encrypted, so keep it like a password, and never send it to anyone.": ". Esse ficheiro tem as tuas chaves privadas e não está encriptado, por isso guarda-o como uma palavra-passe, e nunca o envies a ninguém.",
  "Clearing this browser loses it, for good.": "Limpar este navegador perde-a, para sempre.",
  "Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.": "Limpar este navegador, ou fechar uma janela privada, perde esta chave e tudo o que foi encriptado para ela, para sempre. Ninguém a consegue recuperar, nem nós.",
  "Code that attacks this site, or a bad browser extension, could act as you, and copy your key.": "Um código que ataque este site, ou uma extensão má do navegador, podia agir como tu e copiar a tua chave.",
@@ -8,9 +9,11 @@
  "Kept in your Google Drive, Google can read it, and so can our other sites that share this sign-in.": "Guardada no teu Google Drive, a Google consegue lê-la, e também os nossos outros sites que partilham esta entrada.",
  "Kept in your Google Drive, when that comes, Google can read it.": "Guardada no teu Google Drive, quando isso chegar, a Google consegue lê-la.",
  "Signing out keeps your persona in this browser, so delete it if others use this browser.": "Sair deixa a tua persona neste navegador, por isso apaga-a se outras pessoas usarem este navegador.",
+ "Take it with you →": "Levar comigo →",
  "These contacts came into your persona with your key:": "Estes contactos entraram na tua persona com a tua chave:",
  "This contact came into your persona with your key:": "Este contacto entrou na tua persona com a tua chave:",
  "This is you, here": "Isto és tu, aqui",
+ "To keep this key when the browser is cleared, save this persona as a file:": "Para manteres esta chave se o navegador for limpo, guarda esta persona num ficheiro:",
  "You need no account. Nothing is kept yet: when you keep it, a key of your own is made here, and it stays in this browser.": "Não precisas de conta. Ainda nada está guardado: quando o guardares, é feita aqui uma chave tua, e fica neste navegador.",
  "Your key is kept in this browser in a form that can be copied out, so that your persona can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.": "A tua chave está guardada neste navegador numa forma que pode ser copiada para fora, para que a tua persona possa mudar para outro navegador num ficheiro. Quem tiver um ficheiro desses passa por ti: consegue ler o que te foi enviado e assinar como tu.",
  "Your key is kept in your persona. Saved as a file, it outlives this browser. Whoever has the file is you: keep it to yourself.": "A tua chave está guardada na tua persona. Guardada num ficheiro, sobrevive a este navegador. Quem tiver o ficheiro és tu: guarda-o só para ti."

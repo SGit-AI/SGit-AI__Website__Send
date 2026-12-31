@@ -242,7 +242,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         const w = await visitor(), p = w.page; await go(p, '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'my-key-card.png', mimeType: 'image/png', buffer: card }); await p.waitForSelector('#swap-answer', { timeout: WAIT })
         const outside = () => p.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'); return { keys: (await I.keysIn('send.sgit.ai.keys')).length, contacts: (await I.contactsIn('send.sgit.ai.keys')).length } })
         assert.deepEqual((await stored(p)).accounts, [], 'nothing is a persona before the press'); assert.deepEqual(await outside(), { keys: 0, contacts: 1 }, 'the friend is kept at once (#574 A1)')
-        const offeredName = await p.inputValue('#swap-my-name'); await p.click('#swap-answer'); await p.waitForSelector('#save-answer', { timeout: WAIT })
+        await p.click('#swap-my-name-made-up'); const offeredName = await p.inputValue('#swap-my-name'); assert.ok(offeredName); await p.click('#swap-answer'); await p.waitForSelector('#save-answer', { timeout: WAIT })
         const s = await stored(p); assert.equal(s.accounts.length, 1, 'a persona'); assert.equal(s.accounts[0].name, offeredName, 'the name that stood in the field')
         const [k] = await keysOf(p); assert.equal(k.name, offeredName, 'the same name on the card'); assert.ok(k.card && k.signs)
         assert.equal((await p.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).length)), 1, 'the friend is in the persona'); assert.deepEqual(await outside(), { keys: 0, contacts: 0 }, 'and nothing outside: no Welcome back for it later')

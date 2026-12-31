@@ -141,7 +141,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
 .sg-toc p { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); letter-spacing: 0.08em; text-transform: uppercase; }
 .sg-toc ul { list-style: none; padding: 0; }
 .sg-toc li { margin: var(--sg-sp-1) 0; }
-.sg-toc a { color: var(--sg-text); text-decoration: none; }
+.sg-toc a { color: var(--sg-text); display: block; text-decoration: none; }
 .sg-toc a:hover { color: var(--sg-accent); }
 @media (max-width: 900px) { .sg-page.with-toc { grid-template-columns: minmax(0, 1fr); } .sg-toc { position: static; border: 0; padding: 0; } }
 main { min-width: 0; overflow-wrap: break-word; }

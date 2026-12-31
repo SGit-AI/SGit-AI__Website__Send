@@ -9,6 +9,9 @@ import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
 import { showPicture } from './paper.js'
 import { goTo } from '../for.js'
+import { leaveNote } from '../secret/pass-on.mjs'          // "take": the user area starts at "Take it with you" (#291); no secret in it
+
+const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/keys/: the user area in the language of this page, as in login.js
 
 const LOSE = 'Without a backup, clearing this browser loses the key, and nobody can open what was encrypted for it any more. Not you, and not us. Some browsers clear by themselves: Safari does it when you do not use a site for 7 days.'
 const AGAIN = 'If this browser ever loses the key, the backup brings it back. We have no copy. Safari can clear it when you do not use a site for 7 days.'
@@ -100,8 +103,12 @@ async function numberOf(send, k) {
             row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })),
             named ? h('details', { class: 'under', id: 'about-my-key' }, h('summary', {}, 'About this key'), facts(k, offered), ...numbers(k)) : [facts(k, offered), ...numbers(k)],
             h('p', { class: 'muted' }, job.message ? ['Open the answer in this browser: your key is here.', ' ', h('span', { id: 'if-lost' }, k.backup === false ? LOSE : AGAIN)] : LOSE),
+            identity && !job.message && !k.before ? keepAsFile() : '',          // a key in a persona leaves only in the persona's file, from the one place that hands it out (cl-1.security.semgrep, #988 problem 2, (b))
             remove(k))
     }
+
+    /** Beside the warning: the way to keep a key of a persona, a link to "Take it with you" in the user area, which saves nothing here (security's words, #291). */
+    const keepAsFile = () => h('p', { class: 'muted', id: 'keep-as-file' }, 'To keep this key when the browser is cleared, save this persona as a file:', ' ', h('a', { href: `${HERE_LANG}/login/`, id: 'to-take', onclick: () => { leaveNote('', 'take') } }, 'Take it with you →'), '. That file holds your private keys and is not encrypted, so keep it like a password, and never send it to anyone.')
 
     /** The card of the swap, here too (#574 A1): the same key, with the name and a key that signs. It is made at a press, by swap.js. */
     function cardPlace() {
