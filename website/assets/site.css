@@ -314,7 +314,7 @@ details > summary + * { margin-top: var(--sg-sp-3); }
 .words { color: var(--sg-text-heading); font-size: 1.35rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .opened { background: var(--sg-bg-secondary); border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); color: var(--sg-text); font-size: 1rem; overflow-wrap: anywhere; padding: var(--sg-sp-4); white-space: pre-wrap; }
 .link-box { background: var(--sg-bg-secondary); border-radius: var(--sg-radius); max-height: 7.5em; overflow: auto; padding: var(--sg-sp-3); }
-.result h2:focus, .card h3:focus { outline: none; }
+.result h2:focus, .card h3:focus, #vault-box h2:focus { outline: none; }
 .qr--large { max-width: 100%; }
 .qr--large svg { height: auto; max-width: 100%; width: 340px; }
 .result > .two { margin-top: var(--sg-sp-4); }

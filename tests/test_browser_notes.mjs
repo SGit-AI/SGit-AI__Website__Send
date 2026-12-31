@@ -110,6 +110,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and
         ['sessionStorage', 'send.sgit.ai.first.closed', 'The line about your key was closed in this tab'],
         ['sessionStorage', 'send.sgit.ai.contact', 'Contact chosen for the next send'],
         ['sessionStorage', 'send.sgit.ai.for', 'Public key chosen for the next send'],
+        ['sessionStorage', 'send.sgit.ai.vault-to-open', 'Vault on its way to the page Vaults'],
         ['sessionStorage', 'send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
         ['sessionStorage', 'send.secret.done', 'Step to count after making or opening a secret']
     ]

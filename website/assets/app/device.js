@@ -122,6 +122,7 @@ function browserNotes(counted, identity, tabOnly) {
         ['send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
         ['send.sgit.ai.contact', 'Contact chosen for the next send'],
         ['send.sgit.ai.for', 'Public key chosen for the next send'],
+        ['send.sgit.ai.vault-to-open', 'Vault on its way to the page Vaults'],
         ['send.sgit.ai.try-in-step', 'The trial of a persona that keeps itself in step with Google Drive'],
         ['send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
         ['send.sgit.ai.feedback-on', 'Messages is set up'],

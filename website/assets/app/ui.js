@@ -63,14 +63,17 @@ const SENTENCE = {
     EEDGE: 'We got no answer from the server, but from something in front of it. Try again in a minute.',
     EFORBIDDEN: 'The server did not allow this.',
     EHTTP: 'The server could not do this. Try again in a minute.',
+    EFILE: 'This file was changed or moved after you chose it. Choose it once more.',
     ENOVAULT: 'We could not open this vault. The key may have a mistake in it, or the vault is not on this server. Ask the person who sent it to check the key and send it again.',
 }
 /** No answer has another wording in each of three browsers, and the vault library passes it on as it is. */
 const NO_ANSWER = /failed to fetch|networkerror|load failed/i
 /** A vault key or read key whose vault the server does not have: the vault library says only "Vault not found: HEAD ref missing", with no code. The plain words go first, its own words nowhere (a usability round on /vaults/). */
 const NO_VAULT = /^Vault not found\b/
+/** A file that was saved again, moved or renamed after it was chosen: the browser does not read it any more, and says so in English words of its own, another wording in each browser (Issues__Send #749). */
+export const fileGone = e => e?.name === 'NotReadableError' || e?.name === 'NotFoundError' && /file/i.test(e.message)
 /** The code of an error. A key that no header can carry never leaves the browser, so that is about the key and not about the connection. */
-const codeOf = e => e?.code === 'ENETWORK' && e.detail?.code === 'EAUTH' ? 'EAUTH' : e?.code || (NO_ANSWER.test(e?.message) ? 'ENETWORK' : / failed \(401\)/.test(e?.message) ? 'EAUTH' : NO_VAULT.test(e?.message) ? 'ENOVAULT' : '')
+const codeOf = e => fileGone(e) ? 'EFILE' : e?.code === 'ENETWORK' && e.detail?.code === 'EAUTH' ? 'EAUTH' : e?.code || (NO_ANSWER.test(e?.message) ? 'ENETWORK' : / failed \(401\)/.test(e?.message) ? 'EAUTH' : NO_VAULT.test(e?.message) ? 'ENOVAULT' : '')
 const sentenceOf = e => SENTENCE[codeOf(e)] || e?.message || String(e)
 const codeAfter = e => WORDED.has(e?.code) || !codeOf(e) ? '' : codeOf(e) + (codeOf(e) === 'EHTTP' && e.status ? ` ${e.status}` : '')
 

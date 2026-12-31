@@ -84,6 +84,7 @@
  "This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.": "Esta chave dura tanto como este separador, nas suas páginas. Depois de fechares o separador, fica neste navegador durante 14 dias, porque um separador reaberto pode trazê-la de volta, e desaparece quando este site for aberto aqui depois disso. Para a apagares já, termina a sessão. Uma cópia deste separador é a mesma persona.",
  "This page can read the stored text without asking you first. It measures the text in UTF-8 bytes. It does not open the files listed in it.": "Esta página pode ler o texto guardado sem te perguntar antes. Mede o texto em bytes UTF-8. Não abre os ficheiros indicados no texto.",
  "This will be gone": "Isto vai desaparecer",
+ "Vault on its way to the page Vaults": "Cofre a caminho da página Cofres",
  "What was encrypted for it opens again only with the backup file and its words.": "O que foi encriptado para ela só volta a abrir com o ficheiro da cópia de segurança e as palavras.",
  "What we cannot remove": "O que não conseguimos tirar",
  "What you copied: copy something else now.": "O que copiaste: copia agora outra coisa.",

@@ -385,8 +385,9 @@ async function vault(parsed, current) {
     say('')
     const already = cfg.ring.list().some(e => e.value === parsed.credential)
     const muted = text => h('span', { class: 'muted' }, text)
+    const entry = { kind: v.writable ? send.KEYRING_KINDS.VAULT_KEY : send.KEYRING_KINDS.READ_KEY, label: (v.name || v.vaultId) + (v.writable ? '' : ' (read)'), value: parsed.credential, vaultId: v.vaultId, endpoint: cfg.endpoint }
     const keep = button('Keep in my keys', () => {
-        cfg.ring.add({ kind: v.writable ? send.KEYRING_KINDS.VAULT_KEY : send.KEYRING_KINDS.READ_KEY, label: (v.name || v.vaultId) + (v.writable ? '' : ' (read)'), value: parsed.credential, vaultId: v.vaultId, endpoint: cfg.endpoint })
+        cfg.ring.add(entry)
         keep.replaceWith(muted('Kept.'))
     }, 'secondary', { id: 'keep' })
     const take = f => { const b = button('Decrypt and save', async () => {
@@ -400,7 +401,9 @@ async function vault(parsed, current) {
         h('dl', { class: 'kv' }, h('dt', {}, 'Vault'), h('dd', { class: 'mono' }, v.vaultId), h('dt', {}, 'Files'), h('dd', {}, files.length), h('dt', {}, 'Clone it'), h('dd', { class: 'mono' }, `sgit clone ${parsed.credential}`)),
         v.writable ? h('p', { class: 'sg-danger' }, 'This link carries a ', h('strong', {}, 'vault key'), ', which can change the vault. If it reached you by a channel others can read, the owner should rotate it. Share the read key instead.') : '',
         h('ul', { class: 'list', id: 'files' }, files.length ? files.map(f => h('li', {}, h('span', { class: 'mono' }, f.path), ' ', muted(bytesLabel(f.size || 0)), ' ', take(f))) : h('li', { class: 'muted' }, 'No files yet.')),
-        row(already ? muted('Already in your keys.') : keep, h('a', { class: 'btn secondary', href: '/vaults/' }, 'Open in Vaults')))
+        row(already ? muted('Already in your keys.') : keep, h('a', { class: 'btn secondary', id: 'in-vaults', href: '/vaults/', onclick: e => {          // #1046, 9: the page of vaults opens this one. By this tab's own storage and never by the address; that page takes it out before anything else. A new tab gets nothing of it, and shows the list
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+            try { sessionStorage.setItem('send.sgit.ai.vault-to-open', JSON.stringify(entry)) } catch { /* no storage: the page then shows the list */ } } }, 'Open in Vaults')))
     status(el.prog, `They are open: ${files.length === 1 ? 'one file' : `${files.length} files`}.`, 'ok')
     title.focus({ preventScroll: true })
 }

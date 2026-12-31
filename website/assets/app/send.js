@@ -10,7 +10,7 @@
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey, accountNow } from './api.js'
-import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs, forFriend } from './ui.js'
+import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, fileGone, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs, forFriend } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
@@ -516,7 +516,7 @@ el.form.addEventListener('submit', async e => {
         if (!job.what) noteIt(secret, how)                       // a page for one job keeps no badges
     } catch (err) {
         const ours = what() === 'file' && !google.radio.checked        // Google has words of its own
-        tell(null, view?.signal.aborted ? 'stopped' : 'failed')
+        tell(null, view?.signal.aborted ? 'stopped' : 'failed'); if (fileGone(err)) $('#file').value = ''          // else choosing the same file again is no change for the browser, and it gives the old one
         if (view?.signal.aborted) status(el.prog, err.why === 'stopped' ? err.message : 'Stopped. Nothing was sent.')          // Cancel. The file is still chosen
         else if (usedFree && err.code === 'EAUTH') {
             status(el.prog, '', 'error'); el.prog.append(...noneLeft(begun ? 'The sending was not finished, so there is no link. ' : 'Nothing was sent. '))
