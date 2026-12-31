@@ -8,7 +8,7 @@
 
 # Como funciona o Pergunta ao Send
 
-O Pergunta ao Send está ao lado da página, junto das Mensagens. Perguntas sobre o Send, e ele responde a partir das páginas deste site. É uma experiência, e nem toda a gente o tem ainda.
+O Pergunta ao Send está ao lado da página, junto das Mensagens. Perguntas sobre o Send, e ele responde a partir das páginas deste site. Nem toda a gente o tem ainda.
 
 ## Três maneiras de ter uma resposta
 

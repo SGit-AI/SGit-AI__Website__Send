@@ -25,7 +25,7 @@ function render() {
             { 'aria-label': edit ? `Open to read and write: ${name}` : `Open to read only: ${name}` })
     }
     el.list.replaceChildren(...(rows.length ? rows.map(([e, reader]) => h('li', {},
-        h('strong', { translate: 'no' }, e.label), ' ', muted(e.vaultId || ''),
+        h('strong', { translate: 'no' }, e.label), ' ', h('span', { class: 'muted', translate: 'no' }, e.vaultId || ''),
         row(choice(e, e.label), reader ? choice(reader, e.label) : null)))
         : [h('li', { class: 'muted' }, 'No vaults on this device yet. Create one below, or ', h('a', { href: '/open/' }, 'open a read key'), ' and keep it.')]))
 }

@@ -50,11 +50,12 @@ async function same(raw, label) {
 async function inBrowser(page, name) {
     await page.goto(M.origin + '/no-such-page'); await page.evaluate(async name => { const P = await import('/assets/app/places.mjs'); window.place = P.browserPlace({ name }) }, name)
     const call = (what, ...args) => page.evaluate(async ([what, args]) => {
-        const fix = a => a && a.__bytes ? new Uint8Array(a.__bytes) : a, out = await window.place[what](...args.map(fix)).catch(e => ({ __error: e.code ?? e.name, message: e.message }))
-        return out && out.bytes ? { ...out, bytes: { __bytes: [...out.bytes] } } : out
+        const text = b => { let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s) }          // as base64: 5 MB as a list of numbers took 3 GB of memory
+        const fix = a => a && a.__bytes !== undefined ? Uint8Array.from(atob(a.__bytes), c => c.charCodeAt(0)) : a, out = await window.place[what](...args.map(fix)).catch(e => ({ __error: e.code ?? e.name, message: e.message }))
+        return out && out.bytes ? { ...out, bytes: { __bytes: text(out.bytes) } } : out
     }, [what, args])
-    const back = async p => { const r = await p; if (r?.__error) throw Object.assign(r.__error === 'TypeError' ? new TypeError(r.message) : new Error(r.message), { code: r.__error }); return r?.bytes?.__bytes ? { ...r, bytes: new Uint8Array(r.bytes.__bytes) } : r }
-    const wire = b => b instanceof Uint8Array ? { __bytes: [...b] } : b
+    const back = async p => { const r = await p; if (r?.__error) throw Object.assign(r.__error === 'TypeError' ? new TypeError(r.message) : new Error(r.message), { code: r.__error }); return r?.bytes?.__bytes !== undefined ? { ...r, bytes: new Uint8Array(Buffer.from(r.bytes.__bytes, 'base64')) } : r }
+    const wire = b => b instanceof Uint8Array ? { __bytes: Buffer.from(b).toString('base64') } : b
     return { list: p => back(call('list', p)), read: n => back(call('read', n)), write: (n, b, o) => back(call('write', n, wire(b), o)), remove: (n, o) => back(call('remove', n, o)), can: () => ({ kind: 'browser', everyDevice: false, share: false, versions: false, notices: 'refuses', writable: true }) }
 }
 

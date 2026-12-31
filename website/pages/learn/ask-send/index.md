@@ -6,7 +6,7 @@ index: no
 
 # How Ask Send works
 
-Ask Send stands beside the page, next to Messages. You ask about Send, and it answers from the pages of this site. It is a trial, and not everybody has it yet.
+Ask Send stands beside the page, next to Messages. You ask about Send, and it answers from the pages of this site. Not everybody has it yet.
 
 ## Three ways to get an answer
 
