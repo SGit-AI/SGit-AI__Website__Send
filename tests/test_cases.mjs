@@ -505,7 +505,7 @@ test('the home page counts one step for a file and one for a secret, with only a
     await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: WAIT }); await page.click('#go'); await oldLink(page)
     assert.deepEqual(await stepsNow(page, 5), [['file.chosen'], ['file.sent'], ['file.size', 'u1m'], ['file.type', 'text'], ['file.way', 'direct']], 'five counts apart (#853, #1108): it was chosen, one file, its size step, its type and its way')
     await page.click('#again'); await page.fill('#start-text', 'made-up-password-42'); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'secret'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #secret-picture', { timeout: WAIT })
-    const steps = await stepsNow(page, 6); assert.deepEqual(steps, [...[['file.chosen'], ['file.sent'], ['file.size', 'u1m'], ['file.type', 'text'], ['file.way', 'direct']], ['secret.made']]); assert.ok(!JSON.stringify(steps).includes('made-up'))
+    const steps = await stepsNow(page, 7); assert.deepEqual(steps, [...[['file.chosen'], ['file.sent'], ['file.size', 'u1m'], ['file.type', 'text'], ['file.way', 'direct']], ['pass-a-password.type'], ['secret.made']]); assert.ok(!JSON.stringify(steps).includes('made-up'))
     await v.context.close()
 })
 

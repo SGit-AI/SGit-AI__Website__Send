@@ -300,6 +300,7 @@ function fromStart(text) {
     }
     startText.value = ''; const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change'))
     el.secret.value = text; count(); draw(); toStage('secret'); el.secret.focus(); el.secret.setSelectionRange(text.length, text.length)
+    tell('pass-a-password', 'type')          // pasted here, it came to the message with no input event there: the job has begun all the same (#1108)
 }
 // A keyboard that puts letters together (Japanese, Chinese, many phones) loses its place when the text moves to another field, and the first letter is then there twice. So a press
 // on the field goes to the real one before anything is typed, and a text that is still being put together moves only when it is ready, or when nothing more comes for a while.

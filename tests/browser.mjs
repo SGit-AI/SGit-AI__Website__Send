@@ -230,8 +230,8 @@ export async function countSteps(context) {
     await context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body }))
     // the five file counts of #853 and #1108 (app/files-count.js): the same list, at once and in their order, instead of SGObs.alone() at random moments
     const files = (await readFile(path.join(CODE, 'app/files-count.js'), 'utf8')).replace('return alone() ? window.SGObs.alone(name, value) : false', 'return (window.__steps ||= []).push(value === undefined ? [name] : [name, value]), true').replace(/export const alone = \(\) => \{[^\n]*\}/, 'export const alone = () => true').replace('setTimeout(() => apart(name, value), WAIT.least + Math.random() * WAIT.spread)', 'apart(name, value)')
-    const once = files.replace("setTimeout(() => apart('file.chosen'), WAIT.least + Math.random() * WAIT.spread)", "apart('file.chosen')")
-    if (!files.includes('export const alone = () => true') || once.includes('setTimeout(() => apart')) throw new Error('tests/browser.mjs: files-count.js has changed, and countSteps no longer fits it')
+    const once = files.replace('WAIT = { least: 1000, spread: 7000 }', 'WAIT = { least: 0, spread: 0 }').replace("setTimeout(() => apart('file.chosen'), WAIT.least + Math.random() * WAIT.spread)", "apart('file.chosen')")
+    if (!files.includes('export const alone = () => true') || !once.includes('least: 0') || once.includes('setTimeout(() => apart')) throw new Error('tests/browser.mjs: files-count.js has changed, and countSteps no longer fits it')
     await context.route('**/assets/app/files-count.js', r => r.fulfill({ contentType: 'text/javascript', body: once }))
 }
 /** The steps once there are n of them: the file counts come after the send, with their code. */
