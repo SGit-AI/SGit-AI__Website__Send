@@ -7,6 +7,7 @@ import { h, button, status, bytesLabel, saveAs, sure } from './ui.js'
 import { icon } from './icons.mjs'
 import * as google from './google.js'
 import { googleButton } from './google-button.js'
+import { current, list as personas } from './accounts.mjs'
 import { canOpen } from './drive-list.mjs'
 import { rows, groups, pick, covered, hex, asText, Cover } from './drive-view.mjs'
 import * as secret from './google-hidden.mjs'
@@ -43,15 +44,18 @@ function look(r) {
     shut(); open = r.file.id; const f = r.file, b = document.querySelector(`[data-file="${open}"] .dv-row`), prog = h('p', { class: 'progress', role: 'status', id: 'dv-one-says' }), inside = h('div', { id: 'dv-inside' }), mark = f.appProperties ?? {}
     b?.setAttribute('aria-expanded', 'true')
     const can = canOpen(r) && r.kind === 'file', save = !isMe(r)
-    side.replaceChildren(h('h2', { id: 'dv-one', tabindex: '-1', translate: r.name === null ? null : 'no' }, nameOf(r)), h('p', {}, about(r)),
+    side.replaceChildren(h('h2', { id: 'dv-one', tabindex: '-1', translate: r.name === null ? null : 'no' }, nameOf(r)), h('p', {}, about(r)), r.kind === 'persona' && whose(r) || '',
         h('dl', {}, fact('Size', f.size ? bytesLabel(Number(f.size)) : '', { translate: 'no' }), fact('Made', when(f.createdTime), { translate: 'no' }), fact('Changed', f.modifiedTime && f.modifiedTime !== f.createdTime ? when(f.modifiedTime) : '', { translate: 'no' }),
             fact('Who can get it', f.shared === true ? 'Whoever has its link' : f.shared === false ? 'Only you' : ''), h('div', { class: 'dv-long' }, h('dt', {}, 'Name in Drive'), h('dd', { translate: 'no' }, f.name)), r.of && fact('Belongs to', nameOf(r.of), { translate: 'no' })),
         h('p', { class: 'row-actions dv-do' }, button('Look inside', () => within(r, inside, prog), can ? 'secondary' : '', { id: 'dv-look' }), can && button('Open', () => { if (leaveNote(r.entry.value, 'own')) location.href = '/open/'; else status(prog, 'This browser keeps no notes, so the file cannot be handed to the page that opens it.', 'error') }, '', { id: 'dv-open' }),
-            save && button('Save a copy', () => copyOf(r, prog), 'secondary', { id: 'dv-save' }), away(r, prog), r.kind === 'persona' && h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/drive/` }, 'The page of your persona')),
+            save && button('Save a copy', () => copyOf(r, prog), 'secondary', { id: 'dv-save' }), away(r, prog), r.kind === 'persona' && (isHere(r) ? h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/drive/` }, 'The page of your persona') : h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/` }, 'User area'))),
         prog, inside, h('details', {}, h('summary', {}, 'What Google keeps about it'), h('dl', { class: 'dv-raw' }, fact('id', f.id, { translate: 'no' }), fact('mimeType', f.mimeType, { translate: 'no' }), ...Object.entries({ ...f.properties, ...mark }).map(([k, v]) => h('div', {}, h('dt', { translate: 'no' }, k), h('dd', { translate: 'no' }, String(v))))),
             r.kind !== 'hidden' && h('p', {}, h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'See it in Google Drive'))))
     side.hidden = false; place(); $('dv-one').focus({ preventScroll: wide.matches })
 }
+/** A Drive can hold several personas, and /login/drive/ is about the one of this tab (cl-1.send.persona). */
+const isHere = r => current()?.drive?.fileId === r.file.id
+const whose = r => isHere(r) ? null : h('p', { id: 'dv-whose' }, personas().some(a => a.drive?.fileId === r.file.id) ? 'This is not the persona of this tab. It is in this browser too: change to it at the top of the page.' : 'This is not the persona of this tab. You can bring it into this browser in your user area.')
 const about = r => r.kind === 'persona' ? 'Your name, your keys, your contacts and what you sent. It is not encrypted: whoever can read this Drive can be this persona.'
     : r.kind === 'preview' ? 'A small picture of a large file, encrypted too. It is shown before somebody downloads the file.'
     : r.kind === 'other' ? 'Another site of ours made it, with the same sign-in.'
@@ -88,7 +92,7 @@ function tree(x, top = false) {
 /** A branch is drawn when it is opened: a persona can hold thousands of lines. */
 function later(name, n, v, now) { const d = h('details', { open: now }, h('summary', {}, h('b', { translate: 'no' }, name), ' ', h('small', {}, String(n)))), fill = () => { if (d.open && d.children.length === 1) d.append(tree(v)) }; d.addEventListener('toggle', fill); fill(); return d }
 function cover(c) {
-    if (!c.may) return h('span', { class: 'dv-cover' }, 'not shown')
+    if (!c.may) return h('span', { class: 'dv-cover' }, 'there, and not shown')
     const b = h('button', { type: 'button', class: 'dv-cover', onclick: () => { const full = h('span', { class: 'dv-leaf', translate: 'no', tabindex: '-1' }, typeof c.value === 'object' ? JSON.stringify(c.value) : String(c.value)); b.replaceWith(full); full.focus() } }, 'Covered. Show it'); return b
 }
 async function copyOf(r, prog) {

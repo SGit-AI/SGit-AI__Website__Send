@@ -73,6 +73,8 @@
  "There is nothing of Send in this Google Drive yet.": "Ainda não há nada do Send neste Google Drive.",
  "This browser keeps no notes, so the file cannot be handed to the page that opens it.": "Este navegador não guarda notas, por isso o ficheiro não pode ser passado à página que o abre.",
  "This file cannot be read as a persona, so nothing of it is shown.": "Este ficheiro não se consegue ler como uma persona, por isso nada dele se mostra.",
+ "This is not the persona of this tab. It is in this browser too: change to it at the top of the page.": "Esta não é a persona deste separador. Também está neste navegador: muda para ela no cimo da página.",
+ "This is not the persona of this tab. You can bring it into this browser in your user area.": "Esta não é a persona deste separador. Podes trazê-la para este navegador na tua área.",
  "This is the hidden folder of {}, another account than the one of the list.": "Esta é a pasta escondida de {}, uma conta diferente da conta da lista.",
  "This is what Google has: encrypted. Without the key nobody can read it.": "Isto é o que a Google tem: encriptado. Sem a chave ninguém o lê.",
  "This page does not know this kind of file, so it shows it as it lies there.": "Esta página não conhece este tipo de ficheiro, por isso mostra-o tal como lá está.",
@@ -90,5 +92,5 @@
  "You did not agree in the Google window, so this page cannot look into the hidden folder.": "Não aceitaste na janela da Google, por isso esta página não pode ver a pasta escondida.",
  "Your name, your keys, your contacts and what you sent. It is not encrypted: whoever can read this Drive can be this persona.": "O teu nome, as tuas chaves, os teus contactos e o que enviaste. Não está encriptado: quem puder ler este Drive pode ser esta persona.",
  "empty": "vazio",
- "not shown": "não se mostra"
+ "there, and not shown": "existe, e não se mostra"
 }
