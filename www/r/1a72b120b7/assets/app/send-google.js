@@ -1,0 +1,119 @@
+/* app/send-google.js, with its comments: website/assets/app/send-google.js of github.com/SGit-AI/SGit-AI__Website__Send */
+import { openUrl, accountNow } from './api.js'
+import { $, h, bytesLabel, button as makeButton, status } from './ui.js'
+import { orStop } from './wire.js'
+import { lockFile, lockedHow } from './lock.js'
+import * as google from './google.js'
+
+export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
+    const radio = $('input[name=where][value=google]')
+    const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), to = $('#google-me')
+    if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') } else if (document.documentElement.dataset.inside) $('#google-coming').textContent = 'not inside another app'
+
+    const as = $('#signed-as'), back = () => $('nav.site .sign').focus(); let menu = null
+    function drawTop() {
+        const on = google.isSignedIn(), can = google.canSend()
+        if (!can || !on) as.classList.add('hidden')
+        if (!on) { as.open = false; to.classList.add('hidden'); return }
+        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); back() }, said: (t, k) => { redraw(); draw(t, k); back() } })); menu.then(show => { as.classList.toggle('hidden', !can || !google.isSignedIn()); show() }).catch(() => { menu = null })
+    }
+    document.addEventListener('click', e => { if (as.open && !as.contains(e.target)) as.open = false })
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && as.open) { as.open = false; as.querySelector('summary').focus() } })
+    function draw(text, kind = '') {
+        const on = google.isSignedIn()
+        drawTop()
+        button.classList.toggle('hidden', on)
+        out.classList.toggle('hidden', !on)
+        status(says, text ?? '', kind)
+    }
+
+    async function signIn(another = false) {
+        draw('Waiting for the Google window…')
+        try { await google.signIn({ another, onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok'); redraw() }
+        catch (e) { if (e.why !== 'again') { draw(e.message, 'error'); throw e } }
+    }
+    async function other() {
+        const was = google.whoAmI().catch(() => ({}))
+        try { await signIn(true) } catch { return as.querySelector('summary').focus() }
+        const { email: before } = await was, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
+        if (now && google.isSignedIn()) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now.`, 'ok')
+    }
+    async function leave() { google.signOut(); redraw(); draw('Disconnected here: nothing changed on your other devices or in Drive. The sign-in ends at Google within the hour. On a shared computer, sign out of Google too.') }
+    button.addEventListener('click', () => signIn().catch(() => {}))
+    out.addEventListener('click', leave)
+
+    const LARGE = 8 * 1024 * 1024, wants = h('input', { type: 'checkbox', id: 'with-preview', checked: true, 'aria-describedby': 'preview-says' })
+    const offer = h('div', { id: 'preview-offer', class: 'hidden' }, h('p', {}, h('label', {}, wants, ' With a small preview')), h('p', { id: 'preview-says', class: 'muted' }, 'They see a small picture of it, its name, its size and its length before they download it. The preview is encrypted like the file, and Google cannot read it.'))
+    box.append(offer)
+    function show({ on, one, size = 0 }) {
+        offer.classList.toggle('hidden', size < LARGE)
+        radio.disabled = !one || !google.canSend()
+        box.classList.toggle('hidden', !on)
+        if (on) draw()
+    }
+
+    async function sendIt(file, how, view) {
+        if (file.size > google.MAX_BYTES) throw new Error(`This way takes files of up to ${bytesLabel(google.MAX_BYTES)} for now, and this one is ${bytesLabel(file.size)}.`)
+        if (!google.isSignedIn()) { draw(); throw new Error('Sign in with Google first.') }
+        const { signal } = view
+        const locked = await orStop(signal, lockFile(send, file, how, { onProgress: view.step }))
+        view.bytes(0, locked.payload.length)
+        const ahead = beside(file, locked.keyString)
+        let sent; try { sent = await google.put(locked.payload, { signal, onProgress: view.bytes }) } catch (e) { dropLater(ahead); throw e }
+        const { fileId, name } = sent
+        view.step('complete')
+        try { await google.share(fileId, () => view.bytes(1, 1, 'google')) } catch (e) {
+            dropLater(ahead); if (signal.aborted) await google.undo(fileId, name)
+            const { binned } = await google.remove(fileId).catch(() => ({}))
+            throw new Error(`${e.message} ${binned ? 'We put the encrypted file in the bin of your Drive.' : `The encrypted file is still in your Drive, as "${name}". Nobody else has a link to it.`}`)
+        }
+        if (signal.aborted) { dropLater(ahead); await google.undo(fileId, name) }
+        const previewId = await pointed(fileId, ahead)
+        if (signal.aborted) { dropLater(ahead); await google.undo(fileId, name) }
+        view.last()
+        const address = `g.${fileId}`, label = how => `${file.name}${lockedHow(how)} (in your Google Drive)`
+        const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart ?? ""}`, where: 'google-drive', fileId, ...previewId && { previewId }, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
+        import('./files-count.js').then(m => m.countSent({ files: [file], bytes: file.size, way: 'drive' })).catch(() => {}); import('./credit.mjs').then(m => m.note('drive')).catch(() => {})
+        status(el.prog, `Saved: ${bytesLabel(locked.payload.length)}, encrypted, in your own Google Drive. We never had it.`, 'ok')
+        return { address, place: 'google', until: 'It works until the sender takes it back', note: 'It works until you take it back. This way has no end date and no limit on downloads.', locked, entry, label, back: takeBack({ file, name, fileId, entry, previewId }) }
+    }
+    async function beside(file, keyString) {
+        let id = null
+        try {
+            const P = await import('./preview.mjs'); if (file.size < P.FROM || !keyString || !wants.checked) return null
+            id = (await google.put(await P.lock(send, await P.make(file), keyString), { preview: true })).fileId; await google.share(id); return id
+        } catch { if (id) google.undo(id, '').catch(() => {}); return null }
+    }
+    const SOON = 8000, dropLater = ahead => { ahead.then(id => id && google.undo(id, '')).catch(() => {}) }
+    async function pointed(fileId, ahead) {
+        const id = await Promise.race([ahead, new Promise(ok => setTimeout(ok, SOON, undefined))])
+        if (id) try { await google.pointToPreview(fileId, id); return id } catch { /* then without */ }
+        if (id !== null) dropLater(ahead); return null
+    }
+
+    function takeBack({ file, name, fileId, entry, previewId }) {
+        const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
+        back.addEventListener('click', async () => {
+            back.disabled = true
+            try {
+                if (!google.isSignedIn()) { status(tells, 'Sign in with Google once more, in the small window.'); await google.signIn({ onClosed: () => { back.disabled = false } }) }
+                back.disabled = true
+                status(tells, 'Taking it back…')
+                const { binned, gone } = await google.remove(fileId); if (previewId) await google.remove(previewId)
+                cfg.ring.update(entry.id, { label: `${file.name} (taken back)`, revoked: new Date().toISOString(), link: null })
+                again(
+                    h('h2', {}, 'Taken back'),
+                    h('p', {}, `What you gave out for ${file.name} does not open any more. ${gone ? 'The encrypted file was not in your Drive any more.' : binned ? 'The encrypted file is in the bin of your Google Drive.' : `We could not put the encrypted file in the bin. It is still in your Drive, as ${name}, and it is not shared.`}`),
+                    h('p', { class: 'muted' }, 'Google can take a moment to stop everywhere.'))
+                draw()
+            } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }
+        })
+        return [h('p', {}, 'This stops the sharing and puts the encrypted file in the bin of your Drive. It cannot undo a copy that somebody already has.'),
+            h('p', {}, back), tells,
+            h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.')]
+    }
+    drawTop()
+    const me = accountNow(); if (me?.drive && me.storage.getItem('send.sgit.ai.in-step')) import('./drive-step.mjs').then(m => m.follow({ google, place: el.result })).catch(() => {})
+    const anew = () => { redraw(); draw() }; google.ready.then(() => { if (google.isSignedIn()) anew() }); google.onChange(anew)
+    return { MOST: google.MAX_BYTES, radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }
+}
