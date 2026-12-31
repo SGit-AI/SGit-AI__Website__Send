@@ -139,14 +139,15 @@ async function showLook() {
     looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
     const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
     if (looked !== mine) return made.close()
-    mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
+    mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); if (brought) seen = false; inView()
 }
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
 /** A Google Drive that is connected is the way that is chosen first, also where our server could take the file (Dinis Cruz, 30 Dec 2026, #936 point 4). */
 function fileStage() { handCode(); if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; const connected = FIRST_WAY === 'google' && google.canSend() && google.signedIn(); if (connected || !cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); seen = false } }
 /** On a short screen the box comes to the top, once, when the look of the file is there and its styles with it, so that the ways and the main button are seen together (issue 426). Never again after that: somebody may read. */
-let seen = true
-function inView() { if (seen || el.form.dataset.looking) return; seen = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
+let seen = true, brought = false          // brought: the page brought it into view, and nobody has touched anything since. Then what the small picture moves, when it comes later, is made up for
+for (const what of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(what, () => { brought = false }, { passive: true, capture: true })
+function inView() { if (seen || el.form.dataset.looking) return; seen = brought = true; requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
 
 const OURS = 'This is one of our pictures, with a secret in it. Did somebody send it to you? Then give it once more to the page that opens it: this page does not pass it on.'
 let latest = 0             // a slow look at an earlier picture says nothing once something else was chosen
