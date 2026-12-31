@@ -28,7 +28,8 @@
     function back() { mine = false; var t = window.SGTheme && window.SGTheme.browser(); if (MODES.indexOf(t) >= 0) root.setAttribute('data-theme', t) }
     function wear() {
         now = look()
-        if (now && now.lang) root.setAttribute('data-persona-lang', now.lang); else root.removeAttribute('data-persona-lang')          // lang-first.js, lang.js and secret/start.mjs take it
+        // the language: lang-first.js, lang.js and secret/start.mjs take it from here
+        if (now && now.lang) root.setAttribute('data-persona-lang', now.lang); else root.removeAttribute('data-persona-lang')
         if (!now) { root.removeAttribute('data-persona'); if (mine) back(); return }
         root.setAttribute('data-persona', now.colour); if (now.mode) { root.setAttribute('data-theme', now.mode); mine = true } else if (mine) back()
     }
