@@ -456,8 +456,11 @@
   },
   "end-and-stop": {
    "title": "Files with an end",
-   "text": "Choose 1, 7 or 30 days, or a number of downloads. You can stop a file from the device that sent it.",
-   "see": "https://send.sgit.ai/keys/",
+   "text": "For files on our server, you can set a limit of 1, 7 or 30 days and a download limit. To stop a file, use the browser you sent it from.",
+   "actions": [
+    { "label": "Send a file with limits", "href": "/send/" },
+    { "label": "How to stop a file", "href": "/sent/" }
+   ],
    "entry": "end-and-stop"
   },
   "vaults": {

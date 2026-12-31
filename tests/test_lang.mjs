@@ -218,6 +218,36 @@ test('changing language keeps the selected help question (#581)', { skip: skip('
         assert.equal(await page.locator('.sg-lang a[hreflang="pt"]').getAttribute('href'), '/pt/learn/problems/?lang=pt')
     } finally { await v.context.close() }
 })
+test('the file title fits the Portuguese brand cards (#820)', { skip: skip('list') }, async () => {
+    const v = await visitor(PT), { page } = v
+    const label = pt('A file for you')
+    assert.notEqual(label, 'A file for you')
+    try {
+        for (const width of [390, 1280]) {
+            await page.setViewportSize({ width, height: 844 })
+            for (const [route, count] of [['/pt/for/', 1], ['/pt/for/msps/', 5]]) {
+                await page.goto(origin + route)
+                const titles = page.locator('main svg text').filter({ hasText: label })
+                assert.equal(await titles.count(), count, route)
+                const fits = () => titles.evaluateAll(nodes => nodes.every(node => {
+                    const box = node.getBBox()
+                    return box.width > 0 && box.x + box.width <= (node.closest('.g-bigcard') ? 308 : 146)
+                }))
+                assert.ok(await fits(), route)
+                if (count === 1) continue
+                const card = page.locator('.g-bigcard')
+                assert.ok((await card.getAttribute('aria-label')).includes(label))
+                await page.fill('#co', 'Blue Gull')
+                for (const preset of ['ferncombe', 'send', 'marram']) {
+                    await page.check('input[name=brand][value=' + preset + ']')
+                    assert.equal(await card.locator('#b-name').textContent(), 'Blue Gull')
+                    assert.equal(await titles.count(), count)
+                    assert.ok(await fits(), preset)
+                }
+            }
+        }
+    } finally { await v.context.close() }
+})
 const PAGES = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pages.json'), 'utf8')), WHOLE = PAGES.whole.map(at => '/pt' + at)
 /** The bar at the top is one line at every width, with a name of a persona too, and one sees the start of the name. */
 const oneLine = async (page, at, name) => { for (const width of [320, 390, 520, 559, 560, 600, 760, 1159, 1160, 1280, 1300, 1440]) {

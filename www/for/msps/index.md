@@ -2,7 +2,7 @@
 
 > Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.
 
-*Source: <https://send.sgit.ai/for/msps/> · send.sgit.ai v0.2.71 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/msps/> · send.sgit.ai v0.2.72 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -73,8 +73,9 @@ Under 4 MB with a link, or a code to scan. Through our server, sending needs an 
 [See it: Send a file, encrypted first](/send/)
 
 - **Files with an end**
-Choose 1, 7 or 30 days, or a number of downloads. You can stop a file from the device that sent it.
-[See it: Files with an end](/keys/)
+For files on our server, you can set a limit of 1, 7 or 30 days and a download limit. To stop a file, use the browser you sent it from.
+[Send a file with limits](/send/)
+[How to stop a file](/sent/)
 
 - **Nobody has to join**
 The person who gets a file needs no account and pays nothing.

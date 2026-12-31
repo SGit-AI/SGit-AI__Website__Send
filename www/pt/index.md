@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.71*
+*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.72*
 
 # Enviar um ficheiro ou uma palavra-passe, encriptados | Send
 
@@ -235,7 +235,7 @@ Larga Cat.jpg no Send. Escolhe **Numa imagem**, e depois **Fazer a imagem**.
 
 - ### **2**Partilha-a num chat
 
-SGit Send**A file for you**
+SGit Send**Um ficheiro para ti**
 
 **a-file-for-you.png**Documento · PNG
 

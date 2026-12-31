@@ -2,7 +2,7 @@
 
 > https://send.sgit.ai/pt/
 
-Site version: v0.2.71 (2026-12-30). Every page below has its text copy at the same path, index.md in place of the page.
+Site version: v0.2.72 (2026-12-30). Every page below has its text copy at the same path, index.md in place of the page.
 
 ## Pages
 
