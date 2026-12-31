@@ -181,6 +181,15 @@ test('a file saved before the first card was given out brings the same card back
     assert.deepEqual(await number(w.page), given); assert.equal(given[0], 1); clean(v); clean(w); await v.context.close(); await w.context.close()
 })
 
+test('a file from before its key was whole says so to who brings it in, and who may have one is told until a file is saved again', async () => {
+    const v = await visitor(), w = await visitor(), P = v.page, Q = w.page, text = page => page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), F = await import('/assets/app/identity-file.mjs'), I = await import('/assets/app/identity-store.mjs'), a = (await import('/assets/app/accounts.mjs')).current(); return F.asText(await F.write({ send, account: a, keys: await I.keysIn(a.keys), contacts: [], ring: { entries: [] } })) })
+    const bring = async (page, body) => { await go(page, '/login/?new=file'); await page.setInputFiles('#from-file-input', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from(body) }) }, made = (page, day) => page.evaluate(day => { const k = 'send.sgit.ai.accts'; localStorage.setItem(k, JSON.stringify(JSON.parse(localStorage.getItem(k)).map(a => ({ ...a, made: day })))) }, day), area = async page => { await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }) }
+    await go(P, '/login/'); await P.click('#start'); await P.waitForSelector('#take-file', { timeout: WAIT }); const half = await text(P); await made(P, '2026-12-30T10:00:00.000Z'); await area(P); assert.match(await P.innerText('#take-again'), /^Did you save this file before January 2027\? Save it once more/)
+    const whole = String((await M.saved(P, () => P.click('#take-file'))).body); await area(P); assert.equal(await P.locator('#take-again').count(), 0, 'saved once more: not said again')
+    await bring(Q, half); await says(Q, '#progress', /This file was saved before its key was whole, so people see another number for you here/); await bring(Q, whole); await says(Q, '#progress', /If it is your backup, keep it safe\./); assert.doesNotMatch(await Q.innerText('#progress'), /before its key was whole/)
+    await made(Q, '2027-01-02T10:00:00.000Z'); await area(Q); assert.equal(await Q.locator('#take-again').count(), 0, 'made after the repair: nothing to say'); clean(v); clean(w); await v.context.close(); await w.context.close()
+})
+
 for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: Keys says what it knows of the file of the persona; the backup form there sends a persona file to the user area and keeps nothing; "Try it" to one's own key says it is one's own (#1031, problems 1, 2, 3, 4)`, async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, say = (t, ...x) => lang ? pt(t, ...x) : x.reduce((a, y) => a.replace('{}', y), t), backup = () => page.locator('#about-my-key [data-backup]').innerText()
     await go(page, `${lang}/keys/`); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#about-my-key', { timeout: WAIT }); await page.click('#about-my-key summary')

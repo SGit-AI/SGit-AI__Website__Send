@@ -13,7 +13,7 @@ import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { isOn, isAhead, lastStep } from './in-step.mjs'
 import { askAhead } from './google-ahead.mjs'
-import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook } from './accounts.mjs'
+import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook, SAVED_AT } from './accounts.mjs'
 import { rows, checked } from './sent-list.mjs'
 import { mayOffer, nothingBefore } from './first-persona.mjs'          // #843: small, and named in the head of the page
 
@@ -239,7 +239,7 @@ async function area({ fresh = false, said = '' } = {}) {
                 h('details', { id: 'key-more' }, h('summary', {}, 'How your key is kept'), h('p', {}, LEAVES, ' ', CODE)))),
         h('section', { 'aria-labelledby': 'h-where', id: 'where' }, h('h3', { id: 'h-where', tabindex: '-1' }, 'Where this is kept'),
             h('p', { id: 'line' }, `In this browser, ${until}. Made on ${day(account.made)}.`), more,
-            [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key for as long as it is your backup. If you saved it only to move to another browser, delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
+            [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key for as long as it is your backup. If you saved it only to move to another browser, delete it when the move is done.'), againOnce(account) ? h('p', { class: 'sg-note', id: 'take-again' }, 'Did you save this file before January 2027? Save it once more: an older file can lack the half of your key that signs, and then people see another number.') : '', h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
             drive || [h('p', {}, 'Keep this persona in your Google Drive, on every device where you sign in. Not ready yet.'), button('Keep this persona in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })],
             keyBefore ? h('p', { class: 'muted', id: 'before-not-in' }, 'The key from before is not in this file, nor in Google Drive. Keep using this browser to open what was sent to it.') : '',          // beside both ways out, while there is one (cl-2, 30 Dec; cl-1.send.design's words)
             h('p', {}, 'If you delete this persona, everything in it goes too. What this browser kept before your persona, if you left it out, stays. You can take it with you first.'), h('p', {}, button('Delete this persona', ending, 'danger', { id: 'remove' }))),          // once, here
@@ -292,8 +292,13 @@ async function bringText(text, tell, { drive = null } = {}) {
     const got = await F.read({ send: await loadApi(), text }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
     if (twice && !sure(`A key in this file is already in this browser, in ${twice}. Keep a second copy of it, in a new persona?`)) return tell('Nothing was kept.', 'ok')
     const kept = await keepNew(got, { drive }); looks(kept, got.identity.look)
-    await area({ said: [{ name: got.identity.name }, ' ', ...(drive ? ['is here, from your Google Drive:', ' ', ...whatCame(got), 'It stays in step with Drive when you press Bring it in step now.'] : ['is here, from its file:', ' ', ...whatCame(got), 'If the file was only for this move, delete it now. If it is your backup, keep it safe.'])] })
+    await area({ said: [{ name: got.identity.name }, ' ', ...(drive ? ['is here, from your Google Drive:', ' ', ...whatCame(got), 'It stays in step with Drive when you press Bring it in step now.'] : ['is here, from its file:', ' ', ...whatCame(got), got.keys.some(k => !k.signingKey) ? HALF : 'If the file was only for this move, delete it now. If it is your backup, keep it safe.'])] })
 }
+
+/** Until v0.2.76 a file saved right after Start had only the half of the key that encrypts. This browser cannot know which file somebody has, so who may have one from then is told, until a file is saved from here. */
+const WHOLE = '2027-01-01T00:00:00.000Z', againOnce = account => { try { return account.made < WHOLE && !account.storage.getItem(SAVED_AT) } catch { return false } }
+/** A file from then says so by itself, to the person who brings it in. */
+const HALF = 'This file was saved before its key was whole, so people see another number for you here. If you still have your persona in the other browser, save the file there once more, and bring in that one.'
 
 async function endNow() {
     box.querySelector('#end-now').disabled = true
