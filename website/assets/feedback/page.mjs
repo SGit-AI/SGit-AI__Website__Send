@@ -18,6 +18,7 @@ import * as A from './answers.mjs'
 import { AGENTS, OWNER, agentOf, keysOf } from './to.mjs'
 import * as R from './review.mjs'
 import { asksForm, briefCard, saidWords } from './asks.mjs'
+import { oneLine, lines } from '../briefing/reply.mjs'          // one rule for the words that come from another page, there and here (#848)
 
 const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
@@ -69,11 +70,10 @@ async function pictureStore(account) {
     }
 }
 /** For whom a message is, and to what question: what a page of Admin asked for (button.mjs). Words only, each with a limit, on one line; null when it has another form. */
-const oneLine = (x, most) => typeof x === 'string' && x.length <= most && !/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\u2028\u2029]/u.test(x)
 function asked(d) {
     if (d?.fb === 'about' && 'picture' in d) return pictureFor(d)
     if (d?.fb !== 'about' || !/^[a-z0-9][a-z0-9.@-]{0,79}$/.test(d.to ?? '') || !oneLine(d.title ?? '', 300) || !/^([0-9a-f]{64})?$/.test(d.seen ?? '') || !/^((waiting|review) \d{1,3})?$/.test(d.item ?? '')) return null
-    const text = typeof d.text === 'string' && d.text.length <= 12000 && oneLine(d.text.replaceAll('\n', ''), 12000) ? d.text : ''; return { re: { to: d.to, ...d.title && { title: d.title }, ...d.seen && { seen: d.seen }, ...d.item && { item: d.item } }, text }
+    const text = lines(d.text) ? d.text : ''; return { re: { to: d.to, ...d.title && { title: d.title }, ...d.seen && { seen: d.seen }, ...d.item && { item: d.item } }, text }
 }
 /** A picture closed for one of our agents, from the box that sends (#963). Only from a real press; the picture whole, as envelope.mjs
  *  checks it where it is read; the agent only from reachable.mjs, by the whole fingerprint, and its name from there (security). Else null. */

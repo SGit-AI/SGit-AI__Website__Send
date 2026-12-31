@@ -118,7 +118,11 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
 .b-answers details[open] { flex-basis: 100%; }
 .b-answers summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
 .b-answers pre { max-height: 32vh; }
-.b-answers > button { font-size: 1.05rem; min-height: 50px; }
+.b-answers > button, .b-ways > button { font-size: 1.05rem; min-height: 50px; }
+/* two ways for the answers: into Messages, and copied (#848) */
+.b-answers > .b-ways { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px; margin: 0; }
+.b-answers > .b-long { flex-basis: 100%; margin: 0; order: -1; }
+.b-answers > .b-long:empty { display: none; }
 @container deb (min-width: 820px) {
     .b-main[data-two=yes] { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
     .b-asks-you:not([data-under]) { display: none; }
@@ -136,6 +140,7 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
     .b-arrow span { display: none; }
     .b-answers { column-gap: 10px; padding: 6px 6px 6px 12px; }
     .b-answers > :is(p, details) { flex-basis: 90px; font-size: .92rem; line-height: 1.3; }
-    .b-page .b-answers > .btn { font-size: 1rem; min-height: 46px; padding: 6px 14px; }
+    .b-answers:has(> .b-ways) { padding-right: 118px; }          /* the round button Messages of the page around it lies there (cl-1.send.design) */
+    .b-page .b-answers > .btn, .b-page .b-ways > .btn { font-size: 1rem; min-height: 46px; padding: 6px 14px; }
 }
 @media (max-width: 480px) { .b-framed .b-page { padding: 8px 4px 12px; } }

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
 import { read, mayBe, LIMITS } from '../website/assets/briefing/read.mjs'
 import { strip } from '../website/assets/secret/photo-data.mjs'
-import { check, idOf, MOST } from '../website/assets/briefing/reply.mjs'
+import { check, idOf, MOST, lines, oneLine, shown } from '../website/assets/briefing/reply.mjs'
 import { signerOf, numberOf, pretends, SIGNERS } from '../website/assets/briefing/signers.mjs'
 import { linkOf } from '../website/assets/briefing/links.mjs'
 import { crc32 } from '../website/assets/app/zip.js'
@@ -94,4 +94,10 @@ test('an address of a briefing (#931): https alone, and the site as the browser 
     for (const x of ['http://example.com/', 'javascript:alert(1)', 'data:text/html,x', 'blob:https://send.sgit.ai/x', '//example.com/', 'example.com', 'https://send.sgit.ai@example.com/', 'https://a:b@example.com/', 'https://@example.com/', 'https:\\\\example.com', 'https://send.sgit.ai\\@example.com/', 'https://example.com:8443/', 'https://localhost/', 'https://exa mple.com/', 'https://exam\u202eple.com/', 'https://example.com/\n', ' https://example.com/', '', null, 5, {}, 'https://example.com/' + 'a'.repeat(300)]) assert.equal(linkOf(x), null, String(x).slice(0, 60))
     for (const x of ['https://send.sgit.ai.example.com/', 'https://xsend.sgit.ai/', 'https://s\u0435nd.sgit.ai/']) assert.equal(linkOf(x).ours, false, x); assert.match(linkOf('https://s\u0435nd.sgit.ai/').host, /^xn--/)
     for (const x of ['https://send.sgit.ai/open/#1a2B3c4D5e6F7g8H9i0J1k2L', 'https://example.com/?token=abcdef123', 'https://example.com/x?a=1&api_key=abcdef']) assert.equal(linkOf(x).key, true, x)
+})
+test('the answers as text (#848): only for a page that asks, with no hidden sign, and never longer than the box of Messages', () => {
+    const r = words => ({ seen: true, picks: [{ id: 'needs/0', pick: 1 }], notes: [], words }), yes = { words: true }
+    assert.equal(check(r('My answers')), null, 'nobody asked for them'); assert.deepEqual(check(r('One\n1. [needs/0] Two: é 🙂'), yes), r('One\n1. [needs/0] Two: é 🙂')); assert.equal('words' in check({ seen: true, picks: [], notes: [] }, yes), false)
+    for (const bad of ['', null, 7, ['a'], { a: 1 }, 'x'.repeat(MOST.words + 1), 'a\u202eb', 'a\u200bb', 'a\u2066b', 'a\ufeffb', 'a\u0000b', 'a\rb', 'a\tb', 'a\u2028b', 'a\ue000b']) assert.equal(check(r(bad), yes), null, JSON.stringify(bad)?.slice(0, 30))
+    assert.ok(check(r('x'.repeat(MOST.words)), yes)); assert.ok(!oneLine('a\nb', 9)); assert.ok(lines('a\nb', 9)); assert.equal(shown('a\r\nb\tc\u202ed\u200be\u2028f'), 'a\nb cde\nf'); assert.ok(lines(shown('👨\u200d👩\u200d👧 \ue000')))
 })
