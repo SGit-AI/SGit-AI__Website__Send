@@ -31,7 +31,7 @@ async function partner(fingerprint) {
 async function mineOf(c, send, press) {
     if (!c?.card) return {}; if (!c.passing || c.mineCard) return mineFor(c, true)
     if (press) return { mine: await (await import('./swap.js')).mine(send).catch(() => null) }
-    return { mine: (await mineWithCards().catch(() => []))[0] }
+    const all = await mineWithCards().catch(() => []); return { mine: all.find(k => !k.until) ?? all[0] }
 }
 const KEYLESS = 'This browser could not make a key for you, so none went with it, and they cannot answer you here.'
 export const answers = async fingerprint => !!(await partner(fingerprint))?.ours
