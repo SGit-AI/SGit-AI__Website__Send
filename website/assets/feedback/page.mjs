@@ -125,6 +125,8 @@ const KEPT = 'send.sgit.ai.feedback-kept.2', OLD = 'send.sgit.ai.feedback-kept',
 /** The history has a name of its own since v0.2.74 (cl-1.send.qa, 31 December 2026). A tab of v0.2.73 or before still writes under OLD, and when it could not open the
  *  history it writes its empty list there: so what stands under OLD is never trusted alone. It is joined into this one, by the id of each message, and then taken away,
  *  so that no second copy stays. What a person took away here ("gone", the last 100 ids) stays away, also when an old tab brings it back. */
+/** What this tab is sending now. Its own copy stands until that is over: another tab may still have it as failed, from the time before "Send again" (cl-1.send.qa 0011). */
+const POSTING = new Set()
 const FURTHER = { sending: 1, failed: 2, server: 3 }, further = (x, y) => (FURTHER[y.state] ?? 0) > (FURTHER[x.state] ?? 0) ? y : x          // the same message twice: the one that got further, with its steps (cl-1.send.qa 0007)
 const join = (a, b) => {
     const gone = new Set([...a.gone ?? [], ...b.gone ?? []]), theirs = new Map((b.sent ?? []).map(m => [m.id, m])), ids = new Set(a.sent.map(m => m.id))
@@ -157,7 +159,7 @@ async function memory(account) {
         try {
             const new_ = await opened(e.newValue)
             if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ })); if (draft) has.draft = draft; keepOld = false; memoryChanged(); save({}); return }          // the words here stay; with none here, the old tab's
-            const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE)
+            const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : POSTING.has(m.id) || mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE)
             if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers, got: new_.got ?? has.got, looks: new_.looks ?? has.looks })          // and the answers that it got
             has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
     })
@@ -365,7 +367,8 @@ async function write(account) {
             tell({ fb: 'to-agent', state: m.state, name: agent.name })
         } finally { carrying = false }
     }
-    async function post(m) {
+    const post = m => { POSTING.add(m.id); return deliver(m).finally(() => POSTING.delete(m.id)) }
+    async function deliver(m) {
         const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})
         try {
             if (m.dest) { if (!m.sent) await toOne(m) } else if (!m.sent) await part(m, m.reply ? `Answers to ${m.reply.n}.` : m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : `${headOf(m.re)}${stepHead(m)}${m.text}${m.pages?.length > 1 ? `\n\nPages: ${m.pages.join(' ')}` : ''}`, images[0] ?? null)
