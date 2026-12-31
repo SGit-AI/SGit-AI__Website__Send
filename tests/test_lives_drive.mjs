@@ -87,6 +87,13 @@ describe('a persona in Google Drive, on two browsers, day after day', () => {
         const whole = read().body.keys; assert.equal(whole.length, 1); assert.ok(whole[0].sign && whole[0].card)
         await change(() => [], 'the key is in it'); await change(l => l.map(({ sign, card, ...k }) => k), 'and so is the half that signs, with the card'); const was = wrote(); await step(a); assert.equal(wrote(), was, 'nothing is new: nothing is written')
     })
+    test('a browser that took half a key until v0.2.75 brings something new: Drive keeps the whole key, by a step and also by "Put this browser\'s persona there" (cl-1.send.qa, 31 December 2026)', async () => {
+        const f = [...g.files.values()].find(f => !/Quiet-Heron/.test(f.name)), body = () => { const t = String(f.data); return JSON.parse(t.slice(t.indexOf('\n{') + 1)) }, whole = body().keys; assert.equal(whole.length, 1); assert.ok(whole[0].sign && whole[0].card)
+        const put = (page, k) => page.evaluate(async k => { await (await import('/assets/app/api.js')).loadApi(); const { myKeys } = await import('/assets/app/keystore.js'); if (k) return myKeys.put(window.kept); const [x] = await myKeys.list(), { signingKey, signingPublic, card, ...half } = window.kept = x; await myKeys.put(half) }, k)
+        const { page } = b; await go(page, '/login/drive/'); await page.waitForSelector('#drive-sync', { timeout: WAIT }); await put(page); await send(page, 'half.txt'); const asked = page.waitForEvent('popup', { timeout: 4000 }).then(p => p.click('#yes'), () => false); await page.click('#drive-sync'); await asked; await says(page, '#drive-says', /In step with your Google Drive/)
+        assert.ok(body().sent.some(e => e.label === 'half.txt'), 'what is new is in Drive'); assert.deepEqual(body().keys, whole, 'and the key there is whole still')
+        await page.evaluate(async id => { const [t, base, A] = await Promise.all([import('/assets/app/drive-step.mjs'), import('/assets/app/google.js'), import('/assets/app/accounts.mjs')]), x = await t.tools(base); await x.D.overwrite({ send: x.send, google: x.google, mine: await t.mineNow(x, A.current()), fileId: id }) }, f.id); assert.deepEqual(body().keys, whole, 'also when it is written over'); await put(page, true); await step(b); await step(a)
+    })
     test('two days later: forgotten on one, added on the other, and neither undoes the other', async () => {
         const p = await come(a, 3), q = await come(b, 3); await forget(p, 'Ben Made-Up'); await add(q, 'Dan Made-Up'); await step(a); await step(b); await step(a); const x = await all(p); assert.deepEqual(x.people, ['Caro Made-Up', 'Dan Made-Up'], 'Ben stays away'); assert.deepEqual(await all(q), x)
     })

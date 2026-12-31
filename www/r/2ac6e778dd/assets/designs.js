@@ -41,7 +41,7 @@
         var a = e.target.closest && e.target.closest('[data-designs]')
         if (!a || !plain(e) || e.button) return
         e.preventDefault()
-        import('/r/5a87250a3a/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+        import('/r/2ac6e778dd/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
     })
     document.addEventListener('keydown', function (e) {
         var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')

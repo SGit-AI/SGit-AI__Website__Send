@@ -10,13 +10,17 @@
 export class MergeError extends Error { constructor(code, message) { super(message); this.name = 'MergeError'; this.code = code } }
 const LISTS = { contacts: c => c.fingerprint, sent: e => e.id, other: e => e.id }
 
+/** The keys that go to Drive, which never have less of a key than what lies there. For the same key: with no card here, the card of Drive and the key that signed it, for only a card that somebody was given is compared;
+ *  and the key that signs of Drive, when there is none here. A card that is here with the key that signed it stays. A browser that took a persona until v0.2.75 can hold half a key, and its next step took the other half out of Drive (cl-1.send.qa). */
+export const fuller = (mine, theirs) => (mine.keys ?? []).map(k => { const t = (theirs.keys ?? []).find(x => x.fingerprint === k.fingerprint); return !t?.sign ? k : !(k.card && k.sign) && t.card ? { ...k, sign: t.sign, card: t.card } : !k.sign ? { ...k, sign: t.sign } : k })
+
 export function merge(mine, theirs, { now = Date.now(), theirName = false } = {}) {          // theirName: the name and the look were not changed here, so Drive's stay (#866 step 2)
     const prints = f => (f.keys ?? []).map(k => k.fingerprint).sort().join(' ')
     if (prints(mine) !== prints(theirs) && prints(theirs)) throw new MergeError('EKEYS', 'This persona holds other keys in your Google Drive than in this browser. Nothing was changed: choose which one to keep.')
     const marks = new Map(), name = (list, id, was) => JSON.stringify([list, id, list === 'contacts' ? was ?? null : null])
     for (const r of [...(theirs.removed ?? []), ...(mine.removed ?? [])]) marks.set(name(r.list, r.id, r.was), r)
     const gone = (list, id, e) => marks.has(name(list, id, null)) || list === 'contacts' && marks.has(name(list, id, e.created))
-    const out = { ...mine, ...theirName && theirs.identity && { identity: theirs.identity }, made: new Date(now).toISOString(), removed: [...marks.values()] }
+    const out = { ...mine, keys: fuller(mine, theirs), ...theirName && theirs.identity && { identity: theirs.identity }, made: new Date(now).toISOString(), removed: [...marks.values()] }
     for (const [list, keyOf] of Object.entries(LISTS)) {
         const all = new Map()
         // Mine last: on the same entry, this browser's copy, unless theirs was compared and mine not. So the file can mark a contact as compared: that is
