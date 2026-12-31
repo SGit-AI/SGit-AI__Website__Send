@@ -80,6 +80,7 @@ function inWords(r, text, whole) {
     try { json = JSON.parse(kind === 'persona' && !text.startsWith('{') ? text.slice(text.indexOf('\n{') + 1) : text); json = json && typeof json === 'object' ? covered(json, kind) : null } catch { json = null /* not JSON, cut off, or deeper than a browser goes */ }
     if (json) return [h('h3', {}, 'What it holds'), h('p', {}, kind === 'persona' ? 'Private keys, and the keys of what you sent, are not shown here.' : 'What sounds like a secret is covered. Press to see it.'), h('div', { class: 'dv-tree' }, tree(json, true))]
     if (kind === 'persona') return [h('p', { class: 'sg-warn' }, whole ? 'This file cannot be read as a persona, so nothing of it is shown.' : 'This persona is too large to look at here. Its own page can bring it in.')]          // never as text: its keys would stand there
+    if (/^\s*[[{]/.test(text)) return [h('p', { class: 'sg-warn' }, whole ? 'Too deep, or damaged, to show safely here: this page could not cover what sounds like a secret in it. You can save a copy.' : 'Too large to show safely here: this page could not cover what sounds like a secret in it. You can save a copy.')]          // never uncovered (cl-1.security.semgrep)
     return [h('h3', {}, whole ? 'What it holds' : 'How it begins'), h('pre', { class: 'dv-text', translate: 'no', tabindex: '0', role: 'group', 'aria-label': 'The text of the file' }, text)]
 }
 function tree(x, top = false) {
