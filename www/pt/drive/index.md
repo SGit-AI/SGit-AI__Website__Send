@@ -18,8 +18,9 @@ A lista vai da Google diretamente para este navegador. Nós não a vemos.
 
 Procurar
 
-Primeiro
-Os mais recentesOs maioresPor nomeVer outra vez
+Ordenar por
+Mais recentesMaioresPor nome
+Ver outra vez
 
 ## A pasta escondida
 

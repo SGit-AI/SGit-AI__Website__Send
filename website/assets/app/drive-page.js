@@ -14,7 +14,7 @@ import { leaveNote } from '../secret/pass-on.mjs'
 
 const $ = id => document.getElementById(id), HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? '', says = $('dv-says'), side = $('dv-side'), wide = matchMedia('(min-width: 900px)')
 const when = t => Number.isNaN(Date.parse(t)) ? '' : new Date(t).toLocaleString(document.documentElement.lang.startsWith('pt') ? 'pt-PT' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }), many = (n, one, more) => n === 1 ? one : more(n)
-const KIND = { all: ['All of it', 'drive'], file: ['Files of Send', 'file'], persona: ['Personas', 'people'], preview: ['Previews', 'look'], other: ['Other sites of ours', 'browser'], hidden: ['Hidden folder', 'secret'], bin: ['In the bin', 'close'] }
+const KIND = { all: ['All of it', 'drive'], file: ['Files of Send', 'file'], persona: ['Personas', 'people'], preview: ['Previews', 'look'], other: ['Other sites of ours', 'browser'], hidden: ['Hidden folder', 'secret'], bin: ['In the bin', 'bin'] }
 const SUB = { file: 'Encrypted, made by Send' }, ONE = { file: 'An encrypted file', persona: 'A persona of Send', preview: 'The preview of a large file', other: 'A file of another site of ours', hidden: 'In the hidden folder of our apps', bin: 'In the bin of your Drive' }
 const send = await loadApi(), entries = () => settings(send).ring.list({ kind: send.KEYRING_KINDS.TRANSFER }), MOST = 1024 * 1024, FIRST = 256
 let seen = null, hidden = null, all = [], show = { kind: 'all', words: '', order: 'new' }, open = null, own = null, turn = 0          // seen: the files of the Drive, hidden: those of the hidden folder; null while nobody looked
@@ -25,7 +25,7 @@ const fact = (words, value, set = {}) => value === '' || value == null ? '' : h(
 // --- the list ----------------------------------------------------------------------------------------------------
 function draw() {
     const g = groups(all, hidden ? ['hidden'] : []), list = pick(all, show); if (!g.some(x => x.kind === show.kind)) { show.kind = 'all'; return draw() }
-    $('dv-total').textContent = bytesLabel(g[0].bytes); $('dv-count').textContent = many(g[0].n, 'One file in all', n => `${n} files`)
+    $('dv-total').textContent = bytesLabel(g[0].bytes); $('dv-count').textContent = many(g[0].n, 'One file in all', n => `${n} files`); const bin = g.find(x => x.kind === 'bin'); $('dv-binned').textContent = bin ? `And ${bytesLabel(bin.bytes)} in the bin` : ''
     $('dv-kinds').replaceChildren(...g.map(x => h('button', { type: 'button', 'data-kind': x.kind, 'aria-pressed': String(x.kind === show.kind), onclick: () => { show.kind = x.kind; shut(); draw(); $('dv-kinds').querySelector(`[data-kind=${x.kind}]`)?.focus() } },
         icon(KIND[x.kind][1]), h('span', {}, KIND[x.kind][0]), h('small', {}, `${x.n} · ${bytesLabel(x.bytes)}`))))
     $('dv-list').replaceChildren(...list.map(r => h('li', { 'data-file': r.file.id }, h('button', { type: 'button', class: 'dv-row', 'aria-expanded': String(open === r.file.id), onclick: () => open === r.file.id ? shut(true) : look(r) },
@@ -45,8 +45,8 @@ function look(r) {
     const can = canOpen(r) && r.kind === 'file', save = !isMe(r)
     side.replaceChildren(h('h2', { id: 'dv-one', tabindex: '-1', translate: r.name === null ? null : 'no' }, nameOf(r)), h('p', {}, about(r)),
         h('dl', {}, fact('Size', f.size ? bytesLabel(Number(f.size)) : '', { translate: 'no' }), fact('Made', when(f.createdTime), { translate: 'no' }), fact('Changed', f.modifiedTime && f.modifiedTime !== f.createdTime ? when(f.modifiedTime) : '', { translate: 'no' }),
-            fact('Who can get it', f.shared === true ? 'Whoever has its link' : f.shared === false ? 'Only you' : ''), fact('Name in Drive', f.name, { translate: 'no' }), r.of && fact('Belongs to', nameOf(r.of), { translate: 'no' })),
-        h('p', { class: 'row-actions' }, button('Look inside', () => within(r, inside, prog), can ? 'secondary' : '', { id: 'dv-look' }), can && button('Open', () => { if (leaveNote(r.entry.value, 'own')) location.href = '/open/'; else status(prog, 'This browser keeps no notes, so the file cannot be handed to the page that opens it.', 'error') }, '', { id: 'dv-open' }),
+            fact('Who can get it', f.shared === true ? 'Whoever has its link' : f.shared === false ? 'Only you' : ''), h('div', { class: 'dv-long' }, h('dt', {}, 'Name in Drive'), h('dd', { translate: 'no' }, f.name)), r.of && fact('Belongs to', nameOf(r.of), { translate: 'no' })),
+        h('p', { class: 'row-actions dv-do' }, button('Look inside', () => within(r, inside, prog), can ? 'secondary' : '', { id: 'dv-look' }), can && button('Open', () => { if (leaveNote(r.entry.value, 'own')) location.href = '/open/'; else status(prog, 'This browser keeps no notes, so the file cannot be handed to the page that opens it.', 'error') }, '', { id: 'dv-open' }),
             save && button('Save a copy', () => copyOf(r, prog), 'secondary', { id: 'dv-save' }), away(r, prog), r.kind === 'persona' && h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/drive/` }, 'The page of your persona')),
         prog, inside, h('details', {}, h('summary', {}, 'What Google keeps about it'), h('dl', { class: 'dv-raw' }, fact('id', f.id, { translate: 'no' }), fact('mimeType', f.mimeType, { translate: 'no' }), ...Object.entries({ ...f.properties, ...mark }).map(([k, v]) => h('div', {}, h('dt', { translate: 'no' }, k), h('dd', { translate: 'no' }, String(v))))),
             r.kind !== 'hidden' && h('p', {}, h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'See it in Google Drive'))))
@@ -64,7 +64,7 @@ async function within(r, box, prog) {
     const mine = ++turn, here = () => mine === turn && open === r.file.id; status(prog, 'Getting it from your Google Drive…'); box.replaceChildren()
     try {
         const m = await mineOf(), locked = r.kind === 'file' || r.kind === 'preview' || r.kind === 'bin' && r.name === null || !!r.entry, { bytes, whole } = await m.peek(r.file.id, locked ? FIRST : MOST, askOf(r)), text = locked ? null : asText(bytes, !whole); if (!here()) return
-        status(prog, ''); box.replaceChildren(...text !== null || isMe(r) ? inWords(r, text ?? '', whole) : asBytes(r, bytes.subarray(0, FIRST), whole && bytes.length <= FIRST))
+        const drawn = text !== null || isMe(r) ? inWords(r, text ?? '', whole) : asBytes(r, bytes.subarray(0, FIRST), whole && bytes.length <= FIRST); status(prog, ''); box.replaceChildren(...drawn)
     } catch (e) { if (here()) { status(prog, e.message, 'error') } }
 }
 function asBytes(r, bytes, whole) {
@@ -73,8 +73,8 @@ function asBytes(r, bytes, whole) {
 }
 function inWords(r, text, whole) {
     const kind = isMe(r) ? 'persona' : 'other'; let json
-    try { json = JSON.parse(kind === 'persona' && !text.startsWith('{') ? text.slice(text.indexOf('\n{') + 1) : text) } catch { /* not JSON, or cut off */ }
-    if (json && typeof json === 'object') return [h('h3', {}, 'What it holds'), h('p', {}, kind === 'persona' ? 'Private keys, and the keys of what you sent, are not shown here.' : 'What sounds like a secret is covered. Press to see it.'), h('div', { class: 'dv-tree' }, tree(covered(json, kind), true))]
+    try { json = JSON.parse(kind === 'persona' && !text.startsWith('{') ? text.slice(text.indexOf('\n{') + 1) : text); json = json && typeof json === 'object' ? covered(json, kind) : null } catch { json = null /* not JSON, cut off, or deeper than a browser goes */ }
+    if (json) return [h('h3', {}, 'What it holds'), h('p', {}, kind === 'persona' ? 'Private keys, and the keys of what you sent, are not shown here.' : 'What sounds like a secret is covered. Press to see it.'), h('div', { class: 'dv-tree' }, tree(json, true))]
     if (kind === 'persona') return [h('p', { class: 'sg-warn' }, whole ? 'This file cannot be read as a persona, so nothing of it is shown.' : 'This persona is too large to look at here. Its own page can bring it in.')]          // never as text: its keys would stand there
     return [h('h3', {}, whole ? 'What it holds' : 'How it begins'), h('pre', { class: 'dv-text', translate: 'no', tabindex: '0', role: 'group', 'aria-label': 'The text of the file' }, text)]
 }
@@ -117,7 +117,7 @@ async function again(said) { const files = google.isSignedIn() && seen ? await (
 // --- signing in --------------------------------------------------------------------------------------------------
 function fresh() {
     all = rows(seen ?? [], entries(), hidden ?? []); shut(); const any = !!(seen || hidden); $('dv-in').hidden = !any; $('dv-door').hidden = !!seen
-    if (any) draw(); else $('dv-total').textContent = $('dv-count').textContent = ''
+    if (any) draw(); else $('dv-total').textContent = $('dv-count').textContent = $('dv-binned').textContent = ''
 }
 /** Signed out here or in another tab: the lists go, and what this page may do in the hidden folder too. */
 function offer() { seen = hidden = null; secret.forget(); fresh(); door() }

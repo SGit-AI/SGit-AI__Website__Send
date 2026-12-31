@@ -18,8 +18,9 @@ The list goes from Google straight to this browser. We do not see it.
 
 Find
 
-First
-The newestThe largestBy nameLook again
+Sort by
+Newest firstLargest firstBy name
+Look again
 
 ## The hidden folder
 
