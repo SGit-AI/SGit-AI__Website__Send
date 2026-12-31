@@ -14,7 +14,7 @@ import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
-import { takeNote } from '../for.js'
+import { takeNote, noteCard } from '../for.js'
 import { leaveNote, takeNote as passed } from '../secret/pass-on.mjs'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
@@ -761,7 +761,7 @@ async function arrive() {
         return tell('That link had a private key in it. We took it out of the address and kept nothing. A private key is only for its owner. Ask for the picture with their public key.')
     }
     if (at.kind !== 'recipient') return
-    const to = await who.choose(at.to)
+    const to = await who.choose(at.to, note ? noteCard : null)
     if (to && testAgent(to.fingerprint)) { $('input[name=what][value=secret]').checked = true; draw() }          // what works with no access key
     const mine = to && !testAgent(to.fingerprint) && !!await myKeys.get(to.fingerprint).catch(() => null)          // one's own key, known by the keys this browser holds, never by a name (#1031, problem 4)
     if (mine) { const small = document.querySelector('input[name=who][value=person] + span small'); if (small) small.textContent = 'only where your key is: this browser, or your persona from its file' }

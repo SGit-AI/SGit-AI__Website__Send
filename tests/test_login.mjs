@@ -228,6 +228,26 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: Keys does not say th
     clean(v); await v.context.close()
 })
 
+for (const lang of ['', '/pt']) test(`${lang || 'English'}: the number to compare is the same on Keys and on Send: "Try it" brings the card's; the text of a key alone brings the key's, under its own words, which Keys shows too (#833)`, async () => {
+    const v = await visitor({ viewport: { width: 1366, height: 768 } }), { page } = v, TEXT_ONLY = 'For somebody who has only the text of this key, compare this:'
+    const words = async t => (await page.evaluate(() => document.documentElement.lang)).startsWith('pt') ? pt(t) : t          // Send may follow the browser's language
+    await go(page, `${lang}/keys/`); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#about-my-key', { timeout: WAIT }); await page.click('#about-my-key summary')
+    await page.waitForSelector('#text-only-compare .compare', { timeout: WAIT })
+    const card = await page.textContent('#about-my-key > p .compare'), alone = await page.textContent('#text-only-compare .compare'), text = await page.textContent('#receive-key')
+    assert.notEqual(card, alone, 'two numbers: of the card, and of the key alone'); assert.equal((await page.innerText('#text-only-compare')).replace(alone, '').trim(), lang ? pt(TEXT_ONLY) : TEXT_ONLY)
+    // (a) "Try it": the card comes along, so the number of the card, under the usual words
+    await page.click('#try-it'); await page.waitForFunction(() => document.querySelector('#their-key-says .compare'), null, { timeout: WAIT })
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#their-key-says .compare')].map(e => e.textContent)), [card], '"Try it": the number of the card')
+    assert.ok(!(await page.innerText('#their-key-says')).includes(await words(TEXT_ONLY)))
+    // (b) somebody pastes only the text of the key: the number of the key alone, letter for letter as on Keys, and said so
+    await go(page, `${lang}/send/`); await page.waitForSelector('#more', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(800)
+    await page.evaluate(() => { document.querySelector('#more').open = true; document.querySelector('input[name=who][value=person]')?.click() }); await page.waitForSelector('#their-key', { state: 'visible', timeout: WAIT })
+    await page.fill('#their-key', text); await page.waitForFunction(() => document.querySelector('#their-key-says .compare'), null, { timeout: WAIT })
+    assert.equal(await page.textContent('#their-key-says .compare'), alone, 'the text alone: the number that Keys shows under the same words')
+    assert.ok((await page.innerText('#their-key-says')).includes(await words(TEXT_ONLY)), 'said under its own words')
+    clean(v); await v.context.close()
+})
+
 test('#665: each new persona gets a colour that none of the others has; its letters follow a new name; its look goes out in its file and comes back, tidied', async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, looks = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.look?.colour))
     const paint = id => page.evaluate(id => JSON.parse(localStorage.getItem(`send.sgit.ai.acct.${id}/look`)), id), ids = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.id))
