@@ -24,7 +24,12 @@ const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
 /** The vault with the answers is read at one address, which the policy of this page names. A redirect would lead out of that, so it is refused (security, 29 December). */
 const fetched = window.fetch.bind(window), READ = `${U.HOSTS[0]}/api/vault/read/${A.VAULT}/`; window.fetch = (at, how) => String(at?.url ?? at).startsWith(READ) ? fetched(at, { ...how, redirect: 'error' }) : fetched(at, how)
-if (!drawer) { const n = new URLSearchParams(location.search).get('for') ?? ''; if (/^[0-9a-f]{32}$/.test(n) && current()) { const line = new BroadcastChannel('send.sgit.ai.messages'); line.postMessage({ taken: n }); line.close() } }          // opened by notHere() of another persona: this window has its own now, before anything is loaded
+if (!drawer) { const n = new URLSearchParams(location.search).get('for') ?? ''; if (/^[0-9a-f]{32}$/.test(n)) {          // opened by notHere() of another persona: this window has its own now, before anything is loaded, and says which
+    const line = new BroadcastChannel('send.sgit.ai.messages'), as = current()?.id ?? '', url = location.href
+    /** It came late, and a new tab begins as before by then: the page that opened it names the persona that was pressed, once (cl-1.send.qa). Only one of this browser, and never in place of one that lives only in this tab. */
+    line.onmessage = e => { if (e.data?.turn !== n) return; line.close(); const to = e.data.to; if (to === as || sessionStorage.getItem(TAB) || !list().some(a => a.id === to)) return; const was = localStorage.getItem(HERE); use(to); was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE); location.replace(url) }
+    line.postMessage({ taken: n, as }); setTimeout(() => line.close(), 20_000)
+} }
 const box = $('#feedback'), send = await loadApi(), params = new URLSearchParams(location.search), at = params.get('on') ?? '/'
 const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
@@ -203,10 +208,11 @@ function notHere(account) {
     const inTab = () => { try { return !!sessionStorage.getItem(TAB) } catch { return true } }
     function openAs(a) {
         if (!drawer && !inTab()) { const was = localStorage.getItem(HERE); use(a.id); if (was) localStorage.setItem(HERE, was); return location.reload() }          // this window alone: a new tab begins as before
-        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE) }
-        /** The new window says first that it has taken its persona, and asks for whom when it is ready. A browser does not tell whether it blocked a window, so only that word counts as opened (cl-1.send.qa). */
-        line.onmessage = e => { if (e.data?.taken === nonce) { clearTimeout(late); back(); status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`) } else if (e.data?.ask === nonce) { line.postMessage({ answer: nonce, about }); line.close() } }
-        const late = setTimeout(() => { back(); line.close(); status(opened, 'The window did not open. This browser may have blocked it: allow windows for this site, and press again.', 'error') }, 5000); setTimeout(() => line.close(), 60_000); status(opened, 'Opening another window\u2026')
+        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let right = false, back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE) }
+        /** The new window says first that it has taken its persona, and asks for whom when it is ready. A browser does not tell whether it blocked a window, so only that word counts as opened, also when it comes late (cl-1.send.qa).
+         *  A window that came so late that it took another persona is told which one was pressed, and is answered only as that one. */
+        line.onmessage = e => { if (e.data?.taken === nonce && e.data.as !== a.id) line.postMessage({ turn: nonce, to: a.id }); else if (e.data?.taken === nonce) { right = true; clearTimeout(late); back(); status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`) } else if (e.data?.ask === nonce && right) { line.postMessage({ answer: nonce, about }); line.close() } }
+        const late = setTimeout(() => { back(); status(opened, 'The window did not open. This browser may have blocked it: allow windows for this site, and press again.', 'error') }, 5000); setTimeout(() => line.close(), 60_000); status(opened, 'Opening another window\u2026')
         startNext(a.id); const width = Math.max(320, Math.min(520, screen.availWidth)); window.open(`/feedback/?on=${encodeURIComponent(on)}&for=${nonce}`, '_blank', matchMedia('(max-width: 899px)').matches ? 'noopener' : `popup,noopener,width=${width},height=${Math.max(600, innerHeight)}`)          // noopener: a window that knows this one would begin with a copy of its persona
     }
     const small = has.length ? `Or set it up for ${me} too: you need a picture from ${READERS[0].name}.` : `It needs a picture. Ask ${READERS[0].name} for one.`
