@@ -67,6 +67,12 @@ describe('a persona in Google Drive, on two browsers, day after day', () => {
         const p = await come(a, 1), q = await come(b, 1); assert.deepEqual((await all(p)).people, ['Ben Made-Up'], 'no sign-in is needed to see it'); assert.deepEqual((await all(q)).files, ['one.txt'])
         await add(p, 'Caro Made-Up'); await send(p, 'two.txt'); await send(q, 'three.txt'); await step(a); await step(b); await step(a); const x = await all(p); assert.deepEqual(x.people, ['Ben Made-Up', 'Caro Made-Up']); assert.deepEqual(x.files, ['one.txt', 'three.txt', 'two.txt']); assert.deepEqual(await all(q), x)
     })
+    test('a file in Drive with no key, as "Continue with Google" made it until v0.2.75: "In step" is said only when the key of this browser is in it, also when nothing else is new; and then nothing more is written', async () => {
+        const f = [...g.files.values()].find(f => !/Quiet-Heron/.test(f.name)), read = () => { const t = String(f.data), at = t.indexOf('\n{') + 1; return { head: t.slice(0, at), body: JSON.parse(t.slice(at)) } }, wrote = () => g.log.filter(r => r.method === 'PATCH').length
+        const change = async (keys, what) => { const { head, body } = read(), next = JSON.stringify({ ...body, keys: keys(body.keys) }, null, 2); f.data = Buffer.from(`${head.replace(/^sha256: .*$/m, `sha256: ${createHash('sha256').update(next).digest('hex')}`)}${next}\n`); f.rev = (f.rev ?? 0) + 1; await step(a); assert.deepEqual(read().body.keys, whole, what) }
+        const whole = read().body.keys; assert.equal(whole.length, 1); assert.ok(whole[0].sign && whole[0].card)
+        await change(() => [], 'the key is in it'); await change(l => l.map(({ sign, card, ...k }) => k), 'and so is the half that signs, with the card'); const was = wrote(); await step(a); assert.equal(wrote(), was, 'nothing is new: nothing is written')
+    })
     test('two days later: forgotten on one, added on the other, and neither undoes the other', async () => {
         const p = await come(a, 3), q = await come(b, 3); await forget(p, 'Ben Made-Up'); await add(q, 'Dan Made-Up'); await step(a); await step(b); await step(a); const x = await all(p); assert.deepEqual(x.people, ['Caro Made-Up', 'Dan Made-Up'], 'Ben stays away'); assert.deepEqual(await all(q), x)
     })

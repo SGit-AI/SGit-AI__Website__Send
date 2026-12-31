@@ -73,7 +73,7 @@ export async function keyOf(send, joined) {
 
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
-const looks = () => styles ??= Promise.all(['/r/1952fc8740/assets/viewers.css', '/r/1952fc8740/assets/open-box.css'].map(sheet))
+const looks = () => styles ??= Promise.all(['/r/9b4eda394e/assets/viewers.css', '/r/9b4eda394e/assets/open-box.css'].map(sheet))
 const latin = async (f, n) => new TextDecoder('latin1').decode(await f.slice(-n).arrayBuffer().catch(() => new ArrayBuffer(0)))
 export const hasBriefing = async f => f?.size > 500 && /PK\x05\x06[^]{18}$/.test(await latin(f, 22)) && (await latin(f, 65536)).includes('parcel/1.json')
 const toMessages = place => import('../briefing/into-messages.mjs').then(m => m.way(place)).catch(() => ({}))
