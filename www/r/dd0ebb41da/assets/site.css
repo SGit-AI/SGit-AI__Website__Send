@@ -126,7 +126,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
 }
 @media (max-width: 439.9px) { nav.site .row:has(.cr) { gap: 0 4px; padding: 0 8px; } }
 @media (max-width: 379.9px) { .sg-lang a { min-width: 34px; } .sg-lang a[aria-current] { display: none; }
-    nav.site .row, .product nav.site .row { gap: 0 5px; padding: 0 8px; } .sg-logo svg { height: auto; width: 108px; } .sg-logo__name { font-size: 1rem; } .sg-badge { font-size: .66rem; padding: 1px 4px; } nav.site .sign { max-width: 3.2rem; } }
+    nav.site .row, .product nav.site .row { gap: 0 5px; padding: 0 8px; } .sg-logo svg { height: auto; width: 108px; } .sg-logo__name { font-size: 1rem; } .sg-badge { font-size: .66rem; padding: 1px 4px; } nav.site .sign { max-width: 3.2rem; } nav.site .sign:lang(pt) { max-width: 3.75rem; } }
 
 .sg-crumbs { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); margin: 0 auto; max-width: var(--sg-max-width); padding: var(--sg-sp-3) var(--sg-sp-4) 0; }
 .sg-page { display: grid; gap: var(--sg-sp-6); grid-template-columns: minmax(0, 1fr); margin: 0 auto; max-width: var(--sg-max-width); padding: var(--sg-sp-4); }
