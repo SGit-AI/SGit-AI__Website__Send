@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/contacts/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/contacts/> · send.sgit.ai v0.2.75*
 
 # Contactos, send.sgit.ai
 
@@ -23,6 +23,8 @@ A chave pública dessa pessoa, em texto
 Essa pessoa também precisa da tua: [dá-lhe a tua chave](/pt/keys/). Não tens com quem experimentar? Há [agentes que podes juntar já](#ready).
 
 ## Os teus contactos
+
+[Juntar alguém](#add)
 
 ## Juntar uma equipa a partir de um ficheiro
 

@@ -1,6 +1,12 @@
 {
+ "A vault key": "Uma chave de cofre",
  "An example, with no message in it: a card with a drawing, {}. It says: {}": "Um exemplo, sem nenhuma mensagem: um cartão com um desenho, {}. Na imagem está escrito: {!}",
  "An example, with no message in it: {}": "Um exemplo, sem nenhuma mensagem: {}",
+ "Anybody who has both pictures has the key too.": "Quem tiver as duas imagens também tem a chave.",
+ "Anybody who has this text has the key too.": "Quem tiver este texto também tem a chave.",
+ "It can read and change this vault.": "Pode ler e alterar este cofre.",
+ "Not copied. Press Show the key, and copy it from there.": "Não foi copiada. Carrega em Mostrar a chave, e copia-a daí.",
+ "Note from the sender": "Nota de quem enviou",
  "Send them something back": "Enviar-lhe uma coisa de volta",
  "The picture of a key card: a light card with a drawing, {}. It says: {}": "A imagem de um cartão com uma chave: um cartão claro com um desenho, {}. Na imagem está escrito: {!}",
  "The picture of a public key: a light card with a drawing, {}. It says: {}": "A imagem de uma chave pública: um cartão claro com um desenho, {}. Na imagem está escrito: {!}",

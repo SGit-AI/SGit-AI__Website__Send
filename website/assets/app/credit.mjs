@@ -22,8 +22,6 @@ export function note(kind) {
     const pence = PRICES[kind]; if (!(pence > 0) || !document.querySelector('.cr')) return
     const { left, list, seen } = read(); write({ left: left - pence, list: [{ kind, pence, at: day() }, ...list], seen })
 }
-/** "Do not count this": the place in the list. */
-export function undo(i) { const c = read(), x = c.list[i]; if (!x || x.off || x.kind === 'paid') return; x.off = true; write({ ...c, left: c.left + x.pence }) }
 /** The list goes, and the number stays, and which payments were added. */
 export function clear() { write({ ...read(), list: [] }) }
 /** Somebody comes back from Stripe with the id of a payment (/use/credit/thanks/). Gives 'added', 'again' (this one was added before), 'test' (a test payment adds nothing), 'none' (no id, or not one of Stripe's)

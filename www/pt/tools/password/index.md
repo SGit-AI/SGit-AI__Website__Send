@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/password/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/tools/password/> · send.sgit.ai v0.2.75*
 
 # Fazer uma palavra-passe: um gerador de palavras-passe fortes e ao acaso, send.sgit.ai
 
@@ -7,7 +7,7 @@
 ---
 
 [Todas as ferramentas](/pt/tools/)
-[Cartão](/pt/tools/cards/)[Palavra-passe](/pt/tools/password/)[Palavras secretas](/pt/tools/passphrase/)[Par de chaves](/pt/tools/key-pair/)[Ler uma chave](/pt/tools/read-a-key/)[UUID](/pt/tools/uuid/)[Fotografia](/pt/tools/photo-data/)
+[Cartão](/pt/tools/cards/)[Palavra-passe](/pt/tools/password/)[Palavras secretas](/pt/tools/passphrase/)[Par de chaves](/pt/tools/key-pair/)[Ler uma chave](/pt/tools/read-a-key/)[UUID](/pt/tools/uuid/)[Fotografia](/pt/tools/photo-data/)[Dentro de uma imagem](/pt/tools/see-inside/)[Mais pequena](/pt/tools/smaller-photo/)[Tapar](/pt/tools/cover-part-of-a-picture/)[Recortar](/pt/tools/crop-a-photo/)
 
 # Fazer uma palavra-passe
 

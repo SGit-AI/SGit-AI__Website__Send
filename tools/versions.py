@@ -22,6 +22,7 @@ from pathlib import Path
 CODE = ('.js', '.mjs', '.css')
 REF = re.compile(r'''(?<=["'`(=\s])/assets/([A-Za-z0-9_./-]+?\.(?:m?js|css))(?=["'`)\s?>])''')
 RELEASE = Path(__file__).resolve().parent / 'release.json'
+MOST = 5                                                       # builds that stay after they were live, of about 10 MB each
 
 
 def code_files(assets):
@@ -45,9 +46,21 @@ QUOTED = re.compile(r'''\'(?:\\.|[^\'\\\n])*\'|"(?:\\.|[^"\\\n])*"''')
 TAIL = re.compile(r'\s*/\*(?:(?!\*/).)*\*/\s*$')          # a comment that ends a line of CSS
 
 
+TEXTS = re.compile(r"""'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|\$\{[^`{}]*\}|\$(?!\{)|[^`\\\n$])*`""")          # the texts of a line of code, each whole; a template in a template is none, and leaves its quote behind
+
+
+def without_tail(line):
+    """A line of code without the // comment that ends it. Only where it is certain: a space before and after the two strokes, and no quote before them that is still open when every whole text is taken
+    away. In a doubt, as with a quote inside a pattern, the line stays as it is: a comment more is no fault. tests/test_lean.mjs reads every file again in another way."""
+    for m in re.finditer(r'\s+// ', line):
+        before = TEXTS.sub('""', line[:m.start()])
+        if before.strip() and not re.search(r"""'|`|(?<!")"(?!")|/\*(?!.*\*/)|\[[^\]]*$""", before): return line[:m.start()]
+    return line
+
+
 def lean(text, rel, css=False):
-    """The copy without its comments: the block at the top and every line that is only a comment (also a block of such lines), in CSS also the
-    comment at the end of a line, and nothing else inside a line. A line inside a template literal stays as it is. One line says where the readable file is (Issues__Send, v0.2.15)."""
+    """The copy without its comments: the block at the top and every line that is only a comment (also a block of such lines), and the
+    comment at the end of a line where that is certain (without_tail), and nothing else inside a line. A line inside a template literal stays as it is. One line says where the readable file is (Issues__Send, v0.2.15)."""
     out, block, tick, held = [], False, False, []
     for line in text.split('\n'):
         bare = line.strip()
@@ -64,6 +77,7 @@ def lean(text, rel, css=False):
             elif bare.startswith('/*') and bare.split('*/', 1)[1].strip(): out.append(line)          # code after the comment: kept as it is
             continue
         if css and not HASH.search(line) and (tail := TAIL.search(line)) and all(line[:tail.start()].count(q) % 2 == 0 for q in '"\''): line = line[:tail.start()]
+        if not css and not tick and not HASH.search(line): line = without_tail(line)
         out.append(line)
         if not css and (QUOTED.sub('', line.replace('\\`', '')).count('`') % 2): tick = not tick
     head = f'/* {rel}, with its comments: website/assets/{rel} of github.com/SGit-AI/SGit-AI__Website__Send */'
@@ -144,7 +158,8 @@ def place(out, old):
 
 
 def keep_live(ref='origin/dev'):
-    """Before a release: the build that is live (the www/ of dev) is kept, with its folder taken out of git, and only it."""
+    """Before a release: the build that is live (the www/ of dev) is kept, with its folder taken out of git, and the ones that were live before it, MOST in all: on 30 December
+    2026 there were eleven releases in one day, and a tab that is open since the morning still asks for its own files."""
     import subprocess, io, tarfile
     root = RELEASE.parent.parent
     page = subprocess.run(['git', 'show', f'{ref}:www/send/index.html'], cwd=root, check=True, capture_output=True, text=True).stdout
@@ -152,11 +167,19 @@ def keep_live(ref='origin/dev'):
     if not m: RELEASE.write_text(json.dumps({'keep': []}) + '\n', encoding='utf-8'); return None          # live is from before this, and /assets/ holds its code
     rid = m[1]; tar = subprocess.run(['git', 'archive', ref, f'www/r/{rid}'], cwd=root, check=True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as t: t.extractall(root, filter='data')
-    RELEASE.write_text(json.dumps({'keep': [rid]}) + '\n', encoding='utf-8')
+    RELEASE.write_text(json.dumps({'keep': [rid, *(k for k in kept().get('keep', []) if k != rid and (root / 'www/r' / k).exists())][:MOST]}) + '\n', encoding='utf-8')
     return rid
+
+
+def live_is_kept(ref='origin/dev'):
+    """Is the build that is live kept in this one? None, or what is wrong. From v0.2.63 to v0.2.73 nobody kept it, and every tab that was open at a release lost its code."""
+    import subprocess
+    root = RELEASE.parent.parent; live = re.search(r'/r/([0-9a-f]{10})/assets/', subprocess.run(['git', 'show', f'{ref}:www/send/index.html'], cwd=root, check=True, capture_output=True, text=True).stdout)
+    if live and not (root / 'www/r' / live[1]).exists(): return f'the live build r/{live[1]} is not kept: python3 tools/versions.py --keep-live, then build. Without it a page that is open now loses its code'
 
 
 if __name__ == '__main__':
     import sys
     if sys.argv[1:2] == ['--keep-live']: print('kept:', keep_live(*sys.argv[2:3]) or 'nothing, live is from before /r/'); sys.exit(0)
+    if sys.argv[1:2] == ['--live-is-kept']: sys.exit(live_is_kept(*sys.argv[2:3]))
     sys.exit('python3 tools/versions.py --keep-live [ref]: before a release, keep the folder of the build that is live')

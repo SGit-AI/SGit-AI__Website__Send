@@ -103,6 +103,7 @@ function browserNotes(counted, identity, tabOnly) {
         ['send.sgit.ai.endpoint', 'Server for transfers'],
         ['sgit.send.ui.theme', 'Page colours'],
         ['send.sgit.ai.lang', 'Language of the pages'],
+        ['send.sgit.ai.lang-pressed', 'Language that you just pressed, for the next page'],
         ['sgit.send.ui.design', 'Home page design'],
         ['send.sgit.ai.accts', 'Personas saved in this browser, and for one in Google Drive the first letter and the domain of its account'],
         ['send.sgit.ai.acct.here', 'Default persona for new tabs'],

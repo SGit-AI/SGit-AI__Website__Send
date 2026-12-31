@@ -2,7 +2,7 @@
 
 > You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -93,7 +93,7 @@ Yes. It can encrypt, and it cannot open. But somebody who can change your messag
 What if they cannot see a picture?
 Under your picture is the same key as text. They paste it on the page in place of the picture.
 Where do I open the answer?
-On our page send.sgit.ai/open/, in the browser where you made your key: drop the picture there, or choose it. In another browser, bring your key back from the backup first.
+Use the browser where you made your key. Follow the link below and drop the reply picture there or choose it. In another browser, restore your key from the backup first. [Open the reply picture](/open/)
 
 ## What next?
 

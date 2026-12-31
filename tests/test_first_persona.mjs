@@ -96,6 +96,23 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.deepEqual(v.faults, [])
     })
 
+    test('a key for one exchange never stands for a persona: brought in from before, alone or newer than the one that stays, the card that goes out is of a key that stays, on Keys and in a swap', async () => {
+        const once = (page, name) => page.evaluate(async name => { const send = await (await import('/assets/app/api.js')).loadApi(); return (await (await import('/assets/app/swap.js')).mine(send, name, true)).fingerprint }, name)
+        const all = page => page.evaluate(async () => { await (await import('/assets/app/api.js')).loadApi(); return (await (await import('/assets/app/keystore.js')).myKeys.list()).map(k => ({ fp: k.fingerprint, until: !!k.until })) })
+        const given = async page => { await go(page, '/keys/'); await page.waitForSelector('#named-picture canvas, #named-picture img', { timeout: WAIT }); return page.getAttribute('#my-key [data-key]', 'data-key') }
+        for (const first of [false, true]) {          // first: the persona has a key that stays already, and the other one comes in later, newer
+            const v = await visitor(); if (!first) await asTest(v); const { page } = v
+            if (first) { await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); await page.click('#sign-out'); await page.waitForSelector('[data-use]', { timeout: WAIT }) }
+            await go(page, '/404.html'); const day = await once(page, 'Once Made-Up')
+            await go(page, '/login/'); if (first) { await page.click('#preview-other'); await page.click('[data-use]'); await page.waitForSelector('#mine', { timeout: WAIT }) } else await page.waitForSelector('#welcome-back', { timeout: WAIT })
+            await page.click('#bring-in'); await page.waitForFunction(() => document.querySelector('#mine') && !document.querySelector('#bring-in'), null, { timeout: WAIT })
+            const shown = await given(page), keys = await all(page), stays = keys.filter(k => !k.until).map(k => k.fp)
+            assert.equal(stays.length, 1, 'one key that stays'); assert.ok(keys.some(k => k.fp === day && k.until), 'the one for one exchange is there until its day is over'); assert.equal(shown, stays[0], 'Keys gives the one that stays')
+            await go(page, '/send/'); await page.click('#swap-keys'); await page.waitForSelector('#swap-picture img', { timeout: WAIT }); assert.equal(await page.locator('#swap-once-until').count(), 0, 'and so does a swap'); assert.equal((await all(page)).length, 2, 'no third key')
+            assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+
     test('welcome back: keys and contacts from before and no persona; the bar says Log in, a new one deletes nothing, and one press brings them in', async () => {
         const old = page => page.evaluate(() => new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys', 2); r.onupgradeneeded = () => { for (const s of ['mine', 'contacts']) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onerror = no
             r.onsuccess = () => { const t = r.result.transaction('contacts', 'readwrite'); t.objectStore('contacts').put({ fingerprint: 'sha256:00made0up0000000', name: 'A Made-Up Contact' }); t.oncomplete = () => { r.result.close(); ok() } } }))

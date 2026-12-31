@@ -110,12 +110,12 @@ function draw() {
     const at = document.activeElement?.dataset?.tool; foot.querySelector('.switches').replaceChildren(...listed(page).map(t => { const i = el('input', { type: 'checkbox', checked: !off.includes(t.name), onchange: () => port.postMessage({ tool: t.name, on: i.checked }) }); i.dataset.tool = t.name; return el('div', { className: 'tool' }, el('label', { className: 'tick' }, i, el('span', {}, t.does[lang], ' ', el('code', { className: 'low', textContent: '/' + t.cmd }))), trial(t)) })); if (at) foot.querySelector(`[data-tool="${at}"]`)?.focus()
 }
 const back = () => { undo = false; port.postMessage({ undo: 1 }) }
-function first() { log.append(el('div', { className: 'box first choices' }, el('h1', { textContent: T.title }), el('p', { className: 'low', textContent: T.lead }), ...offered(page).map(question), ...mayAsk(page) ? [button('pick', T.model, model), el('p', { className: 'low goes', textContent: T.goes })] : [])) }
+function first() { log.append(el('div', { className: 'box first choices' }, el('h1', { textContent: T.title }), el('p', { className: 'low', textContent: T.lead }), ...offered(page).map(question), ...mayAsk(page) ? [el('p', { className: 'low goes', textContent: T.goes }), button('pick', T.model, model)] : [])) }
 
 function hear({ data: m }) {
     if (m.id) return waiting.get(m.id)?.(m)
     if (m.hello && !log.isConnected) { page = m.page; lang = m.lang === 'pt' ? 'pt' : 'en'; T = speak(lang); off = m.off; document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en-GB'; document.body.append(log, foot, short, live); log.setAttribute('aria-label', T.title); const a = ANSWERS.find(a => a.id === m.last); if (a) { log.append(el('p', { className: 'low', textContent: `${T.here} ${PAGES[page][lang]}` })); answer(a) } else first(); draw() }
-    if (m.nomodel) opened(false); if (m.model) opened(true)
+    if (m.again && log.isConnected && !opening && !busy) model(); if (m.nomodel) opened(false); if (m.model) opened(true)
     if (m.theme) document.documentElement.dataset.theme = m.theme; if (m.off) off = m.off; if (m.size) { size = m.size; if (size !== 'line') line = '' }
     if (log.isConnected) draw()
 }

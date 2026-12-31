@@ -64,7 +64,7 @@ const need = ok => { if (!ok) throw fault('EFIELD') }
 const at = (e, list, index) => Object.assign(e, { at: e.at ?? { list, index } })
 
 /** The look of an identity (#665), as short strings only. The page puts it through tidyLook() before it is used: a file can be made by anybody. */
-const lookOf = l => Object.fromEntries(['colour', 'mode', 'band', 'tab'].map(k => [k, typeof l[k] === 'string' ? l[k].slice(0, 40) : '']))
+const lookOf = l => ({ ...Object.fromEntries(['colour', 'mode', 'band', 'tab'].map(k => [k, typeof l[k] === 'string' ? l[k].slice(0, 40) : ''])), ...['en', 'pt'].includes(l.lang) && { lang: l.lang } })          // lang (#74): only one of ours, and only when it was chosen
 /** The file of the identity of this page. keys and contacts: as keystore.js lists them; ring: the keyring of the identity ({ entries }). */
 export async function write({ send, account, keys, contacts, ring, removed = [], now = Date.now() }) {          // removed: the markers of what was removed, for a Drive identity (piece E)
     const out = []

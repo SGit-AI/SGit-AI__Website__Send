@@ -1,4 +1,5 @@
 {
+ ": your files, and the room in your Google Drive.": ": os teus ficheiros, e o espaço no teu Google Drive.",
  "A file through your Google Drive": "Um ficheiro pelo teu Google Drive",
  "A file, sent in a picture": "Um ficheiro, enviado numa imagem",
  "A password or a short text": "Uma palavra-passe ou um texto curto",
@@ -8,8 +9,6 @@
  "An access key for our server is something else: a £5 pack, once.": "Uma chave de acesso ao nosso servidor é outra coisa: um pacote de £5, uma vez.",
  "Cards, letters and tools: they run in your browser alone": "Cartões, cartas e ferramentas: correm só no teu navegador",
  "Clear this list": "Limpar esta lista",
- "Do not count this": "Não contar isto",
- "Do not count this: {}, {}": "Não contar isto: {}, {}",
  "Find send.sgit.ai, and delete it.": "Procura send.sgit.ai, e apaga.",
  "For £5": "Por £5",
  "How to get an access key for our server": "Como obter uma chave de acesso ao nosso servidor",
@@ -32,7 +31,6 @@
  "Something is wrong with a payment? Write to": "Há algum problema com um pagamento? Escreve para",
  "Stripe sent you back here, so £5.00 is added. We do not check it: it is an honesty box.": "A Stripe trouxe-te de volta, por isso juntámos £5.00. Não confirmamos: é uma caixa de honestidade.",
  "Thank you!": "Obrigado!",
- "The number at the top": "O número no topo",
  "The number at the top, send.sgit.ai": "O número no topo, send.sgit.ai",
  "The number needs JavaScript, because it is kept in your browser. Everything on this site stays free to use without it.": "O número precisa de JavaScript, porque fica guardado no teu navegador. Sem ele, podes continuar a usar tudo de graça.",
  "This deletes everything that Send keeps here: your personas, your keys and your contacts too. Save them as a file first.": "Isto apaga tudo o que o Send guarda aqui: também as tuas personas, as chaves e os contactos. Guarda-os primeiro num ficheiro.",

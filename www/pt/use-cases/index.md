@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/use-cases/> · send.sgit.ai v0.2.75*
 
 # Para que serve, send.sgit.ai
 

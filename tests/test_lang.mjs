@@ -131,7 +131,13 @@ test('a key card on /open/: read, answered and compared in Portuguese, and the n
 test('a letter in Portuguese: somebody with no key answers a card, the letter is opened, the number stands in groups to read aloud, and it is compared, with no English word (#574)', { skip: skip('way') }, async () => {
     const theirs = ['Ana', 'Done', 'Open it'], a = await visitor(), n = await visitor(PT), { page } = n; await go(a.page, '/'); await a.page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await a.page.click('#swap-keys'); await named(a.page, 'Ana'); await a.page.waitForSelector('#swap-picture img', { timeout: WAIT }); const card = await saved(a.page, () => a.page.click('#save-card'))
     const made = page => page.locator('.mono, [translate=no], #swap-pair span').allTextContents(), none = async (page, where) => assert.deepEqual(await english(page, ...theirs, ...await made(page), ...(await page.locator('#swap-pair').allTextContents())), [], where)
-    await go(page, '/open/'); await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card.body }); await page.getByRole('button', { name: pt('Write a letter to {}', 'Ana') }).click({ timeout: WAIT }); await page.waitForSelector('#letter-first-name', { timeout: WAIT }); await page.check('#letter-once'); await none(page, 'a first letter'); await page.fill('#letter-first-name', 'Done'); await page.fill('#letter-write', 'Open it'); await page.check('#letter-names'); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT }); await none(page, 'it is ready'); const letter = await saved(page, () => page.click('#letter-save'))
+    await go(page, '/open/'); await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card.body }); await page.getByRole('button', { name: pt('Write a letter to {}', 'Ana') }).click({ timeout: WAIT }); await page.waitForSelector('#letter-first-name', { timeout: WAIT }); await page.check('#letter-once'); await none(page, 'a first letter'); await page.fill('#letter-first-name', 'Done'); await page.fill('#letter-write', 'Open it')
+    n.accept = false
+    await page.locator('.sg-lang a[hreflang="en"]').click()
+    assert.match(n.asked, /perdes o que escreveste/, 'language switch with a letter in progress (#1046)')
+    assert.equal(await page.inputValue('#letter-write'), 'Open it')
+    n.accept = true
+    await page.check('#letter-names'); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT }); await none(page, 'it is ready'); const letter = await saved(page, () => page.click('#letter-save'))
     await a.page.evaluate(() => { localStorage['send.sgit.ai.lang'] = 'pt' }); await go(a.page, '/open/'); await a.page.setInputFiles('#open-picture', { name: 'l.png', mimeType: 'image/png', buffer: letter.body }); await a.page.click('#swap-number summary'); await a.page.waitForSelector('#swap-same', { timeout: WAIT }); await none(a.page, 'opened'); assert.match(await a.page.textContent('#swap-pair'), /^\d{5}( \d{5}){7}$/); const tops = await a.page.locator('#swap-pair span').evaluateAll(l => l.map(x => { const { left, right, top } = x.getBoundingClientRect(); return [left, right, Math.round(top)] })); for (let i = 1; i < tops.length; i++) assert.ok(tops[i][2] > tops[i - 1][2] || tops[i][0] - tops[i - 1][1] > 3, 'a gap between the groups')
     await a.page.click('#swap-same'); await a.page.waitForSelector('#swap-compared', { timeout: WAIT }); await none(a.page, 'compared'); assert.deepEqual([...a.faults, ...n.faults], []); await a.context.close(); await n.context.close()
 })
@@ -150,7 +156,7 @@ test('the list: no sentence of the pages is without Portuguese, and every Englis
 })
 test('no word of a translation stands in code, in a page or in a test, and each page loads only its own words', { skip: skip('list') }, async () => {
     const card = JSON.parse(await readFile(path.join(LANG, 'card.json'), 'utf8')), asks = JSON.parse(await readFile(path.join(LANG, 'ask.json'), 'utf8')), long = [...Object.entries({ ...WORDS, ...asks }).filter(([en, to]) => en !== to).map(([, to]) => to), card.title, card.line, ...Object.values(card.words), ...card.occasions.map(o => o.text), ...Object.values(card.says).flat()].map(x => x.split(/\{[\d!]?\}/).sort((a, b) => b.length - a.length)[0].trim()).filter(x => x.length > 12 && /[ãçõáéêíóúà]| /.test(x))
-    for (const d of ['website/assets', 'website/pages', 'website/parts', 'tools', 'tests']) for (const f of await readdir(path.join(ROOT, d), { recursive: true })) if (/\.(m?js|html|md|py|json)$/.test(f) && !(d === 'tools' && f.startsWith('frame'))) {          // tools/frame/: frame-put.mjs runs in other sites of Send, with no lang/ of ours, so it carries its own few words (#941)
+    for (const d of ['website/assets', 'website/pages', 'website/parts', 'tools', 'tests']) for (const f of await readdir(path.join(ROOT, d), { recursive: true })) if (/\.(m?js|html|md|py|json)$/.test(f) && !(d === 'tools' && f.startsWith('frame')) && !f.includes('vendor/see-inside/')) {          // tools/frame/: frame-put.mjs runs in other sites of Send, with no lang/ of ours, so it carries its own few words (#941); vendor/see-inside/ is the viewer of another site, copied byte for byte, with its own words in both languages (#977)
         const t = await readFile(path.join(ROOT, d, f), 'utf8'); assert.deepEqual(long.filter(x => t.includes(x)), [], `${d}/${f}`) }
     for (const [at, own, not] of [['/open/', 'open-swap', 'secret-share'], ['/secret/', 'secret-wrong', 'open-swap']]) {
         const v = await visitor(PT), { page } = v; await go(page, at); await english(page); const asked = await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => n.includes('/lang/') && !n.endsWith('/say.mjs'))); assert.equal(asked.length, 1, at); assert.match(asked[0], new RegExp(`/lang/pt/${at.replaceAll('/', '')}\\.mjs$`))
@@ -195,6 +201,36 @@ test('changing language keeps the section of a short answer (#581)', { skip: ski
         await page.goto(origin + at + '?lang=en#main')
         await page.waitForFunction(() => !document.querySelector('footer a[data-other]').hash)
         assert.equal(await foot.getAttribute('href'), '/pt' + at + '?lang=pt')
+    } finally { await v.context.close() }
+})
+test('changing language asks before losing a draft on Send (#1046)', { skip: skip('list') }, async () => {
+    const v = await visitor({ accept: false }), { page } = v
+    try {
+        await toSend(page)
+        await page.fill('#start-text', 'A sample line')
+        const other = page.locator('.sg-lang a[hreflang="pt"]')
+        await other.click()
+        assert.match(v.asked, /discard your draft/)
+        assert.equal(await page.inputValue('#secret-text'), 'A sample line')
+        v.accept = true
+        await other.click()
+        await page.waitForURL(origin + '/pt/send/?lang=pt')
+        await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
+        assert.equal(await page.inputValue('#secret-text'), '')
+        v.accept = false
+        await page.fill('#start-text', 'Uma frase')
+        const foot = page.locator('footer a[data-other][hreflang="en"]')
+        await foot.press('Enter')
+        assert.match(v.asked, /perdes o que escreveste/)
+        assert.equal(await page.inputValue('#secret-text'), 'Uma frase')
+        await page.fill('#secret-text', '')
+        v.asked = ''
+        await foot.click()
+        await page.waitForURL(origin + '/send/?lang=en')
+        assert.equal(v.asked, '')
+        await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('Made up.') }); await page.waitForSelector('#picked:not(.hidden) li', { timeout: WAIT })
+        await page.locator('.sg-lang a[hreflang="pt"]').click(); assert.match(v.asked, /discard your draft/, 'a file that was chosen and not sent is asked for too')
+        assert.deepEqual(v.faults, [])
     } finally { await v.context.close() }
 })
 test('changing language keeps the selected help question (#581)', { skip: skip('list') }, async () => {

@@ -7,8 +7,8 @@
 import { ANSWERS } from './answers.mjs'
 import { w } from './words.mjs'
 import { openModel } from './model.mjs'
-import { PAGES, PLACES, TOOLS, may, pageOf, address } from './tools.mjs'
-const FRAME = '/ask/panel.htm', OFF = 'send.sgit.ai.ask-off', LAST = 'send.sgit.ai.ask-last', root = document.documentElement
+import { PAGES, PLACES, TOOLS, may, mayAsk, pageOf, address } from './tools.mjs'
+const FRAME = '/ask/panel.htm', OFF = 'send.sgit.ai.ask-off', LAST = 'send.sgit.ai.ask-last', MODELLED = 'send.sgit.ai.ask-model', root = document.documentElement
 const make = (tag, more, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e }
 const names = TOOLS.map(t => t.name), kept = (store, key) => { try { return JSON.parse(store().getItem(key)) } catch { return null } }, keep = (store, key, v) => { try { store().setItem(key, JSON.stringify(v)) } catch { /* it is as at first */ } }
 const local = () => localStorage, tab = () => sessionStorage
@@ -33,7 +33,7 @@ function run(call, page, lang) {
         const e = document.querySelector(PLACES[page][call.input.place].at); if (!e || !e.getClientRects().length) return { no: 'hidden' }
         unring(); was = scrollY; ringed = e; e.classList.add('ask-ring'); e.scrollIntoView({ block: 'center' }); return { came: { place: call.input.place } }
     }
-    if (tool.name === 'page.go') { if (unsent() && call.leave !== true) return { no: 'unsent' }; setTimeout(() => location.assign(address(call.input.page, lang)), 50); return { came: { page: call.input.page } } }
+    if (tool.name === 'page.go') { if (unsent() && call.leave !== true) return { no: 'unsent' }; setTimeout(() => location.assign(address(call.input.page, lang)), 200); return { came: { page: call.input.page } } }
     if (tool.name === 'debug.read') return { came: wrote() }
     return { came: {} }          // docs.search and docs.read run in the frame, which has the answers: here they are only allowed
 }
@@ -53,7 +53,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
     const hear = e => {
         if (!frame || !loaded || port || e.source !== frame.contentWindow || e.origin !== 'null' || e.data !== 'ask-ready') return
         const c = new MessageChannel(); port = c.port1; port.onmessage = told; frame.contentWindow.postMessage('ask-port', '*', [c.port2]); const last = kept(tab, LAST); try { sessionStorage.removeItem(LAST) } catch { /* nothing kept */ }
-        say({ hello: 1, page, lang, theme: theme(), off: off(), last: ANSWERS.some(a => a.id === last) ? last : null }); frame.classList.remove('fb-waits'); sized()
+        say({ hello: 1, page, lang, theme: theme(), off: off(), last: ANSWERS.some(a => a.id === last) ? last : null }); frame.classList.remove('fb-waits'); sized(); if (kept(tab, MODELLED) === true && mayAsk(page)) say({ again: 1 })          // Ask Send with a model was open on the page before, in this tab: it opens again, and has its chat itself
     }
     const told = ({ data: m }) => {
         if (!m || typeof m !== 'object') return
@@ -62,7 +62,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
         else if (m.size === 'half') { heights('half'); sized() }
         else if (names.includes(m.tool) && typeof m.on === 'boolean') { keep(local, OFF, names.filter(n => n === m.tool ? !m.on : off().includes(n))); say({ off: off() }) }
         else if (m.close) close()
-        else if (m.model && !asks) { asks = openModel({ pane, page, lang, theme, title: W.ask, off, run: call => run(call, page, lang), close, here: () => { say({ model: 1 }); frame.hidden = true }, back: late => { asks = null; if (frame) frame.hidden = on !== 1; heights('half'); sized(); if (late) say({ nomodel: 1 }) } }); if (!asks) say({ nomodel: 1 }) }
+        else if (m.model && !asks) { asks = openModel({ pane, page, lang, theme, title: W.ask, off, run: call => run(call, page, lang), close, here: () => { keep(tab, MODELLED, true); say({ model: 1 }); frame.hidden = true }, back: late => { asks = null; keep(tab, MODELLED, false); if (frame) frame.hidden = on !== 1; heights('half'); sized(); if (late) say({ nomodel: 1 }) } }); if (!asks) say({ nomodel: 1 }) }
         else if (m.nomodel && asks && !frame.hidden) { asks.end(); asks = null }          // Stop, while it was still opening
     }
     const open = () => {

@@ -42,7 +42,7 @@ DATA, AGENTS = ROOT / 'website' / 'data' / 'people.json', ROOT / 'website' / 'da
 READY = {'id', 'name', 'kind', 'team', 'line', 'published', 'fingerprint', 'key'}                    # and agent, for a key file
 WAITS = {'id', 'name', 'key', 'waits'}
 BITS = 4096                                                    # what the pages make and lock for
-OURS = 'Send'                                                 # nobody else can be in our team, and its keys are in one of these, the same as HOMES in tools/people-cards.mjs
+OURS = 'Send'                                                 # nobody else can be in our team, and its keys are on dev of one of these, the same as HOMES in tools/people-cards.mjs
 HOMES = ('SovereignWebsite/Site__Agent__Conductor', 'SovereignWebsite/Site__Agent__Dev', 'SovereignWebsite/Site__Agent__Outreach', 'SovereignWebsite/Site__Platform__Semgrep')
 LONGEST = {'name': 60, 'team': 60, 'line': 200}                # a contact keeps 60 characters of a name
 LARGEST = 100_000                                              # bytes of a published file
@@ -103,7 +103,7 @@ def place_wrong(p):
     if not re.fullmatch(r'\w[\w./-]*', at['branch'], re.A) or '..' in at['branch']: return 'published does not name a branch'
     if not all(re.fullmatch(r'[\w.@+ -]+', part, re.A) and part not in ('.', '..') for part in at['path'].split('/')): return 'published does not name a file'
     if at['path'].endswith('.json') != ('agent' in p): return 'a key file (.json) needs the field agent, the name in that file, and plain text has none'
-    if p.get('team') == OURS and at['repository'] not in HOMES: return f'the team {OURS} is ours, and this key is published somewhere else'
+    if p.get('team') == OURS and (at['repository'] not in HOMES or at['branch'] != 'dev'): return f'the team {OURS} is ours, and this key is published somewhere else'          # the same rule as in tools/people-cards.mjs
     return None
 
 

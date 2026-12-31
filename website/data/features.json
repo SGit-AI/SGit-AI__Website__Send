@@ -28,6 +28,13 @@
           "evidence": "`assets/app/along.js`, `assets/app/signed.js`, `tools/people-cards.mjs`, `tests/test_people_cards.mjs`; walked by one agent with its own keys, the only one with a card so far (Issues__Send #963)"
         },
         {
+          "feature": "What you used, and what is left, on `/sent/used/`: the files that should still work and their size, what ends this week, the room of Send in your Google Drive and the room left, and one press that takes what has ended off the list. For the person alone",
+          "status": "trial",
+          "since": "v0.2.75",
+          "counted": "no: its numbers are for the person and nobody else; the page counts its visits as every page does",
+          "evidence": "`assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490)"
+        },
+        {
           "feature": "A persona in Google Drive that keeps itself in step: after each send, and when a page that may reach Google opens. A trial, offered to nobody yet, and then a switch of each person. Nothing that is done while it runs is lost, and a write that fails is said, with Try again",
           "status": "trial",
           "since": "v0.2.69",
@@ -814,6 +821,13 @@
           "evidence": "`website/assets/app/persona-switch.mjs`, `tests/test_switch.mjs`, `tests/test_persona.mjs` (Issues__Send #665)"
         },
         {
+          "feature": "The language of a persona, since v0.2.75: the one that the person presses at the top of a page stays with the persona of that tab, in this browser, in its file and in its copy in Google Drive. Two tabs can have two languages. With no persona, or with none chosen, it is the language of the browser",
+          "status": "trial",
+          "since": "v0.2.75",
+          "counted": "no: it is a choice of the persona, kept with it, and no server hears of it",
+          "evidence": "`website/assets/app/persona-lang.mjs`, `tests/test_paint.mjs`, `tests/test_identity_file.mjs`, `tests/test_google.mjs` in Chromium; not tried in Safari or on two real devices (Issues__Send #74)"
+        },
+        {
           "feature": "Swap keys in one window, since v0.2.41: choose, paste or drop, with the name on each key",
           "status": "trial",
           "since": "v0.2.41",
@@ -888,6 +902,14 @@
           "evidence": "`assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs`"
         },
         {
+          "id": "says-vault-key",
+          "feature": "What is inside says what it is (Issues__Send #538): a secret that holds a vault key in the form `sgit.vault-key/1` opens as a card: what the key can do, the name, the server and the note as text, and the key out of sight until one shows or copies it. Read strictly, and anything else stays a plain secret. No page of ours makes one yet",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`assets/secret/says.mjs`, `assets/secret/vault-card.mjs`, `tests/test_says.mjs`, `tests/test_vault_key.mjs`, in Chromium only",
+          "counted": "no: that a secret was read is counted as any other one, and not that it was a vault key"
+        },
+        {
           "id": "tool-cards",
           "feature": "The card creator (Issues__Send #525): a picture for the new year, a birthday, congratulations, a thank-you, good luck or one's own words, in the seven drawings. Its drawing is the message, up to 1,400 bytes, encrypted, with the key in the same picture, and the page says so. `/secret/` opens it as a message and not as a password, with the way to send one back",
           "status": "trial",
@@ -900,6 +922,30 @@
           "status": "trial",
           "since": "v0.1.56",
           "evidence": "`/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-uuid-stars",
+          "feature": "A UUID as a star chart (Issues__Send #531): 16 stars, one for each byte, so the same UUID gives the same chart on every device, and nothing of it is left out. Another UUID can be put beside it: the page says whether it is the same, and rings each star that is not. The chart is saved as a PNG with the UUID under it. It does not open on Send yet",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`/tools/uuid/`, `assets/tools/stars.mjs`, `tests/test_tools.mjs` (part uuid), in Chromium only",
+          "counted": "no: the visit of the page is counted as any other one; what somebody makes is theirs"
+        },
+        {
+          "id": "tool-see-inside",
+          "feature": "See what is inside a picture (Issues__Send #977): the files of a ZIP behind or inside it, the notes in its data and the bytes after its end, read in the browser with the viewer of images.tool.sovereignweb.site v0.2.0, copied and held to its hashes. A picture of Send is said, with Open it; a photo goes to the photo tool. The page can reach no address",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`/tools/see-inside/`, `assets/tools/see-inside.mjs`, `assets/vendor/see-inside/v0.2.0/`, `tests/test_see_inside.mjs`, in Chromium only",
+          "counted": "no: the page can reach no address, so it counts only its own view, as every page does, and nothing of a picture"
+        },
+        {
+          "id": "tool-pictures",
+          "feature": "The picture tool (Issues__Send #821), with a page for each job: a photo smaller than a size that one chooses, one or up to 50 at once as a ZIP; a part covered with one solid colour that is written over the dots; and crop and turn. The new file is written from the dots alone, so no Exif, no place and no small preview come along, and the page says what was lost, in bytes and in dots. With the mouse, a finger or the keyboard. JPEG, PNG and WebP, and a GIF that does not move, up to 50 MB and 50 million dots; a result has at most 16.7 million",
+          "status": "trial",
+          "since": "v0.2.75",
+          "evidence": "`/tools/smaller-photo/`, `/tools/cover-part-of-a-picture/`, `/tools/crop-a-photo/`, `assets/tools/picture.mjs`, `assets/tools/pictures.mjs`, `tests/test_picture_tool.mjs`, `tests/test_pictures_tool.mjs`, in Chromium only",
+          "counted": "no: the visit of the page is counted as any other one, and so is the picture that is sent from it; what somebody does to a picture is theirs"
         },
         {
           "id": "tool-photo-data",
@@ -1336,6 +1382,8 @@
         {"feature": "Ask Send, since v0.2.65: beside Messages, ready answers in the words of our own pages, a search, and steps that one can open. No model, and nothing leaves the browser", "status": "trial", "since": "v0.2.65", "counted": "no: it shows only in a browser that is set up for Messages, and it reaches nothing", "evidence": "`website/assets/ask/`, `tests/test_ask.mjs`, `tests/test_ask_panel.mjs` (Issues__Send #933, #951)"},
         {"feature": "Admin, since v0.2.61: a question that waits is answered in Messages beside the page, for the agent who asked, and one can write to an agent by name", "status": "trial", "since": "v0.2.61", "counted": "no: it shows only in a browser that is set up for Messages, and there are few of them", "evidence": "`website/assets/app/admin.js`, `website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228)"},
         {"feature": "Your own Send, since v0.2.62: one command builds these pages for an address and a server of your own, and a page says how to run both", "status": "trial", "since": "v0.2.62", "counted": "no: a copy of one's own counts nothing, and we do not hear of it", "evidence": "`tools/own.mjs`, `/use/your-own/`, `tests/test_own.mjs` (Issues__Send #882)"},
+        {"feature": "Review in Admin, since v0.2.75: three workflows step by step on the real pages, with Messages beside each page, and each page in its narrow look while Messages stands beside it", "status": "trial", "since": "v0.2.75", "counted": "no: only the maintainer has it; what is said goes through Messages, and the browser alone keeps which step was answered", "evidence": "`website/data/review.json`, `assets/app/review.mjs`, `assets/feedback/narrow.mjs`, `tests/test_review.mjs` (Issues__Send #1045, #848)"},
+        {"feature": "When a part of our own code does not load, since v0.2.75: one note says so, and if the page was of the live version or an older one", "status": "trial", "since": "v0.2.75", "counted": "code.missing", "evidence": "`website/assets/obs/missing.js`, `/about/privacy/`, `tests/test_missing.mjs` (Issues__Send #528)"},
         {"feature": "The timeline in Admin, since v0.2.61: every visit on one line, and each press with what came of it, the slow things first", "status": "trial", "since": "v0.2.61", "counted": "no: it is for whoever builds Send, and it promises that nothing leaves the browser", "evidence": "`website/assets/recorder/`, `tests/test_timeline.mjs` (Issues__Send #655)"}
       ]
     },

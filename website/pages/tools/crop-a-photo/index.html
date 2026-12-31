@@ -1,0 +1,30 @@
+---
+title: Crop and turn a photo
+description: Cut out a part of a photo, turn it left or right, or make it square. What you cut away is gone in the new file. Free, in your browser. Nothing is uploaded, no ads.
+look: product
+strict: yes
+api: yes
+pictures: own
+head: <link rel="stylesheet" href="/assets/tools/tools.css">
+---
+<div class="h-wrap t">
+<div class="t-top"><h1>Crop and turn a photo</h1>
+<p class="h-lead">Keep the part that matters, and turn it the right way up. The photo stays on your device.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it changes the picture in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="pictures" data-job="crop" hidden>
+<div class="t-card t-drop" id="drop">
+<div class="h-btns"><button type="button" class="btn" id="choose">Choose a photo</button></div>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Choose a photo" tabindex="-1" hidden>
+<p class="t-note">Or drop it here, or paste one. JPEG, PNG, WebP, and a GIF that does not move.</p>
+<p class="t-says" id="says" role="status"></p>
+</div>
+<div class="t-next"><h2>Then send it, encrypted</h2>
+<p>“Send it, encrypted” takes the new picture to the box that sends, on this device. Nothing is sent until you send it.</p>
+<p><a class="btn secondary" href="/send/">Send a photo</a></p></div>
+</div>
+<section class="t-how"><h2>What is cut away is gone</h2>
+<p>Some programs only hide what one cuts away, and somebody else can bring it back. The new file here is written from the part that you kept, and has nothing of the rest. Your original still has it.</p>
+<p><strong>The place, the time and the phone</strong> are not in the new file.</p>
+<p>Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. Your original file is not changed. <a href="/tools/#check">How to check that</a></p></section>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>

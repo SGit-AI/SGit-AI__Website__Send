@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.75*
 
 # Pedir a um cliente uma palavra-passe ou uma chave de API, em segurança, send.sgit.ai
 
@@ -84,7 +84,7 @@ Sim. Serve para encriptar, e não abre nada. Mas alguém que consiga alterar as 
 E se a outra pessoa não conseguir ver imagens?
 Debaixo da tua imagem está a mesma chave em texto. A outra pessoa cola-a na página, em vez da imagem.
 Onde abro a resposta?
-Na nossa página send.sgit.ai/open/, no navegador onde fizeste a tua chave: larga lá a imagem, ou escolhe-a. Noutro navegador, traz primeiro a tua chave de volta a partir da cópia de segurança.
+Usa o navegador onde fizeste a tua chave. Segue a ligação abaixo e larga lá a imagem da resposta ou escolhe-a. Noutro navegador, recupera primeiro a tua chave a partir da cópia de segurança. [Abrir a imagem da resposta](/open/?lang=pt)
 
 ## E a seguir?
 

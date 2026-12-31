@@ -2,7 +2,7 @@
 
 > Remove location data from photos, generate a password or passphrase, make a key pair or check a key. Free in your browser, with no account.
 
-*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -11,6 +11,14 @@
 What do you want to do?
 
 - [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
+
+- [**See what is inside a picture** Files, notes and bytes that it carries behind the drawing](/tools/see-inside/)
+
+- [**Make a photo smaller** Under 1 MB, under 500 KB, or a size of your own](/tools/smaller-photo/)
+
+- [**Cover a part of a picture** A number, a name or a face, gone for good in the new file](/tools/cover-part-of-a-picture/)
+
+- [**Crop and turn a photo** Keep the part that matters, the right way up](/tools/crop-a-photo/)
 
 - [**Make a password** A long, random one, as you need it](/tools/password/)
 

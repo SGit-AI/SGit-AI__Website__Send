@@ -99,6 +99,8 @@ node --test tests/test_bounty.mjs      # the bug bounty page, who found what, an
 node --test tests/test_google.mjs      # a file through the sender's Google Drive, against a pretend Google; the same AXE
 node --test tests/test_file.mjs        # a file, seen before, while and after it is sent, Cancel, and handed over as a picture or as a link and a picture; PART=look, going, ways, open, strangers or looks, and AXE
 node --test tests/test_policy.mjs      # what the policy of the app pages refuses, on the pages exactly as they are published
+node --test tests/test_says.mjs        # what is inside says what it is (#538): says.mjs reads and writes a kind, every refusal, and a SAYS text that is not a kind shows as a plain secret; no browser
+node --test tests/test_vault_key.mjs   # a vault key in a secret (#538 step 4a): its card on /open/ and /secret/, the key out of sight until Show the key, Copy the key, and the line for whoever has it; and AXE
 node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs
 node tools/home-pictures.mjs           # draw the pictures of the home page again, after a change of a drawing; then the preview
 node tools/preview.mjs                 # draw the preview picture again, after a change of the drawing on the home page

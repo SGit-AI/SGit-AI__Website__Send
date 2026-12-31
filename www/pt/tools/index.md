@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.75*
 
 # Ferramentas grátis para fotografias, palavras-passe e chaves, send.sgit.ai
 
@@ -11,6 +11,14 @@
 O que queres fazer?
 
 - [**Ver e tirar o que uma fotografia diz** O lugar, a hora e o telemóvel, fora da fotografia](/pt/tools/photo-data/)
+
+- [**Ver o que há dentro de uma imagem** Ficheiros, notas e bytes que leva por trás do desenho](/pt/tools/see-inside/)
+
+- [**Tornar uma fotografia mais pequena** Menos de 1 MB, menos de 500 KB, ou o tamanho que quiseres](/pt/tools/smaller-photo/)
+
+- [**Tapar uma parte de uma imagem** Um número, um nome ou uma cara, que desaparecem de vez no ficheiro novo](/pt/tools/cover-part-of-a-picture/)
+
+- [**Recortar e rodar uma fotografia** Fica com a parte que interessa, e direita](/pt/tools/crop-a-photo/)
 
 - [**Fazer uma palavra-passe** Comprida, ao acaso, e como precisas dela](/pt/tools/password/)
 

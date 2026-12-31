@@ -15,8 +15,10 @@ head: <link rel="stylesheet" href="/assets/tools/tools.css">
 <output class="t-made t-made--ids" id="made" aria-label="Your UUIDs" translate="no" tabindex="0"></output>
 <div class="h-btns"><button type="button" class="btn" id="copy">Copy</button>
 <button type="button" class="btn secondary" id="save">Save as a file</button>
-<button type="button" class="btn secondary" id="another">Make new ones</button></div>
+<button type="button" class="btn secondary" id="another">Make new ones</button>
+<button type="button" class="btn secondary" id="to-stars" aria-expanded="false" aria-controls="stars">See it as a star chart</button></div>
 <p class="t-says" id="says" role="status"></p>
+<div class="t-inner" id="stars" hidden></div>
 <div class="t-choices">
 <div><label class="t-label" for="count">How many</label>
 <div class="t-step"><button type="button" data-step="-1" aria-label="One fewer">&minus;</button><input type="number" id="count" min="1" max="1000" value="1" inputmode="numeric" autocomplete="off"><button type="button" data-step="1" aria-label="One more">+</button></div></div>

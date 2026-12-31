@@ -8,13 +8,15 @@
         { "title": "Media", "href": "/admin/media/", "count": "media" },
         { "title": "Status", "href": "/admin/status/" },
         { "title": "Agents", "href": "/admin/agents/" },
+        { "title": "Activity", "href": "/admin/activity/" },
         { "title": "Numbers", "href": "/admin/numbers/" }
       ]
     },
     {
       "title": "The work",
       "links": [
-        { "title": "Issues", "href": "https://github.com/SovereignWebsite/Issues__Send/issues" },
+        { "title": "Issues", "href": "/admin/issues/" },
+        { "title": "Review", "href": "/admin/review/" },
         { "title": "Requests", "href": "/admin/requests/" },
         { "title": "Debriefs", "href": "/admin/debriefs/" },
         { "title": "Another account", "href": "/admin/join/" },
@@ -45,6 +47,16 @@
           "title": "The last 8 and 24 hours",
           "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/activity/",
           "note": "What went live, the commits, the tasks opened and closed, which agents worked, and the size of the code."
+        },
+        {
+          "title": "Review",
+          "href": "/admin/review/",
+          "note": "Walk through Send step by step, and say what is good and what is not to the agent who makes that part."
+        },
+        {
+          "title": "The side panel",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/",
+          "note": "Everything that was asked for Messages and Ask Send, and where each thing stands."
         },
         {
           "title": "Decisions",

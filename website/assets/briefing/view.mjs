@@ -25,11 +25,11 @@ let urls = []
 const url = (bytes, type) => { const u = URL.createObjectURL(new Blob([bytes], { type })); urls.push(u); return u }
 
 /** One page, with no tabs (the look that Dinis chose, 29 December 2026): who, the slides beside what is needed, one list with the blocked things first, and the rest folded away at the end. */
-export async function show(place, { says, cover, files }, { name, number, give = null, leave = null }) {
+export async function show(place, { says, cover, files }, { name, number, give = null, put = null, leave = null }) {
     for (const u of urls) URL.revokeObjectURL(u); urls = []; keys = null
     let D = null; try { D = files.has('debrief.json') ? JSON.parse(new TextDecoder().decode(files.get('debrief.json'))) : null } catch { D = null } if (D?.format !== 'debrief/1' || Array.isArray(D)) D = null
     const from = str(D?.from ?? says.by, 60), title = str(D?.headline, 160) || str(says.title, 90), raw = x => typeof x === 'string' ? x.slice(0, 400) : '',
-        lies = pretends(name, [D?.from, says.by].map(raw), [D?.headline, says.title, D?.status_says, D?.class_says, ...['needs', 'blockers', 'work', 'next'].flatMap(k => list(D?.[k]).map(x => x.who)), ...files.keys()].map(raw)), N = D && notes({ from: lies?.maker ? 'somebody whose key we do not know' : from, number: str(D.number, 6), at: str(D.at, 20), title, give }), when = new Date(D?.at ?? says.at), type = pictureType(cover)
+        lies = pretends(name, [D?.from, says.by].map(raw), [D?.headline, says.title, D?.status_says, D?.class_says, ...['needs', 'blockers', 'work', 'next'].flatMap(k => list(D?.[k]).map(x => x.who)), ...files.keys()].map(raw)), N = D && notes({ from: lies?.maker ? 'somebody whose key we do not know' : from, number: str(D.number, 6), at: str(D.at, 20), title, give, put: name && !lies ? put : null }), when = new Date(D?.at ?? says.at), type = pictureType(cover)
     const inside = all(files), stage = D && slides(D, files, { see: inside.see, has: name => files.has(name), leave: lies ? null : leave }), needs = D && needed(D, N, stage), rows = D && stands(D, N), log = D && since(D, N), count = list(D?.needs, 12).length
     const left = stage || type && h('div', { class: 'b-coverbox' }, h('img', { class: 'b-cover', src: url(cover, type), alt: 'The picture that you got' })), first = !stage && !needs && !rows, asks = [...stage ? stage.querySelectorAll('.b-under article') : [], ...needs ? [needs] : []]
     /** To the question, and to the slide that it stands under. */

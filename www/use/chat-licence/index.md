@@ -2,7 +2,7 @@
 
 > Paste one picture into ChatGPT or Claude, and it says what it will do, and what it could do there and leaves closed. Four steps, with real screens.
 
-*Source: <https://send.sgit.ai/use/chat-licence/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/chat-licence/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,7 +26,7 @@ There is one for ChatGPT and one for Claude. Everything that counts is written o
 
 <figure class="shot"><img src="/assets/use-cases/licence-inside.webp" width="900" height="922" alt="A list with the title 12 files in a ZIP: START-HERE.md, POLICY.md, HOW-WE-WORK.md, CARDS.md, WHAT-WE-PROTECT.md, CHECK-YOUR-ENVIRONMENT.md, SWITCHES.md, TRY-IT.md, SHORT.txt, RULES.txt, policy.json and LICENCE.txt." loading="lazy" decoding="async"><figcaption>The saved picture carries twelve small text files behind it. You can read each one.</figcaption></figure>
 
-A picture can carry files that you do not see. This one does, and it says so. **Look before you give any picture to an AI:** [see what is inside a picture](https://dev.agents.sovereignweb.site/factory/dinis-cruz/cl-1/rm.evidence/see-inside/). Your browser reads it there, and sends it nowhere. It lists files and notes: it does not find a message hidden in the colours, and the words on the picture you read yourself.
+A picture can carry files that you do not see. This one does, and it says so. **Look before you give any picture to an AI:** [see what is inside a picture](/tools/see-inside/). Your browser reads it there, and sends it nowhere. It lists files and notes: it does not find a message hidden in the colours, and the words on the picture you read yourself.
 
 **When you copy and paste a picture, the files behind it are usually lost.** The words on it stay.
 

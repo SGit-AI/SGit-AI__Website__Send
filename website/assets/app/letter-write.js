@@ -15,7 +15,9 @@ export async function writeBox({ send, place, contact, name = '', made = () => {
     const text = h('textarea', { id: 'letter-write', rows: '5', maxlength: '800' }), left = h('p', { class: 'muted', role: 'status', id: 'letter-left' }), says = h('p', { class: 'progress', role: 'status', id: 'letter-write-says' }), out = h('div', { id: 'letter-made' })
     const shown = h('input', { type: 'checkbox', id: 'letter-names' }), go = button('Make the letter', make, '', { id: 'letter-make', disabled: '' })
     const count = () => { const n = L.LIMITS.text - enc(text.value.normalize('NFC')).length; left.textContent = n < 0 ? `${-n} too many.` : n < 200 ? `Room for ${n} more.` : ''; go.disabled = n < 0 || !text.value.trim() }
-    text.addEventListener('input', count)
+    // Track edits per box, including a new draft beside a finished letter. Keep no copy of the words.
+    let edits = 0
+    text.addEventListener('input', () => { edits++; text.toggleAttribute('data-draft', !!text.textLength); count() })
     { const before = globalThis.sendHalf; globalThis.sendHalf = () => (text.isConnected && text.value.trim() && !document.querySelector('#letter-done') ? 'A letter is begun, and not made yet.' : '') || before?.() || '' }          // the menu of the personas asks before it changes this tab (#665)
     if (globalThis.sendFirst?.pending) await globalThis.sendFirst.keep().catch(() => null)          // a letter is a first act: the persona in memory is kept, and writes it (#843)
     let first = (await myKeys.list().catch(() => [])).length ? null : firstKey(says, name || undefined, 'letter')          // no key in this browser yet: the name and how long, as Swap keys asks, before it is made (cl-1.send.crm, live)
@@ -23,6 +25,7 @@ export async function writeBox({ send, place, contact, name = '', made = () => {
     const stampNote = h('p', { class: 'muted', id: 'letter-names-note' }, 'Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.'); stampNote.hidden = true
     shown.addEventListener('change', () => { stampNote.hidden = !shown.checked })          // security's sentence, while the switch is on
     async function make() {
+        const revision = edits
         go.disabled = true; status(says, 'Making your letter, in this browser…')
         try {
             const r = first ? first.read() : {}; if (!r) { go.disabled = false; return }
@@ -39,6 +42,7 @@ export async function writeBox({ send, place, contact, name = '', made = () => {
                 globalThis.ClipboardItem && navigator.clipboard?.write && button('Copy the picture', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); status(done, 'Copied. Paste it in your chat.') } catch { status(done, 'Not copied. Save the picture.') } }, 'secondary', { id: 'letter-copy' }),
                 button('Save the picture', async () => { saveAs(new Uint8Array(await blob.arrayBuffer()), 'a-letter.png', 'image/png'); status(done, 'Saved as a-letter.png.') }, 'secondary', { id: 'letter-save' })].filter(Boolean)
             status(says, ''); out.replaceChildren(h('h3', {}, 'Your letter is ready'), h('p', {}, 'Send this picture in your chat. It has your message, your public key and your signature. Only their key opens it.'), h('p', { id: 'letter-answer-here' }, 'Their answer opens in this browser, where your key is.'), h('div', { class: 'letter-picture' }, canvas), row(...ways), done)
+            if (revision === edits) text.removeAttribute('data-draft')
             const ready = out.querySelector('h3'); ready.tabIndex = -1; ready.focus({ preventScroll: true }); ready.scrollIntoView({ block: 'start' }); made(me)          // two of three people looked for the finished picture below the screen (#649)
         } catch (e) { status(says, e.message, 'error') }
         go.disabled = false

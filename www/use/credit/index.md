@@ -2,7 +2,7 @@
 
 > Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
 
-*Source: <https://send.sgit.ai/use/credit/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/credit/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -53,5 +53,7 @@ A password or a short text2p250 for £5
 - Load the page again. The number says £5.00.
 
 This deletes everything that Send keeps here: your personas, your keys and your contacts too. Save them as a file first.
+
+[What you used, and what is left](/sent/used/): your files, and the room in your Google Drive.
 
 An access key for our server is something else: a £5 pack, once. [How to get an access key for our server](/use/pricing/#get-a-key)

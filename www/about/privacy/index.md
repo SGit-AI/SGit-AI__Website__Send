@@ -1,8 +1,8 @@
 # What this site counts
 
-> send.sgit.ai counts page views, six steps and four counts of the files sent, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views, six steps, four counts of the files sent, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -40,6 +40,12 @@ The notes also say when one of these six steps happened, and nothing about what 
 
 - **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Since v0.2.46 also the one button at the top of Prices, of the page for when something goes wrong, of each short answer, and of the page about what a letter proves. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
 
+## When a part of this site does not load
+
+If your browser cannot get a part of the code of our page, a button can do nothing, and we would not know. So the page sends one note about it, once at most.
+
+- **A part of our own code did not load**, and one word: `current` when the page is of the version that is live now, `older` when it is not, or `unknown` when it cannot tell. To find that out, the page asks this site for its version. Never which part it was, and no words of the error. Like the other notes, it says on which page of ours it was. Nothing is sent while your browser says that it is offline, and nothing by the secret pages, Contacts and the tools.
+
 ## Four counts about the files you send
 
 When something you send has gone, four more notes count it, each on its own. None carries the random number of this browser or the number of the page; each has a random number of its own, and each leaves at its own moment, one to eight seconds later. So they cannot be put back together, and none can be joined to your visit.
@@ -60,7 +66,7 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 ## The number at the top
 
-It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, take something off it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
+It starts at £5.00, and each thing that you send takes a little off. This browser keeps the number and a list of the newest 50: what kind of thing it was, what it cost, and the day. On this browser, for whoever uses it: the list names no file, no person and no persona. It never leaves this browser, and the notes above say nothing about it. You can [look at it, or clear it](/use/credit/). The secret pages, Open, Contacts and the tools show no number and add nothing to it.
 
 When you pay, you do it on a page of Stripe, and Stripe brings you back to a page of ours with the number of that payment in the address. Our page takes it out of the address at once, adds £5.00, and keeps 16 letters and digits made from it (part of its SHA-256), of the newest 50 payments, so that none is added twice. That page counts nothing and sends nothing. We do not check the payment there: Stripe tells us of it in its own way, and not what you use here.
 
@@ -89,6 +95,8 @@ The ready answers and the search of Ask Send run in your browser. What you ask t
 - **Who gets it:** OpenRouter, and the provider that stands above the box. We do not get it. A check in your browser stops what looks like a key or a password, but it cannot know every one: so do not type any.
 
 - **How long they keep it:** each question asks OpenRouter to use only a route of that provider that keeps neither the question nor the answer once it is answered. Some of OpenRouter's routes may keep them to look for abuse, and an account there allows those by default. So before the first question the panel looks at the public list of OpenRouter: if that provider has such a route for the model, or none that keeps nothing, your question is not sent. OpenRouter says that it does not keep them either, unless you switched that on in your account. It keeps metadata, such as the number of tokens and the time it took, and does not say for how long; and it samples a small number of questions to sort them by subject, stored without your account. The exception, for both: what looks like sexual abuse of children can be kept, reviewed by people and reported, as the law asks. This is by OpenRouter's own pages on [data collection](https://openrouter.ai/docs/guides/privacy/data-collection) and [zero data retention](https://openrouter.ai/docs/guides/features/zdr), read on 30 December 2026.
+
+- **Your chats** are kept in this browser, at the address ask.send.sgit.ai, and nowhere else: what you asked, the answers, the pages that were read, the model, what it cost, and when. At most 50 chats; the oldest go first. Whoever uses this browser can read them. In the settings of Ask Send you can delete one or all, or switch keeping off: then they go when you close the tab. A question that looked like a key or a password is not kept.
 
 - **Your key for OpenRouter** waits in that one tab of your browser, at that address. It goes when you sign out or close the tab. A key without a limit or without an end is not used.
 

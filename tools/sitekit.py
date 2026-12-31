@@ -203,7 +203,7 @@ def html_to_md(fragment):
 
 # --- the script in the head ------------------------------------------------------------------------------------------
 
-STARTS = 'assets/policy.js', 'assets/boot.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js', 'assets/lang-first.js', 'assets/persona-paint.js'          # what runs before the first paint, in this order. policy.js is always the first
+STARTS = 'assets/policy.js', 'assets/boot.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js', 'assets/persona-paint.js', 'assets/lang-first.js'          # what runs before the first paint, in this order. policy.js is always the first
 
 def start_code(website, files):
     """The text of these files as one script, without the lines that are only a comment. The files stay the source, and what somebody reads."""
@@ -301,12 +301,14 @@ class Site:
             if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
+            if page['meta'].get('names'): self.names_module(page)
+            if page['meta'].get('steps'): self.steps_module(page)
             if '<!-- designs -->' in page['body']: self.designs_page(page)
             if '<!-- prices -->' in page['body']: page['body'] = page['body'].replace('<!-- prices -->', self.prices_html())
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
             if '<!-- examples -->' in page['body']: page['body'] = page['body'].replace('<!-- examples -->', examples_page.page(examples_page.load(self.root)))          # website/data/examples.json (Issues__Send #493)
             if '<!-- letters -->' in page['body']: page['body'] = page['body'].replace('<!-- letters -->', letters_page.page(letters_page.load(self.root)))          # website/data/letters.json (Issues__Send #571)
-            return bounty.put(page['body']).replace('<!-- languages -->', lang.links(self.root)).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()).replace('<!-- media waiting -->', str(sum(i['state'] == 'waiting' for i in media.load(self.root)[0]['items']))).replace('<!-- version -->', self.version['version']), []
+            return bounty.put(page['body']).replace('<!-- languages -->', lang.links(self.root)).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()).replace('<!-- review -->', self.review_html()).replace('<!-- media waiting -->', str(sum(i['state'] == 'waiting' for i in media.load(self.root)[0]['items']))).replace('<!-- version -->', self.version['version']), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
@@ -353,6 +355,14 @@ class Site:
             out.append(f'<section class="{"h-first" if sec.get("first") else "h-more"}"><h2 id="{slug(sec["title"])}">{e(sec["title"])}</h2>{note}\n<ul class="h-links">\n{links}</ul></section>')
         return '\n'.join(out)
 
+    def review_html(self):
+        """The workflows of /admin/review/, from website/data/review.json: each step leads to its real page, and names the agent who makes that part (Issues__Send #1045)."""
+        e, data = html.escape, lambda f: json.loads((self.root / 'website' / 'data' / f).read_text(encoding='utf-8')); names, out = {p['id']: p['name'] for p in data('people.json')['people']}, []
+        for w in data('review.json')['workflows']:
+            steps = ''.join(f'<li><a data-step="{e(w["id"])}/{n}" href="{e(s["page"])}"><span>{n}.</span><b>{e(s["title"])}</b><small>{e(names[s["agent"]])}</small><small class="r-said"></small></a></li>' for n, s in enumerate(w['steps'], 1))
+            out.append(f'<section class="r-card"><h2 id="{e(w["id"])}">{e(w["title"])}</h2><p>{e(w["who"])}</p><ol>{steps}</ol><p class="r-go"><a class="h-btn" data-step="{e(w["id"])}/1" href="{e(w["steps"][0]["page"])}">Start</a></p></section>')
+        return '<div class="r-cards">' + '\n'.join(out) + '</div>'
+
     def prompt_page(self, page):
         """A page with a prompt from website/data/prompts/: to read, to copy, and as prompt.md beside it, which is the file as it is."""
         raw = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8')
@@ -371,6 +381,17 @@ class Site:
         tests = [{'name': a['name'], 'line': a['character'], 'fingerprint': a['fingerprint'], 'key': a['publicKey']} for a in read('agents.json')['agents']]
         page['files'] = {'assets/app/people-to-add.js': '/* Made by tools/sitekit.py from website/data/people.json and agents.json: who /contacts/ offers. Public keys only. */\n'
             f"export const PEOPLE = {json.dumps(people.shown(read('people.json')), indent=1, ensure_ascii=False)}\nexport const TESTS = {json.dumps(tests, indent=1, ensure_ascii=False)}\n"}
+
+    def names_module(self, page):
+        """The names of our agents for Messages, as a module, because /feedback/ may reach only the lane and the answers: "the Send conductor", and not cl-1.send.conductor. From people.json; no key is in it."""
+        who = [p for p in json.loads((self.root / 'website' / 'data' / 'people.json').read_text(encoding='utf-8'))['people'] if p.get('agent')]
+        page['files'] = {'assets/feedback/names.js': '/* Made by tools/sitekit.py from website/data/people.json: the names of our agents, for Messages. */\n' f"export const NAMES = {json.dumps({p['agent'].split('@')[0]: p['name'] for p in who}, indent=1, ensure_ascii=False)}\n"}
+
+    def steps_module(self, page):
+        """The steps of /admin/review/ for Messages, as a module, because /feedback/ may reach only the lane and the answers (Issues__Send #1045). From review.json and people.json."""
+        read = lambda name: json.loads((self.root / 'website' / 'data' / name).read_text(encoding='utf-8')); who = {p['id']: p for p in read('people.json')['people']}
+        steps = {f"{w['id']}/{n}": {'workflow': w['title'], 'title': s['title'], 'page': s['page'], 'n': n, 'of': len(w['steps']), 'id': s['agent'], 'agent': who[s['agent']]['agent'].split('@')[0], 'name': who[s['agent']]['name']} for w in read('review.json')['workflows'] for n, s in enumerate(w['steps'], 1)}
+        page['files'] = {**page.get('files', {}), 'assets/feedback/review-steps.js': '/* Made by tools/sitekit.py from website/data/review.json and people.json: the steps of a review, for Messages. */\n' f"export const STEPS = {json.dumps(steps, indent=1, ensure_ascii=False)}\n"}
 
     def designs(self):
         """website/data/designs.json: the designs of the home page. One entry there is one design, everywhere."""
@@ -506,7 +527,7 @@ class Site:
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
-            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
+            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}"{"" if s["href"].startswith("/") else " rel=" + chr(34) + "noreferrer" + chr(34)}>{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
@@ -555,7 +576,7 @@ class Site:
         return '\n'.join(f'<meta {k}="{n}" content="{html.escape(str(v))}">' for k, n, v in tags)
 
     # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
-    DRAWER = tuple(f'/admin/{p}' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/', 'links/', 'requests/', 'timeline/'))
+    DRAWER = tuple(f'/admin/{p}' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/', 'links/', 'requests/', 'review/', 'timeline/', 'issues/', 'activity/'))
     # These pages may talk to few or none, and still hold the drawer of messages, which is of the same origin and can read the page around it (security, 30 December 2026). So: a page stands here only while it holds in memory
     # nothing but what is public or what the storage of this site gives to every page of ours. No key, no token, no secret that somebody types. A page that holds one is taken off, and Messages opens there in a second window
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
@@ -564,6 +585,9 @@ class Site:
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
              'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp',
              'admin-data':    'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/',   # the files of what waits, who works and the numbers, to read, on five pages of Admin only (Issues__Send #521)
+             'admin-issues':  'https://sovereignwebsite.github.io/Issues__Send/',   # the published files of our issues, to read, on /admin/issues/ alone (Issues__Send #515)
+             'admin-comments': 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/',   # the comments of the issue that is open, to read, with no token, on /admin/issues/ alone (Issues__Send #515)
+             'admin-activity': 'https://maestro.agent.sovereignweb.site/observatory/data/activity.json',   # one file, exactly: what our agents did on GitHub, to read, on /admin/activity/ alone (Issues__Send #1052)
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6',   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)
              'answers':       'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/'}   # the vault with the answers, to read, on /feedback/ alone (Issues__Send #654)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/briefing/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/', '/use-cases/send-an-invitation/', '/use/credit/thanks/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
@@ -707,7 +731,7 @@ class Site:
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
         counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
-        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps, the files sent, and when its own code does not load, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         wide = '\n<script src="/assets/wide.js" defer></script>' if re.search(r'<(table|pre)[ >]', body_html) and not page['url'].startswith(('/open/', '/secret/')) else ''          # a table or some code that is wider than the screen, with the keyboard. On those two what they have fits, and tests/test_pages.mjs says when it does not
@@ -733,7 +757,7 @@ class Site:
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc, page['url'])}
 {self.designs_script(page)}<script src="/assets/theme.js"></script>
-{'<script src="/assets/lang-first.js"></script>' + chr(10) if langs else ''}<script src="/assets/persona-paint.js"></script>
+<script src="/assets/persona-paint.js"></script>{chr(10) + '<script src="/assets/lang-first.js"></script>' if langs else ''}
 {lang.others(page['url'], self.root)}
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
@@ -752,7 +776,7 @@ class Site:
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
-        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps and the files sent, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = (self.copied() + ' This copy counts nothing.') if self.copied() else ('This site counts page views, six steps, the files sent, and when its own code does not load, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts nothing: <a href="/about/privacy/">what this site counts, and the switch</a>.' if page['url'] in self.SILENT else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
@@ -889,6 +913,7 @@ class Site:
         (out / 'ask').mkdir(exist_ok=True); (out / 'ask/panel.htm').write_text(versions.rewrite(self.ask_frame(), rid), encoding='utf-8')          # the panel of Ask Send (Issues__Send #951)
         self.ask_texts(out)
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
+        (out / 'version.js').write_text(f'export default {json.dumps(self.version["version"])}\n', encoding='utf-8')          # the same as code: the policy of our main pages lets them load that from here, and not read version.json (obs/missing.js)
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
         (out / 'llms-full.txt').write_text(self.llms_txt() + '\n\n' + ('\n\n' + '=' * 78 + '\n\n').join(full), encoding='utf-8')
         (out / 'sitemap.xml').write_text(self.sitemap(), encoding='utf-8')
@@ -905,7 +930,7 @@ class Site:
             for lang_ in ('en', 'pt'):
                 f = out / ('' if lang_ == 'en' or 'one: true' in more else lang_) / url.strip('/') / 'index.md'
                 if not f.exists(): raise SystemExit(f'Ask Send can read {url}, and {f.relative_to(out)} is not there')
-                to = out / 'ask/text' / lang_ / f"{url.strip('/').replace('/', '-') or 'home'}.mjs"; to.parent.mkdir(parents=True, exist_ok=True)
+                to = out / 'ask/text' / lang_ / f"{url.strip('/').replace('/', '-') or 'home'}.mjs"; to.exists() and sys.exit(f'Ask Send: two pages would have the text {to.relative_to(out)}'); to.parent.mkdir(parents=True, exist_ok=True)
                 to.write_text(f'/* Made by the build from {f.relative_to(out).as_posix()}. */\nexport default {json.dumps(f.read_text(encoding="utf-8"), ensure_ascii=False)}\n', encoding='utf-8')
 
     def other_twins(self, out, made):

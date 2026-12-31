@@ -45,6 +45,7 @@ import sys
 
 from pathlib import Path
 
+import frame
 import free
 import versions
 import counted
@@ -81,6 +82,8 @@ PICTURES = {'39e2c15449e7fa75ebe3a29f3f99e2e9ee11b5ef36aebf4dda3d30e484635495', 
             '7b5fe55b9bd4ff8c3d9c29aa01c4e2799267c5cfebce49395fd8548a26172521',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
             'b748542d425a5b3c1860d9b7e5bef7f6da8184c939eaf1e839366c6b3dd3a59f',
+            # the example of /tools/see-inside/ as a module: example.png of the viewer v0.2.0, looked at by cl-1.send.dev on 31 December 2026: PLAN.md, places.csv and small.png, all made up (#977)
+            '8ed16df7e395284c61efa5646f6327951f06551908a5165ccc48c58add378e36', '7cc1b76d88aa50c4d277d2d40041a13a1d49e5b2596110c57297af1b748e957c',          # and as the build writes it into www/r/
             # two test pictures of /agents/read/, opened by cl-1.send.conductor: a made-up sentence in letters (p22), and a made-up note.txt (p23)
             '05c1b0d557373061bcf98e8080d5058c9921c04b0edc525156314b51f6005925',
             '973a349aaccfa0a57d616b70224ae5fd843a54d25f41f0efeaab5fe7efcc84d7',
@@ -344,6 +347,8 @@ class Gate:
             notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
             notes = notes or (rel.as_posix() == 'feedback/index.html' and set(rule.get('connect-src', [])) <= {'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp', 'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/'})          # /feedback/ writes to its lane, and to nothing else (Issues__Send #228), and reads the one vault with the answers (#654)
             notes = notes or (rel.as_posix() in ADMIN_READS and rule.get('connect-src') == ['https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # five pages of Admin read the files of one folder, and reach nothing else (Issues__Send #521)
+            notes = notes or (rel.as_posix() == 'admin/issues/index.html' and rule.get('connect-src') == ['https://sovereignwebsite.github.io/Issues__Send/', 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /admin/issues/ reads the published files of our issues and asks GitHub for the comments of one, and reaches nothing else (Issues__Send #515)
+            notes = notes or (rel.as_posix() == 'admin/activity/index.html' and rule.get('connect-src') == ['https://maestro.agent.sovereignweb.site/observatory/data/activity.json', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # /admin/activity/ reads one file, and reaches nothing else (Issues__Send #1052)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
             if not notes and ('connect-src' in rule) != ('assets/policy.js' in ours): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
@@ -568,6 +573,7 @@ class Gate:
         if not data['versions'] or data['versions'][0]['version'] != v['version']:
             self.fail(f"website/data/versions.json's newest entry is not {v['version']}")
         if not re.match(r'^v\d+\.\d+\.\d+$', v['version']): self.fail('tools/version.json: not vX.Y.Z')
+        if wrong := frame.early(v['version']): self.fail(wrong)
         for page in WWW.rglob('*.html'):
             if page.name == '404.html': continue
             if f'data-version="{v["version"]}"' not in page.read_text(encoding='utf-8'):

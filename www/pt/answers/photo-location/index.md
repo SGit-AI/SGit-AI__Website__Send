@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/photo-location/> · send.sgit.ai v0.2.74*
+*<https://send.sgit.ai/pt/answers/photo-location/> · send.sgit.ai v0.2.75*
 
 # Como tirar a localização de uma fotografia antes de a enviares, send.sgit.ai
 

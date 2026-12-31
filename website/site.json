@@ -54,6 +54,22 @@
     {
       "title": "Photo",
       "href": "/tools/photo-data/"
+    },
+    {
+      "title": "Inside a picture",
+      "href": "/tools/see-inside/"
+    },
+    {
+      "title": "Smaller",
+      "href": "/tools/smaller-photo/"
+    },
+    {
+      "title": "Cover",
+      "href": "/tools/cover-part-of-a-picture/"
+    },
+    {
+      "title": "Crop",
+      "href": "/tools/crop-a-photo/"
     }
   ],
   "nav": [
@@ -222,7 +238,11 @@
   "previews": [
     {"pages": ["/answers/"], "image": "/assets/preview-answer-index.jpg", "local": {"pt": "/assets/preview-answer-index-pt.jpg"}, "width": 1200, "height": 630, "alt": "Short answers about sending things safely"},
     {"pages": ["/answers/password-on-whatsapp/"], "image": "/assets/preview-answer-password.jpg", "local": {"pt": "/assets/preview-answer-password-pt.jpg"}, "width": 1200, "height": 630, "alt": "Is it safe to send a password on WhatsApp?"},
+    {"pages": ["/tools/smaller-photo/"], "image": "/assets/preview-picture-smaller.jpg", "local": {"pt": "/assets/preview-picture-smaller-pt.jpg"}, "width": 1200, "height": 630, "alt": "Make a photo smaller, in KB or MB"},
+    {"pages": ["/tools/cover-part-of-a-picture/"], "image": "/assets/preview-picture-cover.jpg", "local": {"pt": "/assets/preview-picture-cover-pt.jpg"}, "width": 1200, "height": 630, "alt": "Cover a part of a picture, for good"},
+    {"pages": ["/tools/crop-a-photo/"], "image": "/assets/preview-picture-crop.jpg", "local": {"pt": "/assets/preview-picture-crop-pt.jpg"}, "width": 1200, "height": 630, "alt": "Crop and turn a photo, on your device"},
     {"pages": ["/tools/uuid/"], "image": "/assets/preview-uuid.jpg", "local": {"pt": "/assets/preview-uuid-pt.jpg"}, "width": 1200, "height": 630, "alt": "Make UUIDs, 1 to 1,000"},
+    {"pages": ["/tools/see-inside/"], "image": "/assets/preview-see-inside.jpg", "local": {"pt": "/assets/preview-see-inside-pt.jpg"}, "width": 1200, "height": 630, "alt": "See what is inside a picture: three files behind a made-up picture"},
     {"pages": ["/use-cases/brief-a-board/"], "image": "/assets/preview-board.jpg", "local": {"pt": "/assets/preview-board-pt.jpg"}, "width": 1200, "height": 630, "alt": "The Boardroom. A game in five levels"},
     {"pages": ["/use-cases/send-a-film/"], "image": "/assets/preview-film.jpg", "local": {"pt": "/assets/preview-film-pt.jpg"}, "width": 1200, "height": 630, "alt": "Send a film. In a picture up to 20 MB. Google Drive up to 100 MB"},
     {"pages": ["/answers/photos-without-losing-quality/"], "image": "/assets/preview-answer-quality.jpg", "local": {"pt": "/assets/preview-answer-quality-pt.jpg"}, "width": 1200, "height": 630, "alt": "How do I send photos on WhatsApp without losing quality?"},

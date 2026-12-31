@@ -1,0 +1,35 @@
+/* credit.css, with its comments: website/assets/credit.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.credit { --cr-1: #0a1f33; --cr-2: #0f4a50; --cr-ink: #fff; --cr-soft: #d5e3e7; --cr-mint: #7fe3d2; --cr-low: #ffd166; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); padding-bottom: 64px; padding-top: 28px; }
+.credit :is(h1, h2, h3, p, ul, ol) { margin: 0; }
+.credit-top { align-items: center; background: linear-gradient(150deg, var(--cr-1) 30%, var(--cr-2)); border-radius: 26px; color: var(--cr-soft); display: grid; gap: 24px 40px; grid-template-columns: minmax(0, 1fr); padding: clamp(26px, 4vw, 40px); }
+.credit-top h1 { color: var(--cr-ink); font-size: clamp(3rem, 1.6rem + 6vw, 5.4rem); letter-spacing: -.04em; line-height: 1; }
+.credit-top h1 + p { font-size: clamp(1.15rem, 1rem + .8vw, 1.45rem); line-height: 1.4; margin-top: 12px; max-width: 20em; }
+.credit-top output { color: var(--cr-mint); display: block; font-size: clamp(3rem, 1.6rem + 5vw, 4.6rem); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.credit-top output.minus { color: var(--cr-low); }
+#credit-pay { margin-top: 14px; }
+.credit-two { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+.credit-two > section { border: 2px solid var(--sg-border); border-radius: 22px; min-width: 0; padding: clamp(20px, 2.4vw, 26px); }
+.credit-soft > section { background: var(--sg-bg-secondary); border-color: transparent; }
+.credit h2 { font-size: 1.45rem; letter-spacing: -.02em; margin-bottom: 10px; }
+.credit h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+#credit-list { list-style: none; padding: 0; }
+#credit-list li { align-items: center; border-bottom: 1px solid var(--sg-border); display: grid; gap: 0 12px; grid-template-columns: minmax(0, 1fr) auto; margin: 0; padding: 6px 0; }
+#credit-list small { color: var(--sg-text-muted); display: block; }
+#credit-list b { font-variant-numeric: tabular-nums; }
+#credit-list .off :is(span, b) { color: var(--sg-text-muted); text-decoration: line-through; }
+#credit-clear, .credit section > .muted { margin-top: 14px; }
+:is(#credit-none, #thanks-title):focus { outline: none; }
+.credit table { border-collapse: collapse; display: table; margin: 0; width: 100%; }
+.credit td { border: 0; border-bottom: 1px solid var(--sg-border); padding: 11px 8px 11px 0; }
+.credit td + td { font-weight: 700; text-align: end; white-space: nowrap; }
+.credit td + td + td { color: var(--sg-text-muted); font-weight: 400; }
+.credit-hide { clip-path: inset(50%); position: absolute; }
+.credit-yes { list-style: none; padding: 0; }
+.credit-yes li { line-height: 1.45; margin: 0; padding: 5px 0 5px 26px; position: relative; }
+.credit-yes li::before { color: var(--sg-accent); content: "\2713"; font-weight: 800; left: 0; position: absolute; }
+.credit-soft .credit-yes li::before { content: "\2022"; }
+.credit ol { list-style: decimal; padding-left: 1.5em; }
+.credit ol li { line-height: 1.45; padding: 4px 0; }
+.credit-warn { border-left: 4px solid var(--sg-warn); padding-left: 14px; }
+.credit ol + .credit-warn { margin-top: 14px; }
+@media (min-width: 820px) { .credit-top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .credit-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

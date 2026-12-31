@@ -5,7 +5,8 @@
 import { drawer } from './framed.mjs'          // first: in a frame of another site nothing after it runs
 import { loadApi } from '../app/api.js'
 import { $, h, button, copy, status } from '../app/ui.js'
-import { current, start } from '../app/accounts.mjs'
+import { current, start, list, prefix, use, startNext, HERE, TAB } from '../app/accounts.mjs'
+import { NAMES } from './names.js'
 import { myKeys } from '../app/keystore.js'
 import { firstKey } from '../app/mykey.js'
 import { takeNote } from '../secret/pass-on.mjs'
@@ -14,13 +15,17 @@ import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
 import { reachable } from './reachable.mjs'
 import * as A from './answers.mjs'
+import { AGENTS, OWNER, agentOf, keysOf } from './to.mjs'
+import * as R from './review.mjs'
 import { asksForm, briefCard, saidWords } from './asks.mjs'
+import { oneLine, lines } from '../briefing/reply.mjs'          // one rule for the words that come from another page, there and here (#848)
 
 const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
 /** The vault with the answers is read at one address, which the policy of this page names. A redirect would lead out of that, so it is refused (security, 29 December). */
 const fetched = window.fetch.bind(window), READ = `${U.HOSTS[0]}/api/vault/read/${A.VAULT}/`; window.fetch = (at, how) => String(at?.url ?? at).startsWith(READ) ? fetched(at, { ...how, redirect: 'error' }) : fetched(at, how)
-const box = $('#feedback'), send = await loadApi(), at = new URLSearchParams(location.search).get('on') ?? '/'
+if (!drawer) { const n = new URLSearchParams(location.search).get('for') ?? ''; if (/^[0-9a-f]{32}$/.test(n) && current()) { const line = new BroadcastChannel('send.sgit.ai.messages'); line.postMessage({ taken: n }); line.close() } }          // opened by notHere() of another persona: this window has its own now, before anything is loaded
+const box = $('#feedback'), send = await loadApi(), params = new URLSearchParams(location.search), at = params.get('on') ?? '/'
 const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
 const DB = 'feedback', FIRST = 'send.sgit.ai.feedback-sent'
@@ -65,11 +70,10 @@ async function pictureStore(account) {
     }
 }
 /** For whom a message is, and to what question: what a page of Admin asked for (button.mjs). Words only, each with a limit, on one line; null when it has another form. */
-const oneLine = (x, most) => typeof x === 'string' && x.length <= most && !/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\u2028\u2029]/u.test(x)
 function asked(d) {
     if (d?.fb === 'about' && 'picture' in d) return pictureFor(d)
     if (d?.fb !== 'about' || !/^[a-z0-9][a-z0-9.@-]{0,79}$/.test(d.to ?? '') || !oneLine(d.title ?? '', 300) || !/^([0-9a-f]{64})?$/.test(d.seen ?? '') || !/^((waiting|review) \d{1,3})?$/.test(d.item ?? '')) return null
-    const text = typeof d.text === 'string' && d.text.length <= 12000 && oneLine(d.text.replaceAll('\n', ''), 12000) ? d.text : ''; return { re: { to: d.to, ...d.title && { title: d.title }, ...d.seen && { seen: d.seen }, ...d.item && { item: d.item } }, text }
+    const text = lines(d.text) ? d.text : ''; return { re: { to: d.to, ...d.title && { title: d.title }, ...d.seen && { seen: d.seen }, ...d.item && { item: d.item } }, text }
 }
 /** A picture closed for one of our agents, from the box that sends (#963). Only from a real press; the picture whole, as envelope.mjs
  *  checks it where it is read; the agent only from reachable.mjs, by the whole fingerprint, and its name from there (security). Else null. */
@@ -83,6 +87,8 @@ function pictureFor(d) {
 const plainly = e => /dynamically imported module|Importing a module script failed|error loading dynamically/i.test(e?.message ?? '') ? 'Send was renewed while this page was open. Load the page again: your words stay here.' : e.message
 /** What stands before the words, so that the signature covers it: for whom, to which question, and which file that question was read from. */
 const headOf = re => re ? [`For: ${re.to}`, re.title && `Answer to: ${re.title}`, re.seen && `In decisions.json with the SHA-256 ${re.seen}${re.item ? `, ${re.item}` : ''}`].filter(Boolean).join('\n') + '\n\n' : ''
+/** The step of a review, for the one who reads and tells the agent; to an agent itself it goes as a field (lane.mjs). */
+const stepHead = m => { const s = R.stepOf(m.step); return s ? `For: ${s.agent}\nReview: ${s.step} (${s.workflow}: ${s.title})\n\n` : '' }
 const forWords = re => `For ${re.to}${re.title ? `. Answer to: ${re.title}` : ''}`
 const keptOf = account => { try { return JSON.parse(account.storage.getItem(U.KEY)) } catch { return null } }
 
@@ -146,8 +152,8 @@ async function memory(account) {
         try {
             const new_ = await opened(e.newValue)
             if (mine(OLD)) { const draft = has.draft; has = Object.assign(has, join(has, { sent: [], ...new_ })); if (draft) has.draft = draft; keepOld = false; memoryChanged(); save({}); return }          // the words here stay; with none here, the old tab's
-            const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => has.sent.find(x => x.id === m.id && x.state === 'sending') ?? m)]; has.gone = [...gone].slice(-GONE)
-            if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers })          // and the answers that it got
+            const gone = new Set([...has.gone ?? [], ...new_.gone ?? []]), going = has.sent.filter(m => m.state === 'sending' && !new_.sent.some(x => x.id === m.id) && !gone.has(m.id)); has.sent = [...going, ...new_.sent.map(m => { const mine = has.sent.find(x => x.id === m.id); return !mine ? m : mine.state === 'sending' && m.state === 'sending' ? mine : further(m, mine) })]; has.gone = [...gone].slice(-GONE)
+            if ((new_.last ?? 0) >= (has.last ?? 0)) Object.assign(has, { read: new_.read ?? has.read, last: new_.last, looked: new_.looked, answers: new_.answers, got: new_.got ?? has.got, looks: new_.looks ?? has.looks })          // and the answers that it got
             has.picked = { ...has.picked, ...new_.picked }; has.said = { ...has.said, ...new_.said }; memoryChanged() } catch { /* of another key */ }
     })
     if (moved || ends) save({})          // joined from the old name, or opened with a key that ends: kept at once under the new name with one that stays, also when nobody writes (cl-1.send.qa)
@@ -181,24 +187,74 @@ function shownFrom(where, text) { const u = URL.createObjectURL(fromData(text) ?
 /** The conversation with the one who reads (issue 654): what one sent, each with what is known of it, and the box to write in. A message is
  *  { id, at, on, to, text, thumbs, sent, state: 'sending' | 'failed' | 'server', why, steps: [[words, at, more]] }; sent: how many of its parts the server has; went: how many of its pictures.
  *  The lane takes one picture with each message, so each one after the first goes in a part of its own. */
+/** A name in a sentence: "the Send conductor". */
+const inside = name => name.replace(/^The /, 'the ')
 const STATE = { sending: 'Sending\u2026', failed: 'Not sent. It is still here', server: 'On the server' }, ANSWERED = { read: 'Read', working: 'Working on it', needs: 'Needs you', done: 'Done', no: 'Not planned' }, ISSUES = 'https://github.com/SovereignWebsite/Issues__Send/issues/', EVERY = 20_000
+/** How a message for one of our agents stands, as the one who empties the lane signed it (#1040). Never "Read": that a machine opened it is all that is known. */
+const STANDS = { here: () => 'Arrived', opened: n => `Opened by ${n}`, unknown: (n, N) => `${N} does not know this browser yet`, damaged: () => 'It arrived damaged', nobody: () => 'This agent is gone', over: () => 'Nobody opened it in 7 days' }
+/** This persona has no Messages, and each persona has its own (#848; Dinis, 31 December 2026: "To each persona"). The button "Messages", and "Write to them" in Admin, stand in every persona of a browser
+ *  where one has it; so say with which one it is, and open it with one press. The words are of cl-1.send.design.
+ *  Beside a page it opens in a window of its own, as that persona: the page and its persona stay as they are. A window with nothing but this page changes over in place, but never from a persona that lives
+ *  only in its tab, which would end. For whom one wanted to write goes along through a channel between the two windows, once, and is kept nowhere. */
+const CHANNEL = 'send.sgit.ai.messages', NONCE = /^[0-9a-f]{32}$/, nameFor = agent => Object.hasOwn(NAMES, agent) ? NAMES[agent].replace(/^The /, 'the ') : agent
+function notHere(account) {
+    const here = localStorage.getItem(HERE), has = list().filter(a => a.id !== account?.id && (() => { try { return !!localStorage.getItem(prefix(a.id) + U.KEY) } catch { return false } })()).reverse().sort((a, b) => (b.id === here) - (a.id === here)), named = a => a.name || 'a persona with no name', me = account?.name || 'this persona'
+    const pressed = h('p', { id: 'fb-not-taken', role: 'status', tabindex: '-1' }), opened = h('p', { id: 'fb-opened', class: 'progress', role: 'status' }); let about = null
+    const inTab = () => { try { return !!sessionStorage.getItem(TAB) } catch { return true } }
+    function openAs(a) {
+        if (!drawer && !inTab()) { const was = localStorage.getItem(HERE); use(a.id); if (was) localStorage.setItem(HERE, was); return location.reload() }          // this window alone: a new tab begins as before
+        const nonce = newId(), was = localStorage.getItem(HERE), line = new BroadcastChannel(CHANNEL); let back = () => { back = () => {}; if (localStorage.getItem(HERE) === a.id) was ? localStorage.setItem(HERE, was) : localStorage.removeItem(HERE) }
+        /** The new window says first that it has taken its persona, and asks for whom when it is ready. A browser does not tell whether it blocked a window, so only that word counts as opened (cl-1.send.qa). */
+        line.onmessage = e => { if (e.data?.taken === nonce) { clearTimeout(late); back(); status(opened, `Messages opened in another window, as ${named(a)}. ${account?.name ? `${account.name} stays on here.` : 'Nothing changes here.'}`) } else if (e.data?.ask === nonce) { line.postMessage({ answer: nonce, about }); line.close() } }
+        const late = setTimeout(() => { back(); line.close(); status(opened, 'The window did not open. This browser may have blocked it: allow windows for this site, and press again.', 'error') }, 5000); setTimeout(() => line.close(), 60_000); status(opened, 'Opening another window\u2026')
+        startNext(a.id); const width = Math.max(320, Math.min(520, screen.availWidth)); window.open(`/feedback/?on=${encodeURIComponent(on)}&for=${nonce}`, '_blank', matchMedia('(max-width: 899px)').matches ? 'noopener' : `popup,noopener,width=${width},height=${Math.max(600, innerHeight)}`)          // noopener: a window that knows this one would begin with a copy of its persona
+    }
+    const small = has.length ? `Or set it up for ${me} too: you need a picture from ${READERS[0].name}.` : `It needs a picture. Ask ${READERS[0].name} for one.`
+    box.replaceChildren(...has.length ? [h('h2', { id: 'fb-not-here' }, has.length === 1 ? `Your messages are with ${named(has[0])}` : 'Your messages are with other personas'), h('p', {}, account?.name ? `You are ${account.name} now. Each persona has its own messages.` : 'Each persona has its own messages.'), pressed,
+        h('p', { class: 'row-actions' }, has.length > 3 ? h('a', { class: 'btn', href: '/login/', target: '_top', id: 'fb-choose-persona' }, 'Choose a persona') : has.map((a, i) => button(`Open Messages as ${named(a)}`, () => openAs(a), i ? 'secondary' : ''))), opened, h('p', { class: 'muted' }, small)]
+        : [h('h2', { id: 'fb-not-here' }, 'Messages is not set up in this browser'), pressed, h('p', {}, small)])
+    if (drawer) addEventListener('message', e => {
+        if (e.source !== window.parent || e.origin !== location.origin || e.data?.fb !== 'about') return; if ('picture' in e.data) return tell({ fb: 'to-agent', state: 'refused', name: '' }); const a = asked(e.data); if (!a) return; about = e.data
+        pressed.textContent = ''; requestAnimationFrame(() => { pressed.textContent = `Nothing was sent to ${nameFor(a.re.to)}${has.length ? ' yet' : ''}.`; (box.querySelector('.btn') ?? pressed).focus() })          // the way on has the focus, and the line is read out
+    })
+}
 async function write(account) {
     const kept = keptOf(account), me = kept && await signer(account)
-    if (!kept || !me) return box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.'))
+    if (!kept || !me) return notHere(account)
     let setup, who; try { setup = await U.read(U.text({ ...kept, bundle: { ...kept.to } })); who = await readerOf(setup) } catch (e) {          // a device that was set up for somebody else, or whose set-up was changed
         const other = kept.to?.fingerprint && !READERS.some(r => r.key.startsWith(kept.to.fingerprint))
         return box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong', role: 'alert' }, other ? `${ONLY}, and this device is set up for another reader: ${kept.to.fingerprint}. So it sends nothing. Give the picture from ${READERS[0].name} again to change it.` : `What this device keeps to write to ${READERS[0].name} is damaged or was changed, so it sends nothing. Give the picture again.`), h('p', {}, 'What you wrote before is still kept in this browser.'))
     }
-    const device = await E.signerOf(me.publicKey), mem = await memory(account), store = await pictureStore(account).catch(() => null)          // with no store everything works as before, but a picture is only small
+    const device = await E.signerOf(me.publicKey), deviceWhole = await wholeOf(me.publicKey), mem = await memory(account), store = await pictureStore(account).catch(() => null)          // with no store everything works as before, but a picture is only small
     const text = h('textarea', { id: 'fb-text', rows: '3', maxlength: String(E.LIMITS.text - 2500), placeholder: 'Write, or paste a picture', 'aria-label': 'Your message' }), says = h('p', { class: 'progress', role: 'status', id: 'fb-says' })
     const log = h('div', { id: 'fb-log', class: 'fb-log', role: 'log', 'aria-label': `What you wrote to ${who}`, tabindex: '0' }), whole = new Map(), shown = new Map()          // whole: the pictures of what is not sent yet, in this page only; shown: which details are open
     text.value = mem.has.draft; let soon = 0
     /** The pages that the next message is about: each one on which something was written or added to it, up to eight. */
     const pagesNow = () => { const p = mem.has.pages ?? []; return p.includes(on) ? p : [...p, on].slice(-8) }, aboutNow = h('span', { class: 'muted', id: 'fb-on' }), about = () => { aboutNow.textContent = `About ${pagesNow().join(', ')}` }
-    const draft = () => { clearTimeout(soon); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
+    const begun = () => { const s = R.now(); if (s) R.begin(s.step, !!text.value.trim()) }, draft = () => { clearTimeout(soon); begun(); return mem.save({ draft: text.value, pages: text.value || pictures.length ? pagesNow() : [] }) }
     const chip = h('p', { class: 'fb-for', id: 'fb-for', hidden: true })
     const drawFor = () => { const re = mem.has.re; chip.hidden = !re; chip.replaceChildren(...re ? [h('span', {}, forWords(re)), button('\u2715', () => { mem.save({ re: null }); drawFor(); text.focus() }, 'fb-link', { 'aria-label': `Not for ${re.to}` })] : []) }
-    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) { if (e.data?.fb === 'about' && 'picture' in e.data) tell({ fb: 'to-agent', state: 'refused', name: '' }); return } if (a.agent) return toAgent(a); if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; draft(); drawFor(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } })
+    const forThem = a => { if (a.text) text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${a.text}` : a.text; mem.has.re = a.re; if (agentOf(a.re.to)) mem.has.dest = agentOf(a.re.to).id; draft(); drawFor(); drawTo(); text.focus(); if (a.text) { text.setSelectionRange(0, 0); text.scrollTop = 0 } }
+    if (drawer) addEventListener('message', e => { if (e.source !== window.parent || e.origin !== location.origin) return; const a = asked(e.data); if (!a) { if (e.data?.fb === 'about' && 'picture' in e.data) tell({ fb: 'to-agent', state: 'refused', name: '' }); return } a.agent ? toAgent(a) : forThem(a) })
+    /** For whom the next message is (#963): the one who reads, as always, or one of our agents, and then only that one can open it. Not there while the list of to.mjs is empty. */
+    const chosen = () => agentOf(mem.has.dest), nameOf = m => agentOf(m.dest)?.name ?? m.name ?? 'This agent', toWhom = h('select', { id: 'fb-dest', onchange: () => { mem.save({ dest: toWhom.value || null }); drawTo() } }, h('option', { value: '' }, who), AGENTS.map(a => h('option', { value: a.id }, a.name)))
+    const goesTo = h('strong', { id: 'fb-goes-to' }, who), hint = h('p', { class: 'muted', id: 'fb-hint' }), toRow = h('p', { class: 'fb-to', hidden: !AGENTS.length }, h('label', { for: 'fb-dest' }, 'To'), toWhom), cannot = a => `Pictures cannot go to ${inside(a.name)} yet. To ${who} they can.`
+    const drawTo = () => { const a = chosen(); toWhom.value = a?.id ?? ''; goesTo.textContent = a ? inside(a.name) : who; const s = R.now(); hint.textContent = !a ? 'The place, the time and the phone in a photo do not go along.' : `${!s ? '' : a.id === s.id ? 'Chosen for you: this agent makes this part. ' : `This part is made by ${inside(s.name)}. `}Only ${inside(a.name)} can open it.`; text.placeholder = !a ? 'Write, or paste a picture' : s ? 'What is good, and what is not?' : 'Write'; for (const b of [add, paste]) if (b) b.hidden = !!a; drawBand() }
+    /** The band of a review (#1045): which step, Back, "Good as it is", Next step. What is begun at one step is kept there, and is there again when one comes back. */
+    const band = h('section', { class: 'fb-review', id: 'fb-review', 'aria-label': 'Review', hidden: true })
+    const walk = id => { R.to(id); atStep(); const s = R.now(); if (s && R.pathOf(s) !== on) { if (drawer) window.parent.location.assign(s.page); else window.open(s.page, '_blank', 'noopener') } else band.querySelector('h3')?.focus() }          // steps on one page do not load it again: what one has begun there stays
+    function atStep() {
+        const s = R.now(), was = mem.has.step ?? '', is = s?.step ?? ''; if (was !== is) { const begun = { ...mem.has.begun, [was]: text.value }; if (!begun[was].trim()) delete begun[was]; text.value = begun[is] ?? ''; delete begun[is]; mem.has.begun = begun; mem.has.step = is; if (R.stepOf(was)) R.begin(was, !!begun[was]); if (s && agentOf(s.id)) mem.has.dest = s.id; draft() }
+        drawTo(); drawWay()
+    }
+    function drawBand() {
+        const s = R.now(); band.hidden = !s; if (!s) return band.replaceChildren()
+        const fine = R.how(s.step) === 'fine', back = R.beside(s, -1), next = R.beside(s, 1), a = chosen()
+        band.replaceChildren(h('p', { class: 'muted' }, h('span', {}, `Review: ${s.workflow}. Step ${s.n} of ${s.of}`), button('\u2715', () => { R.end(); atStep(); text.focus() }, 'fb-link', { 'aria-label': 'End the review' })), h('h3', { tabindex: '-1' }, s.title),
+            R.pathOf(s) === on ? '' : h('p', {}, 'This step is on another page. ', button('Go to it', () => walk(s.step), 'fb-link', { id: 'fb-step-go' })),
+            h('p', { class: 'row-actions' }, h('button', { type: 'button', class: 'btn secondary', id: 'fb-step-back', disabled: !back, 'aria-label': 'Back', onclick: () => walk(back.step) }, h('span', { class: 'fb-wide' }, 'Back'), h('span', { class: 'fb-sign' }, '\u2190')), button('Good as it is', () => { R.say(s.step, fine ? null : 'fine'); drawBand(); document.getElementById('fb-step-fine').focus() }, 'secondary', { id: 'fb-step-fine', 'aria-pressed': String(fine) }), next ? button('Next step', () => walk(next.step), 'secondary', { id: 'fb-step-next' }) : button('Finish', () => { R.end(); atStep(); drawer ? window.parent.location.assign('/admin/review/') : text.focus() }, 'secondary', { id: 'fb-step-next' })),
+            a ? '' : h('p', { class: 'muted', id: 'fb-step-who' }, `Read by ${nameFor(who)}, who tells ${inside(s.name)}.`))
+    }
     text.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(draft, 300) }); addEventListener('visibilitychange', () => { if (document.hidden && text.value !== mem.has.draft) draft() })
     text.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); go.click() } })
     for (const m of mem.has.sent) if (m.state === 'sending') { m.state = 'failed'; m.why = 'The page was closed while it was on its way.' }
@@ -211,7 +267,7 @@ async function write(account) {
     /** One after another, and said at once: a large picture takes a moment, and a press that seems to do nothing is pressed again (Dinis, 29 December, #848). The same picture twice in a row is one picture. */
     let taking = Promise.resolve(), waiting = 0
     const wait = () => { let li = thumbs.querySelector('.fb-adding'); if (!waiting) return li?.remove(); if (!li) thumbs.append(li = h('li', { class: 'fb-adding', role: 'status' })); li.textContent = waiting === 1 ? 'Adding your picture\u2026' : `Adding ${waiting} pictures\u2026` }
-    const take = files => { if (!files.length) return taking; waiting += files.length; status(says, ''); wait(); return taking = taking.then(() => takeNow(files)).catch(() => {}) }
+    const take = files => { if (!files.length) return taking; if (chosen()) { status(says, cannot(chosen()), 'error'); return taking } waiting += files.length; status(says, ''); wait(); return taking = taking.then(() => takeNow(files)).catch(() => {}) }
     async function takeNow(files) {
         for (const f of files) {
             try {
@@ -245,13 +301,13 @@ async function write(account) {
     /** What happened to it, as it happened: the steps, or with "Everything" how each was done. Only what is known. */
     function details(m) {
         const deep = shown.get(m.id) === 'all', pick = (words, value) => h('button', { type: 'button', class: 'fb-pick', 'aria-pressed': String(shown.get(m.id) === value), onclick: () => { shown.set(m.id, value); draw(m.id) } }, words)
-        return h('div', { class: 'fb-details' }, h('ol', { class: 'fb-steps' }, (m.steps ?? []).map(([words, at, more, bad]) => h('li', { class: bad ? 'failed' : at ? 'done' : 'going' }, words, at ? h('span', { class: 'muted' }, ' ' + time(at)) : '', deep && more ? h('code', {}, more) : '')), m.state !== 'server' ? '' : answersTo(m).length ? answersTo(m).map(a => h('li', { class: 'done' }, ANSWERED[a.state], h('span', { class: 'muted' }, ' ' + time(a.at)))) : h('li', { class: 'waits' }, 'Not known yet whether it was read')),
+        return h('div', { class: 'fb-details' }, h('ol', { class: 'fb-steps' }, (m.steps ?? []).map(([words, at, more, bad]) => h('li', { class: bad ? 'failed' : at ? 'done' : 'going' }, words, at ? h('span', { class: 'muted' }, ' ' + time(at)) : '', deep && more ? h('code', {}, more) : '')), m.state !== 'server' ? '' : answersTo(m).length ? answersTo(m).map(a => h('li', { class: 'done' }, ANSWERED[a.state], h('span', { class: 'muted' }, ' ' + time(a.at)))) : m.dest ? Object.hasOwn(STANDS, m.stands ?? '') ? h('li', { class: 'done' }, STANDS[m.stands](inside(nameOf(m)), nameOf(m))) : h('li', { class: 'waits' }, 'Not known yet whether it arrived') : h('li', { class: 'waits' }, 'Not known yet whether it was read')),
             h('p', { class: 'row-actions' }, pick('Steps', 'steps'), pick('Everything', 'all')))
     }
     function bubble(m) {
         const copyIt = button('Copy the words', () => copy(m.text, copyIt), 'fb-link'), open = shown.has(m.id)
-        return h('article', { class: 'fb-message', 'data-id': m.id, 'data-state': m.state }, h('div', { class: 'fb-bubble' }, h('p', { class: 'fb-on' }, m.re ? `${forWords(m.re)}${/[.?!]$/.test(m.re.title ?? '') ? ' ' : '. '}` : '', `About ${(m.pages ?? [m.on]).join(', ')}`), h('p', { class: 'fb-words' }, m.text), m.thumbs?.length ? h('div', { class: 'fb-thumbs' }, m.thumbs.map((t, i) => seen(shownFrom('log', t), `Picture ${i + 1} that you sent`, () => store?.get(`${m.id}-${i}`) ?? null))) : ''),
-            h('p', { class: 'fb-state' }, h('span', {}, time(m.at)), h('strong', { 'data-answer': m.state === 'server' ? answersTo(m).at(-1)?.state : false }, m.state === 'server' && answersTo(m).length ? ANSWERED[answersTo(m).at(-1).state] : STATE[m.state]), m.state === 'failed' ? button('Send again', () => post(m), 'fb-link fb-again') : '',
+        return h('article', { class: 'fb-message', 'data-id': m.id, 'data-state': m.state }, h('div', { class: 'fb-bubble' }, h('p', { class: 'fb-on' }, m.dest && !(m.re && agentOf(m.re.to)?.id === m.dest) ? `To ${inside(nameOf(m))}. ` : '', R.stepOf(m.step) ? `Review: ${R.stepOf(m.step).workflow}, step ${R.stepOf(m.step).n}. ` : '', m.re ? `${forWords(m.re)}${/[.?!]$/.test(m.re.title ?? '') ? ' ' : '. '}` : '', `About ${(m.pages ?? [m.on]).join(', ')}`), h('p', { class: 'fb-words' }, m.text), m.thumbs?.length ? h('div', { class: 'fb-thumbs' }, m.thumbs.map((t, i) => seen(shownFrom('log', t), `Picture ${i + 1} that you sent`, () => store?.get(`${m.id}-${i}`) ?? null))) : ''),
+            h('p', { class: 'fb-state' }, h('span', {}, time(m.at)), h('strong', { 'data-answer': m.state === 'server' ? answersTo(m).at(-1)?.state : false }, m.state === 'server' && answersTo(m).length ? ANSWERED[answersTo(m).at(-1).state] : m.state === 'server' && m.dest && Object.hasOwn(STANDS, m.stands ?? '') ? STANDS[m.stands](inside(nameOf(m)), nameOf(m)) : STATE[m.state]), m.state === 'server' && ['unknown', 'damaged', 'nobody', 'over'].includes(m.stands) ? button('Write it again', () => { text.value = text.value.trim() ? `${text.value.trimEnd()}\n\n${m.text}` : m.text; mem.has.dest = agentOf(m.dest)?.id ?? null; mem.has.re = m.re ?? null; draft(); drawFor(); drawTo(); text.focus() }, 'fb-link fb-anew') : '', m.state === 'failed' ? button('Send again', () => post(m), 'fb-link fb-again') : '',
                 h('button', { type: 'button', class: 'fb-link', 'aria-expanded': String(open), onclick: () => { open ? shown.delete(m.id) : shown.set(m.id, 'steps'); draw(m.id) } }, open ? 'Hide details' : 'Details')),
             m.state === 'failed' && m.why ? h('p', { class: 'fb-why' }, m.why) : '',
             open ? [details(m), h('p', { class: 'fb-state' }, copyIt, m.state === 'sending' ? '' : button('Forget it here', () => { whole.delete(m.id); store?.drop(m.id); mem.save({ sent: mem.has.sent.filter(x => x !== m), gone: [...mem.has.gone ?? [], m.id].slice(-GONE) }); draw() }, 'fb-link'))] : '')
@@ -259,7 +315,7 @@ async function write(account) {
     /** stay: the message whose details were pressed, so that nothing moves; without it, the newest is in sight. */
     function draw(stay) {
         const y = log.scrollTop, at = log.contains(document.activeElement) && document.activeElement.closest('.fb-asks') ? document.activeElement : null, list = [...mem.has.sent, ...(mem.has.answers ?? []).filter(a => a.text || a.tasks || a.ask || a.pictures || a.brief || a.asks)].sort((a, b) => a.at - b.at); let last = ''; fresh('log')
-        log.replaceChildren(...!list.length ? [h('p', { class: 'fb-empty muted' }, mem.lost ? 'What you wrote before was encrypted with a key that is no longer here.' : `Tell ${who} what you saw. It is encrypted for them alone, and you keep it here, encrypted with your key.`)]
+        log.replaceChildren(...!list.length ? [h('p', { class: 'fb-empty muted' }, mem.lost ? 'What you wrote before was encrypted with a key that is no longer here.' : AGENTS.length ? 'What you write stands here, with the answers.' : `Tell ${who} what you saw. It is encrypted for them alone, and you keep it here, encrypted with your key.`)]
             : list.flatMap(m => { const d = day(m.at), new_ = d !== last; last = d; return [new_ && h('p', { class: 'fb-day muted' }, d), m.n ? reply(m) : bubble(m)].filter(Boolean) }))
         log.scrollTop = stay || at ? y : log.scrollHeight; if (at?.isConnected) at.focus({ preventScroll: true })          // whoever is writing an answer stays there
         if (stay) log.querySelector(`[data-id="${stay}"] [aria-expanded]`)?.focus({ preventScroll: true })
@@ -272,10 +328,24 @@ async function write(account) {
         const sealed = step(`Signing it with the key of this device, and encrypting it for ${who}`)
         const payload = await E.seal({ send, record: r, signer: me, to: setup.to, card: first ? new Uint8Array(await crypto.subtle.exportKey('spki', me.publicKey)) : null })          // the first message brings this device's key; the reader pins it after comparing
         done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${setup.to.fingerprint}. ${Math.ceil(payload.length / 1024)} KB`)
+        await bring(payload, step, done); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1
+    }
+    /** The one way into the lane, for both kinds. */
+    async function bring(payload, step, done) {
         const there = step('Bringing it to the server', `POST ${setup.endpoint}, the feedback lane. The server cannot read it`)
         const res = await fetch(`${setup.endpoint}/api/vault/append/write/${setup.vault}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ append_token: setup.token, payload }) }).catch(() => { throw new Error('The server did not answer. Try again in a moment.') })
         if (!res.ok || !(await res.json().catch(() => ({}))).ok) throw new Error(res.status === 404 ? 'The server did not take it: this device may need a new picture.' : `The server did not take it (${res.status}). Try again in a moment.`)
-        there[0] = 'The server has it'; done(there); account.storage.setItem(FIRST, '1'); m.sent++; if (image) m.went = (m.went ?? 0) + 1
+        there[0] = 'The server has it'; done(there)
+    }
+    /** The words for one of our agents: version 3 of the envelope (lane.mjs), sealed for that agent alone. The reader of the other messages cannot open it. */
+    async function toOne(m) {
+        const step = (words, more) => { const s = [words, 0, more]; m.steps.push(s); draw(m.id); return s }, done = (s, more) => { s[1] = Date.now(); if (more) s[2] = more; draw(m.id) }
+        const a = agentOf(m.dest); if (!a) throw new Error('This agent is gone. Choose another one, and write it again.')
+        const L = await import('./lane.mjs'), { to } = await keysOf(a), asked = m.re?.title && m.re.seen && m.re.item ? { title: m.re.title, seen: m.re.seen, item: m.re.item } : null, sealed = step(`Signing it with the key of this device, and encrypting it for ${a.name}`)
+        const r = L.record({ to: a.key, from: deviceWhole, on: m.on, version: document.querySelector('[data-version]')?.dataset.version ?? '', w: innerWidth, h: innerHeight, text: `${asked ? '' : headOf(m.re)}${m.text}${m.pages?.length > 1 ? `\n\nPages: ${m.pages.join(' ')}` : ''}`, re: asked, step: R.stepOf(m.step) ? m.step : null, answers: await answerKeys(account).then(k => A.publicText(k.publicKey)), id: m.id, now: Date.now() - m.at > 86_400_000 ? Date.now() : m.at })          // one that waited here for days goes with the time of today, or it would be too old
+        const payload = await L.seal({ send, record: r, signer: me, to }), { sum, size } = await L.outside(payload); m.sum = sum; delete m.stands
+        done(sealed, `Signed: ECDSA P-256, SHA-256, ${device}. Encrypted: AES-256-GCM, its key with RSA-OAEP for ${a.key}. ${size / 1024} KB. Outside stands for which key it is, and nothing else`)
+        await bring(payload, step, done); m.sent++
     }
     /** A picture for one of our agents, from the box (#963): one message in the conversation, sent at once, the picture as it came (no fit()). One at a time. */
     let carrying = false
@@ -292,10 +362,10 @@ async function write(account) {
     async function post(m) {
         const images = whole.get(m.id) ?? (await Promise.all((m.thumbs ?? []).map((_, i) => store?.get(`${m.id}-${i}`).catch(() => null)))).filter(Boolean); m.state = 'sending'; m.why = ''; m.steps = (m.steps ?? []).filter(s => !s[3]); draw(); await mem.save({})
         try {
-            if (!m.sent) await part(m, m.reply ? `Answers to ${m.reply.n}.` : m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : `${headOf(m.re)}${m.text}${m.pages?.length > 1 ? `\n\nPages: ${m.pages.join(' ')}` : ''}`, images[0] ?? null)
-            for (; m.sent < images.length;) await part(m, `Picture ${m.sent + 1} of ${images.length}, for the message ${m.id}.`, images[m.sent])
+            if (m.dest) { if (!m.sent) await toOne(m) } else if (!m.sent) await part(m, m.reply ? `Answers to ${m.reply.n}.` : m.choice ? `Choice ${m.choice.pick + 1}, to the question ${m.choice.ask}.` : `${headOf(m.re)}${stepHead(m)}${m.text}${m.pages?.length > 1 ? `\n\nPages: ${m.pages.join(' ')}` : ''}`, images[0] ?? null)
+            for (; !m.dest && m.sent < images.length;) await part(m, `Picture ${m.sent + 1} of ${images.length}, for the message ${m.id}.`, images[m.sent])
             if ((m.thumbs?.length ?? 0) > (m.went ?? 0)) m.steps.push(['Not all of the pictures went along: they were only in the page that was closed', Date.now(), '', true])
-            m.state = 'server'; whole.delete(m.id); if (drawer && m.re?.title) tell({ fb: 'went', title: m.re.title })
+            m.state = 'server'; whole.delete(m.id); if (R.stepOf(m.step)) { R.say(m.step, 'said'); R.begin(m.step, R.now()?.step === m.step && !!text.value.trim()); drawBand() } if (drawer && m.re?.title) tell({ fb: 'went', title: m.re.title })
         } catch (e) { m.state = 'failed'; m.why = `${plainly(e)}${m.sent ? ' The words are there, and not all of the pictures.' : ''}`; const s = m.steps.at(-1); if (s && !s[1]) { s[1] = Date.now(); s[3] = true } }
         await mem.save({}); draw(shown.has(m.id) ? m.id : undefined)
     }
@@ -304,7 +374,7 @@ async function write(account) {
     /** One answer. All of it is text of the agent, shown as text; the page makes the links itself, and the words of a state are its own. */
     function reply(a) {
         const picked = mem.has.picked?.[a.ask?.id], tasks = a.tasks?.length ? h('ul', { class: 'fb-tasks' }, a.tasks.map(t => h('li', { 'data-state': t.state }, h('span', {}, t.text), ' ', h('small', {}, ANSWERED[t.state], t.issue ? [', ', h('a', { href: ISSUES + t.issue, target: '_blank', rel: 'noopener noreferrer' }, `#${t.issue}`)] : '', t.version ? `, ${t.version}` : '')))) : ''
-        return h('article', { class: 'fb-message fb-answer', 'data-n': String(a.n) }, h('div', { class: 'fb-bubble' }, a.text ? h('p', { class: 'fb-words' }, a.text) : '', tasks,
+        return h('article', { class: 'fb-message fb-answer', 'data-n': String(a.n) }, h('div', { class: 'fb-bubble' }, a.by ? h('p', { class: 'fb-on' }, a.by) : '', a.text ? h('p', { class: 'fb-words' }, a.text) : '', tasks,
             a.pictures?.length ? h('div', { class: 'fb-thumbs' }, a.pictures.map((p, i) => p.thumb ? seen(shownFrom('log', p.thumb), p.alt || `Picture ${i + 1} from ${who}`, () => store?.get(`answer-${a.n}-${i}`) ?? null) : h('p', { class: 'muted' }, 'A picture that did not come.'))) : '',
             a.ask ? h('fieldset', { class: 'fb-ask' }, h('legend', {}, a.ask.text), picked !== undefined ? h('p', {}, 'You chose: ', h('strong', {}, a.ask.choices[picked]), '.') : h('p', { class: 'row-actions' }, a.ask.choices.map((c, i) => button(c, () => choose(a, i), i ? 'secondary' : '')))) : '',
             a.brief ? briefCard(a.brief, a.brief.thumb && seen(shownFrom('log', a.brief.thumb), `Debrief ${a.brief.number}`, () => original(a)), () => original(a), at => view(a, at)) : '', a.asks || a.brief ? form(a) : ''),
@@ -358,12 +428,15 @@ async function write(account) {
         } catch (e) { status(waySays, e.message, 'error') }
     }
     const clock = at => new Date(at).toDateString() === new Date().toDateString() ? time(at) : `${day(at)}, ${time(at)}`
+    /** Who was here before gets it as one line, and opens it with a press (#1046). */
+    const cameBack = mem.has.sent.length > 0; let unfolded = false
     function drawWay() {
         const has = mem.has, asked = has.sent.some(m => m.wantsAnswers), looked = has.looked
-        if (has.read) return way.replaceChildren(h('p', {}, looked ? [`${who} looked at `, h('strong', {}, clock(looked.at)), looked.next > Date.now() ? `, and looks again at about ${clock(looked.next)}.` : '.'] : 'Answers come here.'), button('Refresh', () => check(true), 'fb-link', { id: 'fb-refresh' }), waySays)
-        way.replaceChildren(h('p', {}, asked ? `You asked ${who} for answers. They give you a picture that opens only in this browser. Paste it or choose it here.` : `Answers can come here too. Ask ${who}, and you get a picture that opens only in this browser.`),
+        if (has.read) return way.replaceChildren(has.looks ? h('p', { id: 'fb-looks' }, 'Messages for our agents were looked at ', h('strong', {}, clock(has.looks.at)), has.looks.next > Date.now() ? `, and are looked at again at about ${clock(has.looks.next)}.` : '.') : '', h('p', {}, looked ? [`${who} looked at `, h('strong', {}, clock(looked.at)), looked.next > Date.now() ? `, and looks again at about ${clock(looked.next)}.` : '.'] : 'Answers come here.'), button('Refresh', () => check(true), 'fb-link', { id: 'fb-refresh' }), waySays)
+        const inside = [h('p', {}, asked ? `You asked ${who} for answers. They give you a picture that opens only in this browser. Paste it or choose it here.` : `Answers can come here too. Ask ${who}, and you get a picture that opens only in this browser.`),
             h('p', { class: 'row-actions' }, asked ? '' : button('Ask for answers', async () => { const m = { id: newId(), at: Date.now(), on, pages: [on], to: setup.to.fingerprint, text: 'Please send your answers here.', wantsAnswers: true, thumbs: [], sent: 0, state: 'sending', steps: [] }; await mem.save({ sent: [m, ...mem.has.sent] }); drawWay(); post(m) }, '', { id: 'fb-ask-answers' }),
-                navigator.clipboard?.read ? button('Paste the picture', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files[0] ? takeGift(got.files[0]) : status(waySays, 'There is no picture to paste.', 'error') } catch { status(waySays, 'This browser did not let the page read what you copied. Choose the picture.', 'error') } }, 'secondary', { id: 'fb-paste-gift' }) : '', button('Choose the picture', () => gift.click(), 'secondary', { id: 'fb-choose-gift' })), gift, waySays)
+                navigator.clipboard?.read ? button('Paste the picture', async () => { try { const got = await (await import('../app/clip.js')).copied(); got.files[0] ? takeGift(got.files[0]) : status(waySays, 'There is no picture to paste.', 'error') } catch { status(waySays, 'This browser did not let the page read what you copied. Choose the picture.', 'error') } }, 'secondary', { id: 'fb-paste-gift' }) : '', button('Choose the picture', () => gift.click(), 'secondary', { id: 'fb-choose-gift' })), gift, waySays]
+        way.replaceChildren(...cameBack || R.now() ? [h('details', { open: unfolded, ontoggle: e => { unfolded = e.target.open } }, h('summary', {}, asked ? 'Did you get the picture for answers?' : 'Answers can come here too'), ...inside)] : inside)
     }
     let checking = false
     /** Asks the vault what is new. An answer counts only when it is signed by the one whom this device writes to, is for this device, and is newer than the last one. */
@@ -381,27 +454,54 @@ async function write(account) {
                 const pictures = a.pictures && await Promise.all(a.pictures.map(async (p, i) => { try { const image = await A.openPicture(p, new Uint8Array(await send.vault.readFile(v, A.PICTURES, p.name + '.bin'))); await store?.put(`answer-${n}-${i}`, image); return { alt: p.alt, thumb: await small(image) } } catch { return { alt: p.alt } } }))
                 await mem.save({ ...more, answers: [...(mem.has.answers ?? []), { n, at: a.at, re, state: a.state, text: a.text, tasks: a.tasks, ask: a.ask, asks: a.asks, brief: a.brief && { ...a.brief, thumb: await original(a, v).then(small).catch(() => null) }, pictures }].slice(-200) }); fresh_++
             }
+            if (AGENTS.length) { const got = await fromAgents(v); wrong += got.wrong; fresh_ += got.fresh; if (got.moved && !fresh_) draw() }
             if (fresh_) draw(); drawWay(); status(waySays, wrong ? 'Something in the vault did not come from the one you write to, so it is not shown.' : byHand && !fresh_ ? 'Nothing new.' : '', wrong ? 'error' : '')
         } catch (e) { if (byHand) status(waySays, /older list/.test(e.message) ? e.message : 'No answer from the server. Try again in a moment.', 'error') } finally { checking = false }
     }
 
+    /** What our agents answered, and the note of who empties the lane (#963, #1040). Each answer is a file with a name that says nothing. It counts only when one of the agents of to.mjs signed it, for this
+     *  device, about messages that went to that same agent, and once: its number counts for each agent by itself. Words, tasks and a state; anything more is not shown half, but refused. */
+    async function fromAgents(v) {
+        const files = (await send.vault.listFolder(v, A.AGENTS).catch(() => [])).map(f => f.name), got = new Set(mem.has.got ?? []), out = { wrong: 0, fresh: 0, moved: false }, signers = new Map(); for (const a of AGENTS) signers.set(a.id, (await keysOf(a)).signKey)
+        const new_ = files.filter(n => /^[0-9a-f]{32}\.txt$/.test(n) && !got.has(n)).slice(-100), keys = new_.length ? await answerKeys(account) : null
+        for (const name of new_) {
+            let r; try { r = await A.open({ send, payload: await send.vault.readText(v, A.AGENTS, name), keys, signers, device }) } catch (e) { if (e instanceof E.EnvelopeError) { got.add(name); if (e.code !== 'forOther') out.wrong++ } continue }          // no answer of the server: asked again the next time
+            got.add(name); const { body: b, by } = r, n = `${by}:${b.n}`, about = b.re.map(id => mem.has.sent.find(m => m.id === id)).filter(Boolean)
+            if ((mem.has.answers ?? []).some(a => a.n === n)) continue
+            if (b.pictures || b.ask || b.asks || b.brief || about.some(m => m.dest !== by)) { out.wrong++; continue }          // one agent does not answer for another
+            if (!about.length) continue
+            await mem.save({ answers: [...(mem.has.answers ?? []), { n, by: agentOf(by).name, at: b.at, re: about.map(m => m.id), state: b.state, text: b.text, tasks: b.tasks }].slice(-200) }); out.fresh++
+        }
+        if (files.includes(A.ARRIVED) && signers.has(OWNER)) try {
+            const L = await import('./lane.mjs'), note = await L.hear({ kind: 'arrived', text: (await send.vault.readText(v, A.AGENTS, A.ARRIVED)).trim(), signKey: signers.get(OWNER) })
+            if (note.at > (mem.has.looks?.at ?? 0) && note.at < Date.now() + 86_400_000) { for (const { sum, stands } of note.messages) { const m = mem.has.sent.find(m => m.sum === sum); if (m && m.stands !== stands) { m.stands = stands; out.moved = true } } mem.has.looks = { at: note.at, next: note.next }; out.moved = true }          // an older note than the last one says nothing
+        } catch (e) { if (e instanceof E.EnvelopeError) out.wrong++ }
+        if (new_.length || out.moved) await mem.save({ got: [...got].filter(n => files.includes(n)) })
+        return out
+    }
+
     const go = button('Send', async () => {
-        await taking; const words = text.value.trim() || (pictures.length ? 'A picture.' : ''); if (!words) { status(says, 'Write something, or add a picture.', 'error'); return text.focus() }
-        const m = { id: newId(), at: Date.now(), on, pages: pagesNow(), to: setup.to.fingerprint, ...mem.has.re && { re: mem.has.re }, text: words, thumbs: pictures.map(p => p.thumb), sent: 0, state: 'sending', steps: [] }
+        await taking; const for_ = chosen(); if (for_ && pictures.length) return status(says, `${cannot(for_)} Take it out, or choose ${who}.`, 'error')
+        const words = text.value.trim() || (pictures.length ? 'A picture.' : ''); if (!words) { status(says, 'Write something, or add a picture.', 'error'); return text.focus() }
+        const m = { id: newId(), at: Date.now(), on, pages: pagesNow(), to: setup.to.fingerprint, ...for_ && { dest: for_.id, name: for_.name }, ...mem.has.re ? { re: mem.has.re } : R.now() ? { step: R.now().step } : {}, text: words, thumbs: pictures.map(p => p.thumb), sent: 0, state: 'sending', steps: [] }
         whole.set(m.id, pictures.map(p => p.image)); if (store) for (const [i, p] of pictures.entries()) { await store.put(`${m.id}-${i}`, p.image).catch(() => {}); store.drop(`next-${p.name}`) }
         for (const old of mem.has.sent.slice(MOST_SENT - 1)) store?.drop(old.id)
         pictures = []; drawPictures(); text.value = ''; clearTimeout(soon); status(says, ''); await mem.save({ sent: [m, ...mem.has.sent], draft: '', next: [], pages: [], re: null }); about(); drawFor(); text.focus(); post(m)
     }, '', { id: 'fb-send' })
+    const copyDevice = button('Copy the whole number', () => copy(deviceWhole, copyDevice), 'fb-link', { id: 'fb-copy-device' })
     box.classList.add('fb-chat')
-    box.replaceChildren(h('header', { class: 'fb-who' }, h('span', { class: 'fb-face', 'aria-hidden': 'true' }, who[0].toUpperCase()), h('h2', {}, who), drawer ? '' : h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), way, log,
-        h('div', { class: 'fb-write' }, chip, thumbs, text, input, h('p', { class: 'row-actions' }, go, add, paste || '', aboutNow), h('p', { class: 'muted', id: 'fb-hint' }, 'The place, the time and the phone in a photo do not go along.'), says),
+    box.replaceChildren(AGENTS.length && drawer ? '' : h('header', { class: 'fb-who' }, h('span', { class: 'fb-face', 'aria-hidden': 'true' }, AGENTS.length ? '\u2709\uFE0E' : who[0].toUpperCase()), h('h2', {}, AGENTS.length ? 'Messages' : who), drawer ? '' : h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), band, way, log,
+        h('div', { class: 'fb-write' }, toRow, chip, thumbs, text, input, h('p', { class: 'row-actions' }, go, add, paste || '', aboutNow), hint, says),
         h('details', { class: 'under', id: 'fb-about' }, h('summary', {}, 'What goes along, and who reads it'), h('p', {}, 'Your words and pictures, the pages that stand under the box, the version of the site, and the size of your window.'),
-            h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.')))
-    memoryChanged = () => { draw(); drawWay() }; about(); drawFor(); drawPictures(); drawWay(); draw()
+            h('p', {}, 'It goes, encrypted, to ', goesTo, '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '. ', copyDevice), h('p', {}, 'Answers come from a private vault, encrypted for this browser alone and signed by the one who answers. Until they come here, the public key for them goes along with what you send. Our server sees how many answers there are, and when.'),
+            h('p', {}, h('a', { href: 'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.design/side-panel/', target: '_blank', rel: 'noopener noreferrer', id: 'fb-asked' }, 'What was asked for this panel, and where it stands'))))
+    addEventListener('storage', e => { if (e.key === R.KEY) atStep() }); addEventListener('pageshow', () => atStep())
+    memoryChanged = () => { draw(); drawWay() }; about(); drawFor(); atStep(); drawPictures(); drawWay(); draw()
+    if (!drawer && NONCE.test(params.get('for') ?? '')) { const nonce = params.get('for'), line = new BroadcastChannel(CHANNEL); line.onmessage = e => { if (e.data?.answer !== nonce) return; line.close(); const a = e.data.about && asked(e.data.about); if (a && !a.agent) forThem(a) }; line.postMessage({ ask: nonce }); setTimeout(() => line.close(), 20_000); history.replaceState(null, '', `/feedback/?on=${encodeURIComponent(on)}`) }          // opened by notHere() of another persona: for whom, once
     check(true); setInterval(check, EVERY); addEventListener('visibilitychange', () => { if (!document.hidden) check() })
 }
 
 const note = drawer ? null : takeNote(['feedback'])          // the drawer shares the notes of this tab with the page beside it: one that is there is for that page
 if (note) { try { await offer(await U.read(note.sealed)) } catch (e) { box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong' }, e.message)) } }
-else { const account = current(); if (account) await write(account); else box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.')) }
+else { const account = current(); if (account) await write(account); else notHere(null) }
 if (drawer) tell('fb-ready')

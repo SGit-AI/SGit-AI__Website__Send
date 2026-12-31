@@ -118,3 +118,42 @@
 #hand-on > :not(:first-child), #tool-on > .h-btns { margin-top: 12px; }
 #hand-on input[type="file"] { max-width: 100%; min-width: 0; width: 100%; }          /* its own width follows the letters of the system, and is wider than a small phone */
 #routes[hidden], #hand-on [hidden] { display: none; }
+
+/* /tools/see-inside/ (#977): the viewer on the page's own ground, and its lists with their numbers, which the site's lists leave out (cl-1.send.tools) */
+#see { --si-page: transparent; }
+#see .si-md ol { list-style: decimal; }
+#see .si-md ul { list-style: disc; }
+
+/* the picture tool: smaller, cover, crop and turn (Issues__Send #821) */
+.t-edit { --t-light: #fff; --t-dark: #000; --t-shade: rgba(0, 0, 0, .55); }          /* the frame lies on any photo: pure light and dark, so that it is seen on each */
+.t-edit .t-photo-head { flex-wrap: wrap; justify-content: space-between; }
+.t-edit .t-photo-name { flex: 1 1 12rem; }
+.t-stage-place { background: var(--sg-tint); border-radius: 14px; overflow: hidden; padding: 14px; }
+.t-stage { margin: 0 auto; max-width: 100%; overflow: hidden; position: relative; }
+.t-stage canvas { display: block; height: 100%; width: 100%; }
+.t-stage--pull { cursor: crosshair; touch-action: none; }
+.t-part { position: absolute; }
+.t-part[tabindex] { cursor: move; min-height: 6px; min-width: 6px; }
+.t-part--crop { box-shadow: 0 0 0 9999px var(--t-shade), inset 0 0 0 2px var(--t-light), inset 0 0 0 4px var(--t-dark); }
+.t-part--cover[tabindex] { box-shadow: 0 0 0 2px var(--t-light), 0 0 0 4px var(--t-dark); }
+.t-part:focus { outline: 4px solid var(--sg-accent); outline-offset: 3px; }
+.t-part--crop:focus { outline-offset: -4px; }
+.t-corner { background: var(--t-light); border: 3px solid var(--t-dark); border-radius: 50%; bottom: 0; cursor: nwse-resize; height: 26px; position: absolute; right: 0; width: 26px; }
+.t-corner::after { content: ""; inset: -12px; position: absolute; }
+.t-part--cover .t-corner { transform: translate(50%, 50%); }
+#controls { display: grid; gap: 18px; }
+.t-jobs { display: flex; flex-wrap: wrap; gap: 8px; }
+.t-job { background: transparent; border: 2px solid var(--sg-control-border); border-radius: 999px; color: var(--sg-text-heading); cursor: pointer; flex: 1 1 auto; font: inherit; font-weight: 700; min-height: 48px; padding: 6px 18px; }
+.t-job[aria-pressed=true] { background: var(--sg-tint); border-color: var(--sg-accent); }
+.t-own { margin-top: 12px; }
+.t-own input, .t-kind select { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; min-height: 48px; padding: 6px 12px; }
+.t-now { background: var(--sg-tint); border-radius: 14px; color: var(--sg-text-heading); font-weight: 600; padding: 14px 18px; }
+.t-new summary { color: var(--sg-accent); cursor: pointer; min-height: 44px; }
+.t-new img { border-radius: 10px; display: block; height: auto; max-height: 80vh; max-width: 100%; }
+.t-several { display: grid; gap: 10px; list-style: none; padding: 0; }
+.t-several li { border-bottom: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 2px 16px; justify-content: space-between; overflow-wrap: anywhere; padding-bottom: 8px; }
+
+/* a UUID as a star chart, and another one beside it (Issues__Send #531) */
+.t-skies { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.t-sky { border-radius: 16px; display: block; height: auto; justify-self: center; max-width: 26rem; width: 100%; }
+#other-uuid { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font-size: 1rem; min-height: 48px; padding: 6px 12px; width: 100%; }

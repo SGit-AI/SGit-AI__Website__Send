@@ -81,6 +81,11 @@ except SystemExit as e: print(same, 'stopped:', e)`
         const out = execFileSync('python3', ['-c', py], { cwd: ROOT, encoding: 'utf8' }).trim()
         assert.match(out, new RegExp(`^${latest.version.replace(/\./g, '\\.')} stopped: frame.py: the frame of ${latest.version.replace(/\./g, '\\.')} was released and is different now`))
     })
+    test('the frame of the version that is being made is not kept yet: the gate says so, and names the folder', () => {
+        const out = execFileSync('python3', ['-c', `import sys, tempfile, pathlib; sys.path.insert(0, 'tools'); import frame
+t = pathlib.Path(tempfile.mkdtemp()); (t / 'v0.0.1').mkdir(); print(frame.early('v0.0.2', t)); print(frame.early('v0.0.1', t))`], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n')
+        assert.equal(out[0], 'None'); assert.match(out[1], /^website\/frames\/v0\.0\.1\/ is there, .* A frame is frozen in the next version/); assert.match(readFileSync(path.join(ROOT, 'tools/check.py'), 'utf8'), /if wrong := frame\.early\(v\['version'\]\): self\.fail\(wrong\)/)
+    })
     test('in Chromium, beside the styles of a site (.row, .site, .open, h2, button): the bar and the foot keep their own; a light site stays light on a dark device; "dark": true follows it', { timeout: 120000 }, async () => {
         const hostile = '<style>.row { background: #fdd; padding: 9px } .site, .open, .ni, .nl, .sub { background: #fdd; color: #f0f } h2 { color: purple; font-size: 3rem } button { border: 4px solid red } ul { list-style: square; padding-left: 3em } b { color: red } svg { width: 60px }</style>'
         const make = dark => site({ kind: 'skill', name: 'Made up', address: 'made-up.skill.send.sgit.ai', langs: ['en'], ...(dark ? { dark: true } : {}) }, { 'index.html': page('en', 'Made up').replace('</head>', hostile + '</head>') })

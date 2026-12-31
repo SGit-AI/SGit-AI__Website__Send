@@ -5,6 +5,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import * as M from './browser.mjs'
+import { pt } from './lang.mjs'
 const { visitor, go, says, look, saved, picture, WAIT } = M
 before(M.start); after(M.end)
 
@@ -25,6 +26,27 @@ async function have(page, list) {
     await page.evaluate(([k, base, list]) => { const d = JSON.parse(localStorage.getItem(k)) ?? { version: 1, entries: [] }; d.entries.push(...list.map((e, i) => ({ id: 't' + i, kind: 'send-transfer', endpoint: base, created: '2026-12-01T10:00:00.000Z', size: 2048, link: 'https://send.sgit.ai/open/', ...e }))); localStorage.setItem(k, JSON.stringify(d)) }, [KEY, M.api.base, list])
     await page.reload(); await page.waitForSelector('#sent li')
 }
+
+// #1046. The lead can change with the persona. Keep the scope above the controls and outside the list.
+for (const [path, scope, empty] of [
+    ['/sent/', /Send server or Google Drive.*“In a picture”.*messages to contacts/, /This list is empty\./],
+    ['/pt/sent/', /servidor do Send ou pelo Google Drive.*«Numa imagem».*mensagens.*contactos/, /A lista está vazia\./]
+]) test(path + ' explains missing pictures and messages even with no files', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    try {
+        for (const populated of [false, true]) {
+            if (populated) await have(page, [{ label: 'sample.txt', value: 'sample/' + A, transferId: 'sample' }])
+            await go(page, path)
+            if (populated) await says(page, '#sent li', /sample\.txt/)
+            else await says(page, '#none', empty)
+            await says(page, '#sent-scope', scope)
+            assert.ok(await page.locator('#sent-scope').isVisible())
+            assert.equal(await page.locator('.sg-lead ~ #sent-scope ~ #ask-row ~ #sent').count(), 1)
+        }
+        assert.deepEqual(toServer(v), [])
+        clean(v)
+    } finally { await v.context.close() }
+})
 
 // #487. Hold the first simulated response until the keyboard has moved on.
 for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep keyboard focus during a slow status check', async () => {
@@ -63,6 +85,36 @@ for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep keyboard focus du
         clean(v)
     } finally { release(); await v.context.close() }
 })
+
+// #1046. Visiting again shows history, never another request or a new verdict.
+for (const [path, past] of [['/sent/', /^Worked today at \d\d:\d\d$/], ['/pt/sent/', new RegExp('^' + pt('Worked today at {}', '\\d\\d:\\d\\d') + '$')]]) {
+    test(path + ' remembers a success here and drops it on a later negative reply', async () => {
+        const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+        let calls = 0
+        try {
+            await page.clock.setFixedTime(new Date(2027, 0, 2, 11, 45))
+            await have(page, [{ label: 'fern.txt', transferId: 'fern', value: 'fern/' + A }])
+            const before = await kept(page)
+            await page.route(M.api.base + '/api/transfers/info/**', route =>
+                route.fulfill({ json: { status: ++calls === 1 ? 'completed' : 'deleted', download_count: 0 } }))
+            await go(page, path)
+            assert.equal(calls, 0)
+            await page.click('#ask-all')
+            await page.waitForSelector('#sent [data-state=works]')
+            assert.deepEqual(await kept(page), before)
+            await page.reload()
+            await says(page, '#sent [data-state=open] .sg-status', past)
+            assert.equal(calls, 1)
+            await page.click('#ask-all')
+            await page.waitForSelector('#sent [data-state=gone]')
+            await page.reload()
+            await page.waitForSelector('#sent [data-state=open]')
+            assert.doesNotMatch(await page.innerText('#sent .sg-status'), past)
+            assert.equal(calls, 2)
+            clean(v)
+        } finally { await v.context.close() }
+    })
+}
 
 /* #487 and #605 F. Local simulation, two independent browser contexts.
  * Use the recognised local address in the identity file. Route only that address
@@ -141,7 +193,7 @@ test('a file sent on a phone can be stopped on a computer after moving the perso
 
 describe('what this browser sent', () => {
     test('nothing sent: it says so, offers one thing, and asks nobody', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/sent/'); await says(page, '#sent', /sent no files yet/)
+        const v = await visitor(), { page } = v; await go(page, '/sent/'); await says(page, '#sent', /This list is empty\./)
         assert.equal(await page.locator('#ask-all').isVisible(), false); assert.equal(await page.locator('#find').isVisible(), false, 'no search for an empty list'); assert.equal(await page.locator('#sent a[href="/send/"]').count(), 1); assert.deepEqual(toServer(v), []); await look(page, 'sent-none'); clean(v); await v.context.close()
     })
     test('a sent file: from the page after the sending to the list; no key is shown; "Share again" gives the picture that opens it, byte for byte', async () => {

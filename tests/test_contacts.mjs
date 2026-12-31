@@ -85,6 +85,32 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.click('#not-now'); await page.fill('#key-text', maren.text.slice(0, 400)); await says(page, '#add-says', /damaged or incomplete/); await page.fill('#key-text', 'hello'); await says(page, '#add-says', /no public key/); assert.ok(await page.isHidden('#new-one'))
         await page.reload(); await says(page, '#count', /\(3\)/); clean(v)
     })
+    for (const path of ['/contacts/', '/pt/contacts/']) test(path + ' saved contacts come first until the last is removed (#1046)', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+        const order = async populated => {
+            const first = populated ? '#list' : '#add', second = populated ? '#add' : '#list'
+            const a = page.locator(first), b = page.locator(second)
+            assert.ok(await a.evaluate((node, selector) => !!(node.compareDocumentPosition(document.querySelector(selector)) & Node.DOCUMENT_POSITION_FOLLOWING), second))
+            assert.ok((await a.boundingBox()).y < (await b.boundingBox()).y)
+            assert.equal(await page.isVisible('#jump-add a[href="#add"]'), populated)
+            if (populated) {
+                assert.equal(await page.innerText('#jump-add a'), await page.innerText('#add'))
+                assert.ok((await page.locator('#people').boundingBox()).y < (await b.boundingBox()).y)
+            }
+        }
+        try {
+            await go(page, path); await page.waitForSelector('#people > p', { timeout: WAIT })
+            await order(false)
+            await page.click('#by-text summary'); await add(page, maren.text, NAME); await list(page)
+            await order(true)
+            await page.reload(); await page.waitForSelector(card(maren.print), { timeout: WAIT })
+            await order(true)
+            await page.click(card(maren.print) + ' button.danger')
+            await page.waitForSelector('#people > p', { timeout: WAIT })
+            await order(false)
+            clean(v)
+        } finally { await v.context.close() }
+    })
     test('the page is one job: a place for the picture, a name and one press; the rest is folded, asks nothing, and opens for whoever comes to it (issue 649)', async () => {
         const v = await visitor(), { page } = v; await go(page, '/contacts/'); await says(page, '#people', /Nobody yet/); assert.deepEqual(await page.locator('main details[open]').count(), 0)
         for (const at of ['#key-choose', '#key-paste']) assert.ok(await page.isVisible(at), at); assert.ok(await page.isHidden('#key-text')); assert.doesNotMatch(await page.innerText('#add-form'), /compare/i)
@@ -377,7 +403,7 @@ describe('contacts', { concurrency: 3 }, () => {
             ['a private key as a key', l => { l[0].key = maren.short }, /a private key, sha256:/], ['a private key in the words', l => { l[1].line += maren.privatePem }, /a private key, sha256:/], ['the private key of a test agent', l => { l[1].line = crumb.privateKey }, /a private key, sha256:/],
             ['a wrong fingerprint', l => { l[0].fingerprint = maren.print }, /the fingerprint is/], ['the key of somebody else', l => { l[0].key = maren.text }, /the fingerprint is/], ['a cut key', l => { l[0].key = l[0].key.slice(0, 500) }, /not a whole public key/], ['a key for signing', l => { l[0].key = 'to.' + spki }, /not a whole public key/],
             ['the same twice', l => { l.push(structuredClone(l[0])) }, /the same key as send-conductor/], ['the same name', l => { l[1].name = l[0].name.toUpperCase() }, /the same name as/], ['the name of a test agent', l => { l[0].name = 'LAMP' }, /the same name as the test agent Lamp/], ['a test agent', l => { l[0].key = lamp.publicKey; l[0].fingerprint = lamp.fingerprint }, /the same key as the test agent Lamp/],
-            ['a fingerprint with no key', l => { l[last(l)].fingerprint = maren.print }, /the fields are not/], ['nobody says for what it waits', l => { delete l[last(l)].waits }, /the fields are not/], ['our team from somewhere else', l => { l[0].published.repository = 'somebody/else' }, /the team Send is ours/], ['our team in other letters', l => { l[0].team = 'SEND' }, /the team Send is ours/],
+            ['a fingerprint with no key', l => { l[last(l)].fingerprint = maren.print }, /the fields are not/], ['nobody says for what it waits', l => { delete l[last(l)].waits }, /the fields are not/], ['our team from somewhere else', l => { l[0].published.repository = 'somebody/else' }, /the team Send is ours/], ['our team from another branch', l => { l[0].published.branch = 'mine' }, /the team Send is ours/], ['our team in other letters', l => { l[0].team = 'SEND' }, /the team Send is ours/],
             ['no kind', l => { delete l[0].kind }, /the fields are not/], ['another kind', l => { l[0].kind = 'robot' }, /kind is not/], ['no team', l => { l[0].team = '' }, /an empty field/], ['a number as a team', l => { l[0].team = 7 }, /an empty field/], ['a long name', l => { l[0].name = 'x'.repeat(61) }, /longer than 60/], ['a character that nobody sees', l => { l[0].name = 'Ot\u202eis' }, /that nobody sees/],
             ['an email address', l => { l[0].line = 'Write to otis@example.com' }, /an address or a telephone number in the line/], ['a telephone number', l => { l[0].line = 'Call +44 (0)20 7946 0000' }, /an address or a telephone number in the line/], ['a link', l => { l[0].team = 'https://example.com' }, /an address or a telephone number in the team/],
             ['a repository that is an option', l => { l[0].published.repository = '--upload-pack=x/y' }, /owner\/name/], ['a branch that is an option', l => { l[0].published.branch = '--x' }, /does not name a branch/], ['a path that climbs', l => { l[0].published.path = 'a/../b.json' }, /does not name a file/], ['no commit', l => { delete l[0].published.commit }, /does not name the commit/], ['a short commit', l => { l[0].published.commit = '5194d6f' }, /does not name the commit/],
