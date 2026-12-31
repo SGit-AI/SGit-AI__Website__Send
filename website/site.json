@@ -233,7 +233,7 @@
     "local": { "pt": "/assets/preview-pt.jpg" },
     "width": 1200,
     "height": 630,
-    "alt": "Send a picture. Everything is inside it. A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper."
+    "alt": "What do you want to make? A picture of a harbour, and what comes out of it: photos of a trip, a film and a sheet of paper."
   },
   "previews": [
     {"pages": ["/use-cases/ask-for-a-secret/"], "image": "/assets/preview-ask.jpg", "local": {"pt": "/assets/preview-ask-pt.jpg"}, "width": 1200, "height": 630, "alt": "Ask for a password. Send your public key. Get an encrypted reply"},

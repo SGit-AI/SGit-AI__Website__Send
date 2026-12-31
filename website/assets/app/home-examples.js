@@ -18,7 +18,28 @@ function swipe(at, go) {
     at.addEventListener('click', e => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation() } }, true); at.addEventListener('dragstart', e => e.preventDefault())
 }
 
-// 1. The examples, on the first screen
+// 0. "What do you want to make?" at the top of the home page (Issues__Send #1102; Dinis Cruz said yes to the drawing on 31 December 2026). Each tile is a link that works without this script.
+// The card is made here: the maker of /tools/cards/ stands in the page, hidden, and its code and its looks come with the press. "Choose a file" gives the file to the box that sends, with one press.
+// It sends nothing, keeps nothing and counts nothing.
+{
+    const file = $('m-file'), place = $('m-card'), tiles = document.querySelector('.m-tiles'), card = document.querySelector('[data-make=card]')
+    const plain = e => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button)
+
+    file.addEventListener('click', e => { const input = document.querySelector('#send-form #file'); if (!input || !plain(e)) return; e.preventDefault(); input.click() })
+
+    let maker = null
+    const look = href => new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: no })))
+    /** The looks first, so that nothing stands there bare. What the card is for stays in sight, above its words; the other choices are folded, as on the page for an invitation. When a part does not come, the way of the link is still there. */
+    const load = () => maker ??= Promise.all([look('/assets/tools/tools.css'), look('/assets/tools/cards.css')]).then(() => import('../tools/cards.mjs')).then(() => { $('title').parentElement.before($('events')); place.querySelector('[data-tool]').hidden = false })
+    function turn(on) { place.hidden = !on; tiles.hidden = on }
+    card.addEventListener('click', async e => {
+        if (!plain(e)) return; e.preventDefault(); turn(true); $('m-card-h').focus({ preventScroll: true }); $('make').scrollIntoView({ block: 'start' }); if (!maker) $('m-says').textContent = 'One moment.'
+        try { await load(); $('m-says').textContent = '' } catch { location.href = card.href }
+    })
+    $('m-back').addEventListener('click', () => { turn(false); card.focus({ preventScroll: true }) })
+}
+
+// 1. The examples
 const inside = pager($('x-page'), $('x-page-back'), $('x-page-on'), $('x-pages')), was = history.state?.example
 let c = Math.floor(Math.random() * N), open = false; if (c === was) c = (c + 1 + Math.floor(Math.random() * (N - 1))) % N          // another one at each load
 function show(i) {
@@ -46,7 +67,7 @@ function like() { const e = it(k), w = who(); $('x-like').href = w === 'open' ? 
 function pick(i) { k = i; tabs.forEach((t, n) => t.setAttribute('aria-pressed', String(n === k))); const e = it(k); $('x-send').src = e.front; $('x-send').alt = e.name; see.show(k); like() }
 $('x-tabs').append(...tabs); $('x-two').hidden = false; swipe($('x-see').parentElement, d => see.step(d))
 // its pictures come when somebody is near them
-new IntersectionObserver((seen, o) => { if (seen.some(x => x.isIntersecting)) { o.disconnect(); pick(k) } }, { rootMargin: '300px' }).observe($('what'))
+like(); new IntersectionObserver((seen, o) => { if (seen.some(x => x.isIntersecting)) { o.disconnect(); pick(k) } }, { rootMargin: '300px' }).observe($('what'))
 
 // 3. The choice goes along to the box that sends
 const box = value => document.querySelector(`#send-form input[name=who][value=${value}]`), line = $('x-for')

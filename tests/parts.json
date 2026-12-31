@@ -14,6 +14,7 @@
   {"file": "secret", "part": "live", "seconds": 47},
   {"file": "secret", "part": "given", "seconds": 32},
   {"file": "secret", "part": "back", "seconds": 28},
+  {"file": "make", "part": "all", "seconds": 40, "about": "the top of the home page: what do you want to make, what do you have already, and your key (Issues__Send #1102)"},
   {"file": "home", "part": "home", "seconds": 45},
   {"file": "home", "part": "look", "seconds": 53},
   {"file": "home", "part": "size", "seconds": 16},
