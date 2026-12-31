@@ -1,8 +1,8 @@
 # The number at the top
 
-> Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
+> Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what each page, press and sending costs, and where it is kept: in your browser only.
 
-*Source: <https://send.sgit.ai/use/credit/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/credit/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,7 +13,7 @@
 £5.00
 left of the £5.00 that you start with
 
-The number needs JavaScript, because it is kept in your browser. Everything on this site stays free to use without it.
+The number needs JavaScript, because it is kept in your browser. Everything on this site works without it.
 
 ## What you used
 
@@ -23,7 +23,7 @@ On this browser, for whoever uses it: what was sent, and the day. Never a name, 
 
 ## What things cost
 
-What is sentPriceFor £5
+What you doPriceFor £5
 
 A file, sent in a picture5p100 for £5
 
@@ -31,12 +31,16 @@ A file through your Google Drive5p100 for £5
 
 A password or a short text2p250 for £5
 
-### Always free
+A page that you open, also again1p500 for £5
 
-- Opening what somebody sent you. You did not choose this site
-- Cards, letters and tools: they run in your browser alone
-- Reading, and your keys and contacts
-- The code
+A press0.1p5000 for £5
+
+### What you can count on
+
+- Nothing stops below zero, and opening what somebody sent you does not either
+- A sending that failed because of us costs nothing
+- Nothing is charged twice: the page and the presses of a sending are in its price
+- You pay only if you want to
 
 ## Where this number is kept
 

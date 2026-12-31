@@ -1,4 +1,4 @@
-/* test_usage.mjs: the log of what somebody did, and what it cost (Issues__Send #82, a trial): off until the person switches it on, a strict form, no word of anybody in it, and nothing of it leaves the browser.
+/* test_usage.mjs: the log of what somebody did, and what it cost (Issues__Send #82): on for everybody, said in one line at the first visit, and off with one press; not in a driven browser, which these tests are unless they say that a person sits there; a strict form, no word of anybody in it, and nothing of it leaves the browser.
  *
  *   node --test tests/test_usage.mjs */
 import { describe, test, before, after } from 'node:test'
@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { start, end, visitor, go, look, countSteps, WWW, WAIT } from './browser.mjs'
+import { pt } from './lang.mjs'
 
 before(start, { timeout: WAIT }); after(end)
 const ON = 'send.sgit.ai.used-on', PRE = 'send.sgit.ai.used.', all = page => page.evaluate(p => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.startsWith(p))), 'send.sgit.ai.used'), top = page => page.innerText('.row > .cr')
@@ -13,11 +14,27 @@ const today = page => page.evaluate(() => { const d = new Date(), n = x => Strin
 const on = context => context.addInitScript(k => { if (location.protocol.startsWith('http') && !sessionStorage.getItem('was')) { sessionStorage.setItem('was', '1'); if (localStorage.getItem(k) === null && !localStorage.getItem('never')) localStorage.setItem(k, 'yes') } }, ON)
 const wait = (page, n) => page.waitForFunction(([p, n]) => Object.keys(localStorage).filter(k => /\d{4}-\d\d-\d\d$/.test(k) && k.startsWith(p)).reduce((a, k) => a + JSON.parse(localStorage.getItem(k)).length, 0) >= n, [PRE, n], { timeout: WAIT })
 const code = async () => { const r = (await readdir(path.join(WWW, 'r'))); for (const id of r) try { return await import(path.join(WWW, 'r', id, 'assets/usage/units.mjs')) } catch { /* an older release */ } throw new Error('units.mjs is not built') }
+/** The line of the first visit in Portuguese, from the list of words: a translation stands in one place only. */
+const PT_LINE = new RegExp('^' + pt('This browser keeps a list of what you do here, and what it costs: {} a page, {} a press. Only this browser has it. You start with £5.00, and nobody has to pay.', '1p', '0.1p').replaceAll('.', '\\.'))
+/** A browser in which a person sits, and not a test. */
+const person = async (o = {}) => { const v = await visitor({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', ...o }); await v.context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } }); return v }
 
 describe('the log of usage (#82)', { concurrency: 3 }, () => {
-    test('for a visitor there is nothing of it: no code is loaded, nothing is written, and the page of the number is as it was', async () => {
+    test('for a driven browser and a robot there is nothing of it: no code is loaded, nothing is written, and the page of the number is as it was', async () => {
         const v = await visitor(), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); for (const p of ['/', '/use/credit/', '/learn/']) await go(page, p); await page.waitForTimeout(300)
         assert.ok(!asked.some(a => /usage\//.test(a))); assert.deepEqual(await all(page), {}); assert.equal(await page.locator('.used-box').count(), 0); await v.context.close()
+    })
+    test('a person: one line at the first visit, in the page as it is, before the one of the persona; it goes with the cross and does not come back; each page counts from the first (Dinis Cruz, 31 December 2026)', async () => {
+        for (const [at, words, scheme, width] of [['/learn/', /^This browser keeps a list of what you do here, and what it costs: 1p a page, 0\.1p a press\. Only this browser has it\. You start with £5\.00, and nobody has to pay\. See the list/, 'light', 1280], ['/pt/learn/', PT_LINE, 'dark', 390], ['/open/', /^This browser keeps a list/, 'light', 320], ['/secret/', /^This browser keeps a list/, 'dark', 390]]) {
+            const v = await person({ viewport: { width, height: 800 }, colorScheme: scheme }), { page } = v; await go(page, at); const line = page.locator('#used-first'); await line.waitFor({ timeout: WAIT }); await wait(page, 1); assert.match((await line.innerText()).replace(/\s+/g, ' '), words); assert.equal(await line.locator('a').getAttribute('href'), at.startsWith('/pt') ? '/pt/use/credit/' : '/use/credit/')
+            await page.waitForTimeout(1500); assert.equal(await page.locator('.first-line').count(), 1, 'one line at a time'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await look(page, `usage-first${at.replaceAll('/', '-')}${width}`)
+            await line.getByRole('button').click(); await line.waitFor({ state: 'detached' }); if (at.endsWith('learn/')) await page.locator('#first-line').waitFor({ timeout: WAIT }); assert.equal((await all(page))[ON], 'yes'); const n = (await lines(page)).filter(x => x.u === 'page').length; assert.equal(n, 1); await go(page, '/learn/'); await wait(page, 2); await page.waitForTimeout(300); assert.equal(await line.count(), 0); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+    test('a person on the page of the number: no line, for the page says it; "Stop" holds on the next pages, and nothing is asked again; a robot is left alone', async () => {
+        const v = await person(), { page } = v; await go(page, '/use/credit/'); await page.waitForSelector('.used-box li'); assert.equal(await page.locator('#used-first').count(), 0); assert.equal((await lines(page)).length, 1); assert.equal(await top(page), '£4.99'); assert.match(await page.innerText('.used-box'), /This stops your list, and not our count of steps\. That one has a switch of its own: What this site counts\./); await page.getByRole('button', { name: 'Stop writing it down' }).click(); assert.equal(await top(page), '£5.00'); assert.match(await page.innerText('.used-box'), /Switched off: pages and presses are not written down, and cost nothing\./); assert.doesNotMatch(await page.innerText('.used-box'), /false|This stops your list/)
+        const kept = await all(page); await go(page, '/learn/'); await page.waitForTimeout(500); assert.deepEqual(await all(page), kept); assert.equal(await page.locator('#used-first').count(), 0); await go(page, '/use/credit/'); await page.getByRole('button', { name: 'Write down what I do here' }).click(); await wait(page, 3); assert.equal((await all(page))[ON], 'yes'); assert.deepEqual(v.faults, []); await v.context.close()
+        const r = await person({ userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }); await go(r.page, '/learn/'); await r.page.waitForTimeout(500); assert.deepEqual(await all(r.page), {}); assert.equal(await r.page.locator('#used-first').count(), 0); await r.context.close()
     })
     test('an address alone switches nothing on; the button does, each page and each press goes down in the form, also a page again and Back, and "Stop" stops it', async () => {
         const v = await visitor(), { page } = v; await go(page, '/use/credit/?try=usage'); await page.waitForSelector('.used-box'); assert.deepEqual(await all(page), {})
@@ -25,7 +42,7 @@ describe('the log of usage (#82)', { concurrency: 3 }, () => {
         await page.locator('main h1').click(); const n = (await lines(page)).length; await page.locator('nav.site .nl').first().focus(); await page.evaluate(() => { const b = document.createElement('button'); document.body.append(b); b.click(); b.remove() }); assert.ok((await lines(page)).every(x => x.u === 'page') && n === 3, 'a press on nothing, and one that a script made, are no presses')
         await go(page, '/use/credit/'); await page.waitForSelector('.used-box li'); const got = await lines(page); for (const x of got) { assert.deepEqual(Object.keys(x), ['t', 'u', 'p', 'c']); assert.ok(x.t >= 0 && x.t < 24) }
         await page.getByRole('button', { name: 'The bill' }).click(); const more = await lines(page); assert.deepEqual([more.at(-1).u, more.at(-1).p, more.at(-1).c], ['press', '/use/credit/', 1])
-        await page.getByRole('button', { name: 'Stop writing it down' }).click(); const still = await all(page); await go(page, '/learn/'); await page.waitForTimeout(300); const { [ON]: _, ...rest } = still; assert.deepEqual(await all(page), rest); assert.equal(await top(page), '£5.00'); assert.deepEqual(v.faults, []); await v.context.close()
+        await page.getByRole('button', { name: 'Stop writing it down' }).click(); const still = await all(page); await go(page, '/learn/'); await page.waitForTimeout(300); assert.equal(still[ON], 'no'); assert.deepEqual(await all(page), still); assert.equal(await top(page), '£5.00'); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('closed pages write one line and no press, and what is private has no name; the page after a payment writes nothing', async () => {
         const v = await visitor(), { page } = v; await on(v.context); let n = 0

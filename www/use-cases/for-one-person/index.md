@@ -2,7 +2,7 @@
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 You encrypt it with their public key. Only they can open it: not the chat, and not us.
 
-Free. No account, for you or for them.
+[Free*](/use/credit/) No account, for you or for them.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

@@ -2,7 +2,7 @@
 
 > Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 Swap a card once. Then each letter is a picture that only the other person can open, in any chat that you already use.
 
-Free. No account, for you or for them.
+[Free*](/use/credit/) No account, for you or for them.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

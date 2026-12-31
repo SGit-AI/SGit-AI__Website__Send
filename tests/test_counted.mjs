@@ -38,3 +38,15 @@ test('the page names each size step, type and way that app/files-count.js can se
     assert.deepEqual(said, [...list('SIZES'), ...list('TYPES'), ...list('WAYS')])
     assert.equal(list('SIZES').length, 12); assert.equal(list('TYPES').length, 11); assert.equal(list('WAYS').length, 5)
 })
+
+test('the list of jobs and steps says of each one how it is counted, and that is true (#1108; Dinis, 31 December 2026: the count goes with the billing)', () => {
+    const known = ['file.chosen', 'file.sent'], faults = list => python('import counted; c, k = json.load(sys.stdin); print(json.dumps(list(counted.units(c, k))))', JSON.stringify([list, known]))
+    const job = more => ({ id: 'send', count: { begun: 'file.chosen', finished: 'file.sent' }, steps: [{ id: 'send.open', count: 'page view' }, { id: 'send.inside', steps: [{ id: 'send.choose', count: 'file.chosen' }] }], ...more }), around = [{ id: 'press', count: 'no: a step says more than a press' }]
+    assert.deepEqual(faults({ jobs: [job()], around }), [])
+    const one = (list, says) => { const all = faults(list); assert.equal(all.length, 1, JSON.stringify(all)); assert.match(all[0], says) }
+    one({ jobs: [job({ steps: [{ id: 'send.open' }] })], around }, /"send\.open" does not say what is counted/)
+    one({ jobs: [job({ steps: [{ id: 'send.inside', steps: [{ id: 'send.choose', count: 'file.chosenn' }] }] })], around }, /"send\.choose" is counted by "file\.chosenn", and nothing counts that/)
+    one({ jobs: [job({ steps: [{ id: 'send.open', count: 'no: ' }] })], around }, /does not say why/)
+    one({ jobs: [job({ count: { begun: 'send' } })], around }, /the job "send", "begun", is counted by "send", and nothing counts that/); one({ jobs: [job({ count: undefined })], around }, /how its beginning and its end/)
+    one({ jobs: [job({ steps: [] })], around }, /has no steps/); one({ jobs: [job()], around: [{ id: 'press' }] }, /"press" does not say/); one({ jobs: [], around }, /no jobs/); one({ jobs: [job()] }, /nothing around them/)
+})

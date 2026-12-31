@@ -2,7 +2,7 @@
 
 > You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 You are the new head of security. Four people have to decide, and each wants to hear it in another way. Start at any of the five levels. Changing language restarts the game.
 
-Free. No account. The people are invented, and the encryption is real.
+[Free*](/use/credit/) No account. The people are invented, and the encryption is real.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

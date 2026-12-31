@@ -18,7 +18,7 @@ export const ANSWERS = [
     { id: 'where-file', page: '/learn/security/', on: ['/learn/', '/learn/vaults-and-keys/', '/answers/can-google-read-my-drive/', '/use/', '/for/', '/for/msps/'], q: w('Where does my file go? Is it on a server?'), more: w('stored kept cloud upload'),
         says: [s('The encrypted file is in the picture, up to 20 MB, and no server of ours gets it.'), s('SG/Send keeps the encrypted file until it ends, and cannot read it.')] },
     { id: 'price', page: '/use/pricing/', on: ['/', '/use/pricing/', '/use/', '/use/chat-licence/', '/use-cases/', '/for/'], q: w('What does it cost? Do I need an account?'), more: w('price free pay money sign up register'),
-        says: [s('Opening is free. You need no account and no access key.'), s('Sending a file inside a picture is free*, up to 20 MB: no account, no server.')] },
+        says: [s('Opening is free*. You need no account and no access key.'), s('Sending a file inside a picture is free*, up to 20 MB: no account, no server.')] },
     { id: 'five-pounds', page: '/use/credit/', on: ['/use/pricing/', '/use/credit/'], q: w('It says £5.00 at the top. Do I have to pay?'), more: w('number top owe charged money'),
         says: [s('Use it for free. If it is worth something to you, pay for it.')] },
     { id: 'how-large', page: '/', on: ['/send/', '/answers/can-google-read-my-drive/', '/answers/photos-without-losing-quality/', '/use-cases/'], q: w('How large can my file be?'), more: w('size limit big MB maximum'),

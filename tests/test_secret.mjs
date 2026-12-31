@@ -748,7 +748,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
     test('5, 7, 8 and 9: the reason, who is asking, the badge and the end date', async () => {
         const at = Date.UTC(2026, 11, 22, 14, 0), { page } = await visitor({ at }), { png, words } = await makePicture(page)
         assert.match(await page.innerText('#say'), /Anyone who sees both can read your secret/); assert.match(await page.innerText('#say'), /on a number that you already had\.[\s\S]*Do not put the words in the chat with the picture/); await page.click('#told')
-        await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ask'); assert.match(await page.innerText('#ask'), /free, with no account[\s\S]*Call the person[\s\S]*Our page opens this picture until/)
+        await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ask'); assert.match(await page.innerText('#ask'), /You need no account[\s\S]*Call the person[\s\S]*Our page opens this picture until/)
         assert.equal(await page.innerText('#phrase-help'), 'Call the sender for the words.')
         await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.match(await page.innerText('#read-until'), /Our page opens this picture until 28 December 2026, for anyone who also has the passphrase/)
         await page.clock.setFixedTime(at + 8 * DAY); await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ended'); assert.equal(await page.innerText('#ended h1'), 'This secret is past its end date')

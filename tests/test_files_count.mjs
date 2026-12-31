@@ -5,6 +5,7 @@
  * Four events apart, each from a fixed list, each at its own moment; never a name, an ending or a size. With an sg-obs without alone() it is as before. */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
 const MB = 1024 * 1024
 globalThis.window = globalThis
@@ -27,7 +28,7 @@ test('the type is one word of the list, from the kind or the ending; the ending 
     assert.equal(kindOfAll([file('a.jpg'), file('b.png')]), 'image'); assert.equal(kindOfAll([file('a.jpg'), file('b.pdf')]), 'other')
 })
 
-test('apart() lets only the five names and the words of their lists through', () => {
+test('apart() lets only the names of the list and the words of their lists through', () => {
     const got = []; globalThis.SGObs = { alone: (n, v) => { got.push([n, v]); return true } }
     assert.equal(apart('file.sent'), true); assert.equal(apart('file.sent', 'x'), false, 'file.sent has no value')
     assert.equal(apart('file.size', '4m'), true); assert.equal(apart('file.size', '5000000'), false); assert.equal(apart('file.type', 'pdf'), true); assert.equal(apart('file.type', 'Contract.pdf'), false)
@@ -63,4 +64,9 @@ test('with an sg-obs that has no alone(), nothing at all: never a file step thro
     const got = []; globalThis.SGObs = { event: (n, v) => { got.push([n, v]); return true } }
     assert.equal(countSent({ files: [file('a.pdf')], bytes: 5 * MB, way: 'direct' }), false); assert.equal(countSent({ files: [file('b.png')], bytes: 10, way: 'picture' }), false)
     assert.deepEqual(got, []); delete globalThis.SGObs
+})
+
+test('two sends of many files and the steps around them fit under the cap of one page, where the client would drop the rest without a word (#1108)', async () => {
+    const cap = Number((await readFile(new URL('../website/assets/obs/config.js', import.meta.url), 'utf8')).match(/"event_cap": (\d+)/)[1])
+    assert.ok(cap >= 1 + 2 * (MOST_FILES + 3), `${cap}`); assert.ok(cap <= 50, 'the client takes 50 at most')
 })

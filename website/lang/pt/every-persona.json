@@ -26,12 +26,14 @@
  "In this browser": "Neste navegador",
  "In this browser and in your Google Drive": "Neste navegador e no teu Google Drive",
  "In this browser, for one day": "Neste navegador, durante um dia",
+ "It is": "É",
  "Letters on the icon of the tab": "Letras no ícone do separador",
  "Light": "Claro",
  "Light or dark": "Claro ou escuro",
  "Log in": "Entrar",
  "Looking in your Google Drive…": "A ver no teu Google Drive…",
  "Make a photo smaller": "Tornar uma fotografia mais pequena",
+ "No account.": "Sem conta.",
  "No new account and no new password.": "Sem conta nova e sem palavra-passe nova.",
  "No persona in this browser yet": "Ainda não há nenhuma persona neste navegador",
  "None with that name.": "Nenhuma com esse nome.",
@@ -67,7 +69,7 @@
  "They can read it too.": "Também conseguem lê-lo.",
  "This is my message: move it": "É a minha mensagem: passá-la para lá",
  "This makes a new persona, kept in your Google Drive. If one is there already, you choose.": "Isto faz uma persona nova, guardada no teu Google Drive. Se já lá está uma, escolhes tu.",
- "This site counts page views, six steps, the files chosen and sent, and when its own code does not load, without cookies, with a random number for this browser and without knowing who you are:": "Este site conta as páginas vistas, seis passos, os ficheiros escolhidos e enviados e quando o seu próprio código não carrega, sem cookies, com um número ao acaso para este navegador e sem saber quem és:",
+ "This site counts page views, six steps, the files chosen and sent, what was begun and not finished, and when its own code does not load, without cookies, with a random number for this browser and without knowing who you are:": "Este site conta as páginas vistas, seis passos, os ficheiros escolhidos e enviados, o que foi começado e não acabado, e quando o seu próprio código não carrega, sem cookies, com um número ao acaso para este navegador e sem saber quem és:",
  "Violet": "Violeta",
  "What is in your Google Drive": "O que está no teu Google Drive",
  "What you used, and what is left": "O que usaste, e o que resta",
@@ -76,6 +78,8 @@
  "Without a name": "Sem nome",
  "You": "Tu",
  "You have something half done": "Tens algo a meio",
+ "You need no account and no access key.": "Não precisas de conta nem de chave de acesso.",
  "You, in this tab": "És tu, neste separador",
- "Your own key is ready, with no account. Kept here once you use it.": "A tua chave está pronta, sem conta. Fica aqui quando a usares."
+ "Your own key is ready, with no account. Kept here once you use it.": "A tua chave está pronta, sem conta. Fica aqui quando a usares.",
+ "free*": "grátis*"
 }

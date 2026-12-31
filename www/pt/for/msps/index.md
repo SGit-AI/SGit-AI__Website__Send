@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/msps/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/for/msps/> · send.sgit.ai v0.2.79*
 
 # Empresas que tratam da informática de outras (MSP), send.sgit.ai
 
@@ -78,13 +78,13 @@ Para ficheiros no nosso servidor, podes definir um prazo de 1, 7 ou 30 dias e um
 [Como parar um ficheiro](/pt/sent/)
 
 - **Ninguém tem de se inscrever**
-Quem recebe um ficheiro não precisa de conta e não paga nada.
+Quem recebe um ficheiro não precisa de conta, e não tem de pagar.
 [Ver: Ninguém tem de se inscrever](/open/?lang=pt)
 
 ## Perguntas que podes ter
 
 Quanto custa?
-O código não custa nada, e nós não te cobramos nada por o usares. Se quiseres que façamos trabalho para ti, fala connosco. Não temos uma tabela de preços para isso.
+O código não custa nada, e ninguém tem de nos pagar por o usar. Se quiseres que façamos trabalho para ti, fala connosco. Não temos uma tabela de preços para isso.
 Podemos oferecê-lo aos nossos clientes com o nosso nome?
 Sim. A licença Apache-2.0 permite-o, mesmo que cobres por isso. Pede que mantenhas a licença e os avisos dela junto do código.
 Vocês conseguem ver os ficheiros dos nossos clientes?

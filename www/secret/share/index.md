@@ -2,11 +2,11 @@
 
 > Send one secret as a picture. It is encrypted in your browser, and the address that you send with it carries nothing.
 
-*Source: <https://send.sgit.ai/secret/share/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/share/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-It is free, with no account and no access key.
+It needs no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 

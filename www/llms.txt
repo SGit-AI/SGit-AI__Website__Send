@@ -2,19 +2,19 @@
 
 > Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.2.78 (2026-12-31). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.2.79 (2026-12-31). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
 ## Pages
 
-- [Send an encrypted file or password | Send](/index.md): Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
+- [Send an encrypted file or password | Send](/index.md): Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Whoever opens it needs no account.
 - [About this site](/about/index.md): What send.sgit.ai is, how it is run, what it carries as every repository in the estate does, and where each of those things is.
 - [The brief, in full](/about/brief/index.md): The four voice memos of 20 October 2026 that started this site and api.send.sgit.ai, published as spoken, with the status of each and what was done from it.
 - [Brief corrections](/about/corrections/index.md): Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
 - [What needs a human](/about/needs/index.md): The steps only the project lead can take for this site to be live and for the proposed rows to move, in order, with what each unblocks.
 - [Participant disclosure](/about/participant/index.md): Who publishes this site, what they are building, and why that matters when reading its claims.
-- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views, six steps, five counts of the files chosen and sent, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views, six steps, five counts of the files chosen and sent, what was begun and not finished, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 - [What can I do with SGit Send today?](/about/reality/index.md): Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 - [The team](/about/team/index.md): Who builds send.sgit.ai. One person decides, AI agents on several accounts do the work, and each of them has a name, a task and rules.
 - [Admin](/admin/index.md): What waits for Dinis, and how Send is today: on one screen.
@@ -147,10 +147,10 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 - [For agents: pass a password as a picture](/use/agents/picture/index.md): The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
 - [Give your AI chat a licence, in one picture](/use/chat-licence/index.md): Paste one picture into ChatGPT or Claude, and it says what it will do, and what it could do there and leaves closed. Four steps, with real screens.
-- [The number at the top](/use/credit/index.md): Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what things cost, and where it is kept: in your browser only.
+- [The number at the top](/use/credit/index.md): Use Send for free. If it is worth something to you, pay for it. What the number at the top counts, what each page, press and sending costs, and where it is kept: in your browser only.
 - [Embed it in your site](/use/embed/index.md): Put a send box, an open page, or a QR hand-over on your own site by pinning the same release this site runs; what to pin, what to check, what stays on your origin.
 - [Send as an icon on your phone](/use/phone/index.md): Put Send on the first screen of an iPhone or an Android phone in three taps, with no app store. What it does, and what is different from the browser.
-- [Prices](/use/pricing/index.md): Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
+- [Prices](/use/pricing/index.md): What you do here takes a little off the number at the top, and nobody has to pay. A file goes inside a picture or through your own Google Drive, or through our server with an access key. This page says how to get one. What we plan is further down.
 - [Use the REST API](/use/rest-api/index.md): Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.
 - [Do it with your agent](/use/with-your-agent/index.md): What you can hand to an AI agent on Send today, and what to say to it. It sends you a password that only you can open, reads a picture for you, or writes letters with you.
 - [Run your own Send](/use/your-own/index.md): The server and these pages on machines of your own, at your own address: what to install, one command that builds the pages for you, what works, and what does not come along.

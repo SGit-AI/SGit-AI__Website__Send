@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.79*
 
 # Pedir a um cliente uma palavra-passe ou uma chave de API, em segurança, send.sgit.ai
 
@@ -10,7 +10,7 @@
 
 Envias uma chave pública. Só tu consegues abrir a resposta.
 
-Grátis. Sem conta, nem para ti nem para a outra pessoa.
+[Grátis*](/pt/use/credit/) Sem conta, nem para ti nem para a outra pessoa.
 
 ## A tua chave pública, para pedir
 

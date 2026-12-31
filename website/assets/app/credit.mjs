@@ -21,7 +21,7 @@ function write({ left, list, seen }) { try { localStorage.setItem(KEY, JSON.stri
 export function note(kind) {
     const pence = PRICES[kind]; if (!(pence > 0) || !document.querySelector('.cr')) return
     const { left, list, seen } = read(); write({ left: left - pence, list: [{ kind, pence, at: day() }, ...list], seen })
-    try { if (localStorage.getItem('send.sgit.ai.used-on') === 'yes') import('../usage/log.mjs').then(m => m.used(kind, pence * 10)).catch(() => {}) } catch { /* no storage */ }
+    try { const on = localStorage.getItem('send.sgit.ai.used-on'); if (on === 'yes' || on !== 'no' && !navigator.webdriver) import('../usage/log.mjs').then(m => m.used(kind, pence * 10)).catch(() => {}) } catch { /* no storage */ }
 }
 /** The list goes, and the number stays, and which payments were added. */
 export function clear() { write({ ...read(), list: [] }) }

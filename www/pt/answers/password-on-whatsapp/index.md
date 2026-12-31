@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/password-on-whatsapp/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/answers/password-on-whatsapp/> · send.sgit.ai v0.2.79*
 
 # É seguro enviar uma palavra-passe pelo WhatsApp?, send.sgit.ai
 
@@ -31,7 +31,7 @@ A outra pessoa abre [Pedir um segredo](/pt/use-cases/ask-for-a-secret/), e envia
 - Tu dás essa imagem a [Enviar um segredo a uma só pessoa](/pt/use-cases/for-one-person/), e escreves a palavra-passe. Recebes outra imagem
 - Envias-lhe essa imagem. Abre no navegador onde ela fez a chave
 
-Grátis, sem conta, nem para ti nem para a outra pessoa. A palavra-passe é encriptada no teu navegador, e nós nunca a recebemos.
+[Grátis*](/pt/use/credit/), sem conta, nem para ti nem para a outra pessoa. A palavra-passe é encriptada no teu navegador, e nós nunca a recebemos.
 
 **O que isto não faz.** A imagem também fica no chat. Sem a chave dessa pessoa não serve para nada. Mas se alguém um dia copiar essa chave, consegue abrir a imagem. Por isso, muda na mesma uma palavra-passe importante depois.
 

@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.79*
 
 # Enviar um ficheiro ou uma palavra-passe, encriptados | Send
 
-> O teu navegador encripta o ficheiro antes de ele sair. Entrega-o numa imagem, ou num link e numa imagem. Abrir é grátis e não precisa de conta.
+> O teu navegador encripta o ficheiro antes de ele sair. Entrega-o numa imagem, ou num link e numa imagem. Quem o abre não precisa de conta.
 
 ---
 
@@ -156,7 +156,7 @@ Como enviar
 
 **Numa imagem** sem conta, até 20 MB: envia-a como ficheiro
 
-** No teu próprio Google Drive** grátis, até 100 MB
+** No teu próprio Google Drive** grátis*, até 100 MB
 
 **Pelo Send** com uma chave de acesso
 
@@ -391,17 +391,17 @@ O código é aberto. Leva-o, muda-o e oferece-o aos teus clientes. Não nos paga
 
 [Levar o código](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
-## Enviar e abrir é grátis
+## Enviar e abrir é grátis*
 
-Usa de graça. Se valer alguma coisa para ti, paga: [o número no topo](/pt/use/credit/) diz como. Quem recebe um ficheiro não paga, nem se inscreve.
+Usa de graça. Se valer alguma coisa para ti, paga: [o número no topo](/pt/use/credit/) diz como. Quem recebe um ficheiro não tem de pagar, nem de se inscrever.
 
 ### Abrir um ficheiro
-**Grátis**
+**Grátis***
 Para toda a gente. Basta a imagem ou um link.
 [Abrir o que recebi](/open/?lang=pt)
 
 ### Enviar um ficheiro
-**Grátis**
+**Grátis***
 Até 20 MB dentro de uma imagem, sem conta. Até 100 MB no teu próprio Google Drive. Para enviar pelo nosso servidor precisas de [uma chave de acesso, £5](/pt/use/pricing/#get-a-key).
 [Enviar um ficheiro](/pt/send/)
 
@@ -415,7 +415,7 @@ O código é aberto. Põe o servidor a funcionar tu mesmo, e liga este site a el
 Há mais respostas na página [Como funciona](/pt/learn/).
 
 A outra pessoa precisa de uma conta?
-Não. Larga a imagem nesta página, ou abre o link. Abrir é grátis.
+Não. Larga a imagem nesta página, ou abre o link. Ninguém tem de pagar para abrir.
 Vocês conseguem ler o que envio?
 Não. A chave está na imagem que envias, e nunca a recebemos. Quem tiver a imagem consegue abrir o ficheiro, e muitas vezes o serviço de chat também, por isso envia-a à pessoa certa. Para que o chat não o abra, envia duas imagens em dois chats diferentes, ou encripta para uma só pessoa com a chave dela.
 Que tamanho pode ter um ficheiro?

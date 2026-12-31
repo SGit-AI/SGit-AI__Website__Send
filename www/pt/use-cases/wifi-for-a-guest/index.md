@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.79*
 
 # Dar a palavra-passe do Wi-Fi a uma visita, sem a deixar no chat, send.sgit.ai
 
@@ -10,13 +10,13 @@
 
 Põe-na dentro de uma imagem, e envia-a ao teu convidado em qualquer chat. Quem tiver a imagem consegue ler a palavra-passe.
 
-Grátis. Sem conta, nem para ti nem para a outra pessoa.
+[Grátis*](/pt/use/credit/) Sem conta, nem para ti nem para a outra pessoa.
 
 Esta página precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página de novo.
 
 ## Abre a imagem que recebeste
 
-Alguém te enviou uma imagem com uma mensagem dentro? Abre-a aqui. É grátis e sem conta.
+Alguém te enviou uma imagem com uma mensagem dentro? Abre-a aqui. Não precisas de conta.
 
 Escolher uma imagem
 
@@ -131,7 +131,7 @@ O que fazer a seguir
 
 ## Alguém te enviou um segredo
 
-Alguém usou esta página para te enviar uma mensagem privada. É grátis e sem conta.
+Alguém usou esta página para te enviar uma mensagem privada. Não precisas de conta.
 
 Palavras secretas
 

@@ -2,7 +2,7 @@
 
 > Best is not to send one. If you have to: make a new key for that person, let it do little, encrypt it for them alone, and switch it off afterwards.
 
-*Source: <https://send.sgit.ai/answers/send-an-api-key/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/send-an-api-key/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -24,7 +24,7 @@ OWASP, whose advice many security teams follow, says it in one sentence: "Never 
 4. **You encrypt the API key for them,** on [Send a secret to one person](/use-cases/for-one-person/). You get a picture, and send it in the same chat. Only their key opens it
 5. **Switch the API key off** when the work is done
 
-Free, with no account. Your browser does the encrypting, and we never get the key. Is the developer an AI agent? Then [this page](/use-cases/between-agents/) is made for it.
+[Free*](/use/credit/), with no account. Your browser does the encrypting, and we never get the key. Is the developer an AI agent? Then [this page](/use-cases/between-agents/) is made for it.
 
 ## It is out already
 

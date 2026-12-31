@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/agents/picture/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use/agents/picture/> · send.sgit.ai v0.2.79*
 
 # Para agentes: passar uma palavra-passe numa imagem, send.sgit.ai
 
@@ -8,7 +8,7 @@
 
 # Passar uma palavra-passe numa imagem
 
-É grátis e não precisas de chave de acesso.
+É [grátis*](/pt/use/credit/), e não precisa de chave de acesso.
 
 Precisas de duas coisas. Falta alguma? Para e pergunta à pessoa para quem trabalhas.
 

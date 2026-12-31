@@ -15,5 +15,5 @@ $('credit-pay').replaceChildren(...PAY ? [h('a', { class: 'btn', href: PAY, rel:
     : [h('p', {}, 'Paying is not open yet. Nothing waits for it: everything works.')])
 $('credit-clear').append(button('Clear this list', () => { clear(); draw(); $('credit-none').focus() }, 'secondary'))
 addEventListener('storage', e => { if (e.key === KEY || e.key === null) draw() }); addEventListener('pageshow', draw); draw()
-// the trial of usage/log.mjs: offered at /use/credit/?try=usage, and shown where somebody switched it on or has a list
-try { if (new URLSearchParams(location.search).get('try') === 'usage' || Object.keys(localStorage).some(k => k.startsWith('send.sgit.ai.used'))) import('../usage/page.mjs').then(m => m.show($('credit-list').closest('section'))).catch(() => {}) } catch { /* no storage */ }
+// the list and the bill of usage/log.mjs. A driven browser (our own checks) has them where it asks: ?try=usage, or a list
+try { if (!navigator.webdriver || new URLSearchParams(location.search).get('try') === 'usage' || Object.keys(localStorage).some(k => k.startsWith('send.sgit.ai.used'))) import('../usage/page.mjs').then(m => m.show($('credit-list').closest('section'))).catch(() => {}) } catch { /* no storage */ }

@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.79*
 
 # O número no topo, send.sgit.ai
 
-> Usa o Send de graça. Se valer alguma coisa para ti, paga. O que o número no topo conta, quanto custam as coisas, e onde está guardado: só no teu navegador.
+> Usa o Send de graça. Se valer alguma coisa para ti, paga. O que o número no topo conta, quanto custa cada página, cada toque e cada envio, e onde está guardado: só no teu navegador.
 
 ---
 
@@ -13,7 +13,7 @@
 £5.00
 restam das £5.00 com que começas
 
-O número precisa de JavaScript, porque fica guardado no teu navegador. Sem ele, podes continuar a usar tudo de graça.
+O número precisa de JavaScript, porque fica guardado no teu navegador. Tudo neste site funciona sem ele.
 
 ## O que usaste
 
@@ -23,7 +23,7 @@ Neste navegador, para quem o usar: o que foi enviado, e o dia. Nunca um nome, e 
 
 ## Quanto custam as coisas
 
-O que é enviadoPreçoPor £5
+O que fazesPreçoPor £5
 
 Um ficheiro, enviado numa imagem5p100 por £5
 
@@ -31,12 +31,16 @@ Um ficheiro pelo teu Google Drive5p100 por £5
 
 Uma palavra-passe ou um texto curto2p250 por £5
 
-### Sempre grátis
+Uma página que abres, também outra vez1p500 por £5
 
-- Abrir o que alguém te enviou. Não foste tu que escolheste este site
-- Cartões, cartas e ferramentas: correm só no teu navegador
-- Ler, e as tuas chaves e contactos
-- O código
+Um toque0.1p5000 por £5
+
+### Com que podes contar
+
+- Nada para abaixo de zero, nem abrir o que alguém te enviou
+- Um envio que falhou por nossa causa não custa nada
+- Nada é cobrado duas vezes: a página e os toques de um envio já estão no preço dele
+- Só pagas se quiseres
 
 ## Onde está guardado este número
 

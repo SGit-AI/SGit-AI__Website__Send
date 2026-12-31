@@ -2,6 +2,7 @@
  * From SovereignWebsite/Site__Template__Observability sites/send.sgit.ai/site.json (32ae6c1), public on purpose: each lane
  * token can only append to its own box and the key can only seal. Changed here: enabled (the privacy page says what is
  * counted), country on (Dinis, 25 Dec 2026, #179: two letters, worked out in the browser from its time zone), visitor on for 30 days at most and identity off (#408), and the two links to /about/privacy/.
+ * event_cap is 40 (31 December 2026, #1108): one send of 15 files makes 19 notes, and at 20 the client drops the next step without a word, as "it failed" or a second send.
  * A page inside a frame (the designs in the pop-up of the home page) counts nothing: enabled is false there.
  * Change what is counted only together with website/pages/about/privacy/index.md. */
 window.SG_OBS_CONFIG = {
@@ -28,7 +29,7 @@ window.SG_OBS_CONFIG = {
  },
  "cap": 4,
  "pause_key": "sg.obs.off",
- "event_cap": 20,
+ "event_cap": 40,
  "country": true,
  "visitor": true,
  "visitor_days": 30,

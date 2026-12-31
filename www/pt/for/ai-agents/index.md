@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/ai-agents/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/for/ai-agents/> · send.sgit.ai v0.2.79*
 
 # Quem trabalha com agentes de IA, send.sgit.ai
 
@@ -79,7 +79,7 @@ Vários ficheiros vão para um cofre, cada um com menos de 4 MB. Dá aos outros 
 [Ver: Uma pasta encriptada](/pt/vaults/)
 
 - **Ninguém tem de se inscrever**
-Quem recebe um ficheiro não precisa de conta e não paga nada.
+Quem recebe um ficheiro não precisa de conta, e não tem de pagar.
 [Ver: Ninguém tem de se inscrever](/open/?lang=pt)
 
 - **Um agente passa uma palavra-passe**

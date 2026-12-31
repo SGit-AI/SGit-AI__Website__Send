@@ -1,4 +1,4 @@
-/* page.mjs: what log.mjs wrote down, on /use/credit/, in place of "What you used" (Issues__Send #82; the drawing: Dinis Cruz, "Right direction", 31 December 2026). A trial, for a browser that was opened at /use/credit/?try=usage.
+/* page.mjs: what log.mjs wrote down, on /use/credit/, in place of "What you used" (Issues__Send #82; the drawing: Dinis Cruz, "Right direction", 31 December 2026).
  * The list has no buttons on its lines. The bill is where somebody can change something, and only when they ask for it. */
 import { h, button } from '../app/ui.js'
 import { read, money } from '../app/credit.mjs'
@@ -37,10 +37,11 @@ let box
 function draw() {
     const on = isOn(), w = worths(), some = days().length > 0, tab = (id, text) => h('button', { type: 'button', class: 'used-tab', 'aria-pressed': String(view === id), onclick: () => { view = id; draw(); box.querySelector('[aria-pressed=true]')?.focus() } }, text)
     const left = read().left - (on ? spent() : 0) / 10, big = document.getElementById('credit-left'); if (big) { big.textContent = money(left); big.classList.toggle('minus', left < 0) }
-    box.replaceChildren(h('h2', {}, 'What you used'), h('p', { class: 'sg-warn' }, `On trial. Each page that you open costs ${pence(PRICE.page)}, also when you open it again, and each press ${pence(PRICE.press)}. Nothing stops below zero, and nobody has to pay.`),
+    box.replaceChildren(h('h2', {}, 'What you used'), h('p', {}, on ? `Each page that you open costs ${pence(PRICE.page)}, also when you open it again, and each press ${pence(PRICE.press)}. Nothing stops below zero, and nobody has to pay.` : 'Switched off: pages and presses are not written down, and cost nothing.'),
         ...on || some ? [h('div', { class: 'used-tabs' }, tab('did', 'What I did'), tab('bill', 'The bill')), h('div', { id: 'used-list' }, ...view === 'did' ? did(w) : bill(w))] : [],
         h('p', { class: 'muted' }, 'This browser writes down the page, the hour and the price. Never what you type, a name or a key, and we never see it. Whoever uses this browser can see it. After 30 days only totals are left.'),
-        h('p', { class: 'used-tabs' }, button(on ? 'Stop writing it down' : 'Write down what I do here', () => { turn(!on); draw() }, on ? 'secondary' : ''), ...some ? [button('Clear this list', () => { clear(); draw(); box.querySelector('h2').focus() }, 'secondary')] : []))
+        h('p', { class: 'used-tabs' }, button(on ? 'Stop writing it down' : 'Write down what I do here', () => { turn(!on); draw() }, on ? 'secondary' : ''), ...some ? [button('Clear this list', () => { clear(); draw(); box.querySelector('h2').focus() }, 'secondary')] : []),
+        ...on ? [h('p', { class: 'muted' }, 'This stops your list, and not our count of steps. That one has a switch of its own: ', h('a', { href: '/about/privacy/' }, 'What this site counts'), '.')] : [])
     box.querySelector('h2').tabIndex = -1
 }
 /** Takes the place of the section that is there. */

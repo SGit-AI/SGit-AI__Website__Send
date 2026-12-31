@@ -5,7 +5,7 @@ description: The steps for an agent to send a password as a picture, or to open 
 
 # Pass a password as a picture
 
-It is free, and needs no access key.
+It is [free*](/use/credit/), and needs no access key.
 
 You need two things. Is one missing? Stop, and ask the person you work for.
 

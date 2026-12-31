@@ -8,7 +8,9 @@
 export const SIZES = ['u1m', '1m', '2m', '4m', '8m', '16m', '32m', '64m', '128m', '256m', '512m', '1g']          // the lower end of a step that doubles; 1g is 1 GB and more
 export const TYPES = ['image', 'video', 'audio', 'pdf', 'text', 'doc', 'sheet', 'slides', 'archive', 'code', 'other']
 export const WAYS = ['direct', 'parts', 'drive', 'picture', 'several']
-export const APART = { 'file.chosen': null, 'file.sent': null, 'file.size': SIZES, 'file.type': TYPES, 'file.way': WAYS }
+export const APART = { 'file.chosen': null, 'file.sent': null, 'file.size': SIZES, 'file.type': TYPES, 'file.way': WAYS,
+    'send-a-file.failed': null, 'send-a-file.stopped': null, 'pass-a-password.type': null, 'pass-a-password.failed': null, 'pass-a-password.stopped': null,
+    'make-a-card.write': null, 'make-a-card.hand-over': null }          // the steps of a job, a full stop between the two: ../obs/jobs.mjs (#1108)
 
 /** The step of a size that doubles: u1m under 1 MB, then 1m, 2m, 4m … 512m, and 1g from 1 GB on. Never the size itself. */
 export function sizeStep(bytes) {
@@ -62,7 +64,7 @@ export function kindOf(file) {
 /** The kind of several files: theirs when they are all of one kind, else other. */
 export const kindOfAll = files => { const kinds = new Set(files.map(kindOf)); return kinds.size === 1 ? [...kinds][0] : 'other' }
 
-/** The most file.sent events for one send: more files count as this many. Under the cap of events of one page (sg-obs: 20). */
+/** The most file.sent events for one send: more files count as this many. Two such sends fit under the cap of events of one page (event_cap of obs/config.js: 40). */
 export const MOST_FILES = 15
 /** Each event waits this long, at random, so that the order and the moment of arrival join nothing. */
 export const WAIT = { least: 1000, spread: 7000 }

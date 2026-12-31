@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/send/> · send.sgit.ai v0.2.78*
+*<https://send.sgit.ai/pt/send/> · send.sgit.ai v0.2.79*
 
 # Enviar um ficheiro ou um segredo, encriptado no teu navegador, send.sgit.ai
 
@@ -43,7 +43,7 @@ Como enviar
 
 **Numa imagem** sem conta, até 20 MB: envia-a como ficheiro
 
-** No teu próprio Google Drive** grátis, até 100 MB
+** No teu próprio Google Drive** grátis*, até 100 MB
 
 **Pelo Send** com uma chave de acesso
 

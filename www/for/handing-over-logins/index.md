@@ -2,7 +2,7 @@
 
 > Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,7 +14,7 @@ Typed into a chat or an email, a password can be read by everybody who opens it,
 
 [Put a login in a picture](/secret/share/)
 
-It is free. You need no account and no access key.
+You need no account and no access key.
 
 ## Handing over a website, step by step
 
@@ -75,7 +75,7 @@ After 1, 7 or 30 days our page refuses to open it. This is a help and not a guar
 [See it: An end date for a picture](/secret/)
 
 - **Nobody has to join**
-The person who gets a file needs no account and pays nothing.
+The person who gets a file needs no account, and does not have to pay.
 [See it: Nobody has to join](/open/)
 
 - **Choose the drawing**

@@ -2,7 +2,7 @@
 
 > Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.
 
-*Source: <https://send.sgit.ai/for/msps/> · send.sgit.ai v0.2.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/msps/> · send.sgit.ai v0.2.79 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -78,13 +78,13 @@ For files on our server, you can set a limit of 1, 7 or 30 days and a download l
 [How to stop a file](/sent/)
 
 - **Nobody has to join**
-The person who gets a file needs no account and pays nothing.
+The person who gets a file needs no account, and does not have to pay.
 [See it: Nobody has to join](/open/)
 
 ## Questions you may have
 
 What does it cost?
-The code costs nothing, and using it costs you nothing from us. If you want us to do work for you, talk to us. We have no price list for that.
+The code costs nothing, and nobody has to pay us for using it. If you want us to do work for you, talk to us. We have no price list for that.
 May we offer it to our customers under our own name?
 Yes. The Apache-2.0 licence allows it, also when you charge for it. It asks you to keep the licence and its notices with the code.
 Can you see our customers' files?
