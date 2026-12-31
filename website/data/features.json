@@ -49,7 +49,7 @@
           "evidence": "`assets/app/drive-step.mjs`, `assets/app/in-step.mjs`, `tests/test_google.mjs` with two devices and a pretend Google; no real account was tried (Issues__Send #866, #968)"
         },
         {
-          "feature": "A tool of ours gives its film to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder",
+          "feature": "A tool of ours gives a film, a picture, a sound or a text to Send, from window to window in the browser: `/take/` shows where it came from and which persona sends it, and nothing is sent without a press. The tool hears only taken, sent or not sent. First the Video Recorder",
           "status": "trial",
           "since": "v0.2.62",
           "counted": "no: the film is sent in the box of Send, and counted there as any other file",
