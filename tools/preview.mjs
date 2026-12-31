@@ -69,4 +69,10 @@ for (const [image, title] of [[board.image, board.alt], [board.local.pt, await p
     await page.evaluate(boardCard, title)
     await page.screenshot({ path: path.join(ROOT, 'website', image), type: 'jpeg', quality: 86 })
 }
+const { filmCard } = await import('./film-card.mjs')
+const film = site.previews.find(p => p.pages.includes('/use-cases/send-a-film/'))
+for (const [image, title] of [[film.image, film.alt], [film.local.pt, await pt('use-film', film.alt)]]) {
+    await page.evaluate(filmCard, title)
+    await page.screenshot({ path: path.join(ROOT, 'website', image), type: 'jpeg', quality: 86 })
+}
 await browser.close()

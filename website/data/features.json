@@ -1161,9 +1161,10 @@
           "evidence": "`assets/secret/`, `tests/test_lang.mjs` (Issues__Send #212)"
         },
         {
-          "feature": "A menu of six entries, since v0.2.48, with English and Portuguese and the number of the version always in sight; and /skills/, a page that says what one can ask one's own agent to do",
+          "feature": "A menu of seven entries (six since v0.2.48, and Tools with the main ones below it since v0.2.74), with English and Portuguese and the number of the version always in sight; and /skills/, a page that says what one can ask one's own agent to do",
           "status": "live",
           "since": "v0.2.48",
+          "counted": "no: the page that an entry leads to counts that it was opened, and nothing says that it came from the menu",
           "evidence": "`website/site.json`, `pages/skills/`, `tests/test_home.mjs` (Issues__Send #676, #824)"
         },
         {

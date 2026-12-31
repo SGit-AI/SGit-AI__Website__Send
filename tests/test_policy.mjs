@@ -65,6 +65,15 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         await page.goto('about:blank'); await page.goto(read); await page.click('#get'); await page.waitForSelector('#files li', { timeout: 30000 }); assert.equal(await page.evaluate(() => window.violations), undefined)
         assert.deepEqual(v.faults.filter(f => !/status of 404/.test(f)), [])
     })
+    test('Ask Send reads the text of our pages to a model under the policy as published, on every page where it may stand', async () => {
+        const { PAGES: ASK, mayAsk } = await import(path.join(WWW, /\/r\/[0-9a-f]{10}\//.exec(await readFile(path.join(WWW, 'ask/panel.htm'), 'utf8'))[0], 'assets/ask/tools.mjs')), site = `<!doctype html><script>heard = []; addEventListener('message', e => { if (e.data !== 'ask-port') return; port = e.ports[0]; port.onmessage = m => heard.push(m.data); port.postMessage('ask-here') })</script>`
+        for (const p of ['/', '/send/', '/sent/', '/open/', '/vaults/', '/learn/', '/pt/send/']) {
+            assert.ok(mayAsk(p.replace('/pt', ''))); const v = await visitor({ storage: { 'send.sgit.ai.feedback-on': '1' }, viewport: { width: 1280, height: 800 } }), { page } = v; await v.context.route('https://ask.send.sgit.ai/**', r => r.fulfill({ contentType: 'text/html', body: site }))
+            await page.goto(SITE + p); await page.click('#fb-button'); await page.click('#ask-tab'); const panel = page.frameLocator('#fb-pane iframe.ask-frame:not(.ask-model)'); await panel.locator('.ask input').fill('/model'); await panel.locator('.ask input').press('Enter'); await page.waitForSelector('#fb-pane iframe.ask-model:not(.fb-waits)', { state: 'attached' })
+            const f = page.frames().find(f => f.url().startsWith('https://ask.send.sgit.ai/')), all = p === '/send/' ? Object.keys(ASK) : ['/use/pricing/']; await f.evaluate(all => all.forEach((page, i) => port.postMessage({ id: i + 1, call: { name: 'docs.page', input: { page, about: 'price' } } })), all); await f.waitForFunction(n => heard.filter(m => m.kind === 'page-text').length >= n, all.length)
+            const got = await f.evaluate(() => heard.filter(m => m.kind === 'page-text')); assert.deepEqual(got.filter(m => m.text.length < 200).map(m => m.path), [], `${p}: the text of every page comes`); if (p === '/pt/send/') assert.match(got[0].text, /pt\/use\/pricing/); assert.equal(await page.evaluate(() => window.violations), undefined, p); await v.context.close()
+        }
+    })
     for (const p of ALL) test(`/${p}: a script from somewhere else does not run, nor an inline one, nor a handler, and markup from a string is refused`, async () => {
         const v = await visitor({ html: t => t.replace('</body>', `<script src="${FAR}/x.js"></script><script>window.ran = "an inline script"</script><img src="/nothing.png" onerror="window.ran = 'a handler'"></body>`) }), { page } = v
         await page.goto(`${SITE}/${p}${p ? '/' : ''}`, { waitUntil: 'load' }); await page.waitForTimeout(300)

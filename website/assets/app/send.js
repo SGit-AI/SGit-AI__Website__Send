@@ -191,6 +191,7 @@ async function lookAt(file, mine, before) {
         ask(el.picture, 'This is one of our pictures. It opens a file that somebody sent you.', [['Open it', async () => { if (!await passOn(found.sealed, file, 'file')) location.href = '/open/' }], ['Send it as a file', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
     const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
+    if (found.forOne && await isMine(send.secret.toText(found.bytes)) && mine === latest) { toStage('open'); ask(el.picture, FOR_YOU, []); if (await passOn(found.bytes, file)) return true }
     if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can encrypt something for its owner.', [['Encrypt something for them', () => forThem(found.key)], ['Answer with my key', () => { close(); el.input.value = ''; list([]); swapOpen(m => m.answerOld({ send, text: found.key, place: openCard })) }], ['Send it as a file', close]])
     else if (found.kind === 'secret' && $('#got') && await (async () => { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page. Going there', []); return passOn(found.bytes, file) })()) return true          // on the home page nobody has to press anything more: there the picture and the secret are at once (issue 406)
     else if (found.kind === 'secret') { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page, which keeps nothing.', [['Open it', () => handOver(send.secret.toText(found.bytes), 'picture', found.forOne, go)], ['Send it as a file', () => { close(); toStage('file') }]]) }
@@ -281,13 +282,16 @@ function handOver(sealed, noun, forOne, fallback) {
     if (leaveNote(sealed, forOne ? 'person' : noun)) location.href = forOne ? '/open/' : '/secret/'
     else fallback?.[1]()          // this browser keeps no notes: give it once more there
 }
-/** A text in the box: a link or an encrypted text of ours opens; anything else is a secret to share. Nothing is opened before a press. */
+/** Encrypted for a key of this browser: it is no file to send on, so it opens with no second press (Dinis, Issues__Send #966). */
+const FOR_YOU = 'This message is for you. It opens on its own page. Going there', isMine = sealed => import('./open-other.js').then(m => m.keyHere(send.secret.inspect(send.secret.fromText(sealed)).to)).catch(() => false)
+/** A text in the box: a link or an encrypted text of ours opens; anything else is a secret to share. Nothing is opened before a press, but for a message to a key of this browser. */
 function fromStart(text) {
     clearTimeout(soon); const t = text.trim(); if (!t) return
     if (LINK.test(t) || LOCKED.test(t)) {
         startText.value = ''; toStage('open')
         openCard.replaceChildren(h('p', {}, LINK.test(t) ? 'This is a link of Send. It opens on its own page.' : 'This is an encrypted text of Send. It opens on its own page, which keeps nothing.'),
             row(button('Open it', () => { if (LINK.test(t)) location.href = t; else { let one = false; try { one = send.secret.inspect(send.secret.fromText(t)).opens === 'person' } catch { /* the page there says what is wrong */ } handOver(t, 'text', one, [null, () => { location.href = '/secret/' }]) } }, '', { id: 'open-it' })))
+        if (LOCKED.test(t)) isMine(t).then(yes => { const press = $('#open-it'); if (yes && press) { press.closest('p,div').before(h('p', {}, FOR_YOU)); press.click() } })
         return openCard.classList.remove('hidden')
     }
     startText.value = ''; const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change'))
@@ -457,9 +461,11 @@ function hand(to) { if (busy) return; way = to; el.form.requestSubmit() }
  *  Messages, so that /send/ stays within its budget. */
 let toMessages = null
 const messagesOn = () => { try { return !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { return false } }
+/** The picture as Save gives it, at the press: to an agent of ours with the tick "Your key goes with it", signed first if it was not yet (#963). */
+async function pictureNow() { if (what() === 'secret' && !signer && who.now().person?.along) { signedFor = ''; signFor(true); await finding } return (live?.now() ?? await wake().then(l => l.ready())).file }
 function messagesWay() {
     if (!toMessages && !(what() === 'secret' && who.now().person?.to && messagesOn())) return Promise.resolve()
-    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy }))).then(m => m.way())
+    return (toMessages ??= import('./to-messages.js').then(m => m.start({ $, h, bytesLabel, el, who, what, wake, out, live: () => live, busy: () => busy, made: pictureNow }))).then(m => m.way())
 }
 $('#live-share').addEventListener('click', () => hand('share')); $('#live-save').addEventListener('click', () => hand('save'))
 

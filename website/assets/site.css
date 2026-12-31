@@ -100,6 +100,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
         nav.site .ni-has:not(.shut):hover .caret { transform: rotate(180deg); }
     }
     nav.site .row { flex-wrap: nowrap; max-width: 72.5rem; padding: 0 20px; }            /* on every page */
+    nav.site .sign { max-width: min(14rem, 100%); }          /* a long name gets the room that is left */
 }
 @media (min-width: 1300px) { nav.site .row { max-width: 75rem; } }
 /* credit.mjs (#82) */

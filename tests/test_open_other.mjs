@@ -3,7 +3,7 @@
  *   SEND_API=<checkout> node --test tests/test_open_other.mjs */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, go, saved, picture, says, look, WAIT, toOpen } from './browser.mjs'
+import { start, end, visitor, go, saved, picture, says, look, WAIT, toOpen, give, toSend } from './browser.mjs'
 import { pt } from './lang.mjs'
 
 const TEXT = 'Made up: dinner at eight on Friday'
@@ -13,13 +13,13 @@ const cardOf = async page => { await go(page, '/keys/'); await page.waitForSelec
 const know = async (page, card, name) => { await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#key-picture', picture(card)); await page.waitForSelector('main input[type=text]:visible', { timeout: WAIT }); await page.locator('main input[type=text]:visible').first().fill(name); await page.getByRole('button', { name: /^Save this contact/ }).click(); await page.getByText(`Write to ${name}`).first().click(); await page.waitForURL('**/send/**'); await page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }) }
 
 describe('for another persona of this browser', () => {
-    let v, page, ana, bruno, message
+    let v, page, ana, bruno, message, words
     before(async () => { await start(); v = await visitor(); page = v.page; ana = await persona(page); const card = await cardOf(page); bruno = await persona(page); assert.notEqual(ana, bruno); await know(page, card, 'Ana Made-Up') }, { timeout: 2 * WAIT }); after(end)
 
     test('on the way out it is a message, and with nobody chosen the words of the page come back', async () => {
         assert.match(await page.innerText('#to-notice'), /Write a message or choose a file/); assert.equal(await page.innerText('#stage-title'), 'Write to Ana Made-Up'); assert.equal(await page.getAttribute('#start-text', 'placeholder'), 'or write a message')
         await page.fill('#start-text', TEXT); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT }); assert.equal(await page.innerText('label[for=secret-text]'), 'Your message'); await page.waitForSelector('#live-save:visible', { timeout: WAIT }); await page.waitForTimeout(500)
-        message = (await saved(page, () => page.click('#live-save'))).body; await page.waitForSelector('#sent-name', { timeout: WAIT }); assert.match(await page.innerText('#sent-name'), /^Your message is encrypted/); assert.match(await page.inputValue('#message'), /^I sent you a message as a picture/); await look(page, 'other-sent')
+        message = (await saved(page, () => page.click('#live-save'))).body; await page.waitForSelector('#sent-name', { timeout: WAIT }); assert.match(await page.innerText('#sent-name'), /^Your message is encrypted/); words = await page.inputValue('#locked-text'); assert.match(await page.inputValue('#message'), /^I sent you a message as a picture/); await look(page, 'other-sent')
         await page.evaluate(() => location.assign('/send/')); await page.waitForSelector('#start-text', { timeout: WAIT }); await page.waitForLoadState('networkidle'); assert.equal(await page.getAttribute('#start-text', 'placeholder'), 'or type a secret')
     })
     test('a message in a picture: whose it is, by name, and after one press it is open, in this tab as them', async () => {
@@ -29,6 +29,13 @@ describe('for another persona of this browser', () => {
     })
     test('signed out: the same, for a persona of this browser', async () => {
         await page.evaluate(async () => { const a = await import('/assets/app/accounts.mjs'); a.leave(a.current().id) }); await toOpen(page); await page.setInputFiles('#open-picture', picture(message)); await says(page, '#other-persona', new RegExp(`This is for ${ana}, a persona of this browser`)); await page.click('#go-on-as'); await page.waitForSelector('#secret-text', { timeout: WAIT }); assert.equal(await chip(page), ana)
+    })
+    test('given to Send, in a picture or as text: it opens with no second press when its key is in this browser, and is asked about when not', async () => {
+        const as = name => page.evaluate(b => import('/assets/app/accounts.mjs').then(a => a.use(a.list().find(x => x.name === b).id)), name)
+        for (const [who, what, at] of [[ana, message, '#secret-text'], [ana, words, '#secret-text'], [bruno, message, '#other-persona'], [bruno, words, '#other-persona']]) {
+            await as(who); await toSend(page); if (typeof what === 'string') await give(page, 'paste', what); else await page.setInputFiles('#file', picture(what)); await page.waitForURL('**/open/', { timeout: WAIT }); await page.waitForSelector(at, { timeout: WAIT })
+        }
+        const s = await visitor(); await toSend(s.page); await s.page.setInputFiles('#file', picture(message)); await says(s.page, '#picture', /This is one of our pictures[^]*Open it/); await s.page.waitForTimeout(800); assert.equal(new URL(s.page.url()).pathname, '/send/', 'it may be one to send on'); await toSend(s.page); await give(s.page, 'paste', words); await says(s.page, '#open-card', /This is an encrypted text of Send/); await s.page.waitForTimeout(800); assert.equal(new URL(s.page.url()).pathname, '/send/'); await s.context.close()
     })
     test('a file for the other persona, whole in its picture: the change, and the picture once more', async () => {
         await page.evaluate(b => import('/assets/app/accounts.mjs').then(a => a.use(a.list().find(x => x.name === b).id)), bruno); await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); await page.evaluate(() => { for (const d of document.querySelectorAll('main details')) d.open = true }); await page.click('main button[aria-label="Send to Ana Made-Up"]'); await page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT })

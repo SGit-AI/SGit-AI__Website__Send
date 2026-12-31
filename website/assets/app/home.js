@@ -4,6 +4,7 @@
 import { isPicture, look, ask, about, passOn } from './picture.js'
 import { entriesIn } from './ui.js'
 import { count as tally } from '../obs/count.js'
+for (const a of document.querySelectorAll('[data-next]')) a.addEventListener('click', () => tally('next.pressed'))          // the one next step where the page ends, as on /open/ (#749): only that it was pressed
 import { takeNote } from '../secret/pass-on.mjs'      // a note for another page that nobody took, and that is stale now, goes
 
 const byId = (...ids) => ids.map(x => document.getElementById(x)).find(Boolean)        // the home page has the box that sends, so its own are got-*; the designs keep the old ids

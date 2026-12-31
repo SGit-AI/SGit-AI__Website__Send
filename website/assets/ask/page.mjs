@@ -62,7 +62,8 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
         else if (m.size === 'half') { heights('half'); sized() }
         else if (names.includes(m.tool) && typeof m.on === 'boolean') { keep(local, OFF, names.filter(n => n === m.tool ? !m.on : off().includes(n))); say({ off: off() }) }
         else if (m.close) close()
-        else if (m.model && !asks) { asks = openModel({ pane, page, lang, theme, title: W.ask, run: call => run(call, page, lang), close, back: () => { asks = null; if (frame) frame.hidden = on !== 1; heights('half'); sized() } }); if (asks) frame.hidden = true }
+        else if (m.model && !asks) { asks = openModel({ pane, page, lang, theme, title: W.ask, off, run: call => run(call, page, lang), close, here: () => { say({ model: 1 }); frame.hidden = true }, back: late => { asks = null; if (frame) frame.hidden = on !== 1; heights('half'); sized(); if (late) say({ nomodel: 1 }) } }); if (!asks) say({ nomodel: 1 }) }
+        else if (m.nomodel && asks && !frame.hidden) { asks.end(); asks = null }          // Stop, while it was still opening
     }
     const open = () => {
         if (frame) return
@@ -72,7 +73,7 @@ export function beside({ pane, messages, close, tab: first, keep: remember }) {
     let on = 0
     const pick = (i, quiet) => {
         on = i; tabs.forEach((b, j) => { b.setAttribute('aria-selected', i === j); b.tabIndex = i === j ? 0 : -1 }); for (const x of messages) x.hidden = i === 1; wait.hidden = i === 1; pane.setAttribute('aria-label', i ? W.ask : W.messages)
-        if (i) open(); if (frame) frame.hidden = !i || !!asks; if (asks) asks.frame.hidden = !i; if (!i) unring(); heights('half'); sized(); remember(i ? 'ask' : 'messages'); if (!quiet) tabs[i].focus()
+        if (i) open(); if (frame) frame.hidden = !i || !!asks && !asks.frame.classList.contains('fb-waits'); if (asks) asks.frame.hidden = !i; if (!i) unring(); heights('half'); sized(); remember(i ? 'ask' : 'messages'); if (!quiet) tabs[i].focus()
     }
     tabs.forEach((b, i) => { b.onclick = () => pick(i); b.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); pick(1 - i) } } })
     pick(first === 'ask' ? 1 : 0, true)

@@ -2,7 +2,7 @@
 
 > Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.
 
-*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -45,3 +45,11 @@ A skill is a folder with instructions. Your agent loads it once, and then you on
 - [In your own site](/use/embed/): Send on your page
 - [Test agents](/test-agents/): somebody to try it with, with keys that everybody has
 - [The code](https://github.com/SGit-AI/SGit-AI__Website__Send), open source, on GitHub
+
+## Before your agent can send you something {#first}
+
+It needs the picture of your public key. Make it once, in this browser, and give the picture to your agent.
+
+<p class="row-actions"><a class="btn" id="next-step" href="/keys/" data-next>Make your key</a></p>
+
+<script type="module" src="/assets/next-step.js"></script>

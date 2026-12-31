@@ -31,6 +31,9 @@ summary { cursor: pointer; min-height: 28px; padding: 3px 0; }
 .ask { display: flex; gap: 8px; }
 .ask input { background: var(--sg-bg); border: 1px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text); flex: 1; min-height: 44px; min-width: 0; padding: 8px 12px; }
 .tick { align-items: center; display: flex; gap: 8px; min-height: 32px; }
+.tool { align-items: center; display: flex; gap: 8px; justify-content: space-between; margin-bottom: 4px; }
+.try { flex: none; padding: 4px 12px; }
+.try:disabled { cursor: default; opacity: .5; }
 .tick input { accent-color: var(--sg-accent); flex: none; height: 20px; margin: 0; width: 20px; }
 .line { align-items: center; display: flex; gap: 8px; height: 100%; padding: 8px 12px; }
 .line p { flex: 1; min-width: 0; overflow: hidden; }
@@ -39,3 +42,11 @@ summary { cursor: pointer; min-height: 28px; padding: 3px 0; }
 /* beside Search, for the keyboard: it is seen when it has the focus */
 .ask { position: relative; }
 .read:not(:focus) { clip-path: inset(50%); height: 1px; min-height: 0; overflow: hidden; padding: 0; position: absolute; width: 1px; }
+/* the list of commands, over the box */
+.menu { border: 1px solid var(--sg-control-border); border-radius: 12px; list-style: none; max-height: 40vh; overflow: auto; padding: 4px; }
+.menu li { align-items: baseline; border-radius: 9px; cursor: pointer; display: flex; flex-wrap: wrap; gap: 2px 12px; min-height: 44px; padding: 9px 10px; }
+.menu li:hover { background: var(--sg-tint); }
+.menu li[aria-selected=true] { background: var(--sg-tint); box-shadow: inset 3px 0 0 var(--sg-accent); }
+.menu code { color: var(--sg-text-heading); font-weight: 650; min-width: 5.5em; overflow-wrap: anywhere; }
+.menu span { flex: 1 1 9em; }
+.all { background: none; border: 0; color: var(--sg-link, var(--sg-accent)); cursor: pointer; justify-self: start; min-height: 32px; padding: 0; text-decoration: underline; }

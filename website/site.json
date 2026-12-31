@@ -100,16 +100,46 @@
           "href": "/examples/"
         },
         {
-          "title": "Tools",
-          "href": "/tools/"
-        },
-        {
           "title": "Short answers",
           "href": "/answers/"
         },
         {
           "title": "Who it is for",
           "href": "/for/"
+        }
+      ]
+    },
+    {
+      "title": "Tools",
+      "href": "/tools/",
+      "items": [
+        {
+          "title": "See what a photo says",
+          "href": "/tools/photo-data/"
+        },
+        {
+          "title": "Make a password",
+          "href": "/tools/password/"
+        },
+        {
+          "title": "Make a key pair",
+          "href": "/tools/key-pair/"
+        },
+        {
+          "title": "Read a key",
+          "href": "/tools/read-a-key/"
+        },
+        {
+          "title": "Make a card",
+          "href": "/tools/cards/"
+        },
+        {
+          "title": "Record a video",
+          "href": "https://video-recorder.tool.sovereignweb.site/"
+        },
+        {
+          "title": "All tools",
+          "href": "/tools/"
         }
       ]
     },
@@ -194,6 +224,7 @@
     {"pages": ["/answers/password-on-whatsapp/"], "image": "/assets/preview-answer-password.jpg", "local": {"pt": "/assets/preview-answer-password-pt.jpg"}, "width": 1200, "height": 630, "alt": "Is it safe to send a password on WhatsApp?"},
     {"pages": ["/tools/uuid/"], "image": "/assets/preview-uuid.jpg", "local": {"pt": "/assets/preview-uuid-pt.jpg"}, "width": 1200, "height": 630, "alt": "Make UUIDs, 1 to 1,000"},
     {"pages": ["/use-cases/brief-a-board/"], "image": "/assets/preview-board.jpg", "local": {"pt": "/assets/preview-board-pt.jpg"}, "width": 1200, "height": 630, "alt": "The Boardroom. A game in five levels"},
+    {"pages": ["/use-cases/send-a-film/"], "image": "/assets/preview-film.jpg", "local": {"pt": "/assets/preview-film-pt.jpg"}, "width": 1200, "height": 630, "alt": "Send a film. In a picture up to 20 MB. Google Drive up to 100 MB"},
     {"pages": ["/answers/photos-without-losing-quality/"], "image": "/assets/preview-answer-quality.jpg", "local": {"pt": "/assets/preview-answer-quality-pt.jpg"}, "width": 1200, "height": 630, "alt": "How do I send photos on WhatsApp without losing quality?"},
     {"pages": ["/answers/can-google-read-my-drive/"], "image": "/assets/preview-answer-drive.jpg", "local": {"pt": "/assets/preview-answer-drive-pt.jpg"}, "width": 1200, "height": 630, "alt": "Can Google read my files in Google Drive?"},
     {"pages": ["/answers/send-an-api-key/"], "image": "/assets/preview-answer-api.jpg", "local": {"pt": "/assets/preview-answer-api-pt.jpg"}, "width": 1200, "height": 630, "alt": "How do I send an API key to a developer?"},

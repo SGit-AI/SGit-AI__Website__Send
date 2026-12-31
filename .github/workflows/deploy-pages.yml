@@ -12,21 +12,47 @@ on:
         description: Run all tests, also when exactly these files were tested already
         type: boolean
         default: true
+      without_live:
+        description: Publish also when the build that is live now is not in it (to repair a broken site; open pages lose their code)
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/dev' && 'pages' || format('rehearsal-{0}', github.run_id) }}
   cancel-in-progress: false
 jobs:
+  # Started by hand on another branch than dev: the steps before publishing, and nothing is tagged or published. It has the right to read, and no other.
+  rehearsal:
+    if: github.ref != 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: The code of the pages that are open now
+        run: python3 tools/open_tabs.py --add --live https://send.sgit.ai --history origin/dev          # the releases are commits of dev, and this branch may not have them
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3.0.1
+        with:
+          name: rehearsal-${{ github.run_attempt }}          # another name than the one that is published, and nothing takes it
+          path: www
+      - name: What of it is at the live site now (this says it, and is no fault)
+        run: python3 tools/open_tabs.py --look https://send.sgit.ai --say
   gate:
+    if: github.ref == 'refs/heads/dev'
     uses: ./.github/workflows/ci.yml
     with:
       known: ${{ !inputs.full }}          # a push asks. By hand the switch says, and it is on. "[full tests]" in the message of a commit does the same for a push (tools/green.py)
     permissions:
       contents: read
   tag:
+    if: github.ref == 'refs/heads/dev'
     needs: gate
     runs-on: ubuntu-latest
     permissions:
@@ -52,6 +78,7 @@ jobs:
             git tag -a "$v" -m "send.sgit.ai $v" -m "$tests" && git push origin "$v"
           fi
   deploy:
+    if: github.ref == 'refs/heads/dev'
     needs: [gate, tag]
     runs-on: ubuntu-latest
     environment:
@@ -59,6 +86,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0          # the tags of the versions before, for the step below
+          fetch-tags: true
+      # Whoever has a page open keeps all of its code: the builds that were live in the last day go along, from their tags. Without the one that is live now nothing is published (Issues__Send #528, tools/open_tabs.py)
+      - name: The code of the pages that are open now
+        env:
+          ANYWAY: ${{ inputs.without_live && '--anyway' || '' }}
+        run: python3 tools/open_tabs.py --add --live https://send.sgit.ai $ANYWAY
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b   # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3.0.1
         with:
@@ -69,10 +104,14 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
   verify-live:
+    if: github.ref == 'refs/heads/dev'
     needs: deploy
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0          # the tags of the versions before, for the step below
+          fetch-tags: true
       - name: The live site serves the version
         run: |
           set -euo pipefail
@@ -83,3 +122,8 @@ jobs:
             echo "live says $live, waiting for $v"; sleep 20
           done
           echo "::error::the live site never served $v"; exit 1
+      - name: A page that was open before still finds every part of its code
+        run: |
+          set -euo pipefail
+          python3 tools/open_tabs.py --add
+          python3 tools/open_tabs.py --look https://send.sgit.ai

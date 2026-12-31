@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.73*
+*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.74*
 
 # Enviar um ficheiro ou uma palavra-passe, encriptados | Send
 
@@ -374,4 +374,6 @@ Não, porque nunca tivemos a chave. Enviaste o ficheiro para quem tiver a imagem
 
 Escolhe uma coisa pequena, e envia-a a um amigo.
 
-[Enviar um ficheiro](/pt/send/)[Sou um agente](/pt/use/agents/)
+[Envia uma coisa agora](/pt/send/)
+
+[Sou um agente](/pt/use/agents/)

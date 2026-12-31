@@ -90,6 +90,14 @@ const chat = ({ picture: kind, message, other, answer }) => {
 /** The size of page.seen, what the other person sees: a real one, made by quote.mjs. */
 const SEEN = { width: 672, height: 825 };
 /** A page with a "when" (issue 362) keeps that sentence near the top and gives its lead to its steps, so that the field of the product stays in the first screen of a phone (issue 620). */
+// An answer may point to the sent list or reuse the More choices link.
+function answerLink(kind, more) {
+  if (kind === undefined) return '';
+  if (kind !== 'sent' && kind !== 'more') throw new Error('Unknown answer link: ' + kind);
+  const [url, label] = kind === 'sent' ? ['/sent/', 'What you sent'] : more;
+  return ` <a href="${esc(url)}">${esc(label)}</a>`;
+}
+
 function page(c) {
   const g = c.page, product = PRODUCTS[g.product], next = cases.find((x) => x.id === g.next), pics = STEPS[c.id](g.steps.map((s) => esc(s[2])));
   const [href, title, text] = g.more;
@@ -108,7 +116,7 @@ ${g.extra ? EXTRA[g.extra]() : ''}
 ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.other_title)}</h2><p class="h-lead">${esc(g.other_lead)}</p></div>
 <div class="u-other">${chat(g.chat)}
 <ol class="u-does">${g.does.map(([t, p], i) => `<li><span aria-hidden="true">${i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p></div></li>`).join('\n')}</ol></div>${g.seen ? `<figure class="u-seen"><img src="${g.seen.image}" alt="${esc(g.seen.alt)}" width="${SEEN.width}" height="${SEEN.height}" loading="lazy"><figcaption>${esc(g.seen.says)}</figcaption></figure>` : ''}</div></section>` : ''}
-<section class="h-sec" id="help"><div class="h-wrap h-help"><div class="h-sec__head"><h2>Questions</h2></div><div>${g.questions.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
+<section class="h-sec" id="help"><div class="h-wrap h-help"><div class="h-sec__head"><h2>Questions</h2></div><div>${g.questions.map(([q, a, link], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}${answerLink(link, g.more)}</p></details>`).join('')}</div></div></section>
 <section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>What next?</h2></div>
 <a class="u-next" href="${address(next)}">${small(next)}<span><i>The next use case</i><b>${esc(next.name)}</b>${esc(next.text)}</span></a>
 <ul class="g-claims u-ways"><li><b>More choices</b><p>${esc(text)}</p><a class="g-link" href="${href}">${esc(title)}</a></li><li><b>All use cases</b><p>What people do with Send, one page for each job.</p><a class="g-link" href="/use-cases/">See them all</a></li><li><b>What we can see</b><p>Who can open it, what a server gets, and what has been reviewed.</p><a class="g-link" href="/learn/security/">Read about security</a></li></ul></div></section>

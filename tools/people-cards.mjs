@@ -9,6 +9,8 @@ import path from 'node:path'
 import { readCard } from '../website/assets/secret/key-card.mjs'
 
 const DATA = path.join(import.meta.dirname, '..', 'website/data/people.json'), [what, one, two] = process.argv.slice(2), hex = b => Buffer.from(b).toString('hex'), read = async text => readCard(new Uint8Array(Buffer.from(text, 'base64url')))
+/** The repositories where an agent of ours keeps its own key file, on dev. Not any repository that an entry names: somebody else may write there (security, #963). tools/people.py has the same four. */
+export const HOMES = ['SovereignWebsite/Site__Agent__Conductor', 'SovereignWebsite/Site__Agent__Dev', 'SovereignWebsite/Site__Agent__Outreach', 'SovereignWebsite/Site__Platform__Semgrep']
 /** The whole SHA-256 of a public key. 16 letters of it are for people to read, and too few to decide by. */
 export const whole = async spki => `sha256:${hex(await crypto.subtle.digest('SHA-256', spki))}`
 /** What is wrong with the cards, one line each. */
@@ -20,6 +22,7 @@ export async function problems(data) {
         if (c.fingerprint !== p.fingerprint) out.push(`${p.id}: its card holds the key ${c.fingerprint}, and the entry ${p.fingerprint}`)
         if (signs !== p.signing) out.push(`${p.id}: its card is signed by ${signs}, and the entry says ${p.signing}`)
         if (p.published?.path !== `site/keys/${String(p.agent).split('@')[0]}.json`) out.push(`${p.id}: its key file is not the one of ${p.agent} in site/keys/`)          // and not any file of a repository of ours, that somebody else could write
+        if (!HOMES.includes(p.published?.repository) || p.published.branch !== 'dev') out.push(`${p.id}: its key file is in ${p.published?.repository}@${p.published?.branch}, and that is no home of the keys of our agents (HOMES in tools/people-cards.mjs)`)
         if (c.name !== p.name) out.push(`${p.id}: the name on its card is another one`); if (c.mailbox) out.push(`${p.id}: its card holds a mailbox`)
         const id = hex(c.id); if (retired.includes(id)) out.push(`${p.id}: its card is retired`); if (seen.has(id)) out.push(`${p.id}: the same card as ${seen.get(id)}`); seen.set(id, p.id)
     }

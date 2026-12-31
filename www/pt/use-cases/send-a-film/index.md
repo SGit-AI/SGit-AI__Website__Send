@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.73*
+*<https://send.sgit.ai/pt/use-cases/send-a-film/> · send.sgit.ai v0.2.74*
 
 # Enviar um filme que só essa pessoa pode ver, até 100 MB, send.sgit.ai
 
@@ -207,9 +207,9 @@ Nem todos os navegadores conseguem mostrar todos os filmes. Um MP4 com H.264 fun
 Porque é que a imagem tem de ir como documento?
 Isto é para o caminho sem conta, em que o filme inteiro está dentro da imagem. O WhatsApp e outros chats fazem as fotografias mais pequenas, e assim o filme perde-se. Com o Google Drive a imagem só tem o endereço e a chave, e isso não se perde.
 Posso impedir que o vejam mais tarde?
-No teu próprio Google Drive, sim: para lá a partilha do ficheiro, ou apaga-o. A página O que enviaste tem um link para ele. Quem já guardou o filme fica com ele. Um filme numa imagem não se pode tirar de volta.
+No Google Drive, deixa de partilhar o filme ou apaga-o. Para encontrares o link do Drive, consulta a lista de envios no navegador que usaste. Quem guardou uma cópia fica com ela. Não podes retirar um filme que vai dentro de uma imagem. [O que enviaste](/pt/sent/)
 Posso ver primeiro um exemplo?
-Sim. Em Exemplos há um filme curto para abrir, com um porto inventado.
+Sim. Experimenta o filme curto de um porto inventado. [Abrir um exemplo](/pt/examples/#x-film)
 
 ## E a seguir?
 

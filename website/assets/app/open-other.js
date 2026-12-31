@@ -7,7 +7,10 @@
  * Nothing is opened with the key of another persona: the tab changes first, as by its menu, so what follows, an answer too, is theirs. The key is counted and not read (security, 30 December). */
 import { h } from './ui.js'
 import { list, current, use, startNext } from './accounts.mjs'
-import { holdsKey } from './identity-store.mjs'
+import { holdsKey, OLD } from './identity-store.mjs'
+
+/** Whether the key of this fingerprint is anywhere in this browser: with the persona of this tab, with another, or outside of one. */
+export async function keyHere(to) { for (const name of [`send.sgit.ai.keys.${current()?.id}`, OLD, ...list().filter(a => a.ends !== 'tab').map(a => `send.sgit.ai.keys.${a.id}`)]) if (to && await holdsKey(name, to)) return true; return false }
 
 export async function otherPersona({ box, to, pass = null }) {
     const here = current(); let whose = null
