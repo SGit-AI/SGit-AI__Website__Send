@@ -38,7 +38,7 @@ const keeper = async () => {
     return store
 }
 const SIGNED = 'send.sgit.ai.google.signed'
-const mayKeep = !!document.querySelector('script[data-connect*="https://www.googleapis.com"]')
+const mayKeep = !!document.querySelector('script[data-connect*="https://www.googleapis.com"], meta[http-equiv][content*="https://www.googleapis.com"]')
 const anyKept = () => { try { return mayKeep && [localStorage, sessionStorage].some(s => Object.keys(s).some(k => k.endsWith(SIGNED))) } catch { return false } }
 const forget = () => { token = null; ends = 0; me = null; kept = null }
 function live() {

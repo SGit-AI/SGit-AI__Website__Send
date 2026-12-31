@@ -18,7 +18,7 @@
   "admin/timeline": {"talks": []},
   "briefing": {"talks": [], "closed": true, "picture": true},
   "contacts": {"talks": [], "closed": true},
-  "drive": {"talks": ["server", "drive"], "why": "shows what Send and our other sites keep in somebody's own Google Drive and its hidden folder. It asks no Send server: a candidate for less"},
+  "drive": {"talks": ["drive"], "why": "shows what Send and our other sites keep in somebody's own Google Drive and its hidden folder. It holds the permission for that folder in memory, so it reaches Google and no server (cl-1.security.semgrep)"},
   "examples": {"talks": ["server", "vault-files"], "why": "its large files are in a public vault", "picture": true, "media": true},
   "feedback": {"talks": ["feedback", "answers"], "why": "writes to the lane for feedback, and to nothing else; reads the one vault with the answers", "picture": true},
   "google": {"talks": []},

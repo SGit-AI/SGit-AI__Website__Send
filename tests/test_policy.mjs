@@ -89,6 +89,13 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         const v = await visitor(); for (const [p, want] of ALL.map(p => [p, [['server', SERVER + '/x'], ['drive', drive], ['drive-sign-out', out], ['vault-files', files]].filter(([word]) => KINDS[p].talks.includes(word)).map(([, to]) => to)])) assert.deepEqual(await allowed(v, p), want, p)
         const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
     })
+    test('/drive/, which holds the permission for the hidden folder: it reaches Google and the box for the counting, no server, no address in general, and no frame of ours can read it (cl-1.security.semgrep)', async () => {
+        for (const p of ['drive', 'pt/drive']) {
+            const t = await readFile(path.join(WWW, p, 'index.html'), 'utf8'), policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(t)[1], to = /connect-src ([^;]*)/.exec(policy)[1].split(' ')
+            assert.deepEqual(to, ['https://www.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp']); assert.doesNotMatch(policy, /https:[ ;]|\*|frame-src/); assert.ok(!t.includes('data-connect'))
+        }
+        const v = await visitor(), { page } = v; await page.goto(SITE + '/drive/'); await page.waitForSelector('#dv-sign-in'); const got = await page.evaluate(async all => { window.violations = []; const yes = []; for (const u of all) { window.violations = []; await fetch(u).catch(() => {}); await new Promise(ok => setTimeout(ok, 60)); if (!window.violations.length) yes.push(u) } return yes }, ['https://www.googleapis.com/x', SERVER + '/x', 'https://oauth2.googleapis.com/x', 'https://my-server.example/x']); assert.deepEqual(got, ['https://www.googleapis.com/x']); await v.context.close()
+    })
     test('the one script that stands in a page is our own files, and the policy names its hash and opens nothing else', async () => {
         const hash = t => `'sha256-${createHash('sha256').update(t).digest('base64')}'`, inline = t => [...t.matchAll(/<script(?![^>]*\bsrc=)(?! type="importmap")[^>]*>([^]*?)<\/script>/g)].map(m => m[1])
         for (const p of ['google', 'use/credit/thanks']) assert.deepEqual(inline(await readFile(path.join(WWW, p, 'index.html'), 'utf8')), [], p + ': one thing before all others, so nothing stands in the page')
