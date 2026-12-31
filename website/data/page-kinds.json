@@ -17,6 +17,7 @@
   "admin/status": {"talks": ["admin-data"], "why": "reads the public files of what waits, who works and the numbers"},
   "admin/timeline": {"talks": []},
   "briefing": {"talks": [], "closed": true, "picture": true},
+  "check": {"talks": ["self"], "why": "reads the files of this version again, from this site only, to check each against the list"},
   "contacts": {"talks": [], "closed": true},
   "drive": {"talks": ["drive"], "why": "shows what Send and our other sites keep in somebody's own Google Drive and its hidden folder. It holds the permission for that folder in memory, so it reaches Google and no server (cl-1.security.semgrep)"},
   "examples": {"talks": ["server", "vault-files"], "why": "its large files are in a public vault", "picture": true, "media": true},

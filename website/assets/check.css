@@ -1,0 +1,9 @@
+/* check.css: /check/ (Issues__Send #528). A path or a SHA-256 is long and has no spaces: it breaks anywhere, so that a phone never scrolls sideways. */
+.c-result { margin-top: var(--sg-sp-4); }
+.c-result:empty { display: none; }
+.c-result code, .c-files code { overflow-wrap: anywhere; word-break: break-all; }
+.c-sum { display: block; }
+.c-ok, .c-bad { font-weight: 600; }
+.c-files { padding-left: var(--sg-sp-4); }
+.c-repair { margin-top: var(--sg-sp-3); }
+.c-more { margin-top: var(--sg-sp-6); }

@@ -171,6 +171,8 @@
   {"file": "letters_program", "part": "all", "seconds": 15, "about": "the program for agents writes, opens and compares letters by code alone (Issues__Send #574 A5)"},
   {"file": "letters_way", "part": "all", "seconds": 70, "about": "letters the whole way, as the trial's try.cjs went it: two browsers and an agent (Issues__Send #574)"},
   {"file": "two_tabs", "part": "all", "seconds": 27, "about": "two identities of one person in two tabs of one browser: they swap keys and write to each other, both ways (the principles of Send, 1, 2, 4 and 8; Issues__Send #605)"},
+  {"file": "check", "part": "all", "seconds": 30, "about": "/check/ and /pt/check/: every file of this version against our list by its SHA-256, an old one named, and Repair only after a press (Issues__Send #528, point 5)"},
+  {"file": "files", "part": "all", "seconds": 10, "about": "/files.json and the list of each build: every file with its size and SHA-256, held by the gate (Issues__Send #528, point 4)"},
   {"file": "identity_file", "part": "all", "seconds": 10, "about": "an identity leaves as one file and another browser takes it in; a damaged or strange file is refused whole (the principles of Send, 7; Issues__Send #605 piece F)"},
   {"file": "backup_restore", "part": "all", "seconds": 15, "about": "a backup saved in a swap comes back on /keys/ and opens what was sent to that key (Issues__Send #574)"},
   {"file": "feedback_page", "part": "page", "seconds": 65, "about": "feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)"},

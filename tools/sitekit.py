@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bounty
+import files
 import free
 import lang
 import examples_page, letters_page, media
@@ -579,7 +580,8 @@ class Site:
     DRAWER = tuple(f'/admin/{p}' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/', 'links/', 'requests/', 'review/', 'timeline/', 'issues/', 'activity/'))
     # These pages may talk to few or none, and still hold the drawer of messages, which is of the same origin and can read the page around it (security, 30 December 2026). So: a page stands here only while it holds in memory
     # nothing but what is public or what the storage of this site gives to every page of ours. No key, no token, no secret that somebody types. A page that holds one is taken off, and Messages opens there in a second window
-    HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
+    HOSTS = {'self':          "'self'",                           # the files of this site, read again to check them: /check/ only (Issues__Send #528)
+             'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
              'drive-photo':   'https://lh3.googleusercontent.com',  # the photo of whoever is signed in, fetched and drawn, never an <img> (Issues__Send #385)
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
@@ -890,7 +892,9 @@ class Site:
             for rel, data in page.get('files', {}).items():
                 (out / rel).parent.mkdir(parents=True, exist_ok=True)
                 (out / rel).write_text(data, encoding='utf-8')
-        self.rid = rid = versions.place(out, old)                   # one version of the code for each page (tools/versions.py)
+        listed = []
+        self.rid = rid = versions.place(out, old, listed)           # one version of the code for each page (tools/versions.py)
+        files.write(out, self.version, rid, listed)                 # its list, with the size and SHA-256 of each file, hashed as they were written (tools/files.py, Issues__Send #528)
         previews = versions.preview_urls(out, self.cfg)
         static = self.root / 'website' / 'static'
         if static.exists():
