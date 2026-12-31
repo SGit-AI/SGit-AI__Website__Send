@@ -52,7 +52,7 @@ export const step = (t, { id }) => one(id, async () => {
     const r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId, theirName: !!last && last.who === me })
     const now = fresh(id); if (now?.drive.fileId !== fileId) return null
     const got = await keep(t, now, r.file, before); setDrive(id, { fileId, revision: r.revision })
-    if (last?.who === me && whoIs(fresh(id)) === me) { if (got.identity.name && got.identity.name !== account.name) rename(id, got.identity.name); if (got.identity.look) { const { tidyLook, letters } = await import('./persona-look.mjs'); setLook(id, tidyLook(got.identity.look), letters(got.identity.name)) } }
+    if (last?.who === me && whoIs(fresh(id)) === me) { if (got.identity.name && got.identity.name !== account.name) rename(id, got.identity.name); if (got.identity.look) { const { tidyLook, letters } = await import('./persona-look.mjs'); const { lang } = account.look ?? {}; setLook(id, tidyLook({ ...lang && { lang }, ...got.identity.look }), letters(got.identity.name)) } }
     const after = fresh(id), quiet = JSON.stringify(entriesOf(after)) === JSON.stringify([...got.sent, ...got.other]) || await sameSet(after, got)
     after.storage.setItem(STEPPED, JSON.stringify({ at: new Date().toISOString(), sum: quiet ? await stateOf(after) : sum, who: whoIs(after) }))          // something came in while it ran: then it is not in Drive yet, and the next time takes it
     return { ...r, more: !quiet }
