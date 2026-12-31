@@ -57,9 +57,12 @@ export const TOOLS = [
     { name: 'page.go', cmd: 'go', kind: 'undo', input: { page: Object.keys(PAGES) }, leaves: NONE, says: w('Opened another page'), does: w('Open another page') },
     { name: 'debug.read', cmd: 'timeline', kind: 'read', input: {}, leaves: NONE, says: w('Read what the Timeline wrote down'), does: w('See what the Timeline wrote down') },
 ]
-/** What a model may ask for, and no more. Three read; two act on what the person sees, and can be undone: another page opens, a place is marked (Dinis, 31 December 2026: "also be able to open pages (and control the site) from the llm"). Nothing here sends, deletes, signs or changes a setting. It asks for them at ask.send.sgit.ai, and model.mjs answers: modelMay(). */
+/** What a model may ask for, and no more. Five read; two act on what the person sees, and can be undone: another page opens, a place is marked (Dinis, 31 December 2026: "also be able to open pages (and control the site) from the llm"). Nothing here sends, deletes, signs or changes a setting. It asks for them at ask.send.sgit.ai, and model.mjs answers: modelMay(). */
 export const MODEL = [
     TOOLS.find(t => t.name === 'docs.search'), { name: 'docs.page', kind: 'read', input: { page: Object.keys(PAGES), about: 'text' }, leaves: w('the text of this page of ours'), says: w('Read one of our pages'), does: w('Read a page of Send') }, ...['page.look', 'page.show', 'page.go'].map(n => TOOLS.find(t => t.name === n)),
+    // by cg-2.send.conductor and cl-1.send.dev-ops (#1051): the questions that stand on this page, and our own notes on each version. Public words of ours, and nothing of the person
+    { name: 'help.choices', kind: 'read', input: {}, leaves: w('the questions that stand on this page'), says: w('Looked what one can ask here'), does: w('See what one can ask on this page') },
+    { name: 'versions.read', kind: 'read', input: { since: 'text' }, leaves: w('what we wrote about our versions'), says: w('Read what changed in Send'), does: w('See what changed, since a version or a day, or about a word') },
 ]
 const own = (o, k) => typeof k === 'string' && Object.hasOwn(o, k)
 /** Is there no panel on this page? */
