@@ -18,6 +18,7 @@ const askGoogle = () => { const p = base.signIn({ onClosed: () => { const at = b
 async function driveTools() { const asked = base.isSignedIn() ? null : askGoogle(), t = await tools(base); await asked; return t }
 const whose = t => t.google.whoAmI().then(({ email }) => /^[^@\s]+@[^@\s]+$/.test(email) ? `${[...email][0]}…${email.slice(email.lastIndexOf('@'))}` : '', () => '')
 async function keepIt(t, account) {
+    await (await import('./persona-save.mjs')).wholeKeys(t.send, account.keys)
     const mine = await mineNow(t, account), name = `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${mine.made.slice(0, 10)}.txt`
     setDrive(account.id, { ...await t.D.keepInDrive({ send: t.send, google: t.google, mine, name }), who: await whose(t) })
     await import('./badge-keep.js').then(m => m.earn('key-holder')).catch(() => {})
