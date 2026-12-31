@@ -9,6 +9,7 @@ import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
 import { showPicture } from './paper.js'
 import { goTo } from '../for.js'
+import { current, SAVED_AT } from './accounts.mjs'
 import { leaveNote } from '../secret/pass-on.mjs'          // "take": the user area starts at "Take it with you" (#291); no secret in it
 
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/keys/: the user area in the language of this page, as in login.js
@@ -70,9 +71,18 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     function facts(k, offered = false) {
         return h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k.fingerprint), h('dt', {}, 'In this browser since'), h('dd', {}, String(k.created).slice(0, 10)),
-            h('dt', {}, 'Backup'), h('dd', { 'data-backup': k.fingerprint }, k.before ? 'From before, in this browser only. It is not in the file of your persona, nor in Google Drive.' : k.backup === false ? offered ? NOW : tabOnly ? 'None' : identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : NEVER : SAVED))          // a key from "Swap keys" (issue 410) is made with no backup first
+            h('dt', {}, 'Backup'), h('dd', { 'data-backup': k.fingerprint }, k.before ? 'From before, in this browser only. It is not in the file of your persona, nor in Google Drive.' : k.backup === false ? offered ? NOW : tabOnly ? 'None' : identity ? inFile(k) : NEVER : SAVED))          // a key from "Swap keys" (issue 410) is made with no backup first
     }
 
+    /** A key of a persona leaves only in the file of the persona. The page knows only whether such a file was saved from this browser, and when (#1031, problem 2). */
+    function inFile(k) {
+        const account = current(), date = x => x && !Number.isNaN(Date.parse(x)) ? new Date(x).toISOString().slice(0, 10) : null
+        let saved = null; try { saved = date(account?.storage.getItem(SAVED_AT)) } catch { /* nothing known */ }
+        if (date(k.filed)) return `In the file of your persona, if you still have it: one was saved from this browser on ${date(k.filed)}. If this browser is cleared, that file brings the key back.`
+        if (account?.drive) return 'In the copy of your persona in your Google Drive, once it is in step with this browser: Bring it in step now, on its Google Drive page.'          // what the page knows of Drive: that the persona is kept there, not what the copy holds now
+        if (saved) return `The file that you saved from this browser on ${saved} does not have this key yet. Save your persona again with Take it with you.`          // a key made or brought in after that file (cl-3.maestro)
+        return 'None yet. Save your persona as a file with Take it with you: if this browser is cleared without one, this key is lost, with everything encrypted for it.'
+    }
     const numbers = k => [compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
         k.card && !job.message && h('p', { id: 'swapped-compare' }, 'Did you swap keys with them? Then compare the number beside their name in ', h('a', { href: '/contacts/' }, 'your contacts'), '. They see the same one.')].filter(Boolean)
     /** The one number of a key to compare (Issues__Send #833): with a card, the card's own, from both of its keys (128 bits), which the other person sees in their contacts and
@@ -101,7 +111,7 @@ async function numberOf(send, k) {
             !message && !named && cardPlace(),
             h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only encrypt too.'),
                 h('p', { class: 'mono link-box', id: 'receive-key', tabindex: '0', role: 'region', 'aria-label': 'Your public key as text' }, k.publicText), row(copyKey)),
-            row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })),
+            row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, job.page ? page : HERE_LANG + page), { id: 'try-it' })),          // "Try it" is for oneself, so in the language of this page; the address for others stays without one (#988)
             named ? h('details', { class: 'under', id: 'about-my-key' }, h('summary', {}, 'About this key'), facts(k, offered), ...numbers(k)) : [facts(k, offered), ...numbers(k)],
             h('p', { class: 'muted' }, job.message ? ['Open the answer in this browser: your key is here.', ' ', h('span', { id: 'if-lost' }, k.backup === false ? LOSE : AGAIN)] : LOSE),
             identity && !job.message && !k.before ? keepAsFile() : '',          // a key in a persona leaves only in the persona's file, from the one place that hands it out (cl-1.security.semgrep, #988 problem 2, (b))

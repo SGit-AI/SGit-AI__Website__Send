@@ -2,6 +2,7 @@
  ", and it ends in": ", e acaba em",
  ", in this browser. It goes only to": ", neste navegador. Só vai para",
  ", when you send.": ", quando envias.",
+ ". Nothing of it was kept here.": ". Nada dele ficou guardado aqui.",
  "A newer version of our page made this picture. Load this page again, and try once more.": "Esta imagem foi feita com uma versão mais nova da nossa página. Carrega esta página outra vez, e tenta de novo.",
  "A piece of this link is missing. Copy the whole link again, or ask the sender for it.": "Falta um bocado deste link. Copia o link inteiro outra vez, ou pede-o a quem te enviou.",
  "Ask the person who gave it to you for a new picture.": "Pede uma imagem nova a quem ta deu.",
@@ -50,6 +51,7 @@
  "This file is not a backup of a key.": "Este ficheiro não é a cópia de uma chave.",
  "This file is over 100 MB, which is more than this page opens.": "Este ficheiro tem mais de 100 MB, e esta página não abre ficheiros tão grandes.",
  "This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.": "Isto é só o endereço de uma página. Vinha uma imagem junto? Escolhe a imagem. Se não, pede o link completo a quem te enviou.",
+ "This is the file of a persona, not the backup of one key. It comes in on the page of your persona:": "Este é o ficheiro de uma persona, e não a cópia de segurança de uma chave. Entra na página da tua persona:",
  "This kind of photo cannot be cleaned here yet.": "Este tipo de fotografia ainda não se consegue limpar aqui.",
  "This link has ended, or it was downloaded as often as it may be.": "Este link acabou, ou já foi aberto o número de vezes que podia ser.",
  "This link has no key in it. Paste the key that you got apart from it.": "Este link não traz a chave. Cola a chave que recebeste à parte.",
@@ -78,5 +80,6 @@
  "Your browser cannot play this. Save it, and open it on your device.": "O teu navegador não consegue tocar isto. Guarda-o, e abre-o no teu aparelho.",
  "Your browser could not open it.": "O teu navegador não o conseguiu abrir.",
  "Your browser did not share it. Save it, and share the saved file.": "O teu navegador não o partilhou. Guarda-o, e partilha o ficheiro guardado.",
- "ZIP file with nothing in it": "Ficheiro ZIP sem nada dentro"
+ "ZIP file with nothing in it": "Ficheiro ZIP sem nada dentro",
+ "bring it in from its file there": "traz-a lá a partir do ficheiro"
 }

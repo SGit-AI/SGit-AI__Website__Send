@@ -75,6 +75,8 @@ export function sweep({ local = globalThis.localStorage, session = globalThis.se
 }
 
 export const RING = 'send.sgit.ai.keyring.v1'
+/** In a persona's storage: the day a file of it was last saved from this browser (persona-save.mjs), for Keys (#1031). Which keys it held stands on each key's own entry (filed). Never where, nor whether it still exists. */
+export const SAVED_AT = 'send.sgit.ai.file-saved'
 /** Moves the list of what this browser sent before accounts into the account that stays until it is removed, never into one of a day or a tab:
  * an end by itself never takes what was there before (the conductor, step 2). Marked first, so that a move cut off is finished at the next
  * look, and after it the old place holds nothing of it (security). Entries that are there already, by id, are not doubled. */
