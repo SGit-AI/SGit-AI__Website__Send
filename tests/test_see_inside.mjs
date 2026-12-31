@@ -11,11 +11,15 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
-import { start, end, visitor, go, picture, agentFile, noFault, origin, ROOT, WAIT } from './browser.mjs'
+import { deflateSync, crc32 } from 'node:zlib'
+import { start, end, visitor, go, saved, picture, agentFile, noFault, origin, ROOT, WAIT } from './browser.mjs'
 import { pt } from './lang.mjs'
 
 const V = path.join(ROOT, 'website/assets/vendor/see-inside/v0.2.0'), FILES = 'ef1f67e57746ed236b4103d1db77f29b857a03f7c8f17be8bf198ac34a16aa3c'
 const sha = b => createHash('sha256').update(b).digest('hex')
+/** A picture of 40 by 30 dots with nothing in it. */
+const chunk = (type, data) => { const b = Buffer.concat([Buffer.from(type), data]), n = Buffer.alloc(4), c = Buffer.alloc(4); n.writeUInt32BE(data.length); c.writeUInt32BE(crc32(b)); return Buffer.concat([n, b, c]) }, HEAD = Buffer.alloc(13); HEAD.writeUInt32BE(40); HEAD.writeUInt32BE(30, 4); HEAD.set([8, 2], 8)
+const PLAIN = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', HEAD), chunk('IDAT', deflateSync(Buffer.alloc(121 * 30, 90))), chunk('IEND', Buffer.alloc(0))])
 let photos
 before(async () => { await start(); photos = await mkdtemp(path.join(os.tmpdir(), 'photos-')); execFileSync('python3', [path.join(ROOT, 'tests/photos/make.py'), photos]) }, { timeout: WAIT }); after(end)
 
@@ -54,6 +58,18 @@ test('a picture of Send says so, and "Open it" takes it to /open/, which reads i
     await page.getByRole('button', { name: 'See what it says, or take it out' }).first().click(); await page.waitForURL('**/tools/photo-data/', { timeout: WAIT })
     await page.waitForFunction(() => /photo\.png/.test(document.querySelector('main')?.innerText ?? ''), null, { timeout: WAIT })
     assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('a file in a picture, made by the box that sends: it is said to be of Send, not that nothing is in it, and "Open it" opens the file; the next picture has the words of the viewer again; and in Portuguese', async () => {
+    const v = await visitor({ server: false }), { page } = v; await go(page, '/'); await page.setInputFiles('#file', { name: 'note-for-maren.txt', mimeType: 'text/plain', buffer: Buffer.from('A made-up note') }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #give-save', { timeout: WAIT })
+    const png = (await saved(page, () => page.click('#give-save'))).body, cut = Buffer.from(png); cut[Math.floor(cut.length / 2)] ^= 255
+    const see = async (name, buffer) => { await page.setInputFiles('#see input[type=file]', picture(buffer, name)); await page.waitForFunction(n => document.querySelector('#see .si-panel') && document.querySelector('#see').innerText.includes(n), name, { timeout: WAIT }); return page.innerText('#see .si-panel') }
+    for (const [at, say, words, plain] of [['/tools/see-inside/', t => t, /^0\s+things found/], ['/pt/tools/see-inside/', pt, /^0\s/]].map(([a, s, p]) => [a, s, ['files or notes in the open', 'But something encrypted is in its drawing.', 'This is a picture of Send.'], p])) {
+        await go(page, at); await page.waitForSelector('#see .si-start', { timeout: WAIT }); const text = await see('a-file-for-you.png', png); for (const w of words) assert.ok(text.includes(say(w)), `${at}: ${w}`)
+        await page.click('#see .si-stage .si-button'); await page.waitForSelector('#see .si-start', { timeout: WAIT }).catch(() => {}); const none = await see('empty.png', PLAIN); assert.match(none, plain); for (const w of words) assert.ok(!none.includes(say(w)), `${at}, a picture that is not ours: ${w}`)
+    }
+    assert.ok((await see('changed.png', cut)).includes(pt('This is a picture of Send.')), 'one that was changed on its way is ours too'); await go(page, '/tools/see-inside/'); await page.waitForSelector('#see .si-start', { timeout: WAIT }); await see('a-file-for-you.png', png)
+    await page.click('#see-open'); await page.waitForURL('**/open/**', { timeout: WAIT }); await page.waitForFunction(() => document.querySelector('main').innerText.includes('note-for-maren.txt'), null, { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
 })
 
 test('in Portuguese, at 390 px: the viewer in its own Portuguese, what Send adds from our lists, and nothing wider than the screen', async () => {

@@ -21,18 +21,26 @@ async function handTo(blob, name, noun, where, said) {
     if (await (await import('../app/photo-in.js')).put(file, false, null, noun)) location.href = where
     else said.textContent = t('This browser keeps nothing for the next page. Save the picture, and give it to that page there.')
 }
+/** The viewer's words, and two of them for a picture of Send in which it finds nothing: "0 things found" would read as if nothing were in it (cl-1.send.qa, #977). */
+const said0 = pt ? words.pt : words.en, own = { ...said0 }
+/** Is it one of ours? Two readers: a file in a picture is told by its bytes (../app/picture-file-look.js), all the others by their drawing. One that was changed or cut is ours too, and /open/ says so. */
+async function ours(blob) {
+    const file = new File([blob], 'picture', { type: blob.type || 'image/png' })
+    try { const way = await import('../app/picture-file-look.js'); if (await way.mayBe(file) && await way.read(file).catch(() => true)) return true } catch { /* the reader did not load: the other one is asked */ }
+    try { return !!(await (await import('../app/picture.js')).inPicture(file, { brief: true }))?.kind } catch { return false }
+}
 /** A picture of Send: what it is, and "Open it". Only a PNG, JPEG or WebP can be one of ours; the reader of our pictures says the rest. */
 async function above(blob, seen) {
-    if (!OURS.includes(seen.kind)) return null
-    let found = null; try { found = await (await import('../app/picture.js')).inPicture(new File([blob], 'picture', { type: blob.type || 'image/png' }), { brief: true }) } catch { return null }
-    if (!found?.kind) return null
+    Object.assign(own, { none: said0.none, none2: said0.none2 })
+    if (!OURS.includes(seen.kind) || !await ours(blob)) return null
+    Object.assign(own, { none: t('files or notes in the open'), none2: t('But something encrypted is in its drawing.') })
     const said = el('p', { class: 'si-soft', role: 'status' }), go = el('button', { type: 'button', class: 'si-button si-first', id: 'see-open' }, t('Open it'))
     go.addEventListener('click', () => handTo(blob, 'picture.png', 'look', '/open/', said))
     return el('div', { class: 'si-group', id: 'see-ours' }, el('p', {}, el('strong', {}, t('This is a picture of Send.')), ' ', t('Something was encrypted into it. The page that opens pictures opens it, and keeps nothing.')), el('div', { class: 'si-row' }, go), said)
 }
 const photoSaid = el('p', { class: 'si-soft', role: 'status', id: 'see-photo-said' })
 seeInside(root, {
-    words: pt ? words.pt : words.en,
+    words: own,
     examples: [{ name: 'plan.png', title: t('A picture with a plan'), line: t('Three files behind the drawing'), get: () => import('./see-inside-example.mjs').then(m => new Blob([m.bytes], { type: 'image/png' })) }],
     line: el('p', {}, t('To put a file inside a picture yourself, use Send:'), ' ', el('a', { href: globalThis.sgPage?.('/send/') ?? '/send/' }, t('send a file'))),
     above,

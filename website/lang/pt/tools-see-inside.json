@@ -4,11 +4,12 @@
  "A message hidden in the colours of the picture, or a virus: this page is no scanner. A picture that was posted or sent in a chat has usually lost what was behind it, so look at the file that was saved.": "Uma mensagem escondida nas cores da imagem, ou um vírus: esta página não é um antivírus. Uma imagem publicada ou enviada num chat costuma perder o que tinha por trás, por isso vê o ficheiro que foi guardado.",
  "A picture can carry files, notes and more behind what you see. It is read in your browser, and sent nowhere.": "Uma imagem pode levar ficheiros, notas e mais por trás do que se vê. É lida no teu navegador, e não é enviada para lado nenhum.",
  "A picture with a plan": "Uma imagem com um plano",
+ "But something encrypted is in its drawing.": "Mas há algo encriptado no seu desenho.",
  "How to check that nothing is sent": "Como verificar que nada é enviado",
  "See what is inside a picture: files, notes and hidden data, send.sgit.ai": "Ver o que há dentro de uma imagem: ficheiros, notas e dados escondidos, send.sgit.ai",
  "See what is inside a picture: three files behind a made-up picture": "Ver o que há dentro de uma imagem: três ficheiros por trás de uma imagem inventada",
  "See what it says, or take it out": "Ver o que diz, ou tirá-lo",
- "Something was encrypted into it. The page that opens pictures opens it, and keeps nothing.": "Algo foi cifrado dentro dela. A página que abre imagens abre-a, e não guarda nada.",
+ "Something was encrypted into it. The page that opens pictures opens it, and keeps nothing.": "Algo foi encriptado dentro dela. A página que abre imagens abre-a, e não guarda nada.",
  "The viewer is open source, version 0.2.0, held to the hashes it was published with.": "O visualizador é de código aberto, versão 0.2.0, preso aos hashes com que foi publicado.",
  "This browser keeps nothing for the next page. Save the picture, and give it to that page there.": "Este navegador não guarda nada para a página seguinte. Guarda a imagem, e dá-a a essa página lá.",
  "This is a picture of Send.": "Esta é uma imagem do Send.",
@@ -18,5 +19,6 @@
  "What can a picture carry?": "O que pode levar uma imagem?",
  "What it cannot find.": "O que não consegue encontrar.",
  "Your browser reads the bytes of the picture. Nothing of it leaves this page: its policy allows no connection. A file inside is unpacked only when you open it, and shown as text, never run.": "O teu navegador lê os bytes da imagem. Nada dela sai desta página: a sua política não permite nenhuma ligação. Um ficheiro lá dentro só é aberto quando o abres, e é mostrado como texto, nunca executado.",
+ "files or notes in the open": "ficheiros ou notas à vista",
  "send a file": "enviar um ficheiro"
 }
