@@ -103,6 +103,14 @@ test('a part of the page that comes late asks for the keys when everything is re
     await page.evaluate(() => { import('/assets/app/keystore.js').then(({ myKeys, contacts }) => { myKeys.list(); contacts.list() }) })          // nobody waits for the answer, as with swap.js on a busy machine (30 December 2026)
     await page.waitForTimeout(1000); assert.deepEqual(v.faults, []); assert.deepEqual(await stored(v), NOTHING); await v.context.close()
 })
+test('everything is removed while a first key is still being made: no key, no fault, and no other tab waits for the page that says it', async () => {
+    for (const persona of [true, false]) {
+        const v = await visitor(), { page } = v; await go(page, '/keys/'); if (persona) { await page.click('#make-key'); await page.waitForSelector('#file-offer summary', { timeout: WAIT }) }
+        await page.evaluate(async () => { const { loadApi } = await import('/assets/app/api.js'), send = await loadApi(), { firstKey } = await import('/assets/app/mykey.js'), wait = new Promise(ok => { globalThis.goOn = ok }); firstKey({ ...send, keys: { ...send.keys, makeKeyPair: async () => { await wait; return send.keys.makeKeyPair() } } }) })
+        await page.click('#remove-all'); await page.click('#remove-yes', { timeout: WAIT }); await page.waitForSelector('#removed', { timeout: WAIT }); await page.evaluate(() => globalThis.goOn()); await page.waitForTimeout(1500)
+        assert.deepEqual(v.faults, []); assert.deepEqual(await stored(v), NOTHING); assert.deepEqual(await page.evaluate(async () => (await navigator.locks.query()).held.map(l => l.name)), [], 'no lock is held'); await v.context.close()
+    }
+})
 test('when the browser does not let go of something, the page says what is left, and does not say that it is done', async () => {
     const v = await visitor({ token: true }), { page } = v; await v.context.addInitScript(() => { Storage.prototype.clear = () => { throw new DOMException('', 'SecurityError') } }); await go(page, '/keys/'); await page.click('#remove-all'); await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT })
     assert.equal(await page.innerText('#removed h1'), 'Something is left'); assert.match(await page.innerText('#removed'), /localStorage: send\.sgit\.ai\.keyring\.v1/)

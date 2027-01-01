@@ -8,7 +8,7 @@ import { googleButton, driveLogo } from './google-button.js'
 import { h, button, status, saveAs, sure } from './ui.js'
 import { icon } from './icons.mjs'
 import { tidyLook, freeColour, letters } from './persona-look.mjs'
-import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, keysCount, holdsKey, nameBefore, moveKeysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
+import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, keysCount, holdsKey, nameBefore, moveKeysIn, contactsIn, alreadyHere, keepNew, endEmpty, inOneTab, stillIn, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { isOn, isAhead, lastStep } from './in-step.mjs'
@@ -90,7 +90,7 @@ async function moveContacts() {
     const list = await contactsIn(OLD), to = current()?.keys, there = new Set((await contactsIn(to)).map(c => c.fingerprint))          // a persona that has a contact already keeps its own (#843: brought in later)
     if (list.length && to) { const d = await db(to, true); try { const t = d.transaction('contacts', 'readwrite'); for (const c of list) if (!there.has(c.fingerprint)) t.objectStore('contacts').put(c); await done(t) } finally { d.close() } }
     const have = new Set((await contactsIn(to)).map(c => c.fingerprint)); if (list.some(c => !have.has(c.fingerprint))) throw new Error('The contacts could not be read back.')
-    const old = await db(OLD); if (old) try { const t = old.transaction('contacts', 'readwrite'); for (const c of list) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { old.close() }
+    const old = await db(OLD); if (old) try { stillIn(to); const t = old.transaction('contacts', 'readwrite'); for (const c of list) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { old.close() }
     localStorage.removeItem(MOVING)
 }
 
@@ -160,8 +160,8 @@ const begin = once(async (ends, given = '', { old: then = 'ask' } = {}) => {    
             h('p', { class: 'row-actions' }, button('Bring them in', () => bring(), '', { id: 'bring-in' }), button('Leave them where they are', () => area({ fresh: true }), 'secondary', { id: 'leave' }))))
         box.querySelector('#bring').focus()
     } catch (e) {          // no persona without its key and its look: a full browser (#848) takes one and not the other
-        if (half) { await letGo(); try { end(half.id); if (list().some(x => x.id === was)) use(was); else back() } catch { /* it is marked, and goes at the next page */ } await bound().catch(() => {}) }
-        if (b) b.disabled = false; status(prog, noRoom(e) ? NO_ROOM : e.message, 'error')
+        let stays = false; if (half) { await letGo(); stays = !await endEmpty(half.id); if (!stays) try { if (list().some(x => x.id === was)) use(was); else back() } catch { /* then a new tab begins as it can */ } await bound().catch(() => {}) }
+        if (stays) await area(); else if (b) b.disabled = false; status(prog, stays ? STAYS : noRoom(e) ? NO_ROOM : e.message, 'error')
     }
 })
 /** The first key of the persona of this tab, and it is looked for in the store of that persona before anybody is told that it is there. */
@@ -170,6 +170,8 @@ async function newKey() {
     if (!await holdsKey(current()?.keys, fingerprint)) throw new Error('It could not be kept whole in this browser, so nothing was kept.')
 }
 const noRoom = e => e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED'
+/** A press failed, and the new persona holds a key that another tab put there, or its store cannot be read: then it is not ended (endEmpty). */
+const STAYS = 'Your persona is here. Something else did not work, so load this page again.'
 const NO_ROOM = 'This browser has no room for a new persona, so none was made. Remove something from the list of what you sent, then try again.'
 
 /** #843: what this browser has from before, with no persona: its own keys, the keys of vaults or servers, its contacts. null when there are none of
@@ -212,9 +214,10 @@ async function bringAll({ fresh = null, first = false } = {}) {
         if (alone) { await newKey(); alone = false }          // another tab took the key from before a moment ago: no persona without a key
         bringIn(a.id); localStorage.setItem(MOVING, a.id); await moveContacts(); await area({ fresh: true, said: 'Brought in: they are part of your persona now.' })
     } catch (e) {
-        if (alone) { await letGo(); try { end(fresh) } catch { /* it is marked, and goes at the next page */ } await bound().catch(() => {}); bar(null); const old = await fromBefore(); if (old) await back(old); else ways() }
-        else if (first) await area()          // the persona stays, with its key: the page of before would start a second one
-        status(prog, noRoom(e) ? NO_ROOM_IN : e.message, 'error'); if (b?.isConnected) b.disabled = false
+        const stays = alone && (await letGo(), !await endEmpty(fresh))          // it holds the key from before, and maybe nothing else does
+        if (alone && !stays) { await bound().catch(() => {}); bar(null); const old = await fromBefore(); if (old) await back(old); else ways() }
+        else if (first || stays || e.left) await area()          // the persona stays, with its key: the page of before would start a second one
+        status(prog, stays && !e.left ? STAYS : noRoom(e) ? NO_ROOM_IN : e.message, 'error'); if (b?.isConnected) b.disabled = false
     }
 }
 const bring = once(bringAll)
@@ -283,16 +286,20 @@ function nameField(account) {
     return h('span', { class: 'identity-name' }, field, save)
 }
 
+/** The keys from before that the persona had when the page about deleting it was drawn. One that came in later, from another tab, is told first: the person had read that what was kept before stays. */
+let told = Promise.resolve([])
+const fromOld = async () => (await keysIn(current()?.keys).catch(() => [])).filter(k => k.before).map(k => k.fingerprint)
 /** Ending: what goes, what it cannot do, taking it with you first, and then everything of this address goes (device.js). */
 function ending(ev) {
+    told = fromOld()
     const from = ev?.currentTarget?.id          // the button that asked, so that Keep this identity takes the keyboard back to it (#641)
     box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'end', tabindex: '-1' }, 'Delete this persona'),
         h('p', {}, 'What is in your persona goes: the list of what you sent in it and the keys to open those files, and its contacts.'),
-        h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'),
+        h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'), h('p', { class: 'sg-warn', id: 'end-before', hidden: true }, 'Your key from before is in this persona. It goes too, and the file that you take with you does not have it.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
         h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep this persona', async () => { await area(); (from && box.querySelector(`#${CSS.escape(from)}`) || box.querySelector('#mine'))?.focus() }, 'secondary', { id: 'keep' })),
         h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts, any access keys and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.'), current()?.drive ? h('p', { class: 'sg-warn', id: 'end-drive' }, 'This persona is kept in your Google Drive too, and Delete it here leaves it there. To delete it in both, use ', h('a', { href: `${HERE_LANG}/login/drive/` }, 'Delete it here and in Google Drive'), ' on its Google Drive page.') : ''))
-    box.querySelector('#end').focus()
+    const before = box.querySelector('#end-before'); told.then(l => { before.hidden = !l.length }); box.querySelector('#end').focus()
 }
 
 async function take() {          // the file of #605 piece F (persona-save.mjs); saved, it is the badge Key holder (#843 B, the conductor)
@@ -326,14 +333,14 @@ const WHOLE = '2027-01-01T00:00:00.000Z', againOnce = account => { try { return 
 /** A file from then says so by itself, to the person who brings it in. */
 const HALF = 'This file was saved before its key was whole, so people see another number for you here. If you still have your persona in the other browser, save the file there once more, and bring in that one.'
 
-async function endNow() {
+const endNow = once(async () => {          // not while a key from before is on its way into this persona: then the page is drawn again with the key in it
     box.querySelector('#end-now').disabled = true
     const left = current().drive ? ['Deleted. What was in your persona is gone from this browser. What it kept before your persona, if you left it out, is still here.', ' ', 'It is still in your Google Drive.'] : null
     await letGo()
-    try { end(current().id) } catch { box.querySelector('#end-now').disabled = false; return status(prog, 'It could not be deleted whole, so something of it is still in this browser. Load the page again, and delete it once more.', 'error') }
+    try { if (await inOneTab(async () => { const known = await told; if ((await fromOld()).some(f => !known.includes(f))) return true; end(current().id) })) { ending(); return status(prog, 'A key from before came into this persona just now, from another tab. If you delete the persona, that key goes too.', 'error') } } catch { box.querySelector('#end-now').disabled = false; return status(prog, 'It could not be deleted whole, so something of it is still in this browser. Load the page again, and delete it once more.', 'error') }
     await bound().catch(() => {}); ways(); box.querySelector('#start')?.focus()
     status(prog, 'Deleted. What was in your persona is gone from this browser. What it kept before your persona, if you left it out, is still here.', left ? 'error' : 'ok'); if (left) tellParts(prog, left)
-}
+})
 
 let here = null; try { here = current() } catch { status(prog, 'Your persona cannot be read just now, so this page stops. Load it again.', 'error'); throw new Error('no account') }
 if (localStorage.getItem(MOVING) && here?.id === localStorage.getItem(MOVING)) await moveContacts().catch(e => status(prog, e.message, 'error'))

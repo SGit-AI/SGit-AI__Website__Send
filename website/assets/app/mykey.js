@@ -4,7 +4,7 @@
  * is the same key in a form that no page can take out again, outside an identity; in one, it can leave as a file (#605). The backup is locked with a passphrase before it is saved as a
  * file. The private half and the words are never in storage as text, in an address, in a request or in a log. */
 import { h, saveAs, copy, errorText, status, sure, forFriend } from './ui.js'
-import { myKeys, leaves } from './keystore.js'
+import { myKeys, leaves, over, never } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
 import { showPicture } from './paper.js'
@@ -31,8 +31,11 @@ export const LOSS = 'Clearing this browser, or closing a private window, loses t
 /** "public-key-of-maren-harbour-3f2a….png", or as before for a key with no name: letters and digits of the name only, so that no file system minds it. */
 const keyFileName = (name, print) => { const said = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40); return said ? `public-key-of-${said}-${print.slice(7)}.png` : `my-public-key-${print.slice(7)}.png` }
 export async function firstKey(send) {
-    const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
-    return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
+    const to = current()?.keys, pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
+    const entry = { fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false }
+    const put = async () => { if (to && current()?.keys !== to) throw new Error('Your persona is not here any more, so no key was made in it.'); return myKeys.put(entry) }          // another tab started it, failed, and ended it while this key was made
+    const go = () => Promise.race([over, put()])
+    return await (navigator.locks ? navigator.locks.request('send.sgit.ai.move', go) : go()) ?? never          // one tab at a time (identity-store.mjs). After "Remove everything" here there is no key and no fault, and no other tab waits for this page
 }
 export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false, tabOnly = false, name = '' }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
     const page = job.page ?? '/send/', address = () => location.origin + page          // with no language: the page follows the browser of whoever gets the message (#988)

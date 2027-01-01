@@ -173,7 +173,7 @@ export async function keep() {
             const out = K.leaves(), key = await send.keys.importPrivateKey(await send.keys.privateKeyPem(now.pair.privateKey), { extractable: out })
             const signingKey = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', now.signing.privateKey), P256, out, ['sign'])
             await K.myKeys.put({ fingerprint: key.fingerprint, privateKey: key.privateKey, publicText: now.publicText, created: new Date().toISOString(), backup: false, signingKey, signingPublic: now.signing.publicKey, name: now.name, card: b64(now.card) })
-        } catch (e) { A.end(a.id); throw e }          // no persona without its key
+        } catch (e) { await (await import('./identity-store.mjs')).endEmpty(a.id); throw e }          // no persona without its key, and none goes that holds one
         kept = true; made = null; try { localStorage.setItem(NEW, a.id) } catch { /* then it asks */ } try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
         if (globalThis.sendFirst) globalThis.sendFirst.pending = false
         globalThis.sendBar?.(a.name); say('kept', a.name)          // now true

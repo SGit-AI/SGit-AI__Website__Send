@@ -11,11 +11,14 @@ const VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }    
 /** After "Remove everything" (device.js) this page keeps nothing any more: a part of it that is still busy would make the place again, and empty. The page is over then, so whoever still asks gets
  *  no answer, and no error that nobody waits for: that stood in the console, and stopped a release (30 December 2026). */
 let ended = false
-const never = new Promise(() => {})
-export const keepNoMore = () => { ended = true }
+export const never = new Promise(() => {})
+let stop
+/** Is there, with null, once this page keeps nothing more: whoever holds a lock lets go of it then. */
+export const over = new Promise(ok => { stop = () => ok(null) })
+export const keepNoMore = () => { ended = true; stop() }
 /** A tab identity whose database was deleted under this open page (swept, or signed out in a copy of this tab): this page makes no new key in its
  *  place, which would leave its contacts with a dead card, and /login/ says what happened (security round 243). */
-function gone() { if (ended) return; ended = true;          // after Remove everything (keepNoMore) this page is ending anyway
+function gone() { if (ended) return; keepNoMore();          // after Remove everything (keepNoMore) this page is ending anyway
     try { sessionStorage.removeItem('send.sgit.ai.acct.tab'); sessionStorage.setItem('send.sgit.ai.acct.swept', 'gone') } catch { /* no storage */ } location.assign('/login/') }
 /** In an identity its keys can be taken out as a file, so that the identity can move (#605, security's way (a)); outside one, and for one exchange, they cannot. */
 export const leaves = () => !!acct()

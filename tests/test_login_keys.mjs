@@ -27,13 +27,14 @@ const inFile = async (page, button = '#take-file') => { const { body } = await s
 const fresh = async (at = '/login/?new', more) => { const v = await visitor(more); await go(v.page, at); await v.page.waitForSelector('#start', { timeout: WAIT }); return v }
 const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
 /** A key from before personas, in the old store; with sent: that many files in the old list. */
-const keyBefore = (page, { sent = 0, extractable = false } = {}) => page.evaluate(async ([sent, extractable]) => {
+const keyBefore = (page, { sent = 0, extractable = false, card = false } = {}) => page.evaluate(async ([sent, extractable, card]) => {
     const send = await (await import('/assets/app/api.js')).loadApi(), pair = await send.keys.makeKeyPair(), k = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable })
     const entry = { fingerprint: k.fingerprint, privateKey: k.privateKey, publicText: await send.keys.publicKeyText(k.publicKey), created: new Date().toISOString(), backup: false, name: 'Elsa' }
+    if (card) { const kc = await import('/assets/secret/key-card.mjs'), signing = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']); Object.assign(entry, { signingKey: signing.privateKey, signingPublic: signing.publicKey, card: btoa(String.fromCharCode(...await kc.makeCard({ encryptKey: pair.publicKey, signing, name: 'Elsa' }))) }) }
     await new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys', 2); r.onupgradeneeded = () => { for (const s of ['mine', 'contacts']) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onerror = no; r.onsuccess = () => { const t = r.result.transaction('mine', 'readwrite'); t.objectStore('mine').put(entry); t.oncomplete = () => { r.result.close(); ok() } } })
     if (sent) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: Array.from({ length: sent }, (_, i) => ({ id: 'old' + i, kind: 'send-transfer', label: `made-up file ${i}.txt`, value: `old${i}/key`, endpoint: 'https://send.sgraph.ai', transferId: 'old' + i, created: new Date().toISOString() })) }))
     return k.fingerprint
-}, [sent, extractable])
+}, [sent, extractable, card])
 const progress = (page, re) => page.waitForFunction(([s, f]) => new RegExp(s, f).test(document.querySelector('#progress')?.textContent ?? ''), [re.source, re.flags], { timeout: WAIT })
 
 describe('a persona on /login/ and its key', { concurrency: 2 }, () => {
@@ -50,6 +51,55 @@ describe('a persona on /login/ and its key', { concurrency: 2 }, () => {
         const v = await fresh(), { page } = v; await page.evaluate(() => { const b = document.querySelector('#start'); b.click(); b.click() }); await ready(page); assert.equal((await accounts(page)).length, 1); await whole(page, 'Start'); clean(v); await v.context.close()
         const w = await visitor(); await asTest(w); await go(w.page, '/login/'); await w.page.waitForSelector('#keep-it', { timeout: WAIT }); await w.page.evaluate(() => { const all = [...document.querySelectorAll('#preview button')].filter(b => b.textContent === document.querySelector('#keep-it').textContent); if (all.length < 2) throw Error('one button'); for (const b of [...all, document.querySelector('#preview-keep-name')]) b.click() })
         await ready(w.page); await w.page.waitForTimeout(1500); assert.equal((await accounts(w.page)).length, 1); await whole(w.page, 'Keep this one'); clean(w); await w.context.close()
+    })
+
+    test('"Bring them in" in two tabs, and the check in one of them fails: the key from before is never gone from both places', async () => {
+        /** The check of the key waits in this tab, after the key was put into the persona; give() lets it fail. */
+        const hold = (p, print) => p.evaluate(async print => {
+            const wait = new Promise(ok => { globalThis.give = ok }), real = SubtleCrypto.prototype.verify, I = await import('/assets/app/identity-store.mjs'), A = await import('/assets/app/accounts.mjs')
+            SubtleCrypto.prototype.verify = async function (...a) { if (!globalThis.held && !await I.holdsKey(A.current()?.keys, print)) return real.apply(this, a); globalThis.held = true; await wait; throw new Error('made up') }
+        }, print)
+        const LEFT = 'Your key from before could not be checked after it came in, so it stays in your persona. Load this page again.', NONE = 'Your key from before could not be brought in. Nothing was changed.'
+        const where = async (p, print) => Object.entries((await stores(p)).all).filter(([, k]) => k?.includes(print)).map(([n]) => n)
+        for (const how of ['new', 'later', 'turn']) {
+            const v = await visitor(), { page } = v; if (how !== 'new') { await go(page, '/login/?new'); await page.click('#start', { timeout: WAIT }); await ready(page) }
+            await go(page, '/404.html'); const old = await keyBefore(page, { card: true }); await go(page, '/login/'); await page.waitForSelector('#bring-in', { timeout: WAIT }); await hold(page, old); await page.click('#bring-in'); await page.waitForFunction(() => globalThis.held, null, { timeout: WAIT })
+            const q = await v.context.newPage(); await go(q, how === 'turn' ? '/login/' : '/404.html'); assert.equal((await where(q, old)).length, 2, `${how}: in both places while it is checked`)
+            if (how === 'turn') { await q.click('#bring-in', { timeout: WAIT }); await q.waitForTimeout(800); assert.equal((await where(q, old)).length, 2, 'the second tab waits for the first') }
+            else await q.evaluate(print => new Promise((ok, no) => { const r = indexedDB.open('send.sgit.ai.keys'); r.onerror = no; r.onsuccess = () => { const t = r.result.transaction('mine', 'readwrite'); t.objectStore('mine').delete(print); t.oncomplete = () => { r.result.close(); ok() } } }), old)          // as a tab of an older version does, which waits for nobody
+            await page.evaluate(() => globalThis.give()); await progress(page, new RegExp('^' + (how === 'turn' ? NONE : LEFT)))
+            if (how === 'turn') await q.waitForFunction(() => !document.querySelector('#bring-in'), null, { timeout: WAIT })
+            await ready(page); const at = await where(q, old), all = await accounts(q); assert.equal(at.length, 1, `${how}: ${JSON.stringify(at)}`); assert.equal(all.length, 1); assert.equal(at[0], `${OLD}.${all[0].id}`, `${how}: in the persona that is listed`); await v.context.close()
+        }
+    })
+
+    test('a press fails while another tab gives its new persona a key: no persona that holds a key goes unless the person asks for it', async () => {
+        const STAYS = /^Your persona is here\. Something else did not work, so load this page again\./, where = async (p, print) => Object.entries((await stores(p)).all).filter(([, k]) => k?.includes(print)).map(([n]) => n)
+        /** The code of Send does not come in this tab, until give() lets it fail. */
+        const slow = async page => { let give, asked; const wait = new Promise(ok => { give = ok }), held = new Promise(ok => { asked = ok }); await page.route('**/send-api.js', async r => { asked(); await wait; await r.abort() }); return { give, held } }
+        for (const how of ['before', 'start']) {
+            const v = await visitor(), { page } = v; await go(page, '/404.html'); const old = how === 'before' ? await keyBefore(page, { card: true }) : null, { give, held } = await slow(page)
+            await go(page, how === 'before' ? '/login/' : '/login/?new'); await page.click(how === 'before' ? '#bring-in' : '#start', { timeout: WAIT }); await held; const [a, ...more] = await accounts(page); assert.equal(more.length, 0); assert.equal((await stores(page)).all[`${OLD}.${a.id}`]?.length ?? 0, 0, `${how}: no key in it yet`)
+            const q = await v.context.newPage(); await go(q, how === 'before' ? '/login/' : '/keys/')
+            if (how === 'before') { await q.click('#bring-in', { timeout: WAIT }); await q.waitForFunction(() => document.querySelector('#mine') && !document.querySelector('#bring-in'), null, { timeout: WAIT }) } else await q.waitForSelector('#about-my-key', { timeout: WAIT, state: 'attached' })          // Keys makes the first key of a persona by itself
+            const print = old ?? (await stores(q)).all[`${OLD}.${a.id}`][0]; assert.deepEqual(await where(q, print), [`${OLD}.${a.id}`], `${how}: the only copy is in the new persona`)
+            give(); await progress(page, STAYS); await ready(page); await page.waitForTimeout(500); assert.deepEqual((await accounts(q)).map(x => x.id), [a.id], how); assert.deepEqual(await where(q, print), [`${OLD}.${a.id}`], `${how}: it is still there`); await v.context.close()
+        }
+        {          // the other way round: the press fails first, while the second tab is about to write the key. The persona goes, and no key is written into what is gone
+            const v = await visitor(), { page } = v; await go(page, '/404.html'); const { give, held } = await slow(page); await go(page, '/login/?new'); await page.click('#start', { timeout: WAIT }); await held; const [a] = await accounts(page)
+            const q = await v.context.newPage(); await q.addInitScript(() => { const real = SubtleCrypto.prototype.exportKey; globalThis.goOn = null; SubtleCrypto.prototype.exportKey = async function (...x) { if (x[0] === 'spki' && !globalThis.goOn) { await new Promise(ok => { globalThis.goOn = ok }) } return real.apply(this, x) } }); await go(q, '/keys/'); await q.waitForFunction(() => globalThis.goOn, null, { timeout: WAIT })
+            give(); await page.waitForFunction(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').length === 0, null, { timeout: WAIT }); await q.evaluate(() => globalThis.goOn()).catch(() => { /* this tab went to /login/ already */ }); await page.waitForTimeout(1500)
+            assert.equal(((await stores(page)).all[`${OLD}.${a.id}`] ?? []).length, 0, 'no key without its persona'); await v.context.close()
+        }
+        const o = await fresh(); await o.page.click('#start'); await ready(o.page); const { body } = await saved(o.page, () => o.page.click('#take-file')); await o.context.close()
+        const v = await fresh(), { page } = v; await page.evaluate(() => { const put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (x) { if (this.name === 'mine') put.call(this, { ...x, fingerprint: 'sha256:madeupmadeup' }); return put.call(this, x) } })          // as if another tab put one at the same moment
+        await page.click('#from-file summary'); await page.setInputFiles('#from-file-input', { name: 'mine.txt', mimeType: 'text/plain', buffer: body }); await says(page, '#from-file-says', /The new persona stays in your list, because it may hold a key that is nowhere else/); const [a] = await accounts(page); assert.deepEqual(await where(page, 'sha256:madeupmadeup'), [`${OLD}.${a?.id}`]); await v.context.close()
+    })
+
+    test('"Delete this persona" while another tab brings the key from before in: the page tells it first, and only a second press takes the key too', async () => {
+        const v = await fresh(), { page } = v; await page.click('#start'); await ready(page); await go(page, '/404.html'); const old = await keyBefore(page, { card: true }), q = await v.context.newPage(); await go(q, '/login/'); await q.waitForSelector('#bring-in', { timeout: WAIT }); await go(page, '/login/'); await page.click('#remove', { timeout: WAIT }); await page.waitForSelector('#end-now'); await page.waitForTimeout(300); assert.equal(await page.isVisible('#end-before'), false, 'none is in it')
+        await q.click('#bring-in'); await q.waitForFunction(() => document.querySelector('#mine') && !document.querySelector('#bring-in'), null, { timeout: WAIT }); await page.click('#end-now'); await progress(page, /^A key from before came into this persona just now, from another tab\. If you delete the persona, that key goes too\./)
+        const { all, here } = await stores(page); assert.ok(all[`${OLD}.${here}`].includes(old), 'nothing is deleted yet'); assert.equal((await accounts(page)).length, 1); await page.waitForSelector('#end-before', { timeout: WAIT }); assert.equal(await page.innerText('#end-before'), 'Your key from before is in this persona. It goes too, and the file that you take with you does not have it.'); await page.click('#end-now'); await progress(page, /^Deleted\./); assert.deepEqual(await accounts(page), []); await v.context.close()
     })
 
     test('a wrong file first, then Start: the key goes into the persona and can leave with it', async () => {
@@ -98,6 +148,33 @@ describe('a persona on /login/ and its key', { concurrency: 2 }, () => {
             const list = () => page.evaluate(() => localStorage.getItem('send.sgit.ai.accts')); await page.waitForFunction(s => document.querySelector('#list-unreadable')?.textContent.trim() === s, t('The list of the personas in this browser cannot be read, so no new one that stays can be made: it would take the place of the list. Nothing was changed. Do not clear this browser: the keys can still be in it. Until then, a persona that ends with this tab works.'), { timeout: WAIT })
             await page.click('#start'); await page.waitForFunction(s => document.querySelector('#progress').textContent.trim() === s, t('The list of the personas in this browser cannot be read, so nothing was changed.'), { timeout: WAIT }); assert.equal(await list(), bad); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), null)
             await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await ready(page); await whole(page, 'of this tab'); await page.click('#remove'); await page.click('#end-now'); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal(await list(), bad, 'as it was'); clean(v); await v.context.close()
+        }
+    })
+
+    test('the persona ends while its key from before is still on the way: that key is never gone from both places', async () => {
+        const where = (page, old) => stores(page).then(({ all }) => Object.entries(all).filter(([, keys]) => keys.includes(old)).map(([name]) => name)), hold = async v => { let go; const held = new Promise(ok => { go = ok }); await v.context.route('**/secret/key-card.mjs*', async r => { await held; await r.fallback() }); return go }
+        {   // on the page itself: the press to end it waits for its turn
+            const v = await visitor(), { page } = v; await go(page, '/login/?new'); await page.click('#start', { timeout: WAIT }); await ready(page); await go(page, '/404.html'); const old = await keyBefore(page, { card: true }), release = await hold(v); await go(page, '/login/'); await page.click('#bring-in', { timeout: WAIT }); await page.waitForTimeout(500)
+            await page.click('#remove'); await page.click('#end-now'); await page.waitForTimeout(300); release(); await page.waitForTimeout(2500); const at = await where(page, old); assert.equal(at.length, 1, `it is in one place: ${at}`); await v.context.close()
+        }
+        for (const what of ['key', 'contact']) {          // ended by something that asks nobody: another tab, or "Not here"
+            const v = await visitor(), { page } = v; await go(page, '/login/?new'); await page.click('#start', { timeout: WAIT }); await ready(page); await go(page, '/404.html'); const old = await keyBefore(page, { card: true }); await go(page, '/404.html')
+            const got = await page.evaluate(async what => {
+                const A = await import('/assets/app/accounts.mjs'), I = await import('/assets/app/identity-store.mjs'), send = await (await import('/assets/app/api.js')).loadApi(), { id } = A.current(), store = what === 'key' ? 'mine' : 'contacts'
+                if (what === 'contact') { const d = await I.db(I.OLD, true), t = d.transaction('contacts', 'readwrite'); t.objectStore('contacts').put({ fingerprint: 'sha256:made-up', name: 'Made Up', early: Date.now() }); await I.done(t); d.close() }
+                const get = IDBObjectStore.prototype.get; IDBObjectStore.prototype.get = function (...a) { const r = get.apply(this, a); if (this.name === store && this.transaction.db.name !== I.OLD) { IDBObjectStore.prototype.get = get; r.addEventListener('success', () => A.end(id)) } return r }          // it ends just after the copy was read back
+                const said = await (what === 'key' ? I.moveKeysIn({ send }) : I.moveContactsIn()).then(() => 'moved', e => e.message); return { said, ended: !A.current(), keys: await I.keysCount(I.OLD), contacts: (await I.contactsIn(I.OLD)).length }
+            }, what)
+            assert.notEqual(got.said, 'moved', what); assert.ok(got.ended); assert.equal(got.keys, 1, 'the key is where it was'); assert.equal(got.contacts, what === 'key' ? 0 : 1, 'and so is the contact'); assert.deepEqual(await where(page, old), [OLD]); await v.context.close()
+        }
+    })
+
+    test('a file that does not fit into a nearly full browser: this tab stays who it was, with its key', async () => {
+        const a = await fresh(); await a.page.click('#start'); await ready(a.page); const { body } = await saved(a.page, () => a.page.click('#take-file')); await a.context.close()
+        for (const ends of ['tab', 'never']) {
+            const v = await fresh(), { page } = v; if (ends === 'tab') { await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]') } await page.click('#start'); await ready(page); const k = await whole(page, 'the first'), { here } = await stores(page)
+            await go(page, '/login/?new'); await page.waitForSelector('#start', { timeout: WAIT }); await page.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (name, value) { if (name.endsWith('/send.sgit.ai.keyring.v1')) { Storage.prototype.setItem = set; throw new DOMException('no', 'QuotaExceededError') } return set.call(this, name, value) } })
+            await page.click('#from-file summary'); await page.setInputFiles('#from-file-input', { name: 'mine.txt', mimeType: 'text/plain', buffer: body }); await says(page, '#from-file-says', /so nothing was kept/); assert.equal((await stores(page)).here, here, ends); await go(page, '/login/'); await ready(page); assert.equal(await whole(page, ends), k); clean(v); await v.context.close()
         }
     })
 

@@ -2,7 +2,7 @@
  * it would make a database by a look), for /login/ and /login/drive/. Taking an identity in, from a file (piece F) or from Google Drive (piece E), is here
  * once: always a new identity, never merged, all or nothing, read back before it is said to be done. What passes between the two pages goes by these
  * stores of this browser, never by an address. */
-import { list, current, start as startAccount, end, setDrive, filesDb, RING, REMOVED } from './accounts.mjs'
+import { list, current, start as startAccount, tabBefore, use, end, setDrive, filesDb, RING, REMOVED } from './accounts.mjs'
 
 /** The heading of the way to Google Drive on the first page of an identity. /login/drive/ sends people to it by these words, so they stand here once. */
 export const TO_DRIVE = 'Keep it in my Google Drive'
@@ -30,6 +30,21 @@ export async function hasFiles(id) {
 /** Whether a store holds the private key of this fingerprint: counted too, and not read. */
 export async function holdsKey(name, print) { const d = name && await db(name); if (!d) return false; try { return d.objectStoreNames.contains('mine') && await ask(d.transaction('mine').objectStore('mine').count(print)) > 0 } finally { d.close() } }
 
+/** One tab at a time moves a key, writes the first key of a persona (mykey.js), or ends a persona after a fault. Nothing in it waits for the network. A tab of an older version does not know it: so each look is at the store itself, and in doubt all stays. */
+export const inOneTab = f => navigator.locks ? navigator.locks.request('send.sgit.ai.move', f) : f()
+/** After a fault, a persona that was started at the same press goes again, but only when its store holds no key at this moment: another tab can have made one in it, or moved the key from before into it, and that can be the only one
+ *  (cl-2.security.semgrep). but: the prints that this press itself put there, from a file, which has them still. Counted and ended in one step of the store, so that nothing comes in between. A store that is there and cannot be read: the persona stays.
+ *  Gives true when it went. Every path that ends a persona without the person asking for it goes through here. */
+export const endEmpty = (id, but = []) => inOneTab(() => ending(id, but)).catch(() => false)
+async function ending(id, but) {
+    const name = 'send.sgit.ai.keys.' + id, go = () => { try { end(id) } catch { /* it is marked, and goes at the next page */ } return true }, d = await db(name)
+    if (!d) return await indexedDB.databases?.().then(l => !l.some(x => x.name === name), () => false) ? go() : false
+    try {
+        if (!d.objectStoreNames.contains('mine')) return go()
+        return await new Promise((ok, no) => { const q = d.transaction('mine', 'readwrite').objectStore('mine').getAllKeys(); q.onsuccess = () => ok(q.result.every(k => but.includes(k)) && go()); q.onerror = () => no(q.error) })
+    } catch { return false } finally { d.close() }
+}
+
 /** Whether the old store holds anything: two counts, and nothing of what is in it. A page such as /keys/ makes the store by a look, so that it is there says nothing about somebody. One that does not open here counts as full: never tell
  *  somebody with keys that there is nothing. */
 export async function oldIsFull() {
@@ -50,9 +65,14 @@ export async function nameBefore() {
 /** #843 step B, by cl-1.security.semgrep's rules (30 Dec 2026): at "Bring them in" only, the keys of its own from before MOVE into the persona that is
  *  current. Each is kept as it is (a key from before cannot be taken out, and one that could is imported again so that it cannot), marked before: it
  *  stays in this browser only, and no file and no Drive copy takes it. It is checked there before the old copy goes: its public key is the one of its card
- *  from before (or of its public text), and one encryption goes round. On any fault nothing is changed: what was put in is taken out again, and it throws.
- *  Gives the keys that came in. */
+ *  from before (or of its public text), and one encryption goes round. On any fault it throws, and what was put in is taken out again, but only while the old place still holds it: another tab can have checked the
+ *  same key and emptied the old place meanwhile, and then the one in the persona is the only one (cl-2.security.semgrep). It stays, and the fault says so (left). One tab at a time: a tab that waits here finds all done, or nothing.
+ *  Gives the keys that came in. Last of all it looks if the persona is still this tab's and has them: it can have ended meanwhile, here or in another tab, and then the old copy is the only one. */
 export async function moveKeysIn({ send }) {
+    try { if ((await keysIn(OLD)).some(k => k.card)) await import('../secret/key-card.mjs') } catch (e) { throw Object.assign(new Error('Your key from before could not be brought in. Nothing was changed.'), { code: 'EMOVE', cause: e }) }          // what checks a card, here before anything is put in, and before other tabs wait
+    return inOneTab(() => moving(send))
+}
+async function moving(send) {
     const to = current()?.keys; if (!to) throw new Error('There is no persona to take the key in.')
     const old = await keysIn(OLD); if (!old.length) return []
     const subtle = crypto.subtle, P256 = { name: 'ECDSA', namedCurve: 'P-256' }, moved = []
@@ -62,19 +82,25 @@ export async function moveKeysIn({ send }) {
         if (k.signingKey?.extractable) entry.signingKey = await subtle.importKey('pkcs8', await subtle.exportKey('pkcs8', k.signingKey), P256, false, ['sign'])
         moved.push(entry)
     }
-    const d = await db(to, true), put = []
+    const d = await db(to, true), put = []; let o = null
     try {
         const there = new Set(await ask(d.transaction('mine').objectStore('mine').getAllKeys()))          // a key that the persona has already (a second press, or from its file) is its own: never written over, never taken out again (security, 30 Dec)
         for (const k of moved) if (!there.has(k.fingerprint)) put.push(k)
         if (put.length) { const t = d.transaction('mine', 'readwrite'); for (const k of put) t.objectStore('mine').put(k); await done(t) }
         for (const k of moved) await checked(send, await ask(d.transaction('mine').objectStore('mine').get(k.fingerprint)), k.fingerprint)          // the copy in the persona, its own or the one put now, before the old copy goes
+        for (const k of moved) if (!await holdsKey(to, k.fingerprint)) throw new Error('gone')          // on a way of its own to the store, and not by the one that is open here
+        o = await db(OLD); stillIn(to)
+        if (o) { const t = o.transaction('mine', 'readwrite'); for (const k of old) t.objectStore('mine').delete(k.fingerprint); await done(t) }
     } catch (e) {
-        try { const t = d.transaction('mine', 'readwrite'); for (const k of put) t.objectStore('mine').delete(k.fingerprint); await done(t) } catch { /* it was not there */ }          // only what this press put in
-        throw Object.assign(new Error('Your key from before could not be brought in. Nothing was changed.'), { code: 'EMOVE', cause: e })
-    } finally { d.close() }
-    const o = await db(OLD); if (o) try { const t = o.transaction('mine', 'readwrite'); for (const k of old) t.objectStore('mine').delete(k.fingerprint); await done(t) } finally { o.close() }
+        const out = []; for (const k of put) if (await holdsKey(OLD, k.fingerprint).catch(() => false)) out.push(k)          // what the old place does not hold, or cannot tell, stays here: two copies harm nobody
+        try { const t = d.transaction('mine', 'readwrite'); for (const k of out) t.objectStore('mine').delete(k.fingerprint); await done(t) } catch { /* it was not there */ }          // only what this press put in
+        let left = false; for (const k of put) if (!out.includes(k) && await holdsKey(to, k.fingerprint).catch(() => true)) left = true
+        throw Object.assign(new Error(left ? 'Your key from before could not be checked after it came in, so it stays in your persona. Load this page again.' : 'Your key from before could not be brought in. Nothing was changed.'), { code: 'EMOVE', cause: e, left })
+    } finally { d.close(); o?.close() }
     return moved
 }
+/** Throws when the persona of these keys is not the one of this tab any more. Nothing may wait between this and the press that empties the old place. */
+export function stillIn(to) { let now = null; try { now = current()?.keys } catch { /* the list cannot be read: then nothing goes */ } if (!to || now !== to) throw new Error('Your persona is not here any more, so nothing was moved into it.') }
 /** Contacts that this browser kept before it had a persona, on this page or on an earlier visit (early: a friend's card, then the first key): they go into
  *  the persona, are read back there, and only then leave the old store. A contact that the persona has already is its own and stays as it is. */
 export async function moveContactsIn() {
@@ -86,7 +112,7 @@ export async function moveContactsIn() {
         if (put.length) { const t = d.transaction('contacts', 'readwrite'); for (const c of put) t.objectStore('contacts').put(c); await done(t) }
         for (const c of old) if (!await ask(d.transaction('contacts').objectStore('contacts').get(c.fingerprint))) throw new Error('read back')
     } finally { d.close() }
-    const o = await db(OLD); if (o) try { const t = o.transaction('contacts', 'readwrite'); for (const c of old) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { o.close() }
+    const o = await db(OLD); if (o) try { stillIn(to); const t = o.transaction('contacts', 'readwrite'); for (const c of old) t.objectStore('contacts').delete(c.fingerprint); await done(t) } finally { o.close() }
     return old.map(c => c.name)          // for the page of the first key, which says who came in with it (security, #843)
 }
 /** A contact kept outside a persona less than a day ago, as the time in its mark says: it goes in with the first key. Older, or a mark of before with no time,
@@ -124,7 +150,7 @@ export const whatCame = got => [count(got.keys.length, '1 key', n => `${n} keys`
 /** A line made of parts, in the place that says how it goes. A name in it is { name }. */
 export function tellParts(el, parts) { el.replaceChildren(...parts.map(p => p.name === undefined ? p : Object.assign(document.createElement('span'), { translate: false, textContent: p.name }))) }
 export async function keepNew(got, { drive = null } = {}) {
-    const a = startAccount(got.identity.ends, { name: got.identity.name })
+    const was = current()?.id, back = tabBefore(), a = startAccount(got.identity.ends, { name: got.identity.name })
     try {
         const d = await db(current().keys, true)
         try {
@@ -136,5 +162,7 @@ export async function keepNew(got, { drive = null } = {}) {
         if (JSON.parse(current().storage.getItem(RING))?.entries?.length !== entries.length) throw new Error('read back')
         if (drive) { current().storage.setItem(REMOVED, JSON.stringify(got.removed)); setDrive(a.id, drive) }
         return a
-    } catch { end(a.id); throw new Error('It could not be kept whole in this browser, so nothing was kept.') }
+    } catch {
+        const gone = await endEmpty(a.id, got.keys.map(k => k.fingerprint)); if (list().some(x => x.id === was)) use(was); else back()          // this tab is who it was before
+        throw new Error(gone ? 'It could not be kept whole in this browser, so nothing was kept.' : 'It could not be kept whole in this browser. The new persona stays in your list, because it may hold a key that is nowhere else.') }
 }

@@ -31,7 +31,7 @@ const openAll = page => page.evaluate(() => document.querySelectorAll('#kp-brows
 describe('kept: what Send keeps, and where', { concurrency: 3 }, () => {
     test('every name that our code keeps something under has its words, and a group that is on the page', () => {
         const NOT = new Set(['send.sgit.ai.google-test', 'send.sgit.ai.first.test',          // the tests alone write these two
-            'send.sgit.ai.messages', 'send.sgit.ai.acct', 'send.sgit.ai.used', 'send.sgit.ai.whole-key', 'send.sgit.ai.first-persona'])          // names of a channel between tabs or of a lock, and the start of others: nothing is kept under them
+            'send.sgit.ai.messages', 'send.sgit.ai.acct', 'send.sgit.ai.used', 'send.sgit.ai.whole-key', 'send.sgit.ai.move', 'send.sgit.ai.first-persona'])          // names of a channel between tabs or of a lock, and the start of others: nothing is kept under them
         const files = ['website/assets', `website/static/api/${pin.release}/send`].flatMap(d => readdirSync(path.join(ROOT, d), { recursive: true, withFileTypes: true })).filter(f => f.isFile() && /\.m?js$/.test(f.name) && !/^kept/.test(f.name)).map(f => path.join(f.parentPath, f.name)), found = new Set(), bare = []
         for (const f of files) for (const [, n] of readFileSync(f, 'utf8').matchAll(/['"`]((?:send\.sgit\.ai|sgit\.send\.ui|send\.secret|sg\.obs)\.[a-z0-9.-]*[a-z0-9])['"`]/g)) if (!/^send\.sgit\.ai\/|\.json$/.test(n)) found.add(n)
         assert.deepEqual(['send.sgit.ai.keys.made-up', 'send.sgit.ai.keys.made-up.feedback', 'send.sgit.ai.files.made-up'].map(n => database(n).group), ['own', 'messages', 'files'], 'what Messages keeps is not called the keys of a person')
