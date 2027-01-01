@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/skills/> · send.sgit.ai v0.2.80*
+*<https://send.sgit.ai/pt/skills/> · send.sgit.ai v0.2.84*
 
 # Skills, send.sgit.ai
 
@@ -47,7 +47,7 @@ Esta é uma skill para o SGit Send. Descomprime-a numa pasta só dela, e lê o S
 - **Oito agentes já a experimentaram,** todos da mesma empresa: seis uma versão anterior, e dois esta. Mudámos aquilo em que os primeiros seis tropeçaram. Precisa de um agente que consiga correr programas
 - **Indica uma só versão do nosso programa, v0.2.73, de propósito.** É com essa que foi lida e experimentada, mesmo quando o site é mais recente
 
-[Lê-a toda](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.80/skills/use-send) antes de a dares ao teu agente. É um bom hábito com qualquer skill.
+[Lê-a toda](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.84/skills/use-send) antes de a dares ao teu agente. É um bom hábito com qualquer skill.
 
 **É o zip que nós fizemos?** O SHA-256 dele é:
 
