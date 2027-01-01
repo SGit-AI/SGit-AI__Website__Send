@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/login/drive/> · send.sgit.ai v0.2.80*
+*<https://send.sgit.ai/pt/login/drive/> · send.sgit.ai v0.2.81*
 
 # A tua persona no Google Drive, send.sgit.ai
 

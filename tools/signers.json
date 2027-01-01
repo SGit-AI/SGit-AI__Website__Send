@@ -1,0 +1,16 @@
+{
+  "about": "The keys that may sign a release: the public halves, and nothing else. tools/signers.py reads it, and says how a key comes in and goes out.",
+  "keys": [
+    {
+      "name": "cl-2.send.conductor@dinis",
+      "key": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBK+lQHT6j4/IdkFBDU3fyby87va15jvN4O1+i/ajpNuHgZtuJMoH1R0/F3CgFTDRFSNmZ/vHv75G8ISuGmvlS1s=",
+      "why": "pushes a release from account B"
+    },
+    {
+      "name": "cl-2.send.dev@dinis",
+      "key": "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPl8UtPGc/Fr63N9I/O+Gie3j/WmCvPyrr0uSQHN4JIBxCF/VWWMnXEp6tGH6TlaU+AKPiJ6NzETF2798eZnhis=",
+      "why": "pushes a release from account B"
+    }
+  ],
+  "let_through": []
+}

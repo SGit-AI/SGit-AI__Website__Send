@@ -1,4 +1,4 @@
-# dev is the release branch: every check of ci.yml, the browser tests with them, then tag the version, publish
+# dev is the release branch: who signed it, every check of ci.yml, the browser tests with them, then tag the version, publish
 # send.sgit.ai (www/), then poll the live site until it serves the version. Pages for this repository deploys from
 # GitHub Actions (configure-pages enables it). Green does not mean live: the last job fails the run if the site does not
 # serve the version.
@@ -44,8 +44,26 @@ jobs:
           path: www
       - name: What of it is at the live site now (this says it, and is no fault)
         run: python3 tools/open_tabs.py --look https://send.sgit.ai --say
+  # Who signed what is about to go live (tools/signers.py). First, and all others wait for it: when it is red, nothing is tested, tagged or published. Started by hand it runs too, and no switch leaves it out
+  signer:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0          # every commit since the list of keys is there counts
+          persist-credentials: false
+      - name: Signed by somebody who may release
+        # The first number is the SHA-256 of the check, which comes out of the commit that it judges; then that of the list of keys, and that of the first list, which stays. Another check or another list is another number here, and security reads it
+        run: |
+          echo "afea280ec8eab2c1829932424b218acade267058c74d72c20ced84950aaec95d  tools/signers.py" | sha256sum -c --quiet
+          python3 -I tools/signers.py 6687d877e854c7c53597a9fc2a902c5dc8be1b6745009ed9ae3ee4b8ec7753fc 6687d877e854c7c53597a9fc2a902c5dc8be1b6745009ed9ae3ee4b8ec7753fc
   gate:
     if: github.ref == 'refs/heads/dev'
+    needs: signer
     uses: ./.github/workflows/ci.yml
     with:
       known: ${{ !inputs.full }}          # a push asks. By hand the switch says, and it is on. "[full tests]" in the message of a commit does the same for a push (tools/green.py)
@@ -54,7 +72,7 @@ jobs:
       contents: read
   tag:
     if: github.ref == 'refs/heads/dev'
-    needs: gate
+    needs: [signer, gate]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -80,7 +98,7 @@ jobs:
           fi
   deploy:
     if: github.ref == 'refs/heads/dev'
-    needs: [gate, tag]
+    needs: [signer, gate, tag]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

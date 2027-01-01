@@ -1,4 +1,4 @@
-{"version": "v0.2.80", "date": "2026-12-31", "build": "6cf30c4fe8", "files": [
+{"version": "v0.2.81", "date": "2027-01-01", "build": "6cf30c4fe8", "files": [
 {"path": "/r/6cf30c4fe8/assets/admin-menu.js", "size": 637, "sha256": "fff05fb1ea64028a90bdbff476c3ad65bfdd2f23aa31be1cef18abc7c78ca4df"},
 {"path": "/r/6cf30c4fe8/assets/admin-review.css", "size": 1204, "sha256": "d035d8d0feea79df836f49105c465c530772b353d4c94008d8c57ac65fd726f5"},
 {"path": "/r/6cf30c4fe8/assets/admin.css", "size": 7744, "sha256": "1cf1aa185929227c7697b19f2768b9bc669254d9947eaee802603df8b8362bfc"},

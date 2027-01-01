@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/keys/> · send.sgit.ai v0.2.80*
+*<https://send.sgit.ai/pt/keys/> · send.sgit.ai v0.2.81*
 
 # Chaves, send.sgit.ai
 

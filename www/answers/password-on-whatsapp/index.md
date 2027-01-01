@@ -2,7 +2,7 @@
 
 > On its way, yes: WhatsApp encrypts it from end to end. But the password stays in both phones and maybe in a backup. What to check, and what to do instead.
 
-*Source: <https://send.sgit.ai/answers/password-on-whatsapp/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/password-on-whatsapp/> · send.sgit.ai v0.2.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

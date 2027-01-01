@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/google-drive/> · send.sgit.ai v0.2.80*
+*<https://send.sgit.ai/pt/learn/google-drive/> · send.sgit.ai v0.2.81*
 
 # Porquê o Google Drive?, send.sgit.ai
 

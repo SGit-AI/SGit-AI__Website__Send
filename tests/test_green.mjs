@@ -55,7 +55,7 @@ test('the workflows: only the deploy asks, only the tests in the browser can be 
 test('in a deploy the other machines finish when a part is red, and it still does not go live; a branch stops at the first one; and nothing is tried again by itself (Dinis, 31 Dec 2026)', () => {
     const gate = deploy.split('\n  gate:\n')[1].split(/\n  [a-z-]+:\n/)[0]; assert.match(gate, /\n    uses: \.\/\.github\/workflows\/ci\.yml\n    with:\n[^]*\n      go_on: true( |$)/m); assert.match(ci, /fail-fast: \$\{\{ !inputs\.go_on \}\}/); assert.match(ci, /GO_ON: \$\{\{ inputs\.go_on && '--go-on' \|\| '' \}\}/)
     assert.equal(ci.match(/\n      go_on:\n[^]*?default: false/g).length, 2, 'off, unless somebody says it'); for (const w of [ci, deploy]) assert.doesNotMatch(w, /continue-on-error|always\(\)|failure\(\)|!cancelled\(\)|rerun|retry/i)
-    assert.match(deploy, /\n  tag:\n    if: github\.ref == 'refs\/heads\/dev'\n    needs: gate\n/); assert.match(deploy, /\n  deploy:\n    if: github\.ref == 'refs\/heads\/dev'\n    needs: \[gate, tag\]\n/)
+    assert.match(deploy, /\n  tag:\n    if: github\.ref == 'refs\/heads\/dev'\n    needs: \[signer, gate\]\n/); assert.match(deploy, /\n  deploy:\n    if: github\.ref == 'refs\/heads\/dev'\n    needs: \[signer, gate, tag\]\n/)
 })
 test('a second try of the deploy publishes what it uploaded itself: both steps name it by the number of the try (run 52828697466)', () => {
     const name = 'github-pages-${{ github.run_attempt }}', publishes = deploy.split('\n  deploy:\n')[1], after = uses => publishes.split(`uses: actions/${uses}@`)[1]?.split(/\n      - |\n  [a-z-]+:\n/)[0] ?? ''
