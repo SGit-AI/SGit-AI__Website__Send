@@ -228,6 +228,7 @@ def problems(root=ROOT):
                     shows, code = every.get(q), re.search(r' (E[A-Z]+)$', q)
                     if not shows and code: shows = every.get(q[:code.start()])
                     if shows and re.sub(r'\{[\d!]?\}', '', shows).strip(' .') not in to: out.append(f'{c}/{f}.json: "{en[:60]}" says what a page shows, "{q[:60]}", and there it is "{shows[:80]}"')
+                if (en, to) != (tidy(en), tidy(to)): out.append(f'{c}/{f}.json: "{en[:60]}" has a space at an end, two in a row or a new line, in one of the languages: a page looks up one line, without them, and never finds it')          # tidy() in say.mjs; the space on the page stays
                 if '<' in to or '\u2014' in to: out.append(f'{c}/{f}.json: "{en[:60]}" has a < or a long dash')
     return [f'lang: {x}' for x in out]
 

@@ -72,15 +72,16 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const b = await visitor(g); await b.page.goto(link); await b.page.waitForSelector('#get'); const d = await openAndSave(b.page); assert.ok(d.body.equals(file.buffer), 'byte for byte')
         assert.deepEqual(a.faults, []); assert.deepEqual(b.faults, [])
     })
-    test('offline just before the press, 390 px: the page says so in plain words, opens no Google window, and the file is still there; back online, one press goes on', async () => {
+    for (const remembers of [false, true]) test(`offline just before the press, 390 px${remembers ? ', in a browser that never asks again for a module that failed once, as Chromium 153' : ''}: the page says so in plain words, opens no Google window, and the file is still there; back online, one press goes on`, async () => {
         const file = fileOf(400), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { lost: true, viewport: { width: 390, height: 844 } }), { page } = a
-        let windows = 0; a.context.on('page', () => windows++)
-        await page.goto(origin + '/send/'); await page.waitForSelector('#google-sign-in', { state: 'attached' }); await page.waitForLoadState('networkidle'); await a.context.setOffline(true)
+        let windows = 0, gone = false; const dead = new Set(), line = async off => { gone = off; await a.context.setOffline(off) }; a.context.on('page', () => windows++)
+        if (remembers) await a.context.route(u => u.origin === origin && /\.m?js$/.test(u.pathname), r => { const q = r.request(), at = q.url(); if (q.resourceType() === 'script' && gone) dead.add(at); return gone || q.resourceType() === 'script' && dead.has(at) ? r.abort('internetdisconnected') : r.continue() })          // an import that fails is remembered, a prefetch is not
+        await page.goto(origin + '/send/'); await page.waitForSelector('#google-sign-in', { state: 'attached' }); await page.waitForLoadState('networkidle'); await line(true)
         await page.evaluate(() => document.querySelector('#google-sign-in').click()); await says(page, '#google-says', /^There is no connection now\. Connect again, and press once more\.$/)          // the box's own button, with no file: no file is spoken of
-        await a.context.setOffline(false); await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
-        await a.context.setOffline(true); await page.click('#go'); await says(page, '#google-says', /^There is no connection now\. Your file is still here: connect again, and press once more\.$/)
+        await line(false); await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
+        await line(true); await page.click('#go'); await says(page, '#google-says', /^There is no connection now\. Your file is still here: connect again, and press once more\.$/)
         assert.equal(windows, 0, 'no Google window, which would show only an error of the browser'); assert.match(await page.innerText('#picked'), /quarterly-tulips/, 'the file is still chosen')
-        await a.context.setOffline(false); const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')
+        await line(false); const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')
         assert.match(await oldLink(page), /#g\.[\w-]+/, 'back online, the same press sends it')
     })
     test('the whole way: sign in, a lost connection, the link, another browser with no account, the same bytes and name, and take back', async () => {

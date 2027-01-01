@@ -62,6 +62,11 @@ describe('a file in a picture, in the box that sends', () => {
     let made, v
     before(async () => { v = await visitor(); made = await makeIt(v, bytesOf(MB), SHOTS ? '1280-' : '') })
     after(async () => v?.context.close())
+    test('a second file with no connection: what makes the picture is in the page already, so it is made all the same', async () => {
+        const v = await visitor(), { page } = v; await makeIt(v, bytesOf(3000)); await page.click('#again'); await v.context.setOffline(true)
+        await page.setInputFiles('#file', { name: 'second-' + NAME, mimeType: 'application/octet-stream', buffer: bytesOf(4000, 5) }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.click('label:has(input[name=via][value=picture])'); assert.equal(await page.innerText('#go'), 'Make the picture')
+        await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); await v.context.setOffline(false)
+    })
     test('nothing of it loads before a file is chosen', async () => {
         const w = await visitor(); await w.page.goto(origin + '/'); await w.page.waitForLoadState('networkidle'); await w.page.waitForTimeout(1500)
         assert.deepEqual(w.sent.filter(u => /picture-file|file-picture/.test(u)), []); await w.context.close()

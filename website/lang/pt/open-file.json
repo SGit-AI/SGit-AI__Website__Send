@@ -1,5 +1,4 @@
 {
- " on {}. ": " a {}. ",
  ". You opened a file that somebody sent you.": ". Abriste um ficheiro que alguém te enviou.",
  "A preview that the sender's browser made.": "Uma pré-visualização feita pelo navegador de quem enviou.",
  "A small preview of it": "Uma pequena pré-visualização",
@@ -124,6 +123,7 @@
  "about one second left": "falta cerca de um segundo",
  "about {} minutes left": "faltam cerca de {} minutos",
  "about {} seconds left": "faltam cerca de {} segundos",
+ "on {}.": "a {}.",
  "read key: read only": "chave de leitura: só para ler",
  "{} file with {} files": "Ficheiro {} com {} ficheiros",
  "{}, damaged or too large to show": "{}, estragado ou grande demais para mostrar",

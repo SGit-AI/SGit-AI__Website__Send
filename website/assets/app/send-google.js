@@ -8,7 +8,7 @@ import { lockFile, lockedHow } from './lock.js'
 import * as google from './google.js'
 
 /** again(...what): shows this in place of the result, with the box for the next file under it. */
-export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
+export function googleWay({ send, cfg, el, allHere, again, redraw = () => {} }) {
     const radio = $('input[name=where][value=google]')
     const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), to = $('#google-me')
     if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') } else if (document.documentElement.dataset.inside) $('#google-coming').textContent = 'not inside another app'
@@ -19,7 +19,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         const on = google.isSignedIn(), can = google.canSend()
         if (!can || !on) as.classList.add('hidden')
         if (!on) { as.open = false; to.classList.add('hidden'); return }
-        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); back() }, said: (t, k) => { redraw(); draw(t, k); back() } })); menu.then(show => { as.classList.toggle('hidden', !can || !google.isSignedIn()); show() }).catch(() => { menu = null })          // seen once its look is here, send-file.css
+        menu ??= allHere('app/drive-menu.js').then(() => import('./drive-menu.js')).then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); back() }, said: (t, k) => { redraw(); draw(t, k); back() } })); menu.then(show => { as.classList.toggle('hidden', !can || !google.isSignedIn()); show() }).catch(() => { menu = null })          // seen once its look is here, send-file.css
     }
     document.addEventListener('click', e => { if (as.open && !as.contains(e.target)) as.open = false })          // as every menu: a press beside it, or Escape, closes it
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && as.open) { as.open = false; as.querySelector('summary').focus() } })
@@ -94,7 +94,8 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     async function beside(file, keyString) {
         let id = null
         try {
-            const P = await import('./preview.mjs'); if (file.size < P.FROM || !keyString || !wants.checked) return null
+            if (file.size < LARGE || !keyString || !wants.checked) return null
+            await allHere('app/preview.mjs'); const P = await import('./preview.mjs'); if (file.size < P.FROM) return null
             id = (await google.put(await P.lock(send, await P.make(file), keyString), { preview: true })).fileId; await google.share(id); return id
         } catch { if (id) google.undo(id, '').catch(() => {}); return null }
     }
