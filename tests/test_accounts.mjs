@@ -16,6 +16,13 @@ const BEFORE = { 'send.sgit.ai.keyring.v1': '{"version":1,"entries":[{"id":"old"
 const T0 = Date.parse('2026-12-26T13:00:00Z')
 
 describe('accounts: which one, where its things are, and its end', () => {
+    test('no room for a new one (#848): the list, the one of this browser and the one of this tab are as they were, wherever the writing stops', () => {
+        for (const [next, all] of [['never', [A.ACCOUNTS, A.HERE, A.CHOSEN]], ['day', [A.ACCOUNTS, A.HERE, A.CHOSEN]], ['tab', [A.TAB, A.TABS]]]) for (const stops of all) for (const ends of ['tab', 'never', null]) {
+            const local = new Store(BEFORE), session = new Store(); if (ends) A.start(ends, { name: 'Made up', local, session, now: T0, idb: idb() })
+            const was = [[...local.m], [...session.m]], full = s => { const put = s.setItem.bind(s); let once = true; s.setItem = (k, v) => { if (k === stops && once) { once = false; throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }) } put(k, v) } }; full(local); full(session)
+            assert.throws(() => A.start(next, { name: 'Another', local, session, now: T0, idb: idb() }), { name: 'QuotaExceededError' }); assert.deepEqual([new Map(local.m), new Map(session.m)], [new Map(was[0]), new Map(was[1])], `${next}, ${stops}, ${ends}`)
+        }
+    })
     test('no account: none, and nothing written', () => {
         const local = new Store(BEFORE), session = new Store()
         assert.equal(A.current({ local, session, now: T0, idb: idb() }), null); assert.deepEqual([...local.m.keys()], Object.keys(BEFORE))

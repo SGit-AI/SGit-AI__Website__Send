@@ -2,7 +2,7 @@
 
 > Best is not to send one. If you have to: make a new key for that person, let it do little, encrypt it for them alone, and switch it off afterwards.
 
-*Source: <https://send.sgit.ai/answers/send-an-api-key/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/send-an-api-key/> · send.sgit.ai v0.2.85 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

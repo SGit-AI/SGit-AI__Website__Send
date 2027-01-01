@@ -2,7 +2,7 @@
 
 > The server and these pages on machines of your own, at your own address: what to install, one command that builds the pages for you, what works, and what does not come along.
 
-*Source: <https://send.sgit.ai/use/your-own/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/your-own/> · send.sgit.ai v0.2.85 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

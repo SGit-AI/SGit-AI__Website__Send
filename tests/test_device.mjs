@@ -6,6 +6,9 @@ import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { WAIT, start, end, visitor, saved, look, go, toSend, says, origin, agents, lockSecret, api, keyFromBackup } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import * as M from './browser.mjs'
 before(start, { timeout: WAIT }); after(end)
 
 /** What the browser says itself, and not what our page says. */
@@ -69,6 +72,24 @@ test('a browser that cannot say which databases it has, as Firefox before 126: t
     await page.evaluate(async () => { const [A, { browserPlace }] = await Promise.all([import('/assets/app/accounts.mjs'), import('/assets/app/place-browser.mjs')]); await browserPlace({ db: A.filesDb(A.current().id), sealed: () => true }).write(new Blob(['made up'])) }); await go(page, '/404.html')
     const got = await page.evaluate(async () => { const all = indexedDB.databases.bind(indexedDB), was = (await all()).map(d => d.name); IDBFactory.prototype.databases = undefined; await (await import('/assets/app/device.js')).removeAll(); return { was, now: (await all()).map(d => d.name) } })
     assert.ok(got.was.some(n => /\.files\./.test(n)) && got.was.some(n => /\.keys\./.test(n)), String(got.was)); assert.deepEqual(got.now, []); await v.context.close()
+})
+test('before everything goes, it says of a backup of the key only what this browser knows: none, saved, or perhaps in Google Drive; and that other personas go too', async () => {
+    const words = JSON.parse(await readFile(path.join(M.ROOT, 'website/lang/pt/keys-device.json'), 'utf8')), text = async page => (await page.innerText('#device-ask')).replace(/\s+/g, ' '), NONE = 'This browser knows of no backup of your key. Without one it is gone for ever, and so is everything encrypted for it.', SAVED = 'A backup of your key was saved. This page cannot know if you still have it: look for it first.'
+    const ask = async (page, lang = '') => { await go(page, `${lang}/keys/`); await page.waitForSelector('#my-key [data-backup]', { state: 'attached', timeout: WAIT }); await page.click('#remove-all'); await page.waitForSelector('#remove-yes', { timeout: WAIT }); return text(page) }
+    for (const lang of ['', '/pt']) {
+        const v = await visitor({ viewport: { width: 390, height: 664 }, ...lang && { locale: 'pt-PT' } }), { page } = v, t = x => lang ? words[x] : x; await go(page, `${lang}/login/`); await page.click('#start', { timeout: WAIT }); await page.waitForSelector('#mine', { timeout: WAIT })
+        let said = await ask(page, lang); assert.ok(said.includes(t(NONE)), said); assert.ok(!said.includes(t(SAVED)), 'nobody saved one'); await look(page, `device-no-backup${lang.replace('/', '-')}`)
+        await page.click('#backup-save'); await page.waitForSelector('#take-file', { timeout: WAIT }); await saved(page, () => page.click('#take-file')); await page.waitForFunction(async () => { const { keysIn } = await import('/assets/app/identity-store.mjs'), A = await import('/assets/app/accounts.mjs'); return (await keysIn(A.current().keys)).every(k => k.filed) }, null, { timeout: WAIT })
+        said = await ask(page, lang); assert.ok(said.includes(t(SAVED)), said); assert.equal(await page.locator('#backup-none').count(), 0, 'a file was saved')
+        await page.evaluate(async () => { const A = await import('/assets/app/accounts.mjs'), { myKeys } = await import('/assets/app/keystore.js'); for (const { filed: _, ...k } of await myKeys.list()) await myKeys.put(k); A.setDrive(A.current().id, { fileId: 'made-up', revision: '1' }) })
+        said = await ask(page, lang); assert.ok(said.includes(t(NONE)), said); assert.equal(await page.getAttribute('#backup-drive a', 'href'), `${lang}/login/drive/`, 'it does not know, and asks')
+        await go(page, `${lang}/login/?new`); await page.click('#start', { timeout: WAIT }); await page.waitForSelector('#mine', { timeout: WAIT }); said = await ask(page, lang); assert.ok(said.includes(t('{} more persona.').replace('{}', '1')), said)
+        assert.deepEqual(v.faults, []); await v.context.close()
+    }
+    const v = await person(), { page } = v; await keyFromBackup(page); let said = await ask(page); assert.ok(said.includes(SAVED), 'a key that came from its backup: ' + said)
+    await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.put({ ...k, backup: false }) })
+    said = await ask(page); assert.ok(said.includes(NONE) && said.includes('This key cannot get a backup any more.'), said); assert.equal(await page.locator('#backup-save').count(), 0, 'outside a persona there is no file to save')
+    await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const { backup: _, ...k } of await myKeys.list()) await myKeys.put(k) }); said = await ask(page); assert.ok(said.includes(NONE) && !said.includes(SAVED), 'an old key that says nothing of a backup: ' + said); await v.context.close()
 })
 test('on a phone: it asks, "Keep it" keeps all of it, and two presses remove it', async () => {
     const v = await person({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' }), { page } = v; await go(page, '/keys/'); await page.tap('#remove-all'); await page.waitForSelector('#remove-no', { timeout: WAIT }); await look(page, 'device-phone')

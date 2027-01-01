@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/ai-agents/> · send.sgit.ai v0.2.84*
+*<https://send.sgit.ai/pt/for/ai-agents/> · send.sgit.ai v0.2.85*
 
 # Quem trabalha com agentes de IA, send.sgit.ai
 

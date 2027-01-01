@@ -8,6 +8,7 @@ import { h, button, row, saveAs, errorText } from './ui.js'
 import { myKeys, contacts, keepNoMore } from './keystore.js'
 import { exportContacts } from './people.js'
 import { kept } from './badge-keep.js'
+import { leaveNote } from '../secret/pass-on.mjs'
 import { label, showable } from './kept-names.mjs'          // the words for each name, one list with /kept/. Only fixed names get a disclosure
 
 const quiet = f => { try { return f() } catch { return undefined } }        // a browser that lets us keep nothing has nothing to remove
@@ -43,6 +44,19 @@ export async function removeAll() {
     return left()
 }
 
+const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/keys/, as in mykey.js
+/** What this browser knows of a backup of the keys that stay, said before they go. A key is called saved only when its own entry says so: backup (a file with words) or filed (the file of its persona, #1031).
+ *  One key without either is enough for the warning, because the button takes all of them. Nobody can know here if a file still exists. */
+function backupSays(own, account) {
+    const bare = own.filter(k => !k.until && k.backup !== true && !k.filed); if (!own.some(k => !k.until)) return ''
+    if (!bare.length) return h('p', { id: 'backup-saved' }, 'A backup of your key was saved. This page cannot know if you still have it: look for it first.')
+    const gone = h('strong', {}, 'This browser knows of no backup of your key. Without one it is gone for ever, and so is everything encrypted for it.'), inFile = account && bare.some(k => !k.before)          // a key from before goes into no file of a persona, and not to Google Drive
+    return h('div', { class: 'sg-danger', id: 'backup-none' }, h('p', {}, gone),
+        inFile && account.drive && h('p', { id: 'backup-drive' }, 'This persona is kept in your Google Drive too. This page cannot know if your key is in that copy. Is it? ', h('a', { href: `${HERE_LANG}/login/drive/` }, 'Look there first')),
+        inFile ? h('p', {}, h('a', { href: `${HERE_LANG}/login/`, id: 'backup-save', onclick: () => { leaveNote('', 'take') } }, 'Save this persona as a file first'))          // the page where that file is explained: it is not encrypted
+            : h('p', {}, 'This key cannot get a backup any more. Remove it only if you need nothing that was encrypted for it.'))
+}
+
 /** Puts the button on the page. ring: the keyring. */
 export function thisDevice({ send, ring, box, counted, identity, tabOnly }) {
     const { ACCESS_TOKEN, TRANSFER } = send.KEYRING_KINDS
@@ -50,8 +64,11 @@ export function thisDevice({ send, ring, box, counted, identity, tabOnly }) {
     async function facts() {
         // The place for the keys is there, and empty, as soon as somebody opens this page. That alone is nothing.
         const there = await left(), all = ring.list(), own = await myKeys.list().catch(() => []), people = await contacts.list().catch(() => []), n = kind => all.filter(e => e.kind === kind).length, vaults = all.length - n(ACCESS_TOKEN) - n(TRANSFER), badges = Object.keys(kept()?.earned ?? {}).length
-        return { own: own.length, people: people.length, ring: all.length, any: own.length + people.length > 0 || there.some(x => x !== 'IndexedDB: send.sgit.ai.keys'), lines: [
-            own.length && ['Your own key.', ' What was encrypted for it opens again only with the backup file and its words.'],
+        const S = await import('./identity-store.mjs').catch(() => null), A = await import('./accounts.mjs'), account = quiet(() => A.current()), others = (quiet(() => A.list()) ?? []).filter(a => a.id !== account?.id).length, old = account && S ? await S.keysCount(S.OLD).catch(() => 0) : 0          // counted, and not read: the button takes them too
+        return { backup: backupSays(own, account), own: own.length, people: people.length, ring: all.length, any: own.length + people.length > 0 || there.some(x => x !== 'IndexedDB: send.sgit.ai.keys'), lines: [
+            own.length && ['Your own key.', ' What was encrypted for it opens again only with a backup of it.'],
+            others && [others === 1 ? `${others} more persona.` : `${others} more personas.`, ' With their keys and contacts. This page has not looked if they have a backup: switch to each one first.'],
+            old && ['A key from before your persona.', ' This page has not looked if it has a backup.'],
             vaults && [`${count(vaults, 'key', 'keys')} of vaults.`, ' A vault key that is not written down somewhere else is a vault that is lost.'],
             n(TRANSFER) && [`The list of ${count(n(TRANSFER), 'file', 'files')} that you sent.`, ' The links go on working. After this you cannot stop them any more.'],
             n(ACCESS_TOKEN) && [n(ACCESS_TOKEN) > 1 ? `Your ${n(ACCESS_TOKEN)} access keys.` : 'Your access key.', ' Without it you can send only what is free. If you got it as a picture, that picture brings it back, until its end date.'],
@@ -76,7 +93,7 @@ export function thisDevice({ send, ring, box, counted, identity, tabOnly }) {
             (f.ring > 0 || f.people > 0) && [h('p', {}, h('strong', {}, 'Save a copy first?'), ' Not on this computer, if you do not trust it.'),
                 row(f.ring > 0 && button('Save the keyring', () => saveAs(new TextEncoder().encode(ring.exportJson()), `send.sgit.ai-keys-${day}.json`, 'application/json'), 'secondary', { id: 'save-ring' }),
                     f.people > 0 && button('Save the contacts', async () => { try { saveAs(new TextEncoder().encode(await exportContacts()), `send.sgit.ai-contacts-${day}.json`, 'application/json') } catch (e) { says.textContent = errorText(e) } }, 'secondary', { id: 'save-contacts' }))],
-            f.own > 0 && h('p', {}, 'Your own key cannot be saved here again. You saved its backup when you made it.'),
+            f.backup,
             h('p', {}, 'Nobody can bring it back, and we cannot either: we have no copy.'), row(yes, no)))
         title.focus({ preventScroll: true }); place.scrollIntoView({ block: 'nearest' })
     }

@@ -2,7 +2,7 @@
 
 > How a program in any language makes a picture that opens on send.sgit.ai/open/, step by step, with a test value for each step: a secret for anybody, with a passphrase or for one key, two halves, a key card, a letter and a file.
 
-*Source: <https://send.sgit.ai/agents/make/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/make/> · send.sgit.ai v0.2.85 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

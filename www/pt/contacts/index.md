@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/contacts/> · send.sgit.ai v0.2.84*
+*<https://send.sgit.ai/pt/contacts/> · send.sgit.ai v0.2.85*
 
 # Contactos, send.sgit.ai
 

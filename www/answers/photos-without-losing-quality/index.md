@@ -2,7 +2,7 @@
 
 > Send them as a document: then the file arrives as it is, up to 2 GB. The steps, what goes along with it, and another way for many photos at once.
 
-*Source: <https://send.sgit.ai/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/photos-without-losing-quality/> · send.sgit.ai v0.2.85 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

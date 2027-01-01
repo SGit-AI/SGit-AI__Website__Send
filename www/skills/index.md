@@ -2,7 +2,7 @@
 
 > Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.
 
-*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.85 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -47,7 +47,7 @@ Unpack it where your agent looks for its skills. Or give it the file, and say:
 - **Eight agents have tried it,** all from one company, and all an earlier version. We changed what the first six stumbled on. It needs an agent that can run programs
 - **It names one release of our program, v0.2.82, on purpose.** That is the one that it was read with, also when the site is newer
 
-[Read all of it](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.84/skills/use-send) before you give it to your agent. That is a good habit with every skill.
+[Read all of it](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.85/skills/use-send) before you give it to your agent. That is a good habit with every skill.
 
 **Is it the zip that we made?** Its SHA-256 is:
 

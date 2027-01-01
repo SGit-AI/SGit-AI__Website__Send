@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/answers/send-an-api-key/> · send.sgit.ai v0.2.84*
+*<https://send.sgit.ai/pt/answers/send-an-api-key/> · send.sgit.ai v0.2.85*
 
 # Como enviar uma chave de API a quem programa, send.sgit.ai
 

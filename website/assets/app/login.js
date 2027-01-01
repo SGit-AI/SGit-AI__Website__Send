@@ -13,7 +13,7 @@ import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { isOn, isAhead, lastStep } from './in-step.mjs'
 import { askAhead } from './google-ahead.mjs'
-import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook, SAVED_AT } from './accounts.mjs'
+import { current, start as startAccount, tabBefore, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook, SAVED_AT } from './accounts.mjs'
 import { rows, checked } from './sent-list.mjs'
 import { mayOffer, nothingBefore } from './first-persona.mjs'          // #843: small, and named in the head of the page
 
@@ -135,11 +135,12 @@ function rest(drive) {
 
 const KEY_IN = 'Your key from before comes in too, and then stays in this browser only: it cannot be saved as a file or to Google Drive.'          // said beside each press that brings it in (security, 30 Dec)
 async function begin(ends, given = '', { old: then = 'ask' } = {}) {          // given: the name that the page showed before (#843); then: ask, bring or leave what this browser has from before
-    const b = box.querySelector('#start, #bring-in'); if (b) b.disabled = true
+    const b = box.querySelector('#start, #bring-in'), was = current()?.id, back = tabBefore(); let half = null; if (b) b.disabled = true
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }, keyIn = then === 'bring' && await keysCount(OLD).catch(() => 0) > 0
-        const name = given || keyIn && await nameBefore() || (await import('./made-up-name.mjs')).madeUpName(), a = startAccount(ends, { name }); looks(a)          // the persona takes the name of the card from before (security)
+        const name = given || keyIn && await nameBefore() || (await import('./made-up-name.mjs')).madeUpName(), a = half = startAccount(ends, { name }); looks(a)          // the persona takes the name of the card from before (security)
         if (!keyIn) { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // with the key from before coming in, that one is its key          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
+        half = null
         if (then === 'bring') return bring({ fresh: keyIn ? a.id : null })          // "Welcome back": they were asked for at the press
         if (then === 'leave' || (!old.files && !old.other && !old.contacts)) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).flatMap((x, i, all) => i ? [i === all.length - 1 ? [' ', 'and', ' '] : ', ', x] : [x])
@@ -149,8 +150,12 @@ async function begin(ends, given = '', { old: then = 'ask' } = {}) {          //
             h('p', { class: 'muted', id: 'bring-key' }, await keysCount(OLD).catch(() => 0) ? KEY_IN : ''),
             h('p', { class: 'row-actions' }, button('Bring them in', bring, '', { id: 'bring-in' }), button('Leave them where they are', () => area({ fresh: true }), 'secondary', { id: 'leave' }))))
         box.querySelector('#bring').focus()
-    } catch (e) { if (b) b.disabled = false; status(prog, e.message, 'error') }
+    } catch (e) {          // no persona without its key and its look: a full browser (#848) takes one and not the other
+        if (half) try { end(half.id); if (list().some(x => x.id === was)) use(was); else back() } catch { /* it is marked, and goes at the next page */ }
+        if (b) b.disabled = false; status(prog, e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED' ? NO_ROOM : e.message, 'error')
+    }
 }
+const NO_ROOM = 'This browser has no room for a new persona, so none was made. Remove something from the list of what you sent, then try again.'
 
 /** #843: what this browser has from before, with no persona: its own keys, the keys of vaults or servers, its contacts. null when there are none of
  *  those: a list of what was sent, alone, keeps today's question after "Start" (cl-1.send.conductor). */

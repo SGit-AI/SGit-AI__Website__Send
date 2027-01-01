@@ -5,6 +5,7 @@
  *   SEND_API=<checkout> node --test tests/test_login.mjs         AXE=<axe-core> adds the accessibility check, SHOTS=<folder> keeps pictures */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import path from 'node:path'
 import { readFile } from 'node:fs/promises'
 import * as M from './browser.mjs'
 import { pt } from './lang.mjs'
@@ -98,6 +99,33 @@ describe('Your Send: accounts of just this browser', () => {
             await page.click('#end-now'); if (!full) { await says(page, '#progress', /something of it is still in this browser/); await page.waitForSelector('#end-now:not([disabled])', { timeout: WAIT }); await page.evaluate(() => window.again()); await page.click('#end-now') }
             await says(page, '#progress', /^Deleted\./); assert.deepEqual(await accounts(page), []); assert.equal((await keysOf(page)).some(k => k.includes(id)), false, 'nothing of it is left'); clean(v); await v.context.close()
         }
+    })
+    test('a full browser makes a whole persona or none, and says so in the language of the page (#848, cl-2.send.qa, 1 January 2027)', async () => {
+        const words = JSON.parse(await readFile(path.join(M.ROOT, 'website/lang/pt/login-first.json'), 'utf8')), NO = 'This browser has no room for a new persona, so none was made. Remove something from the list of what you sent, then try again.'; let none = 0, whole = 0
+        for (const [at, free] of [['/pt/login/', 0], ...[0, 150, 200, 250, 300, 400, 2000].map(n => ['/login/', n])]) {
+            const v = await visitor(), { page } = v; await go(page, at); await page.waitForSelector('#start', { timeout: WAIT })
+            await page.evaluate(free => { let n = 5300000; for (let i = 0; n >= 1; i++) { const k = 'made-up.' + i; try { localStorage.setItem(k, 'x'.repeat(n)) } catch { n = Math.floor(n / 2) } if (i > 400) break } const big = localStorage.getItem('made-up.0') ?? localStorage.getItem('made-up.1'), key = localStorage.getItem('made-up.0') ? 'made-up.0' : 'made-up.1'; if (free) localStorage.setItem(key, big.slice(free)) }, free)
+            await page.click('#start'); await page.waitForFunction(() => document.querySelector('#mine') || document.querySelector('#progress')?.textContent.trim(), null, { timeout: WAIT })
+            const made = await accounts(page); const line = await page.locator('#mine').count() ? '' : (await page.innerText('#progress')).trim()
+            if (line) { none++; assert.equal(line, at === '/login/' ? NO : words[NO], `${free} free`); assert.deepEqual(made.filter(a => !a.ending), [], `${free} free: none`); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), null) }
+            else { whole++; assert.equal(made.length, 1); assert.ok(made[0].look, 'its look'); assert.equal(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list()).length), 1, 'its key') }
+            clean(v); await v.context.close()
+        }
+        assert.ok(none >= 2 && whole >= 1, `${none} none, ${whole} whole`)
+    })
+    test('a full browser that cannot make a new persona leaves the one of this tab as it was, with its key (#848)', async () => {
+        let none = 0
+        for (const free of [0, 150, 200, 250, 300, 400]) {
+            const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start', { timeout: WAIT }); await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+            const here = () => page.evaluate(async () => { await (await import('/assets/app/api.js')).loadApi(); const A = await import('/assets/app/accounts.mjs'), a = A.current(), { myKeys } = await import('/assets/app/keystore.js'); return { id: a?.id, name: a?.name, ends: a?.ends, keys: (await myKeys.list()).map(k => k.fingerprint) } })
+            const was = await here(); assert.equal(was.ends, 'tab'); assert.equal(was.keys.length, 1)
+            await go(page, '/login/?new'); await page.waitForSelector('#start', { timeout: WAIT })
+            await page.evaluate(free => { let n = 5300000; for (let i = 0; n >= 1; i++) { const k = 'made-up.' + i; try { localStorage.setItem(k, 'x'.repeat(n)) } catch { n = Math.floor(n / 2) } if (i > 400) break } const key = localStorage.getItem('made-up.0') ? 'made-up.0' : 'made-up.1'; if (free) localStorage.setItem(key, localStorage.getItem(key).slice(free)) }, free)
+            assert.ok(await page.isChecked('input[name=ends][value=never]'), 'the usual choice'); await page.click('#start'); await page.waitForFunction(() => document.querySelector('#mine') || document.querySelector('#progress')?.textContent.trim(), null, { timeout: WAIT })
+            if (!await page.locator('#mine').count()) { none++; await go(page, '/login/'); assert.deepEqual(await here(), was, `${free} free`) }
+            clean(v); await v.context.close()
+        }
+        assert.ok(none >= 2, `${none} none`)
     })
     test('leave them where they are: the account starts empty, and what was there before stays outside of it', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)

@@ -142,11 +142,18 @@ export function current({ local = globalThis.localStorage, session = globalThis.
 export function start(ends = 'never', { name = '', unnamed = false, local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
     const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null, ...unnamed && { unnamed: true } }          // unnamed: the name was made up, and the person has not chosen one yet. rename() takes it off
-    session.removeItem(OUT); before(local, idb)
-    if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); local.setItem(TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })); return a }
-    sweep({ local, now }); session.removeItem(TAB)
-    local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); session.setItem(CHOSEN, a.id); return a
+    before(local, idb)
+    const tab = ends === 'tab'; if (!tab) sweep({ local, now })
+    const put = tab ? [[session, TAB, JSON.stringify(a)], [local, TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })]]
+        : [[local, ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])], [local, HERE, a.id], [session, CHOSEN, a.id]], was = put.map(([s, k]) => s.getItem(k))
+    try { for (const [s, k, v] of put) s.setItem(k, v) } catch (e) {          // no room (#848): all as it was, and a persona of this tab is still here
+        put.forEach(([s, k], i) => { try { if (was[i] === null) s.removeItem(k); else s.setItem(k, was[i]) } catch { /* it was not written */ } })
+        throw e
+    }
+    session.removeItem(OUT); if (!tab) session.removeItem(TAB); return a
 }
+/** Before a new one: gives what puts the persona of this tab back, when the new one could not be finished (#848). start() takes it out of the tab, and its things stay. */
+export function tabBefore(session = globalThis.sessionStorage) { const was = session.getItem(TAB); return () => { if (was !== null) session.setItem(TAB, was) } }
 /** The identities of this browser that stay (not those of a tab). */
 export const list = (local = globalThis.localStorage) => read(local, ACCOUNTS, []).filter(a => !a.ending)
 /** This tab takes this identity, and a new tab begins with it. */
