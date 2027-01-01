@@ -66,6 +66,7 @@
  "You cannot share it again from here. It was encrypted with a passphrase or for one person, and this browser keeps only the encrypted key. Send the file again.": "Não o podes partilhar outra vez a partir daqui. Foi encriptado com palavras secretas ou para uma só pessoa, e este navegador só guarda a chave encriptada. Envia o ficheiro outra vez.",
  "You cannot stop it from here.": "Não o podes parar a partir daqui.",
  "You stopped it on {}. Nothing opens it any more.": "Paraste-o em {}. Já nada o abre.",
+ "Your files, in one list with Google Drive": "Os teus ficheiros, numa só lista com o Google Drive",
  "deletes the encrypted file on our server. Then no picture opens it. What somebody saved before that stays with them.": "apaga o ficheiro encriptado no nosso servidor. Depois disso nenhuma imagem o abre. O que alguém guardou antes fica com essa pessoa.",
  "open it in your Google Drive": "abre-o no teu Google Drive",
  "takes the file out of this list. The file still works for whoever has the picture.": "tira o ficheiro desta lista. O ficheiro continua a funcionar para quem tiver a imagem.",

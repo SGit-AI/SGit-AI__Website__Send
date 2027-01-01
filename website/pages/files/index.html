@@ -1,0 +1,25 @@
+---
+title: Your files
+description: The files that you sent with Send, in one list: from this browser, and from your own Google Drive when you ask for it. Find one by its name or by who it was for, and see how it stands.
+look: product
+index: no
+policy: [drive]
+api: yes
+head: <link rel="stylesheet" href="/assets/files.css">
+---
+<div class="h-wrap fs">
+<h1>Your files</h1>
+<p class="fs-lead">What you sent, in one list. We cannot see this list.</p>
+<noscript><p class="sg-warn">This page needs JavaScript, because the list is kept only in your browser.</p></noscript>
+<p class="fs-top"><button type="button" class="btn secondary" id="fs-find" aria-controls="fs-panel" aria-expanded="false" hidden>Find</button><button type="button" class="btn secondary" id="fs-google" hidden>Google Drive too</button></p>
+<div id="fs-door" class="fs-door" hidden><p>The list goes from Google straight to this browser. We do not see it.</p></div>
+<div id="fs-panel" class="fs-panel" hidden><p><label for="fs-words">Find a file</label><input id="fs-words" type="search" autocomplete="off" spellcheck="false" placeholder="A name, or a person"></p><div id="fs-places" class="fs-places" role="group" aria-label="Show only what is there"></div></div>
+<p id="fs-says" class="progress" role="status"></p>
+<p id="fs-count" class="muted" role="status"></p>
+<ul id="fs-list" class="fs-list"></ul>
+<div id="fs-end"></div>
+<h2>What is not in this list</h2>
+<p>Files that you sent inside a picture, secrets, and messages. This browser keeps nothing of them that this list could show. Files in a vault are in <a href="/vaults/">Vaults</a>.</p>
+<p class="muted"><a href="/sent/">What you sent</a> · <a href="/drive/">What is in your Google Drive</a> · <a href="/sent/used/">What you used, and what is left</a> · <a href="/kept/">What Send keeps, and where</a></p>
+</div>
+<script type="module" src="/assets/app/files-page.js"></script>

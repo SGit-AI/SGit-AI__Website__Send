@@ -4,6 +4,7 @@
  *
  *   node tools/examples/live.mjs [name ...]       all of them, or only these. SITE=<another address>. AT=390 or AT=1280 for one width. AT_ONCE=4 browsers side by side
  *
+ * The browser has no network of its own: tests/chromium.mjs reads for it, by GET, and only from the site, its code, the server that holds the examples, and the one that the drawings come from. So a look is never counted as a visit.
  * It sends nothing, makes nothing and changes nothing. The end is 0 when all of them open, and 1 when one does not, with a line for each. */
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -27,11 +28,11 @@ function why(c) { return async page => {
     await page.waitForFunction(re => { const all = [document.querySelector('#progress')?.innerText ?? '', ...[...document.querySelectorAll('#open-box p')].map(p => p.innerText)]; return all.some(t => new RegExp(re).test(t)) }, c.why.source, { timeout: WAIT }); if (await page.locator('#secret-text, #save-file').count()) throw new Error('it opened')
 } }
 
-const browser = await launch(), jobs = widths.flatMap(width => want.map(x => ({ width, ...x }))), wrong = []
+const browser = await launch({ reach: [new URL(site).host, 'api.send.sgit.ai', 'send.sgraph.ai', 'static.sgraph.ai'] }), jobs = widths.flatMap(width => want.map(x => ({ width, ...x }))), wrong = []
 async function one({ width, id, open }) {
     const phone = width < 600, context = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, acceptDownloads: true }), page = await context.newPage(), t = Date.now()
     try {
-        await page.goto(site + '/examples/', { waitUntil: 'load', timeout: WAIT }); const press = page.locator(`#x-${id}`).getByRole('link', { name: /^(Open it here|Try to open it)/ }); await press.scrollIntoViewIfNeeded(); await (phone ? press.tap() : press.click())
+        await page.goto(site + '/examples/?via=synthetic-checks', { waitUntil: 'load', timeout: WAIT }); const press = page.locator(`#x-${id}`).getByRole('link', { name: /^(Open it here|Try to open it)/ }); await press.scrollIntoViewIfNeeded(); await (phone ? press.tap() : press.click())
         await open(page); const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) throw new Error(`it opens, and the page is ${wide} pixels wider than the screen`)
         console.log(`ok     ${width}  ${id}  ${((Date.now() - t) / 1000).toFixed(1)} s`)
     } catch (e) { const says = await page.locator('#progress').innerText({ timeout: 500 }).catch(() => ''); wrong.push(id); console.log(`WRONG  ${width}  ${id}  ${String(e.message).split('\n')[0]}${says && `. The page says: ${says}`}`) }

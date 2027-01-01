@@ -53,10 +53,10 @@ const opensOf = what => what.person !== undefined ? 'person' : what.words === nu
 export const problem = (what, limit = LIMIT) => !what?.text.trim() ? 'example' : size(what.text) > limit ? 'long' : what.person === null ? 'person' : !what.person && what.words !== null && !tidy(what.words) ? 'words' : !what.person && what.words !== null && what.weak ? 'easy' : null
 
 /** Draws the card, with these bytes in it. Gives what it says for somebody who cannot see it, or null when goOn() said no. */
-async function draw(canvas, bytes, endsAt, { template: { id, title }, kind, artwork, person, as, ...what }, goOn) {
+async function draw(canvas, bytes, endsAt, { template: { id, title, forOne }, kind, artwork, person, as, ...what }, goOn) {
     const opens = opensOf({ person, ...what }), until = as?.until ?? untilLine(endsAt)
     if (kind.shape !== 'drawn') { await drawCard(canvas, { title, address: PAGE, until, locked: opens === 'passphrase', bytes, kind }); return `The picture to send: ${title}. ${until}. It says how to open it, and has a ${NAMES[kind.id] ?? kind.name} and no drawing.` }
-    const all = { bytes, opens, title: person !== undefined ? undefined : title, until, artwork, print: person?.print ?? '(not chosen yet)', name: person?.name, theirs: id === 'card' }
+    const all = { bytes, opens, title: person !== undefined ? forOne : title, until, artwork, print: person?.print ?? '(not chosen yet)', name: person?.name, theirs: id === 'card' }
     return await softly((as?.drawing ?? messageDrawing)(canvas, all), goOn) && (as?.alt ?? cardAlt)(all)
 }
 /** Makes one card. goOn: is it still wanted? When not, the answer is null. It is read back first, the way the recipient will, so that we never give a picture that does not open. */

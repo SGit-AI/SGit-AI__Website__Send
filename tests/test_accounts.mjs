@@ -68,6 +68,21 @@ describe('accounts: which one, where its things are, and its end', () => {
         assert.equal(A.endedBefore(local), a.until); assert.equal(A.endedBefore(local), null, 'said once')
         for (const [k, v] of Object.entries(BEFORE)) assert.equal(local.getItem(k), v)
     })
+    test('a browser that is full to the last letter: a persona can still be deleted, and one whose day is over ends, with all that is under its names (cl-2.send.qa, 31 December 2026)', () => {
+        class Full extends Store { size() { return [...this.m].reduce((n, [k, v]) => n + k.length + v.length, 0) } setItem(k, v) { const was = this.m.get(k); if (this.most && this.size() - (was === undefined ? 0 : k.length + was.length) + k.length + String(v).length > this.most) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); super.setItem(k, v) } }
+        for (const ends of ['never', 'day']) for (const name of ['', 'Made-up']) {
+            const local = new Full(), session = new Store(), db = idb(), a = A.start(ends, { name, local, session, now: T0, idb: idb() }); local.setItem(A.prefix(a.id) + 'made-up', 'x'); local.setItem('elsewhere', 'y'); local.most = local.size(); assert.throws(() => local.setItem('z', ''), { name: 'QuotaExceededError' })
+            if (ends === 'day') assert.equal(A.current({ local, session, now: T0 + 2 * 86400e3, idb: db }), null); else A.end(a.id, { local, session, idb: db })
+            assert.deepEqual([...local.m.keys()].filter(k => k !== A.ENDED), ['elsewhere', A.ACCOUNTS].sort((x, y) => [...local.m.keys()].indexOf(x) - [...local.m.keys()].indexOf(y))); assert.equal(local.getItem(A.ACCOUNTS), '[]'); assert.deepEqual(db.deleted, both(a.id))
+        }
+    })
+    test('what the tab holds of a persona goes when it ends, and the notes of this browser with its id; another persona, and whoever only signs out, keep theirs', () => {
+        const held = { 'send.sgit.ai.letter-draft': 'made up', 'send.sgit.ai.contact': 'made up' }, hold = s => { for (const [k, v] of Object.entries(held)) s.setItem(k, v) }, has = s => Object.keys(held).filter(k => s.getItem(k) !== null).length
+        for (const ends of ['never', 'tab']) { const local = new Store(), session = new Store(), a = A.start(ends, { local, session, now: T0, idb: idb() }); hold(session); A.end(a.id, { local, session, idb: idb() }); assert.equal(has(session), 0, ends) }
+        const local = new Store(), session = new Store(), a = A.start('never', { local, session, now: T0, idb: idb() }), b = A.start('never', { local, session, now: T0, idb: idb() }); hold(session); local.setItem('send.sgit.ai.first.new', a.id); local.setItem('send.sgit.ai.acct.moving-contacts', b.id)
+        A.end(a.id, { local, session, idb: idb() }); assert.equal(has(session), 2, 'the persona of this tab is another one'); assert.equal(local.getItem('send.sgit.ai.first.new'), null); assert.equal(local.getItem('send.sgit.ai.acct.moving-contacts'), b.id)
+        A.leave(b.id, { local, session, idb: idb() }); assert.equal(has(session), 2)
+    })
     test('an ending cut off halfway is finished at the next look, before anything is read', () => {
         const local = new Store(BEFORE), session = new Store(), a = A.start('never', { local, session, now: T0 })
         A.current({ local, session, now: T0, idb: idb() }).storage.setItem('k', 'v')

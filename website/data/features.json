@@ -35,6 +35,13 @@
           "evidence": "`assets/app/used.js`, `assets/app/used-sum.mjs`, `tests/test_used.mjs` with a pretend Google; no real account was tried (Issues__Send #490)"
         },
         {
+          "feature": "Your files in one list, on `/files/`: what this browser sent, and at a press what Send keeps in your own Google Drive. Find one by its name or by who it was for, show only one place, and see how each one stands. From a line you come to that file on `/sent/`. The page changes nothing, and we cannot see the list",
+          "status": "trial",
+          "since": "v0.2.84",
+          "counted": "no: what it shows is for the person and nobody else; the page counts its visits as every page does",
+          "evidence": "`assets/app/files-list.mjs`, `assets/app/files-page.js`, `tests/test_files_page.mjs` with a pretend Google; no real account was tried (Issues__Send #1119)"
+        },
+        {
           "feature": "What Send keeps, and where, on `/kept/`: everything in this browser, by purpose and size, what lies in your Google Drive after you sign in, and the vaults that this browser has a key for. For each, who can read it and how you take it away. The page only looks",
           "status": "trial",
           "since": "v0.2.83",
@@ -917,10 +924,10 @@
         },
         {
           "id": "says-vault-key",
-          "feature": "What is inside says what it is (Issues__Send #538): a secret that holds a vault key in the form `sgit.vault-key/1` opens as a card: what the key can do, the name, the server and the note as text, and the key out of sight until one shows or copies it. Read strictly, and anything else stays a plain secret. No page of ours makes one yet",
+          "feature": "What is inside says what it is (Issues__Send #538): a secret that holds a vault key in the form `sgit.vault-key/1` opens as a card: what the key can do, the name, the server and the note as text, and the key out of sight until one shows or copies it. Read strictly, and anything else stays a plain secret. One that came for one person opens its vault on `/open/`, as a list of files, or on `/vaults/` in a new window, when the vault is on the server that this browser uses. `/send/` makes one for one person: Send it as a vault key (Issues__Send #536)",
           "status": "trial",
           "since": "v0.2.75",
-          "evidence": "`assets/secret/says.mjs`, `assets/secret/vault-card.mjs`, `tests/test_says.mjs`, `tests/test_vault_key.mjs`, in Chromium only",
+          "evidence": "`assets/secret/says.mjs`, `assets/secret/vault-card.mjs`, `assets/app/vault-ways.mjs`, `assets/app/send-vault-key.mjs`, `tests/test_says.mjs`, `tests/test_vault_key.mjs`, `tests/test_vault_ways.mjs`, in Chromium only",
           "counted": "no: that a secret was read is counted as any other one, and not that it was a vault key"
         },
         {

@@ -100,6 +100,24 @@ describe('every drawing holds the encrypted data, and a chat may squeeze it', { 
 })
 describe('every drawing holds the encrypted data, and a chat may squeeze it: the other half', { concurrency: 2, skip: skip('chat-more') }, () => { squeezed(1) })
 
+describe('a photo of a screen', { concurrency: 1, skip: skip('old') }, () => {
+    test('so sharp that each red, green and blue dot shows: a second, softer look reads it, and nothing else changes: a covered card stays unread, a photo that is only sent is not looked at twice (#1171)', async () => {
+        const v = await lab(), out = await v.page.evaluate(async () => {
+            const { ALL, card, canvas, random, same } = lab, { KINDS, readPicture } = await import('/assets/secret/kinds/index.mjs'), { loadPicture } = await import('/assets/secret/picture.mjs'), once = KINDS.map(({ softer, ...k }) => k), out = []
+            /** The card 960 dots wide on the screen. Each dot is three strips, and the other two colours are nearly dark in each. The camera takes single points of it, a little turned. */
+            const shot = async (c, wide, turn) => {
+                const w = 960, h = Math.round(w * c.height / c.width), [, x] = canvas(w, h); x.drawImage(c, 0, 0, w, h); const from = x.getImageData(0, 0, w, h).data, [d, y] = canvas(3024, 4032), to = y.createImageData(3024, 4032), cos = Math.cos(turn * Math.PI / 180) * w / wide, sin = Math.sin(turn * Math.PI / 180) * w / wide
+                for (let b = 0, i = 0; b < 4032; b++) for (let a = 0; a < 3024; a++, i += 4) { const u = (a - 1512) * cos + (b - 2016) * sin + w / 2, v = (b - 2016) * cos - (a - 1512) * sin + h / 2, on = u >= 0 && v >= 0 && u < w && v < h, j = on && (Math.floor(v) * w + Math.floor(u)) * 4, strip = Math.floor(u * 3) % 3; for (let k = 0; k < 3; k++) to.data[i + k] = on ? Math.min(255, from[j + k] * (strip === k ? 1.9 : .45)) : 32; to.data[i + 3] = 255 }
+                y.putImageData(to, 0, 0); return new File([await new Promise(ok => d.toBlob(ok, 'image/jpeg', .88))], 'x.jpg', { type: 'image/jpeg' })
+            }
+            const look = async (file, bytes, kinds, how) => { const p = await loadPicture(file); try { return same(await readPicture(p, kinds, how), bytes) ? 'read' : 'other' } catch (e) { return e.code } finally { p.close() } }
+            for (const [wide, turn] of [[1700, 2], [2000, -4]]) { const bytes = random(300), f = await shot(card(bytes, ALL[0], 0), wide, turn); out.push([await look(f, bytes, once), await look(f, bytes), await look(f, bytes, KINDS, { brief: true })]) }
+            const c = card(random(300), ALL[0], 0), x = c.getContext('2d'); x.resetTransform(); x.fillStyle = '#805030'; x.fillRect(130, 380, 940, 760); out.push(await look(await shot(c, 2000, 2), [])); out.push(await look(new File([await new Promise(ok => canvas(1200, 1500)[0].toBlob(ok))], 'x.png', { type: 'image/png' }), [])); return out
+        })
+        for (const [once, twice, brief] of out.slice(0, 2)) { assert.match(once, /^E/, 'one look is not enough'); assert.equal(twice, 'read'); assert.match(brief, /^E/) } assert.match(out[2], /^E(NONE|DAMAGED|MORE)$/); assert.equal(out[3], 'ENONE'); assert.deepEqual(v.faults, [])
+    })
+})
+
 describe('a picture from before still opens', { concurrency: 1, skip: skip('old') }, () => {
     const TEXT = 'An old picture, made up. é🙂', WORDS = 'maple otter lemon ridge cobalt wind', on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }), old = async name => picture(await readFile(path.join(ROOT, 'tests/old-pictures', name + '.jpg')), 'x.jpg', 'image/jpeg')
     test('a drawing above a strip, the lake, a QR code, and the picture of a public key', async () => {

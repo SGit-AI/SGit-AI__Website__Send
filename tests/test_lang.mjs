@@ -291,6 +291,23 @@ const oneLine = async (page, at, name) => { for (const width of [320, 390, 520, 
     if (name && width < 560) assert.ok(await page.evaluate(() => { const a = document.querySelector('nav.site .sign'), b = a.getBoundingClientRect(); return a.dataset.letters && parseFloat(getComputedStyle(a, '::before').width) >= 28 && b.width >= 44 && b.right <= innerWidth }), `${at}: a phone shows the letters of ${name} at ${width}`)          // #665: the letters in the colour of the persona, and the name is read out
     else if (name) assert.ok(await page.evaluate(() => { const a = document.querySelector('nav.site .sign'), r = document.createRange(), t = a.querySelector('span').lastChild, b = a.getBoundingClientRect(); r.setStart(t, 0); r.setEnd(t, 3); const n = r.getBoundingClientRect(); return n.width > 5 && n.left >= b.left - 1 && n.right <= b.right + 1 && n.top >= b.top - 1 && n.bottom <= b.bottom + 1 && b.right <= innerWidth }), `${at}: one sees the name ${name} at ${width}`)
 } }
+test('the made-up pictures with words on them are in Portuguese on the Portuguese pages: the same size, the same number, and what is locked in them too (#820)', { skip: skip('list') }, async () => {
+    const PT_AT = path.join(ROOT, 'website/assets/pt'), made = (await readdir(PT_AT, { recursive: true })).filter(f => f.endsWith('.webp')).map(f => f.replaceAll('\\', '/')), size = b => b.subarray(12, 16).toString() === 'VP8X' ? [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1] : [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]
+    for (const d of ['home', 'examples/home']) assert.deepEqual(made.filter(f => path.posix.dirname(f) === d).sort(), (await readdir(path.join(ROOT, 'website/assets', d))).map(f => `${d}/${f}`).sort(), d)
+    for (const f of made) { const [en, to] = await Promise.all([path.join(ROOT, 'website/assets', f), path.join(PT_AT, f)].map(x => readFile(x))); assert.deepEqual(size(to), size(en), f); assert.ok(!to.equals(en), f) }
+    const drawn = pt('A file for you'), left = []
+    for (const at of WHOLE) { const text = await readFile(path.join(ROOT, 'www', at, 'index.html'), 'utf8'); if (/<text[^>]*>A file for you</.test(text)) left.push(at); for (const f of made) if (text.includes(`"/assets/${f}"`)) left.push(`${at} ${f}`) }
+    assert.deepEqual(left, []); assert.ok((await readFile(path.join(ROOT, 'www/pt/use-cases/several-files/index.html'), 'utf8')).split(`>${drawn}</text>`).length === 4)
+    const v = await visitor(PT), { page } = v, asked = []; page.on('request', r => asked.push(new URL(r.url()).pathname))
+    try {
+        await page.goto(origin + '/pt/'); const N = await page.locator('#x-small button').count(); assert.equal(N, 9)
+        for (let i = 0; i < N; i++) { await page.evaluate(n => document.querySelectorAll('#x-small button')[n].click(), i); await page.click('#x-open'); await page.waitForFunction(() => document.querySelector('#x-page').complete && document.querySelector('#x-page').naturalWidth); assert.match(await page.getAttribute('#x-page', 'src'), /^\/assets\/pt\/examples\/home\//); await page.click('#x-open') }
+        for (const img of await page.locator('.h-hand img, .h-fan img').all()) await img.evaluate(async i => { i.loading = 'eager'; await i.decode() })
+        assert.match(await page.locator('#x-small button').first().evaluate(b => getComputedStyle(b, '::before').backgroundImage), /\/pt\/examples\/home\/small\.webp/); assert.deepEqual(asked.filter(a => /^\/assets\/(examples\/)?home\//.test(a)), [])
+        for (const f of ['saturn', 'monarch']) { await go(page, '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: f + '.webp', mimeType: 'image/webp', buffer: await readFile(path.join(PT_AT, 'home', f + '.webp')) }); await page.waitForFunction(() => /4071/.test(document.body.innerText), null, { timeout: WAIT }); assert.match(await page.innerText('body'), /Olá Maren,/, f) }
+    } finally { await v.context.close() }
+    const { wordsOn } = await import('../tools/picture-words.mjs'), say = await wordsOn('pt'); assert.throws(() => say.html('<p>These words are new</p>'), /has no "These words are new"/); assert.equal((await wordsOn('')).html('<p>x</p>'), '<p>x</p>')
+})
 test('Skills warns inside the Test agents link while its destination is English only (#581)', { skip: skip('list') }, async () => {
     const { english_only } = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pt/settings.json'), 'utf8'))
     const v = await visitor({ javaScriptEnabled: false })

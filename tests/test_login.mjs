@@ -89,6 +89,16 @@ describe('Your Send: accounts of just this browser', () => {
         assert.match(await page.innerText('#take-says'), /not encrypted/); await page.click('#end-now'); await says(page, '#progress', /Deleted\./)
         assert.equal((await keysOf(page)).some(k => k.includes(a.id)), false, 'nothing of the account is left'); assert.deepEqual(await accounts(page), []); clean(v); await v.context.close()
     })
+    test('a browser that is full to the last letter: "End it now" deletes the persona, and when something of it stays, the page says so and the button works again (cl-2.send.qa, 31 December 2026)', async () => {
+        for (const full of [true, false]) {
+            const v = await visitor(), { page } = v; await go(page, '/login/?new'); await page.waitForSelector('#start', { timeout: WAIT }); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); const [{ id }] = await accounts(page)
+            await go(page, '/login/'); await page.click('#remove', { timeout: WAIT }); await page.waitForSelector('#end-now', { timeout: WAIT }); await page.evaluate(full => {
+                if (full) { let n = 4e6, k = 0; while (n >= 1) try { localStorage.setItem('made-up-' + k, 'x'.repeat(n)); k++ } catch { n = Math.floor(n / 2) } } else { const set = Storage.prototype.setItem; window.again = () => { Storage.prototype.setItem = set }; Storage.prototype.setItem = () => { throw new DOMException('no', 'QuotaExceededError') } }
+            }, full)
+            await page.click('#end-now'); if (!full) { await says(page, '#progress', /something of it is still in this browser/); await page.waitForSelector('#end-now:not([disabled])', { timeout: WAIT }); await page.evaluate(() => window.again()); await page.click('#end-now') }
+            await says(page, '#progress', /^Deleted\./); assert.deepEqual(await accounts(page), []); assert.equal((await keysOf(page)).some(k => k.includes(id)), false, 'nothing of it is left'); clean(v); await v.context.close()
+        }
+    })
     test('leave them where they are: the account starts empty, and what was there before stays outside of it', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
         await page.click('#start'); await page.click('#leave'); await says(page, '#h-sent ~ p:not(.login-count)', /Nothing sent yet/)

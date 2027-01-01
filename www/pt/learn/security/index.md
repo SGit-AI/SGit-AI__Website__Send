@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/security/> · send.sgit.ai v0.2.83*
+*<https://send.sgit.ai/pt/learn/security/> · send.sgit.ai v0.2.84*
 
 # Segurança, quem o pode abrir e o que o servidor vê, send.sgit.ai
 

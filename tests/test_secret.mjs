@@ -18,7 +18,7 @@ import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { parts } from './stop.mjs'
 import { CODE } from './code.mjs'
-import { chromium } from './chromium.mjs'
+import { NOWHERE, chromium } from './chromium.mjs'
 import { start as begin, end, visitor as someone, choice, look as lookAt, pin, origin, send, ROOT, WWW, WAIT, oldLock, onClipboard } from './browser.mjs'
 const ASSETS = path.join(CODE, 'secret')
 const { seal, fromText, toText, checksum } = send.secret, { WORDS } = send.words, { modules } = send.qr
@@ -769,7 +769,7 @@ describe('Back: each step is an entry, and what a sender made is still there (is
     const TEXT = 'tulip-ladder-42', MINUTE = 60000, step = page => page.evaluate(() => document.querySelector('.sealed').dataset.step)
     /** A browser that keeps a page for Back, as people have it: Playwright switches that off, and the small Chromium without a window cannot do it. */
     let keeps
-    before(async () => { const how = { channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache'] }; keeps = await chromium.launch(how).catch(() => chromium.launch({ ...how, channel: undefined, executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })) })
+    before(async () => { const how = { channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache'], args: NOWHERE }; keeps = await chromium.launch(how).catch(() => chromium.launch({ ...how, channel: undefined, executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })) })
     after(() => keeps?.close())
     const back = page => page.evaluate(() => { history.back() }), forward = page => page.evaluate(() => { history.forward() })
     /** To another page of the site and back. ms: how long, by the clock of the page that waits. */

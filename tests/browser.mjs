@@ -144,7 +144,8 @@ export async function openAndSave(page, press = () => page.click('#get', { timeo
 /** The page does not scroll sideways, and the accessibility check finds nothing. */
 export async function look(page, name) {
     await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(x => x.playState === 'running' && x.effect?.getComputedTiming().endTime !== Infinity).map(x => x.finished.catch(() => {}))), new Promise(ok => setTimeout(ok, 2000))]).then(() => {}))          // what still fades in has another contrast for a moment: the menu of the personas, in a run of 30 December 2026
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
+    // clientWidth, not innerWidth: on a phone (isMobile) innerWidth grows with a page that is too wide, so that check could never fail there
+    const [wide, room] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); assert.ok(wide <= room, `${name} scrolls sideways: ${wide} wide in ${room}`)
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
     await noFault(page, name)
 }

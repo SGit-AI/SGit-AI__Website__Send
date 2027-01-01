@@ -3,7 +3,7 @@
  * when whoever has the picture can open it, one sentence that says so.
  *
  * Everything that came with the message is put on the page with textContent only, and nothing of it becomes a link, an address or the words on a button:
- * the buttons and their words are this file's own. The server is plain text. The frame and the new window come later (#536), for a key that came for one person.
+ * the buttons and their words are this file's own. The server is plain text. For a key that came for one person, /open/ puts the two ways to open the vault under this card (../app/vault-ways.mjs, #536).
  * The key stays out of sight until "Show the key" is pressed; "Copy the key" works without that. */
 import { readSays } from './says.mjs'
 import { SAYS } from './templates.mjs'

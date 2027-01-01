@@ -1,5 +1,5 @@
 {
- "about": "Made from website/assets/secret/drawn/ of SGit-AI/SGit-AI__Website__Send at 9483fcc. Apache 2.0. Drawings of version 1: edges in units of a plan 1600 x 2000, see README.md.",
+ "about": "Made from website/assets/secret/drawn/ of SGit-AI/SGit-AI__Website__Send at 9483fcc. Apache 2.0. Drawings of version 1: edges in units of a plan 1600 x 2000, see section 3 of https://send.sgit.ai/agents/read/index.md",
  "sizes": [62,54,47,41,36,32,28.5,25.5,23,20.5,18.5,16.7,15.1,13.7,12.5,11.4,10.5,9.7,9.2,8.8,8.4,8.1,7.8,7.5],
  "band": {"patches":[[[178,340,592.666667,340,1007.333333,340,1422,340],[178,432,592.666667,432,1007.333333,432,1422,432]]],"sizes":[20.5,18.5,16.7,15.1,13.7,12.5,11.4,10.5,9.7,9.2,8.8,8.4]},
  "drawings": [

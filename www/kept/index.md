@@ -2,16 +2,17 @@
 
 > Everything that Send keeps for you in this browser, in your own Google Drive and in vaults: what it is, how large it is, who can read it, and how you take it away.
 
-*Source: <https://send.sgit.ai/kept/> · send.sgit.ai v0.2.83 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/kept/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # What Send keeps, and where
 
-In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. Your files, one by one, are on [What you sent](/sent/).
+In three places: this browser, your own Google Drive, and vaults. This page only looks: it deletes nothing. What you sent, one by one, is on [Your files](/files/).
 
-…
-Looking in this browser…
+- [This browser](#h-browser) …
+- [Google Drive](#h-drive) Not asked yet
+- [Vaults](#h-vaults) …
 
 This page needs JavaScript, because what it shows is kept in your browser.
 

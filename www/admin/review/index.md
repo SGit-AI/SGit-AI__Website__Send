@@ -2,7 +2,7 @@
 
 > Walk through Send, step by step on the real pages, and say at each step what is good and what is not.
 
-*Source: <https://send.sgit.ai/admin/review/> · send.sgit.ai v0.2.83 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/review/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

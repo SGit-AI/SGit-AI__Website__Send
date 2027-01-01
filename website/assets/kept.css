@@ -1,6 +1,11 @@
 /* kept.css: /kept/ (#509), on top of credit.css: three places side by side, one below the other on a phone */
 .kp .credit-top h1 { font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.4rem); line-height: 1.08; }
 .kp .credit-top a { color: var(--cr-ink); }
+#kp-sum { align-self: center; list-style: none; margin: 0; padding: 0; width: 100%; }
+#kp-sum li { align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--cr-ink) 28%, transparent); display: flex; flex-wrap: wrap; gap: 0 16px; justify-content: space-between; margin: 0; min-height: 52px; }
+#kp-sum li:last-child { border: 0; }
+#kp-sum a { align-items: center; display: inline-flex; min-height: 44px; }
+#kp-sum output { font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem); line-height: 1.2; }
 .kp-three { align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 .kp-three > section { border: 2px solid var(--sg-border); border-radius: 22px; min-width: 0; padding: clamp(20px, 2.4vw, 26px); }
 .kp-three > section > p + p { margin-top: 10px; }

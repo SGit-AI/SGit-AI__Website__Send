@@ -49,6 +49,8 @@
  "This is for {}, another persona of this browser.": "Isto é para {!}, outra persona deste navegador.",
  "This is not the key of a file that our page can take.": "Esta não é a chave de um ficheiro que a nossa página possa usar.",
  "This link carries a": "Este link leva uma",
+ "This page keeps nothing. Our page opens it until {}, and may open it up to two days longer.": "Esta página não guarda nada. A nossa página abre-o até {}, e pode abri-lo até dois dias mais.",
+ "This page keeps nothing. Our page opens it until {}, by the clock of your device.": "Esta página não guarda nada. A nossa página abre-o até {}, pelo relógio do teu aparelho.",
  "This picture sets up Messages": "Esta imagem configura as Mensagens",
  "This picture sets up Messages, but it was made for a test agent, and everybody has that key. We did not take it, and we kept nothing.": "Esta imagem configura as Mensagens, mas foi feita para um agente de teste, e toda a gente tem essa chave. Não a aceitámos, e não guardámos nada.",
  "We cannot say who the sender is.": "Não conseguimos dizer quem o enviou.",

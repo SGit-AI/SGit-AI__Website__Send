@@ -1,0 +1,33 @@
+{
+ "about": "What the red runs at GitHub really found: one line for each, with the parts that were red. run.mjs --short takes from it the parts that find most in the time that there is, so the short set changes by itself with each line (Issues__Send #535). Whoever repairs a red run adds its line. kind: letters (the width of a font), early (a test or a page that did not wait), words (the page had changed and the test had not), page (a true fault of a page or a program), list (parts.json or a frame), browser. Written from #535, #713 and the notes of cl-1.send.conductor and cl-1.send.dev-ops, not from the runs themselves: those before 31 December whose part nobody wrote down are missing.",
+ "reds": [
+  {"day": "2026-12-25", "version": "v0.1.68", "run": 51814175080, "parts": ["google:google"], "kind": "letters", "what": "the menu stood off the screen at 320 px with wider letters"},
+  {"day": "2026-12-25", "version": "v0.1.80", "run": 51849941945, "parts": ["problems:problems"], "kind": "words", "what": "the page of the problems and the messages of the pages differed"},
+  {"day": "2026-12-26", "version": "v0.2.17", "run": 51999500788, "parts": ["problems:problems"], "kind": "words", "what": "an old name of our host"},
+  {"day": "2026-12-27", "version": "v0.2.20", "run": 52028967779, "parts": ["pair:all"], "kind": "words", "what": "the test took an older release of the API than the page needs"},
+  {"day": "2026-12-27", "version": "v0.2.22", "run": 52031873445, "parts": ["examples:all"], "kind": "page", "what": "an example did not do what it says"},
+  {"day": "2026-12-27", "version": "v0.2.30", "run": 52101281269, "parts": ["letters_page:all"], "kind": "early", "what": "a button was taken away while somebody used it"},
+  {"day": "2026-12-27", "version": "v0.2.32", "run": 52127040339, "parts": ["file:going"], "kind": "early", "what": "a picture was lost on its way to the next page"},
+  {"day": "2026-12-27", "version": "v0.2.32", "run": 52140223271, "parts": ["examples:all"], "kind": "early", "what": "a page was asked for while the one before was still going"},
+  {"day": "2026-12-27", "version": "v0.2.33", "run": 52144842622, "parts": ["file:going"], "kind": "early", "what": "a slow machine looked like a page that stands still"},
+  {"day": "2026-12-27", "version": "v0.2.33", "run": 52145273272, "parts": ["access:take"], "kind": "browser", "what": "Chromium 141 hung when it measured a text"},
+  {"day": "2026-12-28", "version": "v0.2.36", "run": 52187983485, "parts": ["agents:agents"], "kind": "letters", "what": "a field stood too low at 320 px in Portuguese, and a picture was not read"},
+  {"day": "2026-12-28", "version": "v0.2.37", "run": 52249507497, "parts": ["feedback_page:page"], "kind": "words", "what": "the test looked for an old word"},
+  {"day": "2026-12-28", "version": "v0.2.37", "run": 52256109634, "parts": ["lang:looks"], "kind": "letters", "what": "the bar at the top fell onto two lines"},
+  {"day": "2026-12-28", "version": "v0.2.38", "run": 52283805617, "parts": ["designs:designs"], "kind": "early", "what": "where the focus goes after Escape"},
+  {"day": "2026-12-28", "version": "v0.2.39", "run": 52314914571, "parts": ["agents:agents"], "kind": "page", "what": "our program did not read one picture"},
+  {"day": "2026-12-28", "version": "v0.2.42", "run": 52376785828, "parts": ["next:", "persona:all"], "kind": "early", "what": "two tests did not wait for the page"},
+  {"day": "2026-12-29", "version": "v0.2.48", "run": 52504871604, "parts": ["try_example:all", "inside:all", "lock:lock"], "kind": "words", "what": "two old words, and a press that was lost while the page moved"},
+  {"day": "2026-12-29", "version": "v0.2.50", "run": 52571398671, "parts": ["photo:pages"], "kind": "early", "what": "a button was asked for while the page still looked at the picture"},
+  {"day": "2026-12-30", "version": "v0.2.59", "run": 52718719302, "parts": ["first_persona:all"], "kind": "early", "what": "the test read before the key was there"},
+  {"day": "2026-12-30", "version": "v0.2.63", "run": 52768369712, "parts": ["first_persona:all"], "kind": "page", "what": "an empty store was taken for keys from before"},
+  {"day": "2026-12-30", "version": "v0.2.66", "run": 52805162719, "parts": ["file:going"], "kind": "early", "what": "a time was measured on a machine that stood still"},
+  {"day": "2026-12-30", "version": "v0.2.69", "run": 52830396845, "parts": ["secret:send"], "kind": "early", "what": "the test took a button that comes while the page still looks"},
+  {"day": "2026-12-30", "version": "v0.2.70", "run": 52856240588, "parts": ["file:strangers"], "kind": "words", "what": "the test did not know the newer version of a picture"},
+  {"day": "2026-12-31", "version": "v0.2.72", "run": 52918313236, "parts": ["lang:list"], "kind": "words", "what": "a drawing that is in English on purpose"},
+  {"day": "2026-12-31", "version": "v0.2.74", "run": 52965830034, "parts": ["own:all", "feedback_page:page"], "kind": "list", "what": "a frame was kept too early, and the list had an old time for a part"},
+  {"day": "2026-12-31", "version": "v0.2.76", "run": 52981975605, "parts": ["feedback_page:page"], "kind": "page", "what": "the page sent another picture than the one that it kept"},
+  {"day": "2026-12-31", "version": "v0.2.80", "run": 53019853569, "parts": ["photo:tool", "ask_model:all", "paste:all"], "kind": "words", "what": "a press on the middle of the page, a version written out, and a fifth button"},
+  {"day": "2026-12-31", "version": "v0.2.81", "run": 53035758259, "parts": ["login:all"], "kind": "early", "what": "the test read an element that was not there yet"}
+ ]
+}

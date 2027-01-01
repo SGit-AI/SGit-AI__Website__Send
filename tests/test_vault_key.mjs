@@ -135,7 +135,8 @@ test('no card for any other secret: a plain secret with the same text, a SAYS te
     for (const o of others) {
         const f = await onOpen(v, 'text', await sealed(o))
         await f.waitForFunction(t => document.querySelector('#read-text')?.textContent === t, o.text, { timeout: WAIT })
-        assert.equal(await f.locator('#vault-key').count(), 0, o.text); assert.ok(await inSight(f, '#read-text'), 'the text as a plain secret, in sight')
+        await f.waitForSelector('#read-text', { state: 'visible', timeout: WAIT })          // the text stands there first, and comes in sight when the page knows that it is no vault key. To look once was red 3 times in 75 (1 January 2027)
+        assert.equal(await f.locator('#vault-key').count(), 0, o.text)
     }
     assert.deepEqual(v.faults, []); await v.context.close()
 })

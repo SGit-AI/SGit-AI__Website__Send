@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/drive/> · send.sgit.ai v0.2.83*
+*<https://send.sgit.ai/pt/drive/> · send.sgit.ai v0.2.84*
 
 # O que está no teu Google Drive, send.sgit.ai
 
@@ -28,4 +28,4 @@ A Google também guarda uma pasta para as nossas aplicações que tu não vês n
 
 Porque é que a Google te pergunta outra vez: esta pasta precisa de uma autorização própria, e a Google não a mostra em mais lado nenhum, nem a ti. A pergunta é sobre esta pasta e nada mais. A tua resposta vale só para esta página, e é esquecida quando a página se fecha. As pastas das aplicações de outros estão fechadas para nós.
 
-[O que enviaste](/pt/sent/) · [O que usaste, e o que resta](/pt/sent/used/) · [Porquê o Google Drive?](/pt/learn/google-drive/)
+[Os teus ficheiros, numa só lista](/pt/files/) · [O que enviaste](/pt/sent/) · [O que usaste, e o que resta](/pt/sent/used/) · [Porquê o Google Drive?](/pt/learn/google-drive/)

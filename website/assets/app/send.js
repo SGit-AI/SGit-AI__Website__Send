@@ -474,9 +474,15 @@ function wake() {
     }).catch(e => { waking = null; liveBox.classList.add('hidden'); throw e })
 }
 function wakeUp() { if (what() === 'secret' && !el.form.classList.contains('hidden')) wake().catch(() => {}) }
+/** "Send it as a vault key" (#536): only for one person, and only when the box holds nothing but a key like that. Its code comes then, and not with the page. */
+let vaultKey = null, askedKey = false
+function offerVaultKey() {
+    const text = el.secret.value, on = /^\s*\w{24,90}:[a-z0-9]{4,24}\s*$/.test(text) && what() === 'secret' && who.opens() === 'person' && !!who.now().person && !testAgent(who.now().person.print) && !both()
+    if (vaultKey) vaultKey.show(on, text); else if (on && !askedKey) { askedKey = true; allHere('app/send-vault-key.mjs').then(() => import('./send-vault-key.mjs')).then(m => { vaultKey = m.start(el.secretSays, cfg.endpoint, () => feed()); feed() }).catch(() => { askedKey = false }) }
+}
 /** What stands in the form now. */
-const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days').value), template: { id: '' }, kind: KIND, artwork: ART, ...who.now(), sign: signer && ((t, tpl) => signer.wrap(t, tpl).catch(e => { status(el.prog, 'It could not be signed, so no picture was made. Try once more.', 'error'); throw e })) })
-function feed(soon) { if (!finding && live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
+const chosenNow = () => ({ text: el.secret.value, template: { id: '' }, ...vaultKey?.now(el.secret.value), days: Number($('#secret-days').value), kind: KIND, artwork: ART, ...who.now(), sign: signer && ((t, tpl) => signer.wrap(t, tpl).catch(e => { status(el.prog, 'It could not be signed, so no picture was made. Try once more.', 'error'); throw e })) })
+function feed(soon) { offerVaultKey(); if (!finding && live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
 if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
 let taken = false          // did the picture that stands there leave this page, copied, shared, saved or dragged?
@@ -636,8 +642,8 @@ async function makeSecret(how, gone) {
     const kept = await gone?.card?.catch?.(() => null), went = await gone?.done          // no card: this browser changes pictures, or our code did not come. Then it goes as text
     if (kept && went?.error?.name === 'AbortError') { status(el.prog, 'Nothing was shared.'); return false }
     if (kept?.words) how = { ...how, passphrase: kept.words }
-    const sealed = kept?.block ?? await lockSecret(send, el.secret.value, how, endsAt), print = how.to?.fingerprint, name = (print && testAgent(print)) || '', page = PAGE
-    const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png', image: true }
+    const { text: goes, template } = chosenNow(), sealed = kept?.block ?? await lockSecret(send, goes, how, endsAt, template.id), print = how.to?.fingerprint, name = (print && testAgent(print)) || '', page = PAGE
+    const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, title: opens === 'person' ? template.forOne : undefined, until: untilLine(endsAt), filename: 'send-secret.png', image: true }
     const made = await (kept ? asImage(kept.file, kept.alt).then(canvas => ({ canvas, file: kept.file, bytes: kept.bytes })) : makePicture(card)).catch(e => ({ wrong: e })); made.block = sealed
     el.secret.value = ''; count(); live?.clear(); liveBox.classList.add('hidden')
     if (went?.ok) out()

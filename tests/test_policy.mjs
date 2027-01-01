@@ -89,8 +89,8 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         const v = await visitor(); for (const [p, want] of ALL.map(p => [p, [['server', SERVER + '/x'], ['drive', drive], ['drive-sign-out', out], ['vault-files', files]].filter(([word]) => KINDS[p].talks.includes(word)).map(([, to]) => to)])) assert.deepEqual(await allowed(v, p), want, p)
         const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
     })
-    test('/drive/, which holds the permission for the hidden folder: it reaches Google and the box for the counting, no server, no address in general, and no frame of ours can read it (cl-1.security.semgrep)', async () => {
-        for (const p of ['drive', 'pt/drive']) {
+    test('/drive/, which holds the permission for the hidden folder, and /files/, which lists the same Drive: it reaches Google and the box for the counting, no server, no address in general, and no frame of ours can read it (cl-1.security.semgrep)', async () => {
+        for (const p of ['drive', 'pt/drive', 'files', 'pt/files']) {
             const t = await readFile(path.join(WWW, p, 'index.html'), 'utf8'), policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(t)[1], to = /connect-src ([^;]*)/.exec(policy)[1].split(' ')
             assert.deepEqual(to, ['https://www.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp']); assert.doesNotMatch(policy, /https:[ ;]|\*|frame-src/); assert.ok(!t.includes('data-connect'))
         }

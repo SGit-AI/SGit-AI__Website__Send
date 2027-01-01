@@ -2,6 +2,7 @@
  * by a helper of cl-1.send.skill that had seen no code of this site. That is what it is here for: keep it apart from the code of the site, and import none of it. If it no longer fits, look first
  * whether a format changed without /agents/make/. Changed since: three letters and digits more for the mark of two halves, the picture given back in place of a file, no card and letter, and a file picture as high as
  * /open/ wants it, which the page did not say then: this test found that.
+ * And `inside` of filePic, for test_read_py.mjs: another name and text in the key part, as a signed file has.
  * Only for the test: nobody read it for security, and a picture for a person is made with send.mjs or on the page. */
 import crypto from 'node:crypto'; import zlib from 'node:zlib';
 export const sha=b=>crypto.createHash('sha256').update(b).digest();
@@ -80,7 +81,7 @@ export function card1080(data){const W=1080,H=1080,b=choose(data.length,1000,100
 export function filePart(name,file,key,nonce){const j=Buffer.from(JSON.stringify({filename:name}));return cat(nonce,gcm(key,nonce,cat('SGMETA',[0],u32(j.length),j,file)))}
 export function filePic(name,file,o={}){
   const key=o.key||rnd(32),d=o.d||0,W=o.W||640,card=o.card||0,k43=key.toString('base64url');
-  const kp=Buffer.from(o.words||o.spki?'s.'+secret(k43,{words:o.words,spki:o.spki,name:'key'}).toString('base64url'):k43);
+  const kp=Buffer.from(o.inside?'s.'+secret(o.inside.text,{name:o.inside.name}).toString('base64url'):o.words||o.spki?'s.'+secret(k43,{words:o.words,spki:o.spki,name:'key'}).toString('base64url'):k43);
   const fp=filePart(name,file,key,o.nonce||rnd(12)),body=cat(kp,fp),q=8-d,rows=Math.max(Math.ceil(body.length*8/(W*3*q)),Math.ceil(W*4/3)-card-1);
   const hdr=cat('SGFP',[1,d],u32(card),u32(W),u32(fp.length),u16(kp.length),sha(body));
   const H=card+rows+1;if(W<32||W>4096||H>16384||W*H>12e6)throw Error('size');

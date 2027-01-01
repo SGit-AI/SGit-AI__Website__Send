@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/from-sgraph/> · send.sgit.ai v0.2.83*
+*<https://send.sgit.ai/pt/learn/from-sgraph/> · send.sgit.ai v0.2.84*
 
 # De send.sgraph.ai até aqui, send.sgit.ai
 

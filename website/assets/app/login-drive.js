@@ -122,7 +122,8 @@ async function bring(t, text, tell, drive) {
 async function bothGone(account, tell) {
     if (!sure('Delete this persona here and in your Google Drive? Nothing of it can be brought back. Copies already synced to a disk, or shared, stay.')) return
     try { const t = await driveTools(); await t.google.deleteIdentity(account.drive.fileId) } catch (e) { return tell(`Nothing was deleted: ${e.message}`) }
-    end(account.id); await draw({ said: 'Deleted, here and in your Google Drive. Copies already synced to a disk, or shared, stay.' })
+    try { end(account.id) } catch { return tell('It is deleted in your Google Drive. In this browser it could not be deleted whole. Load the page again, and delete it here once more.') }
+    await draw({ said: 'Deleted, here and in your Google Drive. Copies already synced to a disk, or shared, stay.' })
 }
 
 async function draw({ said = '' } = {}) {

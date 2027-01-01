@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/kept/> · send.sgit.ai v0.2.83*
+*<https://send.sgit.ai/pt/kept/> · send.sgit.ai v0.2.84*
 
 # O que o Send guarda, e onde, send.sgit.ai
 
@@ -8,10 +8,11 @@
 
 # O que o Send guarda, e onde
 
-Em três sítios: este navegador, o teu Google Drive, e cofres. Esta página só vê: não apaga nada. Os teus ficheiros, um a um, estão em [O que enviaste](/pt/sent/).
+Em três sítios: este navegador, o teu Google Drive e cofres. Esta página só vê: não apaga nada. O que enviaste, um a um, está em [Os teus ficheiros](/pt/files/).
 
-…
-A ver neste navegador…
+- [Este navegador](#h-browser) …
+- [Google Drive](#h-drive) Por perguntar
+- [Cofres](#h-vaults) …
 
 Esta página precisa de JavaScript, porque o que mostra está guardado no teu navegador.
 
@@ -27,7 +28,7 @@ Um botão [tira tudo deste navegador](/pt/keys/#device). Diz primeiro o que perd
 
 ## Google Drive
 
-O Google vê o nome, o tamanho e o dia de cada ficheiro. O que enviaste ou guardas está encriptado, e o Google não o pode ler. Uma persona não está encriptada.
+A Google vê o nome, o tamanho e o dia de cada ficheiro. O que enviaste ou guardas está encriptado, e a Google não o pode ler. Uma persona não está encriptada.
 
 ### Tirar
 

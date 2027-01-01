@@ -69,6 +69,7 @@ describe('kept: what Send keeps, and where', { concurrency: 3 }, () => {
         put(1, 'send-file', 2048); put(2, 'send-file', 1024); put(3, 'send-kept', 5120); put(4, 'send-identity', 900); put(5, 'send-preview', 512); put(6, 'send-something-new', 7168); put(7, null, 100); put(8, 'send-file', 300, { trashed: true })
         assert.equal(g.log.length, 0); const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#kp-sign-in')]); await p.waitForSelector('#yes'); await p.click('#yes'); await page.waitForSelector('#kp-drive [data-kind]', T)
         const lines = await page.locator('#kp-drive [data-kind]').evaluateAll(l => l.map(x => [x.dataset.kind, x.querySelector('strong').textContent, x.querySelector('b').textContent])); assert.deepEqual(lines, [['file', '2 files that you sent', '3.0 KB'], ['kept', 'One file that you keep', '5.0 KB'], ['persona', 'One persona', '900 B'], ['preview', 'One preview', '512 B'], ['other', '2 files that Send did not make', '7.1 KB'], ['bin', 'One file in the bin', '300 B']])
+        assert.equal(await words(page, '#kp-of-drive'), '16.8 KB', 'all of it, the bin too')
         assert.match(await words(page, '[data-kind=persona]'), /Not encrypted/); assert.doesNotMatch(await page.innerText('#kp-drive'), /made-up/); assert.ok(g.log.every(r => ['GET', 'OPTIONS'].includes(r.method))); put(9, 'send-file', 1024)
         await page.click('#kp-look'); await page.waitForFunction(() => /^3 /.test(document.querySelector('[data-kind=file] strong')?.textContent), null, T); await look(page, 'kept-drive'); assert.deepEqual(v.faults, []); await v.context.close()
     })
@@ -89,4 +90,9 @@ describe('kept: what Send keeps, and where', { concurrency: 3 }, () => {
             await look(page, `kept-${width}-${colorScheme}`); await noFault(page, `kept-${width}-${colorScheme}`); assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
+})
+test('the three lines at the top answer at once, and each leads to its part', async () => {
+    const { v, page } = await visit({ google: {} }), top = (await page.locator('#kp-sum li').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim())
+    assert.match(top[0], /^This browser (\d|Nothing yet)/); assert.equal(top[1], 'Google Drive Not asked yet'); assert.equal(top[2], 'Vaults None here')
+    assert.deepEqual(await page.locator('#kp-sum a').evaluateAll(l => l.map(x => !!document.querySelector(x.getAttribute('href')))), [true, true, true]); assert.deepEqual(v.faults, []); await v.context.close()
 })

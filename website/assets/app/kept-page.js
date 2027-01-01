@@ -33,7 +33,7 @@ let turn = 0
 async function browser() {
     const now = ++turn, { entries, blocked } = await inBrowser(), usage = await navigator.storage?.estimate?.().then(e => e.usage, () => null) ?? null; if (now !== turn) return
     const list = grouped(entries), text = entries.reduce((n, e) => n + (e.size ?? 0), 0), open = new Set([...document.querySelectorAll('#kp-browser details[open]')].map(d => d.dataset.group))
-    $('kp-total').textContent = bytesLabel(Math.max(text, usage ?? 0)); $('kp-count').textContent = entries.length ? many(entries.length, 'in this browser, in one entry', n => `in this browser, in ${n} entries`) : 'Nothing is in this browser.'
+    $('kp-total').textContent = entries.length ? bytesLabel(Math.max(text, usage ?? 0)) : 'Nothing yet'
     $('kp-browser').replaceChildren(...list.map(g => h('li', {}, h('details', { 'data-group': g.group, open: open.has(g.group) },
         h('summary', {}, h('span', {}, h('strong', {}, GROUP[g.group][0])), h('b', {}, g.unsized === g.entries.length ? String(g.entries.length) : bytesLabel(g.size)), h('small', {}, GROUP[g.group][1])),
         h('ul', {}, g.entries.map(e => { const has = inside(e.holds); return h('li', {}, h('span', {}, h('span', {}, e.label), h('span', { class: 'muted' }, has?.length && e.size === null ? '' : sizeOf(e))),
@@ -51,7 +51,7 @@ const DRIVE = {
     bin: [n => many(n, 'One file in the bin', x => `${x} files in the bin`), 'Google deletes it for good after 30 days there.']
 }
 const says = $('kp-drive-says')
-const offer = () => $('kp-drive').replaceChildren(h('p', {}, google.isSignedIn() ? button('Look in my Google Drive', look, 'secondary', { id: 'kp-look' }) : googleButton('Sign in with Google', look, { id: 'kp-sign-in' })))
+const offer = () => { $('kp-of-drive').textContent = 'Not asked yet'; $('kp-drive').replaceChildren(h('p', {}, google.isSignedIn() ? button('Look in my Google Drive', look, 'secondary', { id: 'kp-look' }) : googleButton('Sign in with Google', look, { id: 'kp-sign-in' }))) }
 async function look() {
     try {
         if (!google.isSignedIn()) { status(says, 'Signing in with Google…'); await google.signIn({ onClosed: () => status(says, 'The Google window looks closed. If you closed it, press the button again.') }) }
@@ -60,7 +60,7 @@ async function look() {
         const [, ...groups] = view.groups(view.rows(files, cfg.ring.list({ kind: K.TRANSFER })))
         $('kp-drive').replaceChildren(groups.length ? h('ul', { class: 'kp-list' }, groups.map(g => h('li', { class: 'kp-line', 'data-kind': g.kind }, h('strong', {}, DRIVE[g.kind][0](g.n)), h('b', {}, bytesLabel(g.bytes)), h('small', {}, DRIVE[g.kind][1])))) : h('p', {}, 'Nothing of ours is in this Google Drive.'),
             h('p', { class: 'row-actions' }, button('Look again', look, 'secondary', { id: 'kp-look' })))
-        status(says, '')
+        $('kp-of-drive').textContent = groups.length ? bytesLabel(groups.reduce((n, g) => n + g.bytes, 0)) : 'Nothing yet'; status(says, '')
     } catch (e) { if (e.why === 'again') return; offer(); status(says, e.message, 'error') }
 }
 
@@ -75,7 +75,7 @@ async function measure(e, at, press) {
     } catch (err) { press.disabled = false; failed(at, err) }
 }
 function vaults() {
-    const list = vaultRows(cfg.ring.list().filter(e => e.kind === K.VAULT_KEY || e.kind === K.READ_KEY), K)
+    const list = vaultRows(cfg.ring.list().filter(e => e.kind === K.VAULT_KEY || e.kind === K.READ_KEY), K); $('kp-of-vaults').textContent = list.length ? String(list.length) : 'None here'
     $('kp-vaults').replaceChildren(...list.length ? list.map(([e, reader]) => {
         const at = h('p', { class: 'progress', role: 'status' }), own = e.endpoint === cfg.endpoint
         return h('li', { 'data-vault': '' }, h('div', { class: 'kp-line' }, h('strong', { translate: 'no' }, e.label), h('b', {}, e.kind === K.VAULT_KEY ? 'Read and change' : 'Only read'),
@@ -86,6 +86,5 @@ function vaults() {
 
 $('kp-again').addEventListener('click', async () => { await browser(); vaults(); status($('kp-browser-says'), $('kp-browser-says').textContent || 'Looked again just now.', 'ok') })
 await browser(); vaults()
-if (!google.configured()) $('kp-drive').replaceChildren(h('p', {}, 'Google Drive is not switched on here.'))
-else { offer(); google.ready.then(() => { if ($('kp-sign-in')) offer() }); google.onChange(() => { offer(); status(says, '') }) }
+if (!google.configured()) { $('kp-of-drive').textContent = 'Not switched on'; $('kp-drive').replaceChildren(h('p', {}, 'Google Drive is not switched on here.')) } else { offer(); google.ready.then(() => { if ($('kp-sign-in')) offer() }); google.onChange(() => { offer(); status(says, '') }) }
 addEventListener('storage', () => { browser(); vaults() })

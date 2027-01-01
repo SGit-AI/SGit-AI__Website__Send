@@ -303,7 +303,7 @@ const HALF = 'This file was saved before its key was whole, so people see anothe
 async function endNow() {
     box.querySelector('#end-now').disabled = true
     const left = current().drive ? ['Deleted. What was in your persona is gone from this browser. What it kept before your persona, if you left it out, is still here.', ' ', 'It is still in your Google Drive.'] : null
-    end(current().id)
+    try { end(current().id) } catch { box.querySelector('#end-now').disabled = false; return status(prog, 'It could not be deleted whole, so something of it is still in this browser. Load the page again, and delete it once more.', 'error') }
     ways(); box.querySelector('#start')?.focus()
     status(prog, 'Deleted. What was in your persona is gone from this browser. What it kept before your persona, if you left it out, is still here.', left ? 'error' : 'ok'); if (left) tellParts(prog, left)
 }

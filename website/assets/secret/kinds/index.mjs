@@ -12,6 +12,7 @@
  *                            quick: another kind was read already, so do not look in the largest size for a second code
  *                            brief: somebody only sends a photo, so look for a moment, and in no large size
  *                            When it reads none, it can throw an error with a code from PROBLEMS below
+ *   softer(picture)          only when no kind read anything, and never when brief: one more look, at a softened copy. A list, as read gives
  *
  *   ready()                only when reading needs something large: gets it. read waits for it, and a page can ask for it early
  *
@@ -41,6 +42,7 @@ export async function readPicture(picture, kinds = KINDS, { brief = false } = {}
         if (brief) { if (read.length) break; await new Promise(ok => setTimeout(ok)) }          // the page can draw and listen in between
         try { read.push(...await kind.read(picture, { quick: read.length > 0, brief })) } catch (e) { codes.add(e.code); whole ||= kind.id === 'drawn' && e.code === 'EDAMAGED' }
     }
+    if (!read.length && !brief && [...codes].every(c => c === 'EDAMAGED' || c === 'EMORE')) for (const kind of kinds) if (kind.softer) { await new Promise(ok => setTimeout(ok)); read.push(...kind.softer(picture)) }          // not when a code said more than "not readable": too long, newer, not ours, or a reader that did not arrive
     const same = b => b.length === read[0].length && b.every((v, i) => v === read[0][i])
     const one = read.length > 0 && read.every(same), blind = codes.has('ELOAD')          // blind: a reader did not arrive, so nobody looked for a second secret. The same picture must not give another answer on another day
     if (one && !blind) return read[0]

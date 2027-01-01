@@ -23,4 +23,4 @@ test('slow and hanging are told apart; nothing at all, and a line that is cut of
     assert.deepEqual(progress(''), { ended: 0, quiet: 0, running: [] }); assert.match(tooLong(progress(''), 180, 7), /something may hang$/)
     assert.equal(nearLimit(90, 180, 7), ''); assert.match(nearLimit(113, 180, 7), /^it took 113 of the 180 seconds .* says 7/)
 })
-test('run.mjs uses both', () => { const run = readFileSync(path.join(import.meta.dirname, 'run.mjs'), 'utf8'); assert.match(run, /late \? tooLong\(did, limit, p\.seconds\)/); assert.match(run, /r\.near && process\.env\.GITHUB_ACTIONS/) })
+test('run.mjs uses both', () => { const run = readFileSync(path.join(import.meta.dirname, 'run.mjs'), 'utf8'); assert.match(run, /over \? tooLong\(did, limit, p\.seconds\)/); assert.match(run, /r\.near && process\.env\.GITHUB_ACTIONS/) })

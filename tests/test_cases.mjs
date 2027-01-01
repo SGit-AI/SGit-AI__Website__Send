@@ -12,6 +12,7 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { NOWHERE } from './chromium.mjs'
 import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps, ready, takePicture, oldLock, stepsNow, keyFromBackup } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 import { pt } from './lang.mjs'
@@ -159,7 +160,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
     })
     test('a browser that is closed and started again on the same folder still has the key, as the steps promise', async () => {
         const { chromium } = { chromium: (await visitor()).context.browser().browserType() }, folder = await mkdtemp(path.join(tmpdir(), 'profile-')), api = new URL('https://api.send.sgit.ai/').origin
-        const open = async () => { const c = await chromium.launchPersistentContext(folder, { acceptDownloads: true, executablePath: existsSync(chromium.executablePath()) ? undefined : process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }); await c.route(api + '/**', async r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', new URL(r.request().url()).pathname)) })); return c }
+        const open = async () => { const c = await chromium.launchPersistentContext(folder, { args: NOWHERE, acceptDownloads: true, executablePath: existsSync(chromium.executablePath()) ? undefined : process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }); await c.route(api + '/**', async r => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', new URL(r.request().url()).pathname)) })); return c }
         try {
             let c = await open(), p = await c.newPage(); await p.goto(origin + at('ask-for-a-secret')); await p.click('#make-key', { timeout: WAIT }); await p.click('#file-offer summary', { timeout: WAIT }); await saved(p, () => p.click('#save-persona-file')); const link = await p.textContent('#receive-key', { timeout: WAIT }); await c.close()
             const { publicKey: to } = await send.keys.readPublicKey(link), sealed = send.secret.toText(await send.secret.seal({ text: PASSWORD, opens: 'person', to, endsAt: null }))

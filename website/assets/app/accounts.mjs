@@ -57,11 +57,15 @@ export const names = (base, id) => { const p = prefix(id), out = []; for (let i 
 /** A storage of the shape of localStorage that keeps everything under the account's own names. */
 const under = (base, id) => ({ getItem: k => base.getItem(prefix(id) + k), setItem: (k, v) => base.setItem(prefix(id) + k, v), removeItem: k => base.removeItem(prefix(id) + k) })
 
+/** What a tab holds of the persona that was in it, outside of its names: a letter that was begun, and who was chosen for the next send. It goes when the persona ends; whoever only signs out keeps the letter. */
+const IN_TAB = ['send.sgit.ai.letter-draft', 'send.sgit.ai.letter-back', 'send.sgit.ai.contact', 'send.sgit.ai.for'], clearTab = session => { for (const k of IN_TAB) session.removeItem(k) }
+/** Two notes of this browser that hold the id of a persona, for a while (first-persona.mjs, login.js). */
+const NOTES = ['send.sgit.ai.first.new', 'send.sgit.ai.acct.moving-contacts']
 /** Ends one account of the list: marked first, then its names, then its database, then it leaves the list. Run again, it finishes. */
 function finish(id, local, idb) {
     const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
-    if (a && !a.ending) { a.ending = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
-    for (const k of names(local, id)) local.removeItem(k)
+    if (a && !a.ending) local.setItem(ACCOUNTS, JSON.stringify(list.map(x => x === a ? { id, ending: true } : x)))          // the mark is shorter than what it takes the place of: a browser that is full to the last letter takes it too, and deleting is what makes room there
+    for (const k of [...names(local, id), ...NOTES.filter(k => local.getItem(k) === id)]) local.removeItem(k)
     try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noMessages(id, idb); noFiles(id, idb); unsign(id, idb)
     if (local.getItem(HERE) === id) local.removeItem(HERE)
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
@@ -75,7 +79,7 @@ export function sweep({ local = globalThis.localStorage, session = globalThis.se
     const mine = read(session, TAB, null)?.id
     for (const [id, seen] of Object.entries(read(local, TABS, {}))) if (id !== mine && !(seen > now - TAB_AGE)) drop(id, local, idb, locks)
     for (const a of read(local, ACCOUNTS, [])) {
-        if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { if (!a.ending) local.setItem(ENDED, a.until); finish(a.id, local, idb) }
+        if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { finish(a.id, local, idb); if (!a.ending) try { local.setItem(ENDED, a.until) } catch { /* no room to say it: it ended all the same */ } }
         else if (a.bringing) bringIn(a.id, { local })
     }
 }
@@ -193,8 +197,8 @@ export function rename(id, name, { local = globalThis.localStorage, session = gl
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
-    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noMessages(id, idb); noFiles(id, idb); unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
-    if (session.getItem(CHOSEN) === id) session.removeItem(CHOSEN)
+    if (read(session, TAB, null)?.id === id) { clearTab(session); for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noMessages(id, idb); noFiles(id, idb); unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
+    if (session.getItem(CHOSEN) === id) { session.removeItem(CHOSEN); clearTab(session) }
     finish(id, local, idb)
 }
 
@@ -206,4 +210,4 @@ export function endedBefore(local = globalThis.localStorage) { const at = local?
 if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { sweep() } catch { /* nothing to end */ } })
 if (typeof location === 'object') leftOver().catch(() => { /* the next page looks again */ })
 const mine = typeof location === 'object' ? (() => { try { return current()?.id } catch { return null } })() : null
-if (told && mine) told.onmessage = e => { if (e.data?.ended === mine) location.replace('/login/') }          // this tab's account ended in another tab: nothing of it stays in this page's memory
+if (told && mine) told.onmessage = e => { if (e.data?.ended === mine) { try { clearTab(sessionStorage) } catch { /* no storage */ } location.replace('/login/') } }          // this tab's account ended in another tab: nothing of it stays in this page's memory

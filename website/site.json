@@ -349,8 +349,8 @@
           "href": "/tools/"
         },
         {
-          "title": "What you sent",
-          "href": "/sent/"
+          "title": "Your files",
+          "href": "/files/"
         },
         {
           "title": "Settings",
@@ -500,8 +500,8 @@
       "href": "/contacts/"
     },
     {
-      "title": "What you sent",
-      "href": "/sent/"
+      "title": "Your files",
+      "href": "/files/"
     },
     {
       "title": "Settings",

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/for/handing-over-logins/> · send.sgit.ai v0.2.83*
+*<https://send.sgit.ai/pt/for/handing-over-logins/> · send.sgit.ai v0.2.84*
 
 # Quem entrega dados de acesso, send.sgit.ai
 

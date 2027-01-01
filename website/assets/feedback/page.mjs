@@ -162,8 +162,11 @@ async function memory(account) {
     const say = () => { if (full() !== told) { told = !told; import('./full.mjs').then(m => told ? m.tell() : m.gone()).catch(() => {}) } }, notKept = e => { console.warn('not kept', e.code ?? e.name); return noRoom(e) }
     const again = () => { clearTimeout(soon); if (full()) soon = setTimeout(async () => { for (const id of Object.keys(left)) await setWay(id, {}); if (behind) await save({}) }, 200) }
     addEventListener('storage', e => { if ((e.newValue?.length ?? 0) < (e.oldValue?.length ?? 1)) again() }); addEventListener('visibilitychange', () => { if (!document.hidden) again() })
+    const put = async text => account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey })))
+    /** No room for this list: then the one that is kept, without what was forgotten here. It is shorter, so it fits, and what somebody forgot does not come back when the page is loaded again (cl-2.send.qa, #848). */
+    const forgotten = async () => { const gone = new Set(has.gone ?? []); if (!gone.size || !get(KEPT)) return; const at = await opened(get(KEPT)), sent = at.sent.filter(m => !gone.has(m.id)); if (sent.length < at.sent.length) await put(JSON.stringify({ ...at, sent, gone: [...new Set([...at.gone ?? [], ...gone])].slice(-GONE) })) }
     const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(whole()); return last = last.then(async () => {
-        try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))) } catch (e) { if (notKept(e)) { behind = was = true; say() } return false }
+        try { await put(text) } catch (e) { if (notKept(e)) { behind = was = true; say(); await forgotten().catch(() => { /* it stays as it was */ }) } return false }
         behind = false; say(); try { if (get(OLD) && !keepOld) account.storage.removeItem(OLD); for (const at of freed.splice(0)) account.storage.removeItem(at) } catch (e) { notKept(e) } return true }) }          // true: it is kept
     /** Messages can be open in two tabs: what the other one wrote is taken over, or a draft here would put an old list back over it. The draft here stays.
      *  What a tab of before writes under the old name is joined in, never put in the place of this list, and kept under the new name at once. */
