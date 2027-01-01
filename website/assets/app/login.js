@@ -8,12 +8,12 @@ import { googleButton, driveLogo } from './google-button.js'
 import { h, button, status, saveAs, sure } from './ui.js'
 import { icon } from './icons.mjs'
 import { tidyLook, freeColour, letters } from './persona-look.mjs'
-import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, keysCount, nameBefore, moveKeysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
+import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, keysCount, holdsKey, nameBefore, moveKeysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
 import { personasInDrive } from './personas-in-drive.mjs'
 import { isOn, isAhead, lastStep } from './in-step.mjs'
 import { askAhead } from './google-ahead.mjs'
-import { current, start as startAccount, tabBefore, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setLook, SAVED_AT } from './accounts.mjs'
+import { current, start as startAccount, tabBefore, end, endedBefore, sweptBefore, bringIn, unreadable, RING, list, use, leave, rename, setLook, SAVED_AT } from './accounts.mjs'
 import { rows, checked } from './sent-list.mjs'
 import { mayOffer, nothingBefore } from './first-persona.mjs'          // #843: small, and named in the head of the page
 
@@ -24,11 +24,19 @@ const place = browserPlace()
 const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const time = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
+/** This page stays open while the persona of the tab changes, so what opens a store of keys is told each time: else a new key goes where the one before was. bound(): after a change, and before a key is made or kept. Gives api.js.
+ *  letGo(): before a persona ends, so that this page holds nothing of it open. once(): one of these at a time, whichever button asks. */
+async function bound() { const [api, store] = await Promise.all([import('./api.js'), import('./keystore.js')]); await api.rebind(); store.reopen(); return api }
+const letGo = async () => { try { (await import('./keystore.js')).reopen() } catch { /* it did not load, so it holds nothing */ } }
+let busy = false
+const once = f => async (...a) => { if (busy) return; busy = true; try { return await f(...a) } finally { busy = false } }
+
 /** The files that this browser sent, as /sent/ shows them. Read straight from the keyring of this browser: no API, no server. */
 function sent(from = current()?.storage ?? localStorage) {
     try { const entries = (JSON.parse(from.getItem(RING)) ?? { entries: [] }).entries.filter(e => e.kind === 'send-transfer'); return rows(entries, { told: checked(from, entries) }) } catch { return [] }          // with the last check that /sent/ remembers, so both say the same
 }
 
+const UNREADABLE = 'The list of the personas in this browser cannot be read, so no new one that stays can be made: it would take the place of the list. Nothing was changed. Do not clear this browser: the keys can still be in it. Until then, a persona that ends with this tab works.'
 const ENDS = { never: 'When I remove it', day: 'After one day', tab: 'When I close this tab' }
 function ways(said = '') {
     const choice = h('fieldset', {}, h('legend', {}, 'It ends'), Object.entries(ENDS).map(([value, words]) =>
@@ -37,6 +45,7 @@ function ways(said = '') {
     box.replaceChildren(
         h('div', { class: 'login-stage login-hello' }, h('h1', { id: 'hello' }, 'A new persona, in one press'), h('p', {}, 'A persona is who you are in this tab: a name, its keys, its people and its own look. You can have as many as you like.')),
         said && h('p', { class: 'sg-warn', id: 'ended' }, said) || '',
+        unreadable() ? h('p', { class: 'sg-warn', id: 'list-unreadable' }, UNREADABLE) : '',
         kept.length ? h('section', { id: 'identities', 'aria-labelledby': 'h-ids' }, h('h2', { id: 'h-ids' }, 'Personas in this browser'),
             h('ul', {}, kept.map(a => h('li', {}, h('strong', a.name ? { translate: 'no' } : {}, a.name || 'Without a name'), ' ', `made on ${day(a.made)}`, ' ', button('Use this one', () => { use(a.id); location.reload() }, 'secondary', { 'data-use': a.id }))))) : '',          // a new one: Start, below (#605 B)
         h('div', { class: 'login-ways' },          // the first visit: two cards side by side, one large Start; the rest folded or quiet under them (#605 B, piece 2)
@@ -53,7 +62,7 @@ function ways(said = '') {
         h('div', { class: 'login-foot' },
             h('details', { id: 'from-file' }, h('summary', {}, 'I have one, as a file'),
                 h('p', {}, 'The file of a persona, saved with Take it with you, here or in another browser. It comes in as a new persona of this browser.'),
-                h('p', {}, h('label', { for: 'from-file-input' }, 'Choose the file'), ' ', h('input', { type: 'file', id: 'from-file-input', accept: '.txt,.json,text/plain,application/json', onchange: e => fromFile(e.target) }))),
+                h('p', {}, h('label', { for: 'from-file-input' }, 'Choose the file'), ' ', h('input', { type: 'file', id: 'from-file-input', accept: '.txt,.json,text/plain,application/json', onchange: e => bringFile(e.target) }))),
             h('p', { class: 'progress', role: 'status', id: 'from-file-says' }),
             wrong(),
             h('p', {}, h('a', { href: at('/send/'), id: 'only-send' }, 'I only want to send something'))),
@@ -134,27 +143,33 @@ function rest(drive) {
 }
 
 const KEY_IN = 'Your key from before comes in too, and then stays in this browser only: it cannot be saved as a file or to Google Drive.'          // said beside each press that brings it in (security, 30 Dec)
-async function begin(ends, given = '', { old: then = 'ask' } = {}) {          // given: the name that the page showed before (#843); then: ask, bring or leave what this browser has from before
+const begin = once(async (ends, given = '', { old: then = 'ask' } = {}) => {          // given: the name that the page showed before (#843); then: ask, bring or leave what this browser has from before
     const b = box.querySelector('#start, #bring-in'), was = current()?.id, back = tabBefore(); let half = null; if (b) b.disabled = true
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }, keyIn = then === 'bring' && await keysCount(OLD).catch(() => 0) > 0
         const name = given || keyIn && await nameBefore() || (await import('./made-up-name.mjs')).madeUpName(), a = half = startAccount(ends, { name }); looks(a)          // the persona takes the name of the card from before (security)
-        if (!keyIn) { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // with the key from before coming in, that one is its key          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
+        if (!keyIn) { await newKey() }          // with the key from before coming in, that one is its key          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
         half = null
-        if (then === 'bring') return bring({ fresh: keyIn ? a.id : null })          // "Welcome back": they were asked for at the press
+        if (then === 'bring') return bringAll({ first: true, fresh: keyIn ? a.id : null })          // "Welcome back": they were asked for at the press
         if (then === 'leave' || (!old.files && !old.other && !old.contacts)) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).flatMap((x, i, all) => i ? [i === all.length - 1 ? [' ', 'and', ' '] : ', ', x] : [x])
         box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'bring', tabindex: '-1' }, 'Bring in what this browser has?'),
             h('p', {}, 'This browser keeps', ' ', what.flat(), ' ', 'from before your persona.'),
             h('p', {}, 'Bring them in, and they move into your persona: they go when you remove it. Or leave them where they are, outside of it.'),
             h('p', { class: 'muted', id: 'bring-key' }, await keysCount(OLD).catch(() => 0) ? KEY_IN : ''),
-            h('p', { class: 'row-actions' }, button('Bring them in', bring, '', { id: 'bring-in' }), button('Leave them where they are', () => area({ fresh: true }), 'secondary', { id: 'leave' }))))
+            h('p', { class: 'row-actions' }, button('Bring them in', () => bring(), '', { id: 'bring-in' }), button('Leave them where they are', () => area({ fresh: true }), 'secondary', { id: 'leave' }))))
         box.querySelector('#bring').focus()
     } catch (e) {          // no persona without its key and its look: a full browser (#848) takes one and not the other
-        if (half) try { end(half.id); if (list().some(x => x.id === was)) use(was); else back() } catch { /* it is marked, and goes at the next page */ }
-        if (b) b.disabled = false; status(prog, e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED' ? NO_ROOM : e.message, 'error')
+        if (half) { await letGo(); try { end(half.id); if (list().some(x => x.id === was)) use(was); else back() } catch { /* it is marked, and goes at the next page */ } await bound().catch(() => {}) }
+        if (b) b.disabled = false; status(prog, noRoom(e) ? NO_ROOM : e.message, 'error')
     }
+})
+/** The first key of the persona of this tab, and it is looked for in the store of that persona before anybody is told that it is there. */
+async function newKey() {
+    const { firstKey } = await import('./mykey.js'), { loadApi } = await bound(), { fingerprint } = await firstKey(await loadApi())
+    if (!await holdsKey(current()?.keys, fingerprint)) throw new Error('It could not be kept whole in this browser, so nothing was kept.')
 }
+const noRoom = e => e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED'
 const NO_ROOM = 'This browser has no room for a new persona, so none was made. Remove something from the list of what you sent, then try again.'
 
 /** #843: what this browser has from before, with no persona: its own keys, the keys of vaults or servers, its contacts. null when there are none of
@@ -175,13 +190,12 @@ async function back(old) {
     box.querySelector('#welcome-back').focus()
 }
 
-/** fresh: the id of a persona started at this press for the key from before; if that key does not come in, the persona goes again, and nothing has changed. */
 /** Before the key from before comes in: where it can still be taken out (older pages), "Save it as a file first", as Keys saves a backup, offered and never
  *  asked for; where it cannot (every key made outside a persona since #605), one line. After the move nothing can take it out (security, 30 Dec). */
 async function saveFirst() {
     const k = (await keysIn(OLD).catch(() => [])).find(x => x.privateKey?.extractable)
     if (!k) return h('p', { class: 'muted', id: 'back-backup' }, 'If you saved its backup when you made it, keep that file.')
-    const { loadApi } = await import('./api.js'), send = await loadApi(), words = send.friendly.randomWords(8).join(' '), says = h('p', { class: 'progress', role: 'status', id: 'before-backup-says' })
+    const { loadApi } = await bound(), send = await loadApi(), words = send.friendly.randomWords(8).join(' '), says = h('p', { class: 'progress', role: 'status', id: 'before-backup-says' })
     const save = button('Save the backup', async () => {
         save.disabled = true
         try { const { backupText, backupName } = await import('./key-backup.mjs'), sealed = await send.keys.backupKey({ privateKey: k.privateKey, passphrase: words }); saveAs(new TextEncoder().encode(backupText(k.fingerprint, sealed)), backupName(k.fingerprint), 'text/plain'); status(says, 'Saved. Keep the words apart from the file.', 'ok') }
@@ -190,19 +204,24 @@ async function saveFirst() {
     return h('details', { class: 'under', id: 'before-file-offer' }, h('summary', {}, 'Save it as a file first'), h('p', {}, 'After this it stays in this browser only and cannot be saved again. Write these words down, or put them in a password manager: they open the backup file.'),
         h('p', { class: 'words', id: 'before-backup-words', translate: 'no' }, words), h('p', { class: 'row-actions' }, save), says)
 }
-async function bring({ fresh = null } = {}) {
-    const a = current(), b = box.querySelector('#bring-in'); if (b) b.disabled = true
+/** fresh: the id of a persona started at this press for the key from before. It goes again only while that key has not left its old place; once the key is in it, it stays, whatever fails after that. first: the persona was started at this press. */
+async function bringAll({ fresh = null, first = false } = {}) {
+    const a = current(), b = box.querySelector('#bring-in'); let alone = !!fresh; if (b) b.disabled = true
     try {
-        if (await keysCount(OLD).catch(() => 0)) { const { loadApi } = await import('./api.js'); await moveKeysIn({ send: await loadApi() }) }          // the key first: a fault leaves everything as it was
+        if (await keysCount(OLD).catch(() => 0)) { const { loadApi } = await bound(); if ((await moveKeysIn({ send: await loadApi() })).length) alone = false }          // the key first: a fault leaves everything as it was
+        if (alone) { await newKey(); alone = false }          // another tab took the key from before a moment ago: no persona without a key
         bringIn(a.id); localStorage.setItem(MOVING, a.id); await moveContacts(); await area({ fresh: true, said: 'Brought in: they are part of your persona now.' })
     } catch (e) {
-        if (fresh && e.code === 'EMOVE') { end(fresh); bar(null); const old = await fromBefore(); if (old) await back(old) }
-        status(prog, e.message, 'error'); if (b?.isConnected) b.disabled = false
+        if (alone) { await letGo(); try { end(fresh) } catch { /* it is marked, and goes at the next page */ } await bound().catch(() => {}); bar(null); const old = await fromBefore(); if (old) await back(old); else ways() }
+        else if (first) await area()          // the persona stays, with its key: the page of before would start a second one
+        status(prog, noRoom(e) ? NO_ROOM_IN : e.message, 'error'); if (b?.isConnected) b.disabled = false
     }
 }
+const bring = once(bringAll)
+const NO_ROOM_IN = 'This browser has no room to bring in everything from before. Your persona is here, and what did not come in is still in this browser. Remove something from the list of what you sent, then load this page again.'
 
 /** The contacts and own keys of this browser, counted. Read only when there is an account. */
-async function people() { return { contacts: (await contactsIn(current()?.keys).catch(() => [])).length, keys: 0, before: (await keysIn(current()?.keys).catch(() => [])).some(k => k.before) } }          // before: a key from before is in it, which no file holds (persona keys cannot be taken out: nothing private is read out)          // a tab account keeps its contacts in each page's memory
+async function people() { const own = (await keysIn(current()?.keys).catch(() => [])).filter(k => !k.until); return { contacts: (await contactsIn(current()?.keys).catch(() => [])).length, keys: 0, before: own.some(k => k.before), lacks: !own.some(k => k.before) && !own.every(k => k.filed) || !own.length } }          // lacks: a key that no file saved from here holds          // before: a key from before is in it, which no file holds (persona keys cannot be taken out: nothing private is read out)          // a tab account keeps its contacts in each page's memory
 
 /** The area: what one has first (files, secrets, people, keys), how long it stays in one line with more behind it, and ending it last. */
 const bar = name => globalThis.sendBar?.(name)          // the bar names the identity at once, as nav.js does on every page (#605)
@@ -211,7 +230,7 @@ async function area({ fresh = false, said = '' } = {}) {
     if (!account) { bar(null); return ways() }
     bar(account.name)
     if (!account.look) account.look = looks(account)          // an identity from before #665: its look once, at the first visit here
-    const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys, before: keyBefore } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this persona in your own Google Drive too, to use it on your other devices.'), isOn(account) ? h('p', { class: 'muted', id: 'in-step-says' }, await isAhead(account) ? 'Something here is not in your Google Drive yet. It goes there after your next send, or when you bring it in step.' : `It keeps itself in step. Last on ${new Date(lastStep(account).at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
+    const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys, before: keyBefore, lacks } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this persona in your own Google Drive too, to use it on your other devices.'), isOn(account) ? h('p', { class: 'muted', id: 'in-step-says' }, await isAhead(account) ? 'Something here is not in your Google Drive yet. It goes there after your next send, or when you bring it in step.' : `It keeps itself in step. Last on ${new Date(lastStep(account).at).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
     const old = account.ends === 'never' ? { ...await before().catch(() => ({})), mine: await keysCount(OLD).catch(() => 0) } : null, still = old?.contacts || old?.other || old?.mine ?          // its key from before comes in with them, said beside the press (#843 B)
         h('p', { class: 'muted', id: 'still-old' }, 'This browser still has keys and contacts from before.', ' ', old.mine ? [KEY_IN, ' '] : '', button('Bring them in', () => bring(), 'secondary', { id: 'bring-in' })) : ''          // after "Start with a new one" (#843): into this persona, at a press
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
@@ -244,7 +263,7 @@ async function area({ fresh = false, said = '' } = {}) {
                 h('details', { id: 'key-more' }, h('summary', {}, 'How your key is kept'), h('p', {}, LEAVES, ' ', CODE)))),
         h('section', { 'aria-labelledby': 'h-where', id: 'where' }, h('h3', { id: 'h-where', tabindex: '-1' }, 'Where this is kept'),
             h('p', { id: 'line' }, `In this browser, ${until}. Made on ${day(account.made)}.`), more,
-            [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key for as long as it is your backup. If you saved it only to move to another browser, delete it when the move is done.'), againOnce(account) ? h('p', { class: 'sg-note', id: 'take-again' }, 'Did you save this file before January 2027? Save it once more: an older file can lack the half of your key that signs, and then people see another number.') : '', h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
+            [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key for as long as it is your backup. If you saved it only to move to another browser, delete it when the move is done.'), lacks && savedOnce(account) ? h('p', { class: 'sg-warn', id: 'take-again' }, 'The file that you saved from here does not hold the key of this persona. Save it once more, and keep the new one.') : againOnce(account) ? h('p', { class: 'sg-note', id: 'take-again' }, 'Did you save this file before January 2027? Save it once more: an older file can lack the half of your key that signs, and then people see another number.') : '', h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
             drive || [h('p', {}, 'Keep this persona in your Google Drive, on every device where you sign in. Not ready yet.'), button('Keep this persona in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })],
             keyBefore ? h('p', { class: 'muted', id: 'before-not-in' }, 'The key from before is not in this file, nor in Google Drive. Keep using this browser to open what was sent to it.') : '',          // beside both ways out, while there is one (cl-2, 30 Dec; cl-1.send.design's words)
             h('p', {}, 'If you delete this persona, everything in it goes too. What this browser kept before your persona, if you left it out, stays. You can take it with you first.'), h('p', {}, button('Delete this persona', ending, 'danger', { id: 'remove' }))),          // once, here
@@ -290,17 +309,19 @@ async function fromFile(input) {
         await bringText(await file.text(), tell)
     } catch (e) { tell(e.message) } finally { input.value = '' }
 }
+const bringFile = once(fromFile)
 /** The text of an identity file, kept as a new identity: from a file (piece F) or from Google Drive (piece E: drive is { fileId, revision }). Always a new
  *  identity, never merged; all or nothing, read back before it is said to be done. */
 async function bringText(text, tell, { drive = null } = {}) {
-    const [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')])
+    const [{ loadApi }, F] = await Promise.all([bound(), import('./identity-file.mjs')])
     const got = await F.read({ send: await loadApi(), text }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
     if (twice && !sure(`A key in this file is already in this browser, in ${twice}. Keep a second copy of it, in a new persona?`)) return tell('Nothing was kept.', 'ok')
-    const kept = await keepNew(got, { drive }); looks(kept, got.identity.look)
+    const kept = await keepNew(got, { drive }); await bound(); looks(kept, got.identity.look)
     await area({ said: [{ name: got.identity.name }, ' ', ...(drive ? ['is here, from your Google Drive:', ' ', ...whatCame(got), 'It stays in step with Drive when you press Bring it in step now.'] : ['is here, from its file:', ' ', ...whatCame(got), got.keys.some(k => !k.signingKey) ? HALF : 'If the file was only for this move, delete it now. If it is your backup, keep it safe.'])] })
 }
 
 /** Until v0.2.76 a file saved right after Start had only the half of the key that encrypts. This browser cannot know which file somebody has, so who may have one from then is told, until a file is saved from here. */
+const savedOnce = account => { try { return !!account.storage.getItem(SAVED_AT) } catch { return false } }          // v0.2.85 and before could save one without a key, and called it saved
 const WHOLE = '2027-01-01T00:00:00.000Z', againOnce = account => { try { return account.made < WHOLE && !account.storage.getItem(SAVED_AT) } catch { return false } }
 /** A file from then says so by itself, to the person who brings it in. */
 const HALF = 'This file was saved before its key was whole, so people see another number for you here. If you still have your persona in the other browser, save the file there once more, and bring in that one.'
@@ -308,8 +329,9 @@ const HALF = 'This file was saved before its key was whole, so people see anothe
 async function endNow() {
     box.querySelector('#end-now').disabled = true
     const left = current().drive ? ['Deleted. What was in your persona is gone from this browser. What it kept before your persona, if you left it out, is still here.', ' ', 'It is still in your Google Drive.'] : null
+    await letGo()
     try { end(current().id) } catch { box.querySelector('#end-now').disabled = false; return status(prog, 'It could not be deleted whole, so something of it is still in this browser. Load the page again, and delete it once more.', 'error') }
-    ways(); box.querySelector('#start')?.focus()
+    await bound().catch(() => {}); ways(); box.querySelector('#start')?.focus()
     status(prog, 'Deleted. What was in your persona is gone from this browser. What it kept before your persona, if you left it out, is still here.', left ? 'error' : 'ok'); if (left) tellParts(prog, left)
 }
 

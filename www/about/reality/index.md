@@ -2,7 +2,7 @@
 
 > Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.85 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

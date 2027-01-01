@@ -2,7 +2,7 @@
 
 > Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 
-*Source: <https://send.sgit.ai/use-cases/send-pictures/> · send.sgit.ai v0.2.85 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-pictures/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

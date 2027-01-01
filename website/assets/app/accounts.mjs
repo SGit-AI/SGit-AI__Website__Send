@@ -51,6 +51,9 @@ const unsign = (id, idb) => { try { idb?.deleteDatabase(signedDb(id)) } catch { 
 const before = (local, idb) => { local.removeItem(SIGNED); unsign('', idb) }
 export const prefix = id => `send.sgit.ai.acct.${id}/`
 const read = (s, k, or) => { try { return JSON.parse(s.getItem(k)) ?? or } catch { return or } }
+/** The list of the personas, for whoever writes it again: a list that is there and cannot be read is never written over, because the keys it leads to can still be here. */
+export const unreadable = (local = globalThis.localStorage) => { try { const t = local.getItem(ACCOUNTS); return t !== null && !Array.isArray(JSON.parse(t) ?? []) } catch { return true } }
+const all = local => { if (unreadable(local)) throw Object.assign(new Error('The list of the personas in this browser cannot be read, so nothing was changed.'), { code: 'EACCOUNTS' }); return read(local, ACCOUNTS, []) }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 export const names = (base, id) => { const p = prefix(id), out = []; for (let i = 0; i < base.length; i++) { const k = base.key(i); if (k?.startsWith(p)) out.push(k) } return out }
 
@@ -63,12 +66,12 @@ const IN_TAB = ['send.sgit.ai.letter-draft', 'send.sgit.ai.letter-back', 'send.s
 const NOTES = ['send.sgit.ai.first.new', 'send.sgit.ai.acct.moving-contacts']
 /** Ends one account of the list: marked first, then its names, then its database, then it leaves the list. Run again, it finishes. */
 function finish(id, local, idb) {
-    const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
+    const list = all(local), a = list.find(x => x.id === id)
     if (a && !a.ending) local.setItem(ACCOUNTS, JSON.stringify(list.map(x => x === a ? { id, ending: true } : x)))          // the mark is shorter than what it takes the place of: a browser that is full to the last letter takes it too, and deleting is what makes room there
     for (const k of [...names(local, id), ...NOTES.filter(k => local.getItem(k) === id)]) local.removeItem(k)
     try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noMessages(id, idb); noFiles(id, idb); unsign(id, idb)
     if (local.getItem(HERE) === id) local.removeItem(HERE)
-    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
+    local.setItem(ACCOUNTS, JSON.stringify(all(local).filter(x => x.id !== id)))
     told?.postMessage({ ended: id })          // other tabs drop what they hold of it, and let go of its database
 }
 const told = typeof BroadcastChannel === 'function' ? new BroadcastChannel('send.sgit.ai.acct') : null
@@ -78,9 +81,9 @@ told?.unref?.()          // Node keeps a process alive for an open channel; a br
 export function sweep({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB, locks = globalThis.navigator?.locks } = {}) {
     const mine = read(session, TAB, null)?.id
     for (const [id, seen] of Object.entries(read(local, TABS, {}))) if (id !== mine && !(seen > now - TAB_AGE)) drop(id, local, idb, locks)
-    for (const a of read(local, ACCOUNTS, [])) {
+    for (const a of unreadable(local) ? [] : all(local)) {
         if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { finish(a.id, local, idb); if (!a.ending) try { local.setItem(ENDED, a.until) } catch { /* no room to say it: it ended all the same */ } }
-        else if (a.bringing) bringIn(a.id, { local })
+        else if (a.bringing) try { bringIn(a.id, { local }) } catch { /* no room for it yet: what is from before is still in its old place, and the next page tries again. It never stops a page */ }
     }
 }
 
@@ -105,7 +108,7 @@ export const SAVED_AT = 'send.sgit.ai.file-saved'
  * an end by itself never takes what was there before (the conductor, step 2). Marked first, so that a move cut off is finished at the next
  * look, and after it the old place holds nothing of it (security). Entries that are there already, by id, are not doubled. */
 export function bringIn(id, { local = globalThis.localStorage } = {}) {
-    const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
+    const list = all(local), a = list.find(x => x.id === id)
     if (a?.ends !== 'never') throw Object.assign(new Error('Only a persona that stays until it is removed can take in what was there before.'), { code: 'ENOTHERE' })
     if (!a.bringing) { a.bringing = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
     const old = read(local, RING, null), mine = read(local, prefix(id) + RING, null) ?? { version: 1, entries: [] }
@@ -114,8 +117,8 @@ export function bringIn(id, { local = globalThis.localStorage } = {}) {
         local.setItem(prefix(id) + RING, JSON.stringify(merged))
         if (read(local, prefix(id) + RING, null)?.entries?.length !== merged.entries.length) throw Object.assign(new Error('The move could not be read back.'), { code: 'EMOVE' })
     }
-    local.removeItem(RING)
-    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(x => x.id === id ? (({ bringing, ...rest }) => rest)(x) : x)))
+    if (old) local.removeItem(RING)          // one that is there and cannot be read stays where it is
+    local.setItem(ACCOUNTS, JSON.stringify(all(local).map(x => x.id === id ? (({ bringing, ...rest }) => rest)(x) : x)))
 }
 
 /** null only when there is no pointer to an account. With one, any fault is thrown, so that api.js stops the page rather than use the common
@@ -132,8 +135,8 @@ export function current({ local = globalThis.localStorage, session = globalThis.
         local.setItem(TABS, JSON.stringify({ ...tabs, [tab.id]: now })); hold(tab.id, local)
         return { ...tab, storage: under(session, tab.id), keys: 'send.sgit.ai.keys.' + tab.id }          // its keys last as long as the tab, across its pages (security round 235)
     }          // its keys last as long as the tab, across its pages (security round 235)
-    const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
-    if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of personas cannot be read.'), { code: 'EACCOUNTS' })
+    const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && !unreadable(local) && read(local, ACCOUNTS, []).find(x => x.id === id)
+    if (id && !a && (unreadable(local) || read(local, ACCOUNTS, null) === null)) throw Object.assign(new Error('The list of personas cannot be read.'), { code: 'EACCOUNTS' })
     if (a && !session.getItem(CHOSEN)) session.setItem(CHOSEN, a.id)          // a tab keeps the identity it took, also when another tab changes the one used last (#605)
     return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
 }
@@ -142,10 +145,10 @@ export function current({ local = globalThis.localStorage, session = globalThis.
 export function start(ends = 'never', { name = '', unnamed = false, local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
     const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null, ...unnamed && { unnamed: true } }          // unnamed: the name was made up, and the person has not chosen one yet. rename() takes it off
-    before(local, idb)
-    const tab = ends === 'tab'; if (!tab) sweep({ local, now })
+    const tab = ends === 'tab'; if (!tab) all(local)          // before anything is changed
+    before(local, idb); if (!tab) sweep({ local, now })
     const put = tab ? [[session, TAB, JSON.stringify(a)], [local, TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })]]
-        : [[local, ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])], [local, HERE, a.id], [session, CHOSEN, a.id]], was = put.map(([s, k]) => s.getItem(k))
+        : [[local, ACCOUNTS, JSON.stringify([...all(local), a])], [local, HERE, a.id], [session, CHOSEN, a.id]], was = put.map(([s, k]) => s.getItem(k))
     try { for (const [s, k, v] of put) s.setItem(k, v) } catch (e) {          // no room (#848): all as it was, and a persona of this tab is still here
         put.forEach(([s, k], i) => { try { if (was[i] === null) s.removeItem(k); else s.setItem(k, was[i]) } catch { /* it was not written */ } })
         throw e
@@ -155,7 +158,7 @@ export function start(ends = 'never', { name = '', unnamed = false, local = glob
 /** Before a new one: gives what puts the persona of this tab back, when the new one could not be finished (#848). start() takes it out of the tab, and its things stay. */
 export function tabBefore(session = globalThis.sessionStorage) { const was = session.getItem(TAB); return () => { if (was !== null) session.setItem(TAB, was) } }
 /** The identities of this browser that stay (not those of a tab). */
-export const list = (local = globalThis.localStorage) => read(local, ACCOUNTS, []).filter(a => !a.ending)
+export const list = (local = globalThis.localStorage) => (unreadable(local) ? [] : all(local)).filter(a => !a.ending)
 /** This tab takes this identity, and a new tab begins with it. */
 export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
     if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such persona in this browser.'), { code: 'ENONE' })
@@ -171,7 +174,7 @@ export function leave(id, { local = globalThis.localStorage, session = globalThi
 export { fits }
 /** The file in Google Drive that an identity is kept in (#605 piece E): { fileId, revision, who }, or null for none. who: of the account no more than d…@example.com, in this browser only (#937); the one from before stays when the caller says none. A tab identity is never kept there. */
 export function setDrive(id, drive, { local = globalThis.localStorage } = {}) {
-    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, drive: drive ? { fileId: String(drive.fileId), revision: String(drive.revision ?? ''), ...(drive.who ?? a.drive?.who) && { who: drive.who ?? a.drive.who } } : undefined } : a)))
+    local.setItem(ACCOUNTS, JSON.stringify(all(local).map(a => a.id === id ? { ...a, drive: drive ? { fileId: String(drive.fileId), revision: String(drive.revision ?? ''), ...(drive.who ?? a.drive?.who) && { who: drive.who ?? a.drive.who } } : undefined } : a)))
 }
 /** What was removed in an identity kept in Drive, so that the removal travels (drive-merge.mjs): { list, id, at, was }. was: of a contact, the "created" of the one that was removed. In the identity's own storage. */
 export const REMOVED = 'send.sgit.ai.removed'
@@ -188,8 +191,8 @@ export const LOOK = 'look'
 export function setLook(id, { colour, mode, band, tab, lang }, letters, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
     const own = lang ? { lang } : {}, look = { colour, mode, band, tab, ...own }, paint = JSON.stringify({ colour, mode, letters, tab, ...own }), here = read(session, TAB, null)
     if (here?.id === id) { session.setItem(TAB, JSON.stringify({ ...here, look })); session.setItem(prefix(id) + LOOK, paint); return look }
-    const all = read(local, ACCOUNTS, []); if (!all.some(a => a.id === id)) throw Object.assign(new Error('There is no such persona in this browser.'), { code: 'ENONE' })
-    local.setItem(ACCOUNTS, JSON.stringify(all.map(a => a.id === id ? { ...a, look } : a))); local.setItem(prefix(id) + LOOK, paint); return look
+    const have = all(local); if (!have.some(a => a.id === id)) throw Object.assign(new Error('There is no such persona in this browser.'), { code: 'ENONE' })
+    local.setItem(ACCOUNTS, JSON.stringify(have.map(a => a.id === id ? { ...a, look } : a))); local.setItem(prefix(id) + LOOK, paint); return look
 }
 /** #665: a new tab begins with this identity, and this tab stays who it is. Every later new tab begins with it too, as with the one used last: the menu says so. */
 export function startNext(id, { local = globalThis.localStorage } = {}) {
@@ -200,7 +203,7 @@ export function startNext(id, { local = globalThis.localStorage } = {}) {
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
     const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
     const tab = read(session, TAB, null); if (tab?.id === id) { session.setItem(TAB, JSON.stringify({ ...tab, name: n, unnamed: undefined })); return n }
-    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, name: n, unnamed: undefined } : a))); return n
+    local.setItem(ACCOUNTS, JSON.stringify(all(local).map(a => a.id === id ? { ...a, name: n, unnamed: undefined } : a))); return n
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {

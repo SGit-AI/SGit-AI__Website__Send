@@ -54,6 +54,7 @@
   {"file": "paint", "part": "all", "seconds": 12, "here": 35, "about": "the colour of the persona of a tab before the first paint, and what it reads (Issues__Send #665)"},
   {"file": "switch", "part": "all", "seconds": 35, "about": "changing the persona of a tab from the bar, on the real pages (Issues__Send #665)"},
   {"file": "login", "part": "all", "seconds": 16, "here": 133, "about": "/login/, the first screen of Your Send (Issues__Send #507)"},
+  {"file": "login_keys", "part": "all", "seconds": 40, "about": "a persona on /login/ and its key are kept together, whatever fails on the way, and no file without a key is called saved"},
   {"file": "accounts", "part": "all", "seconds": 1, "about": "which account a page is in, and its end (Issues__Send #507, step 2)"},
   {"file": "lang_links", "part": "all", "seconds": 1, "about": "on a Portuguese page, a link to an English-only page of ours says so: hreflang en and (em inglês), written by tools/lang.py (Issues__Send #617)"},
   {"file": "who_reads", "part": "all", "seconds": 1, "about": "who can read a picture: the pages say that the chat can read one picture with its key, and \"cannot read it\" stands only where everything goes to a key (Issues__Send #522, #222)"},

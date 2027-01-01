@@ -31,6 +31,8 @@
  "Switched off": "Desligado",
  "The contacts could not be read back.": "Não foi possível voltar a ler os contactos.",
  "The file of a persona, saved with Take it with you, here or in another browser. It comes in as a new persona of this browser.": "O ficheiro de uma persona, guardado com Levar comigo, aqui ou noutro navegador. Entra como uma nova persona deste navegador.",
+ "The list of the personas in this browser cannot be read, so no new one that stays can be made: it would take the place of the list. Nothing was changed. Do not clear this browser: the keys can still be in it. Until then, a persona that ends with this tab works.": "Não é possível ler a lista das personas deste navegador, por isso não se pode criar uma nova que fique: tomaria o lugar da lista. Nada foi alterado. Não limpes este navegador: as chaves ainda podem estar nele. Até lá, uma persona que acaba com este separador funciona.",
+ "The list of the personas in this browser cannot be read, so nothing was changed.": "Não é possível ler a lista das personas deste navegador, por isso nada foi alterado.",
  "This browser keeps": "Este navegador guarda",
  "This page needs JavaScript, because your persona is kept only in your browser.": "Esta página precisa de JavaScript, porque a tua persona fica só no teu navegador.",
  "This tab's persona was removed after 14 days unused. What was made in it is gone.": "A persona deste separador foi apagada ao fim de 14 dias sem uso. O que foi feito nela desapareceu.",

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/start/> · send.sgit.ai v0.2.85*
+*<https://send.sgit.ai/pt/learn/start/> · send.sgit.ai v0.2.86*
 
 # Os teus primeiros cinco minutos com o Send, send.sgit.ai
 

@@ -48,12 +48,14 @@ const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''        
 /** What this browser knows of a backup of the keys that stay, said before they go. A key is called saved only when its own entry says so: backup (a file with words) or filed (the file of its persona, #1031).
  *  One key without either is enough for the warning, because the button takes all of them. Nobody can know here if a file still exists. */
 function backupSays(own, account) {
-    const bare = own.filter(k => !k.until && k.backup !== true && !k.filed); if (!own.some(k => !k.until)) return ''
+    const offered = document.querySelector('#backup-offer #save-backup'), lang = `${HERE_LANG}/login/`, bare = own.filter(k => !k.until && k.backup !== true && !k.filed); if (!own.some(k => !k.until)) return ''
     if (!bare.length) return h('p', { id: 'backup-saved' }, 'A backup of your key was saved. This page cannot know if you still have it: look for it first.')
     const gone = h('strong', {}, 'This browser knows of no backup of your key. Without one it is gone for ever, and so is everything encrypted for it.'), inFile = account && bare.some(k => !k.before)          // a key from before goes into no file of a persona, and not to Google Drive
     return h('div', { class: 'sg-danger', id: 'backup-none' }, h('p', {}, gone),
         inFile && account.drive && h('p', { id: 'backup-drive' }, 'This persona is kept in your Google Drive too. This page cannot know if your key is in that copy. Is it? ', h('a', { href: `${HERE_LANG}/login/drive/` }, 'Look there first')),
-        inFile ? h('p', {}, h('a', { href: `${HERE_LANG}/login/`, id: 'backup-save', onclick: () => { leaveNote('', 'take') } }, 'Save this persona as a file first'))          // the page where that file is explained: it is not encrypted
+        inFile ? h('p', {}, h('a', { href: lang, id: 'backup-save', onclick: () => { leaveNote('', 'take') } }, 'Save this persona as a file first'))          // the page where that file is explained: it is not encrypted
+            : !account && offered ? h('p', {}, h('a', { href: '#backup-offer', id: 'backup-now', onclick: e => { e.preventDefault(); const d = offered.closest('details'); if (d) { d.open = true; offered.focus() } } }, 'Save a backup of this key first'), '. ', 'That works only now, from this tab.')          // it was made a moment ago
+            : !account && bare.some(k => k.privateKey?.extractable) ? h('p', {}, h('a', { href: lang, id: 'backup-older' }, 'Save a backup of this key first'), '. ', 'The page that opens offers it, before you bring the key in.')          // a key of the older pages can still be taken out, on Welcome back
             : h('p', {}, 'This key cannot get a backup any more. Remove it only if you need nothing that was encrypted for it.'))
 }
 
@@ -64,10 +66,11 @@ export function thisDevice({ send, ring, box, counted, identity, tabOnly }) {
     async function facts() {
         // The place for the keys is there, and empty, as soon as somebody opens this page. That alone is nothing.
         const there = await left(), all = ring.list(), own = await myKeys.list().catch(() => []), people = await contacts.list().catch(() => []), n = kind => all.filter(e => e.kind === kind).length, vaults = all.length - n(ACCESS_TOKEN) - n(TRANSFER), badges = Object.keys(kept()?.earned ?? {}).length
-        const S = await import('./identity-store.mjs').catch(() => null), A = await import('./accounts.mjs'), account = quiet(() => A.current()), others = (quiet(() => A.list()) ?? []).filter(a => a.id !== account?.id).length, old = account && S ? await S.keysCount(S.OLD).catch(() => 0) : 0          // counted, and not read: the button takes them too
+        const S = await import('./identity-store.mjs').catch(() => null), A = await import('./accounts.mjs'), account = quiet(() => A.current()), others = (quiet(() => A.list()) ?? []).filter(a => a.id !== account?.id).length, tabs = quiet(() => Object.keys(JSON.parse(localStorage.getItem(A.TABS)) ?? {}).filter(id => id !== account?.id).length) ?? 0, old = account && S ? await S.keysCount(S.OLD).catch(() => 0) : 0          // counted, and not read: the button takes them too
         return { backup: backupSays(own, account), own: own.length, people: people.length, ring: all.length, any: own.length + people.length > 0 || there.some(x => x !== 'IndexedDB: send.sgit.ai.keys'), lines: [
             own.length && ['Your own key.', ' What was encrypted for it opens again only with a backup of it.'],
             others && [others === 1 ? `${others} more persona.` : `${others} more personas.`, ' With their keys and contacts. This page has not looked if they have a backup: switch to each one first.'],
+            tabs && [tabs === 1 ? 'One persona of another tab.' : `${tabs} personas of other tabs.`, ' With their keys and contacts, also when that tab was closed in the last 14 days. This page has not looked if they have a backup.'],
             old && ['A key from before your persona.', ' This page has not looked if it has a backup.'],
             vaults && [`${count(vaults, 'key', 'keys')} of vaults.`, ' A vault key that is not written down somewhere else is a vault that is lost.'],
             n(TRANSFER) && [`The list of ${count(n(TRANSFER), 'file', 'files')} that you sent.`, ' The links go on working. After this you cannot stop them any more.'],

@@ -23,9 +23,11 @@
  "The card of a contact in this file does not verify.": "O cartão de um contacto deste ficheiro não passa na verificação.",
  "The card of a contact in this file does not verify. It is {}. Leave it out of the file, and save the rest?": "O cartão de um contacto deste ficheiro não passa na verificação. É {!}. Deixar isso fora do ficheiro, e guardar o resto?",
  "The card of a contact in this file does not verify. Nothing was kept.": "O cartão de um contacto deste ficheiro não passa na verificação. Nada ficou guardado.",
+ "The file that you saved from here does not hold the key of this persona. Save it once more, and keep the new one.": "O ficheiro que guardaste a partir daqui não tem a chave desta persona. Guarda-o outra vez, e fica com o novo.",
  "The list of personas cannot be read.": "Não é possível ler a lista de personas.",
  "The name in this file is not one that a card can hold.": "O nome neste ficheiro não é um nome que um cartão possa ter.",
  "There is no such persona in this browser.": "Não há essa persona neste navegador.",
+ "This file has no key in it, only your contacts and what you sent. Your key from before stays in this browser only.": "Este ficheiro não tem nenhuma chave, só os teus contactos e o que enviaste. A tua chave de antes fica só neste navegador.",
  "This file holds the same key twice.": "Este ficheiro tem a mesma chave duas vezes.",
  "This file is too large to be the file of a persona.": "Este ficheiro é demasiado grande para ser o ficheiro de uma persona.",
  "This file of a persona is damaged: it is not what was saved. Nothing was kept.": "Este ficheiro de uma persona está estragado: não é o que foi guardado. Nada ficou guardado.",
@@ -43,6 +45,7 @@
  "is here, from its file:": "está aqui, vinda do seu ficheiro:",
  "is here, from your Google Drive:": "está aqui, vinda do teu Google Drive:",
  "on its Google Drive page.": "na página dela do Google Drive.",
+ "the key of this persona is not in the file.": "a chave desta persona não está no ficheiro.",
  "{} It is {}. Leave it out of the file, and save the rest?": "{!} É {!}. Deixar isso fora do ficheiro, e guardar o resto?",
  "{} files sent": "{} ficheiros enviados"
 }

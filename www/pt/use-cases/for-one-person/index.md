@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/for-one-person/> · send.sgit.ai v0.2.85*
+*<https://send.sgit.ai/pt/use-cases/for-one-person/> · send.sgit.ai v0.2.86*
 
 # Encriptar uma mensagem com a chave pública de alguém, send.sgit.ai
 

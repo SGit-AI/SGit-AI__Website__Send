@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/files/> · send.sgit.ai v0.2.85*
+*<https://send.sgit.ai/pt/files/> · send.sgit.ai v0.2.86*
 
 # Os teus ficheiros, send.sgit.ai
 

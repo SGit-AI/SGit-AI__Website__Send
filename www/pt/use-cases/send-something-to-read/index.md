@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-something-to-read/> · send.sgit.ai v0.2.85*
+*<https://send.sgit.ai/pt/use-cases/send-something-to-read/> · send.sgit.ai v0.2.86*
 
 # Enviar notas ou um relatório num ficheiro encriptado, send.sgit.ai
 
