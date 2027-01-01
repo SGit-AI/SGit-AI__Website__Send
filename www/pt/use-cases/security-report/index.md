@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/security-report/> · send.sgit.ai v0.2.81*
+*<https://send.sgit.ai/pt/use-cases/security-report/> · send.sgit.ai v0.2.82*
 
 # Enviar o relatório de um teste de segurança que só o teu cliente consegue abrir, send.sgit.ai
 
@@ -84,7 +84,7 @@ Quem tiver a imagem a maneira mais simples. Os telemóveis guardam muitas vezes 
 
 Duas imagens, para duas conversas diferentes uma com o ficheiro, outra com a chave. Numa só conversa, duas imagens não protegem mais do que uma
 
-Uma só pessoa, com a chave dela mais ninguém a consegue abrir, nem mesmo tu
+Só uma pessoa, que te deu a sua chave mais ninguém a consegue abrir, nem mesmo tu
 
 As palavras secretas
 

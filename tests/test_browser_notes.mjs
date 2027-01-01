@@ -108,6 +108,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and
         ['localStorage', 'send.sgit.ai.api-base', 'Alternative source for the Send API'],
         ['localStorage', 'send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
         ['sessionStorage', 'send.sgit.ai.first.closed', 'The line about your key was closed in this tab'],
+        ['localStorage', 'send.sgit.ai.first.no', 'You wanted no key here'],
         ['sessionStorage', 'send.sgit.ai.contact', 'Contact chosen for the next send'],
         ['sessionStorage', 'send.sgit.ai.for', 'Public key chosen for the next send'],
         ['sessionStorage', 'send.sgit.ai.vault-to-open', 'Vault on its way to the page Vaults'],

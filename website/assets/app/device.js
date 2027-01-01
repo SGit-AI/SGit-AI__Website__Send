@@ -23,16 +23,18 @@ export async function left() {
 }
 /** Firefox before 126 cannot say which databases there are, so the ones of keystore.js and google-keep.mjs are named. */
 const databases = async () => new Set(['send.sgit.ai.keys', 'send.sgit.ai.google', ...(await quiet(() => indexedDB.databases())?.catch(() => []) ?? []).map(d => d.name)])
+/** What Messages keeps for each persona, for that browser: read before the list of the personas goes. A damaged list never stops the button. */
+const ofMessages = () => [...quiet(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.id)) ?? [], ...Object.keys(quiet(() => JSON.parse(localStorage.getItem('send.sgit.ai.acct.tabs'))) ?? {})].map(id => `send.sgit.ai.keys.${id}.feedback`)
 /** Another tab that uses it lets go when it is asked, see keystore.js. One that does not is told to the person, and not waited for. */
 const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteDatabase(name)); if (!r) return ok(); r.onsuccess = r.onerror = ok; r.onblocked = () => setTimeout(ok, 1500) })
 
 /** Takes everything out, and gives what is left: an empty list when all went well. */
 export async function removeAll() {
-    keepNoMore()
+    keepNoMore(); const theirs = ofMessages()
     try { globalThis.SGObs?.forget?.() } catch { /* no counting on this page */ }          // sg-obs v1.6.1 and later: this page sends no visitor number any more, and writes none again
     quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
     for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
-    for (const name of await databases()) await drop(name)
+    for (const name of new Set([...await databases(), ...theirs])) await drop(name)
     for (const c of await quiet(() => caches.keys())?.catch(() => []) ?? []) await caches.delete(c).catch(() => {})
     for (const c of document.cookie.split('; ').filter(Boolean)) document.cookie = `${c.split('=')[0]}=; path=/; max-age=0`
     // A busy browser needs a moment until a database is really gone, and another tab until it has let go. So it looks again before it says that something is left.
@@ -117,6 +119,8 @@ function browserNotes(counted, identity, tabOnly) {
         ['send.sgit.ai.acct.out', 'Keep this tab signed out'],
         ['send.sgit.ai.acct.swept', 'Notice that a temporary persona was removed'],
         ['send.sgit.ai.first.closed', 'The line about your key was closed in this tab'],
+        ['send.sgit.ai.first.no', 'You wanted no key here'],
+        ['send.sgit.ai.first.new', 'Your key is new, and nobody has it yet'],
         ['send.sgit.ai.pass-on', 'Note for the next page'],
         ['send.sgit.ai.api-base', 'Alternative source for the Send API'],
         ['send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],

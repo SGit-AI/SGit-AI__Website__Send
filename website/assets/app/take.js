@@ -37,11 +37,15 @@ async function take(e, port, tool) {
     if (!kind) return no('stopped', 'What came is not something that this tool can give to Send. Nothing was sent.')
     if (given.size > kind.most) return no('large', `This is ${bytesLabel(given.size)}, and Send takes up to ${bytesLabel(kind.most)} of this kind. Nothing was sent, and it is still in the tool. Save it there.`)
     const film = new File([given], nameFor(given.name, kind), { type: kind.type }), input = $('#file'), bag = new DataTransfer()
-    taken = film; bag.items.add(film); input.files = bag.files; const same = input.files[0]; box.classList.remove('hidden'); input.dispatchEvent(new Event('change', { bubbles: true })); tell('taken')
+    taken = film; bag.items.add(film); input.files = bag.files; const same = input.files[0], isIt = f => [film, same].includes(f?.madeFrom ?? f); let came = false
+    /** Another file in the box, or none, did not come from the tool, and the page does not say so any more (#1123). came: the tool's own was in the box once. */
+    const from = () => status(says, `From: ${tool}. It is still there too.`, 'ok')
+    document.addEventListener('send-box', ({ detail }) => { if (!taken) return; if (isIt(detail)) { if (came) from(); came = true } else if (came) status(says, `What came from ${tool} is no longer in the box. It is still in the tool.`) })
+    box.classList.remove('hidden'); input.dispatchEvent(new Event('change', { bubbles: true })); tell('taken')
     const stop = button('Do not send it', () => { tell('not-sent', 'stopped'); window.close() }, 'secondary', { id: 'take-stop' })
-    place.replaceChildren(says, asWhom()); after.replaceChildren(h('p', { class: 'row-actions' }, stop)); status(says, `From: ${tool}. It is still there too.`, 'ok')
+    place.replaceChildren(says, asWhom()); after.replaceChildren(h('p', { class: 'row-actions' }, stop)); from()
     const sent = ({ type, detail }) => {
-        if (!taken || ![film, same].includes(detail?.madeFrom ?? detail)) return          // another file that the person chose here is not the tool's; a picture without its hidden data is (madeFrom: send.js)
+        if (!taken || !isIt(detail)) return          // another file that the person chose here is not the tool's; a picture without its hidden data is (madeFrom: send.js)
         if (type === 'send-result' && $('input[name=where]:checked').value === 'picture') return after.replaceChildren()          // the film is in a picture that only this page has: not sent before somebody saved, copied or shared it (cl-1.send.tools, 30 Dec)
         taken = null; tell('sent'); place.replaceChildren(says); status(says, `From: ${tool}. It knows that this was sent, and nothing more.`, 'ok'); after.replaceChildren(h('p', { class: 'row-actions' }, backTo(tool)))
     }

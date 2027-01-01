@@ -14,7 +14,17 @@ export const DEFAULT_ENDPOINT = ENDPOINTS[0].endpoint
 
 let loading = null, account          // #507: accounts.mjs only for an account; undefined until loadApi()
 const pointed = () => { try { return sessionStorage['send.sgit.ai.acct.tab'] || sessionStorage['send.sgit.ai.acct.chosen'] || (!sessionStorage['send.sgit.ai.acct.out'] && localStorage['send.sgit.ai.acct.here']) } catch {} }          // the identity of this tab (#605), as accounts.mjs current()
-export const ringOf = send => new send.Keyring(accountNow() ? { storage: account.storage } : {})
+/** The storage of the ring. When this browser has no room left, what was to be written stays in the memory of this page, so that a file that was just sent still gets its picture; no-room.js says so (#848).
+ *  Once another tab writes the same list, that one is the true one again. */
+let held = null
+const noRoom = e => e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DOM_QUOTA_REACHED'
+const roomy = base => ({
+    getItem(k) { const now = base.getItem(k); return held?.k === k && held.was === now ? held.v : now },
+    setItem(k, v) { try { base.setItem(k, v); held = null } catch (e) { if (!noRoom(e)) throw e; held = { k, v, was: base.getItem(k) }; import('./no-room.js').then(m => m.tell()).catch(() => {}) } },
+})
+/** Is the list of this page only in its memory now? */
+export const onlyHere = () => !!held
+export const ringOf = send => { let own = null; try { own = accountNow() ? account.storage : localStorage } catch (e) { if (account === undefined) throw e }; return new send.Keyring(own ? { storage: roomy(own) } : {}) }
 export const accountNow = () => { if (account === undefined && pointed()) throw Error('first loadApi()'); return account }
 /** Once for the page, however many ask: nobody gets the API before the identity of this tab is known. After a fault the next one tries again. */
 export const loadApi = () => loading ??= load().catch(e => { loading = null; throw e })

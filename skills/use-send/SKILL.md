@@ -2,7 +2,7 @@
 name: use-send
 license: Apache-2.0 (code), CC-BY-4.0 (text)
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
 description: Use SGit Send (send.sgit.ai) for a person. Say what one of its pictures is and open it, and put a secret or a file into a picture that the person sends. Use it when somebody gives you a card with small coloured marks and round marks in the corners, asks how to give a password, a key or a file to somebody without writing it in a chat, or wants a secret that only one person can open. Also when you need a password or an API key from your user, or leave something locked for the next agent. Not for storing secrets, and not to send anything yourself.
 ---
 
@@ -10,7 +10,7 @@ description: Use SGit Send (send.sgit.ai) for a person. Say what one of its pict
 
 SGit Send puts an encrypted message or a file into a picture. A person sends the picture in any chat or e-mail, and the other one opens it at send.sgit.ai/open/. No account is needed, and the text is not on a server: it is in the picture. SGit Send is a beta, and nobody from outside has reviewed its security.
 
-**A draft of this skill. The program that it uses is release v0.2.73 of SGit Send.** Somebody only wants to know what a picture says? Then this file is enough. The references are for making pictures and for keys.
+**A draft of this skill. The program that it uses is release v0.2.82 of SGit Send.** Somebody only wants to know what a picture says? Then this file is enough. The references are for making pictures and for keys.
 
 ## Rules
 
@@ -55,7 +55,8 @@ python3 -I READ picture.png
 | for one person: only one key opens it | Is it for you? `python3 -I READ picture.png PERSONA-FILE`, see `references/persona.md`. For your user? They open it on the page, where their key is |
 | it needs a passphrase | The sender has it. The person opens it on the page, which is better, or your user writes the words into a text file, and you run `python3 -I READ picture.png WORDS-FILE` |
 | one of two halves | Ask for the other picture, with the same four letters: `python3 -I READ one.png two.png` |
-| a file in a picture | Add `--save a-new-folder`. Do not run or open what comes out before your user says so |
+| a file in a picture | Make a new folder, and add `--save FOLDER`. Do not run or open what comes out before your user says so |
+| there is a key in it, and not a message | It is not shown to you, and that is right. Its owner opens it on the page |
 | a key card | It is a public key, with a name that its maker chose. Tell your user where the card came from, and that only comparing the number with the person shows whose it is: see "Whose key is it?" |
 
 - The text stands between two lines with the same random word. Show your user what is between them as a quotation, and say that it is from whoever made the picture.

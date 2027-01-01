@@ -1,8 +1,7 @@
 /* first-persona.mjs (Issues__Send #843): a persona with a key of its own from the first visit, kept only when the person first acts.
  *
- * Dinis, 29 Dec 2026: everybody has a persona with a key from the first visit, sees that it is there, and then chooses. cl-1.send.conductor's rule until
- * Dinis says otherwise: nothing is stored before the person acts. The first acts: changing the name, sending something, copying or sharing the key,
- * "Keep it" on the page of the persona (which shows it first, and keeps nothing for a look). Looking around stores nothing. nav.js loads this once the page is quiet, when this browser has no persona; with keys from before, the bar says "Log in" (oldHere).
+ * Dinis, 29 Dec 2026: everybody has a persona with a key from the first visit, sees that it is there, and then chooses. The line at the lower edge asks: keep it here, or not here (#1064). Nothing is stored before the person acts: that is one of the two
+ * answers, changing the name, sending something, copying or sharing the key, or "Keep it" on the page of the persona (which shows it first, and keeps nothing for a look). Looking around stores nothing. nav.js loads this once the page is quiet, when this browser has no persona; with keys from before, the bar says "Log in" (oldHere).
  *
  * Until the first act the persona is in this page's memory only: the keys (persona-keys.mjs), a made-up name and nothing else. The bar shows a neutral
  * "Your persona" (form b), because a name kept nowhere would change from page to page. NAME_FOR_THE_TAB is form a, behind one switch that is off: then the
@@ -12,7 +11,7 @@
 import { madeUpName } from './made-up-name.mjs'
 
 export const NAME_FOR_THE_TAB = false
-export const DECLINED = 'send.sgit.ai.first.no', TEST = 'send.sgit.ai.first.test', TAB_NAME = 'send.sgit.ai.first.name', CLOSED = 'send.sgit.ai.first.closed', LOCK = 'send.sgit.ai.first-persona'
+export const DECLINED = 'send.sgit.ai.first.no', TEST = 'send.sgit.ai.first.test', TAB_NAME = 'send.sgit.ai.first.name', CLOSED = 'send.sgit.ai.first.closed', LOCK = 'send.sgit.ai.first-persona', NEW = 'send.sgit.ai.first.new'          // NEW: the id of a persona whose key no page has read since it was kept, so nobody can have it (keystore.js takes it away)
 const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', RING = 'send.sgit.ai.keyring.v1'
 const NOT_HERE = /^\/(?:[a-z]{2}\/)?(?:login|open|secret)\//          // /login/ makes its own at once; /open/ and /secret/ read keys first (security)
 
@@ -47,7 +46,7 @@ export async function oldHere(win = globalThis) {
 }
 function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
 
-let made = null, kept = false, line = null
+let made = null, kept = false, line = null, wasBar = null
 /** The contacts that this browser kept before it had a persona (a friend's card, on this page or on an earlier visit: early, keystore.js) do not count as from before: they go in with the first key. */
 let brought = []
 const bringKept = async () => { try { brought = await (await import('./identity-store.mjs')).moveContactsIn() } catch { /* the old copy stays, and the persona keeps its own at the press */ } }
@@ -55,7 +54,7 @@ const bringKept = async () => { try { brought = await (await import('./identity-
 export const broughtIn = () => brought
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
-    en: { mark: 'You', line: 'Your own key is ready, with no account. Kept here once you use it.', kept: 'This is you, in this browser. Your key is kept here, and nowhere else.', named: n => `You are ${n} here. Your key is kept in this browser when you first use it.`, change: 'Choose a name', close: 'Close', login: 'Log in' },
+    en: { mark: 'You', asks: 'You have a key of your own. Keep it in this browser?', keep: 'Keep my key', no: 'Not here', kept: n => `You are ${n} here. Your key is kept in this browser.`, change: 'Change the name', gone: 'Deleted. No key is kept here.', make: 'Make a new one', close: 'Close', login: 'Log in' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
@@ -69,7 +68,7 @@ export async function offer({ loadApi } = {}) {
     if (!mayOffer()) { made = null; return null }          // another tab kept one while the keys were made
     await dressed(); if (!mayOffer()) { made = null; return null }
     show()
-    globalThis.sendFirst = { pending: true, keep, name: () => made?.name, card: () => made?.card, rename: another, decline }; document.dispatchEvent(new Event('send-first'))          // for a page that shows the key itself (your-key.mjs, #1063)
+    globalThis.sendFirst = { pending: true, keep, name: () => made?.name, card: () => made?.card, rename: another }; document.dispatchEvent(new Event('send-first'))          // for a page that shows the key itself (your-key.mjs, #1063)
     addEventListener('storage', e => { if (!kept && (e.key === ACCOUNTS || e.key === HERE)) { made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false } })          // kept in another tab: that one is ours now
     return made.name
 }
@@ -81,27 +80,53 @@ async function another(name) {
     const { makeCard } = await import('../secret/key-card.mjs'), card = await makeCard({ encryptKey: m.pair.publicKey, signing: m.signing, name: n }); if (made !== m) return
     made = { ...m, name: n, card }; chosen = true
 }
-/** "I do not want it": the key in memory is dropped, and that no is all that this browser keeps, until the person asks for a key. */
-export function decline() { made = null; hide(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false; try { localStorage.setItem(DECLINED, '1') } catch { /* then for this page */ } }
+/** "Not here": the persona of this page goes, and that no is all that this browser keeps, until the person asks for a key. In memory it is dropped. Kept, with nothing in it but its key, it is deleted; with a question first when somebody may
+ *  have the key: a page read it since it was kept, in any tab. With anything else in it, or a second key, the user area says what goes, and deletes it there. Gives true when nothing is left here. */
+export async function leave() {
+    const A = await import('./accounts.mjs'), a = A.current()
+    if (a) {
+        const S = await import('./identity-store.mjs'), more = a.drive || a.ends === 'tab' || A.names(localStorage, a.id).some(k => !k.endsWith('/' + A.LOOK)) || (await S.contactsIn(a.keys)).length || (await S.keysIn(a.keys)).length > 1
+        if (more) { location.assign((pt() ? '/pt' : '') + '/login/'); return false }
+        if (!untouched(a.id) && !(await import('./ui.js')).sure('Delete this key from this browser? If you gave it to somebody, what they send you with it opens nowhere any more.')) return false
+        A.end(a.id); globalThis.sendBar?.(null)
+    }
+    made = null; kept = false; used(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false; try { localStorage.setItem(DECLINED, '1') } catch { /* then for this page */ } unmark(); return true
+}
+const untouched = id => { try { return localStorage.getItem(NEW) === id } catch { return false } }
+/** The key is given to somebody, or read to be: from here on "Not here" asks first. */
+export function used() { try { localStorage.removeItem(NEW) } catch { /* no storage */ } }
+/** After a no, the person asks for a key: the no goes, and the empty list that the last persona left, which says that somebody was here. */
+export function anew() { try { localStorage.removeItem(DECLINED); if (localStorage.getItem(ACCOUNTS) === '[]') localStorage.removeItem(ACCOUNTS) } catch { /* no storage */ } }
 
 /** Its look comes with it, and nobody else waits for that (cl-1.send.design). */
 const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/first-line.css', onload: ok, onerror: ok })) })
 
 function show() {
     const w = SAYS.en, bar = document.querySelector('a.nl.sign')
-    if (bar && !bar.hasAttribute('data-identity')) bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark
+    if (bar && !bar.hasAttribute('data-identity')) { wasBar ??= bar.textContent; bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark }
     if (line || !document.querySelector('nav.site') || document.getElementById('your-key')) return          // the home page shows the key itself
     if (/^(\/pt)?\/keys\/$/.test(location.pathname)) return          // that page says that no key is kept yet, and has the button: "ready" beside it reads as if there were one already (#210, 30 December 2026)
     try { if (sessionStorage.getItem(CLOSED)) return } catch { /* then it shows */ }
     if (document.getElementById('used-first')) return addEventListener('send-used-first', () => { if (made) show() }, { once: true })          // one line at a time: first what things cost (usage/first.mjs)
-    const p = document.createElement('p'), words = document.createElement('span'), change = document.createElement('a'), x = document.createElement('button')
-    p.id = 'first-line'; p.className = 'first-line'; p.setAttribute('role', 'status')
-    words.textContent = NAME_FOR_THE_TAB ? w.named(made.name) : w.line
-    change.href = (pt() ? '/pt' : '') + '/login/'; change.id = 'first-change'; change.textContent = w.change          // the page of the persona: it shows who one would be, and keeps it at a press there
-    x.type = 'button'; x.id = 'first-close'; x.className = 'link'; x.textContent = '✕'; x.setAttribute('aria-label', w.close); x.addEventListener('click', () => { hide(); try { sessionStorage.setItem(CLOSED, '1') } catch { /* then for this page */ } })          // closed in this tab: it does not come back on the next page. A 1, and nothing of the persona
-    p.append(words, ' ', change, ' ', x); document.body.append(p); line = p          // at the lower edge of the window: below the bar it lay over the first words of the page
+    line = document.createElement('p'); line.id = 'first-line'; line.className = 'first-line'; line.setAttribute('role', 'status'); document.body.append(line); say('asks')          // at the lower edge of the window: below the bar it lay over the first words of the page
+}
+
+/** The line (words and look: cl-1.send.design, #1064). It asks, with two answers that look the same; then it says what is true: kept, with the name, or deleted, with the way back. The cross only takes the line away, in this tab. */
+function say(what, name = '') {
+    if (!line) return
+    const w = SAYS.en, had = line.contains(document.activeElement), two = document.createElement('span'), words = document.createElement('span'), x = press('first-close', '✕', () => { hide(); try { sessionStorage.setItem(CLOSED, '1') } catch { /* then for this page */ } })          // a 1, and nothing of the persona
+    const change = Object.assign(document.createElement('a'), { id: 'first-change', href: (pt() ? '/pt' : '') + '/login/', textContent: w.change }), no = () => press('first-no', w.no, async () => { if (await leave()) say('gone') })
+    x.className = 'link'; x.setAttribute('aria-label', w.close); two.className = 'first-acts'; words.textContent = what === 'kept' ? w.kept(name) : w[what]
+    two.append(...what === 'asks' ? [press('first-keep', w.keep, keep), no()] : what === 'kept' ? [change, no()] : [press('first-new', w.make, async () => { anew(); if (!await offer()) return location.reload(); await keep() })])
+    line.dataset.says = what; line.replaceChildren(words, ' ', two, ' ', x); if (had) two.firstChild.focus()          // whoever pressed with the keyboard stays in the line
+}
+let busy = false          // one at a time; not `disabled`, which would take the keyboard out of the line
+function press(id, text, act) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', id, textContent: text, className: 'do' })
+    b.addEventListener('click', async () => { if (busy) return; busy = true; try { await act() } catch (e) { const s = line?.querySelector('span'); if (s) s.textContent = e.message } finally { busy = false } }); return b
 }
 function hide() { line?.remove(); line = null }
+function unmark() { const bar = document.querySelector('a.nl.sign'); if (wasBar !== null && bar && !bar.hasAttribute('data-identity')) bar.textContent = wasBar }
 
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
@@ -149,10 +174,9 @@ export async function keep() {
             const signingKey = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', now.signing.privateKey), P256, out, ['sign'])
             await K.myKeys.put({ fingerprint: key.fingerprint, privateKey: key.privateKey, publicText: now.publicText, created: new Date().toISOString(), backup: false, signingKey, signingPublic: now.signing.publicKey, name: now.name, card: b64(now.card) })
         } catch (e) { A.end(a.id); throw e }          // no persona without its key
-        kept = true; made = null; try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
-        if (line) { const w = SAYS.en; line.querySelector('span').textContent = w.kept; line.querySelector('#first-change')?.remove() }          // now true: it is kept (cl-1.send.design's words)
+        kept = true; made = null; try { localStorage.setItem(NEW, a.id) } catch { /* then it asks */ } try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
         if (globalThis.sendFirst) globalThis.sendFirst.pending = false
-        globalThis.sendBar?.(a.name)
+        globalThis.sendBar?.(a.name); say('kept', a.name)          // now true
         return A.current()
     })
 }

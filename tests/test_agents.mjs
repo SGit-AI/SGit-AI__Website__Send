@@ -140,6 +140,14 @@ describe('test agents', { concurrency: 3 }, () => {
             for (const program of [python, node]) { const out = await program('open', sealed, lamp.privateKey); assert.match(out, /the key of a file, not a message/, template); assert.ok(!out.includes(bare), `${template}: the 43 characters are not printed`) }
         }
     })
+    test('what holds a key by its name inside is never printed and never handed on, by both programs: what sets up Messages, a vault key, the key of a persona, also signed (security)', async () => {
+        const to = await publicOf(lamp), VALUE = 'made-up-value-0123456789'
+        for (const inner of ['feedback', 'says', 'private-key', 'signing-key', 'feedback-abcd']) for (const [text, template] of [[VALUE, inner], [`cmVj\n${inner}\n${VALUE}`, 'signed'], [`cmVj\nY2FyZA\n${inner}\n${VALUE}`, 'signed-card'], [`cmVj\nsigned-card\ncmVj\nY2FyZA\n${inner}\n${VALUE}`, 'signed']]) {
+            const sealed = await answer(secret.toText(await secret.seal({ text, template, opens: 'person', to, endsAt: null })))
+            for (const program of [python, node]) { const out = await program('open', sealed, lamp.privateKey); assert.match(out, /There is a key in this, and not a message|This is a key, not a message|damaged or incomplete/, `${template} ${inner}`); assert.ok(!out.includes(VALUE), `${template} ${inner}`)
+                const ran = await run(program === python ? 'python3' : 'node', [...(program === python ? ['-B', PY] : [JS]), 'run', sealed, lamp.privateKey, 'SEND_X', '--', 'sh', '-c', 'echo "it ran $SEND_X"'], { cwd: folder }).catch(e => e); assert.ok(!`${ran.stdout}${ran.stderr}`.includes(VALUE) && !String(ran.stdout).includes('it ran'), `run: ${template} ${inner}`) }
+        }
+    })
     test('a secret with a signature inside: both programs show the message alone, and say that nobody checked the signature; a signed access key is still refused', async () => {
         const NOTE = 'A signature came with this message. This program did not check it, so it does not say who sent it.', text = 'Signed inside, and made up.', v = await visitor(), { page } = v; await page.goto(origin + '/404.html'); const jpg = await readFile(path.join(ROOT, 'tests/small-pictures/signed.jpg'))          // p21 of cl-1.send.skill
         const png = await page.evaluate(async b => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))])), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png').split(',')[1] }, jpg.toString('base64'))

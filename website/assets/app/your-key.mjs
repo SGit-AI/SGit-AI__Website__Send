@@ -5,8 +5,8 @@
  *
  *   #your-key, and in it: k-pic an <img>, k-name a field, k-give the large button (an <a>), k-got a button, k-no a button, k-says a line with role=status. k-beside: hidden, until it does something
  * It starts when the place comes near the screen. Nothing is sent to us, and nothing is counted. */
-import { status, saveAs, sure } from './ui.js'
-import { DECLINED, mayOffer, oldHere } from './first-persona.mjs'
+import { status, saveAs } from './ui.js'
+import { DECLINED, mayOffer, oldHere, leave, anew, used } from './first-persona.mjs'
 import { fits } from '../secret/name-rule.mjs'
 
 const LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? '', at = id => document.getElementById(id)
@@ -18,7 +18,7 @@ const says = (text, kind = '') => status(at('k-says'), text, kind)
 /** Whose key it is now: the persona of this tab, with its card, or the one in memory. null: none here. */
 async function whose() {
     const A = await import('./accounts.mjs'), a = A.current()
-    if (a) {
+    if (a) {          // read past keystore.js, for which reading a key is using it (first-persona.mjs NEW): a look is not
         const api = await import('./api.js'); await api.rebind(); (await import('./keystore.js')).reopen()          // another tab may have started this persona since this page was loaded: else a key would be made outside of it, and given (cl-1.send.qa, #848)
         const all = (await (await import('./identity-store.mjs')).keysIn(a.keys)).filter(k => !k.until), half = k => !k.before && !(k.signingKey && k.card), last = all.sort((x, y) => String(y.created).localeCompare(String(x.created)))[0]
         if (!last || a.drive && all.some(half)) return { a, last }          // a look makes no key. Half of one, as "Start" on /login/ leaves it, is completed as Keys does it; but not when the other half may lie in their Google Drive
@@ -57,13 +57,13 @@ async function kept() {
 }
 async function give(e) {
     const state = at('your-key').dataset.state; if (state === 'link') return          // it goes to Keys
-    e.preventDefault(); if (state === 'none') return anew(); if (busy) return; busy = true
+    e.preventDefault(); if (state === 'none') { anew(); return location.reload() } if (busy) return; busy = true
     try {
         if (!made || other()) {          // pressed before the key was there, or right after a letter of the name: never the picture of before
             says('One moment. Your key is being drawn…'); if (!who) await Promise.race([new Promise(ok => document.addEventListener('send-first', ok, { once: true })), new Promise(ok => setTimeout(ok, 10000))])
             await rename(); await drawing; if (!made) return location.assign(at('k-give').href); says('')
         }
-        const file = made.file, ok = kept(), changed = async () => { await redraw(); says(who ? 'You are somebody else here by now. This is that key: press once more to give it.' : '') }
+        const file = made.file, ok = kept().then(yes => { used(); return yes }), changed = async () => { await redraw(); says(who ? 'You are somebody else here by now. This is that key: press once more to give it.' : '') }
         if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
             if (!await ok) return await changed()
             try { await navigator.share({ files: [file], text: WORDS }); says('Shared. We cannot see whether it arrived. When they send you theirs, give it to Send here.', 'ok') }
@@ -91,19 +91,9 @@ async function rename() {
     await redraw()
 }
 
-/** After a no, the person asks for a key: the no goes, and the empty list that the last persona left, which says to first-persona.mjs that somebody was here. */
-async function anew() { const A = await import('./accounts.mjs'); try { localStorage.removeItem(DECLINED); if (localStorage.getItem(A.ACCOUNTS) === '[]') localStorage.removeItem(A.ACCOUNTS) } catch { /* no storage */ } location.reload() }
-
-/** "Not here". In memory: dropped. Kept, and nothing in it but its key: deleted, after a question. With anything else in it, or a second key, the user area says what goes, and deletes it there. */
+/** "Not here": as in the line of the other pages (first-persona.mjs leave). */
 async function no() {
-    if (!who) return
-    const A = await import('./accounts.mjs'), a = A.current()
-    if (a) {
-        const S = await import('./identity-store.mjs'), more = a.drive || a.ends === 'tab' || A.names(localStorage, a.id).some(k => !k.endsWith('/' + A.LOOK)) || (await S.contactsIn(a.keys)).length || (await S.keysIn(a.keys)).length > 1
-        if (more) return location.assign(`${LANG}/login/`)
-        if (!sure('Delete this key from this browser? If you gave it to somebody, what they send you with it opens nowhere any more.')) return
-        A.end(a.id); try { localStorage.setItem(DECLINED, '1') } catch { /* then for this page */ } globalThis.sendBar?.(null)
-    } else globalThis.sendFirst?.decline()
+    if (!who || !await leave()) return
     round++; who = made = drawing = null; const img = at('k-pic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.removeAttribute('src'); img.alt = ''; at('k-name').value = ''; none(); says('Deleted. No key is kept here.', 'ok')
 }
 

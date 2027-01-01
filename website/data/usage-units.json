@@ -1,6 +1,6 @@
 {
  "schema": "billing.units/1",
- "version": "0.1.4",
+ "version": "0.1.5",
  "site": "send.sgit.ai",
  "currency": "GBP",
  "prices_in": "tenths of a penny",
@@ -44,13 +44,13 @@
      "count": "file.sent"
     }
    ],
-   "on": false,
-   "state": "proposed",
+   "on": true,
+   "state": "live",
    "area": "send",
    "value": "Somebody has my file, and nobody else could read it on the way",
    "page": "/send/",
    "today": 50,
-   "price_by": "Dinis Cruz, 31 December 2026, 13:47:28Z, event 347b2dd2-6637-4dd8-be70-81f56fde2fd5: \"Keep it at 5p\"",
+   "price_by": "Dinis Cruz, 31 December 2026, 13:47:28Z, event 347b2dd2-6637-4dd8-be70-81f56fde2fd5: \"Keep it at 5p\". The split into steps was proposed by cl-1.send.billing",
    "proof": {
     "what": "The picture or the link was copied, shared or saved",
     "sure": "left-here"
@@ -88,12 +88,13 @@
      "count": "secret.made"
     }
    ],
-   "on": false,
-   "state": "proposed",
+   "on": true,
+   "state": "live",
    "area": "send",
    "value": "A password went to somebody, and does not stay readable in a chat",
    "page": "/send/",
    "today": 20,
+   "price_by": "Dinis Cruz, 30 December 2026, 09:49 UTC, yes to the counter as built with 2p, as cl-1.send.conductor writes on Issues__Send 82. The split into steps was proposed by cl-1.send.billing",
    "proof": {
     "what": "The picture was copied, shared, saved or dragged",
     "sure": "left-here"
@@ -122,13 +123,13 @@
      "id": "make-a-card.write",
      "name": "Write on it",
      "price": 5,
-     "count": "no: a closed page"
+     "count": "make-a-card.write"
     },
     {
      "id": "make-a-card.hand-over",
      "name": "Hand it over: copy, share or save",
      "price": 5,
-     "count": "no: a closed page, and nothing counts its end yet"
+     "count": "make-a-card.hand-over"
     }
    ],
    "on": false,
@@ -142,9 +143,10 @@
     "sure": "left-here"
    },
    "count": {
-    "begun": "no: a closed page",
-    "finished": "no: a closed page, and nothing counts its end yet"
-   }
+    "begun": "make-a-card.write",
+    "finished": "make-a-card.hand-over"
+   },
+   "count_note": "Counted for a card that is made on the home page, since v0.2.79. The page for cards among the tools is closed, and counts neither"
   },
   {
    "id": "write-to-each-other",
@@ -321,8 +323,10 @@
    "name": "A page opened, or opened again",
    "price": 10,
    "count": "page view",
-   "on": false,
-   "state": "proposed",
+   "on": true,
+   "state": "live",
+   "today": 10,
+   "price_by": "Dinis Cruz, 31 December 2026, 17:24:33Z, event c12abd8e-97c7-8b38-98e5-4db24ac46df8: \"Yes to the three\"",
    "note": "Each time. Not when it is a step of a job"
   },
   {
@@ -330,8 +334,10 @@
    "name": "A press",
    "price": 1,
    "count": "no: a step says more than a press",
-   "on": false,
-   "state": "proposed",
+   "on": true,
+   "state": "live",
+   "today": 1,
+   "price_by": "Dinis Cruz, 31 December 2026, 17:24:33Z, event c12abd8e-97c7-8b38-98e5-4db24ac46df8: \"Yes to the three\"",
    "note": "Not when it is a step of a job"
   },
   {

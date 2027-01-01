@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/smaller-photo/> · send.sgit.ai v0.2.81*
+*<https://send.sgit.ai/pt/tools/smaller-photo/> · send.sgit.ai v0.2.82*
 
 # Tornar uma fotografia mais pequena, em KB ou MB, send.sgit.ai
 

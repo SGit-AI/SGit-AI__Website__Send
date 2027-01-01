@@ -73,8 +73,63 @@ test('on a phone the line to send with the card is seen to its end, with the add
         const r = await page.evaluate(() => { const l = document.getElementById('line'), b = document.getElementById('copy-line').getBoundingClientRect(); return { cut: l.scrollHeight - l.clientHeight, gap: b.top - l.getBoundingClientRect().bottom } }); assert.ok(r.cut <= 1 && r.gap >= 8, `${at} ${width}: ${JSON.stringify(r)}`); await v.context.close()
     }
 })
+test('a ready card dragged away counts only after an accepted drop (#1165)', async () => {
+    const { page, context } = await visitor()
+    try {
+        await go(page, '/')
+        await page.click('[data-make=card]')
+        await page.waitForSelector('#m-card #text', { timeout: WAIT })
+        await page.fill('#text', 'Made up for the drop test')
+        await page.waitForFunction(w => !document.getElementById('save').disabled && document.getElementById('says').textContent === w, READY, { timeout: WAIT })
+        const observed = await page.evaluate(() => {
+            const card = document.getElementById('card'), seen = []
+            document.addEventListener('send-job', e => seen.push(e.detail))
+            const drag = (type, effect) => {
+                const e = new DragEvent(type)          // a DataTransfer that a script makes stays at 'none' in Chromium, so the event is given its own
+                Object.defineProperty(e, 'dataTransfer', { value: { dropEffect: effect } })
+                card.dispatchEvent(e)
+            }
+            drag('dragstart', 'none')
+            drag('dragend', 'none')
+            const cancelled = seen.length
+            drag('dragstart', 'none')
+            drag('dragend', 'copy')
+            drag('dragend', 'copy')
+            return { cancelled, seen }
+        })
+        assert.deepEqual(observed, { cancelled: 0, seen: [['make-a-card', 'hand-over']] })
+        const real = await page.evaluate(() => {          // and a real drag of the mouse, onto a place that takes it and onto one that does not
+            window.seenDrops = []; document.addEventListener('send-job', e => window.seenDrops.push(e.detail))
+            for (const [id, left] of [['takes', 0], ['refuses', 130]]) {
+                const d = document.createElement('div'); d.id = id; d.style.cssText = `position:fixed;top:0;left:${left}px;width:120px;height:90px;background:#ccc;z-index:99`
+                if (id === 'takes') { d.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy' }); d.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation() }) }
+                else d.addEventListener('dragover', e => { e.stopPropagation(); e.dataTransfer.dropEffect = 'none' })
+                document.body.append(d)
+            }
+            return true
+        })
+        assert.ok(real)
+        await page.locator('#card').dragTo(page.locator('#refuses')); assert.deepEqual(await page.evaluate(() => window.seenDrops), [])
+        await page.locator('#card').dragTo(page.locator('#takes')); await page.waitForFunction(() => window.seenDrops.length > 0, null, { timeout: WAIT }); assert.deepEqual(await page.evaluate(() => window.seenDrops), [['make-a-card', 'hand-over']])
+    } finally { await context.close() }
+})
+
 test('for the count, a card says two steps by name and nothing else: the first letter that somebody types, and that it was taken along; an occasion, a colour and a copy that fails are none', async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await page.addInitScript(() => { window.steps = []; document.addEventListener('send-job', e => steps.push(JSON.stringify(e.detail))) }); await go(page, '/'); await page.click('[data-make=card]'); const ready = () => page.waitForFunction(w => !document.getElementById('save').disabled && document.getElementById('says').textContent === w, READY, { timeout: WAIT }), steps = () => page.evaluate(() => window.steps)
     await ready(); await page.locator('#events input').nth(1).check(); await ready(); await page.evaluate(() => { navigator.clipboard.write = () => Promise.reject(new Error('made up')) }); if (await page.isVisible('#copy')) { await page.click('#copy'); await page.waitForTimeout(300) } assert.deepEqual(await steps(), [])
     await page.fill('#text', 'A made-up secret greeting'); assert.deepEqual(await steps(), ['["make-a-card","write"]']); await ready(); await M.saved(page, () => page.click('#save')); await page.waitForFunction(() => steps.length === 2, null, { timeout: WAIT }); assert.deepEqual(await steps(), ['["make-a-card","write"]', '["make-a-card","hand-over"]']); assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('on a small phone what one can make comes first, side by side, and "Choose a file" is on the first screen (#1165)', async () => {
+    for (const [at] of BOTH) for (const [width, height] of [[390, 664], [360, 640], [320, 640], [320, 568]]) {
+        const { page, context } = await visitor({ viewport: { width, height }, hasTouch: true })
+        try {
+            await go(page, at); await page.evaluate(() => document.fonts.ready)
+            const tiles = await page.locator('.m-tiles > li').evaluateAll(all => all.map(x => { const r = x.getBoundingClientRect(), b = x.querySelector('b'); return { top: r.top, bottom: r.bottom, cut: b.scrollWidth > b.clientWidth } })), file = await page.locator('#m-file').boundingBox()
+            const say = JSON.stringify({ at, width, height, tiles, file })
+            assert.equal(tiles.length, 3); assert.equal(new Set(tiles.map(t => t.top)).size, 1, say); assert.ok(!tiles.some(t => t.cut), say)
+            assert.ok(tiles[0].bottom <= file.y && file.y + file.height <= height, say)
+            assert.match(await page.locator('.m-tiles a').last().ariaSnapshot(), at === '/' ? /on another page of ours/ : /./)
+        } finally { await context.close() }
+    }
 })

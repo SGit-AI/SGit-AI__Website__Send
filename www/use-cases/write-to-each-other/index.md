@@ -2,7 +2,7 @@
 
 > Write a letter now and send it as a picture in any chat. To seal letters for one person only, swap keys with them once. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -24,7 +24,7 @@ For one person only: you swap keys with them once, as pictures, and then each le
 
 Your letters are made here, in this browser, and never come to us. A letter for one person only cannot be read by the chat that carries it; a letter for whoever has the picture can be.
 
-## What happens
+## A letter for one person only: what happens
 
 - ### 1 You swap cards, once
 

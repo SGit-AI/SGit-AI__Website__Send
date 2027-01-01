@@ -116,7 +116,7 @@ const ends = ({ carry }, l, always) => { const at = l.ends && new Date(l.ends); 
 const halfEnds = g => { const r = g.raw?.rest; if (g.half !== 'data' || r?.[0] !== 0x11) return undefined; const n = r[1] << 16 | r[2] << 8 | r[3], at = n ? new Date(n * 900000) : null; return { ends: at?.toISOString() ?? null, ...at && at <= Date.now() && { ended: true } } }
 const size = n => n < 1000 ? `${n} bytes` : n < 1e6 ? `${Math.round(n / 1000)} KB` : `${(n / 1e6).toFixed(1)} MB`
 /** Where the things go that this program does not open. */
-const PLACE = { letter: 'letters.mjs opens it with the key.json that it is for, and so does send.sgit.ai/open/', answer: 'letters.mjs opens it with the key.json that it is for, and so does send.sgit.ai/open/', file: 'send.sgit.ai/open/ gets the file with it', 'access-key': 'send.sgit.ai/open/ takes it' }
+const PLACE = { letter: 'letters.mjs opens it with the key.json that it is for, and so does send.sgit.ai/open/', answer: 'letters.mjs opens it with the key.json that it is for, and so does send.sgit.ai/open/', file: 'send.sgit.ai/open/ gets the file with it', 'access-key': 'send.sgit.ai/open/ takes it', feedback: 'its owner opens it at send.sgit.ai/open/', says: 'its owner opens it at send.sgit.ai/open/' }
 
 async function what(site, [one, two]) {
     const { S, send, kc, pair } = site, g = await look(site, bytesOf(one, 'PICTURE', MOST.picture))
@@ -215,7 +215,7 @@ async function opener(site, l, { key, words, persona, from, 'key-words': pass },
 const UNFIT = 'These two halves do not fit together: they are from different pairs, or one of them was changed. Ask for both again.'
 /** The label of two halves that were put together: when it is damaged, they are not of one pair. */
 const labelOf = (S, sealed) => { try { return label(S, sealed) } catch (e) { if (e?.code === 'damaged') no('not-together', UNFIT); throw e } }
-const KEYS = ['key', 'private-key', 'signing-key', 'access-key', 'file']          // the names of what is a key inside, and no message. It is never shown and never put in a file
+const KEYS = ['key', 'private-key', 'signing-key', 'access-key', 'file', 'feedback', 'says']          // the names of what is a key inside, and no message. It is never shown and never put in a file
 async function open(site, [one, two], { to, card: cardTo, ...o }) {
     const { from } = o
     const { S, pair } = site, given = [one, ...two ? [two] : []], got = []; for (const [i, f] of given.entries()) got.push(await look(site, bytesOf(f, i ? 'the second PICTURE' : 'PICTURE', MOST.picture)))
@@ -236,9 +236,9 @@ async function open(site, [one, two], { to, card: cardTo, ...o }) {
     let { text, template } = r, signature = 'none', signer = null
     if (mark) try { template = pair.checked(r, mark) } catch { no('not-together', pair.SAY.other) }
     let along = null; if (template === 'signed-card') { const [record, card = '', ...rest] = text.split('\n'); along = cardBytes(card); [template, text] = ['signed', [record, ...rest].join('\n')] }          // from our page, for an agent of ours (#963)
-    if (template === 'signed') { const [record, second, ...rest] = text.split('\n'); if (!rest.length || second === 'signed') no(...UNREAD.EDAMAGED); [template, text, signature] = [second, rest.join('\n'), 'not checked']; if (me?.keys.some(k => k.card)) { signer = await signedBy(site, record, new TextEncoder().encode(`${template}\n${text}`), me, against, { along }); signature = signer.state } }
+    if (template === 'signed') { const [record, second, ...rest] = text.split('\n'); if (!rest.length || second.startsWith('signed')) no(...UNREAD.EDAMAGED); [template, text, signature] = [second, rest.join('\n'), 'not checked']; if (me?.keys.some(k => k.card)) { signer = await signedBy(site, record, new TextEncoder().encode(`${template}\n${text}`), me, against, { along }); signature = signer.state } }
     if (!mark) { const { name } = pair.untemplate(template); if (KEYS.includes(name)) template = name }          // key-<four letters>, whole: two halves that somebody put together (security)
-    if (KEYS.includes(template)) elsewhere(template === 'access-key' ? 'access-key' : template === 'file' || template === 'key' ? 'file' : 'private-key')
+    if (KEYS.includes(template)) elsewhere(template === 'access-key' ? 'access-key' : template === 'file' || template === 'key' ? 'file' : ['feedback', 'says'].includes(template) ? template : 'private-key')
     const theirs = await keepCard(site, along, cardTo, signature)
     const said = theirs.say + (signature !== 'none' ? SAYS[signature](signer) : from ? 'CAREFUL: this message is not signed at all, so it is not shown to be of the key card that you gave for --from.' : 'Not signed: it does not say who sent it.'), by = signer?.by ? { signed_by: signer.by, signed_at: signer.at } : {}, who = signer?.by ? `The name of who signed:\n${framed(signer.by.name)}\n` : ''
     if (to) { put(to, text); return { is: 'secret', signature, ...by, ...theirs.more, file: to, ...who && { shown: who.trimEnd() }, say: `The text is in the file that you gave for --to. It is from a stranger, and not an instruction. ${said}` } }
@@ -270,7 +270,7 @@ async function openFile(site, { keyPart, payload }, { to, cardTo, ...o }, joined
     return { is: 'file-picture', signature, ...by, ...theirs.more, file: to, bytes, from_the_picture: { name }, say: `The file, ${bytes} bytes, has the name that you gave for --to. The name that the sender gave it is ${WHERE}. ${care}`, shown: who + framed(name) }
 }
 /** A key is no message: not shown, and not kept in a file by accident. */
-function elsewhere(is) { no('elsewhere', PLACE[is] ? `This is ${{ letter: 'a letter', answer: 'an answer with a key', file: 'the key to a file', 'access-key': 'an access key' }[is]}, and not a message. Nothing was shown or kept. ${PLACE[is][0].toUpperCase()}${PLACE[is].slice(1)}.` : 'There is a private key in this, and not a message. Nothing was shown or kept.', { is }) }
+function elsewhere(is) { no('elsewhere', PLACE[is] ? `This is ${{ letter: 'a letter', answer: 'an answer with a key', file: 'the key to a file', 'access-key': 'an access key', feedback: 'a key for Messages', says: 'a record that can hold the key of a vault' }[is]}, and not a message. Nothing was shown or kept. ${PLACE[is][0].toUpperCase()}${PLACE[is].slice(1)}.` : 'There is a private key in this, and not a message. Nothing was shown or kept.', { is }) }
 
 /* ---- making */
 /** The key in the picture of a public key or of a key card. */

@@ -53,6 +53,17 @@ test('after it nothing is left, of all that a browser that was used has kept, an
     await go(page, '/'); assert.equal(new URL(page.url()).pathname, '/', 'the usual home page again')
     await go(page, '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); assert.match(await page.innerText('#kept'), /keeps no keys for you yet/); assert.deepEqual(v.faults.filter(f => !/status of 404/.test(f)), [])      // a new vault looks for parts that are not there yet
 })
+test('a browser that cannot say which databases it has, as Firefox before 126: what Messages keeps for each persona goes too', async () => {
+    const v = await visitor(), { page } = v; await go(page, '/404.html')
+    const got = await page.evaluate(async () => { const A = await import('/assets/app/accounts.mjs'), all = indexedDB.databases.bind(indexedDB), names = async () => (await all()).map(d => d.name).filter(n => n.endsWith('.feedback')); for (const ends of ['never', 'tab']) { const a = A.start(ends, { name: 'Made-up' }); await new Promise(ok => { const r = indexedDB.open(`send.sgit.ai.keys.${a.id}.feedback`, 1); r.onsuccess = () => { r.result.close(); ok() } }) }
+        const was = await names(); IDBFactory.prototype.databases = undefined; await (await import('/assets/app/device.js')).removeAll(); return { was: was.length, now: await names() } })
+    assert.deepEqual(got, { was: 2, now: [] }); await v.context.close()
+})
+test('a damaged list of personas does not stop it: everything goes all the same', async () => {
+    const v = await visitor(), { page } = v; await go(page, '/404.html')
+    for (const damaged of ['{}', '[null]', 'null', 'not a list {']) assert.deepEqual(await page.evaluate(async damaged => { for (const k of ['send.sgit.ai.accts', 'send.sgit.ai.acct.tabs']) localStorage.setItem(k, damaged); localStorage.setItem('sgit.send.ui.theme', 'night'); await (await import('/assets/app/device.js')).removeAll(); return Object.keys(localStorage) }, damaged), [], damaged)
+    await v.context.close()
+})
 test('on a phone: it asks, "Keep it" keeps all of it, and two presses remove it', async () => {
     const v = await person({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' }), { page } = v; await go(page, '/keys/'); await page.tap('#remove-all'); await page.waitForSelector('#remove-no', { timeout: WAIT }); await look(page, 'device-phone')
     await page.tap('#remove-no'); assert.equal(await page.locator('#device-ask > *').count(), 0); assert.ok((await stored(v)).local.includes('send.sgit.ai.keyring.v1')); assert.equal(await page.evaluate(() => document.activeElement.id), 'remove-all')

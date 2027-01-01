@@ -219,10 +219,10 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: Keys says wh
     await page.fill('#backup-phrase', 'made up words'); await page.locator('button[type=submit]', { hasText: say('Bring my key back') }).click(); await page.waitForTimeout(300)
     assert.ok(await page.locator('#persona-file-here').isVisible(), 'pressed anyway: the same, and nothing opened'); assert.equal(await keys(), before, 'nothing was kept')
     // problem 4: "Try it" goes to Send with one's own key
-    await go(page, `${lang}/keys/`); await page.click('#try-it', { timeout: WAIT }); await page.waitForFunction(() => !document.querySelector('#to-notice')?.classList.contains('hidden') && document.querySelector('#to-notice').textContent, null, { timeout: WAIT })
+    await go(page, `${lang}/keys/`); await page.click('#try-it', { timeout: WAIT }); await page.waitForFunction(() => { const n = document.querySelector('#to-notice'); return n && !n.classList.contains('hidden') && n.textContent }, null, { timeout: WAIT })
     assert.equal(new URL(page.url()).pathname, `${lang}/send/`, 'Send in the language of Keys'); const own = say('This is your own key. What you send now opens only where your key is: in this browser, or in your persona brought back from its file.'); await page.waitForFunction(t => document.querySelector('#to-notice').textContent.trim() === t, own, { timeout: WAIT }).catch(() => {})
     assert.equal((await page.innerText('#to-notice')).trim(), own)
-    const where = say('only where your key is: this browser, or your persona from its file'); await page.waitForFunction(t => document.querySelector('input[name=who][value=person] + span small').textContent === t, where, { timeout: WAIT }).catch(() => {})
+    const where = say('only where your key is: this browser, or your persona from its file'); await page.waitForFunction(t => document.querySelector('input[name=who][value=person] + span small')?.textContent === t, where, { timeout: WAIT }).catch(() => {})
     assert.equal(await page.textContent('input[name=who][value=person] + span small'), where, 'not "not even you"')
     clean(v); await v.context.close()
 })
@@ -252,7 +252,7 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: the number to compar
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#their-key-says .compare')].map(e => e.textContent)), [card], '"Try it": the number of the card')
     assert.ok(!(await page.innerText('#their-key-says')).includes(await words(TEXT_ONLY)))
     // (b) somebody pastes only the text of the key: the number of the key alone, letter for letter as on Keys, and said so
-    await go(page, `${lang}/send/`); await page.waitForSelector('#more', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(800)
+    await go(page, `${lang}/send/`); await page.waitForSelector('#more', { state: 'attached', timeout: WAIT }); await page.waitForLoadState('networkidle')          // the code of the page is here, so it listens
     await page.evaluate(() => { document.querySelector('#more').open = true; document.querySelector('input[name=who][value=person]')?.click() }); await page.waitForSelector('#their-key', { state: 'visible', timeout: WAIT })
     await page.fill('#their-key', text); await page.waitForFunction(() => document.querySelector('#their-key-says .compare'), null, { timeout: WAIT })
     assert.equal(await page.textContent('#their-key-says .compare'), alone, 'the text alone: the number that Keys shows under the same words')

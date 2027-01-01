@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-an-invitation/> · send.sgit.ai v0.2.81*
+*<https://send.sgit.ai/pt/use-cases/send-an-invitation/> · send.sgit.ai v0.2.82*
 
 # Enviar um convite, send.sgit.ai
 

@@ -24,11 +24,61 @@ describe('the log of usage (#82)', { concurrency: 3 }, () => {
         const v = await visitor(), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); for (const p of ['/', '/use/credit/', '/learn/']) await go(page, p); await page.waitForTimeout(300)
         assert.ok(!asked.some(a => /usage\//.test(a))); assert.deepEqual(await all(page), {}); assert.equal(await page.locator('.used-box').count(), 0); await v.context.close()
     })
+    test('the first cost notice leaves the main actions clear on phones (#1174)', async () => {
+        for (const at of ['/', '/pt/', '/drive/', '/pt/drive/', '/open/', '/open/?lang=pt', '/login/', '/pt/login/']) {
+            const pt = at.startsWith('/pt/') || at.endsWith('lang=pt')
+            const { page, context } = await person({ viewport: { width: 320, height: 760 }, colorScheme: pt ? 'dark' : 'light' })
+            try {
+                await go(page, at)
+                const line = page.locator('#used-first')
+                await line.waitFor({ timeout: WAIT })
+                await page.evaluate(() => document.fonts.ready)
+                assert.equal(await line.locator('a').getAttribute('href'), pt ? '/pt/use/credit/' : '/use/credit/', at)
+                for (const width of [320, 360, 390, 1280, 320]) {
+                    await page.setViewportSize({ width, height: 760 })
+                    const box = await line.evaluate(el => {
+                        const b = el.getBoundingClientRect(), main = document.querySelector('main')
+                        const covered = [...main.querySelectorAll('button, a, input, [role="button"]')]
+                            .map(c => c.getBoundingClientRect()).some(r => r.width && r.height && r.top < b.bottom && r.bottom > b.top)
+                        return { position: getComputedStyle(el).position, height: b.height, right: b.right, top: b.top, bottom: b.bottom,
+                            header: document.querySelector('.sg-header').getBoundingClientRect().bottom,
+                            main: main.getBoundingClientRect().top, covered, fits: el.scrollWidth <= el.clientWidth }
+                    })
+                    const why = at + ' at ' + width + ' ' + JSON.stringify(box)
+                    if (width === 1280) { assert.equal(box.position, 'fixed', why); continue }
+                    assert.ok(box.height > 0 && box.top >= box.header - 1 && box.bottom <= box.main + 1, why)
+                    assert.ok(box.fits && box.right <= width && !box.covered, why)
+                }
+                await line.getByRole('button').click()
+                await line.waitFor({ state: 'detached', timeout: WAIT })
+            } finally { await context.close() }
+        }
+    })
     test('a person: one line at the first visit, in the page as it is, before the one of the persona; it goes with the cross and does not come back; each page counts from the first (Dinis Cruz, 31 December 2026)', async () => {
         for (const [at, words, scheme, width] of [['/learn/', /^This browser keeps a list of what you do here, and what it costs: 1p a page, 0\.1p a press\. Only this browser has it\. You start with £5\.00, and nobody has to pay\. See the list/, 'light', 1280], ['/pt/learn/', PT_LINE, 'dark', 390], ['/open/', /^This browser keeps a list/, 'light', 320], ['/secret/', /^This browser keeps a list/, 'dark', 390]]) {
             const v = await person({ viewport: { width, height: 800 }, colorScheme: scheme }), { page } = v; await go(page, at); const line = page.locator('#used-first'); await line.waitFor({ timeout: WAIT }); await wait(page, 1); assert.match((await line.innerText()).replace(/\s+/g, ' '), words); assert.equal(await line.locator('a').getAttribute('href'), at.startsWith('/pt') ? '/pt/use/credit/' : '/use/credit/')
             await page.waitForTimeout(1500); assert.equal(await page.locator('.first-line').count(), 1, 'one line at a time'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await look(page, `usage-first${at.replaceAll('/', '-')}${width}`)
             await line.getByRole('button').click(); await line.waitFor({ state: 'detached' }); if (at.endsWith('learn/')) await page.locator('#first-line').waitFor({ timeout: WAIT }); assert.equal((await all(page))[ON], 'yes'); const n = (await lines(page)).filter(x => x.u === 'page').length; assert.equal(n, 1); await go(page, '/learn/'); await wait(page, 2); await page.waitForTimeout(300); assert.equal(await line.count(), 0); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+    test('on a phone the line has a place of its own under the bar, and lies over nothing, at the top and further down; on a wide window it stays at the lower edge (#1174)', async () => {
+        const under = p => p.evaluate(() => { const l = document.querySelector('#used-first').getBoundingClientRect(); return [...document.querySelectorAll('main, main :is(a, button, label, input, select, textarea, summary), footer a')].filter(e => e.checkVisibility() && [...e.getClientRects()].some(r => r.width && r.bottom > l.top + 1 && r.top < l.bottom - 1)).map(e => e.id || e.innerText.slice(0, 40)) })
+        await Promise.all([[320, 568], [360, 640], [390, 664]].map(async ([width, height]) => {
+            const v = await person({ viewport: { width, height }, isMobile: true, hasTouch: true }), { page } = v
+            for (const at of ['/', '/pt/', '/send/', '/pt/send/', '/open/', '/drive/', '/pt/drive/', '/login/', '/keys/', '/settings/']) {
+                await go(page, at); await page.locator('#used-first').waitFor({ timeout: WAIT }); const name = `${at} at ${width}`; assert.deepEqual(await under(page), [], name); assert.ok(await page.evaluate(() => Math.abs(document.querySelector('#used-first').getBoundingClientRect().top - document.querySelector('.sg-header').getBoundingClientRect().bottom) < 2), name)
+                for (const y of [300, 1e6]) { await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(50); assert.deepEqual(await under(page), [], `${name}, further down`) }
+            }
+            assert.deepEqual(v.faults, []); await v.context.close()
+        }))
+        const w = await person(); await go(w.page, '/learn/'); await w.page.locator('#used-first').waitFor({ timeout: WAIT }); assert.ok(await w.page.evaluate(() => Math.abs(document.querySelector('#used-first').getBoundingClientRect().bottom - innerHeight) < 2)); await w.context.close()
+    })
+    test('whoever has scrolled on a phone before the line comes sees nothing move (#1174)', async () => {
+        for (const holds of [true, false]) {          // false: a browser that does not hold the page by itself, as Safari
+            const v = await person({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }), { page } = v; let free; const wait = new Promise(ok => { free = ok }); await page.route('**/assets/first-line.css*', async r => { await wait; await r.continue() })
+            if (!holds) await v.context.addInitScript(() => { const s = CSS.supports.bind(CSS); CSS.supports = (...a) => a[0] === 'overflow-anchor' ? false : s(...a); document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.overflowAnchor = 'none' }) })
+            await go(page, '/learn/'); await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' })); await page.waitForTimeout(100); const y = () => page.evaluate(() => document.querySelector('main').getBoundingClientRect().top), was = await y(); free(); await page.locator('#used-first').waitFor({ state: 'attached', timeout: WAIT }); await page.waitForTimeout(200)
+            assert.ok(Math.abs(await y() - was) < 2, `${holds}: ${was} and now ${await y()}`); assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
     test('a person on the page of the number: no line, for the page says it; "Stop" holds on the next pages, and nothing is asked again; a robot is left alone', async () => {
@@ -115,6 +165,21 @@ describe('the log of usage (#82)', { concurrency: 3 }, () => {
     test('the pages that it may name are those of the build, every secret and open page is private, and the units are the copy that was read', async () => {
         const { PAGES, PRICE } = await code(), units = JSON.parse(await readFile(path.join(WWW, '../website/data/usage-units.json'), 'utf8')), of = u => units.around.find(x => x.id === u).price; assert.deepEqual(PRICE, { page: of('page'), press: of('press') }); assert.ok(Object.keys(PAGES).length > 60); assert.ok(!('/use/credit/thanks/' in PAGES))
         for (const [p, kind] of Object.entries(PAGES)) if (/^\/(secret|open|keys|login|contacts)\//.test(p)) assert.equal(kind, 'private', p); const kinds = JSON.parse(await readFile(path.join(WWW, '../website/data/page-kinds.json'), 'utf8')).pages; for (const [p, x] of Object.entries(kinds)) if (x.closed && PAGES[`/${p}/`] !== undefined) assert.notEqual(PAGES[`/${p}/`], '', `${p} is closed`)
+    })
+    test('Choose a file is visible before dismissing the first cost notice (#1165)', async () => {
+        for (const at of ['/', '/pt/']) {
+            const { page, context } = await person({ viewport: { width: 320, height: 568 }, hasTouch: true })
+            try {
+                await go(page, at)
+                await page.locator('#used-first').waitFor({ timeout: WAIT })
+                await page.evaluate(() => document.fonts.ready)
+                const b = await page.locator('#m-file').boundingBox()
+                assert.ok(b && b.y >= 0 && b.y + b.height <= 568, at + JSON.stringify(b))
+                assert.equal(await page.evaluate(() => scrollY), 0)
+                await page.locator('#m-file').click({ trial: true, timeout: WAIT })
+                assert.equal(await page.evaluate(() => scrollY), 0)
+            } finally { await context.close() }
+        }
     })
     test('the page at 1280, 390 and 320, light and dark, English and Portuguese: no sideways scroll, axe', async () => {
         for (const lang of ['', '/pt']) for (const [width, colorScheme] of [[1280, 'light'], [390, 'dark'], [320, 'light']]) {

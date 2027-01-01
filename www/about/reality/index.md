@@ -2,7 +2,7 @@
 
 > Check file sizes, expiry options and ways to open a file. See what works today, what is on trial and what is missing, with evidence for each feature.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -317,6 +317,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Your own Send, since v0.2.62: one command builds these pages for an address and a server of your own, and a page says how to run both | trial | v0.2.62 | `tools/own.mjs`, `/use/your-own/`, `tests/test_own.mjs` (Issues__Send #882) |
 | Review in Admin, since v0.2.75: three workflows step by step on the real pages, with Messages beside each page, and each page in its narrow look while Messages stands beside it | trial | v0.2.75 | `website/data/review.json`, `assets/app/review.mjs`, `assets/feedback/narrow.mjs`, `tests/test_review.mjs` (Issues__Send #1045, #848) |
 | The home page asks what you want to make: a card, made on the page itself, or a recording, on another page of ours. What you have already, a file or a password, is one press away, and the key of this browser stands below, to look at and to give; it is kept once somebody uses it | trial | v0.2.78 | `website/pages/index.html`, `website/assets/app/home-examples.js`, `website/assets/app/your-key.mjs`, `tests/test_make.mjs`, `tests/test_your_key.mjs`; Chromium only (Issues__Send #1102, #1063, #1128) |
+| Two pictures for two different chats, one press away, since v0.2.82: a button under the box that sends chooses them for the file, and neither picture opens it alone | trial | v0.2.82 | `website/assets/app/send.js`, `tests/test_file_picture_page.mjs`; Chromium only (Issues__Send #1164) |
+| Your key goes with a message to a person, since v0.2.82, when one says so: they can answer at once; the tick is off until your card went to them once | trial | v0.2.82 | `website/assets/app/along.js`, `tests/test_along.mjs`; Chromium only (Issues__Send #844) |
 | A letter at once, since v0.2.80: somebody new writes it and gets a picture that whoever has it can open, and the page says so; the draft stays in the tab, and an answer is one press away | trial | v0.2.80 | `website/assets/app/letter-open.mjs`, `/use-cases/write-to-each-other/`, `tests/test_open_letter.mjs`; Chromium only (Issues__Send #1127) |
 | Open in Vaults, since v0.2.80: a vault that somebody got and opened is open on the page Vaults too, and is kept only after a press | trial | v0.2.80 | `website/assets/app/vaults.js`, `tests/test_vault_arrives.mjs`; Chromium only (Issues__Send #1046) |
 | Check this browser, since v0.2.80: a page that compares each file of this version, as the browser has it, with the list that the build wrote, and says which one is old or changed; Repair loads only those again | trial | v0.2.80 | `/check/`, `/files.json`, `tools/files.py`, `tests/test_check.mjs`, `tests/test_files.mjs` (Issues__Send #528) |
@@ -339,4 +341,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, seven use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 133 trial, 1 working.
+**Counted, not remembered:** 8 absent, 2 coming, 1 live, 22 proposed, 57 shipped, 135 trial, 1 working.

@@ -10,8 +10,8 @@ const A = await import(path.join(import.meta.dirname, '../website/assets/app/acc
 
 class Store { constructor(o = {}) { this.m = new Map(Object.entries(o)) } get length() { return this.m.size } key(i) { return [...this.m.keys()][i] ?? null } getItem(k) { return this.m.has(k) ? this.m.get(k) : null } setItem(k, v) { this.m.set(k, String(v)) } removeItem(k) { this.m.delete(k) } }
 const idb = () => ({ deleted: [], deleteDatabase(n) { this.deleted.push(n) } })
-/** The two databases of a persona: its keys, and the key of its sign-in with Google (#658). */
-const both = id => ['send.sgit.ai.keys.' + id, 'send.sgit.ai.google.' + id]
+/** The databases of a persona: its keys, what Messages keeps, and the key of its sign-in with Google (#658). swept: the same, in the order of a tab's persona that is swept. */
+const both = id => ['send.sgit.ai.keys.' + id, `send.sgit.ai.keys.${id}.feedback`, 'send.sgit.ai.google.' + id], swept = id => { const [keys, messages, google] = both(id); return [google, messages, keys] }
 const BEFORE = { 'send.sgit.ai.keyring.v1': '{"version":1,"entries":[{"id":"old","label":"from before"}]}', 'sgit.send.ui.theme': 'night' }
 const T0 = Date.parse('2026-12-26T13:00:00Z')
 
@@ -19,6 +19,19 @@ describe('accounts: which one, where its things are, and its end', () => {
     test('no account: none, and nothing written', () => {
         const local = new Store(BEFORE), session = new Store()
         assert.equal(A.current({ local, session, now: T0, idb: idb() }), null); assert.deepEqual([...local.m.keys()], Object.keys(BEFORE))
+    })
+    test('what Messages kept for a persona that ended before goes, and never what a living one keeps: signed out, in another tab, being made just now, or in doubt', async () => {
+        const GONE = 'E'.repeat(22), world = () => {
+            const w = { local: new Store(), here: new Store(), other: new Store(), names: new Set(), deleted: [], held: new Set(), moment: 5 }; w.idb = { databases: async () => [...w.names].map(name => ({ name })), deleteDatabase: n => { w.names.delete(n); w.deleted.push(n) } }
+            w.locks = { request: async (n, o, f) => f(w.held.has(n) ? null : {}) }; w.keeps = id => { w.names.add(A.messagesDb(id)); return id }; w.look = () => A.leftOver({ ...w, session: w.here }); w.start = (ends, session) => w.keeps(A.start(ends, { local: w.local, session, now: T0, idb: idb() }).id); return w
+        }
+        let w = world(); const out = w.start('never', w.here); A.leave(out, { local: w.local, session: w.here, idb: idb() }); w.start('never', w.other); w.start('tab', new Store()); w.start('tab', w.here); w.keeps(GONE); for (const n of ['send.sgit.ai.keys', 'elsewhere.feedback', 'send.sgit.ai.keys.short.feedback']) w.names.add(n)
+        await w.look(); assert.deepEqual(w.deleted, [A.messagesDb(GONE)], 'signed out, in another tab, a tab\'s own in another tab and in this one: all of them keep theirs')
+        w = world(); w.start('never', w.other); const soon = w.keeps('N'.repeat(22)), looks = w.look(); w.local.setItem(A.ACCOUNTS, JSON.stringify([...A.list(w.local), { id: soon, ends: 'never' }])); await looks; assert.deepEqual(w.deleted, [], 'made between the two looks')
+        const doubt = async (says, set) => { const w = world(); w.start('never', w.other); w.keeps(GONE); set(w); await w.look().catch(() => {}); assert.deepEqual(w.deleted, [], says) }
+        await doubt('its keys are there', w => w.names.add('send.sgit.ai.keys.' + GONE)); await doubt('a tab holds its lock', w => w.held.add(`send.sgit.ai.tab.${GONE}`)); await doubt('it is the one used last', w => w.local.setItem(A.HERE, GONE)); await doubt('this tab has chosen it', w => w.here.setItem(A.CHOSEN, GONE))
+        await doubt('the list cannot be read', w => w.local.setItem(A.ACCOUNTS, 'not a list {')); await doubt('something else than a list', w => w.local.setItem(A.ACCOUNTS, '{}')); await doubt('the tabs cannot be read', w => w.local.setItem(A.TABS, '{{')); await doubt('no list, and a pointer to a persona', w => { w.local.removeItem(A.ACCOUNTS); w.local.setItem(A.HERE, 'P'.repeat(22)) }); await doubt('no list, and no pointer', w => { w.local.removeItem(A.ACCOUNTS); w.local.removeItem(A.HERE); w.local.setItem(A.TABS, '{}') }); await doubt('a list with nothing in its place', w => w.local.setItem(A.ACCOUNTS, '[null]')); await doubt('nothing here at all', w => { w.local = new Store() }); await doubt('a browser that cannot say which there are', w => { delete w.idb.databases })
+        w = world(); w.keeps(GONE); w.local.setItem(A.ACCOUNTS, '[]'); await w.look(); assert.deepEqual(w.deleted, [A.messagesDb(GONE)], 'the last persona ended: the list is there, and empty')
     })
     test('an account until removed: its things under its own names; this browser from before untouched; a second persona in another tab leaves this one (605)', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('never', { local, session, now: T0 })
@@ -112,16 +125,16 @@ describe('accounts: which one, where its things are, and its end', () => {
         const a = A.start('tab', { local, session: one, now: T0, idb: db }), b = A.start('tab', { local, session: two, now: T0, idb: db })
         assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google', 'send.sgit.ai.google'], 'each start drops only a sign-in with Google from before a persona (#658)')
         assert.equal(A.current({ local, session: one, now: T0, idb: db }).keys, `send.sgit.ai.keys.${a.id}`); A.current({ local, session: two, now: T0, idb: db })
-        A.current({ local, session: one, now: T0 + A.TAB_AGE + 1, idb: db }); assert.deepEqual(db.deleted, both(b.id).reverse(), 'the tab not seen for two days, not this one')
+        A.current({ local, session: one, now: T0 + A.TAB_AGE + 1, idb: db }); assert.deepEqual(db.deleted, swept(b.id), 'the tab not seen for two days, not this one')
         assert.deepEqual(Object.keys(JSON.parse(local.getItem(A.TABS))), [a.id])
-        A.end(a.id, { local, session: one, idb: db }); assert.deepEqual(db.deleted, [...both(b.id).reverse(), ...both(a.id)]); assert.equal(local.getItem(A.TABS), '{}'); assert.equal(one.getItem(A.TAB), null)
+        A.end(a.id, { local, session: one, idb: db }); assert.deepEqual(db.deleted, [...swept(b.id), ...both(a.id)]); assert.equal(local.getItem(A.TABS), '{}'); assert.equal(one.getItem(A.TAB), null)
     })
     test('a tab that is open holds its lock, so its keys are never swept, however old; what nobody holds goes after the age (conductor)', async () => {
         const local = new Store(), one = new Store(), two = new Store(), db = idb(), held = new Set(), locks = { request: async (name, opts, f) => f(held.has(name) ? null : { name }) }
         const a = A.start('tab', { local, session: one, now: T0, idb: db }); assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google']); held.add(`send.sgit.ai.tab.${a.id}`)
         A.sweep({ local, session: two, now: T0 + 30 * 86400e3, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [], 'asleep for 30 days, still open: kept')
         held.clear(); A.sweep({ local, session: two, now: T0 + A.TAB_AGE - 1000, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [], 'not yet old enough')
-        A.sweep({ local, session: two, now: T0 + A.TAB_AGE + 1, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, both(a.id).reverse()); assert.equal(local.getItem(A.TABS), '{}')
+        A.sweep({ local, session: two, now: T0 + A.TAB_AGE + 1, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, swept(a.id)); assert.equal(local.getItem(A.TABS), '{}')
     })
     test('a tab whose persona was swept while it slept is in no persona, and says so once (security round 235, 7)', () => {
         const local = new Store(), one = new Store(), a = A.start('tab', { local, session: one, now: T0, idb: idb() }); local.setItem(A.TABS, '{}')

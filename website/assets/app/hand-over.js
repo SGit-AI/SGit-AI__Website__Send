@@ -16,7 +16,7 @@ import { lockKey } from './lock.js'
 import { whoLine } from './who.js'
 import { testAgent } from './people.js'
 import { demoFile } from './as-agent.js'
-import { openUrl } from './api.js'
+import { openUrl, onlyHere } from './api.js'
 import { googleLink } from './google.js'
 import { styled } from './send-look.js'
 import { giveSteps, inChat, theirPage, sentIt, fileBox } from './after-steps.js'
@@ -193,7 +193,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     const handWays = h('fieldset', { class: 'cards', id: 'hand-ways' }, h('legend', {}, 'How do you give it to them?'), wayOf('one', 'One picture', 'it opens the file'), wayOf('two', 'A link and a picture', 'in two chats: only both together open it'))
     const yours = fileBox(file, [['Where it is', drive ? 'Your Google Drive, encrypted' : 'The server, encrypted'], ['Size', bytesLabel(file.size)]],
         drive && h('p', { class: 'muted', id: 'in-drive' }, h('img', { class: 'g-drive', src: '/assets/google/drive.png', alt: '', width: '20', height: '20' }), ' ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(address.slice(2))}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'See the encrypted file in my Google Drive'), '. Google cannot show what is in it: it opens on our page, with the picture.'),
-        h('p', { class: 'muted', id: 'sent-note' }, note, ' It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.'),
+        h('p', { class: 'muted', id: 'sent-note' }, note, ' ', ...onlyHere() ? ['It is in no list here: this browser has no room left.'] : ['It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.']),
         h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), back))
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, called.name), ' ', h('span', {}, called.one ? drive ? 'is encrypted, and in your Google Drive.' : 'is encrypted, and on the server.' : drive ? 'are encrypted, and in your Google Drive.' : 'are encrypted, and on the server.'), ' ', intro))),
             before, steps.node, again, sides,

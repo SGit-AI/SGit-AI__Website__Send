@@ -56,7 +56,13 @@ describe('a letter, opened where a key is', () => {
     })
     test('the same letter again: said so, and in the box at the top of the home page', async () => {
         const { page } = ben; await home(page); await page.setInputFiles('#file', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
-        assert.equal(await page.textContent('#letter-text'), TEXT); assert.equal(await page.textContent('#letter-again'), 'You opened this same letter before.'); assert.equal(await page.getAttribute('#letter-again', 'class'), 'muted', 'a quiet line, not an error')
+        assert.equal(await page.textContent('#letter-text'), TEXT); assert.equal(await page.textContent('#letter-again'), 'You opened this same letter before.'); assert.equal(await page.textContent('#letter-title'), 'A letter from Ana Made-Up, in your contacts, not compared yet', 'they stand there since the first letter (#1046, 14)'); assert.equal(await page.getAttribute('#letter-again', 'class'), 'muted', 'a quiet line, not an error')
+    })
+    test('a contact with a name that Ben gave: the title has that name; and a letter with another card under a known key is of nobody in the contacts (#1046, 14)', async () => {
+        const { page } = ben, call = name => page.evaluate(async name => { const { contacts } = await import('/assets/app/keystore.js'), c = (await contacts.list()).find(c => c.card); await contacts.put({ ...c, name }) }, name), title = async (bytes, name) => { await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(bytes, name)); await page.waitForSelector('#letter-text', { timeout: WAIT }); return page.textContent('#letter-title') }
+        await M.go(page, '/contacts/'); await call('Ana of the choir'); assert.equal(await title(picture, 'a-letter.png'), 'A letter from Ana of the choir, in your contacts, not compared yet')
+        const s = await kc.makeSigningKey(), other = await kc.makeCard({ encryptKey: ana.p.publicKey, signing: s, name: 'Ana Made-Up' }), { bytes } = await L.writeLetter({ send, kc, mine: { card: other, signingKey: s.privateKey }, to: await kc.readCard(benCard), text: 'Made up, with another key that signs' })
+        assert.equal(await title(await drawn(page, bytes), 'other.png'), 'A letter from somebody who calls themselves Ana Made-Up'); await M.go(page, '/contacts/'); await call('Ana Made-Up'); assert.deepEqual(ben.faults ?? [], [])
     })
     test('Write back: Ben answers under the letter, the picture carries the number of hers, and her key opens it', async () => {
         const { page } = ben; await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-back', { timeout: WAIT })

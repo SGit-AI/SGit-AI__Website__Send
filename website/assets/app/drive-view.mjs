@@ -1,7 +1,7 @@
 /* drive-view.mjs: what lies in one Google Drive, for the page that shows it, /drive/ (Issues__Send #509, #74). Pure: it asks nobody, keeps nothing, and draws nothing. Owner: cl-1.send.drive.
  *
  *   rows(files, entries, hidden = []) -> [{ file, entry, kind, name, sure, of }]      files: what listAll() gave; entries: the keyring of this persona
- *       kind   'file' of Send, 'persona', 'preview' of a large file, 'other': made by another site of ours, 'bin': in the bin of the Drive, whatever it is. 'hidden': in the hidden folder (google-hidden.mjs)
+ *       kind   'file' of Send, 'kept': somebody keeps it with Send (#508), 'persona', 'preview' of a large file, 'other': made by another site of ours, 'bin': in the bin of the Drive, whatever it is. 'hidden': in the hidden folder (google-hidden.mjs)
  *       name   as the person knows it, or null; of: the row that a preview belongs to, or null
  *   groups(rows) -> [{ kind, n, bytes }]                                 only the kinds that are there, 'all' first
  *   pick(rows, { kind, words, order }) -> rows                           order: 'new' | 'large' | 'name'
@@ -9,15 +9,16 @@
  *       In a file of another site a field whose name sounds like a secret is covered, and the page may uncover it at a press
  *   asText(bytes, cut) -> the text, or null when it is none
  *   hex(bytes) -> [{ at, bytes, text }], 16 to a line */
-import { join, realName, IDENTITY, PREVIEW } from './drive-list.mjs'
+import { join, realName, IDENTITY, PREVIEW, KEPT } from './drive-list.mjs'
 
 export function rows(files, entries, hidden = []) {
-    const here = files.filter(f => !f.trashed), { ours, others } = join(here, entries)
-    const out = [...ours.map(x => ({ ...x, kind: 'file', name: realName(x), of: null })), ...others.map(file => ({ file, entry: null, kind: 'other', name: file.name, sure: true, of: null }))]
+    const here = files.filter(f => !f.trashed), { ours, kept, others } = join(here, entries)
+    const out = [...ours.map(x => ({ ...x, kind: 'file', name: realName(x), of: null })), ...kept.map(file => ({ file, entry: null, kind: 'kept', name: null, sure: true, of: null })),
+        ...others.map(file => ({ file, entry: null, kind: 'other', name: file.name, sure: true, of: null }))]
     for (const file of here) if (file.appProperties?.kind === IDENTITY) out.push({ file, entry: null, kind: 'persona', name: file.name, sure: true, of: null })
     const whole = new Map(out.filter(r => r.file.properties?.preview).map(r => [r.file.properties.preview, r]))
     for (const file of here) if (file.appProperties?.kind === PREVIEW) { const of = whole.get(file.id) ?? null; out.push({ file, entry: null, kind: 'preview', name: of?.name ?? null, sure: true, of }) }
-    for (const file of files) if (file.trashed) { const x = join([file], entries).ours[0]; out.push({ file, entry: x?.entry ?? null, kind: 'bin', name: x ? realName(x) : file.name, sure: x?.sure ?? true, of: null }) }
+    for (const file of files) if (file.trashed) { const x = join([file], entries).ours[0]; out.push({ file, entry: x?.entry ?? null, kind: 'bin', name: x ? realName(x) : file.appProperties?.kind === KEPT ? null : file.name, sure: x?.sure ?? true, of: null }) }
     for (const file of hidden) out.push({ file, entry: null, kind: 'hidden', name: file.name, sure: true, of: null })
     return sorted(out, 'new')
 }
@@ -27,7 +28,7 @@ function sorted(list, order) {
     const by = { new: newest, large: (a, b) => size(b) - size(a) || newest(a, b), name: (a, b) => (a.name === null) - (b.name === null) || String(a.name ?? '').localeCompare(String(b.name ?? ''), undefined, { numeric: true, sensitivity: 'base' }) || newest(a, b) }
     return [...list].sort(by[order] ?? by.new)
 }
-export const KINDS = ['all', 'file', 'persona', 'preview', 'other', 'hidden', 'bin']
+export const KINDS = ['all', 'file', 'kept', 'persona', 'preview', 'other', 'hidden', 'bin']
 /** always: kinds that are named also when they are empty. */
 export function groups(list, always = []) {
     const live = list.filter(r => r.kind !== 'bin'), of = (kind, l) => ({ kind, n: l.length, bytes: l.reduce((n, r) => n + size(r), 0) })

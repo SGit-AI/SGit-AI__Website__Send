@@ -771,6 +771,7 @@ def half(b):  # the four letters are printed on the picture too. They are no sec
   mine, letters = b[:4] == b'part', plain(b[5:9].decode('latin-1') if b[:4] == b'part' else b[4:8].decode('latin-1'))
   return Whole(f'This is one of two halves: the one with the {"data" if mine else "key"}, letters {letters}. It is not damaged. The other picture is needed too, the one with the {"key" if mine else "data"} and the same letters. It came another way, so ask for it. Then: python3 read.py ONE OTHER')
 FILE = 'This opens a file that somebody sent. Open it at send.sgit.ai/open/. The key in it is not printed.'
+HOLDS = 'There is a key in this, and not a message. It is not printed. Its owner opens it at send.sgit.ai/open/'
 ACCESS = 'This is an access key. send.sgit.ai/send/ takes it. It is not printed.'
 def tell(b, given=None):
   """The answer for these bytes. It raises Whole when something else is needed."""
@@ -794,12 +795,14 @@ def tell(b, given=None):
 
 def shown(name, text, end=''):
   note = ''
-  if name == 'signed':
+  if name in ('signed', 'signed-card'):
+    if name == 'signed-card': text = '\n'.join(text.split('\n')[:1] + text.split('\n')[2:])  # the key card of the sender
     parts = text.split('\n', 2)
-    if len(parts) < 3 or parts[1] == 'signed': raise damaged
+    if len(parts) < 3 or parts[1].startswith('signed'): raise damaged
     name, text = parts[1:]; note = '\nIt has a signature that this program cannot check, because it does not have the card of the sender. So it does not say who sent it.'
   if re.fullmatch(r'file(-\w{4})?|key(-\w{4})?', name): raise Whole(FILE)
   if name.startswith('access-key'): raise Whole(ACCESS)
+  if re.fullmatch(r'(feedback|says|private-key|signing-key)(-\w{4})?', name): raise Whole(HOLDS)
   return framed(text) + note
 
 def halves(b, given):

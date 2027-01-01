@@ -33,13 +33,16 @@ function hold(id, local) {
 /** Deletes what a closed tab left, only when no tab holds its lock; without Web Locks, by the age alone. Its entry goes when the database has gone. */
 function drop(id, local, idb, locks) {
     const gone = () => { const t = read(local, TABS, {}); delete t[id]; local.setItem(TABS, JSON.stringify(t)) }
-    const go = () => { unsign(id, idb); let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
+    const go = () => { unsign(id, idb); noMessages(id, idb); let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
     if (locks) locks.request(LOCK(id), { ifAvailable: true }, lock => { if (lock) go() }).catch(() => {}); else go()
 }
 /** #605: the identity of this tab (CHOSEN), and a tab that signed out and takes none (OUT), in sessionStorage. HERE is the one used last: a new tab begins with it. */
 export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
 /** The sign-in with Google that an identity keeps (google-keep.mjs, #658): a record in its storage, and a database with the key of it. Both go when it ends, and when it signs out. */
 export const SIGNED = 'send.sgit.ai.google.signed', signedDb = id => 'send.sgit.ai.google' + (id ? '.' + id : '')
+/** What Messages keeps for a persona (feedback/page.mjs): the pictures with the key that opens them, and the device's keys for signing and for answers. It goes when the persona ends, and stays when it signs out. */
+export const messagesDb = id => `send.sgit.ai.keys.${id}.feedback`
+const noMessages = (id, idb) => { try { idb?.deleteDatabase(messagesDb(id)) } catch { /* nothing kept there */ } }
 const unsign = (id, idb) => { try { idb?.deleteDatabase(signedDb(id)) } catch { /* nothing kept there */ } }
 /** Who takes an identity leaves nothing of a sign-in from before it: no button inside the identity would reach that one (security, round 279). */
 const before = (local, idb) => { local.removeItem(SIGNED); unsign('', idb) }
@@ -56,7 +59,7 @@ function finish(id, local, idb) {
     const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
     if (a && !a.ending) { a.ending = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
     for (const k of names(local, id)) local.removeItem(k)
-    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb)
+    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noMessages(id, idb); unsign(id, idb)
     if (local.getItem(HERE) === id) local.removeItem(HERE)
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
     told?.postMessage({ ended: id })          // other tabs drop what they hold of it, and let go of its database
@@ -72,6 +75,20 @@ export function sweep({ local = globalThis.localStorage, session = globalThis.se
         if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { if (!a.ending) local.setItem(ENDED, a.until); finish(a.id, local, idb) }
         else if (a.bringing) bringIn(a.id, { local })
     }
+}
+
+/** What Messages kept for personas that ended before v0.2.82, which left it. Every page that knows of personas looks once, and when in doubt it leaves what is there. It deletes only what has no trace of its persona twice,
+ *  with a moment between, because another tab may be making one just now: no keys, not in the list (a persona that signed out is in it), not in a tab, no pointer to it, and no tab holds its lock. A list that is missing or cannot be read is a doubt. */
+export async function leftOver({ local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB, locks = globalThis.navigator?.locks, moment = 1500 } = {}) {
+    const look = async () => {
+        const names = new Set((await idb?.databases?.() ?? []).map(d => d.name)), ids = [...names].map(n => /^send\.sgit\.ai\.keys\.([\w-]{22})\.feedback$/.exec(n)?.[1]).filter(id => id && !names.has('send.sgit.ai.keys.' + id)); if (!ids.length) return []
+        const at = [local.getItem(HERE), session.getItem(CHOSEN)], list = JSON.parse(local.getItem(ACCOUNTS)), tabs = JSON.parse(local.getItem(TABS)), tab = JSON.parse(session.getItem(TAB))
+        if (!Array.isArray(list)) return []
+        return ids.filter(id => !list?.some(a => a.id === id) && !Object.hasOwn(tabs ?? {}, id) && tab?.id !== id && !at.includes(id))
+    }
+    const first = await look(); if (!first.length) return
+    await new Promise(ok => setTimeout(ok, moment)); const still = await look()
+    for (const id of first.filter(x => still.includes(x))) if (locks) await locks.request(LOCK(id), { ifAvailable: true }, lock => { if (lock) noMessages(id, idb) }); else noMessages(id, idb)
 }
 
 export const RING = 'send.sgit.ai.keyring.v1'
@@ -173,7 +190,7 @@ export function rename(id, name, { local = globalThis.localStorage, session = gl
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
-    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
+    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noMessages(id, idb); unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
     if (session.getItem(CHOSEN) === id) session.removeItem(CHOSEN)
     finish(id, local, idb)
 }
@@ -184,5 +201,6 @@ export function sweptBefore(session = globalThis.sessionStorage) { const was = s
 export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
 
 if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { sweep() } catch { /* nothing to end */ } })
+if (typeof location === 'object') leftOver().catch(() => { /* the next page looks again */ })
 const mine = typeof location === 'object' ? (() => { try { return current()?.id } catch { return null } })() : null
 if (told && mine) told.onmessage = e => { if (e.data?.ended === mine) location.replace('/login/') }          // this tab's account ended in another tab: nothing of it stays in this page's memory

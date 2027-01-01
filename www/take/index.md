@@ -2,7 +2,7 @@
 
 > What you made with one of our tools comes here, in your browser, and you choose who can open it and how it goes. Nothing is sent without your press.
 
-*Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/take/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -74,7 +74,7 @@ Whoever has the picture the simplest way. Phones often keep pictures from a chat
 
 Two pictures, for two different chats one with the file, one with its key. In one chat, two pictures protect no more than one
 
-One person, with their key nobody else can open it, not even you
+Only one person, who gave you their key nobody else can open it, not even you
 
 The passphrase
 

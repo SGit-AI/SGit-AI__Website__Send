@@ -2,7 +2,7 @@
 
 > Say what you want, and your AI agent does it with Send. What works today, with the words to copy, what is coming, and where the code is.
 
-*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/skills/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -44,14 +44,14 @@ Unpack it where your agent looks for its skills. Or give it the file, and say:
 
 - **It asks you before it gets our program.** To read a picture, it needs no download
 - **It sends nothing.** Your agent makes a picture, and you send it
-- **Eight agents have tried it,** all from one company: six an earlier version, and two this one. We changed what the first six stumbled on. It needs an agent that can run programs
-- **It names one release of our program, v0.2.73, on purpose.** That is the one that it was read and tried with, also when the site is newer
+- **Eight agents have tried it,** all from one company, and all an earlier version. We changed what the first six stumbled on. It needs an agent that can run programs
+- **It names one release of our program, v0.2.82, on purpose.** That is the one that it was read with, also when the site is newer
 
-[Read all of it](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.81/skills/use-send) before you give it to your agent. That is a good habit with every skill.
+[Read all of it](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.82/skills/use-send) before you give it to your agent. That is a good habit with every skill.
 
 **Is it the zip that we made?** Its SHA-256 is:
 
-`2d4d9306877dbe03a4a72674d4292725d3bd1a7187773493b3b493ba12e55cd0`
+`cad34fcbc15a2e559f0f54638a69ab557ddd0c4849c05b08317ba9fdcfc6c9d5`
 
 A number beside the file alone finds only a broken download, because whoever changes this page can change both. So look in a second place: the same number is in `skills/SHA256SUMS` in the same repository on GitHub. And `python3 skills/pack.py` makes the same zip there again, from the files that you can read.
 

@@ -33,6 +33,7 @@ describe('drive_list: the files of one Google Drive (#657)', { concurrency: 4, s
         const file = (n, more) => ({ id: id(n), name: 'Send, encrypted file, 2026-12-11', createdTime: '2026-12-11T10:00:00.000Z', shared: true, ...more })
         const { ours, others, identities, missing } = join([file(1), file(2, { appProperties: { kind: 'send-file' } }), file(3), file(4, { name: 'other.json' }), file(5, { appProperties: { kind: 'send-identity' } }), file(6, { appProperties: { kind: 'something' } })], [entry(1, 'a.txt'), entry(9, 'b.txt'), { ...entry(4, 'not in Drive'), where: undefined }])
         assert.deepEqual(ours.map(x => [x.file.id, realName(x), x.sure]), [[id(1), 'a.txt', true], [id(2), null, true], [id(3), null, false]]); assert.deepEqual(others.map(f => f.id), [id(4), id(6)], 'a file with the mark of another site is not ours, whatever its name'); assert.equal(identities, 1); assert.deepEqual(missing.map(e => e.fileId), [id(9)])
+        const more = join([file(1), file(2, { appProperties: { kind: 'send-kept' } })], []); assert.deepEqual([more.kept.map(f => f.id), more.ours.map(x => x.file.id), more.others], [[id(2)], [id(1)], []], 'a file that somebody keeps (#508) was not sent, and is not of another site')
         const x = { file: file(1), entry: entry(1, 'a') }; assert.equal(canOpen(x), true)
         for (const no of [{ entry: null }, { file: file(1, { shared: false }) }, { entry: entry(1, 'a', { revoked: 'x' }) }, { entry: entry(1, 'a', { value: `g.${id(1)}/p.${KEY}` }) }, { entry: entry(1, 'a', { value: `g.${id(2)}/${KEY}` }) }]) assert.equal(canOpen({ ...x, ...no }), false, JSON.stringify(no))
         const odd = '.'.repeat(33); assert.equal(canOpen({ file: file(1, { id: odd }), entry: entry(1, 'a') }), false, 'an id is text, and no pattern: dots do not stand for any letter'); assert.equal(canOpen({ file: file(1, { id: '(' }), entry: entry(1, 'a') }), false)
@@ -46,6 +47,9 @@ describe('drive_list: the files of one Google Drive (#657)', { concurrency: 4, s
         assert.equal(await page.locator('#trial-others').evaluate(d => d.open), false); assert.match(await page.textContent('#trial-others'), /made-up-rowing-plan\.json/); assert.equal(await page.locator('#trial-others button, #trial-others a').count(), 0)
         assert.deepEqual([...new Set(g.log.filter(r => r.url.startsWith('/drive') || r.url.startsWith('/upload')).filter(r => r.method !== 'OPTIONS').map(r => r.method))], ['GET']); assert.equal(g.log.filter(r => r.method === 'GET' && r.url.startsWith('/drive/files')).length, 1, 'one request for the whole list')
         for (const secret of [KEY, 'tulips', 'rowing']) for (const s of [...v.sent, ...g.log.map(r => r.url + r.body)]) assert.ok(!s.includes(secret), secret); assert.deepEqual(v.faults, [])
+    })
+    test('files that somebody keeps are named apart, and not as files of another site (#508)', async () => {
+        const g = await full(); put(g, 9, 'Send, encrypted file, 2026-12-15', { kind: 'send-kept', day: 15, shared: false }); const { page } = await visit(g); await says(page, /^4 files that Send made/); assert.match(await page.textContent('#trial-kept'), /Kept with Send: 1/); assert.match(await page.textContent('#trial-others'), /Not made by Send: 1/)
     })
     test('more than one page of Google: all of them are listed, and the number is true', async () => {
         const g = await pretend({ page: 40 }, { origin, cleanup }); for (let n = 1; n <= 130; n++) put(g, n, 'Send, encrypted file, 2026-12-10', { kind: 'send-file' })

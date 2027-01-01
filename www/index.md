@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Whoever opens it needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -187,7 +187,7 @@ Whoever has the picture the simplest way. Phones often keep pictures from a chat
 
 Two pictures, for two different chats one with the file, one with its key. In one chat, two pictures protect no more than one
 
-One person, with their key nobody else can open it, not even you
+Only one person, who gave you their key nobody else can open it, not even you
 
 The passphrase
 

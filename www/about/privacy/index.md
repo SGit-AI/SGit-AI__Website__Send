@@ -2,7 +2,7 @@
 
 > send.sgit.ai counts page views, six steps, five counts of the files chosen and sent, what was begun and not finished, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -100,9 +100,13 @@ Your browser talks to Google itself. We get no sign-in, no file, no file name, a
 
 - **The encrypted file** is in your Drive until you remove it. Google holds it, and can see its size, its date and who fetches it. It has a name that Send makes up, and not the name of your file.
 
-- **A persona that you keep in your Drive** is a file with its keys, not encrypted, until you delete it. Google can read it, and so can every site that shares this sign-in: [which sites, and what it means](/learn/security/#persona-in-drive). We do not get it.
+- **A persona that you keep in your Drive** is a file with its keys, not encrypted, until you delete it. Google can read it, and so can every site that shares this sign-in: more on them is below. [What it means, and how to take it back](/learn/security/#persona-in-drive). We do not get it.
 
-What Send and our other sites can see in your Drive is on [the page about security](/learn/security/#google-drive).
+**Other sites of ours share this sign-in with Send.** Google treats them as one app. So each of these sites can read a persona that you keep in your Drive, and Send can read what they keep there with the same sign-in.
+
+They are [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/), and two more sites of ours. There can be more addresses in the same Google project than these.
+
+What each side can see in your Drive is on [the page about security](/learn/security/#google-drive).
 
 ## Ask Send
 

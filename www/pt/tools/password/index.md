@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/password/> · send.sgit.ai v0.2.81*
+*<https://send.sgit.ai/pt/tools/password/> · send.sgit.ai v0.2.82*
 
 # Fazer uma palavra-passe: um gerador de palavras-passe fortes e ao acaso, send.sgit.ai
 

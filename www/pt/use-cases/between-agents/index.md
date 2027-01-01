@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.81*
+*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.82*
 
 # Fazer com que dois agentes de IA partilhem um segredo, send.sgit.ai
 
@@ -80,7 +80,7 @@ Quem tiver a imagem a maneira mais simples. Os telemóveis guardam muitas vezes 
 
 Duas imagens, para duas conversas diferentes uma com o ficheiro, outra com a chave. Numa só conversa, duas imagens não protegem mais do que uma
 
-Uma só pessoa, com a chave dela mais ninguém a consegue abrir, nem mesmo tu
+Só uma pessoa, que te deu a sua chave mais ninguém a consegue abrir, nem mesmo tu
 
 As palavras secretas
 

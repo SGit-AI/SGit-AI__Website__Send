@@ -6,6 +6,7 @@
  * test (localStorage send.sgit.ai.first.test), as first-persona.mjs asks. One test leaves that out, and gets nothing. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { pt } from './lang.mjs'
 import { start, end, visitor, go, lockSecret, look, noFault, WAIT, keyFromBackup, saved } from './browser.mjs'
 
 const asTest = v => v.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })
@@ -16,10 +17,10 @@ const keysOf = page => page.evaluate(async () => { await (await import('/assets/
 describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
     before(start, { timeout: WAIT }); after(end)
 
-    test('looking around stores nothing: the bar says "Your persona", one line says it is kept at the first use, and nothing is in the browser or in any request', async () => {
+    test('looking around stores nothing: the bar says "Your persona", one line asks, and nothing is in the browser or in any request', async () => {
         const v = await visitor(); await asTest(v); const { page } = v
         await go(page, '/learn/'); await offered(page)
-        assert.equal(await page.innerText('#first-line span'), 'Your own key is ready, with no account. Kept here once you use it.')
+        assert.equal(await page.innerText('#first-line span'), 'You have a key of your own. Keep it in this browser?')
         assert.equal((await page.innerText('a.nl.sign')).trim(), 'You')
         await go(page, '/use-cases/'); await offered(page)
         const s = await stored(page); assert.deepEqual(s.accounts, []); assert.deepEqual(s.dbs, [], 'no database of keys'); assert.equal(s.ring, null)
@@ -32,7 +33,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
     test('the line moves nothing and hides no button of the page: at the lower edge of the window, two lines at most on a phone and one slim row on a wide window, clear of the feedback button; its two buttons are large enough, axe', async () => {
         for (const [width, height] of [[1280, 800], [761, 800], [390, 664], [320, 568]]) for (const colorScheme of ['light', 'dark']) {
             const v = await visitor({ viewport: { width, height }, colorScheme }); await asTest(v); const { page } = v; await page.addInitScript(() => { window.moved = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) window.moved += e.value }).observe({ type: 'layout-shift', buffered: true }) }); await go(page, '/use-cases/'); await offered(page); await page.waitForTimeout(200)
-            const r = await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), l = b('#first-line'), h = b('.sg-header'), m = b('main'); return { height: l.height, foot: Math.abs(l.bottom - innerHeight) < 2, main: Math.round(m.top - h.bottom), wide: document.documentElement.scrollWidth <= innerWidth, small: ['#first-change', '#first-close'].filter(s => b(s).height < 44 || b(s).width < 44), high: l.height / innerHeight, moved: window.moved } })
+            const r = await page.evaluate(() => { const b = s => document.querySelector(s).getBoundingClientRect(), l = b('#first-line'), h = b('.sg-header'), m = b('main'); return { height: l.height, foot: Math.abs(l.bottom - innerHeight) < 2, main: Math.round(m.top - h.bottom), wide: document.documentElement.scrollWidth <= innerWidth, small: ['#first-keep', '#first-no', '#first-close'].filter(s => b(s).height < 44 || b(s).width < 44), high: l.height / innerHeight, moved: window.moved } })
             assert.ok(r.foot, JSON.stringify(r)); assert.ok(r.main <= 1 && r.wide && r.high < .16 && r.moved < .02, JSON.stringify(r)); assert.ok(r.height <= (width > 760 ? 48 : width === 390 ? 66 : 88), `short: ${JSON.stringify(r)}`)
             const clear = await page.evaluate(() => { const f = Object.assign(document.createElement('a'), { className: 'fb-button', textContent: 'Feedback', href: '#' }); const s = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: document.querySelector('script[src*="nav.js"]').src.replace(/nav\.js.*/, 'feedback/drawer.css') }); return new Promise((ok, no) => { s.onerror = () => no(new Error('no drawer.css')); s.onload = () => { document.body.append(f); const a = f.getBoundingClientRect(), b = document.querySelector('#first-line').getBoundingClientRect(); f.remove(); s.remove(); ok(a.height > 10 && (a.bottom <= b.top || a.right <= b.left)) }; document.head.append(s) }) }); assert.ok(clear, `${width}: the feedback button is not under it`); assert.deepEqual(r.small, []); await noFault(page, `first-line-${width}-${colorScheme}`); await look(page, `first-line-${width}-${colorScheme}`); await v.context.close()
         }
@@ -44,11 +45,32 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
             assert.ok(r.high <= 66, `${at} ${JSON.stringify(r)}`); assert.deepEqual(r.under, [], `${at}: cut by the line`); await look(page, `first-line-phone${at === '/send/' ? '' : '-pt'}`); await v.context.close() }
     })
 
+    test('the line asks: "Keep my key" keeps the persona that is there and says so; "Not here" deletes it, with a question only when somebody may have the key, and it stays away; "Make a new one" brings another', async () => {
+        const v = await visitor(); await asTest(v); const { page } = v, line = () => page.innerText('#first-line span'), at = what => page.waitForSelector(`#first-line[data-says=${what}]`, { timeout: WAIT }); await go(page, '/use-cases/'); await offered(page)
+        const bar = 'You', n = await page.evaluate(() => sendFirst.name()); assert.deepEqual(await page.locator('#first-line .do, #first-line a').allInnerTexts(), ['Keep my key', 'Not here'])
+        await page.focus('#first-no'); await page.keyboard.press('Enter'); await at('gone'); assert.equal(await line(), 'Deleted. No key is kept here.'); assert.equal(await page.evaluate(() => document.activeElement.id), 'first-new', 'the keyboard stays in the line'); assert.notEqual((await page.innerText('a.nl.sign')).trim(), bar); let s = await stored(page); assert.deepEqual([s.accounts, s.dbs], [[], []]); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.first.no')), '1'); assert.equal(v.asked, '', 'one press')
+        await go(page, '/use-cases/'); await page.waitForTimeout(2500); assert.equal(await page.locator('#first-line').count(), 0, 'it stays away')
+        await page.evaluate(() => localStorage.removeItem('send.sgit.ai.first.no')); await go(page, '/use-cases/'); await offered(page); const two = await page.evaluate(() => sendFirst.name()); await page.click('#first-keep'); await at('kept'); assert.equal(await line(), `You are ${two} here. Your key is kept in this browser.`); s = await stored(page); assert.deepEqual(s.accounts.map(a => a.name), [two]); assert.match(await page.innerText('a.nl.sign'), new RegExp(two)); assert.equal(await page.getAttribute('#first-change', 'href'), '/login/')
+        await page.click('#first-no'); await at('gone'); assert.equal(v.asked, '', 'kept a moment ago, and with nobody: one press'); s = await stored(page); assert.deepEqual([s.accounts, s.dbs], [[], []], 'nothing of it is left')
+        await page.click('#first-new'); await page.waitForFunction(() => document.querySelector('#first-line')?.dataset.says === 'kept' || document.querySelector('#first-line')?.dataset.says === 'asks', null, { timeout: WAIT }); assert.equal(await page.getAttribute('#first-line', 'data-says'), 'kept'); const three = (await stored(page)).accounts[0].name; assert.ok(![n, two].includes(three) || three !== two); assert.equal((await keysOf(page)).length, 1)
+        const other = await v.context.newPage(); await go(other, '/send/'); await other.click('#swap-keys'); await other.waitForSelector('#swap-picture img', { timeout: WAIT }); await other.close(); v.accept = false; await page.click('#first-no'); await page.waitForTimeout(500); assert.match(v.asked, /^Delete this key from this browser\? If you gave it/, 'its card was shown in another tab: a question'); assert.equal((await stored(page)).accounts.length, 1, 'no, after all')
+        await page.evaluate(() => import('/assets/app/accounts.mjs').then(A => A.current().storage.setItem('made-up', '1'))); await page.click('#first-no'); await page.waitForURL('**/login/', { timeout: WAIT }); assert.equal((await stored(page)).accounts.length, 1, 'with something in it: the user area says what goes'); assert.deepEqual(v.faults, []); await v.context.close()
+        const w = await visitor({ viewport: { width: 320, height: 568 } }); await asTest(w); await go(w.page, '/pt/use-cases/'); await offered(w.page); assert.equal(await w.page.innerText('#first-line span'), pt('You have a key of your own. Keep it in this browser?')); await w.page.click('#first-keep'); await w.page.waitForSelector('#first-line[data-says=kept]'); await w.page.waitForFunction(([a, b]) => { const t = document.querySelector('#first-line span').innerText; return t.startsWith(a) && t.endsWith(b) }, pt('You are {} here. Your key is kept in this browser.', '|').split('|'), { timeout: WAIT }); await look(w.page, 'first-line-kept-320-pt'); assert.ok((await w.page.locator('#first-line').boundingBox()).height <= 88); await w.context.close()
+    })
+
+    test('a person, and not a driven browser: first the line about the costs, then the one that asks, never two; "Keep my key" and "Not here" do the same beside the list of what one did, and that list stays', async () => {
+        for (const [at, viewport] of [['/learn/', { width: 1280, height: 800 }], ['/pt/learn/', { width: 390, height: 664 }]]) {
+            const v = await visitor({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', viewport }); await v.context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })); await asTest(v); const { page } = v, says = what => page.waitForSelector(`#first-line[data-says=${what}]`, { timeout: WAIT })
+            await go(page, at); await page.waitForSelector('#used-first', { timeout: WAIT }); await page.waitForFunction(() => globalThis.sendFirst?.pending, null, { timeout: WAIT }); assert.equal(await page.locator('.first-line').count(), 1, 'one line at a time'); await page.click('#used-first button'); await says('asks'); assert.equal(await page.locator('.first-line').count(), 1); let s = await stored(page); assert.deepEqual([s.accounts, s.dbs], [[], []], 'nothing of a persona before the answer')
+            await page.click('#first-keep'); await says('kept'); assert.equal((await stored(page)).accounts.length, 1); await page.click('#first-no'); await says('gone'); assert.equal(v.asked, '', 'the list of the costs is nothing of the persona: one press'); s = await stored(page); assert.deepEqual([s.accounts, s.dbs], [[], []]); assert.ok(await page.evaluate(() => Object.keys(localStorage).some(k => /^send\.sgit\.ai\.used\.\d{4}-/.test(k)))); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+
     test('sending is the first act: the persona that was shown is kept, with its key and card, and the bar names it', async () => {
         const v = await visitor(); await asTest(v); const { page } = v
         await go(page, '/send/'); await offered(page); const name = await page.evaluate(() => globalThis.sendFirst.name())
         await lockSecret(page, 'a made-up secret')
-        assert.equal(await page.innerText('#first-line span'), 'This is you, in this browser. Your key is kept here, and nowhere else.', 'the line says what is true now')
+        assert.equal(await page.innerText('#first-line span'), `You are ${name} here. Your key is kept in this browser.`, 'the line says what is true now')
         const s = await stored(page); assert.equal(s.accounts.length, 1); assert.equal(s.accounts[0].name, name); assert.equal(s.accounts[0].ends, 'never')
         await go(page, '/keys/'); const keys = await keysOf(page); assert.equal(keys.length, 1); assert.deepEqual([keys[0].name, keys[0].card, keys[0].signs], [name, true, true])
         assert.match(await page.innerText('a.nl.sign'), new RegExp(name)); assert.equal(await page.locator('#first-line').count(), 0, 'and on the next page it is gone')
@@ -104,7 +126,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
             const v = await visitor(); if (!first) await asTest(v); const { page } = v
             if (first) { await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); await page.click('#sign-out'); await page.waitForSelector('[data-use]', { timeout: WAIT }) }
             await go(page, '/404.html'); const day = await once(page, 'Once Made-Up')
-            await go(page, '/login/'); if (first) { await page.click('#preview-other'); await page.click('[data-use]'); await page.waitForSelector('#mine', { timeout: WAIT }) } else await page.waitForSelector('#welcome-back', { timeout: WAIT })
+            await go(page, '/login/'); if (first) { await page.click('[data-use]'); await page.waitForSelector('#mine', { timeout: WAIT }) } else await page.waitForSelector('#welcome-back', { timeout: WAIT })
             await page.click('#bring-in'); await page.waitForFunction(() => document.querySelector('#mine') && !document.querySelector('#bring-in'), null, { timeout: WAIT })
             const shown = await given(page), keys = await all(page), stays = keys.filter(k => !k.until).map(k => k.fp)
             assert.equal(stays.length, 1, 'one key that stays'); assert.ok(keys.some(k => k.fp === day && k.until), 'the one for one exchange is there until its day is over'); assert.equal(shown, stays[0], 'Keys gives the one that stays')
@@ -158,6 +180,15 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
             await noFault(page, `back-${width}-${scheme}`); await look(page, `back-${width}-${scheme}`); assert.deepEqual((await stored(page)).accounts, [], 'looking keeps nothing')
             if (width === 1280) { await page.click('#preview-file'); assert.ok(await page.locator('#from-file').evaluate(d => d.open)) }
             assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+
+    test('signed out, with a persona and with things from before: the persona stands on the first page, at a phone in the first screen, and not behind "Another way"; what is from before is offered inside of it, and nothing is lost (#1171)', async () => {
+        for (const at of ['/login/', '/pt/login/']) {
+            const v = await visitor({ viewport: { width: 390, height: 664 } }); await asTest(v); const { page } = v; await go(page, at); await page.click('#keep-it'); await page.waitForSelector('#mine', { timeout: WAIT }); const [a] = (await stored(page)).accounts
+            const old = JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'made up', value: 'made-up' }] }); await page.evaluate(async old => { localStorage.setItem('send.sgit.ai.keyring.v1', old); const A = await import('/assets/app/accounts.mjs'); A.leave(A.current().id) }, old)
+            await go(page, at); await page.waitForSelector('#identities', { timeout: WAIT }); assert.equal(await page.locator('#welcome-back').count(), 0); assert.match(await page.innerText('#identities'), new RegExp(a.name)); const use = page.locator(`[data-use="${a.id}"]`), b = await use.boundingBox(); assert.ok(b.y + b.height <= 664, `in the first screen: ${JSON.stringify(b)}`); await noFault(page, `signed-out${at === '/login/' ? '' : '-pt'}`); await look(page, `signed-out${at === '/login/' ? '' : '-pt'}`)
+            await use.click(); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal((await page.innerText('#mine')).trim(), a.name); assert.ok(await page.isVisible('#still-old #bring-in'), 'offered inside of the persona'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), old, 'and it is all still there'); assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
 
@@ -300,7 +331,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
 
     test('an empty store of keys, which /keys/ makes by a look, is nothing from before: the persona is offered there when its code comes late, on the next page and on /login/, and nobody without anything reads "Log in"', async () => {
         const v = await visitor(), { page } = v; await asTest(v); await v.context.route('**/app/first-persona.mjs', async r => { await page.waitForFunction(async () => (await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.keys'), null, { timeout: WAIT }); await r.continue() }, { times: 1 })
-        const bar = () => page.textContent('a.nl.sign'); await go(page, '/keys/'); await offered(page); assert.equal(await bar(), 'You'); for (const at of ['/keys/', '/', '/use-cases/']) { await go(page, at); await offered(page); assert.equal(await bar(), 'You', at); assert.equal(await page.locator('#first-line').count(), at === '/use-cases/' ? 1 : 0, 'Keys says that it keeps no key yet, and the home page shows the key itself') }
+        const bar = () => page.textContent('a.nl.sign'); await go(page, '/keys/'); await offered(page); assert.equal(await bar(), 'You'); for (const at of ['/keys/', '/', '/use-cases/']) { await go(page, at); await offered(page); assert.equal(await bar(), 'You', at); assert.equal(await page.locator('#first-line').count(), at === '/use-cases/' ? 1 : 0, 'Keys says that it keeps no key yet, so nothing beside it says that one is ready') }
         await go(page, '/login/'); await page.waitForLoadState('networkidle'); assert.doesNotMatch(await page.innerText('main'), /Welcome back/); assert.deepEqual((await stored(page)).accounts, [], 'and nothing is kept')
         // one contact in it is something, as before; and a store that does not open here is taken for full
         await page.evaluate(async () => { const I = await import('/assets/app/identity-store.mjs'), d = await I.db('send.sgit.ai.keys'), w = d.transaction('contacts', 'readwrite'); w.objectStore('contacts').put({ fingerprint: 'sha256:0123456789abcdef', name: 'Made up' }); await I.done(w); d.close() }); await go(page, '/'); await page.waitForFunction(() => document.querySelector('a.nl.sign').textContent === 'Log in', null, { timeout: WAIT }); assert.equal(await page.locator('#first-line').count(), 0)
@@ -350,7 +381,7 @@ describe('a persona from the first visit (#843)', { concurrency: 2 }, () => {
         assert.equal((await stored(b)).accounts.length, 1, 'one persona')
     })
     test('on a small phone the line at the lower edge never lies over the button that sends (cl-1.send.qa, 31 December 2026)', async () => {
-        for (const [width, height] of [[320, 568], [360, 640]]) for (const at of ['/', '/send/']) {
+        for (const [width, height] of [[320, 568], [360, 640]]) for (const at of ['/', '/send/', '/pt/send/']) {
             const v = await visitor({ userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', viewport: { width, height }, isMobile: true, hasTouch: true }), { page } = v; await v.context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ } })          // as a person has it: a driven browser gets no line
             await go(page, at); if (at !== '/') await page.waitForSelector('.first-line', { timeout: WAIT });          /* the home page shows the key itself, and has no such line */ await page.waitForSelector('#paste-button:not(.waits)', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.waitForSelector('#send-form:not([data-looking]) #go', { timeout: WAIT }); await page.waitForTimeout(1200)
             const hit = await page.evaluate(() => { const g = document.querySelector('#go').getBoundingClientRect(); return [.1, .5, .9].map(y => document.elementFromPoint(g.left + g.width / 2, g.top + g.height * y)?.closest('#go, .first-line')?.id ?? 'nothing') }); assert.deepEqual(hit, ['go', 'go', 'go'], `${width} x ${height}, ${at}`); await v.context.close()

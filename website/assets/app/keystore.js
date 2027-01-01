@@ -65,19 +65,21 @@ export function place(name) {
     }
 }
 
+/** A page reads the keys, so it can give one away: "Not here" on the line of the first visit asks from then on (first-persona.mjs NEW). */
+const touched = () => { try { localStorage.removeItem('send.sgit.ai.first.new') } catch { /* no storage */ } }
 /** The keys of the person at this browser, by fingerprint. Only a private key that cannot be taken out is let in. */
 const mine = place('mine')
 export const myKeys = {
     ...mine,
     /** A key for one exchange (#574 A3) goes the first time a page looks after its day is over: it is deleted, and not given out any more. */
     async list() {
-        const now = Date.now(), all = await mine.list()
+        touched(); const now = Date.now(), all = await mine.list()
         for (const k of all) if (k.until && k.until < now) await mine.remove(k.fingerprint).catch(() => {})
         return all.filter(k => !k.until || k.until >= now)
     },
     /** The same rule for one key, so that no caller gets a key whose day is over (security round 197). */
     async get(id) {
-        const k = await mine.get(id); if (!k?.until || k.until >= Date.now()) return k
+        touched(); const k = await mine.get(id); if (!k?.until || k.until >= Date.now()) return k
         await mine.remove(k.fingerprint).catch(() => {}); return null
     },
     async put(entry) {
@@ -104,9 +106,9 @@ export const contacts = {
     update: (fingerprint, change) => others.update(fingerprint, now => { const more = change(now); return more ? shape({ ...now, ...more }) : null }),
 }
 /** A contact with only the fields of a contact. */
-function shape({ fingerprint, publicText, name, from, created, compared, card = null, expect = null, echo = null, seen = [], last = 0, together = false, comparedCard = null, mineCard = null, early = false }) {          // early: kept while this browser had no persona yet, by a page that knows personas: it goes into the persona with the first key (first-persona.mjs)          // comparedCard: the id of the card that was compared (hex): "compared" belongs to a card; mineCard: the id of my card that was used with them in the swap          // card: their key card, version 2 (issue 410); expect, echo: the numbers of the round trip; seen: hashes of their records
+function shape({ fingerprint, publicText, name, from, created, compared, card = null, expect = null, echo = null, seen = [], last = 0, together = false, comparedCard = null, mineCard = null, gave = null, early = false }) {          // early: kept while this browser had no persona yet, by a page that knows personas: it goes into the persona with the first key (first-persona.mjs)          // gave: the id of the card of mine that they have, by what this browser gave them (#844). comparedCard: the id of the card that was compared (hex): "compared" belongs to a card; mineCard: the id of my card that was used with them in the swap          // card: their key card, version 2 (issue 410); expect, echo: the numbers of the round trip; seen: hashes of their records
     if (!/^to\.[\w-]+$/.test(publicText) || !name) throw new TypeError('a contact is a name and a public key')
     const entry = { fingerprint, publicText, name, from, created, compared }
-    for (const [k, v] of Object.entries({ card, expect, echo, seen: seen.slice(-50), last, together, comparedCard, mineCard, early })) if (Array.isArray(v) ? v.length : v) entry[k] = v          // only what a contact from a key card has
+    for (const [k, v] of Object.entries({ card, expect, echo, seen: seen.slice(-50), last, together, comparedCard, mineCard, gave, early })) if (Array.isArray(v) ? v.length : v) entry[k] = v          // only what a contact from a key card has
     return entry
 }

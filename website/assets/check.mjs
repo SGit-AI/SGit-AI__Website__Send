@@ -7,6 +7,8 @@
  * the page allows no other address. Every path is put in as text, never as markup. */
 const $ = id => document.getElementById(id)
 const MANY = 6                                                                                  // files at a time: a phone keeps answering
+const STILL = 15000                                                                             // a connection that says nothing for so long has ended
+const SHOWN = 10                                                                                // paths of files on the page at most: after a break it was more than 400
 const AGAIN = 'send.sgit.ai.check.again'                                                        // one press of Repair, for the load after it: then it checks by itself, once
 const HERE = (/\/r\/([0-9a-f]{10})\/assets\//.exec(import.meta.url) ?? [])[1]                  // the build of this page's own code
 const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('')
@@ -16,10 +18,17 @@ let wrong = [], unread = []
 const link = $('list-file')
 if (link && HERE) link.href = `/r/${HERE}/files.json`                                       // the list itself, whose SHA-256 the release message carries
 
+/** A file, as bytes. A connection that says nothing for STILL milliseconds has an end here (cl-2.send.qa, v0.2.80): each part that comes gives it that time again, so a slow one is not cut off. */
 async function get(path, cache) {
-    const r = await fetch(path, { cache, credentials: 'same-origin', redirect: 'error' })
-    if (!r.ok) throw new Error(String(r.status))
-    return r.arrayBuffer()
+    const stop = new AbortController(), parts = []; let late, still = false
+    const wait = () => { clearTimeout(late); late = setTimeout(() => { still = true; stop.abort() }, STILL) }
+    wait()
+    try {
+        const r = await fetch(path, { cache, credentials: 'same-origin', redirect: 'error', signal: stop.signal })
+        if (!r.ok) throw new Error(String(r.status))
+        for (const from = r.body.getReader(); ;) { const { done, value } = await from.read(); if (done) break; parts.push(value); wait() }
+        return await new Blob(parts).arrayBuffer()
+    } catch (e) { throw Object.assign(new Error(e.message), { still }) } finally { clearTimeout(late) }
 }
 
 /** Each of these, MANY at a time. */
@@ -41,6 +50,9 @@ function show(...parts) {
     }))
 }
 
+/** The first of these paths, and how many more there are. */
+const some = (paths, cls) => [['ul', paths.slice(0, SHOWN), cls], ...paths.length > SHOWN ? [['p', `There are ${paths.length - SHOWN} more.`]] : []]
+
 /** The current list, checked by the SHA-256 that /files.json names. Throws a sentence for the person. */
 async function theList() {
     let current, bytes
@@ -60,9 +72,11 @@ async function check() {
         const { version, build, sha, files, at } = await theList()
         if (link) link.href = at
         show(['p', `Checking ${files.length} files…`])
+        let silent = false                                                                      // one file met a connection that says nothing: the others are not asked for, each would wait as long
         await each(files, async f => {
+            if (silent) return unread.push(f.path)
             try { const b = await get(f.path, 'default'); if (b.byteLength !== f.size || await sha256(b) !== f.sha256) wrong.push(f.path) }
-            catch { unread.push(f.path) }                                                       // not read is not old or changed: it is said apart, and Repair is not for it
+            catch (e) { unread.push(f.path); if (e.still) silent = true }                                                       // not read is not old or changed: it is said apart, and Repair is not for it
         })
         const before = HERE && HERE !== build                                                   // this page itself is of the version before: it says so, and names no file for it
         wrong.sort(); unread.sort()
@@ -70,8 +84,8 @@ async function check() {
         else {
             const parts = []
             if (before) parts.push(['p', 'This page is from the version before. Load it again, and press again.', 'c-bad'])
-            if (wrong.length) parts.push(['p', 'This browser has an old or changed file:', 'c-bad'], ['ul', wrong, 'c-files'])
-            if (unread.length) parts.push(['p', unread.length === 1 ? 'One file could not be read just now. Press again:' : `${unread.length} files could not be read just now. Press again:`, 'c-bad'], ['ul', unread, 'c-unread'])
+            if (wrong.length) parts.push(['p', 'This browser has an old or changed file:', 'c-bad'], ...some(wrong, 'c-files'))
+            if (unread.length) parts.push(['p', unread.length === 1 ? 'One file could not be read just now. Press again:' : `${unread.length} files could not be read just now. Press again:`, 'c-bad'], ...some(unread, 'c-unread'))
             show(...parts)
             if (!wrong.length) { button.disabled = false; return }
             $('repair-says').textContent = wrong.length === 1 ? 'Repair loads only this file again, from the site and not from what this browser keeps, and then loads this page again.'
@@ -83,9 +97,10 @@ async function check() {
 }
 
 async function repair() {
-    mend.disabled = true; button.disabled = true
+    mend.disabled = true; button.disabled = true; let left = 0
     show(['p', 'Loading the files again…'])
-    await each(wrong, async path => { await fetch(path, { cache: 'reload', credentials: 'same-origin', redirect: 'error' }).catch(() => {}) })
+    await each(wrong, async path => { if (left) return; await get(path, 'reload').catch(() => { left++ }) })
+    if (left) { show(['p', 'The files could not be loaded again just now. Check that this browser is online, and press Repair again.', 'c-bad']); mend.disabled = false; button.disabled = false; return }          // to load the page again now would lose it
     try { sessionStorage.setItem(AGAIN, '1') } catch { /* no storage: the person presses again */ }
     location.reload()
 }

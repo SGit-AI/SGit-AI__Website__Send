@@ -1,11 +1,11 @@
 # Get send.mjs, once
 
-Ask your user before the first command. Say: "I would get the program of SGit Send from its public repository, about 10 MB, at release v0.2.73, and check it. It runs on this computer and uses no network after that. May I?"
+Ask your user before the first command. Say: "I would get the program of SGit Send from its public repository, about 10 MB, at release v0.2.82, and check it. It runs on this computer and uses no network after that. May I?"
 
 In a folder of your own, outside any git repository:
 
 ```
-git clone --depth 1 --branch v0.2.73 \
+git clone --depth 1 --branch v0.2.82 \
     --filter=blob:none --sparse \
     https://github.com/SGit-AI/SGit-AI__Website__Send \
     send-site
@@ -22,10 +22,10 @@ git -C send-site rev-parse \
 git also says something about a "detached HEAD": that is normal. The last command has to say exactly these four lines, in this order:
 
 ```
-23f8ccf9feff7ec08562009506d1974767ce1937
-e31c094513e4876959e9146cbdfbeda6c823fa76
+e8565e17c42a869dcfda33cc9038ec7d304c5a51
+43b62b751bddc19a89659f7944bea6d96c627b12
 f265c4016933457bd8bb570a0339884121a6a4ec
-93087a0118267dab10f6ea0f0f3091369b83a571
+a1c8bc7f82f04e556690b1b0b500ef47af2b374f
 ```
 
 **Another line? Stop, run nothing, and tell your user.** git works these numbers out from the files that it got. So when they fit, the files are exactly those of the release that this skill was written for. They do not show that the code is good.

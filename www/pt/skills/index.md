@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/skills/> · send.sgit.ai v0.2.81*
+*<https://send.sgit.ai/pt/skills/> · send.sgit.ai v0.2.82*
 
 # Skills, send.sgit.ai
 
@@ -44,14 +44,14 @@ Esta é uma skill para o SGit Send. Descomprime-a numa pasta só dela, e lê o S
 
 - **Pergunta-te antes de ir buscar o nosso programa.** Para ler uma imagem, não precisa de descarregar nada
 - **Não envia nada.** O teu agente faz uma imagem, e és tu que a envias
-- **Oito agentes já a experimentaram,** todos da mesma empresa: seis uma versão anterior, e dois esta. Mudámos aquilo em que os primeiros seis tropeçaram. Precisa de um agente que consiga correr programas
-- **Indica uma só versão do nosso programa, v0.2.73, de propósito.** É com essa que foi lida e experimentada, mesmo quando o site é mais recente
+- **Oito agentes já a experimentaram,** todos da mesma empresa, e todos uma versão anterior. Mudámos aquilo em que os primeiros seis tropeçaram. Precisa de um agente que consiga correr programas
+- **Indica uma só versão do nosso programa, v0.2.82, de propósito.** É com essa que foi lida, mesmo quando o site é mais recente
 
-[Lê-a toda](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.81/skills/use-send) antes de a dares ao teu agente. É um bom hábito com qualquer skill.
+[Lê-a toda](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.82/skills/use-send) antes de a dares ao teu agente. É um bom hábito com qualquer skill.
 
 **É o zip que nós fizemos?** O SHA-256 dele é:
 
-`2d4d9306877dbe03a4a72674d4292725d3bd1a7187773493b3b493ba12e55cd0`
+`cad34fcbc15a2e559f0f54638a69ab557ddd0c4849c05b08317ba9fdcfc6c9d5`
 
 Um número ao lado do ficheiro só mostra se a descarga se estragou, porque quem mudar esta página pode mudar os dois. Por isso, procura num segundo sítio: o mesmo número está em `skills/SHA256SUMS` no mesmo repositório, no GitHub. E `python3 skills/pack.py` volta a fazer lá o mesmo zip, a partir dos ficheiros que podes ler.
 

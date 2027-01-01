@@ -103,10 +103,11 @@ export function openMessage(m, { key, passphrase }) {
         const d = c.createDecipheriv('aes-256-gcm', opener, m.subarray(n, n + 12), { authTagLength: 16 }); d.setAAD(m.subarray(0, kind === 3 ? n : 5)); d.setAuthTag(m.subarray(-18, -2))
         inside = Buffer.concat([d.update(m.subarray(n + 12, -18)), d.final()])
     } catch { fail('It did not open. The passphrase is another one, or the message was changed on the way.') }
-    let name = utf8(inside.subarray(1, 1 + inside[0])), text = utf8(inside.subarray(1 + inside[0])); const signed = name === 'signed'
-    if (signed) { const [, second, ...rest] = text.split('\n'); if (!rest.length || second === 'signed') fail('damaged or incomplete'); [name, text] = [second, rest.join('\n')] }          // its record, the name of what is inside, and the message
+    let name = utf8(inside.subarray(1, 1 + inside[0])), text = utf8(inside.subarray(1 + inside[0])); const signed = name === 'signed' || name === 'signed-card'
+    if (signed) { const [, second, ...rest] = text.split('\n').filter((_, i) => name === 'signed' || i !== 1); if (!rest.length || second.startsWith('signed')) fail('damaged or incomplete'); [name, text] = [second, rest.join('\n')] }          // its record, the name of what is inside, and the message
     if (name.startsWith('access-key')) fail('This is an access key, not a message.')
     if (/^(key|file)(-\w{4})?$/.test(name)) fail('This is the key of a file, not a message. It is not printed.')          // also from two pictures, whose name ends in their four letters
+    if (/^(feedback|says|private-key|signing-key)(-\w{4})?$/.test(name)) fail('There is a key in this, and not a message. It is not printed. Its owner opens it at send.sgit.ai/open/')          // what sets up Messages, a vault key, the key of a persona
     return { text, signed }
 }
 export function lock(publicKey, text) {

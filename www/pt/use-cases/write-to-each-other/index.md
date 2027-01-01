@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.81*
+*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.82*
 
 # Escreve uma carta como imagem, para quem a tiver ou só para uma pessoa, send.sgit.ai
 
@@ -24,7 +24,7 @@ Só para uma pessoa: trocam chaves uma vez, como imagens, e depois cada carta s�
 
 As tuas cartas são feitas aqui, neste navegador, e nunca chegam até nós. Uma carta só para uma pessoa não pode ser lida pelo chat que a leva; uma carta para quem tiver a imagem pode.
 
-## O que acontece
+## Uma carta só para uma pessoa: o que acontece
 
 - ### 1 Trocam cartões, uma só vez
 

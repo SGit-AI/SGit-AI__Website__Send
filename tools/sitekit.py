@@ -912,7 +912,7 @@ class Site:
             (out / page['out']).write_text(versions.rewrite(self.chrome(page, body, headings), rid, previews), encoding='utf-8')
             twin = (f'> {self.copied()}\n\n' if self.copied() else '') + self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
-            if page['url'] not in self.SILENT: full.append(twin)
+            if page['url'] not in self.SILENT and not page['url'].startswith('/designs/'): full.append(twin)          # the old designs of the home page say what was true when they were drawn, as "Opening is free" (#82)
         for page in self.pages:
             f = out / page['out']; text = f.read_text(encoding='utf-8')
             if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
@@ -969,7 +969,7 @@ class Site:
         c, v = self.cfg, self.version
         lines = [f"# {c['name']}", '', f"> {c['description']}", '', f"Site version: {v['version']} ({v['date']}). {c['llms_intro']}", '',
                  'Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. '
-                 'If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.', '', '## Pages', '']
+                 'If your tooling cannot follow links, fetch /llms-full.txt: every page in one request, but for the old designs of the home page.', '', '## Pages', '']
         for p in self.pages:
             if p['url'] in self.SILENT: continue
             lines.append(f"- [{p['title']}]({'/' + p['twin']}): {p['description']}")

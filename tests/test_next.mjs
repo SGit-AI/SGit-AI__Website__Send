@@ -26,8 +26,10 @@ for (const [lang, options] of [['English', {}], ['Portuguese', PT]]) for (const 
     await go(page, await link(kind === 'card' ? { template: 'card', words: false } : {}))
     if (kind === 'secret') { await on(page, 'ask'); await page.fill('#phrase', PHRASE); await page.click('#ask-button') }
     await on(page, 'read'); await on(page, 'read-next')
-    const next = page.locator('#read-next-link'), [b, text] = await Promise.all([next.boundingBox(), page.locator('#read-text').boundingBox()])
-    assert.equal(await next.innerText(), lang === 'English' ? WORDS[kind] : pt(WORDS[kind])); assert.equal(await next.getAttribute('href'), kind === 'card' ? (lang === 'English' ? '/tools/cards/' : '/pt/tools/cards/') : '/secret/share/')          // the page in the language of this one (#291)
+    const next = page.locator('#read-next-link')
+    const words = lang === 'English' ? WORDS[kind] : pt(WORDS[kind]); await page.waitForFunction(t => document.querySelector('#read-next-link')?.innerText === t, words, { timeout: 15000 }).catch(() => {})          // Portuguese comes a moment after the page
+    const [b, text] = await Promise.all([next.boundingBox(), page.locator('#read-text').boundingBox()])
+    assert.equal(await next.innerText(), words); assert.equal(await next.getAttribute('href'), kind === 'card' ? (lang === 'English' ? '/tools/cards/' : '/pt/tools/cards/') : '/secret/share/')          // the page in the language of this one (#291)
     if (kind === 'card') assert.equal((await page.request.get(new URL(await next.getAttribute('href'), page.url()).href)).status(), 200, 'and it is there')
     // its words stand in the middle of it, and it is no further from the two buttons above than they are high (issue 606)
     const at = await page.evaluate(() => { const a = document.querySelector('#read-next-link'), r = document.createRange(); r.selectNodeContents(a); const w = r.getBoundingClientRect(), b = a.getBoundingClientRect(), up = document.querySelector('#copy-secret').getBoundingClientRect(); return { above: w.top - b.top, below: b.bottom - w.bottom, left: w.left - b.left, right: b.right - w.right, gap: b.top - up.bottom } })
