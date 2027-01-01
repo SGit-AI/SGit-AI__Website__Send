@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/keys/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/keys/> · send.sgit.ai v0.2.83*
 
 # Chaves, send.sgit.ai
 
@@ -39,3 +39,5 @@ Algumas páginas prometem não guardar nada: [Partilhar um segredo numa imagem](
 ## Este aparelho
 
 Usaste um computador que não é teu, ou em que já não confias? Um botão tira tudo o que o Send guarda neste navegador: a tua chave, o porta-chaves com a tua chave de acesso, os teus contactos, os teus distintivos, o desenho que escolheste para a página inicial e as outras definições. Pergunta antes.
+
+[O que o Send guarda, e onde](/pt/kept/): neste navegador, no teu Google Drive e em cofres.

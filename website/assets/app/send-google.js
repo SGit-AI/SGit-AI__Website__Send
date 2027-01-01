@@ -8,7 +8,7 @@ import { lockFile, lockedHow } from './lock.js'
 import * as google from './google.js'
 
 /** again(...what): shows this in place of the result, with the box for the next file under it. */
-export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
+export function googleWay({ send, cfg, el, allHere, again, redraw = () => {} }) {
     const radio = $('input[name=where][value=google]')
     const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), to = $('#google-me')
     if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') } else if (document.documentElement.dataset.inside) $('#google-coming').textContent = 'not inside another app'
@@ -19,7 +19,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         const on = google.isSignedIn(), can = google.canSend()
         if (!can || !on) as.classList.add('hidden')
         if (!on) { as.open = false; to.classList.add('hidden'); return }
-        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); back() }, said: (t, k) => { redraw(); draw(t, k); back() } })); menu.then(show => { as.classList.toggle('hidden', !can || !google.isSignedIn()); show() }).catch(() => { menu = null })          // seen once its look is here, send-file.css
+        menu ??= allHere('app/drive-menu.js').then(() => import('./drive-menu.js')).then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); back() }, said: (t, k) => { redraw(); draw(t, k); back() } })); menu.then(show => { as.classList.toggle('hidden', !can || !google.isSignedIn()); show() }).catch(() => { menu = null })          // seen once its look is here, send-file.css
     }
     document.addEventListener('click', e => { if (as.open && !as.contains(e.target)) as.open = false })          // as every menu: a press beside it, or Escape, closes it
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && as.open) { as.open = false; as.querySelector('summary').focus() } })
@@ -32,6 +32,10 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     }
 
     async function signIn(another = false) {
+        if (navigator.onLine === false) {          // with no connection the window shows only an error of the browser, and this page would wait for it with no end (a walk of 31 December, offline just before the press)
+            const filed = !!el.picked?.textContent.trim()          // "Another account" and the box's own button can be pressed with no file chosen: then there is no file to speak of
+            const e = Object.assign(new Error(filed ? 'There is no connection now. Your file is still here: connect again, and press once more.' : 'There is no connection now. Connect again, and press once more.'), { why: 'offline' }); draw(e.message, 'error'); throw e
+        }
         draw('Waiting for the Google window…')
         try { await google.signIn({ another, onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok'); redraw() }
         catch (e) { if (e.why !== 'again') { draw(e.message, 'error'); throw e } }
@@ -90,7 +94,8 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     async function beside(file, keyString) {
         let id = null
         try {
-            const P = await import('./preview.mjs'); if (file.size < P.FROM || !keyString || !wants.checked) return null
+            if (file.size < LARGE || !keyString || !wants.checked) return null
+            await allHere('app/preview.mjs'); const P = await import('./preview.mjs'); if (file.size < P.FROM) return null
             id = (await google.put(await P.lock(send, await P.make(file), keyString), { preview: true })).fileId; await google.share(id); return id
         } catch { if (id) google.undo(id, '').catch(() => {}); return null }
     }
@@ -106,6 +111,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     function takeBack({ file, name, fileId, entry, previewId }) {
         const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
         back.addEventListener('click', async () => {
+            if (navigator.onLine === false) return status(tells, 'There is no connection now. Nothing was taken back yet: connect again, and press once more.', 'error')          // the Google window would show only an error of the browser, and this would wait for it (#1225)
             back.disabled = true
             try {
                 if (!google.isSignedIn()) { status(tells, 'Sign in with Google once more, in the small window.'); await google.signIn({ onClosed: () => { back.disabled = false } }) }

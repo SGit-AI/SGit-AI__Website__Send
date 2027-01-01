@@ -8,6 +8,7 @@ import { h, button, row, saveAs, errorText } from './ui.js'
 import { myKeys, contacts, keepNoMore } from './keystore.js'
 import { exportContacts } from './people.js'
 import { kept } from './badge-keep.js'
+import { label, showable } from './kept-names.mjs'          // the words for each name, one list with /kept/. Only fixed names get a disclosure
 
 const quiet = f => { try { return f() } catch { return undefined } }        // a browser that lets us keep nothing has nothing to remove
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
@@ -23,14 +24,14 @@ export async function left() {
 }
 /** Firefox before 126 cannot say which databases there are, so the ones of keystore.js and google-keep.mjs are named. */
 const databases = async () => new Set(['send.sgit.ai.keys', 'send.sgit.ai.google', ...(await quiet(() => indexedDB.databases())?.catch(() => []) ?? []).map(d => d.name)])
-/** What Messages keeps for each persona, for that browser: read before the list of the personas goes. A damaged list never stops the button. */
-const ofMessages = () => [...quiet(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.id)) ?? [], ...Object.keys(quiet(() => JSON.parse(localStorage.getItem('send.sgit.ai.acct.tabs'))) ?? {})].map(id => `send.sgit.ai.keys.${id}.feedback`)
+/** The ones of each persona by their ids, for that browser, what Messages keeps for it too: read before the list of the personas goes. A damaged list never stops the button. */
+const ofPersonas = () => { const ids = [...quiet(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.id)) ?? [], ...Object.keys(quiet(() => JSON.parse(localStorage.getItem('send.sgit.ai.acct.tabs'))) ?? {})]; return ids.flatMap(id => [...['keys', 'files', 'google'].map(x => `send.sgit.ai.${x}.${id}`), `send.sgit.ai.keys.${id}.feedback`]) }
 /** Another tab that uses it lets go when it is asked, see keystore.js. One that does not is told to the person, and not waited for. */
 const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteDatabase(name)); if (!r) return ok(); r.onsuccess = r.onerror = ok; r.onblocked = () => setTimeout(ok, 1500) })
 
 /** Takes everything out, and gives what is left: an empty list when all went well. */
 export async function removeAll() {
-    keepNoMore(); const theirs = ofMessages()
+    keepNoMore(); const theirs = ofPersonas()
     try { globalThis.SGObs?.forget?.() } catch { /* no counting on this page */ }          // sg-obs v1.6.1 and later: this page sends no visitor number any more, and writes none again
     quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
     for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
@@ -98,55 +99,6 @@ export function thisDevice({ send, ring, box, counted, identity, tabOnly }) {
 
 /** Read Web Storage only on request. Unknown names may contain user data. */
 function browserNotes(counted, identity, tabOnly) {
-    const known = new Map([
-        ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
-        ['send.sgit.ai.badges', 'Progress towards badges'],
-        ['send.sgit.ai.credit', 'Number at the top, and what was used'],
-        ['send.sgit.ai.used-on', 'Whether what you do here is written down'],
-        ['send.sgit.ai.used.days', 'What you did here, older days as totals'],
-        ['send.sgit.ai.used.worth', 'What you changed on the bill'],
-        ['send.sgit.ai.endpoint', 'Server for transfers'],
-        ['sgit.send.ui.theme', 'Page colours'],
-        ['send.sgit.ai.lang', 'Language of the pages'],
-        ['send.sgit.ai.lang-pressed', 'Language that you just pressed, for the next page'],
-        ['sgit.send.ui.design', 'Home page design'],
-        ['send.sgit.ai.accts', 'Personas saved in this browser, and for one in Google Drive the first letter and the domain of its account'],
-        ['send.sgit.ai.acct.here', 'Default persona for new tabs'],
-        ['send.sgit.ai.acct.tabs', 'When temporary personas were last used'],
-        ['send.sgit.ai.acct.ended', 'Notice that a persona expired'],
-        ['send.sgit.ai.acct.tab', 'Temporary persona for this tab only'],
-        ['send.sgit.ai.acct.chosen', 'Saved persona chosen for this tab'],
-        ['send.sgit.ai.acct.out', 'Keep this tab signed out'],
-        ['send.sgit.ai.acct.swept', 'Notice that a temporary persona was removed'],
-        ['send.sgit.ai.first.closed', 'The line about your key was closed in this tab'],
-        ['send.sgit.ai.first.no', 'You wanted no key here'],
-        ['send.sgit.ai.first.new', 'Your key is new, and nobody has it yet'],
-        ['send.sgit.ai.pass-on', 'Note for the next page'],
-        ['send.sgit.ai.api-base', 'Alternative source for the Send API'],
-        ['send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
-        ['send.sgit.ai.contact', 'Contact chosen for the next send'],
-        ['send.sgit.ai.for', 'Public key chosen for the next send'],
-        ['send.sgit.ai.vault-to-open', 'Vault on its way to the page Vaults'],
-        ['send.sgit.ai.try-in-step', 'The trial of a persona that keeps itself in step with Google Drive'],
-        ['send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
-        ['send.sgit.ai.feedback-on', 'Messages is set up'],
-        ['send.sgit.ai.messages-look', 'Messages beside the page: open or closed, and its width'],
-        ['send.sgit.ai.answered', 'Questions in Admin that were answered from here'],
-        ['send.sgit.ai.recorder', 'The timeline in Admin records'],
-        ['send.secret.done', 'Step to count after making or opening a secret'],
-        ['sg.obs.off', 'Pause for counting visits'],
-        ['sg.obs.vid', 'Browser number for counting visits'],
-        ['sg.obs.who', 'Choice about counting signed-in visits']
-    ])
-    // Only fixed names get a disclosure. For identity entries show the purpose alone.
-    function label(key) {
-        const scoped = /^send\.sgit\.ai\.acct\.[A-Za-z0-9_-]{22}\/(.+)$/.exec(key)
-        if (scoped?.[1] === 'send.sgit.ai.keyring.v1') return 'Keyring for one persona'
-        if (scoped?.[1] === 'send.sgit.ai.removed') return 'Record of items removed from one persona'
-        if (/^send\.sgit\.ai\.rec\.\d+\.[a-z0-9]+$/.test(key)) return 'One visit of a page, for the timeline in Admin'
-        if (/^send\.sgit\.ai\.used\.\d{4}-\d\d-\d\d$/.test(key)) return 'What you did here on one day'
-        return known.get(key) ?? 'Other entry'
-    }
     function list(get) {
         try {
             const store = get(), entries = [], encoder = new TextEncoder()
@@ -157,7 +109,7 @@ function browserNotes(counted, identity, tabOnly) {
                 if (value === null) continue
                 const size = encoder.encode(value).length
                 entries.push(h('li', {}, h('strong', {}, label(key)), ' ', h('span', { class: 'muted' }, size + ' B'),
-                    known.has(key) && h('details', {}, h('summary', {}, 'Storage name'), h('code', { class: 'mono' }, key))))
+                    showable(key) && h('details', {}, h('summary', {}, 'Storage name'), h('code', { class: 'mono' }, key))))
             }
             return entries.length ? h('ul', {}, entries) : h('p', {}, 'Nothing stored here.')
         } catch { return null }

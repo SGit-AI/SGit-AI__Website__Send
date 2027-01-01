@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/see-inside/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/tools/see-inside/> · send.sgit.ai v0.2.83*
 
 # Ver o que há dentro de uma imagem: ficheiros, notas e dados escondidos, send.sgit.ai
 

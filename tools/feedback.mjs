@@ -79,6 +79,7 @@ export const handOnFile = g => ({ file: g.file, to: g.to, signer: g.signer, reco
 
 /** The picture, drawn by the site's own modules in a page of www/ served on this machine. to: the public key (SPKI, base64) of the one browser that it is for: tools/answers.mjs. */
 export async function drawSetup(text, www = path.join(ROOT, 'www'), to = null) {
+    if (text.startsWith('answers.') && !to) throw new Error('the read key of the answers goes only into a picture for one browser, and this message brings no key for answers')          // or anybody could open it
     const { createRequire } = await import('node:module'), http = await import('node:http'), { existsSync } = await import('node:fs')
     const { chromium } = createRequire(ROOT + '/')('playwright'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' }
     const server = http.createServer(async (q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(www, p); if (!f.startsWith(www) || !existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream' }); r.end(await readFile(f)) })
@@ -88,8 +89,8 @@ export async function drawSetup(text, www = path.join(ROOT, 'www'), to = null) {
         const b64 = await page.evaluate(async ([t, to]) => {
             const [api, { drawMessage }, { toPng }] = await Promise.all([import('/assets/secret/api.mjs'), import('/assets/secret/message-card.mjs'), import('/assets/secret/drawn/png.mjs')])
             const key = to && await crypto.subtle.importKey('spki', Uint8Array.from(atob(to), c => c.charCodeAt(0)), { name: 'RSA-OAEP', hash: 'SHA-256' }, true, ['encrypt'])
-            const bytes = await api.seal({ text: t, template: 'feedback', endsAt: null, ...key ? { opens: 'person', to: key } : { opens: 'open' } }), c = document.createElement('canvas')
-            await drawMessage(c, { bytes, opens: key ? 'person' : 'open', ...key ? t.startsWith('feedback.') ? { title: 'Messages for one persona', who: 'Give it to the page Open. No other persona can open it.' } : { title: 'Answers for one browser', who: 'Paste it in Messages. No other browser can open it.' } : { title: 'Setup for one person', who: 'Whoever has it can write to us, and read nothing.' }, until: 'It has no end date', artwork: { drawing: 0, mood: 0 } })
+            const bytes = await api.seal({ text: t, template: 'feedback', endsAt: null, ...key ? { opens: 'person', to: key } : { opens: 'open' } }), c = document.createElement('canvas'), print = key ? 'sha256:' + [...new Uint8Array(await crypto.subtle.digest('SHA-256', Uint8Array.from(atob(to), c => c.charCodeAt(0))))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('') : ''
+            await drawMessage(c, { bytes, print, opens: key ? 'person' : 'open', ...key ? t.startsWith('feedback.') ? { title: 'Messages for one persona', who: 'Give it to the page Open. No other persona can open it.' } : { title: 'Answers for one browser', who: 'Only the browser that asked for it can open it.', how: 'Paste it in Messages, at send.sgit.ai/feedback/' } : { title: 'Setup for one person', who: 'Whoever has it can write to us, and read nothing.' }, until: 'It has no end date', artwork: { drawing: 0, mood: 0 } })
             const png = new Uint8Array(await (await toPng(c)).arrayBuffer()); let s = ''; for (const x of png) s += String.fromCharCode(x); return btoa(s)
         }, [text, to])
         return Buffer.from(b64, 'base64')

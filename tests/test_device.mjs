@@ -64,6 +64,12 @@ test('a damaged list of personas does not stop it: everything goes all the same'
     for (const damaged of ['{}', '[null]', 'null', 'not a list {']) assert.deepEqual(await page.evaluate(async damaged => { for (const k of ['send.sgit.ai.accts', 'send.sgit.ai.acct.tabs']) localStorage.setItem(k, damaged); localStorage.setItem('sgit.send.ui.theme', 'night'); await (await import('/assets/app/device.js')).removeAll(); return Object.keys(localStorage) }, damaged), [], damaged)
     await v.context.close()
 })
+test('a browser that cannot say which databases it has, as Firefox before 126: the keys and the files of each persona go too', async () => {
+    const v = await visitor(), { page } = v; await go(page, '/login/?new'); await page.waitForSelector('#start', { timeout: WAIT }); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+    await page.evaluate(async () => { const [A, { browserPlace }] = await Promise.all([import('/assets/app/accounts.mjs'), import('/assets/app/place-browser.mjs')]); await browserPlace({ db: A.filesDb(A.current().id), sealed: () => true }).write(new Blob(['made up'])) }); await go(page, '/404.html')
+    const got = await page.evaluate(async () => { const all = indexedDB.databases.bind(indexedDB), was = (await all()).map(d => d.name); IDBFactory.prototype.databases = undefined; await (await import('/assets/app/device.js')).removeAll(); return { was, now: (await all()).map(d => d.name) } })
+    assert.ok(got.was.some(n => /\.files\./.test(n)) && got.was.some(n => /\.keys\./.test(n)), String(got.was)); assert.deepEqual(got.now, []); await v.context.close()
+})
 test('on a phone: it asks, "Keep it" keeps all of it, and two presses remove it', async () => {
     const v = await person({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' }), { page } = v; await go(page, '/keys/'); await page.tap('#remove-all'); await page.waitForSelector('#remove-no', { timeout: WAIT }); await look(page, 'device-phone')
     await page.tap('#remove-no'); assert.equal(await page.locator('#device-ask > *').count(), 0); assert.ok((await stored(v)).local.includes('send.sgit.ai.keyring.v1')); assert.equal(await page.evaluate(() => document.activeElement.id), 'remove-all')

@@ -234,11 +234,12 @@ async function about(read) {
     return { title, other, warn: warns.length ? h('div', {}, ...warns) : null, have: sameCard && known }
 }
 /** The field for their public key in who.js (#831), given a key card or an answer: { r, warn } for a card, checked as cardGiven checks it, with the name and the
- *  number of the swap as an offer (#649), or { says } when it is no key to send with. A card that does not hold throws its reason. answers: an answer goes on to the home page. */
+ *  number of the swap as an offer (#649), or { says } when it is no key to send with. A card that does not hold throws its reason. answers: an answer goes on to the home page with a press; without it (/keys/access-card/, where an access key is typed) the words say where to take it. */
 export async function inField(send, found, answers) {
     if (found.kind === 'answer') {
-        const note = h('p', {}), open = answers && button('Open the answer', () => { if (leaveNote(btoa(String.fromCharCode(...found.card)), 'answer')) location.href = ourPage('/'); else note.textContent = 'This is a key card, or the answer to one. Drop it in the box at the top of the home page.' }, 'secondary', { id: 'their-answer-open' })
-        return { says: ['This is the answer to a key card that you sent, and not a key to send with. Open it: it keeps the person in your contacts, and then you can choose them here.', open ? h('p', { class: 'row-actions' }, open) : '', note] }
+        const TAKE = 'This is a key card, or the answer to one. Drop it in the box at the top of the home page.', note = h('p', {}), open = answers && button('Open the answer', () => { if (leaveNote(btoa(String.fromCharCode(...found.card)), 'answer')) location.href = ourPage('/'); else note.textContent = TAKE }, 'secondary', { id: 'their-answer-open' })
+        if (!answers) return { says: [TAKE] }
+        return { says: ['This is the answer to a key card that you sent, and not a key to send with. Open it: it keeps the person in your contacts, and then you can choose them here.', h('p', { class: 'row-actions' }, open), note] }
     }
     const read = await kc.readCard(found.card)
     for (const k of await myKeys.list().catch(() => [])) if (k.card && await idOf(k.card) === hexOf(read.id)) return { says: ['This is your own key. Send this picture to the other person, and drop theirs here.'] }

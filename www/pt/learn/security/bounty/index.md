@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/security/bounty/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/learn/security/bounty/> · send.sgit.ai v0.2.83*
 
 # Caça às falhas, send.sgit.ai
 

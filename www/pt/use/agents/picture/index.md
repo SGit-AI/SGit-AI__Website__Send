@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/agents/picture/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/use/agents/picture/> · send.sgit.ai v0.2.83*
 
 # Para agentes: passar uma palavra-passe numa imagem, send.sgit.ai
 

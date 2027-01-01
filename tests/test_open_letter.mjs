@@ -31,3 +31,17 @@ for (const [lang, at, options] of [['English', '', {}], ['Portuguese', '/pt', { 
     await Promise.all([b.page.waitForURL(`**${at}/use-cases/write-to-each-other/`, { timeout: WAIT }), back.click()]); await b.page.waitForSelector('#lo-text', { timeout: WAIT })
     await v.context.close(); await b.context.close()
 })
+
+for (const [lang, at, options] of [['English', '', {}], ['Portuguese', '/pt', { locale: 'pt-PT' }]]) test(`${lang}: the length under "How long can a letter be?" is the one that the box takes, and the longest letter opens`, async () => {
+    const v = await visitor({ ...options, viewport: PHONE }), { page } = v
+    await go(page, `${at}/use-cases/write-to-each-other/`)
+    const said = (await page.locator('#help details').allTextContents()).filter(t => /800 bytes/.test(t)); assert.equal(said.length, 1, 'one answer names the lengths')
+    const [most, one] = [...said[0].matchAll(/(\d[\d,\s]*) bytes/g)].map(m => Number(m[1].replace(/\D/g, ''))); assert.deepEqual([most, one], [1400, 800])
+    const longest = 'á'.repeat(100) + 'word '.repeat(240).trimEnd() + '.'; assert.equal(Buffer.byteLength(longest), most)
+    await page.click('#letter-new'); await page.waitForSelector('#lo-text', { timeout: WAIT }); await page.fill('#lo-text', longest); await ready(page)
+    const file = await saved(page, () => page.click('#lo-save'))
+    await page.fill('#lo-text', longest + '!'); await page.waitForFunction(() => document.querySelector('#lo-save').disabled && document.querySelector('#lo-says').textContent, null, { timeout: WAIT })
+    const b = await visitor({ ...options, viewport: PHONE }); await go(b.page, '/open/'); await b.page.setInputFiles('#open-picture', { name: 'letter.png', mimeType: 'image/png', buffer: file.body })
+    await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await b.page.locator('#read-text').textContent(), longest)
+    await v.context.close(); await b.context.close()
+})

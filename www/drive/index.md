@@ -2,7 +2,7 @@
 
 > Look at what Send and our other sites keep in your own Google Drive: each file, each persona, its size and its day, and what is inside it. Also the hidden folder, which Google does not show you.
 
-*Source: <https://send.sgit.ai/drive/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/drive/> · send.sgit.ai v0.2.83 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

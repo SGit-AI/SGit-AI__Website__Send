@@ -2,7 +2,7 @@
 
 > A free tool that shows what a picture carries besides the drawing: files packed behind it, the notes of a camera or a program, and bytes after its end. Read in your browser, sent nowhere, no ads.
 
-*Source: <https://send.sgit.ai/tools/see-inside/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/see-inside/> · send.sgit.ai v0.2.83 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

@@ -2,7 +2,7 @@
 
 > Write a letter now and send it as a picture in any chat. To seal letters for one person only, swap keys with them once. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.83 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -73,7 +73,7 @@ Open letters in the browser where you made your card. A private window forgets i
 Can I make a card just for one exchange?
 Yes, when you make it. It has no backup, can no longer be used after a day, and goes when you are done.
 How long can a letter be?
-Up to 800 bytes, about 800 plain letters. For more, send a file.
+Up to 1,400 bytes, about as many plain letters. A letter for one person only can have up to 800 bytes. For more, send a file.
 
 ## What next?
 

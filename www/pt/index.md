@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.83*
 
 # Enviar um ficheiro ou uma palavra-passe, encriptados | Send
 

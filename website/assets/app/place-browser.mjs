@@ -12,7 +12,7 @@
  *   place.bin(id) -> { undo }, place.remove(id)     the bin keeps a file for 30 days; remove leaves nothing here
  *
  * It takes no name, no folder and no word about a file, like every place: they live in the persona's encrypted list (files.mjs). Whoever looks into this browser sees how many files there are, how large and from when.
- * Before a page uses it: the database has to go when its persona ends (accounts.mjs), like the one of its keys. */
+ * The database is filesDb(id) of accounts.mjs. It goes when its persona ends, like the one of its keys. */
 import { PlaceFault, no, faultOf } from './place-fault.mjs'
 
 const MB = 1024 * 1024, DAY = 86400e3, ID = /^[A-Za-z0-9_-]{22}$/

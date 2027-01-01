@@ -56,12 +56,12 @@ const backTo = tool => button(`Back to: ${tool}`, () => window.close(), 'seconda
 if (!opener) alone('This page takes what you made with one of our tools.')
 else {
     const load = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-    const ask = () => { for (const at of Object.keys(TOOLS)) opener.postMessage({ is: 'ready', v: 1, load }, at) }, again = setInterval(ask, OFTEN), late = setTimeout(() => alone('Nothing has come. Go back to the tool, and send it from there once more.'), LATE)
+    const ask = () => { for (const at of Object.keys(TOOLS)) opener.postMessage({ is: 'ready', v: 1, load }, at) }, asking = setInterval(ask, OFTEN), late = setTimeout(() => alone('Nothing has come. Go back to the tool, and send it from there once more.'), LATE)
     let got = false
     addEventListener('message', e => {
         const tool = Object.hasOwn(TOOLS, e.origin) && TOOLS[e.origin]
         if (got || !tool || e.source !== opener || e.data?.is !== 'file' || e.data.v !== 1 || e.ports.length !== 1) return
-        got = true; clearInterval(again); clearTimeout(late); take(e, e.ports[0], tool)
+        got = true; clearInterval(asking); clearTimeout(late); take(e, e.ports[0], tool)
     })
     ask()
 }

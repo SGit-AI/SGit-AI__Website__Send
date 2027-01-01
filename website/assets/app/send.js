@@ -32,6 +32,26 @@ const el = {
     zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'), picture: $('#picture'),
     result: $('#result'), token: $('#token-notice'), free: $('#free-note'), expires: $('#expires'), secret: $('#secret-text'), secretSays: $('#secret-says'), count: $('#secret-count'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
 }
+/** What the page after the sending needs beyond this page: see handCode() below. Other parts of this page need some of it too. */
+const MAKING = 'app/after-steps.js app/as-agent.js app/file-look.js app/gallery.js app/hand-over.js app/preview.mjs app/says-picture.js app/send-look.js secret/api.mjs secret/card.mjs secret/drawn/access.mjs secret/drawn/address.mjs secret/drawn/alpine.mjs secret/drawn/balloon.mjs secret/drawn/blossom.mjs secret/drawn/coded.mjs secret/drawn/engine.mjs secret/drawn/helix.mjs secret/drawn/index.mjs secret/drawn/liftoff.mjs secret/drawn/lock.mjs secret/drawn/marks.mjs secret/drawn/monarch.mjs secret/drawn/png.mjs secret/drawn/saturn.mjs secret/drawn/softly.mjs secret/file-card.mjs secret/kinds/drawn.mjs secret/kinds/index.mjs secret/kinds/qr.mjs secret/kinds/strip.mjs secret/live.mjs secret/message-card.mjs secret/picture.mjs secret/says-inside.mjs secret/strip.mjs'.split(' ')          // hand-over.js and what it needs beyond this page: tools/check.py compares it with the import lines
+/** Asks for one file, and says if it came. Not with import(): some browsers never ask again for a module that failed once on a page (Chromium 153), so none is imported before all of them came.
+ *  prefetch puts it where import() finds it. Where a browser has none (Safari), preload asks under an address of its own each time, because a failed one is remembered too. */
+const coming = new Map(), can = rel => !!document.createElement('link').relList?.supports?.(rel), AHEAD = can('prefetch') ? 'prefetch' : can('preload') ? 'preload' : null, LATE = 15000; let asks = 0
+const bring = file => coming.get(file) ?? coming.set(file, new Promise(ok => {
+    const l = h('link', { rel: AHEAD, as: 'script', crossorigin: '' }), end = came => { clearTimeout(late); if (!came) coming.delete(file); l.remove(); ok(came) }, late = setTimeout(end, LATE, false)
+    l.onload = () => end(true); l.onerror = () => end(false); l.href = new URL(`../${file}`, import.meta.url).href + (AHEAD === 'preload' ? `?ask=${++asks}` : ''); document.head.append(l)
+})).get(file)
+/** Before anything else on this page imports some of those files: it waits until they came, and asks three times. One import() while the connection was gone, and such a browser makes no picture any more until the page is loaded
+ *  again, though the file is saved (v0.2.83, a press just before the connection came back). With no files it waits only for the connection, and asks for nothing ahead. */
+const loaded = new Set()          // what was imported after that: it is in the page, and needs no connection any more
+async function allHere(module, ...files) {
+    if (loaded.has(module)) return
+    for (const wait of [0, 1000, 3000]) { if (wait) await new Promise(ok => setTimeout(ok, wait)); if (await came(files.length ? [module, ...files] : [])) return loaded.add(module) }
+    throw new TypeError('Failed to fetch dynamically imported module')          // as the browser says it: each caller has its words for that
+}
+/** Once. Not while the browser says that there is no connection, also when a prefetch came: it can be asked for again. Who saves data gets no prefetch from the browser. */
+const came = async files => navigator.onLine !== false && (!AHEAD || !!navigator.connection?.saveData || !(await Promise.all(files.map(bring))).includes(false)) && navigator.onLine !== false
+const LOOK = ['app/file-look.js', 'app/gallery.js', 'app/send-look.js'], SECRETS = MAKING.filter(f => f.startsWith('secret/'))
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]'), pictureWay = $('input[name=where][value=picture]')
 const FIRST_WAY = job.way ?? 'google'          // or 'picture'
 let files = []
@@ -58,7 +78,7 @@ let shut = false          // the swap chose the person, and the line above the b
 const TITLES = { start: 'Start here', file: 'Send a file', secret: 'Share a secret', open: 'Open what you got' }
 let added = null          // words and files in one picture, for one person (Issues__Send #844): with-files.js, once files are added
 let line = null          // a line along with a file that was chosen first, for one person: with-words.js, once it goes to one
-function along() { const on = what() === 'file' && files.length > 0 && who.opens() === 'person' && !!who.now().person && el.result.classList.contains('hidden'); if (line) line.show?.(on); else if (on) line = import('./with-words.js').then(m => { line = m.start($('#keep-them')); along() }, () => { line = null }) }
+function along() { const on = what() === 'file' && files.length > 0 && who.opens() === 'person' && !!who.now().person && el.result.classList.contains('hidden'); if (line) line.show?.(on); else if (on) line = allHere('app/with-words.js', LOOK[0]).then(() => import('./with-words.js')).then(m => { line = m.start($('#keep-them')); along() }, () => { line = null }) }
 function withFiles() { try { return what() === 'secret' && who.opens() === 'person' } catch { return false } }          // who is made below, and may draw while it is made
 function both() { return withFiles() && !!added && added.files().length > 0 }
 let writing = null          // a contact chosen by the swap, or by a note from /open/: { name, print }. The title says "Write to …" while they are chosen (a visitor saw no sign of them)
@@ -81,7 +101,7 @@ let over = null                   // a file was sent, and is handed over now: ha
 const whoBox = $('#who-box'), whoHome = whoBox.previousElementSibling
 let signer = null, awake = false          // signs a secret for a contact with a key card: signed.js. awake: the picture's code is here
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
-const who = whoCanOpen({ send, onChange: () => { remember(); draw(); over?.feed(true) }, onEdit: () => { remember(); if (what() === 'secret') draw(); else along(); over?.feed() }, onText: t => giveBack(t), answers: true }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
+const who = whoCanOpen({ send, onChange: () => { remember(); draw(); over?.feed(true) }, onEdit: () => { remember(); if (what() === 'secret') draw(); else along(); over?.feed() }, onText: t => giveBack(t), answers: true }), google = googleWay({ send, cfg, el, allHere: module => allHere(module, ...LOOK), again: backWith, redraw: () => draw() }), more = $('#more')
 
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host; $('#endpoint-why')?.classList.toggle('hidden', new URL(cfg.endpoint).host !== 'send.sgraph.ai')          // why another address (#212): only for the server that the site says it of, /learn/from-sgraph/
 
@@ -116,7 +136,7 @@ async function takeAny(picked, entries = []) {
     }
     begun1(); saySeveral('Looking at the files…'); const mine = ++latest, stop = maker = new AbortController()
     try {
-        const s = await import('./several.js'), all = folders ? await s.itemsOf(entries.filter(Boolean)) : s.itemsPicked(picked); if (mine !== latest) return
+        await allHere('app/several.js', LOOK[0]); const s = await import('./several.js'), all = folders ? await s.itemsOf(entries.filter(Boolean)) : s.itemsPicked(picked); if (mine !== latest) return
         const items = s.tidy(all), name = s.nameOf(all.length ? all : [{ path: `${entries.find(x => x?.isDirectory)?.name ?? ''}/x` }]), wrong = !items.length ? 'There are no files in this folder.' : s.why(items)
         if (wrong) return saySeveral(wrong)
         const bar = h('progress', { max: '1', value: '0', 'aria-label': 'Making one zip' }), text = h('span', {}, `Making one zip of ${s.label(items)}`)
@@ -137,7 +157,7 @@ const lookPlace = $('#file-look'); let looked = null
 async function showLook() {
     const file = files[0], items = bundle?.items; if (looked?.file === file && file) return
     looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
-    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (f !== file) f.madeFrom = file; if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
+    const made = await (mine.wait = allHere('app/send-look.js', ...LOOK).then(() => import('./send-look.js')).then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (f !== file) f.madeFrom = file; if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
     if (looked !== mine) return made.close()
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); if (brought) seen = false; inView()
 }
@@ -179,10 +199,10 @@ async function lookAt(file, mine, before) {
     if (found) tally('secret.read')          // one of ours was read; a photo with nothing in it is only a file to send (#574)
     looking = null
     if (!found) {                                            // nothing in it. A file picture that a chat made a photo of is no file to send either: whoever got it is told what to ask for
-        const way = await import('./picture-file-look.js').catch(() => null); const gone = await way?.lost(file, true); if (!gone || mine !== latest) return false
+        const way = await allHere('app/picture-file-look.js', 'secret/picture.mjs').then(() => import('./picture-file-look.js')).catch(() => null); const gone = await way?.lost(file, true); if (!gone || mine !== latest) return false
         toStage('open'); ask(el.picture, gone, [['Send it as a file anyway', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
-    if (found.kind === 'letter') { el.input.value = ''; list([]); el.picture.replaceChildren(); toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./letter-read.js').then(m => m.letterGiven({ send, bytes: found.letter, place: openCard })).catch(e => failed(el.prog, e)); return true }          // a letter (#574)
+    if (found.kind === 'letter') { el.input.value = ''; list([]); el.picture.replaceChildren(); toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); allHere('app/letter-read.js', ...LOOK).then(() => import('./letter-read.js')).then(m => m.letterGiven({ send, bytes: found.letter, place: openCard })).catch(e => failed(el.prog, e)); return true }          // a letter (#574)
     if (found.kind === 'card' || found.kind === 'answer') { el.input.value = ''; list([]); el.picture.replaceChildren(); swapOpen(m => m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place: openCard, sendTo })); return true }
     if (found.kind === 'access-key') {                       // it is not sent. What was chosen before it stays, so that the person goes on at once
         el.input.value = ''; list(before); el.picture.replaceChildren()
@@ -345,7 +365,7 @@ function giveBack(t) {
     el.secret.value = el.secret.value.trim() ? el.secret.value.replace(/\s*$/, '\n') + t : t; count(); draw(); toStage('secret'); el.secret.focus()
 }
 $('#add-file')?.addEventListener('click', () => $('#add-file-input').click())
-$('#add-file-input')?.addEventListener('change', async e => { const got = [...e.target.files]; e.target.value = ''; try { added ??= (await import('./with-files.js')).start($('#with-files'), () => { count(); draw() }); added.add(got) } catch (x) { failed(el.prog, x) } })          // the code comes with the first file (#844)
+$('#add-file-input')?.addEventListener('change', async e => { const got = [...e.target.files]; e.target.value = ''; try { added ??= (await allHere('app/with-files.js', LOOK[0]).then(() => import('./with-files.js'))).start($('#with-files'), () => { count(); draw() }); added.add(got) } catch (x) { failed(el.prog, x) } })          // the code comes with the first file (#844)
 $('#kept-back').addEventListener('click', () => { const t = kept; keep(''); giveBack(t) })
 /** Whom the text is for now: the person, when one is chosen. Changing the person changes it; going to everybody asks first. */
 function remember() {
@@ -374,7 +394,7 @@ function begin() {
 }
 startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
 /** Swap keys with somebody (issue 410): swap.js, in the place of the box. sendTo: the box chooses the person whose answer came, for the next message. */
-const swapOpen = f => { toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./swap.js').then(f).catch(e => failed(el.prog, e)) }
+const swapOpen = f => { toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); allHere('app/swap.js', ...LOOK).then(() => import('./swap.js')).then(f).catch(e => failed(el.prog, e)) }
 const sendTo = async (text, how = 'choose') => { begin(); startText.focus(); shut = true; more.open = false; const to = await who[how](text); if (to?.known && to.label) { writeTo({ name: to.label, print: to.fingerprint }); $('#stage-title').textContent = titleOf(stageNow()) } return to }
 /** Their answer, dropped on the panel of the swap or chosen there: read in this browser as the box reads a picture, and only a key card or an answer goes on. Gives false for anything else. */
 async function swapGiven(file) {
@@ -404,7 +424,7 @@ async function tryExample(id) {
     if (busy) return
     const mine = ++latest; status(pasteSays, 'Getting the example…')
     try {
-        const file = await import('./try-example.js').then(m => m.example(id)); if (mine !== latest || stageNow() !== 'start') return status(pasteSays, '')
+        const file = await allHere('app/try-example.js', ...SECRETS).then(() => import('./try-example.js')).then(m => m.example(id)); if (mine !== latest || stageNow() !== 'start') return status(pasteSays, '')
         examples.add(file); takeAny([file]); if (!viaChosen && google.radio.checked) { wayBefore ??= google.radio; $('input[name=where][value=picture]').checked = true; byDefault(); draw() }          // an example asks for no account
         el.picture.replaceChildren(); $('#example-note').focus({ preventScroll: true }); status(pasteSays, '')          // the button that was pressed is gone, so a keyboard and a screen reader go on here
     } catch { if (mine === latest) status(pasteSays, 'The example did not come. Load the page again.', 'error') }
@@ -449,7 +469,7 @@ let live = null, waking = null, counted = false
 /** The code that makes it comes when somebody begins with a secret, and not with the page. A page for one job begins with the first touch of its form. */
 function wake() {
     if (liveBox.dataset.on !== 'yes') { liveBox.dataset.on = 'yes'; if (job.what) $('#go-row').before(liveBox); liveBox.classList.remove('hidden') }
-    return waking ??= import('../secret/live.mjs').then(m => {
+    return waking ??= allHere('secret/live.mjs').then(() => import('../secret/live.mjs')).then(m => {
         live = m.keepCard({ image: $('#live-card'), limit: ROOM, name: 'send-secret.png', pause: 900, gap: 1000, still: true, changed: (state, more) => { liveSays.textContent = SAYS[state === 'making' && more === 'example' ? more : state] ?? '' }, taken: (card, way) => { if (way === 'drag') hand('drag') } }); awake = true; signFor(); feed(true); return live
     }).catch(e => { waking = null; liveBox.classList.add('hidden'); throw e })
 }
@@ -509,14 +529,14 @@ el.form.addEventListener('submit', async e => {
         const where = $('input[name=where]:checked').value
         const secret = what() === 'secret'
         if (secret && both()) {          // words and files in one picture, for one person (#844): one zip, as a file for one person goes
-            view = watch(); const P = await import('./picture-file.js'), { file, inPicture } = await added.zip(el.secret.value, P.MOST), counts = { files: [...added.files()], bytes: file.size, kind: 'archive' }
+            view = watch(); await allHere('app/picture-file.js', ...MAKING); const P = await import('./picture-file.js'), { file, inPicture } = await added.zip(el.secret.value, P.MOST), counts = { files: [...added.files()], bytes: file.size, kind: 'archive' }
             if (inPicture) { over = await P.sent({ send, file, how, view, box: el.result, look: null, again: againRow(), called: added.called(el.secret.value) }); status(el.prog, ''); showIt(over.heading); counted853({ ...counts, way: 'picture' }); used('file') }          // the words with the files are one thing sent, as a file in a picture is
             else { const next = handCode(), sent = await sendTransfer(file, how, view); await handOverFile(file, how, sent, await next, added.called(el.secret.value)) }
         }
         else if (secret) { if (await makeSecret(how, gone) === false) return }
         else {
             view = watch(); const words = how.opens === 'person' && line?.said?.(), items = bundle?.items ?? [{ path: files[0].name, file: files[0] }], file = words ? await line.zip(items) : files[0], next = ['vault', 'picture'].includes(where) ? null : handCode()          // most often it is here already: fileStage()
-            if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === files[0] ? looked.node : null, again: againRow(), ...words && { called: line.called(items.length) } }); status(el.prog, ''); showIt(over.heading); counted853({ files: bundle ? bundle.items.map(i => i.file) : [files[0]], bytes: file.size, way: 'picture', kind: bundle ? 'archive' : undefined }); used('file') }
+            if (where === 'picture') { await allHere('app/picture-file.js', ...MAKING); over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === files[0] ? looked.node : null, again: againRow(), ...words && { called: line.called(items.length) } }); status(el.prog, ''); showIt(over.heading); counted853({ files: bundle ? bundle.items.map(i => i.file) : [files[0]], bytes: file.size, way: 'picture', kind: bundle ? 'archive' : undefined }); used('file') }
             else if (where === 'vault') await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })), view)
             else { const sent = await (where === 'google' ? google.send(file, how, view) : sendTransfer(file, how, view)); await handOverFile(file, how, sent, await next, words ? line.called(items.length) : undefined) }
             if (!['picture', 'google'].includes(where)) tell(null, 'own-key')          // it went, and the number loses nothing: with an access key it is paid already
@@ -554,19 +574,11 @@ function watch() {
     }
 }
 /** The code of the page after the sending, hand-over.js and all that makes the picture. It is asked for when a file is chosen, before the line is full of the file, and again when it did not come: null after the last time. */
-const MAKING = 'app/after-steps.js app/as-agent.js app/file-look.js app/gallery.js app/hand-over.js app/preview.mjs app/says-picture.js app/send-look.js secret/api.mjs secret/card.mjs secret/drawn/access.mjs secret/drawn/address.mjs secret/drawn/alpine.mjs secret/drawn/balloon.mjs secret/drawn/blossom.mjs secret/drawn/coded.mjs secret/drawn/engine.mjs secret/drawn/helix.mjs secret/drawn/index.mjs secret/drawn/liftoff.mjs secret/drawn/lock.mjs secret/drawn/marks.mjs secret/drawn/monarch.mjs secret/drawn/png.mjs secret/drawn/saturn.mjs secret/drawn/softly.mjs secret/file-card.mjs secret/kinds/drawn.mjs secret/kinds/index.mjs secret/kinds/qr.mjs secret/kinds/strip.mjs secret/live.mjs secret/message-card.mjs secret/picture.mjs secret/says-inside.mjs secret/strip.mjs'.split(' ')          // hand-over.js and what it needs beyond this page: tools/check.py compares it with the import lines
-/** Asks for one file, and says if it came. Not with import(): some browsers never ask again for a module that failed once on a page (Chromium 153), so none is imported before all of them came.
- *  prefetch puts it where import() finds it. Where a browser has none (Safari), preload asks under an address of its own each time, because a failed one is remembered too. */
-const here = new Set(), can = rel => !!document.createElement('link').relList?.supports?.(rel), AHEAD = can('prefetch') ? 'prefetch' : can('preload') ? 'preload' : null, LATE = 15000; let asks = 0
-const bring = file => here.has(file) || new Promise(ok => {
-    const l = h('link', { rel: AHEAD, as: 'script', crossorigin: '' }), end = came => { clearTimeout(late); if (came) here.add(file); l.remove(); ok(came) }, late = setTimeout(end, LATE, false)
-    l.onload = () => end(true); l.onerror = () => end(false); l.href = new URL(`../${file}`, import.meta.url).href + (AHEAD === 'preload' ? `?ask=${++asks}` : ''); document.head.append(l)
-})
 let handing = null
 const handCode = () => handing ??= (async () => {
     for (const wait of [0, 1000, 3000]) {
         if (wait) await new Promise(ok => setTimeout(ok, wait))
-        if (AHEAD && !navigator.connection?.saveData && (await Promise.all(MAKING.map(bring))).includes(false)) continue          // who saves data gets no prefetch from the browser
+        if (!await came(MAKING)) continue
         try { return await import('./hand-over.js') } catch { /* once more */ }
     }
     handing = null; return null

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/tools/uuid/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/tools/uuid/> · send.sgit.ai v0.2.83*
 
 # Fazer um UUID: um gerador de UUID e GUID grátis, send.sgit.ai
 

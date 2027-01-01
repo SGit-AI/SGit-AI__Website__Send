@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/security-report/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/use-cases/security-report/> · send.sgit.ai v0.2.83*
 
 # Enviar o relatório de um teste de segurança que só o teu cliente consegue abrir, send.sgit.ai
 

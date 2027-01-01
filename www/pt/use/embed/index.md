@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/embed/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/use/embed/> · send.sgit.ai v0.2.83*
 
 # Pôr no teu site, send.sgit.ai
 

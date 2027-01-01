@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/sent/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/sent/> · send.sgit.ai v0.2.83*
 
 # O que enviaste, send.sgit.ai
 
@@ -16,7 +16,7 @@ Ver se ainda funcionam Assim o nosso servidor vê que um só navegador pergunta 
 
 A ver neste navegador…
 
-[O que usaste, e o que resta](/pt/sent/used/) · [O que está no teu Google Drive](/pt/drive/)
+[O que usaste, e o que resta](/pt/sent/used/) · [O que está no teu Google Drive](/pt/drive/) · [O que o Send guarda, e onde](/pt/kept/)
 
 Esta página precisa de JavaScript, porque a lista só está guardada no teu navegador.
 

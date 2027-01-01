@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/check/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/check/> · send.sgit.ai v0.2.83*
 
 # Verificar este navegador, send.sgit.ai
 

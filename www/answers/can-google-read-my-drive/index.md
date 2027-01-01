@@ -2,7 +2,7 @@
 
 > Yes, it can. Google encrypts your files, and it can open them. What Google says about when it does, and how to keep a file in Drive that it cannot read.
 
-*Source: <https://send.sgit.ai/answers/can-google-read-my-drive/> · send.sgit.ai v0.2.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/answers/can-google-read-my-drive/> · send.sgit.ai v0.2.83 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

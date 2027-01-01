@@ -329,6 +329,7 @@ const UNKNOWN = {
 }
 /** What went wrong with a picture, and what to do next. */
 const PROBLEMS = {
+    EANSWERS: ['This picture is for Messages.', 'Paste it there:'],
     EFILEPIC: ['This is a file in a picture. A file opens on the page Open what you got.', 'Give the same picture there:'],
     ENONE: ['There is no secret in this picture that we can find.', 'Look for the picture that says "send.sgit.ai", and choose that one. Is this the right one? Then ask the sender to send it again, as a file if the chat can do that.'],
     ESMALL: ['This picture is very small, so we could not read it.', 'Open it large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
@@ -359,7 +360,7 @@ function problem(code) {
     clearReceived({ keep: true }); go('open')
     const [what, next] = PROBLEMS[code] ?? PROBLEMS.EBROKEN, a = document.createElement('p'), b = document.createElement('p')
     a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next + ' '
-    b.append(code === 'EFILEPIC' ? Object.assign(document.createElement('a'), { href: '/open/', id: 'to-open', textContent: 'Open what you got' }) : Object.assign(document.createElement('a'), { href: code === 'ELETTER' ? '/learn/problems/letter/#open' : '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
+    b.append(code === 'EFILEPIC' ? Object.assign(document.createElement('a'), { href: '/open/', id: 'to-open', textContent: 'Open what you got' }) : code === 'EANSWERS' ? Object.assign(document.createElement('a'), { href: '/feedback/', id: 'to-messages', textContent: 'Open Messages' }) : Object.assign(document.createElement('a'), { href: code === 'ELETTER' ? '/learn/problems/letter/#open' : '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
     $('open-error').replaceChildren(a, b); show($('open-who'), false)
 }
 const begin = options => job.first === 'make' || location.pathname === SHARE ? start(options) : openStart(options)
@@ -436,6 +437,8 @@ function drawPaste(damaged, again) {
     say('paste-damaged', !damaged ? '' : again ? 'This is still not the whole of it. Nothing was opened.' : 'A part of it was lost on the way. Nothing was opened.')
     say('paste-help', damaged ? 'You did nothing wrong. Go back to the message, and copy all of the encrypted text or the whole link. Then paste it here. If that does not help, ask the person who sent it to send it again.' : 'Paste the encrypted text that you got, or a link from before. It stays in your browser.')
 }
+/** What gives a browser the answers of Messages (../feedback/answers.mjs) holds a read key: it is never shown, and Messages takes the picture itself. */
+const FOR_MESSAGES = /^answers\.\{/
 function refuse(e, noun) {
     const again = !$('paste').hidden && !$('paste-damaged').hidden
     clearReceived({ keep: noun === 'picture' })
@@ -473,6 +476,7 @@ async function openNow(options) {
     if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
     { const named = String(got?.template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, ''); if (['access-key', 'file', 'key'].includes(named)) error = { code: named === 'access-key' ? 'ECARD' : 'EFILECARD' } }          // a key is never shown as a message, whatever mark its name ends in (security, #522 b)
     if (error) return refuse(error, noun)
+    if (FOR_MESSAGES.test(got.text)) return problem('EANSWERS')
     if (got.template === 'feedback' && got.text.startsWith('feedback.')) return toFeedback(got.text, options)          // the picture that sets feedback up: a press here, and /feedback/ asks again (Issues__Send #228)
     show($('copy-secret'), true); show($('hide'), true); show($('to-feedback-row'), false)
     go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun); drawVaultKey(got.template, false, m ? 'pair' : noun)          // a pair: it says both pictures
@@ -510,6 +514,7 @@ async function openIt(event) {
     }
     { const named = String(got?.template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, ''); if (['access-key', 'file', 'key'].includes(named)) error = { code: named === 'access-key' ? 'ECARD' : 'EFILECARD' } }          // a key is never shown as a message, whatever mark its name ends in (security, #522 b)
     if (error) return refuse(error, noun)
+    if (FOR_MESSAGES.test(got.text)) return problem('EANSWERS')
     go('read'); held.text = got.text
     drawSecret(got, true, noun); drawVaultKey(got.template, true, noun)
 }

@@ -86,6 +86,8 @@ export async function visitor({ person = false, refuses = null, token = false, a
         const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
         return f.startsWith(RELEASE) && existsSync(f) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(f) }) : route.fulfill({ status: 404 })
     })
+    // /admin/ asks GitHub when it opens (Issues__Send #521). A test never asks the real one, which refuses after a few: here it has no issues, until a test says otherwise
+    await context.route('https://api.github.com/**', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: r.request().url().includes('/search/') ? '{"total_count":0,"incomplete_results":false,"items":[]}' : '[]' }))
     await patientDrawings(context); await emptyPage(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
     if (server) await context.addInitScript(([base, token]) => { if (self.origin === 'null') return          // a sandboxed frame has no storage (#857)

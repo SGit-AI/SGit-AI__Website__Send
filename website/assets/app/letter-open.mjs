@@ -8,7 +8,8 @@ import { keepCard } from '../secret/live.mjs'
 import { KINDS } from '../secret/kinds/index.mjs'
 import { OPEN_LETTER } from '../secret/templates.mjs'
 
-const DRAFT = 'send.sgit.ai.letter-draft', MOST = 1400, NAME = 'a-letter-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
+const DRAFT = 'send.sgit.ai.letter-draft', MOST = 1400,          // a letter for one person holds 800 (letter.mjs). The page says both, under "How long can a letter be?"
+      NAME = 'a-letter-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
 const LINE = 'I wrote you a letter. Save the picture, and open it at https://send.sgit.ai/open/'
 const SAYS = { ready: 'Your letter is in the picture.', making: 'Sealing the letter', example: 'Write your letter, and it is sealed in the picture.', long: 'This letter is too long for one picture. Make it shorter, or send it as a file.', error: 'The letter could not be sealed. Load the page again.' }
 const kept = () => { try { return sessionStorage.getItem(DRAFT) ?? '' } catch { return '' } }

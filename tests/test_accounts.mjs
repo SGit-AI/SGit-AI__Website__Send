@@ -10,8 +10,8 @@ const A = await import(path.join(import.meta.dirname, '../website/assets/app/acc
 
 class Store { constructor(o = {}) { this.m = new Map(Object.entries(o)) } get length() { return this.m.size } key(i) { return [...this.m.keys()][i] ?? null } getItem(k) { return this.m.has(k) ? this.m.get(k) : null } setItem(k, v) { this.m.set(k, String(v)) } removeItem(k) { this.m.delete(k) } }
 const idb = () => ({ deleted: [], deleteDatabase(n) { this.deleted.push(n) } })
-/** The databases of a persona: its keys, what Messages keeps, and the key of its sign-in with Google (#658). swept: the same, in the order of a tab's persona that is swept. */
-const both = id => ['send.sgit.ai.keys.' + id, `send.sgit.ai.keys.${id}.feedback`, 'send.sgit.ai.google.' + id], swept = id => { const [keys, messages, google] = both(id); return [google, messages, keys] }
+/** The databases of a persona: its keys, what Messages keeps, its files, and the key of its sign-in with Google (#658). swept: the same, in the order of a tab's persona that is swept. */
+const both = id => ['send.sgit.ai.keys.' + id, `send.sgit.ai.keys.${id}.feedback`, 'send.sgit.ai.files.' + id, 'send.sgit.ai.google.' + id], swept = id => { const [keys, messages, files, google] = both(id); return [google, messages, files, keys] }
 const BEFORE = { 'send.sgit.ai.keyring.v1': '{"version":1,"entries":[{"id":"old","label":"from before"}]}', 'sgit.send.ui.theme': 'night' }
 const T0 = Date.parse('2026-12-26T13:00:00Z')
 
@@ -41,6 +41,14 @@ describe('accounts: which one, where its things are, and its end', () => {
         const other = new Store(), b = A.start('day', { local, session: other, now: T0 }); assert.equal(A.current({ local, session, now: T0, idb: db }).id, a.id, 'this tab keeps its own'); assert.equal(A.current({ local, session: other, now: T0, idb: db }).id, b.id); A.end(b.id, { local, session: other, idb: db })
         A.end(a.id, { local, session, idb: db }); assert.equal(A.current({ local, session, now: T0, idb: db }), null)
         assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, [...both(b.id), ...both(a.id)])
+    })
+    test('a persona that ends takes its keys, its files and what Messages keeps along, and nothing of another persona', () => {
+        for (const ends of ['never', 'tab']) {
+            const local = new Store(), session = new Store(), there = new Set(), db = { deleteDatabase: n => { there.delete(n) } }
+            const other = A.start('never', { local, session: new Store(), now: T0, idb: db, name: 'Another' }), a = A.start(ends, { local, session, now: T0, idb: db, name: 'Made-up' })
+            for (const x of [other, a]) { assert.equal(both(x.id).length, 4); for (const n of both(x.id)) there.add(n); local.setItem(A.prefix(x.id) + 'k', 'kept') }
+            A.end(a.id, { local, session, idb: db }); assert.deepEqual([...there], both(other.id), ends); assert.equal(local.getItem(A.prefix(other.id) + 'k'), 'kept')
+        }
     })
     test('the look of a persona: in its entry, and a copy for the first paint with no name in it; a tab keeps its own in the tab; ending removes both (#665)', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('never', { name: 'Made-Up Owl', local, session, now: T0 }), look = { colour: 'amber', mode: 'night', band: 'stars', tab: '' }

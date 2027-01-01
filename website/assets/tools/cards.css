@@ -32,6 +32,16 @@
 #card-options summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
 #card-options summary:focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
 #card-options > :is(fieldset, div) { margin-top: 16px; }
+/* The small copy of the card (#1128): on a phone it stays in sight while a drawing, a colour or a word is chosen. On a computer the card itself stands beside. */
+#card-seen { align-items: center; background: var(--sg-bg); border-bottom: 1px solid var(--sg-border); display: flex; gap: 14px; margin-top: 4px; padding: 6px 0; position: sticky; top: var(--sg-head); z-index: 1; }
+#card-seen canvas { border-radius: 6px; flex: none; height: 90px; transition: opacity .25s; width: 72px; }
+#card-seen canvas[hidden] { display: none; }
+#card-seen:not([data-ready=true]) canvas { opacity: .45; }
+#card-seen p { font-size: .9375rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+:is(#card-options, #invitation-options) :is(input, textarea, label) { scroll-margin-top: 120px; }          /* the field that has the focus is not under it */
+@media (min-width: 900px) { #card-seen { display: none; } }
+@media (max-height: 480px) { #card-seen { position: static; } }          /* a phone on its side */
+@media (pointer: coarse) { :is(#card-options, #invitation-options):has(:is(textarea, input[type=text]):focus) #card-seen { position: static; } }          /* the keyboard of the phone needs the room */
 .t .c-two { align-items: start; }
 @media (min-width: 900px) { .t .c-two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .c-card { position: sticky; top: 84px; } }
 .c-chips { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.82*
+*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.83*
 
 # Escreve uma carta como imagem, para quem a tiver ou só para uma pessoa, send.sgit.ai
 
@@ -73,7 +73,7 @@ Abre as cartas no navegador onde fizeste o teu cartão. Uma janela privada esque
 Posso fazer um cartão para uma só troca?
 Sim, no momento em que o fazes. Não tem cópia de segurança, deixa de servir ao fim de um dia, e desaparece quando acabas.
 Que tamanho pode ter uma carta?
-Até 800 bytes, cerca de 800 letras simples. Para mais, envia um ficheiro.
+Até 1 400 bytes, cerca de 1 400 letras simples. Uma carta só para uma pessoa pode ter até 800 bytes. Para mais, envia um ficheiro.
 
 ## E a seguir?
 
