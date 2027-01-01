@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/settings/> · send.sgit.ai v0.2.80*
+*<https://send.sgit.ai/pt/settings/> · send.sgit.ai v0.2.84*
 
 # Definições, send.sgit.ai
 

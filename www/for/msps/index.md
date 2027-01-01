@@ -2,7 +2,7 @@
 
 > Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.
 
-*Source: <https://send.sgit.ai/for/msps/> · send.sgit.ai v0.2.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/msps/> · send.sgit.ai v0.2.84 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.80*
+*<https://send.sgit.ai/pt/use-cases/write-to-each-other/> · send.sgit.ai v0.2.84*
 
 # Escreve uma carta como imagem, para quem a tiver ou só para uma pessoa, send.sgit.ai
 
