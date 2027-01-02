@@ -1,6 +1,6 @@
 /* test_skills.mjs: the skills that agents load, skills/ and their zips on /skills/ (Issues__Send #824).
  *
- *   node --test tests/test_skills.mjs          needs python3. No browser and no network
+ *   node --test tests/test_skills.mjs          needs python3. No browser. No network in a clone with tags; without them one test fetches the tag that it reads
  *
  * A skill may name an older release of ours: it was read for security with that one. So nothing here compares it with the site of today, but for the address of a page. */
 import { test } from 'node:test'
@@ -41,7 +41,9 @@ test('use-send: read.py is the file that its README names, and it opens a pictur
 })
 test('use-send: every text names one release, its four git numbers are those of that release, and read.py is the one of it', () => {
     const git = (...a) => spawnSync('git', ['-C', ROOT, ...a], { encoding: 'utf8' }), all = files('use-send').filter(f => f.endsWith('.md')).flatMap(f => [...read(f).matchAll(/\bv\d+\.\d+\.\d+\b/g)].map(m => m[0])), [release] = all
-    assert.ok(release); assert.deepEqual([...new Set(all)], [release]); const at = git('rev-parse', '--verify', `${release}^{commit}`); assert.equal(at.status, 0, `the tag ${release} is not in this clone: git fetch origin tag ${release}`)
+    assert.ok(release); assert.deepEqual([...new Set(all)], [release]); const find = () => git('rev-parse', '--verify', `${release}^{commit}`); let at = find()
+    if (at.status !== 0) { git('fetch', '--quiet', ...(git('rev-parse', '--is-shallow-repository').stdout.trim() === 'true' ? ['--depth', '1'] : []), 'origin', 'tag', release); at = find() }          // the machines of ci.yml get one commit and no tags
+    assert.equal(at.status, 0, `the tag ${release} is not in this clone: git fetch origin tag ${release}`)
     const text = read('use-send/references/get-the-program.md'), folders = [...text.matchAll(/^ {4}HEAD:([\w/-]+)/gm)].map(m => m[1]); assert.equal(folders.length, 4)
     assert.deepEqual(text.match(/^[0-9a-f]{40}$/gm), folders.map(f => git('rev-parse', `${release}:${f}`).stdout.trim()), 'bash: git rev-parse <release>:<folder>')
     assert.equal(git('hash-object', path.join(HERE, 'use-send/scripts/read.py')).stdout.trim(), git('rev-parse', `${release}:website/static/agents/read/read.py`).stdout.trim())
