@@ -28,7 +28,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
     const sealed = keyPart && send.link.parseKeyPart(keyPart)?.sealedKey, needsKey = !keyPart && !bare
     let needsWho = false; if (sealed) try { needsWho = send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { /* damaged: unlock.js says so */ }
     const field = h('input', { id: 'key', type: 'text', class: 'mono', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') openIt() } }), place = h('div', { id: 'unlock' })
-    const press = button('Download', openIt, '', { id: 'get' }), pressRow = row(press)
+    const press = button('Open it', openIt, '', { id: 'get' }), pressRow = row(press)
     let key = null, plain = false, came = null, agent = agentBefore ?? null                               // agent: the test agent whose key opened it, for a demo
     pressRow.id = 'get-row'; pressRow.classList.toggle('hidden', !!sealed)
     head(TITLE, sealed ? '' : words)                           // with a locked key, unlock.js says what it needs
@@ -86,7 +86,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
             h('p', { class: 'send-one' }, h('a', { href: '/send/', target: '_blank', rel: 'noopener' }, 'Send one yourself')),          // a new tab: what stands here would be lost
         ].filter(Boolean)
         el.box.replaceChildren(...look.node && !agent && !look.all ? [h('div', { class: 'o-opened' }, h('div', { class: 'o-seen' }, seen), h('div', { class: 'o-side' }, side))] : [...seen, ...side])          // side by side on a wide screen (open.css)
-        if (row && !look.all) import('./photo-said.js').then(m => m.under(bytes, file, row, el.box)).catch(() => {})          // a photo that says where it was taken (#450)
+        if (row && !look.all) import('./photo-said.js').then(m => m.under(bytes, file, row, el.box, { forOne: needsWho || forPerson })).catch(() => {})          // a photo that says where it was taken (#450)
         status(el.prog, `It is open: ${file}, ${look.kind}, ${bytesLabel(bytes.length)}.`, 'ok')
         title.focus({ preventScroll: true }); title.scrollIntoView({ block: 'nearest' })
     }

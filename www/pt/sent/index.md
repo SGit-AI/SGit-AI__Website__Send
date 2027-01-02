@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/sent/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/sent/> · send.sgit.ai v0.2.87*
 
 # O que enviaste, send.sgit.ai
 
-> Os ficheiros que este navegador enviou com o Send. O dia, onde está cada um, e se ainda funciona. Partilha outra vez uma imagem, esquece um ficheiro aqui, ou para-o para toda a gente. A lista fica neste navegador.
+> Os ficheiros que este navegador enviou com o Send. O dia, onde está cada um, e se ainda funciona. Partilha outra vez uma imagem, tira um ficheiro desta lista, ou para-o para toda a gente. A lista fica neste navegador.
 
 ---
 
@@ -20,9 +20,9 @@ A ver neste navegador…
 
 Esta página precisa de JavaScript, porque a lista só está guardada no teu navegador.
 
-## Esquecê-lo aqui, ou pará-lo para toda a gente
+## Tirá-lo desta lista, ou pará-lo para toda a gente
 
-- **Esquecer aqui** tira o ficheiro desta lista. O ficheiro continua a funcionar para quem tiver a imagem.
+- **Tirar desta lista** não para nada. O ficheiro continua a funcionar para quem tiver a imagem.
 
 - **Parar para toda a gente** apaga o ficheiro encriptado no nosso servidor. Depois disso nenhuma imagem o abre. O que alguém guardou antes fica com essa pessoa.
 

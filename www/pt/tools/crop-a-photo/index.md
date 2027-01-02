@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/crop-a-photo/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/crop-a-photo/> · send.sgit.ai v0.2.87*
 
 # Recortar e rodar uma fotografia, send.sgit.ai
 
-> Recorta uma parte de uma fotografia, roda-a para a esquerda ou para a direita, ou torna-a quadrada. O que cortas desaparece no ficheiro novo. Grátis, no teu navegador. Nada é enviado, sem anúncios.
+> Recorta uma parte de uma fotografia, roda-a para a esquerda ou para a direita, ou torna-a quadrada. O que cortas desaparece no ficheiro novo. Grátis*, no teu navegador. Nada é enviado, sem anúncios.
 
 ---
 

@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/photo-data/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/photo-data/> · send.sgit.ai v0.2.87*
 
 # Ver e tirar o que uma fotografia diz: um leitor e removedor de EXIF, send.sgit.ai
 
-> Uma ferramenta grátis que mostra os dados escondidos de uma fotografia, o lugar onde foi tirada, a hora e o telemóvel, e os tira, no teu navegador. JPEG, PNG e WebP, uma fotografia ou várias. Nada é enviado, nenhum mapa é carregado, sem anúncios.
+> Uma ferramenta grátis* que mostra os dados escondidos de uma fotografia, o lugar onde foi tirada, a hora e o telemóvel, e os tira, no teu navegador. JPEG, PNG e WebP, uma fotografia ou várias. Nada é enviado, nenhum mapa é carregado, sem anúncios.
 
 ---
 

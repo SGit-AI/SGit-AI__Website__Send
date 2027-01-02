@@ -4,6 +4,7 @@
 import { h, button, row, status, saveAs } from './ui.js'
 import { contacts, myKeys } from './keystore.js'
 import { styled } from './send-look.js'
+import { lookAlikes, alikeWarning } from './people.js'
 import { mine, firstKey, hexOf, b64, fromB64 } from './swap.js'
 
 const enc = s => new TextEncoder().encode(s)
@@ -12,6 +13,7 @@ export async function writeBox({ send, place, contact, name = '', made = () => {
     await styled()
     const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')]), letterWords = L.letterWords
     const compared = !!contact.compared && contact.comparedCard === await kc.readCard(fromB64(contact.card)).then(r => hexOf(r.id), () => null)          // compared for this very card (security round 193)
+    const alike = alikeWarning(contact, lookAlikes(await contacts.list().catch(() => []), contact))          // two people with one name: said where one writes, whichever way one came (the page scrolls to this field, past what stands above)
     const text = h('textarea', { id: 'letter-write', rows: '5', maxlength: '800' }), left = h('p', { class: 'muted', role: 'status', id: 'letter-left' }), says = h('p', { class: 'progress', role: 'status', id: 'letter-write-says' }), out = h('div', { id: 'letter-made' })
     const shown = h('input', { type: 'checkbox', id: 'letter-names' }), go = button('Make the letter', make, '', { id: 'letter-make', disabled: '' })
     const count = () => { const n = L.LIMITS.text - enc(text.value.normalize('NFC')).length; left.textContent = n < 0 ? `${-n} too many.` : n < 200 ? `Room for ${n} more.` : ''; go.disabled = n < 0 || !text.value.trim() }
@@ -48,8 +50,9 @@ export async function writeBox({ send, place, contact, name = '', made = () => {
         go.disabled = false
     }
     place.replaceChildren(h('div', { class: 'letter-write-box', id: 'letter-write-box' },
-        h('h3', {}, `A letter to ${contact.name}`), compared ? '' : h('p', { class: 'sg-warn', id: 'letter-not-compared' }, `Not compared yet: only the key on this card opens it, and you have not checked with ${contact.name} that it is theirs. `, h('span', {}, 'If it matters, read the number together on a call.'), ' ', h('a', { href: '/learn/what-a-letter-proves/', target: '_blank', rel: 'noopener', id: 'letter-how-compare' }, 'How to compare')),
+        h('h3', {}, `A letter to ${contact.name}`), compared ? '' : h('p', { class: 'muted', id: 'letter-not-compared' }, `Only the key that you have for ${contact.name} opens it. You have not checked with them that it is theirs. `, h('span', {}, 'If it matters, read the number together on a call.'), ' ', h('a', { href: '/learn/what-a-letter-proves/', target: '_blank', rel: 'noopener', id: 'letter-how-compare' }, 'How to compare')),
         ...(first ? [keyTitle, ...first.nodes] : []),
+        alike || '',
         h('label', { for: 'letter-write' }, `Your message to ${contact.name}`), text, left,
         h('p', { class: 'check' }, shown, h('label', { for: 'letter-names' }, ' Show the names and your stamp on the picture')),
         stampNote,

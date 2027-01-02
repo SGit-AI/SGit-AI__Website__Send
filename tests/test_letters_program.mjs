@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, existsSync, rmSync, statSync, readdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, existsSync, rmSync, statSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 const ROOT = path.resolve(import.meta.dirname, '..'), PROGRAM = path.join(ROOT, 'website/static/test-agents/letters.mjs')
@@ -75,4 +75,9 @@ print(say(lambda: a.open_letter(sealed(inner), me, private)))
         assert.deepEqual(bad, ['This letter is damaged or incomplete. Ask for it again, as a file.', 'This letter was changed, or its signature does not fit. Nothing of it is shown.', 'This letter was changed, or its signature does not fit. Nothing of it is shown.', 'This letter was made by a newer page than this program.', 'opened', 'This program could not check the letter: a fault of this program, not of the letter. Nothing of it is shown.'])
         assert.deepEqual(readdirSync(path.join(dir, 'ben')).sort(), ['key.json', 'my-key.png'], 'agent.py wrote nothing')
     } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+/* Issues__Send #1324: the page for letters took the newest code of a branch, and named no release. */
+test('the page for letters gets the code as the page for send.mjs does: the same release, the same folders, the same four numbers', () => {
+    const code = page => readFileSync(path.join(ROOT, 'www', page, 'index.md'), 'utf8').match(/```\n[^]*?```/g).slice(0, 3), letters = code('test-agents/letters')
+    assert.deepEqual(letters, code('agents/send')); assert.match(letters[0], /--branch v\d+\.\d+\.\d+ /); assert.match(letters[0], /\nunset NODE_OPTIONS SEND_SITE\n```$/); assert.match(letters[2], /^```\n([0-9a-f]{40}\n){4}```$/)
 })

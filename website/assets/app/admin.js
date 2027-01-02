@@ -10,6 +10,8 @@
  * Where Messages is set up (feedback/button.mjs), each question has "Answer" and each agent "Write to". They open the drawer with a line that says for whom and to what, and nothing goes before one presses Send there
  * (Dinis, 30 December 2026, #228). Because the file is not signed, the answer names the file that the question was read from by its SHA-256, so that whoever acts on it can see that the question was the same.
  * Kept in this browser: which questions were answered, by title, for two weeks. */
+import { beside } from './admin-parts.js'
+
 const HOST = 'conductor.agents.sovereignweb.site', AT = `https://${HOST}/factory/dinis-cruz/cl-1/send/`, FILES = { decisions: 'decisions/decisions.json', status: 'status/status.json', agents: 'agents/agents.json', numbers: 'kpis/kpis.json' }
 const MOST = 200000, ISSUE = 'https://github.com/SovereignWebsite/Issues__Send/issues/', DAY = 86400000
 const PLACES = { 'github.com': /^\/SovereignWebsite\/(Issues__Send|Site__Agent__Conductor)\/(issues\/\d{1,5}|pull\/\d{1,5}|(blob|tree)\/dev\/[\w./-]{1,200})$/, 'sovereignwebsite.github.io': /^\/Issues__Send\/[\w./-]{0,200}$/, [HOST]: /^\/factory\/dinis-cruz\/[\w./-]{1,200}$/, 'send.sgit.ai': /^\/(?!\/)[\w./-]{0,200}$/ }
@@ -119,12 +121,13 @@ const waiting = $('#waiting')
 if (waiting) {
     const media = Number(waiting.dataset.media) || 0, card = (href, title, line, go) => el('a', { className: 'a-card a-go', href }, el('b', {}, title), el('small', {}, line), el('span', {}, go))
     const pieces = media ? [card('/admin/media/', `${media} to approve in Media`, 'Films, carousels and pictures', 'See them')] : []
+    beside('media', media)
     ;(async function show() {
         try {
-            const d = await read('decisions'), done = answered(), waits = d.waiting.map((w, i) => ({ ...w, i: i + 1 })).filter(w => !Object.hasOwn(done, w.title)), look = d.review.filter(r => !Object.hasOwn(done, r.title)); number(waits.length + look.length)
+            const d = await read('decisions'), done = answered(), waits = d.waiting.map((w, i) => ({ ...w, i: i + 1 })).filter(w => !Object.hasOwn(done, w.title)), look = d.review.filter(r => !Object.hasOwn(done, r.title)); number(waits.length + look.length); beside('decisions', waits.length + look.length)
             waiting.replaceChildren(...waits.length ? [card(`/admin/decisions/?see=d${waits[0].i}`, `${waits.length} for your word`, waits[0].title, 'See them')] : [],
                 ...look.length ? [card('/admin/decisions/?see=look', `${look.length} to look at`, look[0].title, 'See them')] : [], ...pieces, from(d))
-        } catch { const box = el('div', { className: 'a-lost' }); again(box, show); waiting.replaceChildren(box, ...pieces) }
+        } catch { beside('decisions', null); const box = el('div', { className: 'a-lost' }); again(box, show); waiting.replaceChildren(box, ...pieces) }
     })()
     const tile = async (name, value) => { const t = $('#t-' + name), [strong, small] = [t.querySelector('strong'), t.querySelector('small')]; try { const d = await read(name); strong.textContent = value(d); small.replaceWith(when(d.checked_at)) } catch { strong.textContent = 'Not known'; strong.className = 'a-bad'; small.textContent = failed() } }
     tile('status', d => one(d.working.length, 'task'))

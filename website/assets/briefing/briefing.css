@@ -121,7 +121,8 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
 .b-answers details { background: none; border: 0; margin: 0; padding: 0; }
 .b-answers details[open] { flex-basis: 100%; }
 .b-answers summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
-.b-answers pre { max-height: 32vh; }
+.b-answers-text { max-height: 32vh; overflow: auto; }
+.b-answers-head { font-family: var(--sg-mono, monospace); margin: 0; white-space: pre-wrap; }
 .b-answers > button, .b-ways > button { font-size: 1.05rem; min-height: 50px; }
 /* two ways for the answers: into Messages, and copied (#848) */
 .b-answers > .b-ways { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: 8px; margin: 0; }
@@ -148,3 +149,9 @@ html[data-theme=night] .b-page { --b-blocked: #ffb4a8; --b-blocked-soft: #4a211c
     .b-page .b-answers > .btn, .b-page .b-ways > .btn { font-size: 1rem; min-height: 46px; padding: 6px 14px; }
 }
 @media (max-width: 480px) { .b-framed .b-page { padding: 8px 4px 12px; } }
+/* A CSV file as cells (Issues__Send #1323): plain text in each cell, scrolled inside its own box on a phone */
+.b-csv-scroll { max-height: 60vh; max-width: 100%; overflow: auto; border: 1px solid var(--sg-border); border-radius: 8px; }
+.b-csv { border-collapse: collapse; font-size: .9rem; }
+.b-csv th, .b-csv td { border: 1px solid var(--sg-border); padding: 4px 8px; text-align: left; vertical-align: top; white-space: pre-wrap; }
+.b-csv th { position: sticky; top: 0; background: var(--sg-panel); }
+.b-for { font-style: italic; }

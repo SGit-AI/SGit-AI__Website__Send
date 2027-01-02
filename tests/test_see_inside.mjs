@@ -1,5 +1,5 @@
 /* test_see_inside.mjs: /tools/see-inside/, "See what is inside a picture" (Issues__Send #977). The viewer is the one of images.tool.sovereignweb.site
- * v0.2.0, copied: every file is held to its files.json, and that to the hash it was published with. The page reaches no address of any kind; its
+ * v0.2.1, copied: every file is held to its files.json, and that to the hash it was published with. The page reaches no address of any kind; its
  * example shows the three files behind it; a picture of Send says so, and "Open it" takes it to /open/; a photo goes to the photo tool. In English
  * and Portuguese, at 1280 and 390 px. Every picture here is made up: the example of the viewer, a test agent's public key, a photo of tests/photos.
  *
@@ -15,7 +15,7 @@ import { deflateSync, crc32 } from 'node:zlib'
 import { start, end, visitor, go, saved, picture, agentFile, noFault, origin, ROOT, WAIT } from './browser.mjs'
 import { pt } from './lang.mjs'
 
-const V = path.join(ROOT, 'website/assets/vendor/see-inside/v0.2.0'), FILES = 'ef1f67e57746ed236b4103d1db77f29b857a03f7c8f17be8bf198ac34a16aa3c'
+const V = path.join(ROOT, 'website/assets/vendor/see-inside/v0.2.1'), FILES = '820aa8a5f3e62c8ebcd66feb4b52eb340005aa841392eb222c00b3b9a6610488'
 const sha = b => createHash('sha256').update(b).digest('hex')
 /** A picture of 40 by 30 dots with nothing in it. */
 const chunk = (type, data) => { const b = Buffer.concat([Buffer.from(type), data]), n = Buffer.alloc(4), c = Buffer.alloc(4); n.writeUInt32BE(data.length); c.writeUInt32BE(crc32(b)); return Buffer.concat([n, b, c]) }, HEAD = Buffer.alloc(13); HEAD.writeUInt32BE(40); HEAD.writeUInt32BE(30, 4); HEAD.set([8, 2], 8)
@@ -23,12 +23,12 @@ const PLAIN = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chu
 let photos
 before(async () => { await start(); photos = await mkdtemp(path.join(os.tmpdir(), 'photos-')); execFileSync('python3', [path.join(ROOT, 'tests/photos/make.py'), photos]) }, { timeout: WAIT }); after(end)
 
-test('the viewer is v0.2.0 byte for byte: files.json has its published hash, and every file the hash in it; so has the example, kept as a module', async () => {
+test('the viewer is v0.2.1 byte for byte: files.json has its published hash, and every file the hash in it; so has the example, kept as a module', async () => {
     const list = await readFile(path.join(V, 'files.json')); assert.equal(sha(list), FILES)
-    const { version, sha256 } = JSON.parse(list); assert.equal(version, 'v0.2.0')
+    const { version, sha256 } = JSON.parse(list); assert.equal(version, 'v0.2.1')
     for (const f of ['viewer.mjs', 'viewer.css', 'see-inside.mjs', 'markdown.mjs', 'words.mjs', 'README.md']) assert.equal(sha(await readFile(path.join(V, f))), sha256[f], f)
     const { bytes } = await import(path.join(ROOT, 'website/assets/tools/see-inside-example.mjs')); assert.equal(sha(bytes), sha256['example.png'], 'the example')
-    const { readdir } = await import('node:fs/promises'), built = (await readdir(path.join(ROOT, 'www/r'))).map(r => path.join(ROOT, 'www/r', r, 'assets/vendor/see-inside/v0.2.0'))
+    const { readdir } = await import('node:fs/promises'), built = (await readdir(path.join(ROOT, 'www/r'))).map(r => path.join(ROOT, 'www/r', r, 'assets/vendor/see-inside/v0.2.1'))
     for (const at of built) if (await readFile(path.join(at, 'files.json')).then(() => true, () => false)) for (const f of ['viewer.mjs', 'viewer.css', 'see-inside.mjs', 'markdown.mjs', 'words.mjs']) assert.equal(sha(await readFile(path.join(at, f)).catch(() => Buffer.from(''))), sha256[f], `the build serves ${f} as it was published`)
 })
 
@@ -79,4 +79,16 @@ test('in Portuguese, at 390 px: the viewer in its own Portuguese, what Send adds
     await page.click('.si-examples button'); await page.waitForSelector('.si-list', { timeout: WAIT })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no wider than the screen')
     assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('a photo whose only note is of a program (XMP) has the way to the photo tool too, and its name goes along: with no hidden sign, and with the ending of what it is (#1086)', async () => {
+    const xmp = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" dc:source="MadeUp"/></rdf:RDF></x:xmpmeta>'
+    const at = PLAIN.length - 12, noted = Buffer.concat([PLAIN.subarray(0, at), chunk('iTXt', Buffer.from('XML:com.adobe.xmp\0\0\0\0\0' + xmp)), PLAIN.subarray(at)])
+    for (const [name, want] of [['At the lake.png', 'At the lake.png'], ['A <b>lake</b>\u202Egnp.jpg', 'A <b>lake<b>gnp.png']]) {
+        const v = await visitor(), { page } = v; await go(page, '/tools/see-inside/'); await page.waitForSelector('#see .si-start', { timeout: WAIT })
+        await page.setInputFiles('#see input[type=file]', picture(noted, name)); await page.waitForSelector('#see .si-list', { timeout: WAIT })
+        await page.getByRole('button', { name: 'See what it says, or take it out' }).first().click(); await page.waitForURL('**/tools/photo-data/', { timeout: WAIT })
+        await page.waitForFunction(w => (document.querySelector('main')?.innerText ?? '').includes(w), want, { timeout: WAIT })
+        assert.equal(await page.locator('main b', { hasText: /^lake/ }).count(), 0, 'a name is text, and never a part of the page'); assert.deepEqual(v.faults, []); await v.context.close()
+    }
 })

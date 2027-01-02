@@ -113,6 +113,16 @@ describe('Your Send: accounts of just this browser', () => {
         }
         assert.ok(none >= 2 && whole >= 1, `${none} none, ${whole} whole`)
     })
+    test('a browser that was told to keep nothing after the page was there: a press on Start says so, in the language of the page, makes nothing, and works again when it may (cl-2.security, 1 January 2027)', async () => {
+        const words = JSON.parse(await readFile(path.join(M.ROOT, 'website/lang/pt/login-first.json'), 'utf8')), NO = 'This browser does not let this page read or keep anything just now, so no persona was made. Allow it in the settings of the browser, then load this page again.'
+        for (const at of ['/login/', '/pt/login/']) {
+            const v = await visitor(), { page } = v; await go(page, at); await page.waitForSelector('#start', { timeout: WAIT })
+            await page.evaluate(() => { const was = ['localStorage', 'sessionStorage'].map(k => [k, Object.getOwnPropertyDescriptor(window, k)]); window.again = () => { for (const [k, d] of was) Object.defineProperty(window, k, d) }; for (const [k] of was) Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('Access is denied for this document.', 'SecurityError') } }) })
+            await page.click('#start'); await page.waitForFunction(() => document.querySelector('#progress')?.textContent.trim(), null, { timeout: WAIT }); assert.equal((await page.innerText('#progress')).trim(), at === '/login/' ? NO : words[NO]); await page.waitForSelector('#start:not([disabled])', { timeout: WAIT })
+            await page.evaluate(() => window.again()); assert.deepEqual(await accounts(page), []); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.equal((await accounts(page)).length, 1)
+            clean(v); await v.context.close()
+        }
+    })
     test('a full browser that cannot make a new persona leaves the one of this tab as it was, with its key (#848)', async () => {
         let none = 0
         for (const free of [0, 150, 200, 250, 300, 400]) {

@@ -60,9 +60,11 @@ const SENTENCE = {
     ENETWORK: 'The server could not be reached. Look if your internet works, and try again.',
     ETOOLARGE: 'A file has to be under 4 MB.',
     ENOCRYPTO: 'This page works only when its address starts with https://.',
+    ENOLIB: 'A part of this page did not arrive. Load the page again. If that does not help, the file is missing, or it is not the released file, and then your browser is right to refuse it.',
     EEDGE: 'We got no answer from the server, but from something in front of it. Try again in a minute.',
     EFORBIDDEN: 'The server did not allow this.',
     EHTTP: 'The server could not do this. Try again in a minute.',
+    ELARGEFILE: 'This file did not come: the place where large files are kept did not give it. Smaller files still work. Try again later, or ask whoever sent it to send it in another way.',
     EFILE: 'This file was changed or moved after you chose it. Choose it once more.',
     ENOVAULT: 'We could not open this vault. The key may have a mistake in it, or the vault is not on this server. Ask the person who sent it to check the key and send it again.',
 }
@@ -70,12 +72,19 @@ const SENTENCE = {
 const NO_ANSWER = /failed to fetch|networkerror|load failed/i
 /** A vault key or read key whose vault the server does not have: the vault library says only "Vault not found: HEAD ref missing", with no code. The plain words go first, its own words nowhere (a usability round on /vaults/). */
 const NO_VAULT = /^Vault not found\b/
+/** What the vault library says when the server refused to read something: the address, the number and the text of the server, which is no line for a person (Issues__Send #572). */
+const REFUSED = /^(?:GET|POST) \/api\/vault\/(?:read|batch)\/\S+ failed \((\d+)\)/, NOT_THERE = /^Object not found: /
+/** The vault library gets a file above this size from the storage of large files, and a smaller one from the server. */
+const LARGE = 4 * 1024 * 1024
+/** An error about one file of a vault. size: of that file. Refused, and large: it is about the storage, and the smaller files still come. No answer at all stays what it is. */
+export const ofFile = (e, size) => size > LARGE && (REFUSED.test(e?.message) || NOT_THERE.test(e?.message)) ? Object.assign(new Error(SENTENCE.ELARGEFILE), { code: 'ELARGEFILE' }) : e
 /** A file that was saved again, moved or renamed after it was chosen: the browser does not read it any more, and says so in English words of its own, another wording in each browser (Issues__Send #749). */
 export const fileGone = e => e?.name === 'NotReadableError' || e?.name === 'NotFoundError' && /file/i.test(e.message)
 /** The code of an error. A key that no header can carry never leaves the browser, so that is about the key and not about the connection. */
-const codeOf = e => fileGone(e) ? 'EFILE' : e?.code === 'ENETWORK' && e.detail?.code === 'EAUTH' ? 'EAUTH' : e?.code || (NO_ANSWER.test(e?.message) ? 'ENETWORK' : / failed \(401\)/.test(e?.message) ? 'EAUTH' : NO_VAULT.test(e?.message) ? 'ENOVAULT' : '')
+const codeOf = e => fileGone(e) ? 'EFILE' : e?.code === 'ENETWORK' && e.detail?.code === 'EAUTH' ? 'EAUTH' : e?.code || (NO_ANSWER.test(e?.message) ? 'ENETWORK' : / failed \(401\)/.test(e?.message) ? 'EAUTH' : NO_VAULT.test(e?.message) ? 'ENOVAULT' : NOT_THERE.test(e?.message) ? 'ENOTFOUND' : REFUSED.test(e?.message) ? 'EHTTP' : '')
+const statusOf = e => e.status || REFUSED.exec(e.message)?.[1]
 const sentenceOf = e => SENTENCE[codeOf(e)] || e?.message || String(e)
-const codeAfter = e => WORDED.has(e?.code) || !codeOf(e) ? '' : codeOf(e) + (codeOf(e) === 'EHTTP' && e.status ? ` ${e.status}` : '')
+const codeAfter = e => WORDED.has(e?.code) || !codeOf(e) ? '' : codeOf(e) + (codeOf(e) === 'EHTTP' && statusOf(e) ? ` ${statusOf(e)}` : '')
 
 /** The sentence, and its code after it, as one text. */
 export const errorText = e => WORDED.has(e?.code) ? e.message : [sentenceOf(e), codeAfter(e)].filter(Boolean).join(' ')
@@ -93,6 +102,10 @@ export function failed(el, e, text = WORDED.has(e?.code) ? e.message : sentenceO
     if (code) el.append(' ', h('small', { class: 'code' }, code))
     if (where) el.append(' ', helpLink(where))
 }
+/** Did the server answer, and refuse, in words that are not for a person? */
+export const serverSaidNo = e => ['EHTTP', 'ENOTFOUND', 'ENOVAULT'].includes(codeOf(e))
+/** A connection that is slow or gone (Issues__Send #1291): after ten seconds the page says so, and goes on waiting. Gives what ends that. A new load can lose what came from a picture or a text, so the words say to open it again; /vaults/ has a button, and words of its own (security). */
+export const late = (say, text = 'This takes longer than usual. The connection may be slow or gone. You can wait, or load the page again and open the vault once more.') => { const t = setTimeout(() => say(text), 10000); return () => clearTimeout(t) }
 /** Did the server give no answer at all? */
 export const noAnswer = e => codeOf(e) === 'ENETWORK'
 

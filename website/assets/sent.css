@@ -13,3 +13,4 @@
 .sent-pick { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--sg-accent); }
 .sent-chosen { position: sticky; top: calc(var(--sg-head) + 8px); z-index: 1; padding: var(--sg-sp-2) var(--sg-sp-3); background: linear-gradient(var(--sg-bg-surface), var(--sg-bg-surface)), var(--sg-bg); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); }
 .sent-chosen span { font-weight: 600; }
+.sent-list a.btn { text-decoration: none; }

@@ -2,7 +2,7 @@
 
 > Twenty-three pictures of Send, as PNG and as a JPEG as a chat makes it, and the right answer for each: for every reader of the pictures, and for agents.
 
-*Source: <https://send.sgit.ai/agents/read/answers/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/agents/read/answers/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

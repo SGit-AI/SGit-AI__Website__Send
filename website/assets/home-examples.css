@@ -29,6 +29,7 @@
 .m-key .h-btns { margin-top: 20px; }
 .m-small { margin: 14px 0 0; }
 #k-says:empty { display: none; }
+.m-key #k-says { color: var(--sg-on-stage); }          /* on the dark ground by day too: its own grey is for a light one (#1324) */
 .m-name { margin: 18px 0 0; }
 .m-name label { display: block; font-weight: 650; }
 .m-name input { background: var(--sg-bg); border: 1px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; max-width: 24rem; min-height: 50px; padding: 0 14px; width: 100%; }

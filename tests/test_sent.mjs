@@ -1,5 +1,5 @@
 /* test_sent.mjs: /sent/, the files that this browser sent (Issues__Send #448, point 4). The list with no key in it, "Share again", why it
- * cannot, "Forget it here" against "Stop it for everybody", and that the page asks nobody anything before a press. Every name is made up.
+ * cannot, "Take it off this list" against "Stop it for everybody", and that the page asks nobody anything before a press. Every name is made up.
  *
  *   SEND_API=<checkout> node --test tests/test_sent.mjs         AXE=<axe-core> adds the accessibility check, SHOTS=<folder> keeps pictures */
 import { describe, test, before, after } from 'node:test'
@@ -281,15 +281,15 @@ describe('what this browser sent', () => {
         const v = await visitor({ token: true }), { page } = v; await sendOne(page, 'forget.txt', 'made-up'); await go(page, '/sent/'); await says(page, '#sent', /forget\.txt/)
         const [e] = (await kept(page)).filter(x => x.kind === 'send-transfer')
         v.accept = false; await page.click('[data-forget]'); assert.match(v.asked, /stops nothing/); assert.equal((await kept(page)).length, 2)
-        v.accept = true; await page.click('[data-forget]'); await says(page, '#progress', /Forgotten here: forget\.txt\. The file itself still works/); assert.deepEqual((await kept(page)).map(x => x.kind), ['send-access-token'])
+        v.accept = true; await page.click('[data-forget]'); await says(page, '#progress', /Off this list: forget\.txt\. The file itself still works/); assert.deepEqual((await kept(page)).map(x => x.kind), ['send-access-token'])
         assert.equal((await fetch(`${M.api.base}/api/transfers/info/${e.transferId}`)).status, 200, 'the server has it'); clean(v); await v.context.close()
     })
-    test('stop it for everybody: the server deletes it, the list says so, and only "Forget it here" is left', async () => {
+    test('stop it for everybody: the server deletes it, the list says so, and only "Take it off this list" is left', async () => {
         const v = await visitor({ token: true }), { page } = v; await sendOne(page, 'stop.txt', 'made-up'); await go(page, '/sent/'); await says(page, '#sent', /stop\.txt/)
         const [e] = (await kept(page)).filter(x => x.kind === 'send-transfer'), there = async () => { const r = await fetch(`${M.api.base}/api/transfers/info/${e.transferId}`); return r.ok && (await r.json()).status !== 'deleted' }
         v.accept = false; await page.click('[data-stop]'); assert.match(v.asked, /^Stop "stop\.txt", sent on [\s\S]*cannot undo/); assert.equal(await there(), true)
         v.accept = true; await page.click('[data-stop]'); await says(page, '#progress', /Stopped for everybody: stop\.txt/); assert.equal(await there(), false)
-        assert.match(await item(page, 'stop.txt').innerText(), /You stopped it on /); assert.deepEqual(await item(page, 'stop.txt').getByRole('button').allInnerTexts(), ['Forget it here']); await look(page, 'sent-stopped'); clean(v); await v.context.close()
+        assert.match(await item(page, 'stop.txt').innerText(), /You stopped it on /); assert.deepEqual(await item(page, 'stop.txt').getByRole('button').allInnerTexts(), ['Take it off this list']); await look(page, 'sent-stopped'); clean(v); await v.context.close()
     })
     test('stopped somewhere else: "Check if they still work" says that it is gone, and it cannot be shared again', async () => {
         const v = await visitor({ token: true }), { page } = v; await sendOne(page, 'else.txt', 'made-up'); await go(page, '/sent/'); await says(page, '#sent', /else\.txt/); const [e] = (await kept(page)).filter(x => x.kind === 'send-transfer')
@@ -309,7 +309,7 @@ describe('what this browser sent', () => {
             const all = n => item(page, n).innerText(), has = (n, at) => item(page, n).locator(at).count()
             assert.match(await all('words.pdf'), /^words\.pdf\n[\s\S]*or until it was opened once[\s\S]*cannot share it again[\s\S]*you need an access key for [\s\S]*it ends by itself/); assert.equal(await has('words.pdf', '[data-again], [data-stop]'), 0)
             assert.match(await all('person.pdf'), /^person\.pdf\n[\s\S]*with no end date[\s\S]*for one person/)
-            assert.match(await all('drive.pdf'), /your Google Drive[\s\S]*until you take it back[\s\S]*open it in your Google Drive/); assert.equal(await has('drive.pdf', '[data-again]'), 1)
+            assert.match(await all('drive.pdf'), /your Google Drive[\s\S]*until you take it back[\s\S]*stop sharing it in your Google Drive[\s\S]*Stop it in your Google Drive/); assert.equal(await has('drive.pdf', '[data-again]'), 1); assert.deepEqual(await item(page, 'drive.pdf').locator('.row-actions .btn').evaluateAll(all => all.slice(-2).map(b => b.dataset.drive ? 'stop' : b.dataset.forget ? 'list' : b.textContent)), ['stop', 'list'], 'what stops it stands first (#1324)')
             assert.equal(await has('drive.pdf', '[data-open]'), 1); assert.equal(await has('drive.pdf', `a[href="https://drive.google.com/file/d/${FID}/view"][rel~=noreferrer]`), 1)
             assert.match(await all('back.pdf'), /You stopped it on 2 December 2026/); assert.match(await all('over.pdf'), /It ended on /); assert.equal(await has('over.pdf', '[data-again]'), 0)
             assert.match(await all('(final) (2).pdf'), /We do not know its end date here/); assert.equal(await has('(final) (2).pdf', '[data-again]'), 1)
@@ -321,7 +321,7 @@ describe('what this browser sent', () => {
         for (const width of [320, 390, 1280]) for (const [list, told] of [[two('2026-12-24T09:10:00.000Z', '2026-12-24T14:20:00.000Z'), [/09:10/, /14:20/]], [two('2026-12-24T09:10:05.000Z', '2026-12-24T09:10:40.000Z'), [/09:10, number 1 of 2/, /09:10, number 2 of 2/]]]) {
             const v = await visitor({ viewport: { width, height: 640 }, timezoneId: 'UTC' }), { page } = v; await have(page, list)
             const older = page.locator('[data-forget="t0"]'), newer = page.locator('[data-forget="t1"]'), texts = await page.locator('#sent li').allInnerTexts(); assert.notEqual(texts[0], texts[1])
-            for (const [b, t] of [[older, told[0]], [newer, told[1]]]) { assert.match(await b.getAttribute('aria-label'), /^Forget it here: photo\.jpg, sent on 24 December 2026/); assert.match(await b.getAttribute('aria-label'), t); v.accept = false; await b.focus(); await page.keyboard.press('Enter'); assert.match(v.asked, t); assert.equal((await kept(page)).length, 2) }
+            for (const [b, t] of [[older, told[0]], [newer, told[1]]]) { assert.match(await b.getAttribute('aria-label'), /^Take it off this list: photo\.jpg, sent on 24 December 2026/); assert.match(await b.getAttribute('aria-label'), t); v.accept = false; await b.focus(); await page.keyboard.press('Enter'); assert.match(v.asked, t); assert.equal((await kept(page)).length, 2) }
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no scrolling sideways at ${width}`)
             v.accept = true; await older.click(); await says(page, '#how-many', /One file/); assert.deepEqual((await kept(page)).map(e => e.id), ['t1']); assert.equal(await page.evaluate(() => document.activeElement.dataset.forget), 't1', 'the keyboard is on the one that is left'); clean(v); await v.context.close()
         }
@@ -368,7 +368,7 @@ describe('find, which ones, and stop several (#487)', () => {
                         assert.ok((await line.innerText()).includes(detail), detail)
                     }
                     const label = await button.getAttribute('aria-label')
-                    assert.ok(label.includes(pt('Forget it here')) && label.includes(name) && label.includes(detail), label)
+                    assert.ok(label.includes(pt('Take it off this list')) && label.includes(name) && label.includes(detail), label)
                     v.accept = false
                     v.asked = ''
                     await button.press('Enter')

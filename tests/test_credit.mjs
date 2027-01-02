@@ -82,7 +82,7 @@ describe('the number at the top (#82)', { concurrency: 2 }, () => {
         assert.match(body, /Made Up/); assert.doesNotMatch(body, /credit|pence|"left"|(?<![\w+/-])377(?![\w+/-])/); assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('credit')).join()), KEY, 'one entry, and none inside a persona'); await v.context.close()
     })
     test('nothing breaks with no JavaScript, nor where the browser gives no storage: the bar says £5.00, and a secret goes as before', async () => {
-        const n = await visitor({ javaScriptEnabled: false }); await go(n.page, '/use/credit/'); assert.equal(await n.page.innerText('.row > .cr'), '£5.00'); assert.match(await n.page.textContent('main noscript'), /needs JavaScript/); await n.context.close()
+        const n = await visitor({ javaScriptEnabled: false }); await go(n.page, '/use/credit/'); assert.equal(await n.page.innerText('.row > .cr'), '£5.00'); assert.match(await n.page.textContent('main noscript:not(output *)'), /needs JavaScript/); await n.context.close()
         const v = await visitor({ acceptDownloads: true }), { page } = v; await page.addInitScript(() => { if (location.origin === 'null') return; const set = Storage.prototype.setItem, get = Storage.prototype.getItem; Storage.prototype.setItem = function (k, x) { if (String(k).includes('credit')) throw new DOMException('no room', 'QuotaExceededError'); return set.call(this, k, x) }; Storage.prototype.getItem = function (k) { if (String(k).includes('credit')) throw new DOMException('no', 'SecurityError'); return get.call(this, k) } })
         await go(page, '/'); await sendText(page, 'tulip ladder 42'); await page.waitForTimeout(400); assert.equal(await top(page), '£5.00'); await go(page, '/use/credit/'); assert.equal(await page.innerText('#credit-left'), '£5.00'); assert.equal(await page.locator('#credit-prices tr').count(), 5); assert.deepEqual(v.faults, []); await v.context.close()
     })
@@ -130,7 +130,7 @@ describe('the number at the top (#82)', { concurrency: 2 }, () => {
         })
         test('where nothing can be kept, and with no JavaScript, it says that the payment went to Stripe and the number could not change', async () => {
             const v = await visitor(), { page } = v; await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('no room', 'QuotaExceededError') } }); assert.equal((await back(page, LIVE))[0], 'lost'); assert.match(await page.innerText('main'), /Your payment went to Stripe\. This browser keeps nothing for us/); assert.ok(await page.isHidden('#thanks-number')); await v.context.close()
-            const n = await visitor({ javaScriptEnabled: false }); await go(n.page, `${PAGE}?session_id=${LIVE}`); assert.match(await n.page.textContent('main noscript'), /Your payment went to Stripe\. The number needs JavaScript/); await n.context.close()
+            const n = await visitor({ javaScriptEnabled: false }); await go(n.page, `${PAGE}?session_id=${LIVE}`); assert.match(await n.page.textContent('main noscript:not(output *)'), /Your payment went to Stripe\. The number needs JavaScript/); await n.context.close()
         })
         test('the page at 1280, 390 and 320, light and dark, English and Portuguese, where the browser speaks Portuguese too: no sideways scroll, axe; it is in no menu, no list and no sitemap; no page leads to it', async () => {
             for (const [width, colorScheme, pt] of [[1280, 'light', false], [1280, 'dark', true], [390, 'light', true], [320, 'dark', false]]) {

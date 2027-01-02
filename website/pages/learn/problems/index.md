@@ -71,6 +71,7 @@ We cannot find the missing part for you. We do not have it.
 **You see** one of these:
 
 - "We found no secret in this picture. A part of it may be missing, or it is not one of ours."
+- "We found nothing from Send in this picture. A part of it may be missing, or it is not one of ours."
 - "There may be a code in this picture, but we could not read it."
 - "This picture is very small, so we could not read it."
 - "There is no secret in this picture that we can find."
@@ -142,7 +143,7 @@ If nobody has the words any more, nothing can be done. The page does not keep th
 - "This secret is past its end date"
 - "This secret ended on", and then the day
 
-On our page for files you see it after you press "Download". The word in capital letters at the end is for people who write programs.
+On our page for files you see it after you press "Open it". The word in capital letters at the end is for people who write programs.
 
 **Why:** the sender chooses for how long a link works, and how often the file can be downloaded. If it was once, the first download used it up. The sender can also stop a link. And the server finds nothing when the first part of a link has a mistake in it.
 
@@ -324,15 +325,15 @@ This is about a file in somebody's own Google Drive.
 
 **A file on our server: you can stop it.**
 
-1. Go to [What you sent](/sent/) in the browser that you used.
+1. Go to [What you sent](/sent/) in the browser that you used. From the menu: "Your files", and then "Share it again, check it or stop it" at the file.
 2. Press "Check if they still work". For a working link, "Nobody opened it yet" means zero downloads. A download cannot tell you who read the file.
 3. Press "Stop it for everybody". The server deletes the encrypted file. Whoever opens the picture or the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
-It needs your access key in the same browser. Without it that button is not there, and the page says so.{{free: A free file ends by itself after {life}.||}} "Forget it here" stops nothing: it only takes the file out of your list.
+It needs your access key in the same browser. Without it that button is not there, and the page says so.{{free: A free file ends by itself after {life}.||}} "Take it off this list" stops nothing: the file still works for whoever has the picture.
 
 [Keys](/keys/) has the same with more detail. "Was it opened?" says "Downloads so far". "Revoke transfer" stops the file, and then the page says "the server deleted it", or "Revoking needs the access key".
 
-**A file in your own Google Drive: you can stop it too.** On [What you sent](/sent/), press "open it in your Google Drive". Stop sharing it there, or delete it.
+**A file in your own Google Drive: you can stop it too.** On [What you sent](/sent/), press "Stop it in your Google Drive". Stop sharing it there, or delete it.
 
 **A file that is whole inside its picture: nobody can stop it.** Nothing of it is on a server. If it has a passphrase and you did not say the words yet, do not say them.
 

@@ -9,10 +9,10 @@
  *
  * Anybody with an account at GitHub can write a comment there, and Dinis reads this before a decision. So only what our own accounts wrote is read, by the name that GitHub gives, and never by what the text says of itself.
  * What is shown is text and never markup, and an address is made here from the number (as in issues.js). */
-import { el, has, list, time, read, ago, lost } from './admin-parts.js'
+import { el, has, list, time, read, ago, lost, beside } from './admin-parts.js'
 const OURS = ['DinisCruz', 'riskmandate-agent', 'diniscruz-agent']          // the accounts of our agents at GitHub. Another one needs a release
 const SEARCH = 'https://api.github.com/search/issues?sort=updated&order=desc&q=' + encodeURIComponent('repo:SovereignWebsite/Issues__Send is:issue is:open '), COMMENTS = 'https://api.github.com/repos/SovereignWebsite/Issues__Send/issues/'
-const MOST = 12, PAGE = 100, FRESH = 3 * 86400000, at = document.querySelector('#needs'), sum = document.querySelector('#waits-n')
+const MOST = 12, PAGE = 100, FRESH = 3 * 86400000, at = document.querySelector('#needs')
 
 const text = x => typeof x === 'string' && x.length <= 300000, count = x => Number.isInteger(x) && x >= 0 && x < 1000000, user = has({ login: text })
 const FOUND = has({ total_count: count, incomplete_results: x => typeof x === 'boolean', items: list(has({ number: x => count(x) && x > 0, title: text, body: x => x === null || text(x), comments: count, created_at: time, user }), PAGE) })
@@ -59,11 +59,11 @@ async function show() {
         talks.forEach((t, n) => { const i = tried[n], q = t.status === 'fulfilled' && open(t.value); if (q) { if (!all.has(i.number) && marked.items.some(m => m.number === i.number)) bare--; all.set(i.number, { number: i.number, title: said(i), ...q }) } })
         const rows = [...all.values()].sort((a, b) => a.at.localeCompare(b.at)), part = marked.incomplete_results || asked.incomplete_results || marked.total_count > marked.items.length || asked.total_count > tried.length
         const missing = quiet.length ? el('p', { className: 'a-bad' }, 'GitHub did not give the comments of ', quiet.flatMap((i, n) => [n ? ', ' : '', el('a', { href: '/admin/issues/?issue=' + i.number }, String(i.number))]), '. A question can be there.') : null
-        sum.textContent = rows.length; sum.hidden = !rows.length
+        beside('questions', quiet.length || part ? null : rows.length, rows.length)
         at.replaceChildren(...[...rows.length ? groups(rows) : [el('p', {}, quiet.length || part ? 'No question was found.' : 'No question waits on our issues.')], missing, part ? el('p', { className: 'a-bad' }, 'GitHub did not give all of them, so a question can be missing here.') : null,
             el('p', { className: 'a-from' }, el('small', {}, bare ? `${bare} more ${bare === 1 ? 'issue is' : 'issues are'} marked for you, with no question at the top. ` : '', 'From our issues at GitHub, read now, and only what our own accounts wrote. GitHub sees your address.'))].filter(Boolean))
     } catch (e) {
-        at.replaceChildren(...[lost(show, el('a', { href: '/admin/issues/' }, 'All issues')), /^status (403|429)$/.test(e.message) ? el('p', {}, 'GitHub answers only so many questions a minute. Wait a minute, and try again.') : null].filter(Boolean))
+        beside('questions', null); at.replaceChildren(...[lost(show, el('a', { href: '/admin/issues/' }, 'All issues')), /^status (403|429)$/.test(e.message) ? el('p', {}, 'GitHub answers only so many questions a minute. Wait a minute, and try again.') : null].filter(Boolean))
     }
 }
 if (at) show()

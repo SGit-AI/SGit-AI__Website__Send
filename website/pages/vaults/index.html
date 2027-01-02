@@ -1,29 +1,29 @@
 ---
 title: Vaults
-description: The vaults this browser holds keys for. Create one, add files as commits, see the history, and share it read-only with a link and a QR code; clone it anywhere with sgit.
+description: A vault is a folder of files, encrypted in your browser. Make one, add files, see its older versions, and share it with a link to read.
 policy: [server, vault-files]
 ---
 <h1>Vaults</h1>
-<p class="sg-lead">A vault is a folder of files, encrypted here, versioned like git, that you can open again, add to, and share read-only. The vault key stays on this device; the read key is the one you hand out. Anyone with the read key can also <code>sgit clone</code> it on a laptop.</p>
+<p class="sg-lead">A vault is a folder of files, encrypted in your browser. You can add files later, and share it with a link to read. The key that can change it stays on this device.</p>
 <h2>On this device</h2>
 <ul id="vault-list" class="list"></ul>
 <form id="create-form" class="sg-form">
-  <p id="token-notice" class="sg-note hidden">Making a vault needs an access key, and none is set in this browser. <a href="/use/pricing/#get-a-key">How to get one</a>. You have one? <a href="/settings/">Put it in Settings</a>. Opening a read key needs none.</p>
+  <p id="token-notice" class="sg-note hidden">Making a vault needs an access key, and none is set in this browser. <a href="/use/pricing/#get-a-key">How to get one</a>. You have one? <a href="/settings/">Put it in Settings</a>. Opening a link to read needs none.</p>
   <label for="new-name">Create a vault</label>
   <p class="row-actions"><input id="new-name" type="text" placeholder="Project files" class="short"> <button id="create" class="btn" type="submit" disabled>Create</button></p>
 </form>
 <p id="progress" class="progress" role="status"></p>
 <div id="vault-box"></div>
-<h2>How a vault differs from a transfer</h2>
+<h2>How a vault differs from a file that you send</h2>
 <table>
-<thead><tr><th>What differs</th><th>Transfer</th><th>Vault</th></tr></thead>
+<thead><tr><th>What differs</th><th>A file</th><th>Vault</th></tr></thead>
 <tbody>
-<tr><td>Shape</td><td>one file, uploaded once</td><td>a versioned tree of files</td></tr>
-<tr><td>History</td><td>none; there is no second version</td><td>commits, with messages</td></tr>
+<tr><td>Shape</td><td>one file, uploaded once</td><td>a folder of files</td></tr>
+<tr><td>History</td><td>none; there is no second version</td><td>every version, with its day</td></tr>
 <tr><td>The reader gets</td><td>the whole file, or nothing</td><td>any single file, without the rest</td></tr>
-<tr><td>Lifecycle</td><td>expires, caps downloads, can be revoked</td><td>has no end date. Our pages cannot delete one yet</td></tr>
-<tr><td>The credential</td><td>a key in the link</td><td>a read key, derived one way from the vault key</td></tr>
-<tr><td>Reach for it when</td><td>a thing is handed over once</td><td>a thing is read repeatedly, updated, or browsed</td></tr>
+<tr><td>How long it is there</td><td>has an end date, and you can stop it before</td><td>has no end date. Our pages cannot delete one yet</td></tr>
+<tr><td>The key</td><td>a key in the link</td><td>a key to read. It does not give away the key of the vault</td></tr>
+<tr><td>Reach for it when</td><td>a thing is handed over once</td><td>a thing is read again and again, or changes</td></tr>
 </tbody>
 </table>
 <p><a href="/learn/vaults-and-keys/">Vaults and keys</a>, in full.</p>

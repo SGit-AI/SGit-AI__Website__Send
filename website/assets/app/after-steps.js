@@ -1,6 +1,6 @@
 /* after-steps.js: the page after a file was sent says what comes next, in three steps (Issues__Send #839): give the picture, send it in a chat, and they open it. For hand-over.js and picture-file.js.
  * Nothing here knows a key. A step that is done has a tick, the next one is the strong one, and on a narrow screen the others are one line each: a press on that line opens it. */
-import { h, button } from './ui.js'
+import { h, button, copyButton, forFriend, row } from './ui.js'
 
 /** to(n, by): the page goes on to step n, 1 to 3. by: what the person did, for the heading. */
 export function giveSteps(changed) {
@@ -37,6 +37,11 @@ function copyOf(look) {
 export const inChat = (src, name = '') => { const img = h('img', { alt: '' }); if (src) img.src = src; return { img, node: h('div', { class: 'step-chat', 'aria-hidden': 'true' }, h('span', { class: 'bubble' }, img, name && h('small', {}, name))) } }
 export const theirPage = (look, name) => h('div', { class: 'step-page', 'aria-hidden': 'true' }, h('span', { class: 'bar' }, `${location.host}/open/`), copyOf(look), h('b', {}, name))
 export const sentIt = go => h('p', { class: 'row-actions' }, button('I sent it', go, '', { id: 'i-sent-it' }))
+
+/** After "Save the picture": where to look for it. Where a phone puts a download is its own choice and can be changed, so this names no folder; and a second one with the same name gets a number, so only how the name begins (#1324). */
+export function whereItIs() { const node = h('p', { id: 'where-it-is', class: 'hidden' }); return { node, /** name: of the file that was saved now, or nothing when it was not saved. */ say(name) { node.textContent = name ? `Look for the picture in your downloads. Its name begins with ${name.replace(/\.png$/, '')}.` : ''; node.classList.toggle('hidden', !name) } } }
+/** A message for the friend, to copy, with the address, as a password has one (#1324). say: its lines in English. */
+export function friendMessage(say) { const text = forFriend(say); return h('div', { id: 'file-message' }, h('p', { class: 'friend-says', translate: 'no' }, text), row(copyButton(text, 'Copy the message', 'secondary', { id: 'copy-file-message' }))) }
 
 /** The file, beside its steps: a film or a sound plays from the memory of this page. facts: [what, how it is]. */
 export function fileBox(file, facts, ...more) {

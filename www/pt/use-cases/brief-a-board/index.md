@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use-cases/brief-a-board/> · send.sgit.ai v0.2.87*
 
 # Informar uma administração sobre segurança, num jogo com encriptação a sério, send.sgit.ai
 
-> És a nova pessoa à frente da segurança. Troca chaves com quatro pessoas de uma administração, dá a cada uma o resumo que lhe serve, e deixa que o leve alguém que não o consegue ler. Grátis, sem conta.
+> És a nova pessoa à frente da segurança. Troca chaves com quatro pessoas de uma administração, dá a cada uma o resumo que lhe serve, e deixa que o leve alguém que não o consegue ler. Grátis*, sem conta.
 
 ---
 

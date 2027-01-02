@@ -11,6 +11,7 @@ import { start, end, visitor, says, send, api, origin, go, toSend, look, give, s
 import { pretend } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
+import { pt } from './lang.mjs'
 
 const { run: part } = parts('look', 'going', 'ways', 'open', 'strangers', 'looks'), cleanup = []
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
@@ -51,17 +52,18 @@ if (part('look')) describe('after sending: three steps, and one of them is next 
     const now = page => page.$eval('.give-steps', e => [...e.children].map(l => l.className)), title = page => page.innerText('#result h2'), current = page => page.$$eval('.give-steps [aria-current=step]', l => l.map(e => e.id))
     test('on a computer: copy, send, they open it; the heading says what is left; a new choice starts again; below stand the file and where it is', async () => {
         const g = await google(), v = await person(g, { viewport: { width: 1280, height: 900 } }), { page } = v; await sent(v, photo)
-        assert.deepEqual(await page.$$eval('.give-steps h3', e => e.map(x => x.innerText.replace(/^Step\s+\S\s*/, ''))), ['Copy the picture', 'Paste it in your chat with them', 'They open it']); assert.equal(await title(page), 'One thing left: give them the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.deepEqual(await current(page), ['step-1'])
+        assert.deepEqual(await page.$$eval('.give-steps h3', e => e.map(x => x.innerText.replace(/^Step\s+\S\s*/, ''))), ['Copy the picture', 'Paste it in your chat with them', 'They open it']); assert.equal(await title(page), 'Now give them the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.deepEqual(await current(page), ['step-1'])
         assert.match(await page.innerText('#sent-name'), /^harbour-at-dusk\.jpg is encrypted, and in your Google Drive\. Nobody knows of it yet\.$/); assert.equal(await page.locator('#result .btn:visible', { hasText: /^Copy the picture$/ }).count(), 1, 'one button to copy it'); assert.ok(!await page.isVisible('#i-sent-it')); assert.ok(!await page.isVisible('main > h2'), 'nothing else of the page'); assert.equal(await page.$eval('main > .badge-line', e => getComputedStyle(e).display === 'none'), false, 'but the line of a new badge')
         await page.locator('#step-3 .step-title').press('Enter')
-        assert.equal(await title(page), 'One thing left: give them the picture')
+        assert.equal(await title(page), 'Now give them the picture')
         assert.deepEqual(await current(page), ['step-1'])
         assert.deepEqual(await now(page), ['', '', 'now'])
         assert.deepEqual(await page.locator('.give-steps .step-title i').allTextContents(), ['1', '2', '3'])
         assert.ok(!await page.isVisible('#their-turn'))
         await page.click('#give-copy'); await says(page, '#give-says', /Picture copied/); assert.equal(await title(page), 'Now paste it in your chat'); assert.deepEqual(await now(page), ['done', 'now', '']); assert.ok(await page.isVisible('#give-copy'), 'once more, if one wants'); assert.ok(await page.$eval('.step-chat img', i => i.naturalWidth > 0))
         await page.click('#i-sent-it'); assert.equal(await title(page), 'Done. Now it is their turn'); assert.deepEqual(await now(page), ['done', 'done', 'now']); assert.match(await page.innerText('#their-turn'), /does not learn when they open it/); assert.ok(!await page.isVisible('#give-intro')); assert.ok(await page.evaluate(() => document.activeElement === document.querySelector('#result h2')))
-        await way(page, 'two'); assert.equal(await title(page), 'One thing left: give them the link and the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.ok(await page.isVisible('#step-1 #address-link')); assert.ok(await page.isVisible('#step-2 #give-copy')); await page.click('#copy-link'); await page.waitForSelector('#step-2.now', { timeout: WAIT })
+        await way(page, 'two'); assert.equal(await title(page), 'Now give them the link and the picture'); assert.deepEqual(await now(page), ['now', '', '']); assert.ok(await page.isVisible('#step-1 #address-link')); assert.ok(await page.isVisible('#step-2 #give-copy')); await page.click('#copy-link'); await page.waitForSelector('#step-2.now', { timeout: WAIT })
+        assert.ok(await page.isHidden('#where-it-is')); const [kept] = await Promise.all([page.waitForEvent('download'), page.click('#give-save')]); await page.waitForSelector('#where-it-is:not(.hidden)', { timeout: WAIT }); assert.equal(await page.innerText('#where-it-is'), `Look for the picture in your downloads. Its name begins with ${kept.suggestedFilename().replace('.png', '')}.`, 'the name of the file that was saved (#1324)')
         assert.match(await page.innerText('#your-file'), /Your Google Drive, encrypted[\s\S]*See the encrypted file in my Google Drive[\s\S]*Take it back/); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('a link stays ready after cancelling Share or refusing Copy, then advances on success (#839)', async () => {
@@ -77,7 +79,7 @@ if (part('look')) describe('after sending: three steps, and one of them is next 
             await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 700))) // past the old 600 ms timer
             assert.deepEqual(await current(page), ['step-1'])
             assert.deepEqual(await now(page), ['now', '', ''])
-            assert.equal(await title(page), 'One thing left: give them the link and the picture')
+            assert.equal(await title(page), 'Now give them the link and the picture')
             assert.ok(await page.isVisible(id))
         }
         await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: async () => {} }) })
@@ -211,6 +213,14 @@ if (part('going')) {
         await again({ noDelete: true, noBin: true }, /could not remove the encrypted file\. It is in your Drive, as "Send, encrypted file, /); assert.ok(![...g.files.values()].at(-1).permissions.some(p => p.type === 'anyone'))
         Object.assign(g.o, { noDelete: false, noBin: false }); g.files.clear(); await page.click('#go'); await card(page); assert.equal(g.files.size, 1); assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.length)), 1, 'nothing that was stopped is in the keyring'); assert.deepEqual(v.faults.filter(f => !/Failed to load resource/.test(f)), [])
     })
+    for (const [lang, options, at] of [['English', {}, ''], ['Portuguese', { locale: 'pt-PT' }, '/pt']]) test(`${lang}: a server that does not answer after Cancel: the page says so, and nothing that it cannot know; then what happened (#528)`, async () => {
+        const v = await visitor({ token: true, ...options }), { page } = v, say = t => lang === 'English' ? t : pt(t); let free, there; const held = new Promise(ok => { free = ok }), came = new Promise(ok => { there = ok })
+        await chosen(v, { name: 'plan.bin', mimeType: '', buffer: randomBytes(1 * 1048576) }, { by: 'send', at }); await v.context.route('**/api/transfers/**', async r => { if (r.request().method() === 'OPTIONS') return r.continue(); there(); await held; return r.continue().catch(() => {}) })
+        const title = () => page.textContent('#stage-title'), progress = t => page.waitForFunction(t => document.querySelector('#progress').textContent === t, t, { timeout: WAIT })
+        await page.click('#go'); await came; await page.click('#send-cancel'); assert.equal(await title(), say('Cancellation requested')); await progress(say('Stopping')); assert.equal(await page.evaluate(() => document.activeElement.id), 'progress', 'whoever works with the keys stays at what is said'); assert.ok(await page.isDisabled('#send-cancel'))
+        await progress(say('Cancellation is still unconfirmed. Check your connection and keep this tab open.')); assert.equal(await title(), say('Cancellation requested')); assert.ok(await page.isVisible('#send-form[data-sending]'), 'no result while nobody knows it')
+        free(); await page.waitForSelector('#send-form:not([data-sending])', { timeout: WAIT }); await progress(say('Stopped. Nothing was sent.')); assert.equal(await title(), say('Send a file')); await v.context.close()
+    })
     test('through Send: the bar, and Cancel takes back what the server had; a connection that breaks says so', async () => {
         const v = await visitor({ token: true }), { page } = v, file = { name: 'plan.bin', mimeType: '', buffer: randomBytes(3 * 1048576) }, n = api.transfers.size, left = () => [...api.transfers.values()].slice(n).filter(t => t.meta.status !== 'deleted' && t.payload).length; await chosen(v, file, { by: 'send' })
         for (const step of ['create', 'upload', 'complete']) {
@@ -308,7 +318,7 @@ if (part('open')) {
         const w = await visitor(), p = w.page; await go(p, '/open/'); await p.waitForLoadState('networkidle'); await give(p, 'drop', once, 'main'); await p.waitForSelector('#get-row:not(.hidden) #get', { timeout: WAIT }); assert.equal(await p.locator('#save-file').count(), 0, 'opening uses it up, so it waits'); assert.ok(!w.sent.some(s => s.includes('/download/'))); await p.click('#get'); await opened(p, PHOTO, photo.name); assert.match(await p.innerText('#last-time'), /does not open again/)
         // the picture of another file, on the page of this link
         await sent(a, photo, { by: 'send' }); await way(page, 'two'); const other = picture((await take(page)).body); await go(p, link); await p.waitForSelector('#key-picture', { state: 'attached' }); await p.setInputFiles('#key-picture', other); await says(p, '#progress', /This picture is the key of another file/); assert.equal(await p.innerText('#link-title'), 'Now drop the picture with the key here'); assert.ok(!w.sent.some(s => s.includes('/download/') && s.includes(link.split('#')[1])))
-        await p.setInputFiles('#key-picture', picture(PHOTO, 'photo.jpg', 'image/jpeg')); await says(p, '#progress', /We found no secret in this picture/); await p.setInputFiles('#key-picture', B); await opened(p, Buffer.from('made up'), 'two.txt'); assert.equal(p.url(), link, 'the address has no key')
+        await p.setInputFiles('#key-picture', picture(PHOTO, 'photo.jpg', 'image/jpeg')); await says(p, '#progress', /We found nothing from Send in this picture/); await p.setInputFiles('#key-picture', B); await opened(p, Buffer.from('made up'), 'two.txt'); assert.equal(p.url(), link, 'the address has no key')
         await go(p, '/open/'); await p.waitForLoadState('networkidle'); await give(p, 'drop', B, 'main'); await says(p, '#open-box', /This is the key\. Now the link/); assert.equal(await p.locator('#save-file').count(), 0); await p.fill('#manual', link); await p.click('#open-it'); await opened(p, Buffer.from('made up'), 'two.txt')
         await go(p, link); await p.click('#key-as-text > summary'); await p.fill('#key', key); await p.click('#get'); await opened(p, Buffer.from('made up'), 'two.txt')
         // the sender's own list opens it too, with no key in the address

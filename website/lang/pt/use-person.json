@@ -7,7 +7,7 @@
  "Do I need a key too?": "Também preciso de uma chave?",
  "Door 2580": "Porta 2580",
  "Encrypt a message with somebody's public key, send.sgit.ai": "Encriptar uma mensagem com a chave pública de alguém, send.sgit.ai",
- "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free, no account.": "Encripta uma palavra-passe ou um texto curto com a chave pública de alguém, no teu navegador. Só quem tem essa chave o consegue abrir. Grátis, sem conta.",
+ "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free*, no account.": "Encripta uma palavra-passe ou um texto curto com a chave pública de alguém, no teu navegador. Só quem tem essa chave o consegue abrir. Grátis*, sem conta.",
  "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.": "Encripta uma palavra-passe ou um texto curto com a chave pública de alguém, no teu navegador. Só quem tem essa chave o consegue abrir. Sem palavras secretas para partilhar. Grátis, sem conta.",
  "In the browser where they made their key. They drop it, paste it or choose it, and type nothing.": "No navegador onde fez a chave. Larga-a, cola-a ou escolhe-a, e não escreve nada.",
  "It stays hidden at first": "Ao princípio fica escondido",

@@ -443,7 +443,7 @@ class Site:
 
     def versions_md(self, line):
         """The versions of one line, as 0.2, from website/data/versions.json. One that went live has a tag of its own ("released"; the newest gets its tag from the deploy), and the one
-        before it to compare with. One that never went live by itself says in which it came."""
+        before it to compare with. "released" is the minute, or true while the minute is not known yet: then the row shows the day, and the version after it fills the minute in (Issues__Send #1276). One that never went live by itself says in which it came."""
         data, repo = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))['versions'], self.cfg['source']
         live = [i for i, v in enumerate(data) if i == 0 or v.get('released')]
         words = {k: a for k, a in json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))['links'].items() if k != 'about'}
@@ -465,7 +465,7 @@ class Site:
             before = next((data[k]['version'] for k in live if k > i), None)
             code = (f"[{name}]({repo}/tree/{name})" + (f", [what changed]({repo}/compare/{before}...{name})" if before else '')) if i in live else f"with [{came}]({repo}/tree/{came})"
             # "released" is the moment at which the deploy ended, in UTC. The newest one cannot know it before it is live: the page asks its own file (live-time.js).
-            at = v.get('released'); when = f"{at[:10]}, {at[11:16]}" if at else v['date']
+            at = v.get('released'); when = f"{at[:10]}, {at[11:16]}" if isinstance(at, str) else v['date']
             rows.append(f"| **{name}** | {when} | **{v['title']}.** {linked(v['notes'])} | {code} |")
         return '\n'.join(rows)
 
@@ -544,13 +544,15 @@ class Site:
         more = ''.join(f'<tr><td>{says_it}</td><td translate="no">{units[u] / 10:g}p</td><td>{start * 10 // units[u]} for £{start // 100}</td></tr>' for u, says_it in around.items())
         return ''.join(f'<tr><td>{html.escape(says[k])}</td><td translate="no">{p}p</td><td>{start // int(p)} for £{start // 100}</td></tr>' if int(p) else f'<tr><td>{html.escape(says[k])}</td><td>Free</td><td></td></tr>' for k, p in prices) + more
 
+    AMOUNT_IN_THE_BAR = True          # False: the amount stands only in the menu "You", and on the line of Prices on a phone (#1331, not decided)
+
     def credit_html(self, page):
-        """The number of the honesty box (Issues__Send #82), beside one's own name; and in the menu, on the line of Prices, for a narrow screen, where the bar has no room; nav.js puts the number of this browser there. Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""
+        """The number of the honesty box (Issues__Send #82), beside one's own name; and in the menu, on the line of Prices, for a narrow screen, where the bar has no room; nav.js puts the number of this browser there, and until it is known no amount stands there (site.css keeps its width). Not on a closed page, nor where something is opened: there it is not shown, and nothing is noted."""
         if self.copied() or not self.counted(page) or page['url'] in ('/open/', '/briefing/', '/feedback/', '/404.html'): return ''          # and what somebody else runs is not paid to us
-        return '<a class="cr" href="/use/credit/" aria-label="The number of what you used: £5.00">£5.00</a>\n'
+        return '<a class="cr" href="/use/credit/" aria-label="The number of what you used"><noscript>£5.00</noscript></a>\n'
 
     def yours_html(self, page):
-        """What is yours, behind "User area" at the end of the bar: your keys, your contacts, what you sent, and light or dark. With a persona the press opens its own menu (nav.js), which has the same places."""
+        """The corner at the end of the bar: "You", the same on every page, before and after there is a persona (#1331). nav.js puts the letters of the persona in place of the drawing, and a press opens the one menu (app/persona-menu.mjs). What stands below is for a browser where that code does not run."""
         links = ''.join(f'<a class="sl{" here" if page["url"] == s["href"] else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in self.cfg['yours'])
         theme = ('<div class="ni-theme" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
@@ -558,7 +560,7 @@ class Site:
                  '<a class="sl ni-designs" href="/designs/" data-designs>All designs</a>'
                  f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div>')
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it, nor the designs
-        return f'<div class="ni ni-has ni-you"><a class="nl sign" href="/login/">User area</a><div class="sub">{links}{theme}</div></div>'
+        return f'<div class="ni ni-has ni-you"><a class="nl sign" href="/login/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.2c1.2-3 3.6-4.4 6.5-4.4s5.3 1.4 6.5 4.4"/></svg><span>You</span></a><div class="sub">{links}{theme}</div></div>'
 
     def copied(self):
         """In a copy that tools/own.mjs builds for somebody's own address, and nowhere else: whose site it is not. It stands in the foot of every page, and at the top of each one that is not the tool itself,
@@ -599,6 +601,8 @@ class Site:
              'answers-new':   'https://dev.send.sgraph.ai/api/vault/read/6p3bxsyt/',
              'answers':       'https://dev.send.sgraph.ai/api/vault/read/fiyd2udj/'}   # the vault with the answers, to read, on /feedback/ alone (Issues__Send #654)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/briefing/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/', '/use-cases/send-an-invitation/', '/use/credit/thanks/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+    NO_WORKER = "worker-src 'none'"          # no page needs a worker, so none may start: no Worker, no SharedWorker, no service worker. It is in every policy, and a page to read, which has no other rule, has this one alone (OPEN). tools/check.py compares every page, and its WORKERS names the exceptions
+    OPEN = f'<meta http-equiv="Content-Security-Policy" content="{NO_WORKER}">\n'
     SILENT = ('/use/credit/thanks/',)          # closed, and not even counted: its address comes with the id of a payment (Issues__Send #82, security 30 Dec)
 
     def closed(self, page):
@@ -610,12 +614,12 @@ class Site:
         """The frame of a closed page: sg-obs and its config, and a policy that reaches the note host and nothing else. It takes nothing from the page
         that frames it; its address names the page. .htm, not .html: a frame, not a page of the site (no preview, no sitemap)."""
         return ('<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8">\n'
-                f'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; connect-src {self.HOSTS['notes']}; base-uri \'none\'; form-action \'none\'; require-trusted-types-for \'script\'; trusted-types \'none\'">\n'
+                f'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; {self.NO_WORKER}; connect-src {self.HOSTS['notes']}; base-uri \'none\'; form-action \'none\'; require-trusted-types-for \'script\'; trusted-types \'none\'">\n'
                 '<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">\n'
                 f'<title>Counting: {html.escape(page["url"])}</title>\n'
                 '<script src="/assets/obs/count-config.js"></script>\n<script src="/assets/obs/sg-obs.js"></script>\n</head><body></body></html>\n')
 
-    ASK = "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+    ASK = "default-src 'none'; script-src 'self'; worker-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
     ASKS = ('/', '/send/', '/sent/', '/open/', '/vaults/')          # the pages with a policy of their own where Ask Send with a model may stand; never Keys and Settings (tests/test_ask.mjs). The pages to read, such as How it works, have no policy, so there mayAsk() of assets/ask/tools.mjs alone decides
     def ask_frame(self):
         """The panel of Ask Send (Issues__Send #951): a frame that the page beside it opens in a sandbox without allow-same-origin, so that it can read nothing of the site, and whose policy
@@ -666,7 +670,7 @@ class Site:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
             extra += f'<script src="/assets/policy.js" data-api="{release if release.startswith("https:") else ""}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
-        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'" + {'blob': " blob:; media-src blob:", 'own': ' blob:'}.get(page['meta'].get('pictures'), ''), "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'" + {'blob': " blob:; media-src blob:", 'own': ' blob:'}.get(page['meta'].get('pictures'), ''), "manifest-src 'self'", self.NO_WORKER] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if {'vault-files', 'answers'} & set(hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         if page['meta'].get('frames') == 'secret': rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/secret/')     # /open/: the page for secrets in a hidden frame, which shows a secret with no connection (Issues__Send #749, security 29 Dec)
@@ -749,7 +753,7 @@ class Site:
 <html lang="en-GB"{own_words}{' class="product"' if product or admin else f' class="d d{design}"' if design else ''}>
 <head>
 <meta charset="utf-8">
-{policy or f'<script type="importmap">{self.import_map()}</script>' + chr(10)}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
+{policy or self.OPEN + f'<script type="importmap">{self.import_map()}</script>' + chr(10)}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {robots}<link rel="canonical" href="{html.escape(c['host'] + page['url'])}">
@@ -796,7 +800,7 @@ class Site:
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
 {lang.bar(page['url'], root=self.root)}
-{self.credit_html(page)}{self.yours_html(page)}
+{self.credit_html(page) if self.AMOUNT_IN_THE_BAR else ''}{self.yours_html(page)}
 </div>
 </nav>
 </header>

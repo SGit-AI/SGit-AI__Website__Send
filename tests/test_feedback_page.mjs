@@ -368,6 +368,24 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         assert.ok(await page.evaluate(() => [...document.styleSheets].some(s => [...s.cssRules].some(r => r.media?.mediaText.includes('430px'))))); await page.click('.fb-x'); await page.waitForTimeout(200); assert.equal(await looks(), before, 'as it was')
         await page.setViewportSize({ width: 390, height: 800 }); await go(page, '/learn/'); const button = page.locator('#fb-button'); await button.waitFor({ timeout: WAIT }); await page.mouse.wheel(0, 700); await page.waitForTimeout(500); assert.ok((await button.boundingBox()).y >= 800, 'away'); await page.mouse.wheel(0, -200); await page.waitForTimeout(500); assert.ok((await button.boundingBox()).y < 800, 'and back'); await page.mouse.wheel(0, 700); await page.waitForTimeout(400); await button.focus(); await page.waitForTimeout(400); assert.ok((await button.boundingBox()).y < 800, 'in sight for the keyboard'); await v.context.close()
     })
+    test('on a phone the button does not lie over what one has to press next: it goes when a picture is ready, and one scroll up brings it (issue 1046)', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await setUp(page)
+        for (const [at, box, next] of [['/send/', 'main textarea', '#go'], ['/secret/share/', '#secret', '#copy-picture'], ['/pt/send/', 'main textarea', '#go']]) {
+            await go(page, at); await page.waitForSelector('#fb-button', { timeout: WAIT }); await page.waitForTimeout(600); assert.ok((await page.locator('#fb-button').boundingBox()).y < 800, `${at}: there for whoever arrives`); await page.locator(box).filter({ visible: true }).first().fill('A made-up sentence'); await page.locator(next).filter({ visible: true }).first().waitFor({ timeout: WAIT }); await page.waitForTimeout(1500)
+            const lies = () => page.evaluate(next => { const a = document.querySelector('#fb-button').getBoundingClientRect(), b = [...document.querySelectorAll(next)].find(e => e.getClientRects().length).getBoundingClientRect(); return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom }, next)
+            assert.equal(await lies(), false, at); await page.mouse.wheel(0, 300); await page.waitForTimeout(400); await page.mouse.wheel(0, -60); await page.waitForTimeout(400); assert.ok((await page.locator('#fb-button').boundingBox()).y < 844, `${at}: back`)
+        }
+        await v.context.close()
+    })
+    test('on a small phone the button does not lie over the picture of a secret that was just made, with the line about costs there and without it (issue 1046, cl-2.send.qa on the set for v0.2.85)', async () => {
+        for (const [width, height] of [[390, 664], [320, 568]]) for (const line of [false, true]) {
+            const v = await visitor({ viewport: { width, height }, ...line ? { userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36' } : {} }), { page } = v, name = `${width}x${height}${line ? ', with the line' : ''}`
+            if (line) await v.context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }))          // the line is for people, not for programs
+            await setUp(page); await go(page, '/secret/share/'); await page.waitForSelector('#fb-button', { timeout: WAIT }); if (line) await page.waitForSelector('.first-line', { timeout: WAIT }); await page.fill('#secret', 'A made-up sentence'); await page.waitForSelector('#card[data-state=ready]', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(2400)
+            const over = await page.evaluate(() => { const a = document.querySelector('#fb-button').getBoundingClientRect(), b = document.querySelector('#card').getBoundingClientRect(), x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2; return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom && a.top < innerHeight && document.elementFromPoint(x, y)?.id === 'fb-button' })
+            assert.equal(over, false, name); await v.context.close()
+        }
+    })
     test('a photo goes without its place, time and phone, and the way back stays on this site (issue 653)', async () => {
         const v = await visitor(), { page } = v, posted = []; await v.context.route(LANE, async r => { posted.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
         await go(page, '/secret/'); await page.locator('input[type=file]').first().setInputFiles({ name: 'setup.png', mimeType: 'image/png', buffer: picture }); await page.click('#to-feedback', { timeout: WAIT }); await page.waitForSelector('#fb-yes', { timeout: WAIT }); await page.click('#fb-yes'); await page.waitForSelector('#fb-text', { timeout: WAIT })

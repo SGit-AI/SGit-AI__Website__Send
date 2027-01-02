@@ -22,7 +22,7 @@ export function cardWords({ opens = 'person', print = '', name = '', title, who:
         title: title ?? (person ? 'An encrypted message' : words ? 'A secret with a passphrase' : 'A secret for you'),
         who: said ?? (name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : 'Whoever has this can read it.'),
         alarm: alarmed ?? (!!name || opens === 'open'),
-        how: how ?? `Open this picture at send.sgit.ai/${PLACE}/`, says,          // says: in place of the drawing's own lines about where its marks are (a key of a pair)
+        how: how ?? `Save this picture, then open it at send.sgit.ai/${PLACE}/`, says,          // "save" first: whoever gets only the picture, without the line beside it, has nothing to press and has to find it again (Issues__Send #1127). says: in place of the drawing's own lines about where its marks are (a key of a pair)
         note: person ? `Encrypted for the key ${print}` : 'Not sure who sent you this? Call them first.', mono: person,
         until: `${until.replace(/\.$/, '')}. Beta.`,
     }

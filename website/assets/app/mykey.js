@@ -108,7 +108,7 @@ async function numberOf(send, k) {
             named ? [h('h3', {}, 'Give this to people'), h('p', {}, 'It is your key, with your name on it. With it they can send you something that only you can open. It is not secret.'), withName()]
                 : [h('h3', {}, message ? '1. Send them your public key' : 'Your public key'),
             h('p', {}, message ? 'It is this picture. It can only encrypt, so it is not secret, and the same one works for everybody.' : 'Give this picture to people, or to an AI. With it they can send you something that only you can open. It can only encrypt, so it is not secret.'),
-            showPicture({ id: 'public-picture', make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, name, filename: keyFileName(name, k.fingerprint) }) })],          // whose key it is, in the picture, its text and its file (#646)
+            showPicture({ id: 'public-picture', make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, name, filename: keyFileName(name, k.fingerprint) }), words: message ? () => message.value : undefined })],          // whose key it is, in the picture, its text and its file (#646)
             !message && h('p', { id: 'get-theirs' }, 'Did they give you theirs? ', h('a', { href: '/contacts/' }, 'Add them to your contacts'), '.'),
             message && [h('h3', {}, '2. Send this message with it'), message, row(copyAll)],
             !message && !named && cardPlace(),

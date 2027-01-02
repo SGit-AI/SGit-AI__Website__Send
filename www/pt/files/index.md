@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/files/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/files/> · send.sgit.ai v0.2.87*
 
 # Os teus ficheiros, send.sgit.ai
 
@@ -19,6 +19,8 @@ A lista vai da Google diretamente para este navegador. Nós não a vemos.
 Procurar um ficheiro
 
 ## O que não está nesta lista
+
+O que alguém te enviou. [Ir abri-lo](/open/?lang=pt)
 
 Ficheiros que enviaste dentro de uma imagem, segredos e mensagens. Este navegador não guarda nada deles que esta lista possa mostrar. Os ficheiros de um cofre estão em [Cofres](/pt/vaults/).
 

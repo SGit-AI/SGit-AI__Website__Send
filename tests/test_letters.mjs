@@ -48,7 +48,7 @@ async function lab() {
     await v.page.evaluate(async () => {
         const [E, M, C, { ALL }, { loadPicture }, { readPicture }] = await Promise.all(['drawn/engine', 'drawn/marks', 'drawn/coded', 'drawn/index', 'picture', 'kinds/index'].map(f => import(`/assets/secret/${f}.mjs`)))
         const canvas = (w, h, ground = '#efe7dd') => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.fillStyle = ground; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; return [c, x] }
-        const words = { title: 'A message for you', who: 'Whoever has this can read it.', alarm: true, how: 'Open this picture at send.sgit.ai/open/', note: 'Not sure who sent you this? Call them first.', until: 'It has no end date. Beta.' }
+        const words = { title: 'A message for you', who: 'Whoever has this can read it.', alarm: true, how: 'Save this picture, then open it at send.sgit.ai/open/', note: 'Not sure who sent you this? Call them first.', until: 'It has no end date. Beta.' }
         const [{ colours, strong, alarm }] = ALL[0].moods
         const mood = { name: 'Night', night: true, colours, strong, alarm }
         window.lab = {

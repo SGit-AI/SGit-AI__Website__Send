@@ -4,8 +4,8 @@ import { h, button, flash } from '../app/ui.js'
 import { MOST, check, shown } from './reply.mjs'
 const ASKS = ['Give me the link', 'Tell me more']
 /** In a frame with an origin of its own a browser may refuse the clipboard. Then the text is marked and copied in the older way, which needs only the press. */
-async function copyFrom(pre, whole, b) {
-    try { await navigator.clipboard.writeText(pre.textContent); flash(b, 'Copied'); return true } catch { /* the older way */ }
+async function copyFrom(pre, whole, b, text = pre.textContent) {
+    try { await navigator.clipboard.writeText(text); flash(b, 'Copied'); return true } catch { /* the older way */ }
     const was = whole.open; whole.open = true; getSelection().selectAllChildren(pre); let done = false; try { done = document.execCommand('copy') } catch { /* by hand */ }
     if (done) { getSelection().removeAllRanges(); whole.open = was } flash(b, done ? 'Copied' : 'Select and copy'); return done
 }
@@ -23,15 +23,18 @@ function iHaveSeen({ from, number, at, title, key, name }) {
  *  has its id in front, [needs/0], so that the agent can hold the title against its own.
  *  seen: { key, name } for a page that takes no reply, or null: then "I have seen it" stands at the end as long as nothing is answered. Its words are there before the press, it copies them, and it tells nobody. */
 export function notes({ from, number, at, title = '', give = null, put = null, seen = null }) {
-    const said = [], pre = h('pre', { tabindex: '0' }), count = h('summary', {}), whole = h('details', {}, count, pre), idle = h('p', { class: 'muted' }, 'This says that you have seen it, and not that you agree.'), go = button(give ? 'I have seen it' : 'Copy my answers', () => { if (!give) return copyFrom(pre, whole, go); const r = reply(); if (r) give(r) }, put ? 'secondary' : ''), long = h('p', { class: 'b-long', role: 'status' }), into = put && button('Put them into Messages', () => { const r = reply(true); long.textContent = r ? '' : 'This is too long for Messages. Copy your answers instead.'; if (r) put(r) }, ''), bar = h('div', { class: 'b-answers', role: 'region', 'aria-label': 'Your answers', hidden: !give }, whole, give && idle, put && long, put ? h('p', { class: 'b-ways' }, into, go) : go); let n = 0; whole.hidden = true
+    const said = [], head = h('p', { class: 'b-answers-head' }), pre = h('pre', { tabindex: '0' }), noted = h('p', { class: 'b-answers-head', hidden: true }, 'My notes:'), notes = h('pre', { tabindex: '0', hidden: true }), box = h('div', { class: 'b-answers-text' }, head, pre, noted, notes), count = h('summary', {}), whole = h('details', {}, count, box), idle = h('p', { class: 'muted' }, 'This says that you have seen it, and not that you agree.'), go = button(give ? 'I have seen it' : 'Copy my answers', () => { if (!give) return copyFrom(box, whole, go, [head, pre, noted, notes].filter(e => !e.hidden).map(e => e.textContent).join('\n')); const r = reply(); if (r) give(r) }, put ? 'secondary' : ''), long = h('p', { class: 'b-long', role: 'status' }), into = put && button('Put them into Messages', () => { const r = reply(true); long.textContent = r ? '' : 'This is too long for Messages. Copy your answers instead.'; if (r) put(r) }, ''), bar = h('div', { class: 'b-answers', role: 'region', 'aria-label': 'Your answers', hidden: !give }, whole, give && idle, put && long, put ? h('p', { class: 'b-ways' }, into, go) : go); let n = 0; whole.hidden = true
     const only = seen && !give ? iHaveSeen({ from, number, at, title, ...seen }) : null
     const parts = () => { const has = said.filter(a => a.picks.size || a.text); return [has.filter(a => a.need), has.filter(a => !a.need), a => [...a.picks, a.text].filter(Boolean).join('. ')] }
     const write = () => {
         const [A, M, words] = parts(), has = [...A, ...M], many = (k, w) => k && `${k} ${w}${k > 1 ? 's' : ''}`
         if (give) go.textContent = has.length ? 'Send my answers' : 'I have seen it'; bar.hidden = !has.length && !give; if (only) only.hidden = !!has.length; whole.hidden = !has.length; idle.hidden = !!has.length; for (const a of said) a.mark?.(a.picks.size || a.text); count.textContent = [many(A.length, 'answer'), many(M.length, 'note')].filter(Boolean).join(', ')
-        long.textContent = ''; pre.textContent = text(A, M, words)
+        long.textContent = ''; head.textContent = first(); pre.textContent = lines(A, words).join('\n'); noted.hidden = notes.hidden = !M.length; notes.textContent = marks(M, words).join('\n')
     }
-    const text = (A, M, words, id = () => '') => [`My answers to ${number ? `debrief ${number}` : title ? `"${title}"` : 'the picture'} of ${from} (${at}):`, ...A.map(a => `${a.need}. ${id(a)}${a.title}: ${words(a)}`), ...(M.length ? ['Notes:'] : []), ...M.map(a => `- ${id(a)}${a.where}, "${a.title}": ${words(a)}`)].join('\n')
+    /* What is copied is in the language of the page around the answers (#1323): the first line and "My notes:" stand in elements of their own, which the page can put into its language,
+     * and the questions and answers themselves stay as they are. What goes into Messages keeps these words in English, with the ids: an agent reads it, and no program takes the copy apart. */
+    const first = () => `My answers to ${number ? `debrief ${number}` : title ? `"${title}"` : 'the picture'} of ${from} (${at}):`, lines = (A, words, id = () => '') => A.map(a => `${a.need}. ${id(a)}${a.title}: ${words(a)}`), marks = (M, words, id = () => '') => M.map(a => `- ${id(a)}${a.where}, "${a.title}": ${words(a)}`)
+    const text = (A, M, words, id = () => '') => [first(), ...lines(A, words, id), ...(M.length ? ['Notes:'] : []), ...marks(M, words, id)].join('\n')
     const reply = (asked = false) => check({ seen: true, picks: said.filter(a => a.need && (a.picks.size || a.text)).slice(0, MOST.picks).map(a => ({ id: a.id, ...(a.picks.size ? { pick: a.choices.indexOf([...a.picks][0]) } : {}), ...(a.text ? { text: a.text } : {}) })),
         notes: said.filter(a => !a.need && (a.picks.size || a.text)).slice(0, MOST.notes).map(a => ({ on: a.id, asks: ASKS.flatMap((x, i) => a.picks.has(x) ? [i] : []), ...(a.text ? { text: a.text } : {}) })), ...(asked ? { words: shown(text(...parts(), a => `[${a.id}] `)) } : {}) }, { words: asked })
     const field = (about, choices, label, one) => {

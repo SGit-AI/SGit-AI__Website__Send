@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-password/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use-cases/send-a-password/> · send.sgit.ai v0.2.87*
 
 # Enviar uma palavra-passe em segurança, a um cliente ou a outra pessoa, send.sgit.ai
 
-> Envia uma palavra-passe ou os dados de uma conta a um cliente sem os deixar no e-mail, no pedido de apoio ou no chat. É tudo encriptado no teu navegador e viaja numa imagem. Grátis, sem conta.
+> Envia uma palavra-passe ou os dados de uma conta a um cliente sem os deixar no e-mail, no pedido de apoio ou no chat. É tudo encriptado no teu navegador e viaja numa imagem. Grátis*, sem conta.
 
 ---
 
@@ -42,8 +42,8 @@ O teu segredo
 
 Usar um exemplo
 
-Copiar a imagem
 Partilhar a imagem
+Copiar a imagem
 Guardar a imagem
 
 A seguir: as palavras secretas
@@ -105,7 +105,7 @@ Voltar à imagem
 
 ## Agora envia-lho
 
-**Esta imagem é o segredo, com a sua chave.** Quem a tiver pode lê-la. O serviço de chat ou de e-mail que a leva também, a não ser que o chat seja encriptado de ponta a ponta, e quem tiver as cópias de segurança dele também.
+Chegou? Se não, volta à imagem e partilha-a outra vez.
 
 Pronto
 

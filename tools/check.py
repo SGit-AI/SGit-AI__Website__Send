@@ -328,7 +328,7 @@ class Gate:
                     if not hit.startswith(source): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
                     elif hit[len(source):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
         for page in WWW.rglob('*.html'):                              # `strict: yes` in the front matter: tools/sitekit.py policy()
-            raw = page.read_text(encoding='utf-8'); text = versions.plain(raw)
+            raw = page.read_text(encoding='utf-8').replace(sitekit.Site.OPEN, ''); text = versions.plain(raw)          # the one rule of a page to read is no policy here: workers() looks at it
             if 'http-equiv="Content-Security-Policy"' not in text: continue
             rel = page.relative_to(WWW)
             policy = html.unescape(re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text).group(1))
@@ -363,11 +363,22 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        self.kinds()
+        self.kinds(); self.workers()
+
+    WORKERS = {}          # the pages that may start a worker: {'tools/x/index.html': ("worker-src 'self'", 'why, and the word of security')}. Empty: no page needs one
+
+    def workers(self):
+        """No page needs a worker, so none may start: worker-src 'none' stands in the first policy of every page and every frame, before any script (sitekit.py NO_WORKER)."""
+        for page in sorted(f for f in WWW.rglob('*') if f.suffix in ('.html', '.htm')):
+            rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8'); m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">', text)
+            rules = [r.strip() for r in html.unescape(m[1]).split(';')] if m else []; want = self.WORKERS.get(rel, (sitekit.Site.NO_WORKER,))[0]
+            if [r for r in rules if r.startswith('worker-src')] != [want] or '<script' in text[:m.start()]: self.fail(f'{rel}: it has to say {want}, once, in its policy and before its first script. A page that needs a worker stands in WORKERS of tools/check.py, and security reads it first')
+        for rel in self.WORKERS:
+            if not (WWW / rel).is_file(): self.fail(f'{rel} stands in WORKERS of tools/check.py, and there is no such page')
 
     def kinds(self):
         """website/data/page-kinds.json names every page with a policy: none without its line, and none that lost its policy (Issues__Send #535)."""
-        pages = json.loads((ROOT / 'website' / 'data' / 'page-kinds.json').read_text(encoding='utf-8'))['pages']; has = lambda f: 'http-equiv="Content-Security-Policy"' in f.read_text(encoding='utf-8')
+        pages = json.loads((ROOT / 'website' / 'data' / 'page-kinds.json').read_text(encoding='utf-8'))['pages']; has = lambda f: 'http-equiv="Content-Security-Policy"' in f.read_text(encoding='utf-8').replace(sitekit.Site.OPEN, '')
         for f in sorted(WWW.rglob('index.html')):
             page = f.parent.relative_to(WWW).as_posix().strip('.')
             if page.split('/')[0] in ('r', 'pt') or page.startswith('designs/') or page in pages or not has(f): continue
@@ -667,7 +678,7 @@ class Gate:
         closed = re.search(r'QUIET = (\([^)]*\))', (ROOT / 'tools/sitekit.py').read_text(encoding='utf-8'))          # one list, in sitekit.py, so that the two cannot differ (security round 230)
         quiet = tuple(u.strip('/') + '/' for u in ast.literal_eval(closed[1]))   # the closed pages (group B)
         for page in WWW.rglob('*.html'):
-            rel, text = page.relative_to(WWW).as_posix(), versions.plain(page.read_text(encoding='utf-8'))
+            rel, text = page.relative_to(WWW).as_posix(), versions.plain(page.read_text(encoding='utf-8')).replace(sitekit.Site.OPEN, '')
             loads = 'src="/assets/obs/sg-obs.js"' in text
             silent = rel.startswith(quiet) and rel != 'secret/done/index.html'
             if '/' + rel.removesuffix('index.html') in sitekit.Site.SILENT:          # not even a frame, and its first script takes the id of a payment out of the address
@@ -680,11 +691,11 @@ class Gate:
                 frame = re.search(r'<script src="/assets/obs/frame.js" data-count="(/count/[a-z0-9-]+\.htm)" data-host="send\.sgit\.ai" defer></script>', text)
                 if not policy or 'connect-src' in rules or rules.get('frame-src') != ['https://send.sgit.ai/count/']: self.fail(f'{rel}: a closed page must reach nothing, and may frame /count/ only')
                 if not frame or not (WWW / frame.group(1).lstrip('/')).exists(): self.fail(f'{rel}: no counting frame, or its page is missing')
-        ask = html.unescape((WWW / 'ask/panel.htm').read_text(encoding='utf-8')); want = "default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+        ask = html.unescape((WWW / 'ask/panel.htm').read_text(encoding='utf-8')); want = "default-src 'none'; script-src 'self'; worker-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
         if f'content="{want}"' not in ask or ask.count('<script') != 1: self.fail('ask/panel.htm: the panel of Ask Send must reach nothing, and has one script (Issues__Send #951)')
         for f in sorted((WWW / 'count').glob('*.htm')):
             t = f.read_text(encoding='utf-8')
-            want = "default-src 'none'; script-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+            want = "default-src 'none'; script-src 'self'; worker-src 'none'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
             if f'content="{want}"' not in t.replace('&#x27;', "'") or t.count('<script') != 2: self.fail(f'count/{f.name}: the frame must reach the note host only, with the counter and its config')
             if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp' not in text and 'connect-src https:' not in text:
                 self.fail(f'{rel}: loads the counter, and its policy cannot reach the note address')

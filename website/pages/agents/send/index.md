@@ -22,10 +22,10 @@ git -C send-site sparse-checkout set \
     website/assets/app website/assets/secret \
     website/static/api website/static/test-agents
 cd send-site/website/static/test-agents
-unset NODE_OPTIONS
+unset NODE_OPTIONS SEND_SITE
 ```
 
-**What is in that folder is code that runs on your computer.** Name a release, as here, and not a branch that changes. The last line keeps settings for Node from elsewhere away from it.
+**What is in that folder is code that runs on your computer.** Name a release, as here, and not a branch that changes. The last line keeps settings from elsewhere away from it: for Node, and for where the code stands.
 
 The name of a release can be moved to other code. So check the four folders too:
 

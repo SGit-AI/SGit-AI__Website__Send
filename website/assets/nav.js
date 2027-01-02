@@ -55,8 +55,8 @@
     document.addEventListener('click', function (event) {
         var link = event.target.closest('nav.site .ni-has > .nl'), group = link && link.parentNode
         groups.forEach(function (g) { if (g !== group && g.classList.contains('open')) set(g, false) })
-        // a persona has its own menu, below
-        if (group && group === you && you.querySelector('[data-identity]')) return menu(false)
+        // "You" has its own menu, below
+        if (group && group === you && you.querySelector('[data-corner]')) return menu(false)
         if (group && small.matches) { if (group === you) menu(false); event.preventDefault(); set(group, !group.classList.contains('open')) }
         else if (group && finger.matches && !group.classList.contains('open')) { event.preventDefault(); group.classList.add('open') }
         else if (!event.target.closest('nav.site') || event.target.closest('nav.site a[href*="#"]')) menu(false)
@@ -85,16 +85,17 @@
         if (!small.matches) groups.forEach(function (g) { if (g.matches(':hover, :focus-within')) g.classList.add('shut') })
     })
 }())
-// app/credit.mjs: only a whole number within the edges is shown
+// app/credit.mjs: only a whole number within the edges is shown, and nothing before what was used is known too (usage/log.mjs)
 ;(function () {
     var all = document.querySelectorAll('.cr'); if (!all[0]) return
     window.sendCredit = function () {
+        if (!window.sendKnown) return
         var n = 500; try { var e = JSON.parse(localStorage.getItem('send.sgit.ai.credit')); if (e.v === 1 && Number.isInteger(e.left) && Math.abs(e.left) <= 1e5) n = e.left } catch (x) { /* none */ }
         n -= (window.sendUsed || 0) / 10          // usage/log.mjs
         var says = (n < 0 ? '-' : '') + '£' + (Math.abs(n) / 100).toFixed(2)
-        all.forEach(function (cr) { cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/-?£[\d.]+/, says)); cr.textContent = says; cr.classList.toggle('minus', n < 0) })
+        all.forEach(function (cr) { cr.setAttribute('aria-label', cr.getAttribute('aria-label').replace(/(: .*)?$/, ': ' + says)); cr.textContent = says; cr.classList.toggle('minus', n < 0) })
     }
-    sendCredit(); addEventListener('storage', sendCredit); addEventListener('pageshow', sendCredit)
+    addEventListener('storage', sendCredit); addEventListener('pageshow', sendCredit)
 }())
 // another app: inside.js (#430)
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
@@ -107,37 +108,43 @@ try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feed
 function record() { try { if (!document.querySelector('script[data-count], script[src$="/credit-back.js"]') && localStorage.getItem('send.sgit.ai.recorder')) import('/assets/recorder/record.mjs').catch(function () {}) } catch (e) { /* no storage */ } }
 record(); addEventListener('storage', record)
 // what somebody did here, and what it cost: for everybody, unless switched off (#82). Not in a driven browser, nor on the page after a payment
-try { var usedOn = localStorage.getItem('send.sgit.ai.used-on'); if ((usedOn === 'yes' || usedOn !== 'no' && !navigator.webdriver) && !document.querySelector('script[src$="/credit-back.js"]')) import('/assets/usage/log.mjs').then(function (m) { m.begin() }).catch(function () {}) } catch (e) { /* no storage */ }
+var known = function () { window.sendKnown = true; if (window.sendCredit) sendCredit(); dispatchEvent(new Event('send-used')) }
+try { var usedOn = localStorage.getItem('send.sgit.ai.used-on'); if ((usedOn === 'yes' || usedOn !== 'no' && !navigator.webdriver) && !document.querySelector('script[src$="/credit-back.js"]')) import('/assets/usage/log.mjs').then(function (m) { m.begin(); known() }).catch(function () { /* not known: no amount */ }); else known() } catch (e) { known() /* no storage */ }
 addEventListener('load', function () { if ((window.SG_OBS_CONFIG || {}).enabled) import('/assets/obs/missing.js').catch(function () {}) })
 // #1108: a step of a job is counted (obs/jobs.mjs), where the counting is on. The list of what this person uses hears the same event below, and the two never meet
 document.addEventListener('send-job', function (e) { try { if (!(window.SG_OBS_CONFIG || {}).enabled || localStorage.getItem('sg.obs.off') === '1') return } catch (x) { /* no storage: nothing is paused */ } var d = e.detail; import('/assets/obs/jobs.mjs').then(function (m) { m.heard(d) }).catch(function () {}) })
-/* #605, #665: the bar names the persona of this tab (accounts.mjs), and the press opens the menu (app/persona-switch.mjs). */
+/* #605, #665: the bar shows the persona of this tab (accounts.mjs), and the press opens the menu (app/persona-switch.mjs). */
 try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
     var idNow = idTab || (idChosen && (JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').filter(function (a) { return a.id === idChosen })[0]))
-    var idLink = document.querySelector('a.nl.sign'), idMenu = function () { return idLink.hasAttribute('data-identity') }
+    var idLink = document.querySelector('a.nl.sign')
     // this tab keeps it
     if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)
     // null: nobody
     window.sendBar = function (name) {
-        var pt = /^pt/.test(document.documentElement.lang), area = pt ? 'Persona' : 'User area', all = document.createElement('span'), says = name || (pt ? 'a tua persona' : 'your persona')
-        all.setAttribute('translate', 'no'); all.textContent = says; idLink.replaceChildren(name === null ? area : all)
-        var set = { 'aria-label': area + ': ' + says, role: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-identity': '', 'data-letters': (name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0].toUpperCase() }).join('') }
-        for (var k in set) if (name === null) idLink.removeAttribute(k); else idLink.setAttribute(k, set[k])
+        // the word stays "You" (#1331): a persona shows in the letters and their colour, and in what is read out
+        if (name === null) ['aria-label', 'title', 'data-identity', 'data-letters'].forEach(function (k) { idLink.removeAttribute(k) })
+        else {
+            idLink.removeAttribute('data-back'); idLink.setAttribute('data-identity', '')
+            idLink.setAttribute('aria-label', idLink.textContent + ': ' + (name || (/^pt/.test(document.documentElement.lang) ? 'a tua persona' : 'your persona')))
+            idLink.title = name || ''
+            idLink.setAttribute('data-letters', (name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0].toUpperCase() }).join(''))
+        }
     }
+    idLink.setAttribute('role', 'button'); idLink.setAttribute('aria-haspopup', 'dialog'); idLink.setAttribute('aria-expanded', 'false'); idLink.setAttribute('data-corner', '')
     if (idNow) sendBar(idNow.name || '')
     idLink.addEventListener('click', function (e) {
-        if (!idMenu() || e.ctrlKey || e.metaKey || e.shiftKey) return
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return
         e.preventDefault(); import('/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
     })
     // the code of the menu, all at once and before the press: fetched, not run
     var idWarm = function () {
-        if (idMenu()) '/assets/persona.css /assets/app/persona-switch.mjs /assets/app/accounts.mjs /assets/app/persona-menu.mjs /assets/app/ui.js /assets/app/persona-look.mjs /assets/app/icons.mjs /assets/secret/name-rule.mjs'.split(' ').forEach(function (f, i) {
+        ('/assets/persona.css /assets/app/persona-switch.mjs /assets/app/accounts.mjs /assets/app/persona-menu.mjs /assets/app/ui.js /assets/app/persona-look.mjs /assets/app/icons.mjs /assets/secret/name-rule.mjs' + (idLink.hasAttribute('data-identity') ? '' : ' /assets/app/first-persona.mjs /assets/app/made-up-name.mjs /assets/app/identity-store.mjs')).split(' ').forEach(function (f, i) {
             var l = document.createElement('link'); l.rel = i ? 'modulepreload' : 'preload'; if (!i) l.as = 'style'; l.href = f; document.head.append(l)
         })
     }
     ;['pointerenter', 'touchstart', 'focus'].forEach(function (on) { idLink.addEventListener(on, idWarm, { passive: true, once: true }) })
-    idLink.addEventListener('keydown', function (e) { if (e.key === ' ' && idMenu()) { e.preventDefault(); idLink.click() } })
+    idLink.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); idLink.click() } })
 } catch (e) { /* no storage: no identity */ }
 // #843: app/first-persona.mjs, once the page has loaded and is quiet, where there is no persona yet; it turns robots away itself, and a driven browser never loads it
 try {

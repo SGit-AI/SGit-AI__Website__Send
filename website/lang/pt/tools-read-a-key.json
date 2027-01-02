@@ -22,7 +22,7 @@
  "Never give away a private key": "Nunca dês uma chave privada",
  "PEM, the text that starts with": "PEM, o texto que começa por",
  "Paste a public key": "Cola uma chave pública",
- "Paste a public key, PEM, OpenSSH or JWK, and see what kind it is, how large, and its fingerprint. Check whether two keys are the same. Free, in your browser. Nothing that you type or make is sent or kept, no ads.": "Cola uma chave pública, PEM, OpenSSH ou JWK, e vê de que tipo é, que tamanho tem, e a sua impressão digital. Verifica se duas chaves são iguais. Grátis, no teu navegador. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios.",
+ "Paste a public key, PEM, OpenSSH or JWK, and see what kind it is, how large, and its fingerprint. Check whether two keys are the same. Free*, in your browser. Nothing that you type or make is sent or kept, no ads.": "Cola uma chave pública, PEM, OpenSSH ou JWK, e vê de que tipo é, que tamanho tem, e a sua impressão digital. Verifica se duas chaves são iguais. Grátis*, no teu navegador. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios.",
  "Paste one public key in each box. The result tells you whether they match. It cannot tell you who owns them.": "Cola uma chave pública em cada caixa. O resultado indica se são iguais. Não te diz a quem pertencem.",
  "Public half of a private key, {}": "Metade pública de uma chave privada, {}",
  "Public key, {}": "Chave pública, {}",

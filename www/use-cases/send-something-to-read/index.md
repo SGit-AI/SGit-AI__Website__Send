@@ -1,8 +1,8 @@
 # Send notes or a report in an encrypted file
 
-> Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
+> Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free*.
 
-*Source: <https://send.sgit.ai/use-cases/send-something-to-read/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-something-to-read/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

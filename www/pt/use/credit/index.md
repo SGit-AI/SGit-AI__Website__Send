@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use/credit/> · send.sgit.ai v0.2.87*
 
 # O número no topo, send.sgit.ai
 
-> Usa o Send de graça. Se valer alguma coisa para ti, paga. O que o número no topo conta, quanto custa cada página, cada toque e cada envio, e onde está guardado: só no teu navegador.
+> Usa o Send de graça*. Se valer alguma coisa para ti, paga. O que o número no topo conta, quanto custa cada página, cada toque e cada envio, e onde está guardado: só no teu navegador.
 
 ---
 

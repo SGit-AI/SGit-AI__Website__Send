@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/passphrase/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/passphrase/> · send.sgit.ai v0.2.87*
 
 # Fazer palavras secretas: palavras ao acaso que consegues decorar, send.sgit.ai
 
-> Um gerador de palavras secretas grátis, que funciona no teu navegador. Seis palavras ao acaso, ou as que quiseres, fáceis de dizer, escrever e decorar, e a força que têm. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios.
+> Um gerador de palavras secretas grátis*, que funciona no teu navegador. Seis palavras ao acaso, ou as que quiseres, fáceis de dizer, escrever e decorar, e a força que têm. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios.
 
 ---
 

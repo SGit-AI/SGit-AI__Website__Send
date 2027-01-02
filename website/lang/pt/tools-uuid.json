@@ -1,7 +1,7 @@
 {
  "A UUID has 128 bits. In version 4, 122 of them come from the random numbers of your browser, and 6 say its version and kind. Two that are the same are so unlikely that nobody needs to check.": "Um UUID tem 128 bits. Na versão 4, 122 deles vêm dos números ao acaso do teu navegador, e 6 dizem a versão e o tipo. Dois iguais são tão improváveis que ninguém precisa de verificar.",
  "A UUID is a name, not a secret": "Um UUID é um nome, não um segredo",
- "A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.": "Um gerador de UUID grátis, que funciona no teu navegador. Um ou até 1000 de uma vez, versão 4 (ao acaso) ou versão 7 (por ordem de tempo), com ou sem hífenes, em maiúsculas ou entre chavetas, como o Windows escreve um GUID. Nada é enviado ou guardado, sem anúncios.",
+ "A free* UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.": "Um gerador de UUID grátis*, que funciona no teu navegador. Um ou até 1000 de uma vez, versão 4 (ao acaso) ou versão 7 (por ordem de tempo), com ou sem hífenes, em maiúsculas ou entre chavetas, como o Windows escreve um GUID. Nada é enviado ou guardado, sem anúncios.",
  "A to F": "A até F",
  "A version 7 begins with the time in milliseconds, then random bits. When several are made in the same millisecond, they count up, so they still sort in the order in which they were made. Both follow RFC 9562. A GUID, as Windows calls it, is the same thing.": "A versão 7 começa pelo tempo em milissegundos, e depois vêm bits ao acaso. Quando vários são feitos no mesmo milissegundo, contam para cima, e assim continuam pela ordem em que foram feitos. Ambas seguem o RFC 9562. Um GUID, como o Windows lhe chama, é a mesma coisa.",
  "Another UUID, to compare": "Outro UUID, para comparar",
@@ -13,7 +13,7 @@
  "In capitals": "Em maiúsculas",
  "It says which thing is meant, and nothing more. People see it in addresses, files and logs, and a version 7 shows when it was made. Never use one as a password, a key or a link that only the right person may open.": "Diz de que coisa se trata, e mais nada. Vê-se em endereços, ficheiros e registos, e a versão 7 mostra quando foi feito. Nunca uses um como palavra-passe, chave ou link que só a pessoa certa pode abrir.",
  "Make UUIDs, 1 to 1,000": "Gerar UUID, de 1 a 1000",
- "Make a UUID: a free UUID and GUID generator, send.sgit.ai": "Fazer um UUID: um gerador de UUID e GUID grátis, send.sgit.ai",
+ "Make a UUID: a free* UUID and GUID generator, send.sgit.ai": "Fazer um UUID: um gerador de UUID e GUID grátis*, send.sgit.ai",
  "Make new ones": "Fazer novos",
  "Not the same. One star is different: it has a ring.": "Não é o mesmo. Uma estrela é diferente: tem um anel.",
  "Not the same. {} of the 16 stars are different.": "Não é o mesmo. {} das 16 estrelas são diferentes.",

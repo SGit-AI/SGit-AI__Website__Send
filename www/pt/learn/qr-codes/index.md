@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/qr-codes/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/learn/qr-codes/> · send.sgit.ai v0.2.87*
 
 # Códigos QR e códigos fáceis de dizer, send.sgit.ai
 
@@ -25,7 +25,7 @@ Por isso o código QR é a primeira maneira de entregar um link quando as duas p
 `river-cloud-3847` era um link que podias dizer ao telefone: duas palavras e quatro algarismos. Tirámo-lo da página Enviar a 23 de dezembro de 2026, porque há poucos, e um programa consegue tentá-los todos.
 
 - **Um código que recebeste ainda abre** em [Abrir](/open/?lang=pt).
-- **Enviaste alguma coisa com um?** Quem souber ou adivinhar o código consegue abrir o ficheiro. Para parar o envio, abre [O que enviaste](/pt/sent/) no navegador que usaste para enviar o ficheiro. Escolhe "Parar para toda a gente" se a opção aparecer e confirma. "Esquecer aqui" só retira a entrada desta lista. Quem guardou uma cópia continua a tê-la.
+- **Enviaste alguma coisa com um?** Quem souber ou adivinhar o código consegue abrir o ficheiro. Para parar o envio, abre [O que enviaste](/pt/sent/) no navegador que usaste para enviar o ficheiro. Escolhe "Parar para toda a gente" se a opção aparecer e confirma. "Tirar desta lista" não para nada. Quem guardou uma cópia continua a tê-la.
 - **Uma coisa que se possa dizer** pode voltar numa forma mais forte. [O tema 281](https://github.com/SovereignWebsite/Issues__Send/issues/281) tem a investigação.
 
 ## Ler um código com a câmara

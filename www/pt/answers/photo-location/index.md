@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/answers/photo-location/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/answers/photo-location/> · send.sgit.ai v0.2.87*
 
 # Como tirar a localização de uma fotografia antes de a enviares, send.sgit.ai
 
-> Num iPhone, carrega em Opções enquanto partilhas, e desliga Localização. Em qualquer telemóvel ou computador, uma página grátis tira-a no teu navegador. Os passos para os dois.
+> Num iPhone, carrega em Opções enquanto partilhas, e desliga Localização. Em qualquer telemóvel ou computador, uma página grátis* tira-a no teu navegador. Os passos para os dois.
 
 ---
 

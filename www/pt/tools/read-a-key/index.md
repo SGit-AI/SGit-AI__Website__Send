@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/read-a-key/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/read-a-key/> · send.sgit.ai v0.2.87*
 
 # Ler uma chave: o tipo, o tamanho e a impressão digital, send.sgit.ai
 
-> Cola uma chave pública, PEM, OpenSSH ou JWK, e vê de que tipo é, que tamanho tem, e a sua impressão digital. Verifica se duas chaves são iguais. Grátis, no teu navegador. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios.
+> Cola uma chave pública, PEM, OpenSSH ou JWK, e vê de que tipo é, que tamanho tem, e a sua impressão digital. Verifica se duas chaves são iguais. Grátis*, no teu navegador. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios.
 
 ---
 

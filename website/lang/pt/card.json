@@ -4,9 +4,13 @@
  "line": "{} Há uma mensagem dentro desta imagem. Guarda-a, e abre-a aqui: https://send.sgit.ai/open/",
  "words": {
   "who": "Quem tiver esta imagem consegue lê-la.",
-  "how": "Abre esta imagem em send.sgit.ai/open/",
+  "how": "Guarda esta imagem e abre-a em send.sgit.ai/open/",
   "note": "Não sabes quem te enviou isto? Liga primeiro a essa pessoa.",
   "until": "Não tem data de fim. Beta."
+ },
+ "answer": {
+  "who": "Para uma só pessoa. Só a chave dela a abre.",
+  "note": "Encriptada para a chave {}"
  },
  "occasions": [
   {
@@ -44,6 +48,26 @@
    "title": "Uma mensagem para ti",
    "text": "",
    "word": "OLÁ"
+  }
+ ],
+ "back": [
+  {
+   "name": "Agradecer",
+   "title": "Um grande obrigado!",
+   "text": "Um grande obrigado pelo teu cartão. Alegrou-me o dia.",
+   "word": "OBRIGADO"
+  },
+  {
+   "name": "Igualmente",
+   "title": "Igualmente!",
+   "text": "Um grande obrigado, e igualmente!",
+   "word": "IGUALMENTE"
+  },
+  {
+   "name": "A pensar em ti",
+   "title": "A pensar em ti",
+   "text": "Recebi o teu cartão. Estou a pensar em ti, e falamos em breve.",
+   "word": "PARA TI"
   }
  ],
  "says": {

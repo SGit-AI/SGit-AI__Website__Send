@@ -1,7 +1,7 @@
 /* open.js: with a link in the address this page is one card about that one thing; without one it takes a picture, a link or a text (387, 393). A secret that is not for one person goes on
  * to /secret/, which can talk to nobody (315). Nothing is uploaded. */
-import { loadApi, settings } from './api.js'
-import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
+import { loadApi, settings, accountNow } from './api.js'
+import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, late, noAnswer, ofFile } from './ui.js'
 import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { testAgent } from './people.js'
@@ -57,6 +57,13 @@ let half = null                                            // the picture with t
 let pressed = false                                        // the next link was pasted here, and the person pressed Open
 let before = { pressed: early.dataset.pressed === 'yes', focus: early.contains(document.activeElement) }; early.remove()          // for the link that the page came with, and for no other one
 addEventListener('pagehide', () => forget())
+/** Why something did not open, where the person looks: on a phone the words stood below the edge, and nothing seemed to happen (Issues__Send #1324). */
+const inSight = () => {
+    if (!el.prog.classList.contains('error') || !el.prog.offsetHeight) return
+    const last = [$('#choose-picture'), el.prog].find(e => e.offsetHeight)          // the button for another picture, where it stands
+    if (last.getBoundingClientRect().bottom > innerHeight || el.prog.getBoundingClientRect().top < 70) el.prog.scrollIntoView({ block: 'start' })
+}
+new MutationObserver(() => requestAnimationFrame(inSight)).observe(el.prog, { childList: true })
 /** What one link may say on the page: nothing, once another one was opened after it. */
 const voice = current => ({ say: (text, kind) => { if (current()) status(el.prog, text, kind) }, fail: err => { if (current()) failed(el.prog, err) } })
 
@@ -170,7 +177,7 @@ async function picture(files, { fromExample = false } = {}) {
         if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: fileCard(() => mine === round) }).catch(e => { if (mine === round) failed(el.prog, e) }) }
     }
     let found
-    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(gone, 'as-photo'); if (!document.documentElement.dataset.readers && (!navigator.onLine || /module|fetch/i.test(e?.message ?? ''))) return mine === round && tell(NO_CONNECTION, 'picture'); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(gone, 'as-photo'); if (!document.documentElement.dataset.readers && (!navigator.onLine || /module|fetch/i.test(e?.message ?? ''))) return mine === round && tell(NO_CONNECTION, 'picture'); return mine === round && tell(`${unread(e, 'nothing from Send')} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     tally('secret.read')          // read, before any last button: only the step's name (#574)
     if (mine !== round) return
     status(el.prog, ''); el.prog.classList.remove('going')
@@ -180,6 +187,7 @@ async function picture(files, { fromExample = false } = {}) {
     if (found.kind === 'letter') return letterHere(found)          // a letter (#574), here too
     if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
+    if (found.kind === 'public-key') return theirKey(found)
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
     run(send.secret.toText(found.bytes), fromExample ? 'example' : 'picture')
 }
@@ -218,9 +226,14 @@ async function letterHere(found) {
     try { const m = await import('./letter-read.js'); if (mine === round) await m.letterGiven({ send, bytes: found.letter, place }) } catch (e) { if (mine === round) failed(el.prog, e) }
     finally { el.prog.classList.remove('going'); if (mine === round && !el.prog.classList.contains('error')) status(el.prog, '') }
 }
+/** The picture of a public key alone: somebody asks for a password or a file (/use-cases/ask-for-a-secret/). The page that sends takes the key with it, so nothing is chosen twice (Issues__Send #1324). */
+function theirKey(found) {
+    forget(); about1(true); head('Somebody sent you their key', '')
+    ask(el.box, 'This is the picture of a public key. Did they ask you for something? Only whoever made this key can open what you send with it. Send only if you know who sent you this picture.', [['Send them something', () => { if (leaveNote(found.text, 'to')) location.href = '/send/'; else ask(el.box, ...about(found).map((x, i) => i ? [x] : x)) }], about(found)[1]])
+}
 async function swapHere(found) {
-    const mine = ++round, place = h('div', { id: 'swap-place' }); forget(); about1(true); head(found.kind === 'card' ? 'Somebody sent you their key' : 'The answer to your key', '')
-    el.box.replaceChildren(place); status(el.prog, found.kind === 'card' ? 'Opening the card, in this browser…' : 'Opening the answer, in this browser…'); el.prog.classList.add('going')
+    const mine = ++round, place = h('div', { id: 'swap-place' }); forget(); about1(true); head(found.kind === 'card' ? 'Somebody sent you their key' : 'They sent you their key', '')
+    el.box.replaceChildren(place); status(el.prog, 'Opening their key, in this browser…'); el.prog.classList.add('going')
     const sendTo = text => { if (leaveNote(text, 'to')) location.href = '/send/' }
     try { const m = await import('./swap.js'); if (mine === round) await m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place, sendTo }) }
     catch (e) { if (mine === round) failed(el.prog, e) } finally { el.prog.classList.remove('going'); if (mine === round && !el.prog.classList.contains('error')) status(el.prog, '') }
@@ -261,7 +274,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     const card = { send, el, head, current, own, mine: () => own(e => parsed.kind === 'transfer' && e.transferId === parsed.transferId), keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null, forPerson: noun === 'file' && forPerson }; record = null; forPerson = false
     if (google) return import('./open-google.js').then(m => current() && m.openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
         broken: () => about1(false), opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.fileId === google.fileId, current) } })).catch(cannot)          // its code comes with such a link only: /open/ stays light (tools/budget.json)
-    if (parsed.kind === 'empty') return
+    if (parsed.kind === 'empty') { let some = null; try { some = (accountNow()?.storage ?? localStorage).getItem('send.sgit.ai.cards-back') } catch { /* no storage */ } return some && import('./card-answer.js').then(m => current() && el.box.replaceChildren(m.list(s => run(s, 'text'))), () => {}) }          // the cards that came back (#1103)
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))
     if (parsed.kind === 'private-key') {
@@ -304,6 +317,7 @@ async function secret(sealed, source, current) {
     tally('secret.opened')
     let text = got.text
     const { lastDay } = await import('../secret/carry.mjs'), until = !got.endsAt ? '' : got.endsAt - Date.now() <= 90000000 ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ` Our page opens it until ${lastDay(got.endsAt)}, and may open it up to two days longer.`; if (!current()) return          // the day of the picture, as after sending (#749)
+    if (['card-answer', 'card-key'].includes(got.template)) { const m = await import('./card-answer.js'); return current() && m.show({ box: el.box, got, sealed, everybody: !!as, until, signed: signedBy, keep: f => { forget = () => { forget = () => {}; showGiven(); f() } }, open: s => run(s, 'text') }) }          // a card with a key in it, or the answer to mine (#1103)
     const vaultKey = await import('../secret/vault-card.mjs').catch(() => null), fields = vaultKey?.vaultKeyIn(got.template, got.text); if (!current()) return
     if (fields) { const ways = person && !as && await import('./vault-ways.mjs').catch(() => null); if (!current()) return; return vaultKeyHere(vaultKey.vaultCard, fields, { person, as, signedBy, back, until, ways }) }          // a vault key (#538 step 4a): its card, in the place of the text
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': `The ${it}` })
@@ -377,10 +391,13 @@ async function transfer(parsed, card, auto) {
 async function vault(parsed, current) {
     const { say, fail } = voice(current)
     say('Getting the list…')
-    await send.vault.ready()
-    const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: cfg.token })
-    const v = parsed.kind === 'read-key' ? await send.vault.openReadOnly(sg, parsed.credential) : await send.vault.openVault(sg, parsed.credential)
-    const files = await send.vault.listAll(v)
+    const ends = late(text => { if (current()) say(text) }); let v, files
+    try {
+        await send.vault.ready()
+        const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: cfg.token })
+        v = parsed.kind === 'read-key' ? await send.vault.openReadOnly(sg, parsed.credential) : await send.vault.openVault(sg, parsed.credential)
+        files = await send.vault.listAll(v)
+    } finally { ends() }
     tally('share.opened', 'vault')
     if (!current()) return
     say('')
@@ -391,11 +408,11 @@ async function vault(parsed, current) {
         cfg.ring.add(entry)
         keep.replaceWith(muted('Kept.'))
     }, 'secondary', { id: 'keep' })
-    const take = f => { const b = button('Decrypt and save', async () => {
+    const take = f => { const b = button('Save the file', async () => {
         b.disabled = true
-        try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name); openedFile(e => e.vaultId === v.vaultId, current) } catch (err) { fail(err) }
+        try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name); openedFile(e => e.vaultId === v.vaultId, current) } catch (err) { fail(ofFile(err, f.size)) }
         b.disabled = false
-    }); return b }
+    }, 'secondary', { 'aria-label': `Save the file: ${f.path}` }); return b }
     const title = head('Somebody sent you files', '')
     el.box.replaceChildren(
         h('h2', {}, v.name || 'A vault', ' ', h('span', { class: `sg-status ${v.writable ? 'sg-status-proposed' : 'sg-status-shipped'}` }, v.writable ? 'vault key: read and write' : 'read key: read only')),

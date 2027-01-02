@@ -2,7 +2,7 @@
 
 > Why the link is drawn as a QR code, what the code carries and does not, and the trade a friendly token makes against a random key.
 
-*Source: <https://send.sgit.ai/learn/qr-codes/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/qr-codes/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -25,7 +25,7 @@ That makes the QR code the first way to hand a link over when the two people are
 `river-cloud-3847` was a link that you could say on the phone: two words and four digits. We took it off the Send page on 23 December 2026, because there are too few of them, and a program can try them all.
 
 - **A token that you got still opens** on [the open page](/open/).
-- **Did you send something with one?** Whoever knows or guesses the token can open the file. To stop it, open [What you sent](/sent/) in the browser you used to send the file. Choose "Stop it for everybody" if available, then confirm. "Forget it here" only removes the entry from this list. Anyone who saved a copy still has it.
+- **Did you send something with one?** Whoever knows or guesses the token can open the file. To stop it, open [What you sent](/sent/) in the browser you used to send the file. Choose "Stop it for everybody" if available, then confirm. "Take it off this list" stops nothing. Anyone who saved a copy still has it.
 - **Something you can say** may come back in a stronger form. [Issue 281](https://github.com/SovereignWebsite/Issues__Send/issues/281) has the research.
 
 ## Scanning

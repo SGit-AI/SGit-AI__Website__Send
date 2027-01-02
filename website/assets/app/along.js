@@ -10,7 +10,9 @@ const undelivered = async r => { const { PEOPLE } = await import('./people-to-ad
 /** null, or { on(): goes it along now?, gone() }. after: where the line about our agents stands. The tick stands beside the button that sends, also when send.js moves that button, and never in a part that is folded (security, #844). changed: called at each change of the tick.
  *  An agent of ours keeps a key for 30 days at most, and that is its promise. Of a person nobody can promise it, so there the page says that it cannot. */
 export async function along(r, after, changed) {
-    const row = document.querySelector('#go-row'), [card, place] = [row && await (await import('./signed.js')).answers(r.fingerprint), await undelivered(r).catch(() => null)]; for (const e of document.querySelectorAll('#along, #along-place')) e.remove()
+    const row = document.querySelector('#go-row'), [card, place] = [row && await (await import('./signed.js')).answers(r.fingerprint), await undelivered(r).catch(() => null)]
+    while (row?.matches(':active')) await new Promise(ok => setTimeout(ok, 50))          // it stands above the button and moves it: never while the button is held down, or that press is lost
+    for (const e of document.querySelectorAll('#along, #along-place')) e.remove()
     if (place) after.after(place); if (!row) return place && { on: () => false, gone() { place.remove() } }          // the page of an access key: nothing of a persona goes with one
     const picture = () => document.querySelector('input[name=who]:checked')?.value === 'person' && (document.querySelector('input[name=what]:checked')?.value === 'secret' || (document.querySelector('input[name=where]:checked')?.value ?? 'picture') === 'picture')
     const tick = card && h('input', { type: 'checkbox', id: 'card-along', 'aria-describedby': 'along-note along-without', onchange: () => { see(); changed() } }); if (tick) tick.checked = card.on
@@ -18,7 +20,7 @@ export async function along(r, after, changed) {
         tick && h('p', { id: 'along-note', class: 'muted' }, card.ours ? 'They keep it until your conversation is over, at most 30 days, and know a later message from this persona by it. With a text of more than 800 bytes it does not fit.' : 'They will also know a later message from this persona by it. How long they keep it is up to them. With a text of more than 800 bytes it does not fit.'), without)
     /** What is not said today: that nobody can answer what goes out with no signature and no key. */
     const see = () => { if (row.previousElementSibling !== box) row.before(box); box.hidden = !picture(); without.textContent = tick?.checked || card?.known ? '' : !card ? r.known ? 'They cannot answer this: your key does not go with it. Swap keys with them first, and then they can.' : r.card ? 'They cannot answer this: your key does not go with it. Save them as a contact first, and then it can.' : 'They cannot answer this: it goes without your signature and without your key.' : card.key ? 'Without it, they can answer only if they have your key already.' : 'Without it, they cannot answer: nothing of you goes with it.' }
-    see(); document.addEventListener('change', see)
+    see(); for (const e of ['change', 'send-stage']) document.addEventListener(e, see)          // send-stage: the button has just moved
     return { on: () => { see(); return !!tick && box.isConnected && picture() && tick.checked },          // send.js asks at each change that a person makes, also one that has no event, as a text typed at the start
-         gone() { document.removeEventListener('change', see); box.remove(); place?.remove() } }
+         gone() { for (const e of ['change', 'send-stage']) document.removeEventListener(e, see); box.remove(); place?.remove() } }
 }

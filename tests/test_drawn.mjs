@@ -25,7 +25,7 @@ async function lab() {
     const v = await visitor(); await go(v.page, '/404.html')
     await v.page.evaluate(async () => {
         const [E, { ALL }, { drawMessage }, { toPng }, { loadPicture }, { readPicture }] = await Promise.all(['drawn/engine', 'drawn/index', 'message-card', 'drawn/png', 'picture', 'kinds/index'].map(f => import(`/assets/secret/${f}.mjs`)))
-        const words = { title: 'An encrypted message', who: 'For Lamp, a test agent. Everybody can open it.', alarm: true, how: 'Open this picture at send.sgit.ai/open/', note: 'Encrypted for the key sha256:f83654de98b396f7', mono: true, until: 'It has no end date. Beta.' }
+        const words = { title: 'An encrypted message', who: 'For Lamp, a test agent. Everybody can open it.', alarm: true, how: 'Save this picture, then open it at send.sgit.ai/open/', note: 'Encrypted for the key sha256:f83654de98b396f7', mono: true, until: 'It has no end date. Beta.' }
         const canvas = (w, h, ground = '#efe7dd') => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.fillStyle = ground; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; return [c, x] }
         window.lab = {
             E, ALL: ALL.filter(d => d.moods), drawMessage, toPng, canvas, random: n => Uint8Array.from({ length: n }, () => Math.random() * 256), same: (a, b) => !!a?.length && a.length === b.length && b.every((v, i) => v === a[i]),
@@ -81,7 +81,7 @@ describe('every drawing holds the encrypted data, and a chat may squeeze it', { 
             }
             return out
         }, DRAWINGS.length)
-        for (const [opens, read, address] of seen) { assert.ok(read); assert.equal(cardWords({ opens, until: 'x' }).how, `Open this picture at ${address.replace('https://', '')}`) } assert.equal(seen.length, DRAWINGS.length * 6); assert.deepEqual(v.faults, [])
+        for (const [opens, read, address] of seen) { assert.ok(read); assert.equal(cardWords({ opens, until: 'x' }).how, `Save this picture, then open it at ${address.replace('https://', '')}`) } assert.equal(seen.length, DRAWINGS.length * 6); assert.deepEqual(v.faults, [])
     })
     test('a short secret is read at 320 pixels wide; turned, cut at the edges, without colour, twice squeezed, and with a sticker on it too', async () => {
         const v = await lab(), wrong = await v.page.evaluate(async () => {

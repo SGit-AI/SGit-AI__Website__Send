@@ -146,7 +146,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
     })
     test('a vault does not get the free key: not on /vaults/, not on /open/, and not one that a person had', async () => {
         const v = await visitor(), { page } = v; await go(page, '/vaults/'); await page.waitForSelector('#vault-list li'); assert.ok(await page.isVisible('#token-notice')); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#progress.error', { timeout: WAIT }); assert.equal(api.vaults().length, 0, 'no vault was made')
-        const o = await visitor({ own: api.token }); await go(o.page, '/vaults/'); await o.page.waitForSelector('#vault-list li'); await o.page.fill('#new-name', 'Made up'); await o.page.click('#create'); const read = await o.page.waitForSelector('#vault-box .link a', { timeout: WAIT }).then(a => a.getAttribute('href'))
+        const o = await visitor({ own: api.token }); await go(o.page, '/vaults/'); await o.page.waitForSelector('#vault-list li'); await o.page.fill('#new-name', 'Made up'); await o.page.click('#create'); const read = await o.page.waitForSelector('#vault-box .link a', { state: 'attached', timeout: WAIT }).then(a => a.getAttribute('href'))
         await go(page, read); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#files li', { timeout: WAIT }); assert.ok(v.asked.length && v.asked.every(a => !a.key), 'no key went with any of it'); await nowhere(v)
     })
     test('the free key belongs to our own server: another one does not get it', async () => {

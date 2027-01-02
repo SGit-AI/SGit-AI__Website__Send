@@ -1,4 +1,5 @@
 {
+ "1. In one chat: this picture, as a file.": "1. Num chat: esta imagem, como ficheiro.",
  "A photo is made smaller, and then your file is gone. In a chat, look for \"Document\" or \"File\" where you attach something.": "Uma fotografia fica mais pequena, e então o teu ficheiro perde-se. Num chat, procura \"Documento\" ou \"Ficheiro\" onde se anexam coisas.",
  "Another design": "Outro desenho",
  "Anyone who has this picture can open the file, for ever.": "Quem tiver esta imagem consegue abrir o ficheiro, para sempre.",
@@ -15,7 +16,7 @@
  "Now with this design: {}. The file, and what opens it, are the same.": "Agora com este desenho: {}. O ficheiro, e o que o abre, são os mesmos.",
  "Picture copied. Paste it in an e-mail. For a chat, save it, and send it as a file.": "Imagem copiada. Cola-a num e-mail. Para um chat, guarda-a, e envia-a como ficheiro.",
  "Picture saved. Send it as a file, in any chat or e-mail.": "Imagem guardada. Envia-a como ficheiro, em qualquer chat ou e-mail.",
- "Picture shared. Look in the chat: if it went as a photo, your file is not in it any more. Save it, and send it as a document.": "Imagem partilhada. Vê no chat: se foi como fotografia, o teu ficheiro já não está nela. Guarda-a, e envia-a como documento.",
+ "Picture shared. Look in the chat: if it went as a photo, your file is not in it any more. Save it, and send it as a file.": "Imagem partilhada. Vê no chat: se foi como fotografia, o teu ficheiro já não está nela. Guarda-a, e envia-a como ficheiro.",
  "Send it as a file anyway": "Enviar na mesma como ficheiro",
  "That did not work, so the picture is as it was. Choose another one.": "Não resultou, por isso a imagem está como estava. Escolhe outra.",
  "That one could not be drawn. You still have the picture from before.": "Esse não se conseguiu desenhar. Continuas com a imagem de antes.",

@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use-cases/send-pictures/> · send.sgit.ai v0.2.87*
 
 # Enviar muitas fotografias numa galeria que só essa pessoa pode abrir, send.sgit.ai
 
-> Escolhe muitas fotografias ou uma pasta. O teu navegador encripta-as todas juntas, e a outra pessoa vê-as numa galeria na nossa página. Até 20 MB numa imagem, ou 100 MB no teu próprio Google Drive. Grátis.
+> Escolhe muitas fotografias ou uma pasta. O teu navegador encripta-as todas juntas, e a outra pessoa vê-as numa galeria na nossa página. Até 20 MB numa imagem, ou 100 MB no teu próprio Google Drive. Grátis*.
 
 ---
 
@@ -147,7 +147,9 @@ O servidor do Send é definido. Podes mudá-lo nas [Definições](/pt/settings/)
 
 É o endereço do SG/Send, o serviço de onde este site nasceu, e os dois usam o servidor dele. [De onde vem este site](/pt/learn/from-sgraph/)
 
-Enviar em Mensagens Encriptar e enviar Partilhar a imagem Guardar a imagem
+Enviar em Mensagens Partilhar a imagem Encriptar e enviar
+O teu Google Drive aceita ficheiros até 100 MB, e podes tirá-los mais tarde.
+Guardar a imagem
 
 Cancelar
 

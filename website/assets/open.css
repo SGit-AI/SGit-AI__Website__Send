@@ -4,7 +4,8 @@
 .o-panel > :is(p, form, div) { margin: 0; }
 .o-panel #open-box:not(:empty), .o-panel .progress:not(:empty), .o-another:has(:not([hidden])) { margin-top: 14px; }
 .o-panel .progress { font-size: 1rem; }
-.o-panel .progress.error { color: var(--sg-danger); }
+.o-panel .progress.error { color: var(--sg-danger); scroll-margin-top: 70px; }
+html:not(.o-link) .o-panel:has(> .progress.error):has(> .o-form:not(.o-has)) { display: flex; flex-direction: column; } html:not(.o-link) .o-panel:has(> .o-form:not(.o-has)) > .progress.error { margin: 0 0 16px; order: -1; }          /* nothing was opened: why, and right under it the button for another one (#1324) */
 .o-panel #open-box > :last-child { margin-bottom: 0; }
 .o-panel #key { font-size: 1.05rem; margin: 4px 0 14px; min-height: 52px; width: 100%; }
 .o-panel label { color: var(--sg-text-heading); font-weight: 600; }
@@ -24,7 +25,7 @@
 .o-panel .o-line input { margin: 0; min-height: 48px; width: 100%; }
 .o-panel .o-line .btn { min-height: 48px; }
 .on-phone { display: none; }
-@media (max-width: 700px), (hover: none) and (pointer: coarse) { .on-phone { display: inline; } .o-top .on-computer { display: none; } .o-panel .o-drop .btn { width: 100%; } .o-drop > p:nth-child(2) { display: grid; gap: 10px; width: 100%; } }
+@media (max-width: 700px), (hover: none) and (pointer: coarse) { .on-phone { display: inline; } .o-top .on-computer { display: none; } .o-panel .o-drop .btn { width: 100%; } .o-drop > p:nth-child(2):not(.o-save), .o-save + p { display: grid; gap: 10px; width: 100%; } .o-save.on-phone { display: block; } }
 .o-safe { align-items: center; border-top: 1px solid var(--sg-border); color: var(--sg-text-muted); display: flex; font-size: .98rem; gap: 10px; }
 .o-panel > .o-safe { margin-top: 16px; padding-top: 14px; }
 .h .o-safe svg { color: var(--sg-accent); flex: none; width: 22px; }
@@ -32,7 +33,7 @@
 .o-given { border-radius: 4.5% / 3.6%; box-shadow: var(--sg-lift); display: block; height: auto; margin: 6px auto 18px; max-width: min(100%, 230px); width: 100%; }
 @media (min-width: 700px) { .o-given { max-width: 320px; } }
 .o-panel > .o-print { color: var(--sg-text-muted); font-size: .9rem; margin: 18px 0 0; }          /* anybody can print a card that looks like ours (#722): one quiet line, with a picture that says something */
-.o-panel > .o-given[hidden] ~ .o-print, .o-panel > #open-box:empty + .o-print { display: none; }
+.o-panel > .o-given[hidden] ~ .o-print, .o-panel > #open-box:empty ~ .o-print { display: none; }
 .o-has .o-drop, .o-has label[for=manual], .o-has .o-line, .o-text .o-drop, .o-has .o-none, .o-text .o-none { display: none; }          /* .o-none: the line for somebody with nothing to open (#606) */
 .o-top:has(.o-has) .o-pics { visibility: hidden; }
 .o-panel .opened { background: var(--sg-tint); border: 0; border-radius: 14px; color: var(--sg-text-heading); padding: 18px 20px; }

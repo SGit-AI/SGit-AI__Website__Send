@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/password/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/password/> · send.sgit.ai v0.2.87*
 
 # Fazer uma palavra-passe: um gerador de palavras-passe fortes e ao acaso, send.sgit.ai
 
-> Um gerador de palavras-passe grátis, que funciona no teu navegador. Escolhe o comprimento e os caracteres, e vê num número a força da palavra-passe. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios, sem conta.
+> Um gerador de palavras-passe grátis*, que funciona no teu navegador. Escolhe o comprimento e os caracteres, e vê num número a força da palavra-passe. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios, sem conta.
 
 ---
 

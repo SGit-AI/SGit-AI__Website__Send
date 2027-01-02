@@ -10,7 +10,6 @@
  "The code that this page runs did not load. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.": "O código desta página não carregou. Carrega a página outra vez. Se isso não ajudar, o ficheiro não está lá, ou não é o que nós publicámos, e então o teu navegador faz bem em recusá-lo.",
  "The passkey did not answer, or you cancelled. Nothing changed.": "A chave-passe não respondeu, ou cancelaste. Nada mudou.",
  "This access key is encrypted for your key, which is sealed in your persona.": "Esta chave de acesso está encriptada para a tua chave, que está selada na tua persona.",
- "This browser does not let us keep a key. A private window can be the reason. Try a normal window.": "Este navegador não nos deixa guardar uma chave. Pode ser por ser uma janela privada. Tenta numa janela normal.",
  "This file is encrypted for your key, which is sealed in your persona.": "Este ficheiro está encriptado para a tua chave, que está selada na tua persona.",
  "This page keeps nothing.": "Esta página não guarda nada.",
  "This page, {} on send.sgit.ai, asks your passkey to open your key.": "Esta página, {} em send.sgit.ai, pede à tua chave-passe que abra a tua chave.",

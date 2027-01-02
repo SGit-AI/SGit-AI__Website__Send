@@ -144,8 +144,9 @@ function rest(drive) {
 
 const KEY_IN = 'Your key from before comes in too, and then stays in this browser only: it cannot be saved as a file or to Google Drive.'          // said beside each press that brings it in (security, 30 Dec)
 const begin = once(async (ends, given = '', { old: then = 'ask' } = {}) => {          // given: the name that the page showed before (#843); then: ask, bring or leave what this browser has from before
-    const b = box.querySelector('#start, #bring-in'), was = current()?.id, back = tabBefore(); let half = null; if (b) b.disabled = true
+    const b = box.querySelector('#start, #bring-in'); let half = null, was, back; if (b) b.disabled = true
     try {
+        was = current()?.id; back = tabBefore()          // in here: a browser that was told meanwhile to keep nothing throws at the look, and the press says so
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }, keyIn = then === 'bring' && await keysCount(OLD).catch(() => 0) > 0
         const name = given || keyIn && await nameBefore() || (await import('./made-up-name.mjs')).madeUpName(), a = half = startAccount(ends, { name }); looks(a)          // the persona takes the name of the card from before (security)
         if (!keyIn) { await newKey() }          // with the key from before coming in, that one is its key          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
@@ -161,7 +162,7 @@ const begin = once(async (ends, given = '', { old: then = 'ask' } = {}) => {    
         box.querySelector('#bring').focus()
     } catch (e) {          // no persona without its key and its look: a full browser (#848) takes one and not the other
         let stays = false; if (half) { await letGo(); stays = !await endEmpty(half.id); if (!stays) try { if (list().some(x => x.id === was)) use(was); else back() } catch { /* then a new tab begins as it can */ } await bound().catch(() => {}) }
-        if (stays) await area(); else if (b) b.disabled = false; status(prog, stays ? STAYS : noRoom(e) ? NO_ROOM : e.message, 'error')
+        if (stays) await area(); else if (b) b.disabled = false; status(prog, stays ? STAYS : noRoom(e) ? NO_ROOM : e?.name === 'SecurityError' ? NOT_READ : e.message, 'error')
     }
 })
 /** The first key of the persona of this tab, and it is looked for in the store of that persona before anybody is told that it is there. */
@@ -173,6 +174,7 @@ const noRoom = e => e?.name === 'QuotaExceededError' || e?.name === 'NS_ERROR_DO
 /** A press failed, and the new persona holds a key that another tab put there, or its store cannot be read: then it is not ended (endEmpty). */
 const STAYS = 'Your persona is here. Something else did not work, so load this page again.'
 const NO_ROOM = 'This browser has no room for a new persona, so none was made. Remove something from the list of what you sent, then try again.'
+const NOT_READ = 'This browser does not let this page read or keep anything just now, so no persona was made. Allow it in the settings of the browser, then load this page again.'
 
 /** #843: what this browser has from before, with no persona: its own keys, the keys of vaults or servers, its contacts. null when there are none of
  *  those: a list of what was sent, alone, keeps today's question after "Start" (cl-1.send.conductor). */

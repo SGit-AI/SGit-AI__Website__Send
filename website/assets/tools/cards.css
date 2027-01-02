@@ -32,6 +32,15 @@
 #card-options summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
 #card-options summary:focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
 #card-options > :is(fieldset, div) { margin-top: 16px; }
+/* On a phone the card, the message and the button that sends stand on one screen of 390 by 664, and the line that goes along comes next (#1324). The two other ways are smaller, side by side where they fit. */
+@media (max-width: 899.9px) {
+    .t .c-make { gap: 12px; }
+    .c-make .c-text-box > .t-note { font-size: .9rem; line-height: 1.5; }
+    .c-make > .c-card .c-pic { max-width: min(420px, 41vh * .8); max-width: min(420px, 41svh * .8); }
+    .c-make > .c-do .h-btns { gap: 8px; }
+    .c-make > .c-do .btn { flex: 1 1 100%; }
+    .c-make > .c-do .btn.secondary { flex: 1 1 40%; font-size: 1rem; padding: 10px 6px; white-space: nowrap; }
+}
 /* The small copy of the card (#1128): on a phone it stays in sight while a drawing, a colour or a word is chosen. On a computer the card itself stands beside. */
 #card-seen { align-items: center; background: var(--sg-bg); border-bottom: 1px solid var(--sg-border); display: flex; gap: 14px; margin-top: 4px; padding: 6px 0; position: sticky; top: var(--sg-head); z-index: 1; }
 #card-seen canvas { border-radius: 6px; flex: none; height: 90px; transition: opacity .25s; width: 72px; }
@@ -66,3 +75,24 @@
 #invitation-options summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
 #invitation-options summary:focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
 #invitation-options > :is(fieldset, #word-box) { margin-top: 16px; }
+/* "One back" (#1103): three finished cards, side by side, with the picture of their own drawing. */
+.c-make.c-back .c-events .c-chips { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+.c-make.c-back .c-events label { --n: 2; flex-direction: column; padding: 4px 4px 6px; text-align: center; }
+.c-make.c-back .c-events label:nth-child(2) { --n: 0; }
+.c-make.c-back .c-events label:nth-child(3) { --n: 4; }
+.c-make.c-back .c-events label::before { aspect-ratio: 5 / 3; width: 100%; }
+.c-make[data-asks] > :not(#did-it-go, .c-card) { display: none; }
+#did-it-go h2 { margin: 0 0 8px; outline: none; }
+#did-it-go p { margin: 0 0 14px; }
+.t:has([data-asks]) .h-lead { visibility: hidden; }
+.c-own label { align-items: flex-start; cursor: pointer; display: flex; font-weight: 600; gap: 10px; min-height: 44px; padding: 8px 0; }
+.c-own input[type=checkbox] { accent-color: var(--sg-accent); flex: none; height: 24px; margin: 0; width: 24px; }
+.c-own :is(p, .h-btns) { margin: 0 0 10px; }
+.c-own .mono, #card-number .mono { overflow-wrap: anywhere; }
+.c-make summary { cursor: pointer; min-height: 32px; }
+.c-text-box > .t-note + :is(.t-note, details) { margin-top: 8px; }
+.c-own :is(label.t-label) { display: block; min-height: 0; padding: 8px 0 4px; }
+#card-open { margin: 8px 0 12px; }
+a[role=link]:not([href]) { cursor: pointer; }
+#card-ways { margin-top: 12px; } #card-ways .h-btns { margin-top: 8px; } #card-ways .t-note { margin: 8px 0 0; }
+.c-asks { background: var(--sg-accent-subtle); border-radius: 12px; padding: 14px; }

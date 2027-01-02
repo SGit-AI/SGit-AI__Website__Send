@@ -27,13 +27,14 @@ export async function asImage(file, alt) {
 }
 
 /** The ways out for a picture: share it on a phone, copy it, save it, or drag it. says: the place for what happened. It is always made.file that goes out: a
- *  picture can get another drawing. out(): it went out, in one of these ways. made.block: the encrypted text, which a drag takes along for another page of ours. */
+ *  picture can get another drawing. out(): it went out, in one of these ways. ids.words: gives the message that goes along when it is shared, where the phone takes both. made.block: the encrypted text, which a drag takes along for another page of ours. */
 export function handOut(made, says, ids = {}, out = () => {}) {
     const touch = matchMedia('(pointer: coarse)').matches, share = touch && !!navigator.canShare?.({ files: [made.file] }), can = !!(navigator.clipboard?.write && window.ClipboardItem)
     made.drag = () => dragOut(made.canvas, () => made.file, { more: () => made.bytes && (made.block || made.open) ? made : null, done: out }); made.drag()
     return [row(
         share && button('Share the picture', async () => {
-            try { await navigator.share({ files: [made.file] }); out('share'); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
+            const files = [made.file], both = { files, text: ids.words?.() }, along = !!both.text && navigator.canShare(both)
+            try { await navigator.share(along ? both : { files }); out('share'); status(says, !along ? 'Picture shared.' : 'Shared, with the message. Some chats leave the message out: then send it too, from below.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
         }, '', { id: ids.share }),
         can && button('Copy the picture', async () => {
             try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.file })]); out('copy'); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
@@ -68,11 +69,11 @@ export function otherDrawings(made, what, says, buttons, drawings) {
 }
 
 /** The picture of a public key, made at once. make: () => what makePicture takes. When it cannot be made, the key as text is on the page too. */
-export function showPicture({ id, make }) {
+export function showPicture({ id, make, words }) {
     const says = h('p', { class: 'progress', role: 'status' }), place = h('div', { class: 'as-picture', id }, says)
     status(says, 'Making the picture, in this browser…')
     makePicture(make()).then(made => {
-        place.replaceChildren(made.canvas, ...handOut(made, says, { share: 'share-' + id, save: 'save-' + id, copy: 'copy-' + id }).filter(Boolean), says)
+        place.replaceChildren(made.canvas, ...handOut(made, says, { share: 'share-' + id, save: 'save-' + id, copy: 'copy-' + id, words }).filter(Boolean), says)
         status(says, '')
     }).catch(e => status(says, `${e.code === 'EPICTURE' ? CHANGES : 'The picture could not be made in this browser.'} Use the text below.`, 'error'))
     return place

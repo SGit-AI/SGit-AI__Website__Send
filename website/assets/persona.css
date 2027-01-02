@@ -28,6 +28,13 @@
 .persona-do .icon { margin: 0 8px; }
 .persona-box .icon { color: var(--sg-accent); fill: none; flex: none; height: 22px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; width: 22px; }
 .persona-box .icon .mark { fill: var(--sg-amber, currentColor); stroke: none; }
+.persona-do small { color: var(--sg-text-muted); font-size: 1rem; font-weight: 400; margin-left: auto; }
+.persona-menu .persona-mark { border-radius: 50%; } .persona-mark.none { background: none; border: 2px solid currentColor; color: var(--sg-text-heading); } .persona-mark.none .icon { color: inherit; }
+.persona-box li.here:has(#persona-none), .persona-me li.here { background: none; } .persona-me li.here:hover { background: var(--sg-tint, var(--sg-accent-subtle)); }
+.persona-back { background: var(--sg-tint, var(--sg-accent-subtle)); border-radius: 14px; display: grid; gap: 10px; justify-items: start; padding: 12px 0; } .persona-back .btn { margin: 0 10px; text-decoration: none; } .persona-back p { color: var(--sg-text-heading); }
+.persona-theme { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; padding: 4px 10px 8px; }
+.persona-theme button { background: none; border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); cursor: pointer; font: inherit; font-weight: 600; min-height: 46px; }
+.persona-theme button[aria-pressed="true"] { background: var(--sg-tint, var(--sg-accent-subtle)); border-color: var(--sg-accent); box-shadow: 0 0 0 1px var(--sg-accent); }
 .persona-tab, .persona-close { align-items: center; background: none; border: 0; border-radius: 14px; cursor: pointer; display: flex; flex: none; justify-content: center; min-height: 44px; min-width: 48px; }
 .persona-tab:hover, .persona-close:hover { background: var(--sg-bg-surface-strong); }
 .persona-box :focus-visible { outline: 3px solid var(--sg-accent); outline-offset: -3px; }

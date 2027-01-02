@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/uuid/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/uuid/> · send.sgit.ai v0.2.87*
 
-# Fazer um UUID: um gerador de UUID e GUID grátis, send.sgit.ai
+# Fazer um UUID: um gerador de UUID e GUID grátis*, send.sgit.ai
 
-> Um gerador de UUID grátis, que funciona no teu navegador. Um ou até 1000 de uma vez, versão 4 (ao acaso) ou versão 7 (por ordem de tempo), com ou sem hífenes, em maiúsculas ou entre chavetas, como o Windows escreve um GUID. Nada é enviado ou guardado, sem anúncios.
+> Um gerador de UUID grátis*, que funciona no teu navegador. Um ou até 1000 de uma vez, versão 4 (ao acaso) ou versão 7 (por ordem de tempo), com ou sem hífenes, em maiúsculas ou entre chavetas, como o Windows escreve um GUID. Nada é enviado ou guardado, sem anúncios.
 
 ---
 

@@ -1,0 +1,91 @@
+/* tools/cards.css, with its comments: website/assets/tools/cards.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.t .c-make { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.t .c-make[hidden] { display: none; }
+.c-make > * { margin: 0; min-width: 0; }
+.c-make > .c-card .c-pic { max-width: min(420px, 45vh * .8); max-width: min(420px, 45svh * .8); }
+.c-make #text { min-height: 0; }
+.c-make #line { field-sizing: content; min-height: 6.5em; }
+.c-make .c-line .h-btns { margin-top: 10px; }
+@media (min-width: 900px) {
+    .t .c-make { column-gap: 40px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; }
+    .c-make > * { grid-column: 1; }
+    .c-make > .c-card { grid-column: 2; grid-row: 1 / 7; align-self: start; }
+    .c-make > .c-card .c-pic { max-width: min(420px, (100vh - 130px) * .8); }
+}
+.c-make .c-events .c-chips { flex-wrap: nowrap; margin: 0 -4px; overflow-x: auto; padding: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.c-make .c-events label { border-radius: 14px; flex: 0 0 112px; flex-direction: column; font-size: .8125rem; gap: 4px; justify-content: flex-start; line-height: 1.2; padding: 4px 4px 6px; position: relative; scroll-snap-align: start; text-align: center; }
+.c-make .c-events label::before { aspect-ratio: 5 / 3; background: url(/assets/tools/occasions.webp) calc(var(--n, 0) * 20%) 50% / 600% auto; border-radius: 9px; content: ""; flex: none; width: 100%; }
+.c-make .c-events label:nth-child(2) { --n: 1; }
+.c-make .c-events label:nth-child(3) { --n: 2; }
+.c-make .c-events label:nth-child(4) { --n: 3; }
+.c-make .c-events label:nth-child(5) { --n: 4; }
+.c-make .c-events label:nth-child(6) { --n: 5; }
+.c-make .c-events input { height: 100%; inset: 0; opacity: 0; position: absolute; width: 100%; cursor: pointer; }
+.c-make .c-events label:has(:focus-visible) { outline: 3px solid var(--sg-accent); outline-offset: 1px; }
+@media (min-width: 900px) {
+    .c-make .c-events .c-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+    .c-make .c-events label { flex-direction: row; gap: 6px; justify-content: start; padding: 4px; text-align: start; }
+    .c-make .c-events label::before { aspect-ratio: 1; width: 44px; }
+}
+#card-options summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
+#card-options summary:focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+#card-options > :is(fieldset, div) { margin-top: 16px; }
+@media (max-width: 899.9px) {
+    .t .c-make { gap: 12px; }
+    .c-make .c-text-box > .t-note { font-size: .9rem; line-height: 1.5; }
+    .c-make > .c-card .c-pic { max-width: min(420px, 41vh * .8); max-width: min(420px, 41svh * .8); }
+    .c-make > .c-do .h-btns { gap: 8px; }
+    .c-make > .c-do .btn { flex: 1 1 100%; }
+    .c-make > .c-do .btn.secondary { flex: 1 1 40%; font-size: 1rem; padding: 10px 6px; white-space: nowrap; }
+}
+#card-seen { align-items: center; background: var(--sg-bg); border-bottom: 1px solid var(--sg-border); display: flex; gap: 14px; margin-top: 4px; padding: 6px 0; position: sticky; top: var(--sg-head); z-index: 1; }
+#card-seen canvas { border-radius: 6px; flex: none; height: 90px; transition: opacity .25s; width: 72px; }
+#card-seen canvas[hidden] { display: none; }
+#card-seen:not([data-ready=true]) canvas { opacity: .45; }
+#card-seen p { font-size: .9375rem; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+:is(#card-options, #invitation-options) :is(input, textarea, label) { scroll-margin-top: 120px; }
+@media (min-width: 900px) { #card-seen { display: none; } }
+@media (max-height: 480px) { #card-seen { position: static; } }
+@media (pointer: coarse) { :is(#card-options, #invitation-options):has(:is(textarea, input[type=text]):focus) #card-seen { position: static; } }
+.t .c-two { align-items: start; }
+@media (min-width: 900px) { .t .c-two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .c-card { position: sticky; top: 84px; } }
+.c-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.c-chips label { align-items: center; max-width: 100%; overflow-wrap: anywhere; border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); cursor: pointer; display: inline-flex; gap: 8px; min-height: 48px; padding: 6px 14px; }
+.c-chips label:has(:checked) { background: var(--sg-tint); border-color: var(--sg-accent); }
+.c-chips input { accent-color: var(--sg-accent); height: 20px; margin: 0; width: 20px; }
+.t .c-text { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; font-family: inherit; padding: 10px 14px; width: 100%; }
+:is(.c-card, .c-do) .t-says, :is(.c-card, .c-do) .t-says:empty { min-height: 1.55em; }
+.c-card .t-says { text-align: center; }
+.c-pic { margin: 0 auto; max-width: 420px; position: relative; width: 100%; }
+.c-pic img { aspect-ratio: 4 / 5; display: block; height: auto; width: 100%; }
+.c-chips label, .c-pic, :is(.c-card, .c-do) .t-says { -webkit-user-select: none; user-select: none; }
+:is(.c-card, .c-do, .c-line, .c-try) .btn { transition: opacity .25s; }
+.c-pic img.c-press { cursor: pointer; }
+.c-try { border-top: 1px solid var(--sg-border); padding-top: var(--sg-sp-4); }
+.c-try .t-label { margin: 0 0 var(--sg-sp-2); }
+.t #word { min-height: 0; }
+#invitation .t-card { color: var(--sg-text); }
+#invitation .t { margin: auto; padding: 0; gap: 16px; }
+#invitation-options summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px 0; }
+#invitation-options summary:focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+#invitation-options > :is(fieldset, #word-box) { margin-top: 16px; }
+.c-make.c-back .c-events .c-chips { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+.c-make.c-back .c-events label { --n: 2; flex-direction: column; padding: 4px 4px 6px; text-align: center; }
+.c-make.c-back .c-events label:nth-child(2) { --n: 0; }
+.c-make.c-back .c-events label:nth-child(3) { --n: 4; }
+.c-make.c-back .c-events label::before { aspect-ratio: 5 / 3; width: 100%; }
+.c-make[data-asks] > :not(#did-it-go, .c-card) { display: none; }
+#did-it-go h2 { margin: 0 0 8px; outline: none; }
+#did-it-go p { margin: 0 0 14px; }
+.t:has([data-asks]) .h-lead { visibility: hidden; }
+.c-own label { align-items: flex-start; cursor: pointer; display: flex; font-weight: 600; gap: 10px; min-height: 44px; padding: 8px 0; }
+.c-own input[type=checkbox] { accent-color: var(--sg-accent); flex: none; height: 24px; margin: 0; width: 24px; }
+.c-own :is(p, .h-btns) { margin: 0 0 10px; }
+.c-own .mono, #card-number .mono { overflow-wrap: anywhere; }
+.c-make summary { cursor: pointer; min-height: 32px; }
+.c-text-box > .t-note + :is(.t-note, details) { margin-top: 8px; }
+.c-own :is(label.t-label) { display: block; min-height: 0; padding: 8px 0 4px; }
+#card-open { margin: 8px 0 12px; }
+a[role=link]:not([href]) { cursor: pointer; }
+#card-ways { margin-top: 12px; } #card-ways .h-btns { margin-top: 8px; } #card-ways .t-note { margin: 8px 0 0; }
+.c-asks { background: var(--sg-accent-subtle); border-radius: 12px; padding: 14px; }

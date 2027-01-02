@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use-cases/send-a-quote/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use-cases/send-a-quote/> · send.sgit.ai v0.2.87*
 
 # Enviar um orçamento com fotografias numa só imagem, send.sgit.ai
 
-> Escolhe o preço e as fotografias em conjunto. O teu cliente abre uma só imagem e vê-os lado a lado, sem conta. Até 20 MB, grátis.
+> Escolhe o preço e as fotografias em conjunto. O teu cliente abre uma só imagem e vê-os lado a lado, sem conta. Até 20 MB, grátis*.
 
 ---
 
@@ -148,7 +148,9 @@ O servidor do Send é definido. Podes mudá-lo nas [Definições](/pt/settings/)
 
 É o endereço do SG/Send, o serviço de onde este site nasceu, e os dois usam o servidor dele. [De onde vem este site](/pt/learn/from-sgraph/)
 
-Enviar em Mensagens Encriptar e enviar Partilhar a imagem Guardar a imagem
+Enviar em Mensagens Partilhar a imagem Encriptar e enviar
+O teu Google Drive aceita ficheiros até 100 MB, e podes tirá-los mais tarde.
+Guardar a imagem
 
 Cancelar
 

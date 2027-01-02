@@ -19,7 +19,7 @@ import { demoFile } from './as-agent.js'
 import { openUrl, onlyHere } from './api.js'
 import { googleLink } from './google.js'
 import { styled } from './send-look.js'
-import { giveSteps, inChat, theirPage, sentIt, fileBox } from './after-steps.js'
+import { giveSteps, inChat, theirPage, sentIt, fileBox, whereItIs } from './after-steps.js'
 import { keepCard, makePair } from '../secret/live.mjs'
 import { pack, belongs, cardFor, TEMPLATE } from '../secret/file-card.mjs'
 import { pictureSays } from './says-picture.js'
@@ -107,10 +107,11 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     async function give(by) {
         const id = idNow(), bare = way === 'one' && who.how()?.opens === 'open', now = live.now(), card = now ? Promise.resolve(now) : live.ready(); card.catch(() => {})
         const work = { copy: () => { const f = now?.file ?? card.then(c => c.file); f.catch?.(() => {}); return navigator.clipboard.write([new ClipboardItem({ 'image/png': f })]) }, share: async () => navigator.share({ files: [now?.file ?? (await card).file] }), save: async () => { const f = now?.file ?? (await card).file; saveAs(f, f.name, 'image/png') } }[by]()
-        try { await work; gone(id, bare); status(did, { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.' }[by], 'ok'); given(by) } catch (e) {
+        try { await work; where.say(by === 'save' && (now ?? await card).file.name); gone(id, bare); status(did, { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.' }[by], 'ok'); given(by) } catch (e) {
             const why = await card.then(() => '', x => SAYS[x.code]); status(did, why ? `${why}.` : e.name === 'AbortError' ? 'Nothing was shared.' : by === 'copy' ? 'Not copied. Press Copy once more, or save the picture.' : by === 'share' ? 'The picture is ready now. Press Share once more.' : 'Not saved. Press Save once more.', 'error')
         }
     }
+    const where = whereItIs()
     const canShare = touch && !!navigator.canShare?.({ files: [new File([], 'send-file.png', { type: 'image/png' })] })
     const buttons = row(canShare && button('Share the picture', () => give('share'), '', { id: 'give-share' }), canCopy && button('Copy the picture', () => give('copy'), canShare ? 'secondary' : '', { id: 'give-copy' }), button('Save the picture', () => give('save'), canShare || canCopy ? 'secondary' : '', { id: 'give-save' }))
 
@@ -141,7 +142,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     }
     function said(by) {
         const pair = isPair(), two = way === 'two' && !pair, n = steps.now
-        heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 2 ? pair ? 'Now send the key picture in another chat' : two ? 'Now send the picture in another chat' : by === 'copy' ? 'Now paste it in your chat' : 'Now send it in your chat' : pair ? 'One thing left: give them the two pictures' : two ? 'One thing left: give them the link and the picture' : 'One thing left: give them the picture'
+        heading.textContent = n === 3 ? 'Done. Now it is their turn' : n === 2 ? pair ? 'Now send the key picture in another chat' : two ? 'Now send the picture in another chat' : by === 'copy' ? 'Now paste it in your chat' : 'Now send it in your chat' : pair ? 'Now give them the two pictures' : two ? 'Now give them the link and the picture' : 'Now give them the picture'
         intro.classList.toggle('hidden', n === 3)
     }
     let agent = ''
@@ -152,8 +153,8 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         intro.textContent = pair ? 'Nobody knows of it yet. Only somebody who has both pictures can open it. In one chat, two pictures protect no more than one.' : two ? 'Nobody knows of it yet. Only somebody who has both can open it.' : 'Nobody knows of it yet.'          // nobody was told: "sent" sounded as if it was done (issue 448)
         const first = canShare ? 'Share the picture' : canCopy ? 'Copy the picture' : 'Save the picture'
         if (pair) { steps.fill(1, 'Send this picture in one chat', pairPart); steps.fill(2, 'Send the key picture in another chat', pairKey, line, withIt, sentOne) }
-        else if (two) { steps.fill(1, 'Send the link in one chat', twoLink); steps.fill(2, 'Send the picture in another chat', liveBox, buttons, did, line, withIt, sentOne) }
-        else { steps.fill(1, first, twoLink, liveBox, buttons, did, line, inside.node); steps.fill(2, 'Paste it in your chat with them', chat.node, withIt, sentOne) }
+        else if (two) { steps.fill(1, 'Send the link in one chat', twoLink); steps.fill(2, 'Send the picture in another chat', liveBox, buttons, did, where.node, line, withIt, sentOne) }
+        else { steps.fill(1, first, twoLink, liveBox, inside.node, buttons, did, line); steps.fill(2, 'Paste it in your chat with them', where.node, chat.node, withIt, sentOne) }
         steps.fill(3, 'They open it', theirs, opensAt, turn)
         opensAt.textContent = opens === 'person' ? 'They give the picture to the page Open, in the browser that has their key. The file opens there.' : 'They give the picture to the page Open, and the file opens there. They need no account.'
         if (stepsFor !== idNow()) { linkAttempt++; stepsFor = idNow(); steps.to(1) } else said()

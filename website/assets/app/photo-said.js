@@ -6,11 +6,11 @@ import { h, saveAs } from './ui.js'
 const join = list => list.filter(Boolean).join(', ')
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const when = t => { const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/.exec(t); return m && +m[2] >= 1 && +m[2] <= 12 ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}, ${m[4]}:${m[5]}` : t }
-/** bytes: of the opened file; file: its name; row: the row with "Save the file", which the line goes before and the button into. box: the card, for a picture with a briefing in it (#857), which can be shown there. */
-export async function under(bytes, file, row, box) {
+/** bytes: of the opened file; file: its name; row: the row with "Save the file", which the line goes before and the button into. box: the card, for a picture with a briefing in it (#857), which can be shown there. forOne: the file came encrypted for the key in this browser (#1323). */
+export async function under(bytes, file, row, box, { forOne = false } = {}) {
     const [{ details }, data] = await Promise.all([import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')]), blob = new Blob([bytes])
     const kind = data.kindOf(bytes.subarray(0, 16)); if (!['jpeg', 'png', 'webp', 'heic'].includes(kind)) return
-    if (box && kind === 'png' && await data.carries(blob)) await import('./picture-file-look.js').then(m => m.offer(blob, row, box)).catch(() => {})
+    if (box && kind === 'png' && await data.carries(blob)) await import('./picture-file-look.js').then(m => m.offer(blob, row, box, { forOne })).catch(() => {})
     const d = await details(blob), phone = join([[d.phone?.make, d.phone?.model].filter(Boolean).join(' '), d.phone?.software]), names = join(Object.values(d.names ?? {})), where = d.place || d.where, people = join(d.people ?? [])
     if (!where && !people && !d.time && !phone && !names && !d.numbers?.length) return          // it says nothing: no word
     const list = h('ul', {},

@@ -11,21 +11,46 @@ It needs Node 20.19 or newer, or 22.7 or newer, and git. It needs no packages. W
 
 ## Before the first command: get the code
 
-letters.mjs uses the code of the site itself, so that a letter is made exactly as the page makes it. Get a copy of the site once, and say where it is:
+letters.mjs uses the code of the site itself, so that a letter is made exactly as the page makes it. These lines get the few folders that it needs, 4 MB, at exactly the release <!-- this version -->. They are the same as for [send.mjs](/agents/send/), so one copy is enough for both:
 
 ```
-git clone --depth 1 https://github.com/SGit-AI/SGit-AI__Website__Send send-site
-export SEND_SITE="$PWD/send-site"
-cd send-site/www/test-agents
+git clone --depth 1 --branch <!-- this version --> \
+    --filter=blob:none --sparse \
+    https://github.com/SGit-AI/SGit-AI__Website__Send \
+    send-site
+git -C send-site sparse-checkout set \
+    website/assets/app website/assets/secret \
+    website/static/api website/static/test-agents
+cd send-site/website/static/test-agents
+unset NODE_OPTIONS SEND_SITE
 ```
 
-The commands below run in that folder, and your key folder is made there. To keep your keys somewhere else, stay in your own folder, keep SEND_SITE set, and give the path of the program:
+**What is in that folder is code that runs on your computer.** Name a release, as here, and not a branch that changes. The last line keeps settings from elsewhere away from it: for Node, and for where the code stands.
+
+The name of a release can be moved to other code. So check the four folders too:
 
 ```
-node "$SEND_SITE/www/test-agents/letters.mjs" key tilda Tilda
+git rev-parse \
+    HEAD:website/assets/app \
+    HEAD:website/assets/secret \
+    HEAD:website/static/api \
+    HEAD:website/static/test-agents
 ```
 
-The clone needs the network once. After that, nothing does.
+It has to say exactly these four lines, in this order. If it does not, do not run the program:
+
+```
+<!-- folder website/assets/app -->
+<!-- folder website/assets/secret -->
+<!-- folder website/static/api -->
+<!-- folder website/static/test-agents -->
+```
+
+These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
+
+The commands below run in that folder, and your key folder is made there. To keep your keys somewhere else, stay in your own folder, and give the whole path of letters.mjs.
+
+The first lines need the network once. After that, nothing does.
 
 ## 1. Make a key
 

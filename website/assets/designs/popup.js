@@ -9,7 +9,7 @@
 import { KEY, TABS } from './list.js'
 
 const { title, designs } = TABS[0], usual = designs.find(d => d.href === '/')      // a second tab: the styles of the pictures (issue 337)
-const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]'), live = !policy || /frame-src[^;]*\/designs\//.test(policy.content)          // its own frames: another page can have one for messages (issue 654)
+const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]:not([content^="worker-src"])'), live = !policy || /frame-src[^;]*\/designs\//.test(policy.content)          // its own frames: another page can have one for messages (issue 654)
 const COMPUTER = 1280, HIGH = 800, PHONE = 390, TALL = 844
 
 function make(tag, attributes = {}, ...inside) {

@@ -45,7 +45,7 @@ channel: R, G, B of the first dot of the first data row, then the next dot, row 
 
 `file-picture-art.mjs` gives the drawing as numbers, a row at a time (no canvas): `waves('paper' | 'night' | 'dusk')`, and
 `photo(...)` for a person's own photo, cut to fill. `file-picture-card.mjs` draws the card (logo, "A file for you, 5 MB", who
-can open it, "Open this picture at send.sgit.ai", "Send it as a file, not as a photo"), never the file's name.
+can open it, "Save this picture, then open it at send.sgit.ai", "If you pass it on, send it as a file, not as a photo"), never the file's name.
 
 - **Size**: `sizeFor(n)` chooses an even width from 1000 dots, and a height from 4/3 to 3/2 of it (3:4 to 2:3), within the
   12 million dots; the card grows with the width (560 rows at 1500, at most 784). 1 MB: 1000 x 1334; 5 MB: 1440 x 2158;
@@ -54,8 +54,8 @@ can open it, "Open this picture at send.sgit.ai", "Send it as a file, not as a p
   encrypted bits are. So no line shows where the file ends. Its length is no secret: the header carries it in the open.
   It costs bytes: a 1 MB file makes a 2.4 MB picture.
 - **No worker**: making and reading are done in slices on the page, at most about 30 ms of work at a time, with the deflating
-  fed in pieces of 128 KB. With the processor slowed 4x in Chromium, 20 MB: no task over 153 ms. So the pages need no
-  worker-src and no change to their policy.
+  fed in pieces of 128 KB. With the processor slowed 4x in Chromium, 20 MB: no task over 153 ms. No page of
+  this site may start a worker (worker-src 'none', tools/check.py).
 
 ## The header, 52 bytes
 

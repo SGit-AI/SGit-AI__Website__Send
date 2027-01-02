@@ -17,7 +17,7 @@ import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
-import { whatIs, untilWords, lastDay } from './carry.mjs'
+import { whatIs, untilWords } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
 import { given, filesIn, fromData, mayHold, easy, onlyAddress, ADDRESS_SAYS } from './given.mjs'
 
@@ -67,6 +67,7 @@ function display(name, { focus = true } = {}) {
     leaveStep(); now = name; round++
     for (const s of SCREENS) show($(s), s === name)
     box.dataset.step = name
+    if (doors) { box.querySelector('.h-stage').toggleAttribute('data-costs-after', !MAKER.includes(name)); dispatchEvent(new Event('costs-place')) }          // who makes a secret reads what it costs before the form, and who opens one after it (usage/first.mjs)
     say('notice', ''); show($('unsure'), ['open', 'ask'].includes(name)); showGiven()
     if (doors) {                                             // the same page, so a door opens here, also with no internet
         show(doors, ['open', 'make', 'paste'].includes(name))
@@ -101,7 +102,7 @@ const toTop = () => job.first ? box.scrollIntoView() : scrollTo(0, 0)
 function enterStep() {
     if (now === 'make') { $('secret').value = mine.text ?? ''; $('words').value = mine.typed ?? ''; drawCount(); drawWords(); drawWays(); drawNow(); drawCard(live.state()) }
     if (now === 'say') { say('say-words', mine.made.words); say('say-status', mine.took) }
-    if (now === 'send') say('took', mine.took)
+    if (now === 'send') { const shared = mine.took === SHARED; say('send-title', forFriend(shared ? 'Picture shared' : 'Now send it to them')); say('took', shared ? '' : mine.took); show($('send-arrived'), shared) }          // who shared it has sent it already (#1324)
     for (const id of ['say-tell', 'send-tell']) { say(id, mine.tell || ''); show($(id), !!mine.tell) }          // the Gmail address, for one (#749, item 6)
     if (now === 'done') say('done-kept', mine.kept)
     if (now === 'pair') drawPair()
@@ -212,7 +213,8 @@ function drawLock() {
     const on = $('lock').checked
     say('lock-state', on ? 'ON' : 'OFF'); show($('lock-on'), on)
     $('lock-off').replaceChildren(); show($('lock-off'), !on)
-    if (!on) $('lock-off').textContent = `Anyone who gets this picture can read it, also after ${lastDay(Date.now() + Number(document.querySelector('input[name=days]:checked').value) * 864e5)}, when our pages stop opening it. Send it only where the right person alone will see it.`          // security's words, before the picture is made (Issues__Send #522 e); the chat is named under the picture, where there is room on a phone (#950), before the picture is made (Issues__Send #522 e)
+    if (!on) $('lock-off').textContent = 'Anyone who gets this picture, or a backup of it, can read it. So can the chat or e-mail service, unless it is end-to-end encrypted. Send it only to the right person.'          // who can read it: here alone, and before the picture goes (Issues__Send #522 e, #950, #1324)
+    say('until', `Our page opens it until ${untilWords(new Date(Date.now() + Number(document.querySelector('input[name=days]:checked').value) * 864e5), when)}. Other tools can read it after that too.`)
 }
 function drawWords() {
     const own = tidy($('words').value)
@@ -241,7 +243,7 @@ function start(options) {
 function drawWays() {
     const can = navigator.clipboard?.write && window.ClipboardItem, share = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([], 'send-picture.png', { type: 'image/png' })] })
     show($('copy-picture'), !!can); show($('share-picture'), share)
-    $('share-picture').classList.toggle('second', !!can); $('save-picture').classList.toggle('second', !!can || share)
+    $('copy-picture').classList.toggle('second', share); $('save-picture').classList.toggle('second', !!can || share)          // one large button: to share, where the device can (#1324)
 }
 /** A promise for the picture of what stands in the form now, also when it is still being made. Or null, and then the page has said why. */
 function wanted() {
@@ -260,7 +262,7 @@ function hold(card) {
 }
 /** And on to what comes next: the words to say, or the end. */
 function took(card, line) { hold(card); mine.took = line; mine.tell = template().tell; if (now === 'make') go(card.words ? 'say' : 'send') }
-const PASTE = 'Paste it in the chat.'
+const PASTE = 'Paste it in the chat.', SHARED = 'Picture shared.'
 let asked = false                                         // one press at a time
 /** what(card): a promise for the picture goes in, so that a browser which only allows this during a press sees it start at once. */
 async function hand(what, line, no) {
@@ -272,7 +274,7 @@ async function hand(what, line, no) {
     finally { asked = false }
 }
 const copyPicture = () => hand(card => { const file = live.now()?.file ?? card.then(c => c.file); file.catch?.(() => {}); return navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]) }, `Picture copied. ${PASTE}`, () => 'Not copied. Save the picture, and send it from your chat.')
-const sharePicture = () => hand(async card => { const { file } = live.now() ?? await card, both = { files: [file], text: $('message').value }; await navigator.share(navigator.canShare(both) ? both : { files: [file] }) }, 'Picture shared.',
+const sharePicture = () => hand(async card => { const { file } = live.now() ?? await card, both = { files: [file], text: $('message').value }; await navigator.share(navigator.canShare(both) ? both : { files: [file] }) }, SHARED,
     e => e.name === 'AbortError' ? 'Nothing was shared.' : e.name === 'NotAllowedError' && live.now() ? 'The picture is ready now. Press Share once more.' : 'Your browser did not let us share. Save the picture, and send it from your chat.')
 const savePicture = () => hand(async card => {
     const { file } = live.now() ?? await card, url = URL.createObjectURL(file), a = document.createElement('a')
@@ -478,8 +480,10 @@ async function openNow(options) {
     if (error) return refuse(error, noun)
     if (FOR_MESSAGES.test(got.text)) return problem('EANSWERS')
     if (got.template === 'feedback' && got.text.startsWith('feedback.')) return toFeedback(got.text, options)          // the picture that sets feedback up: a press here, and /feedback/ asks again (Issues__Send #228)
+    let from = null          // a card with the key of whoever sent it (#1103): the key is checked first, and the reader sees the message alone
+    if (got.template === 'card-key') { try { const K = await import('./card-key.mjs'); from = await K.unpack(got.text); from.note = K.noteOf(from) } catch (e) { error = e } if (turn !== round) return; if (error) return refuse(error, noun); got = { ...got, template: CARD.id, text: from.text } }
     show($('copy-secret'), true); show($('hide'), true); show($('to-feedback-row'), false)
-    go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun); drawVaultKey(got.template, false, m ? 'pair' : noun)          // a pair: it says both pictures
+    go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun, from); drawVaultKey(got.template, false, m ? 'pair' : noun)          // a pair: it says both pictures
 }
 /** A picture that sets feedback up goes on to /feedback/ only with a press: it comes from whoever made it, and this page cannot tell who that is. Its text is never shown: it holds a token. */
 function toFeedback(text, options) {
@@ -518,7 +522,7 @@ async function openIt(event) {
     go('read'); held.text = got.text
     drawSecret(got, true, noun); drawVaultKey(got.template, true, noun)
 }
-function drawSecret({ template: id, endsAt }, locked, noun) {
+function drawSecret({ template: id, endsAt }, locked, noun, from = null) {
     const t = shownAs(id)          // a name that it does not know, such as SAYS (#538) on this page, is a plain secret
     say('read-label', t.opened); reveal(true)
     $('steps').replaceChildren(...t.steps.map(parts => {
@@ -527,10 +531,28 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
         return li
     }))
     show($('read-steps'), t.steps.length > 0); const pair = noun === 'pair'
-    const back = $('read-next-link'), letter = t === OPEN_LETTER; back.href = t === CARD ? '/tools/cards/' : letter ? '/use-cases/write-to-each-other/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : letter ? 'Write one back' : 'Send them something back'; show($('read-next'), true)          // one next step, only once it is open (#606); a letter is answered with a letter (#1127)
-    back.onclick = () => { if (letter) try { sessionStorage.setItem('send.sgit.ai.letter-back', '1') } catch { /* the page opens on its button */ } if ((t === CARD || letter) && /^pt/.test(document.documentElement.lang) && !back.getAttribute('href').startsWith('/pt/')) back.href = `/pt${back.getAttribute('href')}` }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
+    const back = $('read-next-link'), letter = t === OPEN_LETTER; back.href = t === CARD ? '/tools/cards/' : letter ? '/use-cases/write-to-each-other/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : letter ? 'Write one back' : 'Send them something back'; show($('read-next'), true)
+    { const pair = $('copy-secret').parentElement; back.classList.toggle('second', t !== CARD); $('copy-secret').classList.toggle('second', t === CARD); t === CARD ? pair.before($('read-next')) : $('read-status').after($('read-next')) }          // under a card it is the one large button (#1103)
+    drawFrom(from)
+    // one next step, only once it is open (#606); a letter is answered with a letter (#1127)
+    back.onclick = () => { if (letter || t === CARD) try { sessionStorage.setItem(`send.sgit.ai.${letter ? 'letter' : 'card'}-back`, letter ? '1' : JSON.stringify({ at: Date.now() })) } catch { /* the page opens on its button */ } if ((t === CARD || letter) && /^pt/.test(document.documentElement.lang) && !back.getAttribute('href').startsWith('/pt/')) back.href = `/pt${back.getAttribute('href')}` }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
     say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too. So can the chat or e-mail service that carried it, unless the chat is end-to-end encrypted, and so can whoever has its backups.`)
     say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${untilWords(endsAt, when)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
+}
+/** Who a card says it is from, above "Make one back", and where the answer goes, under it (#1103). A name is a stranger's text. With a key that cannot be used there is no name and no answer. */
+function drawFrom(from) {
+    for (const id of ['card-from', 'card-goes', 'card-number', 'card-problem', 'card-answer']) $(id)?.remove()
+    show($('read-next-link'), true); if (!from) return
+    const p = (id, cls, ...parts) => { const e = document.createElement('p'); e.id = id; e.className = cls; e.append(...parts); return e }, next = $('read-next')
+    if (from.problem) { show(next, false); return next.before(p('card-problem', 'msg warn', 'The key in this card cannot be used, so you cannot answer it here.', ' ', from.problem)) }
+    const name = document.createElement('strong'), number = document.createElement('details'), sum = document.createElement('summary'), digits = p('card-digits', 'mono', from.read.compare); name.textContent = from.read.name; name.translate = digits.translate = false
+    sum.textContent = 'The number of this key'; number.id = 'card-number'; number.append(sum, digits, p('card-number-why', 'note', 'If it matters, compare it on a call. They find it under "Only I can open the answer", where they make a card.'))
+    if (from.note) {          // a button, and not the link: it opens in no other tab, where the key would not come along, and it goes on only when the key does
+        const go = document.createElement('button'); go.type = 'button'; go.className = 'btn'; go.id = 'card-answer'; go.textContent = 'Make one back'; show($('read-next-link'), false); next.append(go)
+        go.onclick = async () => { const { leave, NO_NOTE } = await import('./card-key.mjs'); if (leave(from.note)) location.href = (/^pt/.test(document.documentElement.lang) ? '/pt' : '') + '/tools/cards/'; else say('read-status', NO_NOTE) }
+    }
+    next.before(p('card-from', '', 'It says it is from ', name, '. ', 'Nobody checked that.'))
+    next.after(p('card-goes', 'note', from.note ? 'Your answer goes back to the key that came with this card. Nothing else opens it.' : 'No key came with this card, so whoever has the picture of your answer can open it.'), number)
 }
 /** A vault key (#538 step 4a): its card stands where the two buttons were, and the box with the plain text and the buttons are out of sight. Any other secret: as it was.
  *  The card and says.mjs load only for a secret with the template SAYS, which is out of sight until it is read. */

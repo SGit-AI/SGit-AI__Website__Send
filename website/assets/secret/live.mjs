@@ -12,7 +12,7 @@
  *                            Only a drawing has such marks: for a QR code or a plain code it is always the coarse copy, with the code painted over. Without `still` the coarse copy stands there, which says more clearly that the picture is not the message any more
  *     taken(card, how)       somebody took the picture without a button of the page: 'drag', or 'menu' when they opened the menu of the right button on it
  *   live.set(what, { soon })   what the person has chosen now. soon: do not wait for a pause, for a switch or a button. The same `what` again changes nothing
- *     what = { text, words, days, template, kind, artwork, person }
+ *     what = { text, words, days, template, kind, artwork, person, limit }          limit: for this one, in place of the one above
  *       words      the passphrase, '' when they still have to type one, or null for none
  *       days       how long our page opens it, counted from when the picture is made
  *       template, kind, artwork   from templates.mjs, kinds/index.mjs and drawn/pick.mjs. person: { to, print, name } instead of words, see message-card.mjs, or null when it is not chosen yet. days: 0 for no end
@@ -33,7 +33,7 @@ import { readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { drawCard, noCode, WIDTH } from './card.mjs'
 import { messageDrawing, cardAlt } from './message-card.mjs'
-import { reading, CORNERS, SCALE } from './drawn/engine.mjs'
+import { reading, CORNERS, SCALE, own } from './drawn/engine.mjs'
 import { softly } from './drawn/softly.mjs'
 import { toPng } from './drawn/png.mjs'
 import { untilLine } from './carry.mjs'
@@ -50,13 +50,13 @@ export const size = text => new TextEncoder().encode(text).length
 
 const opensOf = what => what.person !== undefined ? 'person' : what.words === null ? 'open' : 'passphrase'
 /** Why there is no message in this, or null. */
-export const problem = (what, limit = LIMIT) => !what?.text.trim() ? 'example' : size(what.text) > limit ? 'long' : what.person === null ? 'person' : !what.person && what.words !== null && !tidy(what.words) ? 'words' : !what.person && what.words !== null && what.weak ? 'easy' : null
+export const problem = (what, limit = LIMIT) => !what?.text.trim() ? 'example' : size(what.text) > (what.limit ?? limit) ? 'long' : what.person === null ? 'person' : !what.person && what.words !== null && !tidy(what.words) ? 'words' : !what.person && what.words !== null && what.weak ? 'easy' : null
 
 /** Draws the card, with these bytes in it. Gives what it says for somebody who cannot see it, or null when goOn() said no. */
 async function draw(canvas, bytes, endsAt, { template: { id, title, forOne }, kind, artwork, person, as, ...what }, goOn) {
     const opens = opensOf({ person, ...what }), until = as?.until ?? untilLine(endsAt)
     if (kind.shape !== 'drawn') { await drawCard(canvas, { title, address: PAGE, until, locked: opens === 'passphrase', bytes, kind }); return `The picture to send: ${title}. ${until}. It says how to open it, and has a ${NAMES[kind.id] ?? kind.name} and no drawing.` }
-    const all = { bytes, opens, title: person !== undefined ? forOne : title, until, artwork, print: person?.print ?? '(not chosen yet)', name: person?.name, theirs: id === 'card' }
+    const all = { bytes, opens, title: person !== undefined ? forOne : title, until, artwork, print: person?.print ?? '(not chosen yet)', name: person?.name, theirs: id === 'card' || id === 'card-key' }
     return await softly((as?.drawing ?? messageDrawing)(canvas, all), goOn) && (as?.alt ?? cardAlt)(all)
 }
 /** Makes one card. goOn: is it still wanted? When not, the answer is null. It is read back first, the way the recipient will, so that we never give a picture that does not open. */
@@ -113,7 +113,7 @@ async function example(what, goOn) {
         const ctx = canvas.getContext('2d'), { width, height } = canvas, at = drawn ? height * .5 : height * .715
         if (drawn) noCorners(ctx, SCALE)
         ctx.setTransform(1, 0, 0, 1, width / 2, at); ctx.rotate(-.1); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(-width * .36, -95, width * .72, 190, 40); ctx.fill()
-        ctx.fillStyle = '#0B1F33'; ctx.font = '800 136px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('Example', 0, 6, width * .66)
+        ctx.fillStyle = '#0B1F33'; ctx.font = '800 136px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(own({ word: 'Example' }).word, 0, 6, width * .66)
         const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'))
         return blob && goOn() ? { blob, alt: alt.replace(/^The picture to send: /, 'An example, with no message in it: ') } : null
     } finally { canvas.width = canvas.height = 0 }

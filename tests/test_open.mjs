@@ -124,7 +124,7 @@ test('with a link the page is one card; one press shows the picture; nothing is 
     for (const [end, bytes] of Object.entries(all)) {
         const { link, key } = await store(bytes, end === 'png' ? 'boat.png' : 'no ending'), from = v.sent.length; let saves = 0; const count = () => { saves++ }; page.on('download', count)
         await go(page, link); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), [], end + ': no request before the press'); assert.equal(await title(page), 'Somebody sent you a file')
-        assert.deepEqual(await page.locator('main :is(button, input, a, summary, table):visible').evaluateAll(all => all.map(x => x.textContent)), ['Download']); assert.equal(await page.locator('h1:visible').count(), 1)
+        assert.deepEqual(await page.locator('main :is(button, input, a, summary, table):visible').evaluateAll(all => all.map(x => x.textContent)), ['Open it']); assert.equal(await page.locator('h1:visible').count(), 1)
         await page.click('#get'); await page.waitForSelector('img.file-picture', { timeout: WAIT }); assert.ok(await page.$eval('img.file-picture', i => i.naturalWidth > 0 && i.src.startsWith('blob:')))
         assert.match(await page.innerText('#got'), new RegExp(`${{ png: 'PNG', jpg: 'JPEG', webp: 'WebP', gif: 'GIF' }[end]} picture`)); assert.equal(await page.evaluate(() => document.activeElement.id), 'link-title'); assert.equal(await page.getAttribute('#progress', 'role'), 'status'); assert.match(await page.innerText('#progress'), /^It is open/)
         await page.waitForTimeout(300); assert.equal(saves, 0, 'nothing is saved before Save'); page.off('download', count)

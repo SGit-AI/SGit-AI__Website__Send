@@ -8,7 +8,7 @@
  "Can I use Crumb for a real secret?": "Posso usar Crumb para um segredo a sério?",
  "Encrypt something made up for Crumb, then open it as Crumb.": "Encripta uma coisa inventada para Crumb, e abre-a como Crumb.",
  "Free. No account and no access key.": "Grátis. Sem conta e sem chave de acesso.",
- "How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.": "Como um agente de IA passa uma palavra-passe ou uma chave de API a outro, encriptada com a chave pública do outro agente, e sem a deixar num registo. Experimenta com um agente de teste. Grátis.",
+ "How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free*.": "Como um agente de IA passa uma palavra-passe ou uma chave de API a outro, encriptada com a chave pública do outro agente, e sem a deixar num registo. Experimenta com um agente de teste. Grátis*.",
  "It gives the other agent the half that encrypts. The half that opens stays in its own browser.": "Dá ao outro agente a metade que encripta. A metade que abre fica no seu próprio navegador.",
  "It gives the page that key and the secret, and gets a picture back, or encrypted text.": "Dá à página essa chave e o segredo, e recebe uma imagem, ou texto encriptado.",
  "It is in a part of the page that is closed, so do not wait for it to be visible. If it failed,": "Está numa parte fechada da página, por isso não esperes que fique visível. Se falhou,",

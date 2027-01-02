@@ -34,6 +34,6 @@ $('#pdf').addEventListener('click', async () => {
     try {
         for (const f of names) { line.textContent = `Getting it from the vault, part ${parts.length + 1} of ${names.length}…`; parts.push(await file(f)) }          // each part is checked against our list
         saveAs(new Blob(parts, { type: 'application/pdf' }), b.dataset.as, 'application/pdf'); line.textContent = `Saved as ${b.dataset.as}.`
-    } catch (e) { line.textContent = noAnswer(e) ? 'We got no answer, so it did not come. Look if your internet works, and press again.' : `It did not come: ${e.message}. Press again.` }
+    } catch (e) { line.textContent = noAnswer(e) ? 'We got no answer, so it did not come. Look if your internet works, and press again.' : e.whole ? e.message : `It did not come: ${e.message}. Press again.` }
     b.ariaBusy = 'false'
 })

@@ -29,14 +29,15 @@ for (const at of ['/send/', '/']) for (const id of Object.keys(NAMES)) test(`${a
 
 for (const id of Object.keys(NAMES)) test(`the example "${id}" is sent whole in a picture, and /open/ gives the same bytes back`, async () => {
     const v = await visitor({ server: false }), { page } = v; await toSend(page); await press(page, id); await there(page, id); const bytes = await made(page, id)
-    assert.ok(await page.isChecked('input[name=via][value=picture]'), 'an example asks for no account'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); assert.match(await page.innerText('#result'), /Anyone who has this picture can open the file, for ever\./, 'its key is in it: there are no words to say (#522 e)'); assert.equal(await page.locator('#result .words').count(), 0)
+    assert.ok(await page.isChecked('input[name=via][value=picture]'), 'an example asks for no account'); assert.ok(await page.isHidden('#google-door') && await page.isHidden('#google-shared'), 'and says nothing of Google'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); assert.match(await page.innerText('#result'), /Anyone who has this picture can open the file, for ever\./, 'its key is in it: there are no words to say (#522 e)'); assert.equal(await page.locator('#result .words').count(), 0)
     const png = await saved(page, () => page.click('#give-save')); await toOpen(page)          // the picture as it is saved opens at once, and nothing is asked
     const got = await openAndSave(page, () => page.setInputFiles('#open-picture', picture(png.body, png.name))); assert.equal(await page.locator('#unlock input').count(), 0); assert.equal(got.name, NAMES[id]); assert.ok(bytes.length > 100 && Buffer.compare(got.body, bytes) === 0, 'the same bytes'); near(v); assert.deepEqual(v.faults, []); await v.context.close()
 })
 
 test('a file of the person takes the place of the example, an example that comes late does not take the place of a file, and "Start again" brings the three back', async () => {
     const v = await visitor({ server: false }), { page } = v, own = picture(Buffer.from('my own words'), 'mine.txt', 'text/plain'); await toSend(page); await press(page, 'card'); await there(page, 'card')
-    await page.setInputFiles('#file', own); await says(page, '#picked', /mine\.txt/); assert.ok(await page.isChecked('input[name=via][value=google]'), 'and it goes as it would without the example'); assert.equal(await page.isVisible('#example-note'), false); assert.doesNotMatch(await page.innerText('#picked'), /example/)
+    await page.setInputFiles('#file', own); await says(page, '#picked', /mine\.txt/); assert.ok(await page.isChecked('input[name=via][value=picture]')); await page.waitForSelector('#google-next', { timeout: 15000 })          // and it goes as it would without the example: a picture first, with Google offered, which an example does not do
+    assert.equal(await page.isVisible('#example-note'), false); assert.doesNotMatch(await page.innerText('#picked'), /example/)
     await page.click('#start-again'); assert.ok(await page.isVisible('#examples')); await press(page, 'text'); await there(page, 'text'); assert.ok(await page.isVisible('#example-note'))
     await page.click('#start-again'); assert.equal(await page.isVisible('#example-note'), false)
     let free; const gate = new Promise(ok => { free = ok }); await page.route('**/examples/photo.webp', async r => { await gate; await r.continue() })

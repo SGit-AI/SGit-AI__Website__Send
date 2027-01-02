@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/smaller-photo/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/smaller-photo/> · send.sgit.ai v0.2.87*
 
 # Tornar uma fotografia mais pequena, em KB ou MB, send.sgit.ai
 
-> Torna uma fotografia ou uma imagem mais pequena do que 500 KB, 1 MB, 2 MB ou o tamanho que quiseres. JPEG, PNG e WebP, uma ou várias de uma vez. Grátis, no teu navegador. Nada é enviado, sem anúncios.
+> Torna uma fotografia ou uma imagem mais pequena do que 500 KB, 1 MB, 2 MB ou o tamanho que quiseres. JPEG, PNG e WebP, uma ou várias de uma vez. Grátis*, no teu navegador. Nada é enviado, sem anúncios.
 
 ---
 

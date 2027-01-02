@@ -2,7 +2,7 @@
 
 > Where the payment page of Stripe brings you back to. It adds £5.00 to the number of this browser.
 
-*Source: <https://send.sgit.ai/use/credit/thanks/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/credit/thanks/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

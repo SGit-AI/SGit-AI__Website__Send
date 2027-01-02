@@ -11,12 +11,13 @@ export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy, 
     let messagesFor = null, messagesAsk = 0, carrying = false, messagesMade = ''          // made: this secret for this agent is a message in Messages now; its button comes back when the words or the person change (cl-1.send.design)
     const messagesKey = agent => `${agent.fingerprint}\n${$('#secret-text')?.value ?? ''}`
     /** The line under the buttons in sight, never below "More choices" (cl-1.send.design). */
-    function messagesSay(head, rest = '') { const says = $('#live-messages-says'), row = $('#live-messages').closest('p'); if (says.previousElementSibling !== row) row.after(says); says.replaceChildren(...head ? [h('strong', {}, head), rest ? ' ' : ''] : [], rest); says.classList.toggle('hidden', !head && !rest) }
+    function messagesSay(head, rest = '') { const says = $('#live-messages-says'), row = $('#live-messages').closest('.row-actions'); if (says.previousElementSibling !== row) row.after(says); says.replaceChildren(...head ? [h('strong', {}, head), rest ? ' ' : ''] : [], rest); says.classList.toggle('hidden', !head && !rest) }
+    const shares = () => $('#go-row').dataset.share === 'yes'          // where the device can share, Share is the large button (#1324)
     async function messagesWay() {
         const ask = ++messagesAsk, b = $('#live-messages'), person = what() === 'secret' && who.now().person
-        const off = (line = null) => { if (ask !== messagesAsk) return; messagesFor = null; b.classList.add('hidden'); el.go.classList.remove('secondary'); if (!carrying && line !== null) messagesSay('', line) }
+        const off = (line = null) => { if (ask !== messagesAsk) return; messagesFor = null; b.classList.add('hidden'); el.go.classList.toggle('secondary', shares()); $('#live-share').classList.remove('secondary'); if (!carrying && line !== null) messagesSay('', line) }
         if (!person?.to) return off('')
-        const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content, frame = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)          // as button.mjs: a page with no frame of /feedback/ has no such button
+        const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]:not([content^="worker-src"])')?.content, frame = !rule || /frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule)          // as button.mjs: a page with no frame of /feedback/ has no such button
         let on = false; try { on = frame && !!accountNow()?.storage.getItem('send.sgit.ai.feedback') } catch { /* no persona */ }
         if (!on) return off('')
         const [{ reachable, wholeOf }, { LIMITS }] = await Promise.all([import('../feedback/reachable.mjs'), import('../feedback/envelope.mjs')]), agent = reachable(await wholeOf(person.to))
@@ -25,7 +26,7 @@ export function start({ $, h, bytesLabel, el, who, what, wake, out, live, busy, 
         if (messagesMade && messagesMade === messagesKey(agent)) return off()          // made already: "Send again" is in Messages, and the line under the buttons stays
         if (messagesMade) { messagesMade = ''; messagesSay('', '') }
         const file = live()?.now()?.file; if (file && file.size > LIMITS.image) return off(`The picture is ${bytesLabel(file.size)}, more than a message in Messages takes (${bytesLabel(LIMITS.image)}). Copy it or save it instead.`)
-        messagesFor = agent; b.textContent = `Send it to ${agent.name} in Messages`; b.classList.remove('hidden'); el.go.classList.add('secondary')
+        messagesFor = agent; b.textContent = `Send it to ${agent.name} in Messages`; b.classList.remove('hidden'); el.go.classList.add('secondary'); $('#live-share').classList.add('secondary')
     }
     $('#live-messages').addEventListener('click', async e => {
         if (!e.isTrusted || carrying || !messagesFor || busy()) return          // only from a real press, and one press makes one message (security)

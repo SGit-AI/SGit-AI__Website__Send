@@ -1,8 +1,8 @@
 # Open the picture you got
 
-> Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.
+> Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free*, with no account.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -18,9 +18,9 @@ The page needs a browser with JavaScript. The picture holds the secret and its k
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Another drawing or other colours? Press one. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
 4. The picture on the page is the message, all the time. It is made again a moment after every change. While the box is empty, `Example` stands on it.
-5. Press `Copy the picture` or `Save the picture`. A phone has `Share the picture` too. You can also drag the picture into a chat, or copy it with the right button of the mouse. Then press `Done`.
+5. On a phone, press `Share the picture`. On a computer, press `Copy the picture`. `Save the picture` is always there. You can also drag the picture into a chat, or copy it with the right button of the mouse. Then press `Done`.
 
-`Anyone who gets this picture can read it`, also after the day that the page says, when our pages stop opening it. Send it only where the right person alone will see it.
+`Anyone who gets this picture, or a backup of it, can read it.` Our page opens it until the day that it says, and other tools can read it after that too. Send it only to the right person.
 
 Can they not see a picture, or is it for an agent? `The encrypted text` under it is the same. They paste it on the same page.
 

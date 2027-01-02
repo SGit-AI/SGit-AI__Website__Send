@@ -32,12 +32,13 @@ for (const [lang, options] of [['English', {}], ['Portuguese', PT]]) for (const 
     assert.equal(await next.innerText(), words); assert.equal(await next.getAttribute('href'), kind === 'card' ? (lang === 'English' ? '/tools/cards/' : '/pt/tools/cards/') : '/secret/share/')          // the page in the language of this one (#291)
     if (kind === 'card') assert.equal((await page.request.get(new URL(await next.getAttribute('href'), page.url()).href)).status(), 200, 'and it is there')
     // its words stand in the middle of it, and it is no further from the two buttons above than they are high (issue 606)
-    const at = await page.evaluate(() => { const a = document.querySelector('#read-next-link'), r = document.createRange(); r.selectNodeContents(a); const w = r.getBoundingClientRect(), b = a.getBoundingClientRect(), up = document.querySelector('#copy-secret').getBoundingClientRect(); return { above: w.top - b.top, below: b.bottom - w.bottom, left: w.left - b.left, right: b.right - w.right, gap: b.top - up.bottom } })
+    const at = await page.evaluate(() => { const a = document.querySelector('#read-next-link'), r = document.createRange(); r.selectNodeContents(a); const w = r.getBoundingClientRect(), b = a.getBoundingClientRect(), up = document.querySelector('#copy-secret').getBoundingClientRect(), card = up.top > b.top; return { card, second: a.classList.contains('second'), above: w.top - b.top, below: b.bottom - w.bottom, left: w.left - b.left, right: b.right - w.right, gap: card ? up.top - b.bottom : b.top - up.bottom } })
+    assert.equal(at.card, kind === 'card', 'under a card it comes before Copy (#1103)'); assert.equal(at.second, kind !== 'card', 'and is the one large button')
     assert.ok(Math.abs(at.above - at.below) <= 2 && Math.abs(at.left - at.right) <= 2, JSON.stringify(at)); assert.ok(at.gap >= 8 && at.gap <= 24, `the gap above it: ${at.gap}`)
     assert.ok(b.y + b.height <= 844, `in the first screen: ${Math.round(b.y + b.height)}`); assert.ok(b.y >= text.y + text.height, 'under what was opened, not over it')
     // what Copy says stands right under Copy, and the next step after it
     await page.evaluate(() => { navigator.clipboard.writeText = navigator.clipboard.write = async () => { throw new Error('no') } }); await page.click('#copy-secret'); await page.waitForFunction(() => document.querySelector('#read-status').textContent)
-    const [copy, says, then] = await Promise.all(['#copy-secret', '#read-status', '#read-next-link'].map(s => page.locator(s).boundingBox())); assert.ok(says.y - copy.y - copy.height < 20, `beside Copy: ${says.y - copy.y - copy.height}`); assert.ok(then.y - says.y - says.height >= 8, `the next step after it: ${then.y - says.y - says.height}`)
+    const [copy, says, then] = await Promise.all(['#copy-secret', '#read-status', '#read-next-link'].map(s => page.locator(s).boundingBox())); assert.ok(says.y - copy.y - copy.height < 20, `beside Copy: ${says.y - copy.y - copy.height}`); if (kind !== 'card') assert.ok(then.y - says.y - says.height >= 8, `the next step after it: ${then.y - says.y - says.height}`)
     assert.ok(await page.locator('#read-steps').isHidden(), 'no second next step'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 
@@ -97,4 +98,30 @@ test('the home page and /skills/: one next step where the reading ends, in both 
         await page.evaluate(() => document.querySelector('main [data-next]').addEventListener('click', e => e.preventDefault(), { once: true })); await a.scrollIntoViewIfNeeded(); await a.click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'no band, no kind, no page')
         await a.click(); await page.waitForURL(u => new URL(u).pathname === (lang + to), { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
     }
+})
+
+/** From an opened card to the three finished ones (#1103), with a menu of the phone that answers when the test says so. */
+async function oneBack(options = {}) {
+    const v = await visitor({ viewport: { width: 390, height: 664 }, ...options }), { page } = v
+    await page.addInitScript(() => { navigator.canShare = () => true; window.menus = []; navigator.share = what => new Promise((ok, no) => { window.menus.push({ ok, no, what }) }) })
+    await go(page, await link({ template: 'card', words: false })); await on(page, 'read-next'); await page.click('#read-next-link'); await page.waitForURL(/\/tools\/cards\/$/, { timeout: WAIT }); await ready(page); return v
+}
+const ready = page => page.waitForFunction(() => document.querySelector('#save') && !document.querySelector('#save').disabled, null, { timeout: WAIT })
+const shown = (page, hidden) => page.evaluate(h => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }, hidden)
+for (const [lang, options] of [['English', {}], ['Portuguese', PT]]) test(`${lang}: "Make one back" begins with three finished cards, each ready to send; nothing of the opened card comes along; it stays so after a reload, and a new visit has every occasion (#1103)`, async () => {
+    const v = await oneBack(options), { page } = v, at = lang === 'English' ? t => t : pt
+    assert.equal(await page.innerText('h1'), at('One back')); assert.equal(await page.locator('#events input').count(), 3); const seen = new Set()
+    for (let i = 0; i < 3; i++) { await page.locator('#events input').nth(i).check(); await ready(page); const t = await page.inputValue('#text'); assert.ok(t.length > 10); assert.doesNotMatch(t, /made-up note/); seen.add(t + await page.inputValue('#title')); if (lang !== 'English') assert.doesNotMatch(t, /\b(you|your|the)\b/i) }
+    assert.equal(seen.size, 3); assert.doesNotMatch(await page.content(), /A made-up note/); assert.deepEqual(await page.evaluate(() => [Object.keys(sessionStorage), location.search + location.hash, document.documentElement.scrollWidth - innerWidth]), [[], '', 0])
+    await page.reload(); await ready(page); assert.equal(await page.locator('#events input').count(), 3, 'after a reload')
+    await page.click('#all-cards'); await page.waitForFunction(() => document.querySelectorAll('#events input').length === 6, null, { timeout: WAIT }); assert.equal(await page.locator('#did-it-go').count(), 0); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('"Did it go?" comes only when the page was left while the menu was open; the card is still there, and a second menu opens only when asked for (#1103)', async () => {
+    const v = await oneBack(), { page } = v, text = () => page.innerText('#did-it-go'), menus = () => page.evaluate(() => window.menus.length)
+    await page.click('#share'); await page.evaluate(() => window.menus[0].no(new DOMException('closed', 'AbortError'))); await page.waitForTimeout(300); assert.ok(await page.isHidden('#did-it-go'), 'the menu was only closed')
+    await page.click('#share'); await shown(page, true); await shown(page, false); await page.waitForSelector('#it-went', { timeout: WAIT }); assert.match(await text(), /^Did it go\?/); assert.ok(await page.isVisible('#card')); assert.ok(await page.isHidden('#share')); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Did it go?')
+    assert.equal(await menus(), 2); await page.click('#it-did-not'); await page.waitForFunction(() => window.menus.length === 3, null, { timeout: WAIT }); assert.ok(await page.isHidden('#did-it-go')); assert.equal(await page.evaluate(() => window.menus[2].what.files.length), 1)
+    await shown(page, true); await page.evaluate(() => window.menus[2].no(new DOMException('closed', 'AbortError'))); await page.waitForSelector('#it-went', { timeout: WAIT }); await shown(page, false); await page.click('#it-went'); assert.match(await text(), /^It is on its way\n+We do not see it, and we do not know when it is opened\./)
+    await page.click('#go-again'); assert.ok(await page.isVisible('#share')); assert.equal(await menus(), 3, 'no menu by itself')
+    await page.click('#share'); await shown(page, true); await page.evaluate(() => window.menus[3].ok()); await shown(page, false); await page.waitForFunction(() => /^Shared\. We do not see it/.test(document.querySelector('#says').textContent), null, { timeout: WAIT }); await page.waitForTimeout(1200); assert.ok(await page.isHidden('#did-it-go'), 'the menu said that it went'); assert.deepEqual(v.faults, []); await v.context.close()
 })

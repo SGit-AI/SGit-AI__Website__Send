@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use-cases/send-an-invitation/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use-cases/send-an-invitation/> · send.sgit.ai v0.2.87*
 
 # Enviar um convite, send.sgit.ai
 
@@ -28,6 +28,10 @@ Quem tiver a imagem consegue abri-la: a chave também lá está. Por isso escrev
 
 Partilhar o cartãoGuardar a imagemCopiar a imagem
 
+Uma linha para enviar com ele
+
+Copiar a linha
+
 Mudar o aspeto
 
 A linha no topo do cartão
@@ -43,10 +47,6 @@ Onde está a mensagem?
 As palavras que levam a tua mensagem
 
 A língua do cartão
-
-Uma linha para enviar com ele
-
-Copiar a linha
 
 Experimenta antes de enviares
 

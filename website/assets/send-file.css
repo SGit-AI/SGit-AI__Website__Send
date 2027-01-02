@@ -215,7 +215,11 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
 /* Another picture in the place of a file: what is not offered keeps its room, or the form falls together and grows again under the hand (Issues__Send #749). Here and not in site.css: only a file that was there before asks for it. */
 #send-form[data-looking=again]:not([data-sending]) :is(#via-box, #key-here, #google-options, #token-notice, #many-note, #more, #go-row, #google-what) { visibility: hidden; }
 
+/* beside "for ever": the other way, as words and not as a second button (#1324) */
+#goes .btn.as-words { background: none; border: 0; box-shadow: none; color: var(--sg-accent); display: block; font-weight: 600; min-height: 44px; padding: 0; text-align: left; text-decoration: underline; width: auto; }
+
 /* what stands on the picture (#935) */
+#result .friend-says { white-space: pre-line; overflow-wrap: anywhere; }
 #result .says-picture { border: 0; margin: var(--sg-sp-3) 0 0; min-width: 0; padding: 0; }
 #result .says-picture[hidden] { display: none; }
 #result .says-picture legend { color: var(--sg-text-heading); font-weight: 700; padding: 0; }
@@ -230,3 +234,9 @@ main:has(> #result:not(.hidden) > .give-steps) > h1 { color: var(--sg-text-muted
 /* a line along with a file, for one person (#844) */
 #line-with-it { margin: var(--sg-sp-3) 0 0; max-width: 34rem; } #line-with-it[hidden] { display: none; }
 #line-text { box-sizing: border-box; font-family: inherit; font-size: 1rem; width: 100%; } #line-with-it label { display: block; margin-bottom: 6px; } #line-why { margin: 6px 0 0; }
+/* "Sign in with Google" in sight, under the large button, while the picture stands first (Dinis Cruz, 1 January 2027) */
+:where(#go-row) { margin-bottom: 16px; }          /* a div, because it holds a paragraph: the same room below as a paragraph has */
+.google-door { align-items: center; display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: var(--sg-sp-2) var(--sg-sp-3); margin: var(--sg-sp-1) 0; }
+.google-door.hidden { display: none; }
+#go-row > #google-shared { flex: 1 0 100%; margin: 0; }          /* beside the button that starts the sign-in, and not only after it */
+.google-door:not(:has(.g-btn))::before { content: ''; height: 48px; width: 235px; }          /* the room of the button, until it is here: nothing jumps */

@@ -64,6 +64,10 @@ const faults = v => v.faults.filter(f => !/status of 40[14]/.test(f))
 const unseen = async (page, key) => assert.ok(!await page.evaluate(k => document.documentElement.outerHTML.includes(k) || [...document.querySelectorAll('input, textarea')].some(x => x.value.includes(k)), key))
 
 describe('make', { concurrency: 1, skip: skip('make') }, () => {
+    test('the page says the end that is in the picture of the access card, which is rounded up', async () => {
+        const v = await visitor(), at = new Date('2027-01-05T11:46:00Z'); await v.page.clock.setFixedTime(at); await make(v); const end = await v.page.evaluate(() => new Date('2027-01-12T12:00:00Z').toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }))
+        assert.ok((await v.page.innerText('main')).includes(`Our pages open the picture until ${end}.`)); await v.context.close()
+    })
     test('what is encrypted: a version, a server and a key, and everything else is refused', () => {
         const key = 'made-up-key-1234', server = 'https://send.example', ok = { text: pack({ server, key }), template: TEMPLATE }; assert.deepEqual(unpack(ok), { server, key })
         const code = x => { try { unpack({ ...ok, ...x }); return 'taken' } catch (e) { return e.code } }

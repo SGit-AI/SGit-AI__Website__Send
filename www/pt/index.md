@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/> · send.sgit.ai v0.2.87*
 
 # Enviar um ficheiro ou uma palavra-passe, encriptados | Send
 
@@ -20,7 +20,7 @@ Faz aqui, e envia a alguém. Não é preciso conta.
 
 Larga-a em qualquer sítio desta página, ou cola-aUm ficheiro, uma pasta ou uma palavra-passe
 
-[Escolher um ficheiro](#start)[Uma palavra-passe](/pt/use-cases/send-a-password/)[Abrir o que recebi](/open/?lang=pt)
+[Escolher um ficheiro](#start)[Abrir o que recebi](/open/?lang=pt)[Uma palavra-passe](/pt/use-cases/send-a-password/)
 
 ## O teu cartão
 Outra coisa
@@ -34,6 +34,10 @@ A tua mensagem, dentro da imagem
 Quem tiver a imagem consegue abri-la: a chave também lá está. Por isso escreve uma saudação, e não uma palavra-passe. Para uma palavra-passe, [partilha um segredo](/secret/share/?lang=pt).
 
 Partilhar o cartãoGuardar a imagemCopiar a imagem
+
+Uma linha para enviar com ele
+
+Copiar a linha
 
 Mudar o aspeto
 
@@ -50,10 +54,6 @@ Onde está a mensagem?
 As palavras que levam a tua mensagem
 
 A língua do cartão
-
-Uma linha para enviar com ele
-
-Copiar a linha
 
 Experimenta antes de enviares
 
@@ -253,7 +253,9 @@ O servidor do Send é definido. Podes mudá-lo nas [Definições](/pt/settings/)
 
 É o endereço do SG/Send, o serviço de onde este site nasceu, e os dois usam o servidor dele. [De onde vem este site](/pt/learn/from-sgraph/)
 
-Enviar em Mensagens Encriptar e enviar Partilhar a imagem Guardar a imagem
+Enviar em Mensagens Partilhar a imagem Encriptar e enviar
+O teu Google Drive aceita ficheiros até 100 MB, e podes tirá-los mais tarde.
+Guardar a imagem
 
 Cancelar
 
@@ -300,9 +302,9 @@ Larga Cat.jpg no Send. Escolhe **Numa imagem**, e depois **Fazer a imagem**.
 
 SGit Send**Um ficheiro para ti**
 
-**a-file-for-you.png**Documento · PNG
+**a-file-for-you.png**Ficheiro
 
-Escolhe **Guardar a imagem**. Junta o PNG ao chat como **documento**. Enviado como fotografia, pode ficar alterado.
+Escolhe **Guardar a imagem**. Junta-a ao chat como **ficheiro**, não como fotografia. Enviada como fotografia, pode ficar alterada.
 
 - ### **3**Abre a imagem
 
@@ -312,7 +314,7 @@ send.sgit.ai/open/
 
 **Cat.jpg** · 17.0 KBGuardar o ficheiro
 
-Em send.sgit.ai/open/, escolhe o PNG. Quando aparecer Cat.jpg, escolhe **Guardar o ficheiro**.
+Em send.sgit.ai/open/, escolhe a imagem. Quando aparecer Cat.jpg, escolhe **Guardar o ficheiro**.
 
 **Quem a pode abrir?** Quem tiver a imagem consegue abri-la.
 
@@ -339,6 +341,8 @@ Não recebemos nada e não guardamos nada. Quem receber a imagem consegue lê-la
 - [**Várias pessoas**Uma imagem para cada pessoa, feita com a chave dela. Mais ninguém a pode abrir.](/pt/use-cases/for-one-person/)
 - [**Uma pessoa**Só essa pessoa a pode abrir: nem o chat, nem nós. Antes disso, envia-te a chave dela.](/pt/use-cases/file-for-one-person/)
 - [**O teu próprio Google Drive**Para ficheiros grandes, até 100 MB, com a tua conta Google. O Google não consegue ler o que envias.](/pt/use-cases/send-a-film/)
+
+[Pedir uma palavra-passe](/pt/use-cases/ask-for-a-secret/): alguém escreve-a na nossa página, e só tu a consegues abrir.
 
 ## Antes de enviares
 

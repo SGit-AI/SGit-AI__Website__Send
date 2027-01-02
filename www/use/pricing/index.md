@@ -2,7 +2,7 @@
 
 > What you do here takes a little off the number at the top, and nobody has to pay. A file goes inside a picture or through your own Google Drive, or through our server with an access key. This page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,6 +26,8 @@ An access key has a use limit and can be revoked. It belongs to one server. Your
 
 ## Free* {#free}
 
+A page takes 1p off the number at the top, and nobody has to pay it.
+
 Use it for free. If it is worth something to you, pay for it. The number at the top starts at five pounds, and each thing that you do here takes a little off: a page, a press, and more for something that you send. It is kept in your browser, and nothing stops below zero: [what it counts, and what things cost](/use/credit/).
 
 [Send a file to one person using their public key](/use-cases/file-for-one-person/): that is free* in the same way.
@@ -35,14 +37,14 @@ Use it for free. If it is worth something to you, pay for it. The number at the 
 - **Your own server:** run the server and these pages yourself, at your own address. No access key from us, no bill from us. [Run your own Send](/use/your-own/).
 - **The code in your own site:** embedding api.send.sgit.ai is free, under Apache-2.0.
 
-## What nobody ever has to pay for {#never}
+## What nobody has to pay for {#never}
 
 Whatever the number at the top says, also below zero:
 
-- Opening a link, ever. The recipient did not choose this site.
+- Opening a link. The recipient did not choose this site.
 - Reading a vault with its read key, or cloning it with sgit.
 - Exporting your keys, or leaving: there is no account to close and nothing of yours on this site.
-- The code: api.send.sgit.ai is open source and stays so.
+- The code: api.send.sgit.ai is open source.
 
 ## Ideas for later {#proposed}
 

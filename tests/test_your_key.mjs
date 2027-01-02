@@ -23,6 +23,20 @@ const menu = (v, answers = []) => v.context.addInitScript(answers => { globalThi
 describe('the key on the home page (#1063)', { concurrency: 2 }, () => {
     before(start, { timeout: WAIT }); after(end)
 
+    test('the line under the button can be read on the dark ground, by day and by night: what went well, what did not, and while it works (#1324)', async () => {
+        const v = await visitor(phone), { page } = v; await go(page, '/')
+        const low = await page.evaluate(() => {
+            const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = x => { c.clearRect(0, 0, 1, 1); c.fillStyle = x; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data] }
+            const over = (top, below) => below.map((x, i) => top[i] * top[3] / 255 + x * (1 - top[3] / 255)), light = a => { const [r, g, b] = a.map(x => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
+            const line = document.querySelector('#k-says'), bad = []; line.textContent = 'Made up'
+            for (const theme of ['day', 'night']) for (const kind of ['', 'ok', 'error']) {
+                document.documentElement.dataset.theme = theme; line.className = `progress ${kind}`.trim(); const all = []; for (let e = line; e; e = e.parentElement) all.unshift(rgb(getComputedStyle(e).backgroundColor))
+                const ground = all.reduce((below, top) => over(top, below), [255, 255, 255]), [x, y] = [light(ground), light(over(rgb(getComputedStyle(line).color), ground))].sort((a, b) => b - a), r = (x + .05) / (y + .05); if (!(r >= 4.5)) bad.push(`${theme} ${kind}: ${r.toFixed(2)}`)
+            }
+            return bad
+        })
+        assert.deepEqual(low, []); await v.context.close()
+    })
     test('a look keeps nothing; one press on a computer keeps the persona, and the picture in the clipboard is its card', async () => {
         const v = await visitor({ clipboard: true }); await asTest(v); const { page } = v; await go(page, '/'); await ready(page); const n = await name(page); assert.match(n, /^[A-Z][a-z]+ [A-Z][a-z]+$/)
         assert.equal(await page.innerText('#k-give'), `Give the key of ${n}`); assert.ok(await page.evaluate(() => { const i = document.querySelector('#k-pic'); return i.complete && i.naturalWidth > 600 && !!i.alt })); assert.equal(await page.locator('#first-line').count(), 0, 'the page shows the key: no line beside it'); assert.equal(await page.isVisible('#k-beside'), false)
@@ -63,7 +77,7 @@ describe('the key on the home page (#1063)', { concurrency: 2 }, () => {
         await go(page, '/'); await ready(page); const choose = async f => { const [c] = await Promise.all([page.waitForEvent('filechooser', { timeout: WAIT }), page.click('#k-got')]); await c.setFiles(f) }
         await choose({ name: 'dot.gif', mimeType: 'image/gif', buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64') }); await says(page, '#k-says', /^This is not the picture of a key\./)
         await page.click('#k-give'); await says(page, '#k-says', /^Shared\./); const mine = await name(page); await page.evaluate(async () => { (await import('/assets/app/accounts.mjs')).start('never', { name: 'Other Made-Up' }); const api = await import('/assets/app/api.js'); await api.rebind(); (await import('/assets/app/keystore.js')).reopen(); await (await import('/assets/app/swap.js')).mine(await api.loadApi()) }); await page.click('#k-give'); await says(page, '#k-says', /^You are somebody else here by now/); const g = await page.evaluate(() => gave); assert.equal(g.length, 1, 'not given'); assert.notEqual(mine, 'Other Made-Up')
-        await choose(picture(theirs)); await page.waitForURL('**/send/', { timeout: WAIT }); await says(page, 'main', new RegExp(`Calls themselves ${from}, not compared yet`)); assert.deepEqual([...a.faults, ...b.faults], []); await a.context.close(); await b.context.close()
+        await choose(picture(theirs)); await page.waitForURL('**/send/', { timeout: WAIT }); await says(page, 'main', new RegExp(`Somebody who calls themselves ${from}`)); assert.deepEqual([...a.faults, ...b.faults], []); await a.context.close(); await b.context.close()
     })
     test('a press before the key is there: it waits, and gives it; nothing is given twice', async () => {
         const v = await visitor(phone); await asTest(v); await menu(v); const { page } = v; await page.goto((await import('./browser.mjs')).origin + '/'); await page.waitForSelector('#k-give[role=button]', { timeout: WAIT }); await page.evaluate(() => { const g = document.querySelector('#k-give'); g.click(); g.click() }); await says(page, '#k-says', /^Shared\./); assert.equal(await page.evaluate(() => gave.length), 1); assert.equal((await kept(page)).keys.length, 1); assert.deepEqual(v.faults, []); await v.context.close()

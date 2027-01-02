@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Whoever opens it needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -20,7 +20,7 @@ Make it here, and send it to somebody. No account needed.
 
 Drop it anywhere on this page, or paste itA file, a folder or a password
 
-[Choose a file](#start)[A password](/use-cases/send-a-password/)[Open what I got](/open/)
+[Choose a file](#start)[Open what I got](/open/)[A password](/use-cases/send-a-password/)
 
 ## Your card
 Something else
@@ -34,6 +34,10 @@ Your message, inside the picture
 Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
 
 Share the cardSave the pictureCopy the picture
+
+A line to send with it
+
+Copy the line
 
 Change how it looks
 
@@ -50,10 +54,6 @@ Where is the message?
 The words that carry your message
 
 The language of the card
-
-A line to send with it
-
-Copy the line
 
 Try it before you send it
 
@@ -253,7 +253,9 @@ The Send server is set. You can change it in [Settings](/settings/).
 
 It is the address of SG/Send, the service that this site grew from, and both use its server. [Where this site comes from](/learn/from-sgraph/)
 
-Send it in Messages Encrypt and send Share the picture Save the picture
+Send it in Messages Share the picture Encrypt and send
+Your own Google Drive takes files up to 100 MB, and you can remove them later.
+ Save the picture
 
 Cancel
 
@@ -300,9 +302,9 @@ Drop Cat.jpg into Send. Choose **In a picture**, then **Make the picture**.
 
 SGit Send**A file for you**
 
-**a-file-for-you.png**Document · PNG
+**a-file-for-you.png**File
 
-Choose **Save the picture**. Attach the PNG to the chat as a **document**. Sent as a photo, it can change.
+Choose **Save the picture**. Attach it in the chat as a **file**, not as a photo. Sent as a photo, it can change.
 
 - ### **3**Open the picture
 
@@ -312,7 +314,7 @@ send.sgit.ai/open/
 
 **Cat.jpg** · 17.0 KBSave the file
 
-At send.sgit.ai/open/, choose the PNG. When Cat.jpg appears, choose **Save the file**.
+At send.sgit.ai/open/, choose the picture. When Cat.jpg appears, choose **Save the file**.
 
 **Who can open it?** Whoever has the picture can open it.
 
@@ -339,6 +341,8 @@ We get nothing and keep nothing. Whoever gets the picture can read it. So can th
 - [**Several people**One picture for each of them, made with their key. Nobody else can open it.](/use-cases/for-one-person/)
 - [**One person**Only they can open it: not the chat, and not us. They give you their key first.](/use-cases/file-for-one-person/)
 - [**Your own Google Drive**For large files, up to 100 MB, with your Google account. Google cannot read what you send.](/use-cases/send-a-film/)
+
+[Ask for a password](/use-cases/ask-for-a-secret/): somebody types it on our page, and only you can open it.
 
 ## Before you send it
 

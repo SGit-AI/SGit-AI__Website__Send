@@ -37,7 +37,7 @@
  "Yes, and for everybody. What each of them sends you opens only with your key.": "Sim, e com toda a gente. O que cada pessoa te enviar só abre com a tua chave.",
  "Yes. It can encrypt, and it cannot open. But somebody who can change your messages could put their own key in its place. If it matters, read the short text under your picture to the other person on a call.": "Sim. Serve para encriptar, e não abre nada. Mas alguém que consiga alterar as tuas mensagens podia pôr a sua própria chave no lugar dela. Se for importante, lê à outra pessoa, numa chamada, o texto curto que está debaixo da tua imagem.",
  "You make your public key": "Fazes a tua chave pública",
- "You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.": "Precisas de uma palavra-passe de um cliente, ou o teu agente de IA precisa de uma chave de API? A outra pessoa escreve-a na nossa página, é encriptada no navegador dela, e só quem a pediu a consegue abrir. Grátis, sem conta.",
+ "You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free*, no account.": "Precisas de uma palavra-passe de um cliente, ou o teu agente de IA precisa de uma chave de API? A outra pessoa escreve-a na nossa página, é encriptada no navegador dela, e só quem a pediu a consegue abrir. Grátis*, sem conta.",
  "You put that picture in the chat.": "Pões essa imagem no chat.",
  "You send them a public key. Only you can open the answer.": "Envias uma chave pública. Só tu consegues abrir a resposta.",
  "You type the API key.": "Tu escreves a chave de API.",

@@ -1,7 +1,7 @@
 /* cards.mjs: /tools/cards/, the card creator (Issues__Send #525). A picture for any occasion, and its drawing is a message that opens on /open/. The key is inside the picture.
  * From a first version by cl-1.send.crm@dinis, and an idea of Dinis Cruz. Made in the browser; nothing is sent or kept. */
 import { $, say, saveAs, leaving, copy } from './common.mjs'
-import { keepCard } from '../secret/live.mjs'
+import { keepCard, size } from '../secret/live.mjs'
 import { DRAWINGS } from '../secret/drawn/index.mjs'
 import { holds } from '../secret/drawn/engine.mjs'
 import { KINDS } from '../secret/kinds/index.mjs'
@@ -10,6 +10,9 @@ import { messageDrawing, cardAlt } from '../secret/message-card.mjs'
 import { toText } from '../secret/api.mjs'
 import { CARDS } from '../lang/cards.mjs'
 import { leaveNote, dropNote, small } from '../secret/pass-on.mjs'
+import { asked, around, answering, answers, along, stale, BACK } from './card-back.mjs'
+import { ownKey } from './card-own-key.mjs'
+import { packAnswer, CARD_ANSWER } from '../secret/card-key.mjs'
 
 /** To add an occasion, add a line: its name, the large words, the drawing, its colours, a message to begin with, and the word for a card with a word. {year} is the year that comes, or this one until the summer. */
 export const EVENTS = [
@@ -21,11 +24,15 @@ export const EVENTS = [
     ['My own words', CARD.title, 'saturn', 0, '', 'HELLO'],
 ]
 const line = title => `${title.replace(/[^.!?]$/, '$&.')} There is a message inside this picture. Save it, and open it here: https://send.sgit.ai/open/`
+/** The occasions of this page: three finished cards after "Make one back" (#1103), or all of them. */
+const back = asked(), three = !!back && !back.all, HERE = three ? BACK : EVENTS
+/** Whom the card is for: null for everybody. Only a press of the person changes it. */
+let to = await answering(back)
 /** The languages that a card can have (#554). Each one but English comes when it is chosen: its occasions, its line, and the words on the picture (website/lang/<language>/card.json). */
-const LANGUAGES = [['English', async () => ({ EVENTS, TITLE: CARD.title, line })], ...CARDS.map(([code, name]) => [name, async () => (await import('./card-lang.mjs')).cardsIn(code, EVENTS)])]
+const LANGUAGES = [['English', async () => ({ EVENTS: HERE, TITLE: CARD.title, line })], ...CARDS.map(([code, name]) => [name, async () => (await import('./card-lang.mjs')).cardsIn(code, HERE, three)])]
 const PATIENCE = 4000          // some browsers on a phone never answer when a page asks them to copy a picture
 const canCopy = !!(window.ClipboardItem && navigator.clipboard?.write)
-const MOST = 1400, NAME = 'a-card-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
+const MOST = 1400, WITH_KEY = 800, NAME = 'a-card-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
 /** Where the message is: in the drawing; in a word, with the drawing under it; or in words alone (drawn/words.mjs, which comes with the first of these). */
 const MODES = ['In the drawing', 'In one large word', 'In large words, with no drawing'], YEAR = String(new Date(Date.now() + 183 * 86400000).getFullYear())
 /** Under the message, because people asked where their words are (#1128). */
@@ -48,7 +55,7 @@ async function showSeen(card) {
         picture.close()
     } catch { seenCard.hidden = true }          // a browser that cannot do this shows the words alone
 }
-let told = '', file = null, made = null, maker = null, given = { title: '', text: '', line: '', word: '' }, words = { EVENTS, TITLE: CARD.title, line }, sealed = null
+let own = null, told = '', file = null, made = null, maker = null, given = { title: '', text: '', line: '', word: '' }, words = { EVENTS: HERE, TITLE: CARD.title, line }, sealed = null
 
 function choices(box, name, rows, on = 0) {
     $(box).lastElementChild.replaceChildren(...rows.map(([value, text], i) => {
@@ -74,13 +81,14 @@ function notice(state, card) {
         }
         $('word').removeAttribute('aria-invalid')
     }
+    if (state === 'example' && (to?.problem || own?.waits())) return to?.problem ?? 'Your key is not in the card yet. See under the box.'
     if (state !== 'error') return SAYS[state] ?? ''
     if (card?.over) return chosen('mode') === 1
         ? `This message is about ${card.over} letters too long for this card. Make it shorter, or take a shorter word.`
         : `This message is about ${card.over} letters too long for this card. Make it shorter.`
     return NOT[card?.code] || SAYS.error
 }
-const live = keepCard({ image: $('card'), limit: MOST, name: NAME, pause: 900, gap: 1000, still: true, changed(state, card) {
+const live = keepCard({ image: $('card'), limit: MOST, name: NAME, pause: 900, gap: 1000, still: true, taken: () => own?.handed(), changed(state, card) {
     made = state === 'ready' ? card : null; file = made?.file ?? null
     for (const id of ['copy', 'save', 'share', 'try']) $(id).disabled = !file
     if (file) $('share').hidden = !navigator.canShare?.({ files: [file] })
@@ -101,11 +109,19 @@ function inWords(as, mode, { drawing, mood }) {
         return yield* as.drawing(canvas, all)
     } }
 }
+/** What the picture holds: the message alone, as ever; with my key, when the box is on; or an answer for the key that came with a card (#1103). WITH_KEY: an answer with a key of mine has less room. */
+function holding(text) {
+    if (!text.trim() || to?.problem || own?.waits()) return { text: '', id: CARD.id }
+    const mine = own?.on() ? own.wrap(text) : { template: CARD.id, text }, all = to ? packAnswer({ number: to.number, ...mine }) : mine.text
+    return { text: all, id: to ? CARD_ANSWER : mine.template, limit: size(all) - size(text) + (to && own?.on() ? WITH_KEY : MOST) }
+}
+const forOne = (title, took) => ({ id: `${title} ${to.read.fingerprint}`, name: NAME, mark: sealed => { took(sealed); return sealed }, drawing: (canvas, all) => messageDrawing(canvas, { ...all, title, alarm: false, theirs: true }), alt: all => cardAlt({ ...all, title, alarm: false, theirs: true }) })
 const cardTitle = () => $('title').value.trim() || words.TITLE
 function make(soon) {
     const title = cardTitle(), mode = chosen('mode'), took = bytes => { sealed = bytes }, artwork = { drawing: chosen('drawing'), mood: chosen('mood'), address: false }
-    let as = words.card?.(title, took); if (mode) as = inWords(as ?? { id: title, name: NAME, mark: sealed => { took(sealed); return sealed }, drawing: messageDrawing, alt: cardAlt }, mode, artwork)
-    live.set({ text: $('text').value, words: null, days: 0, template: { ...CARD, title }, kind, artwork, as }, { soon })
+    const held = holding($('text').value), person = to?.person, answer = held.id === CARD_ANSWER
+    let as = words.card?.(title, took, answer && person) ?? (answer ? forOne(title, took) : undefined); if (mode) as = inWords(as ?? { id: title, name: NAME, mark: sealed => { took(sealed); return sealed }, drawing: messageDrawing, alt: cardAlt }, mode, artwork)
+    live.set({ text: held.text, limit: held.limit, words: null, days: 0, template: { ...CARD, id: held.id, title }, kind, artwork, as, ...answer && { person } }, { soon })
 }
 /** The choice of where the message is. The maker of words is loaded once. */
 async function mode() {
@@ -145,7 +161,7 @@ async function language(i) {
 }
 function begin() {
     const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === (/^(?!en)\w\w/.exec(document.documentElement.lang)?.[0] ?? navigator.language.slice(0, 2))))          // a page in another language makes its cards in that one
-    given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('word-box').hidden = true; $('drawings').hidden = false; where(0)
+    given = { title: '', text: '', line: '', word: '' }; words = { EVENTS: HERE, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('word-box').hidden = true; $('drawings').hidden = false; where(0)
     choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine)
     events($('invitation-example') ? EVENTS.findIndex(e => e[0] === 'My own words') : 0)
     occasion()
@@ -153,6 +169,7 @@ function begin() {
 }
 
 options.querySelector('summary').after(seen)
+if (!invitation) own = ownKey($('line').closest('.c-line'), () => make(true))          // "Only I can open the answer", off at the start (#1103)
 editWords.setAttribute('aria-controls', 'word')
 editWords.setAttribute('aria-describedby', 'says')
 editWords.addEventListener('click', () => {
@@ -191,17 +208,21 @@ if ($('invitation-example')) $('title').addEventListener('input', () => {
         $('line').value = given.line
     }
 })
-$('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.'); step('hand-over') })
+$('save').addEventListener('click', async () => { own?.handed(); saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.'); step('hand-over') })
 $('copy').hidden = !canCopy
 $('copy').addEventListener('click', async () => {
-    const button = $('copy'), label = 'Copy the picture', word = (text, then) => { button.textContent = text; if (then) setTimeout(() => { button.textContent = label }, 2500) }; let timer
+    own?.handed(); const button = $('copy'), label = 'Copy the picture', word = (text, then) => { button.textContent = text; if (then) setTimeout(() => { button.textContent = label }, 2500) }; let timer
     word('Copying'); say($('says'), 'Copying the picture')
     try {
         await Promise.race([navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]), new Promise((_, no) => { timer = setTimeout(no, PATIENCE) })])
         word('Copied', true); step('hand-over'); say($('says'), 'Copied. Paste it in the chat.')
     } catch { word('Not copied', true); say($('says'), $('share').hidden ? 'Your browser did not copy it. Save it, and send it from there.' : 'Your browser did not copy it. Press "Share the card": you can send or copy it there.') } finally { clearTimeout(timer) }
 })
-const share = async () => { try { await navigator.share({ files: [file], text: $('line').value }); step('hand-over') } catch (e) { if (e.name !== 'AbortError') say($('says'), 'It was not shared. Save it, and send it from there.') } }
+const share = async () => { own?.handed(); menu?.going(); try { await navigator.share({ files: [file], text: $('line').value }); step('hand-over'); menu ? menu.came(true) : say($('says'), to ? 'Shared. We do not see it, and we do not know when it is opened.' : 'Shared. They open it at send.sgit.ai/open/') } catch (e) { menu?.came(false); if (e.name !== 'AbortError') say($('says'), 'It was not shared. Save it, and send it from there.') } }
+const menu = three ? around(share) : null
+const become = now => { to = now; if (to) answers(to, become); make(true) }
+if (to) answers(to, become)
+along()
 $('share').addEventListener('click', share)
 // #1165. Remember only that the drag started on a finished card. Escape and
 // rejected drops end with "none". The destination and contents are never read.
@@ -210,7 +231,7 @@ $('card').addEventListener('dragstart', e => { draggingCard = !!file && !e.defau
 $('card').addEventListener('dragend', e => {
     const ready = draggingCard
     draggingCard = false
-    if (ready && ['copy', 'move', 'link'].includes(e.dataTransfer?.dropEffect)) step('hand-over')
+    if (ready && ['copy', 'move', 'link'].includes(e.dataTransfer?.dropEffect)) { own?.handed(); step('hand-over') }
 })
 $('card').addEventListener('click', () => { if (file && !$('share').hidden) share() })          // on a phone a press on the picture does what the button does
 /** The card as the friend reads it, in a new tab: the encrypted message goes there as a note of the tab, as from /open/, and never in an address. */
@@ -221,5 +242,6 @@ $('try').addEventListener('click', () => {
     else location.href = '/secret/'
 })
 $('copy-line').addEventListener('click', () => copy($('line').value, $('says'), $('line'), 'The line is copied.'))
-leaving(() => { live.clear(); seenCard.width = 144; file = made = sealed = null; $('text').value = $('word').value = '' }, begin)
+addEventListener('pageshow', e => { if (e.persisted && !to?.held && stale()) location.reload() })
+leaving(() => { own?.off(); live.clear(); seenCard.width = 144; file = made = sealed = null; $('text').value = $('word').value = '' }, begin)
 begin()

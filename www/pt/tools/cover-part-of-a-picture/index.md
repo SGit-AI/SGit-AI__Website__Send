@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/cover-part-of-a-picture/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/cover-part-of-a-picture/> · send.sgit.ai v0.2.87*
 
 # Tapar uma parte de uma imagem, de vez, send.sgit.ai
 
-> Tapa um nome, um número ou uma cara numa fotografia ou numa captura de ecrã. No ficheiro novo, os pontos por baixo desaparecem, e não ficam só escondidos. Grátis, no teu navegador. Nada é enviado, sem anúncios.
+> Tapa um nome, um número ou uma cara numa fotografia ou numa captura de ecrã. No ficheiro novo, os pontos por baixo desaparecem, e não ficam só escondidos. Grátis*, no teu navegador. Nada é enviado, sem anúncios.
 
 ---
 

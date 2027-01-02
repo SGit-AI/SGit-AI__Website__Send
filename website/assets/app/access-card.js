@@ -54,8 +54,7 @@ el.form.addEventListener('submit', async e => {
 })
 
 async function makeCard({ key, name, line, how, works }) {
-    const endsAt = new Date(Date.now() + Number($('#card-days').value) * 86400e3)
-    const sealed = await send.secret.seal({ text: pack({ server: cfg.endpoint, key }), template: TEMPLATE, endsAt, opens: 'person', to: how.to.publicKey })
+    const sealed = await send.secret.seal({ text: pack({ server: cfg.endpoint, key }), template: TEMPLATE, endsAt: new Date(Date.now() + Number($('#card-days').value) * 86400e3), opens: 'person', to: how.to.publicKey }), { endsAt } = send.secret.inspect(sealed)          // the end that is in it, rounded up
     const card = { which: 'drawAccess', bytes: toCard(sealed), opens: how.opens, name, line, until: untilLine(endsAt), filename: FILE }, made = await makePicture(card)
     made.canvas.id = 'access-picture'
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, 'The picture is ready. Now send it')

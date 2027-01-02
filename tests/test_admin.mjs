@@ -47,9 +47,16 @@ describe('Admin', { concurrency: 3 }, () => {
         assert.deepEqual(v.read.sort(), ['GET agents/agents.json', 'GET decisions/decisions.json', 'GET kpis/kpis.json', 'GET status/status.json'])
         await page.getByRole('link', { name: /5 for your word Made-up question 1/ }).click(); await page.waitForSelector('#d1'); assert.equal(await page.evaluate(() => document.activeElement.id), 'd1'); assert.ok(!page.url().includes('#')); assert.deepEqual(v.faults, []); await v.context.close()
     })
+    test('the number beside "Waits for you" is everything under it: the questions on our issues, the decisions, what is to look at, and Media', async () => {
+        const v = await visitor({ server: false, lost: true }), cors = { 'access-control-allow-origin': '*' }, json = x => ({ contentType: 'application/json', headers: cors, body: JSON.stringify(x) })
+        await v.context.route('https://conductor.agents.sovereignweb.site/**', r => r.fulfill(json(files()[r.request().url().replace(AT, '')]))); const at = now().replace('Z', ':00Z')
+        const one = { number: 7, title: 'Made up', body: '> **For Dinis, by voice:** Shall we?', comments: 0, created_at: at, user: { login: 'DinisCruz' } }
+        await v.context.route('https://api.github.com/**', r => { const items = new URL(r.request().url()).searchParams.get('q').includes('label:') ? [one] : []; return r.fulfill(json({ total_count: items.length, incomplete_results: false, items })) })
+        await go(v.page, '/admin/'); await v.page.waitForFunction(n => document.querySelector('#waits-n').textContent === n, String(1 + 5 + 1 + media), { timeout: 10000 }); assert.ok(await v.page.isVisible('#waits-n')); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('a file that does not come is said, with the time of the try and a button, and what did come stays', async () => {
         const answer = { 'decisions/decisions.json': 500, 'agents/agents.json': { v: 2 } }, v = await open('/admin/', { answer }), { page } = v; await page.waitForSelector('.a-lost button')
-        assert.match(await page.innerText('.a-lost'), /This did not load\. Last try: \d+ \w+ at \d\d:\d\d UTC/); assert.ok(await page.isHidden('#waits-n')); await page.waitForFunction(() => /Not known/.test(document.querySelector('#t-agents').textContent)); assert.match(await page.innerText('#t-agents'), /This did not load/)
+        assert.match(await page.innerText('.a-lost'), /This did not load\. Last try: \d+ \w+ at \d\d:\d\d UTC/); await page.waitForFunction(w => { const e = document.querySelector('#waits-n'); return w ? !e.hidden && e.textContent === w : e.hidden }, media ? `${media}+` : ''); await page.waitForFunction(() => /Not known/.test(document.querySelector('#t-agents').textContent)); assert.match(await page.innerText('#t-agents'), /This did not load/)
         await page.waitForFunction(() => /1 of 2 counted/.test(document.querySelector('#t-numbers').textContent)); await v.context.close()
         const w = await open('/admin/decisions/', { answer: { 'decisions/decisions.json': 404 } }); await w.page.waitForSelector('[role=alert]'); await w.context.route(AT + '**', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(files()['decisions/decisions.json']) }))
         await w.page.getByRole('button', { name: 'Try again' }).click(); await w.page.waitForSelector('#d1'); assert.equal(await w.page.locator('[role=alert]').count(), 0); await w.context.close()

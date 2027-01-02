@@ -64,7 +64,6 @@
  "You opened a file that somebody sent you.": "Abriste um ficheiro que alguém te enviou.",
  "Your badges": "Os teus distintivos",
  "Your browser did not share it. Save the picture, and send it from your chat.": "O teu navegador não a partilhou. Guarda a imagem, e envia-a a partir do chat.",
- "Your key": "A tua chave",
  "Your keys and your contacts stay. You can earn badges again.": "As tuas chaves e os teus contactos ficam. Podes voltar a ganhar distintivos.",
  "Your own key above is not in it. The keyring is one JSON document in this browser's storage, in plaintext: anyone with this device and this profile can read it, and clearing site data deletes it. It is not synced and not uploaded. For keys that matter, export the document to a password manager.": "A tua própria chave, em cima, não está nele. O porta-chaves é um documento JSON guardado neste navegador, sem encriptação: quem tiver este aparelho e este perfil consegue lê-lo, e limpar os dados do site apaga-o. Não é sincronizado nem enviado. Para as chaves importantes, exporta o documento para um gestor de palavras-passe.",
  "Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.": "A tua própria chave, feita neste navegador, para te poderem enviar uma coisa que só tu consegues abrir. E o porta-chaves deste aparelho, com chaves de cofres, chaves de leitura, os ficheiros que enviaste e chaves de acesso. Nada daqui é enviado.",
@@ -77,5 +76,13 @@
  "when it shows you a secret. So nothing that you do there earns a badge. The pages of": "quando te mostra um segredo. Por isso, nada do que lá fazes ganha um distintivo. As páginas de",
  "where each one is, its key, and the secret that can delete it": "onde está cada um, a chave, e o segredo que o pode apagar",
  "who may upload, per server": "quem pode enviar, por servidor",
- "whoever has this can read everything in the vault, and change nothing": "quem tiver isto consegue ler tudo no cofre, e não muda nada"
+ "whoever has this can read everything in the vault, and change nothing": "quem tiver isto consegue ler tudo no cofre, e não muda nada",
+ "{} (for the key {})": "{!} (para a chave {})",
+ "{} (for the key {}) (in your Google Drive)": "{!} (para a chave {}) (no teu Google Drive)",
+ "{} (for the key {}) (taken back)": "{!} (para a chave {}) (retirado)",
+ "{} (in your Google Drive)": "{!} (no teu Google Drive)",
+ "{} (taken back)": "{!} (retirado)",
+ "{} (with a passphrase)": "{!} (com palavras secretas)",
+ "{} (with a passphrase) (in your Google Drive)": "{!} (com palavras secretas) (no teu Google Drive)",
+ "{} (with a passphrase) (taken back)": "{!} (com palavras secretas) (retirado)"
 }

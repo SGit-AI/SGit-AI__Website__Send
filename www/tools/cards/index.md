@@ -1,8 +1,8 @@
 # Card creator: a card with your message inside
 
-> Make a card for a birthday, the new year, a thank-you or any other occasion. The drawing on it is your message, encrypted. Your friend drops the picture on send.sgit.ai and reads it. Free, no account.
+> Make a card for a birthday, the new year, a thank-you or any other occasion. The drawing on it is your message, encrypted. Your friend drops the picture on send.sgit.ai and reads it. Free*, no account.
 
-*Source: <https://send.sgit.ai/tools/cards/> · send.sgit.ai v0.2.86 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/cards/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -20,6 +20,10 @@ Whoever has the picture can open it: the key is in it too. So write a greeting, 
 
 Share the cardSave the pictureCopy the picture
 
+A line to send with it
+
+Copy the line
+
 Change how it looks
 
 The line at the top of the card
@@ -36,10 +40,6 @@ The words that carry your message
 
 The language of the card
 
-A line to send with it
-
-Copy the line
-
 Try it before you send it
 
 Open it as your friend will
@@ -54,4 +54,6 @@ Write your message and choose “Open it as your friend will”. Anyone with the
 
 They save the picture from the chat, and drop it on [send.sgit.ai/open/](/open/), or choose it there on a phone. It needs no account. Then they can make a card, and send one back.
 
-The card is made in your browser. Your message is not sent to us, and this page keeps nothing. The chat that carries the picture can open it too, as anybody who has it can.
+The card is made in your browser. Your message is not sent to us, and this page does not keep it.
+
+The chat that carries the picture can open it too, as anybody who has it can.

@@ -35,7 +35,7 @@ export async function nothingBefore(win = globalThis) {
     try { const all = await win.indexedDB.databases(); const has = all.map(d => String(d.name)).filter(n => n.startsWith(OLD)); return !has.some(n => n !== OLD) && !(has.length && await oldIsFull()) } catch { return false }
 }
 
-/** #843 "Welcome back": no persona, and keys, contacts or keys of vaults from before (cl-1.send.conductor). The bar then says "Log in", and /login/ the rest. */
+/** #843 "Welcome back": no persona, and keys, contacts or keys of vaults from before (cl-1.send.conductor). The corner then has a dot, its menu says so, and /login/ the rest (#1331). */
 export async function oldHere(win = globalThis) {
     try {
         const { localStorage: L, sessionStorage: S } = win
@@ -44,9 +44,9 @@ export async function oldHere(win = globalThis) {
         return ring.some(e => e.kind !== 'send-transfer') || (await win.indexedDB.databases()).some(d => d.name === OLD) && await oldIsFull()          // a list of what was sent, alone, is not it
     } catch { return false }
 }
-function loginBar() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.textContent = SAYS.en.login }
+function dot() { const bar = document.querySelector('a.nl.sign'); if (bar && !bar.hasAttribute('data-identity')) bar.setAttribute('data-back', '') }
 
-let made = null, kept = false, line = null, wasBar = null
+let made = null, kept = false, line = null
 /** The contacts that this browser kept before it had a persona (a friend's card, on this page or on an earlier visit: early, keystore.js) do not count as from before: they go in with the first key. */
 let brought = []
 const bringKept = async () => { try { brought = await (await import('./identity-store.mjs')).moveContactsIn() } catch { /* the old copy stays, and the persona keeps its own at the press */ } }
@@ -54,13 +54,13 @@ const bringKept = async () => { try { brought = await (await import('./identity-
 export const broughtIn = () => brought
 const pt = () => /^pt/.test(document.documentElement.lang)          // the address of the page of the persona; the words are translated as on every page (lang/)
 const SAYS = {
-    en: { mark: 'You', asks: 'You have a key of your own. Keep it in this browser?', keep: 'Keep my key', no: 'Not here', kept: n => `You are ${n} here. Your key is kept in this browser.`, change: 'Change the name', gone: 'Deleted. No key is kept here.', make: 'Make a new one', close: 'Close', login: 'Log in' },
+    en: { asks: 'You have a key of your own. Keep it in this browser?', keep: 'Keep my key', no: 'Not here', kept: n => `You are ${n} here. Your key is kept in this browser.`, change: 'Change the name', gone: 'Deleted. No key is kept here.', make: 'Make a new one', close: 'Close' },
 }
 
 /** Makes the persona in memory and shows it. Gives the made persona's name, or null when this page offers none. */
 export async function offer({ loadApi } = {}) {
     if (made) return made.name
-    if (!mayOffer() || !await nothingBefore()) { if (await oldHere()) loginBar(); return null }
+    if (!mayOffer() || !await nothingBefore()) { if (await oldHere()) dot(); return null }
     let name = madeUpName()
     if (NAME_FOR_THE_TAB) { try { name = sessionStorage.getItem(TAB_NAME) || name; sessionStorage.setItem(TAB_NAME, name) } catch { /* then only in memory */ } }
     const [{ makeInMemory }, api] = await Promise.all([import('./persona-keys.mjs'), loadApi ? { loadApi } : import('./api.js')])
@@ -90,7 +90,7 @@ export async function leave() {
         if (!untouched(a.id) && !(await import('./ui.js')).sure('Delete this key from this browser? If you gave it to somebody, what they send you with it opens nowhere any more.')) return false
         A.end(a.id); globalThis.sendBar?.(null)
     }
-    made = null; kept = false; used(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false; try { localStorage.setItem(DECLINED, '1') } catch { /* then for this page */ } unmark(); return true
+    made = null; kept = false; used(); if (globalThis.sendFirst) globalThis.sendFirst.pending = false; try { localStorage.setItem(DECLINED, '1') } catch { /* then for this page */ } return true
 }
 const untouched = id => { try { return localStorage.getItem(NEW) === id } catch { return false } }
 /** The key is given to somebody, or read to be: from here on "Not here" asks first. */
@@ -102,8 +102,6 @@ export function anew() { try { localStorage.removeItem(DECLINED); if (localStora
 const dressed = () => new Promise(ok => { document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/first-line.css', onload: ok, onerror: ok })) })
 
 function show() {
-    const w = SAYS.en, bar = document.querySelector('a.nl.sign')
-    if (bar && !bar.hasAttribute('data-identity')) { wasBar ??= bar.textContent; bar.textContent = NAME_FOR_THE_TAB ? made.name : w.mark }
     if (line || !document.querySelector('nav.site') || document.getElementById('your-key')) return          // the home page shows the key itself
     if (/^(\/pt)?\/keys\/$/.test(location.pathname)) return          // that page says that no key is kept yet, and has the button: "ready" beside it reads as if there were one already (#210, 30 December 2026)
     try { if (sessionStorage.getItem(CLOSED)) return } catch { /* then it shows */ }
@@ -126,7 +124,6 @@ function press(id, text, act) {
     b.addEventListener('click', async () => { if (busy) return; busy = true; try { await act() } catch (e) { const s = line?.querySelector('span'); if (s) s.textContent = e.message } finally { busy = false } }); return b
 }
 function hide() { line?.remove(); line = null }
-function unmark() { const bar = document.querySelector('a.nl.sign'); if (wasBar !== null && bar && !bar.hasAttribute('data-identity')) bar.textContent = wasBar }
 
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
@@ -175,7 +172,7 @@ export async function keep() {
             await K.myKeys.put({ fingerprint: key.fingerprint, privateKey: key.privateKey, publicText: now.publicText, created: new Date().toISOString(), backup: false, signingKey, signingPublic: now.signing.publicKey, name: now.name, card: b64(now.card) })
         } catch (e) { await (await import('./identity-store.mjs')).endEmpty(a.id); throw e }          // no persona without its key, and none goes that holds one
         kept = true; made = null; try { localStorage.setItem(NEW, a.id) } catch { /* then it asks */ } try { sessionStorage.removeItem(TAB_NAME) } catch { /* none */ }
-        if (globalThis.sendFirst) globalThis.sendFirst.pending = false
+        if (globalThis.sendFirst) Object.assign(globalThis.sendFirst, { pending: false, made: a.id })          // made: by this page, for google.js
         globalThis.sendBar?.(a.name); say('kept', a.name)          // now true
         return A.current()
     })

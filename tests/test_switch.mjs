@@ -65,24 +65,31 @@ test('a new persona goes to the ways in, also with a persona in this tab; signin
 })
 
 /** What the bar shows: the colour of its letters, the letters, whether the name can be seen, and how it is read out. */
-const shown = page => page.locator('nav.site .sign').evaluate(a => { const c = getComputedStyle(a, '::before'), probe = document.createElement('i'); probe.style.color = `var(--sg-persona-${document.documentElement.dataset.persona})`; document.body.append(probe); const want = getComputedStyle(probe).color; probe.remove(); return { right: c.backgroundColor === want, letters: c.content.replaceAll('"', ''), name: !!a.querySelector('span')?.offsetWidth, says: a.getAttribute('aria-label'), role: a.getAttribute('role') } })
+const shown = page => page.locator('nav.site .sign').evaluate(a => { const c = getComputedStyle(a, '::before'), probe = document.createElement('i'); probe.style.color = `var(--sg-persona-${document.documentElement.dataset.persona})`; document.body.append(probe); const want = getComputedStyle(probe).color; probe.remove(); return { right: c.backgroundColor === want, letters: c.content.replaceAll('"', ''), name: a.querySelector('span')?.offsetWidth ? a.innerText.trim() : '', says: a.getAttribute('aria-label'), role: a.getAttribute('role') } })
 test('the name in the bar: its colour and letters on every page, letters alone on a phone, one menu from the mouse and the keyboard, and nothing of it is loaded before', async () => {
     const v = await M.visitor(), page = await v.context.newPage(); await persona(page); await page.click('#rename'); await page.fill('#identity-name', 'Quiet Heron'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('nav.site .sign').dataset.letters === 'QH', null, { timeout: WAIT })          // the bar follows at once
     for (const at of ['/', '/keys/', '/secret/']) {
-        await go(page, at); assert.deepEqual(await shown(page), { right: true, letters: 'QH', name: true, says: 'User area: Quiet Heron', role: 'button' }, at)
+        await go(page, at); assert.deepEqual(await shown(page), { right: true, letters: 'QH', name: 'You', says: 'You: Quiet Heron', role: 'button' }, at)
         assert.deepEqual(await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /persona(-switch|-menu|\.css)/.test(n))), [], `${at}: before the press`)
         await page.focus('nav.site .sign'); await page.keyboard.press(at === '/' ? 'Space' : 'Enter'); await page.waitForSelector('dialog .persona-one', { timeout: WAIT }); assert.equal(await page.locator('dialog').evaluate(d => getComputedStyle(d).padding), '0px', `${at}: with its CSS`); assert.equal(await page.getAttribute('nav.site .sign', 'aria-expanded'), 'true')
         await page.keyboard.press('Escape'); await page.waitForSelector('dialog', { state: 'detached' }); assert.equal(await page.getAttribute('nav.site .sign', 'aria-expanded'), 'false'); assert.ok(await page.evaluate(() => document.activeElement.matches('nav.site .sign')), 'the keyboard is back on it')
     }
     await go(page, '/keys/'); await page.evaluate(() => { const a = document.querySelector('nav.site .sign'); a.click(); a.click() }); await page.waitForSelector('dialog .persona-one', { timeout: WAIT }); await page.waitForTimeout(150); assert.equal(await page.locator('dialog').count(), 1, 'two quick presses, one menu'); await page.keyboard.press('Escape')
-    for (const width of [320, 390]) { await page.setViewportSize({ width, height: 800 }); await go(page, '/'); assert.deepEqual(await shown(page), { right: true, letters: 'QH', name: false, says: 'User area: Quiet Heron', role: 'button' }, `${width}`); const box = await page.locator('nav.site .sign').boundingBox(); assert.ok(box.width >= 44 && box.height >= 44 && box.x + box.width <= width, 'a finger can press it') }
+    for (const width of [320, 390]) { await page.setViewportSize({ width, height: 800 }); await go(page, '/'); assert.deepEqual(await shown(page), { right: true, letters: 'QH', name: 'You', says: 'You: Quiet Heron', role: 'button' }, `${width}`); const box = await page.locator('nav.site .sign').boundingBox(); assert.ok(box.width >= 44 && box.height >= 44 && box.x + box.width <= width, 'a finger can press it') }
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 
-test('nobody in this tab: the bar is the link to the user area, as before; and when the menu does not load, the name is that link too', async () => {
+test('nobody in this tab: the same word, and the same menu (#1331); and when the menu does not load, it is the link to the user area', async () => {
     const v = await M.visitor(), page = await v.context.newPage(); await go(page, '/keys/')
-    assert.deepEqual(await page.locator('nav.site .sign').evaluate(a => [a.innerText, a.getAttribute('href'), a.getAttribute('role'), a.hasAttribute('data-letters'), a.getAttribute('aria-label')]), ['User area', '/login/', null, false, null])
-    await Promise.all([page.waitForURL(/\/login\/$/), page.click('nav.site .sign')])
+    assert.deepEqual(await page.locator('nav.site .sign').evaluate(a => [a.innerText, a.getAttribute('href'), a.getAttribute('role'), a.hasAttribute('data-letters'), a.getAttribute('aria-label')]), ['You', '/login/', 'button', false, null])
+    await page.click('nav.site .sign'); await page.waitForSelector('#persona-none', { timeout: WAIT }); assert.equal(await page.locator('.ni-you > .sub').isVisible(), false, 'one menu, and not two'); await page.click('#persona-views'); await page.click('dialog [data-theme-pick=night]'); assert.deepEqual(await page.evaluate(() => [document.documentElement.dataset.theme, document.querySelector('dialog [data-theme-pick=night]').ariaPressed]), ['night', 'true']); await page.click('#persona-first'); assert.equal(await page.evaluate(() => document.activeElement.id), 'persona-views')
+    await Promise.all([page.waitForURL(/\/login\/$/), page.click('#persona-none')])
     await persona(page); await go(page, '/keys/'); await page.route(/persona-switch\.mjs/, r => r.abort()); await Promise.all([page.waitForURL(/\/login\/$/), page.click('nav.site .sign')])
-    await Promise.all([page.waitForEvent('load'), page.click('#sign-out')]); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal(await page.innerText('nav.site .sign'), 'User area'); await v.context.close()
+    await Promise.all([page.waitForEvent('load'), page.click('#sign-out')]); await page.waitForSelector('#start', { timeout: WAIT }); assert.deepEqual(await page.locator('nav.site .sign').evaluate(a => [a.innerText, a.hasAttribute('data-letters')]), ['You', false]); await v.context.close()
+})
+
+test('the menu says an amount only when the top does: while it is not known, and with the amount for a browser without JavaScript still in the page, there is none (#82)', async () => {
+    const v = await M.visitor(), page = await v.context.newPage(); await go(page, '/learn/')
+    for (const [unknown, amount, says] of [[true, '£5.00', 'What you used'], [false, '£4.83', /What you used\s+Left: £4\.83/]]) { await page.evaluate(([unknown, amount]) => { const none = document.createElement('noscript'); none.textContent = amount; document.querySelector('a.cr').replaceChildren(unknown ? none : amount) }, [unknown, amount]); await page.click('nav.site .sign'); await page.waitForSelector('#persona-used', { timeout: WAIT }); const t = (await page.innerText('#persona-used')).trim(); typeof says === 'string' ? assert.equal(t, says) : assert.match(t, says); await page.keyboard.press('Escape') }
+    assert.deepEqual(v.faults, []); await v.context.close()
 })

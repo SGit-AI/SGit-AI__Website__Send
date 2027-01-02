@@ -9,6 +9,7 @@
  "\"This picture is very small, so we could not read it.\"": "\"Esta imagem é muito pequena, e não a conseguimos ler.\"",
  "\"This secret is damaged or incomplete. Copy all of it again, or ask the sender for a new one.\"": "\"Este segredo está estragado ou incompleto. Copia-o todo outra vez, ou pede um novo a quem te enviou.\"",
  "\"We found no secret in this picture. A part of it may be missing, or it is not one of ours.\"": "\"Não encontrámos nenhum segredo nesta imagem. Pode faltar-lhe uma parte, ou não é uma das nossas.\"",
+ "\"We found nothing from Send in this picture. A part of it may be missing, or it is not one of ours.\"": "\"Não encontrámos nada do Send nesta imagem. Pode faltar-lhe uma parte, ou não é uma das nossas.\"",
  ", and a long row of letters and digits after it. That part opens what was sent. Encrypted text is such a row too, and starts with": ", e a seguir uma longa fila de letras e algarismos. É essa parte que abre o que foi enviado. Um texto encriptado também é uma fila assim, e começa por",
  ". If there is none, ask the sender for the full link.": ". Se não houver nenhuma, pede o link completo a quem te enviou.",
  "/ When something goes wrong": "/ Quando alguma coisa corre mal",

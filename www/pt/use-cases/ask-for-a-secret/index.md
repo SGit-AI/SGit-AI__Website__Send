@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.87*
 
 # Pedir a um cliente uma palavra-passe ou uma chave de API, em segurança, send.sgit.ai
 
-> Precisas de uma palavra-passe de um cliente, ou o teu agente de IA precisa de uma chave de API? A outra pessoa escreve-a na nossa página, é encriptada no navegador dela, e só quem a pediu a consegue abrir. Grátis, sem conta.
+> Precisas de uma palavra-passe de um cliente, ou o teu agente de IA precisa de uma chave de API? A outra pessoa escreve-a na nossa página, é encriptada no navegador dela, e só quem a pediu a consegue abrir. Grátis*, sem conta.
 
 ---
 

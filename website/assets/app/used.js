@@ -49,7 +49,8 @@ async function look(press) {
     } catch (e) { if (e.why === 'again') return; if (!google.isSignedIn()) offer(); status(says, e.message, 'error') }
 }
 
-$('used-credit').textContent = `${money(credit().left)} left.`
+const putLeft = () => { if (window.sendKnown) $('used-credit').textContent = `${money(credit().left - (window.sendUsed || 0) / 10)} left.` }          // the same number as at the top (nav.js)
+putLeft(); addEventListener('send-used', putLeft)
 drawFiles()
 if (!google.configured()) $('used-drive').replaceChildren(h('p', {}, 'Google Drive is not switched on here.'))
 else { offer(); google.ready.then(() => { if (google.isSignedIn()) look() }); google.onChange(() => { if (google.isSignedIn()) look(); else { offer(); status(says, '') } }) }          // another tab signed out: the numbers go too

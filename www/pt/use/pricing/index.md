@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/pricing/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use/pricing/> · send.sgit.ai v0.2.87*
 
 # Preços, send.sgit.ai
 
@@ -26,6 +26,8 @@ Uma chave de acesso tem um limite de uso e pode ser anulada. Pertence a um só s
 
 ## Grátis*
 
+Uma página tira 1p ao número no topo, e ninguém tem de o pagar.
+
 Usa de graça. Se valer alguma coisa para ti, paga. O número no topo começa em cinco libras, e cada coisa que fazes aqui tira um pouco: uma página, um toque, e mais por algo que envias. Fica guardado no teu navegador, e nada para abaixo de zero: [o que conta, e quanto custam as coisas](/pt/use/credit/).
 
 [Envia um ficheiro a uma só pessoa com a chave pública dela](/pt/use-cases/file-for-one-person/): é grátis* da mesma maneira.
@@ -35,14 +37,14 @@ Usa de graça. Se valer alguma coisa para ti, paga. O número no topo começa em
 - **O teu próprio servidor:** põe a funcionar o servidor e estas páginas, no teu próprio endereço. Sem chave de acesso nossa, sem fatura nossa. [Põe a funcionar o teu próprio Send](/use/your-own/) (em inglês).
 - **O código no teu próprio site:** pôr lá api.send.sgit.ai é grátis, com a licença Apache-2.0.
 
-## O que ninguém tem de pagar, nunca
+## O que ninguém tem de pagar
 
 Diga o que disser o número no topo, também abaixo de zero:
 
-- Abrir um link, seja quando for. Quem o recebe não escolheu este site.
+- Abrir um link. Quem o recebe não escolheu este site.
 - Ler um cofre com a chave de leitura, ou cloná-lo com o sgit.
 - Levar as tuas chaves, ou ir embora: não há conta para fechar, nem nada teu neste site.
-- O código: api.send.sgit.ai é de código aberto, e continua a ser.
+- O código: api.send.sgit.ai é de código aberto.
 
 ## Ideias para mais tarde
 

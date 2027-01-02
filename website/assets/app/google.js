@@ -40,7 +40,7 @@ export function parseGoogleLink(input) {
 
 // --- signing in ----------------------------------------------------------------------------------------------------
 
-let token = null, ends = 0, waiting = null, kept = null, store = null          // kept: the id of what google-keep.mjs has of it, null when it is in this page alone. store: that module, once it is here
+let token = null, ends = 0, agreed = false, waiting = null, kept = null, store = null          // kept: the id of what google-keep.mjs has of it, null when it is in this page alone. store: that module, once it is here
 /** Not with the page: who opens a file needs none of it. */
 const keeper = async () => {
     if (!store) { const k = await import('./google-keep.mjs'); if (!store) { store = k; k.onChange(async what => { if (what === 'in') await take(); else if (kept) forget(); tellAll() }) } }
@@ -50,7 +50,7 @@ const SIGNED = 'send.sgit.ai.google.signed'          // as in accounts.mjs
 /** Only a page whose policy lets it reach Google (policy.js) uses a kept sign-in. A closed page that has the code of sending, /use-cases/for-one-person/, never looks for one. */
 const mayKeep = !!document.querySelector('script[data-connect*="https://www.googleapis.com"], meta[http-equiv][content*="https://www.googleapis.com"]')          // policy.js, or a page that talks to no server: /drive/
 const anyKept = () => { try { return mayKeep && [localStorage, sessionStorage].some(s => Object.keys(s).some(k => k.endsWith(SIGNED))) } catch { return false } }
-const forget = () => { token = null; ends = 0; me = null; kept = null }
+const forget = () => { token = null; ends = 0; agreed = false; me = null; kept = null }
 /** The token, while it may be used. When another tab signed out, what was kept is gone, and then this page forgets it too, also a page that slept and heard nothing. */
 function live() {
     if (token && kept && store?.there() === false) forget()
@@ -62,7 +62,7 @@ export const isSignedIn = () => !!live()
 export const until = () => live() && new Date(ends)
 
 /** A sign-in that this browser kept from another page. One of this page is never changed by another tab: a file that began in one Drive would be shared in another. */
-async function take() { const k = await (await keeper()).load(); if (k && !live() && k.ends - 30000 > Date.now()) { ({ token, ends } = k); kept = k.id; me = null } }
+async function take() { const k = await (await keeper()).load(); if (k && !live() && k.ends - 30000 > Date.now()) { ({ token, ends } = k); agreed = false; kept = k.id; me = null } }
 /** Has this browser a sign-in? Known when this is done. Every request waits for it. */
 export const ready = configured() && anyKept() ? take().catch(() => {}) : Promise.resolve()
 const changed = new Set(), tellAll = () => { for (const f of changed) f() }
@@ -101,13 +101,22 @@ export function signIn({ onClosed = () => {}, another = false, ahead = null, kee
 /** With the persona of this tab, from now on: for a sign-in that began before there was one (#937). */
 export async function keepSignIn() { const mine = live(); if (!mine || !mayKeep) return; const id = await (await keeper()).save({ token, ends }).catch(() => null); if (token === mine) kept = id; else if (id) store.drop(id) }
 
+/** The persona of this page is kept (first: globalThis.sendFirst, first-persona.mjs), and that ends a sign-in from before it (#658). One that the person agreed to on this page goes along with the persona that this very call made: else Send asks for Google twice (#843).
+ *  Not one that this browser had from before, and not to a persona that another tab made in the meantime. */
+export async function along(first) {
+    const mine = agreed && live(), was = kept; if (mine) kept = null
+    let a = null; try { a = await first.keep() } catch (e) { if (mine && token === mine) kept = was; throw e }
+    if (mine && token === mine) { if (a && a.id === first.made) await keepSignIn(); else if (a) forget(); else kept = was }
+    return a
+}
+
 function keep(m) {
     if (m.error === 'access_denied') fail('denied', 'You did not agree in the Google window, so nothing was sent. You can sign in again.')
     const got = String(m.scope || '').split(/\s+/).filter(Boolean)
     if (!m.error && got.some(s => s !== SCOPE)) fail('wide', 'Google gave more access than we asked for. We did not use it, and nothing was sent. You can remove it at myaccount.google.com/permissions.')          // forgotten, and never kept: /google/ hands on no token of that kind
     if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
     if (!got.length) fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.')
-    token = m.token; me = null; kept = null
+    token = m.token; agreed = true; me = null; kept = null
     ends = Date.now() + Math.min(Number(m.expires) || 3600, 3600) * 1000
 }
 

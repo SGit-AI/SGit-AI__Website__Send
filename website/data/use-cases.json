@@ -13,7 +13,7 @@
    "text": "It goes as a picture, in any chat. Whoever has the picture can read it.",
    "page": {
     "title": "Send a password securely, to a client or anybody else",
-    "description": "Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.",
+    "description": "Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free*, no account.",
     "h1": "Send a password to somebody",
     "lead": "Put it in a picture, and send the picture in a chat that only the right person reads. Whoever has it can read the password.",
     "or": { "text": "Or encrypt it for one person with their key", "href": "/use-cases/for-one-person/" },
@@ -50,7 +50,7 @@
    "text": "You encrypt it with their key. The picture can go in any chat, and only they can open it.",
    "page": {
     "title": "Encrypt a message with somebody's public key",
-    "description": "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free, no account.",
+    "description": "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. Free*, no account.",
     "h1": "Send a secret that only one person can open",
     "lead": "You encrypt it with their public key. Only they can open it: not the chat, and not us.",
     "free": "Free* No account, for you or for them.",
@@ -89,7 +89,7 @@
    "text": "Short letters as pictures, in any chat. Write one now, or seal them for one person only once you have swapped keys.",
    "page": {
     "title": "Write a letter as a picture, for whoever has it or for one person only",
-    "description": "Write a letter now and send it as a picture in any chat. To seal letters for one person only, swap keys with them once. Free, no account.",
+    "description": "Write a letter now and send it as a picture in any chat. To seal letters for one person only, swap keys with them once. Free*, no account.",
     "h1": "Write to each other",
     "lead": "Write a letter, and send it as a picture in any chat. For one person only, you swap keys once.",
     "free": "Free* No account, for you or for them.",
@@ -97,24 +97,24 @@
     "note": "Your letters are made here, in this browser, and never come to us. A letter for one person only cannot be read by the chat that carries it; a letter for whoever has the picture can be.",
     "steps_title": "A letter for one person only: what happens",
     "steps": [
-     ["You swap cards, once", "You send them the picture of your card. They give it to our page and send theirs back. Each of you is now in the other's contacts.", "two people give each other a card"],
-     ["You write a letter", "Up to 800 bytes: about 800 plain letters, fewer with accents or emoji. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.", "a short message turns into an envelope with a seal"],
-     ["You compare a number, once", "On a call, you read each other the same 40 digits. Then you know that the cards are yours, with nobody in between.", "two people on a call read the same number"]
+     ["You swap keys, once", "Send the picture of your public key. The other person opens it from the send.sgit.ai home page and sends theirs back. You are now in each other’s contacts.", "two people give each other a key"],
+     ["You write a letter", "Up to 800 bytes: about 800 plain letters, fewer with accents or emoji. Your browser makes a picture of an envelope. Only the browser where their key was made opens it.", "a short message turns into an envelope with a seal"],
+     ["You compare a number, once", "On a call, you read each other the same 40 digits. Then you know that the keys are yours, with nobody in between.", "two people on a call read the same number"]
     ],
     "other_title": "What the other person sees",
-    "other_lead": "Your card, and later your letters. The page writes the message for you.",
-    "chat": {"picture": "lock", "message": "Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.", "answer": {"picture": "envelope", "message": "I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your card."}},
+    "other_lead": "Your key, and later your letters. The page writes the message for you.",
+    "chat": {"picture": "lock", "message": "Here is my public key. Open the picture at https://send.sgit.ai/open/ and send me yours.", "answer": {"picture": "envelope", "message": "I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your key."}},
     "does": [
-     ["They give your card to our page", "They paste it, drop it or choose it. The page asks them for a name, and makes a card for them too."],
+     ["They give your key to our page", "They paste it, drop it or choose it. The page asks them for a name, and makes a key for them too."],
      ["They write back", "Under each letter there is a button to answer. The answer brings back a number from your letter, so you see that it answers yours."],
      ["You both compare the number", "Until then, a letter says that it was written for you, and who it says it is from. After that, the page shows the name as checked."]
     ],
     "questions": [
-     ["Can somebody else read a letter?", "A letter from Write a letter: yes, whoever has the picture can open it, and so can the chat that carries it. A letter for one person only: no. It opens only in the browser where the card it was written for was made. The picture of a card opens nothing, so it may lie in the chat. Somebody who sees the letter there sees an envelope."],
-     ["How do I know who wrote it?", "The page checks that nobody changed it, and that it came with the card that wrote it. Whose card that is, you know only when you have compared the number with them on a call. The small stamp helps you recognise a card. It is not a proof: only the number that you compare together is."],
-     ["Can they show my letter to others?", "Yes. A letter is signed, so whoever gets it can show that your card wrote it. Write in it what you would sign."],
-     ["What if I use another browser?", "Open letters in the browser where you made your card. A private window forgets it when you close it."],
-     ["Can I make a card just for one exchange?", "Yes, when you make it. It has no backup, can no longer be used after a day, and goes when you are done."],
+     ["Can somebody else read a letter?", "A letter from Write a letter: yes, whoever has the picture can open it, and so can the chat that carries it. A letter for one person only: no. It opens only in the browser where the key it was written for was made. The picture that you swap opens nothing, so it may lie in the chat. Somebody who sees the letter there sees an envelope."],
+     ["How do I know who wrote it?", "The page checks that nobody changed it, and that it came with the key that signed it. Whose key that is, you know only when you have compared the number with them on a call. The small stamp helps you recognise a key. It is not a proof: only the number that you compare together is."],
+     ["Can they show my letter to others?", "Yes. A letter for one person is signed, so whoever gets it can show that your key signed it. Write in it what you would sign."],
+     ["What if I use another browser?", "A letter for one person opens only in the browser where you made your key. A private window forgets the key when you close it."],
+     ["Can I make a key just for one exchange?", "Yes, when you make it. It has no backup, can no longer be used after a day, and goes when you are done."],
      ["How long can a letter be?", "Up to 1,400 bytes, about as many plain letters. A letter for one person only can have up to 800 bytes. For more, send a file."]
     ],
     "more": ["/learn/what-a-letter-proves/", "What a letter is, and what it proves", "What is on the picture, what the signature says and does not say, and what the number is for."],
@@ -127,7 +127,7 @@
    "text": "You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.",
    "page": {
     "title": "Ask a client for a password or an API key, securely",
-    "description": "You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.",
+    "description": "You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free*, no account.",
     "h1": "Ask somebody for a password, so that only you can read it",
     "lead": "You send them a public key. Only you can open the answer.",
     "free": "Free* No account, for you or for them.",
@@ -166,7 +166,7 @@
    "text": "You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.",
    "page": {
     "title": "Brief a board on security, as a game with real encryption",
-    "description": "You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.",
+    "description": "You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free*, no account.",
     "h1": "Brief a board, and nobody else",
     "lead": "You are the new head of security. Four people have to decide, and each wants to hear it in another way. Start at any of the five levels. Changing language restarts the game.",
     "free": "Free* No account. The people are invented, and the encryption is real.",
@@ -194,7 +194,7 @@
    "text": "It goes as a picture. They open it on their phone, and copy the password.",
    "page": {
     "title": "Give a guest the Wi-Fi password, without leaving it in the chat",
-    "description": "Send a guest your Wi-Fi password as a picture. They open it on their phone, and copy the password. It is encrypted in your browser. Free, no account.",
+    "description": "Send a guest your Wi-Fi password as a picture. They open it on their phone, and copy the password. It is encrypted in your browser. Free*, no account.",
     "h1": "Give a guest the Wi-Fi password",
     "lead": "Put it in a picture, and send it to your guest in any chat. Whoever has the picture can read the password.",
     "free": "Free* No account, for you or for them.",
@@ -320,7 +320,7 @@
    "text": "Up to 100 MB. It plays on our page, in their browser. Nobody on the way can watch it.",
    "page": {
     "title": "Send a film that only they can watch, up to 100 MB",
-    "description": "Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.",
+    "description": "Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free*.",
     "h1": "Send a film",
     "lead": "Your browser encrypts the film. The other person opens it on our page, and it plays there.",
     "free": "Free* For the Google Drive way you sign in with Google.",
@@ -418,7 +418,7 @@
    "text": "Choose many photos, or a folder. They open as a gallery, on the page.",
    "page": {
     "title": "Send many photos as a gallery that only they can open",
-    "description": "Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.",
+    "description": "Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free*.",
     "h1": "Send a set of pictures",
     "lead": "Choose many photos, or a folder. The other person opens them on our page, as a gallery.",
     "free": "Free* For the Google Drive way you sign in with Google.",
@@ -514,7 +514,7 @@
    "text": "Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.",
    "page": {
     "title": "Send notes or a report in an encrypted file",
-    "description": "Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.",
+    "description": "Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free*.",
     "h1": "Send something to read",
     "lead": "Your browser encrypts the file. The other person can read text and Markdown here. They save PDF and Word files to open on their device.",
     "free": "Free* For the Google Drive way you sign in with Google.",
@@ -793,7 +793,7 @@
    "id": "send-a-quote", "group": "file", "entry": ["send-file", "folder-zip"], "free": true, "name": "Send a quote with photos", "text": "The price and the photos stay together. The customer opens one picture and sees them side by side.",
    "page": {
     "title": "Send a quote with photos in one picture",
-    "description": "Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free.",
+    "description": "Choose the price and the photos together. Your customer opens one picture and sees them side by side, with no account. Up to 20 MB, free*.",
     "h1": "Send a quote, with photos",
     "when": "A chat makes photos smaller, and they get lost between the messages. Here the price and the photos stay together, in full quality. For one photo, the chat alone is enough.",
     "lead": "The price and the photos go into one picture. Your customer opens it and sees all of them.",
@@ -825,7 +825,7 @@
    "text": "One agent encrypts it for the other. A log that keeps the message holds only the encrypted text.",
    "page": {
     "title": "Let two AI agents share a secret",
-    "description": "How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.",
+    "description": "How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free*.",
     "h1": "Let two AI agents share a secret",
     "lead": "One agent encrypts it with the key of the other: what stands in a chat or a log is encrypted. Use this page when one agent has to pass something to another, or to you.",
     "free": "Free* No account and no access key.",

@@ -41,7 +41,7 @@ describe('letters, the whole way, as try.cjs went it', () => {
     let ana, heron, cleo
     before(async () => { ana = await M.visitor({ viewport: { width: 390, height: 844 } }); heron = await M.visitor({ viewport: { width: 1280, height: 900 } }) })
     test('1. Ana makes a key for one exchange, with her name first', async () => { await key(ana.page, 'Ana Made-Up', 'ana.png', true); assert.match(await ana.page.innerText('#swap-once-until'), /^This key is for one exchange\./) })
-    test('2. her card given to Heron: Ana is a contact at once', async () => { await key(heron.page, 'Lucky Heron', 'heron.png'); await give(heron.page, 'ana.png'); await heron.page.waitForSelector('#swap-kept-now', { timeout: WAIT }); assert.match(await heron.page.innerText('#swap-kept-now'), /^Kept in your contacts as Ana Made-Up, not compared yet\./) })
+    test('2. her card given to Heron: Ana is a contact at once', async () => { await key(heron.page, 'Lucky Heron', 'heron.png'); await give(heron.page, 'ana.png'); await heron.page.waitForSelector('#swap-kept-now', { timeout: WAIT }); assert.match(await heron.page.innerText('#swap-kept-now'), /^Kept in your contacts as Ana Made-Up\./) })
     test('3. Heron writes from there; the letter opens for Ana as text, never as HTML', async () => {
         await heron.page.setViewportSize({ width: 390, height: 844 }); await heron.page.click('#swap-letter'); await write(heron.page, 'Hi Ana! Olá, até já. <b>1 & 2</b>', 'l1.png')
         // the finished letter comes into sight by itself, and the way to check whose key it is stands under it, with the key that wrote it (#649: three people had a doubt, and nothing to do about it)
@@ -72,7 +72,7 @@ describe('letters, the whole way, as try.cjs went it', () => {
     test('12b. the same by code: a note with no key and no signature says so when the program opens it', () => { writeFileSync(at('n.txt'), 'Guess who'); agent('note', 'bot/my-key.png', 'n.txt', 'l7.png'); assert.match(agent('open', 'bot', 'l7.png'), /Not signed/) })
     for (const [n, w, q] of [[13, 960, .7], [14, 800, .7], [15, 700, .7], [16, 600, .8]]) test(`${n}. the longest letter, as a JPEG of ${w} pixels at quality ${q}, opens`, async () => {
         const most = 'abcdefgh '.repeat(100).slice(0, 799) + '.'
-        if (n === 13) { await open(heron.page, 'l2.png'); await heron.page.click('#letter-back'); await write(heron.page, most, 'big.png') }          // Heron answers Ana's letter: the card given a second time offers Write to, not a letter
+        if (n === 13) { await open(heron.page, 'l2.png'); await heron.page.click('#letter-back'); await heron.page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await heron.page.locator('.alike').count(), 0, 'one Ana: no warning'); await write(heron.page, most, 'big.png') }          // Heron answers Ana's letter: the card given a second time offers Write to, not a letter
         await squeeze(ana.page, 'big.png', w, q, `big-${w}.jpg`); await open(ana.page, `big-${w}.jpg`); assert.equal(await text(ana.page), most)
     })
     /** With a large warning the number to compare is open without a press, and the button that says "compared" stands with it and nowhere else (security, 28 December 2026). */
@@ -82,6 +82,14 @@ describe('letters, the whole way, as try.cjs went it', () => {
         assert.match(await ana.page.innerText('#swap-same-name'), /Two cards call themselves Lucky Heron, with different keys\./); assert.equal((await contacts(ana.page)).filter(n => n === 'Lucky Heron').length, 2)
         await ana.page.click('#swap-answer'); await ana.page.waitForSelector('#save-answer', { timeout: WAIT }); assert.ok(await ana.page.isVisible('#swap-same-name')); await numberOpen(ana.page)
         await open(ana.page, 'fake-letter.png'); assert.ok(await ana.page.isVisible('#swap-same-name'), 'and under a letter'); await numberOpen(ana.page)
+    })
+    test('17b. two contacts with one name: the warning stands right above the words, from a letter and from Contacts, and it is the key of this one that it says first', async () => {
+        const { page } = ana, size = page.viewportSize(); await page.setViewportSize({ width: 390, height: 664 })
+        const said = async print => { const l = page.locator('#letter-write-box .alike'), t = await l.innerText(), [first, ...more] = t.match(/sha256:[0-9a-f]+/g); assert.match(t, /^Look twice: you have more than one contact with a name like this\./); assert.equal(more.length, 1); assert.notEqual(first, more[0]); if (print) assert.equal(first, print); const [a, b] = [await l.boundingBox(), await page.locator('#letter-write').boundingBox()]; assert.ok(a.y + a.height <= b.y && b.y - a.y - a.height < 60, 'right above the words'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) }
+        await page.click('#letter-back'); await page.waitForSelector('#letter-write', { timeout: WAIT }); await said()
+        await M.go(page, '/contacts/'); await page.waitForSelector('[data-contact]', { timeout: WAIT }); const both = page.locator('[data-contact]', { has: page.locator('h3', { hasText: 'Lucky Heron' }) }); assert.equal(await both.count(), 2)
+        for (const i of [0, 1]) { const c = both.nth(i); await c.getByRole('button', { name: 'Write a letter' }).click(); await c.locator('#letter-write').waitFor({ timeout: WAIT }); await said(await c.getAttribute('data-contact')); await page.reload(); await both.nth(1).waitFor({ timeout: WAIT }) }
+        if (size) await page.setViewportSize(size)
     })
     test('18. a key for one exchange whose day is over opens nothing any more', async () => {
         await ana.page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.put({ ...k, until: Date.now() - 1000 }) })
@@ -101,7 +109,7 @@ describe('letters, the whole way, as try.cjs went it', () => {
         await open(heron.page, 'l8.png'); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from somebody who calls themselves Cleo Made-Up')
         const digits = t => t.replace(/\D/g, ''), here = digits(await heron.page.textContent('#swap-pair')); assert.equal(here.length, 40)
         await cleo.page.goto(M.origin + '/contacts/'); await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.about-key summary').click(); assert.equal(digits(await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.compare').first().innerText()), here)
-        assert.equal(await heron.page.innerText('.swap-compare-box .quiet-line'), "That is normal. For something important, call Cleo Made-Up: you both find the same number in Contacts, under each other's name."); await heron.page.click('.swap-compare-box .quiet-line'); await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared'); assert.equal(await heron.page.getByText('Not compared yet').count(), 0, 'and nothing on the screen says the opposite (#577)')
+        assert.equal(await heron.page.innerText('.swap-compare-box .quiet-line'), "For something important, call Cleo Made-Up: you both find the same number in Contacts, under each other's name."); await heron.page.click('.swap-compare-box .quiet-line'); await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared'); assert.equal(await heron.page.getByText('Not compared yet').count(), 0, 'and nothing on the screen says the opposite (#577)')
         await cleo.context.close()
     })
     test('24. the use case Write to each other: its box makes a card, with the name first (576 P1)', async () => {
@@ -121,13 +129,13 @@ describe('letters, the whole way, as try.cjs went it', () => {
         assert.equal(await back.page.textContent('#letter-wrong'), 'This letter was not written for your card. It may be for an earlier card of yours, from before this browser was cleared, or a letter for somebody else that was sent on to you. Nothing was opened. Ask the writer to write again, to your card.')
         assert.equal(await back.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#gone'); await back.context.close()
     })
-    for (const [w, hgt] of [[320, 640], [390, 844], [1280, 900]]) test(`26. Write to each other at ${w} x ${hgt}: Make my card and Open a letter both in the first screen, no sideways scroll (601)`, async () => {
+    for (const [w, hgt] of [[320, 640], [390, 844], [1280, 900]]) test(`26. Write to each other at ${w} x ${hgt}: For one person and Open one both in the first screen, no sideways scroll (601)`, async () => {
         const v = await M.visitor({ viewport: { width: w, height: hgt } }); await M.go(v.page, '/use-cases/write-to-each-other/')
         for (const id of ['#letter-start', '#letter-open']) { const b = await v.page.locator(id).boundingBox(); assert.ok(b && b.y >= 0 && b.y + b.height <= hgt && b.x + b.width <= w, `${id} at ${JSON.stringify(b)}`) }
         assert.ok(await v.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await v.context.close()
     })
     test('27. Open a letter by keyboard, and the address in the example, reach the picture chooser of /open/ (601)', async () => {
-        const v = await M.visitor(); await M.go(v.page, '/use-cases/write-to-each-other/'); await v.page.focus('#letter-start'); await v.page.keyboard.press('Tab'); assert.equal(await v.page.evaluate(() => document.activeElement.id), 'letter-open')
+        const v = await M.visitor(); await M.go(v.page, '/use-cases/write-to-each-other/'); await v.page.focus('#letter-new'); await v.page.keyboard.press('Tab'); assert.equal(await v.page.evaluate(() => document.activeElement.id), 'letter-open')
         await Promise.all([v.page.waitForURL('**/open/'), v.page.keyboard.press('Enter')]); await v.page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT })
         await M.go(v.page, '/use-cases/write-to-each-other/'); await Promise.all([v.page.waitForURL('**/open/'), v.page.locator('.g-chat a[href="/open/"]').first().click()]); await v.page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT }); await v.context.close()
     })
@@ -142,10 +150,23 @@ describe('letters, the whole way, as try.cjs went it', () => {
         await at(); const card = (await M.saved(P, () => P.click('#save-card'))).body; await M.toOpen(them.page); await them.page.setInputFiles('#open-picture', M.picture(card)); await them.page.fill('#swap-my-name', 'Rui', { timeout: WAIT }); await them.page.click('#swap-answer'); await them.page.waitForSelector('#save-answer', { timeout: WAIT }); const answer = (await M.saved(them.page, () => them.page.click('#save-answer'))).body
         const give = how => P.evaluate(([how, data]) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(data), c => c.charCodeAt(0))], 'my-answer.png', { type: 'image/png' })); const to = document.querySelector('#swap-title'); return !to.dispatchEvent(how === 'paste' ? new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: d }) : new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: d })) }, [how, answer.toString('base64')])
         assert.ok(await P.isVisible('#swap-choose-answer'), 'on a phone there is something to press'); const [chooser] = await Promise.all([P.waitForEvent('filechooser', { timeout: WAIT }), P.click('#swap-step-answer')]); assert.equal(await chooser.element().getAttribute('id'), 'swap-answer-file')
-        await P.setInputFiles('#swap-answer-file', M.picture(await P.locator('h1').screenshot())); await P.waitForFunction(() => /This is not the answer to your key/.test(document.querySelector('#swap-answer-says')?.textContent ?? ''), null, { timeout: WAIT }); assert.ok(await P.isVisible('#swap-choose-answer'), 'and it still asks for the right one')
+        await P.setInputFiles('#swap-answer-file', M.picture(await P.locator('h1').screenshot())); await P.waitForFunction(() => /There is no key and no letter in this picture/.test(document.querySelector('#swap-answer-says')?.textContent ?? ''), null, { timeout: WAIT }); assert.ok(await P.isVisible('#swap-choose-answer'), 'and it still asks for the right one')
         for (const [pt, how] of [[false, 'drop'], [true, 'paste']]) { if (pt) await at(pt); assert.ok(await give(how), `${how}: the page takes it`); await P.waitForSelector('#swap-keep', { timeout: WAIT }); assert.match(await P.innerText('#swap-title'), /Rui/) }
         await at(true); await P.setInputFiles('#swap-answer-file', M.picture(answer)); await P.click('#swap-keep', { timeout: WAIT }); await P.waitForURL('**/pt/send/', { timeout: WAIT }); await P.waitForFunction(() => /Rui/.test(document.querySelector('#to-notice')?.textContent ?? ''), null, { timeout: WAIT })
         assert.deepEqual([...you.faults, ...them.faults], []); assert.deepEqual(you.sent.filter(r => !/^(GET|HEAD) /.test(r)), [], 'nothing is sent'); await you.context.close(); await them.context.close()
+    })
+    test('28d. a letter is an answer too: whoever gets a key is offered first to write one, and "Choose what they sent you" opens it, here and on the home page; one for somebody else is said, and the key stays (cl-2.send.crm, 1 January 2027)', async () => {
+        const you = await M.visitor({ viewport: { width: 390, height: 844 } }), other = await M.visitor(), P = you.page, TEXT = 'The boat leaves at noon on Sunday.'
+        const start = async (page, at) => { await M.go(page, at); if (at.endsWith('/use-cases/write-to-each-other/')) await page.click('#letter-start'); else await page.evaluate(() => document.querySelector('#swap-keys').click()); await page.waitForSelector('#swap-first-name, #swap-picture img', { timeout: WAIT }) }
+        const cardOf = async (page, name) => { await start(page, '/use-cases/write-to-each-other/'); await page.fill('#swap-first-name', name); await page.click('#swap-make'); await page.waitForSelector('#swap-picture img', { timeout: WAIT }); return (await M.saved(page, () => page.click('#save-card'))).body }
+        const letterTo = async (card, from) => { const v = await M.visitor(), { page } = v; await M.toOpen(page); await page.setInputFiles('#open-picture', M.picture(card)); await page.click('#swap-letter', { timeout: WAIT }); await page.fill('#letter-first-name', from, { timeout: WAIT }); await page.fill('#letter-write', TEXT); await page.getByRole('button', { name: 'Make the letter' }).click(); const save = page.getByRole('button', { name: 'Save the picture' }); await save.waitFor({ timeout: WAIT }); const { body } = await M.saved(page, () => save.click()); await v.context.close(); return body }
+        const mine = await letterTo(await cardOf(P, 'Ana'), 'Rui'), theirs = await letterTo(await cardOf(other.page, 'Carla'), 'Rui')
+        for (const at of ['/use-cases/write-to-each-other/', '/pt/use-cases/write-to-each-other/', '/', '/pt/']) {
+            await start(P, at); await P.setInputFiles('#swap-answer-file', M.picture(theirs)); await P.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.ok(await P.isVisible('#swap-choose-answer') && await P.isVisible('#save-card'), `${at}: my key and the button stay`); assert.ok(!(await P.innerText('main')).includes(TEXT))
+            await P.setInputFiles('#swap-answer-file', M.picture(mine)); await P.waitForSelector('#letter-text', { timeout: WAIT }); assert.equal(await P.innerText('#letter-text'), TEXT, at); assert.match(await P.innerText('#letter-title'), /Rui/); assert.ok(await P.isVisible('#letter-back'), 'and one press writes back'); assert.equal(await P.evaluate(() => document.activeElement.id), 'letter-title')
+            assert.equal(await P.locator('#swap-answer-file, #letter-wrong').count(), 0); assert.ok(await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${at}: no sideways scroll`)
+        }
+        assert.deepEqual([...you.faults, ...other.faults], []); await you.context.close(); await other.context.close()
     })
     test('28c. under a message from somebody in the contacts there is a way to answer, and the answer opens for them (#844)', async () => {
         const you = await M.visitor(), them = await M.visitor({ viewport: { width: 390, height: 844 } }), P = you.page, Q = them.page

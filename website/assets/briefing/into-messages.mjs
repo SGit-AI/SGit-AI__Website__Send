@@ -6,7 +6,7 @@ import { h } from '../app/ui.js'
 const TO = 'cl-1.send.design', TITLE = 'A debrief'
 /** place: the box with the frame. Gives { onWords } for inFrame(), or {} where this persona has no Messages, this page may not show it, or the browser does not say whether somebody just pressed. */
 export async function way(place) {
-    const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content
+    const rule = document.querySelector('meta[http-equiv="Content-Security-Policy"]:not([content^="worker-src"])')?.content
     if (window.top !== window || !navigator.userActivation || rule && !/frame-src[^;]*\/feedback\/(?=[\s;]|$)/.test(rule) || !localStorage.getItem('send.sgit.ai.feedback-on')) return {}
     await loadApi(); if (!accountNow()?.storage.getItem('send.sgit.ai.feedback')) return {}
     let last = '', when = -Infinity

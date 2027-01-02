@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/cards/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/cards/> · send.sgit.ai v0.2.87*
 
 # Fazer um cartão com a tua mensagem dentro, send.sgit.ai
 
-> Faz um cartão para um aniversário, o ano novo, um agradecimento ou outra ocasião. O desenho do cartão é a tua mensagem, encriptada. A pessoa a quem o envias larga a imagem em send.sgit.ai e lê-a. Grátis, sem conta.
+> Faz um cartão para um aniversário, o ano novo, um agradecimento ou outra ocasião. O desenho do cartão é a tua mensagem, encriptada. A pessoa a quem o envias larga a imagem em send.sgit.ai e lê-a. Grátis*, sem conta.
 
 ---
 
@@ -23,6 +23,10 @@ Quem tiver a imagem consegue abri-la: a chave também lá está. Por isso escrev
 
 Partilhar o cartãoGuardar a imagemCopiar a imagem
 
+Uma linha para enviar com ele
+
+Copiar a linha
+
 Mudar o aspeto
 
 A linha no topo do cartão
@@ -39,10 +43,6 @@ As palavras que levam a tua mensagem
 
 A língua do cartão
 
-Uma linha para enviar com ele
-
-Copiar a linha
-
 Experimenta antes de enviares
 
 Abri-lo como a outra pessoa o vai abrir
@@ -57,4 +57,6 @@ Escreve a mensagem e escolhe «Abri-lo como a outra pessoa o vai abrir». Quem t
 
 Guarda a imagem do chat, e larga-a em [send.sgit.ai/open/](/open/?lang=pt), ou escolhe-a lá, num telemóvel. Não é preciso conta. Depois pode fazer um cartão, e enviar-te um de volta.
 
-O cartão é feito no teu navegador. A tua mensagem não nos é enviada, e esta página não guarda nada. O chat que leva a imagem também a consegue abrir, como qualquer pessoa que a tenha.
+O cartão é feito no teu navegador. A tua mensagem não nos é enviada, e esta página não a guarda.
+
+O chat que leva a imagem também a consegue abrir, como qualquer pessoa que a tenha.

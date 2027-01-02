@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/key-pair/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/key-pair/> · send.sgit.ai v0.2.87*
 
 # Fazer um par de chaves: uma chave pública e uma chave privada, send.sgit.ai
 
-> Cria uma chave pública e uma chave privada no teu navegador, RSA de 4096 bits ou ECDSA P-256, em ficheiros PEM com a sua impressão digital. Grátis. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios, sem conta.
+> Cria uma chave pública e uma chave privada no teu navegador, RSA de 4096 bits ou ECDSA P-256, em ficheiros PEM com a sua impressão digital. Grátis*. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios, sem conta.
 
 ---
 

@@ -20,7 +20,7 @@ COUNTING = re.compile(r'<script src="/assets/obs/[^"]+"[^>]*></script>\n?')
 SETTINGS = '''<!doctype html>
 <html lang="en-GB"><head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What can go wrong, in the trial copy of Send</title>
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">

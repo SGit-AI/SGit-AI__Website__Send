@@ -101,14 +101,39 @@ function all(files) {
     const here = h('div', {}), TEXT = /\.(txt|md|json|csv)$/i
     const see = (name, bytes) => {
         const type = pictureType(bytes), title = h('h3', { tabindex: '-1', translate: 'no' }, str(name, 200)), whole = type ? '' : new TextDecoder().decode(bytes.subarray(0, SHOW))
+        if (!type && /\.csv$/i.test(name)) { here.replaceChildren(title, cells(whole, bytes.length > SHOW)); title.focus({ preventScroll: true }); here.scrollIntoView({ block: 'nearest' }); return }
         here.replaceChildren(title, type ? h('img', { class: 'b-one', src: url(bytes, type), alt: str(name, 200) }) : h('div', {}, h('pre', { tabindex: '0' }, whole.replace(/[\p{Cf}]/gu, '')), bytes.length > SHOW && h('p', { class: 'muted' }, 'This is the beginning. Save it to read the rest.'))); title.focus({ preventScroll: true }); here.scrollIntoView({ block: 'nearest' })
     }
     const readable = (name, bytes) => pictureType(bytes) || TEXT.test(name)
-    const shown = [h('p', { class: 'muted' }, 'Text and pictures can be read here. Anything else is only saved: open it as carefully as a file from a mail.'), h('ul', { class: 'b-files' }, [...files].map(([name, bytes]) => {
-        const says = str(name, 200), can = readable(name, bytes)
+    const shown = [h('p', { class: 'muted' }, 'Text and pictures can be read here. Anything else is only saved: open it as carefully as a file from a mail.'), h('ul', { class: 'b-files' }, [...files].sort(([a], [b]) => (a === 'debrief.json') - (b === 'debrief.json')).map(([name, bytes]) => {          // what is for a person first (Issues__Send #1323)
+        const says = str(name, 200), can = readable(name, bytes), machine = name === 'debrief.json'
         // saved under the name that stands here, and no other: a hidden sign could make it look like another kind of file (cl-1.security.semgrep)
-        return h('li', {}, h('span', { class: 'b-name', translate: 'no' }, says), h('span', { class: 'muted' }, bytesLabel(bytes.length)), can && h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Look at ${says}`, onclick: () => see(name, bytes) }, 'Look'), h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Save it: ${says}`, onclick: () => saveAs(bytes, says.split('/').at(-1).trim() || 'file') }, 'Save it'))
+        return h('li', {}, h('span', { class: 'b-name', translate: 'no' }, says), machine && h('span', { class: 'muted b-for' }, 'For programs: this briefing, as data'), h('span', { class: 'muted' }, bytesLabel(bytes.length)), can && h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Look at ${says}`, onclick: () => see(name, bytes) }, 'Look'), h('button', { type: 'button', class: 'btn secondary', 'aria-label': `Save it: ${says}`, onclick: () => saveAs(bytes, says.split('/').at(-1).trim() || 'file') }, 'Save it'))
     })), here]
     /** From a slide to a file of the same picture: the fold is opened, and the file shown in it. */
     return { list: shown, see: name => { const bytes = files.get(name); if (!bytes || !readable(name, bytes)) return false; here.closest('details').open = true; see(name, bytes); return true } }
+}
+
+/** A CSV file as cells (Issues__Send #1323): every cell is text and nothing else, never worked out as a formula, never HTML. At most ROWS rows and COLS columns, and a word when it is cut. */
+const ROWS = 200, COLS = 30
+function cells(text, more) {
+    const first = text.split(/\r?\n/, 1)[0], by = (first.match(/;/g) ?? []).length > (first.match(/,/g) ?? []).length ? ';' : ','          // the separator of its first line
+    const rows = [], cut = { rows: false, cols: false, cell: false }; let row = [], cell = '', quoted = false
+    const end = () => { const v = str(cell.replace(/[\p{Cf}]/gu, ''), SHOW); if (row.length < COLS) row.push(v.length > 500 ? (cut.cell = true, `${v.slice(0, 500)}…`) : v); else cut.cols = true; cell = '' }          // a long cell ends in … and is said under the table
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i]
+        if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++ } else if (c === '"') quoted = false; else cell += c; continue }
+        if (c === '"' && !cell) quoted = true
+        else if (c === by) end()
+        else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; end(); rows.push(row); row = []; if (rows.length >= ROWS) { cut.rows = i < text.length - 1; break } }
+        else cell += c
+    }
+    if (rows.length < ROWS && (cell || row.length) && !more) { end(); rows.push(row) }          // when the file goes on past what was read, its last row here may be half a row: it is left out
+    const [head = [], ...body] = rows
+    return h('div', { class: 'b-csv-box' },
+        h('div', { class: 'b-csv-scroll', tabindex: '0', role: 'region', 'aria-label': 'The table' }, h('table', { class: 'b-csv' }, h('thead', {}, h('tr', {}, head.map(c => h('th', { scope: 'col' }, c)))), h('tbody', {}, body.map(r => h('tr', {}, r.map(c => h('td', {}, c))))))),
+        h('p', { class: 'muted' }, 'Each cell is shown as text: nothing in it is worked out.'),
+        (cut.rows || more) && h('p', { class: 'muted' }, `These are the first ${rows.length} rows. Save it to see the rest.`),
+        cut.cols && h('p', { class: 'muted' }, `Only the first ${COLS} columns are shown. Save it to see the rest.`),
+        cut.cell && h('p', { class: 'muted' }, 'Some cells are long: only their first 500 letters are shown, ending in …. Save it to see the rest.'))
 }

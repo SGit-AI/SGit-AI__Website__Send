@@ -8,7 +8,7 @@
  *
  * The server in the message is compared with the one that this browser uses, and is never asked because the message names it. For any other server there is only the key.
  * The names of the files are the words of whoever wrote the vault: text only. */
-import { h, button, row, status, failed, saveAs, bytesLabel, ourPage } from './ui.js'
+import { h, button, row, status, failed, late, saveAs, bytesLabel, ofFile, ourPage } from './ui.js'
 import { canChange } from '../secret/vault-card.mjs'
 
 const AT = 'send.sgit.ai.vault-to-open'
@@ -23,20 +23,21 @@ export function vaultWays({ send, cfg, fields }) {
 
     const here = button('Open the vault here', async () => {
         const mine = ++turn; here.disabled = true; status(says, 'Getting the list…')
+        const ends = late(text => { if (mine === turn) status(says, text) })
         try {
             await send.vault.ready()
-            const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: '' })          // to read, no access key is needed, and so none goes along
-            const v = canChange(credential) ? await send.vault.openVault(sg, credential) : await send.vault.openReadOnly(sg, credential), files = await send.vault.listAll(v)
-            if (mine !== turn) return
-            const take = f => { const b = button('Decrypt and save', async () => {
+            const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: '' })          // to read, no access key is needed, and so none goes along. The name of a branch is given, as on /kept/: so the API writes none into this browser, and the server sees no name of it
+            const v = canChange(credential) ? await send.vault.openVault(sg, credential, { cloneBranch: 'only-looks' }) : await send.vault.openReadOnly(sg, credential), files = await send.vault.listAll(v)
+            ends(); if (mine !== turn) return
+            const take = f => { const b = button('Save the file', async () => {
                 b.disabled = true; status(says, '')
-                try { const got = new Uint8Array(await send.vault.readFile(v, f.folder, f.name)); if (mine === turn) saveAs(got, f.name) } catch (e) { if (mine === turn) failed(says, e) }
+                try { const got = new Uint8Array(await send.vault.readFile(v, f.folder, f.name)); if (mine === turn) saveAs(got, f.name) } catch (e) { if (mine === turn) failed(says, ofFile(e, f.size)) }
                 b.disabled = false
-            }, 'secondary', { 'aria-label': `Decrypt and save: ${f.path}` }); return b }
+            }, 'secondary', { 'aria-label': `Save the file: ${f.path}` }); return b }
             const title = h('h3', { tabindex: '-1', id: 'vault-here-title' }, 'In this vault')
             list.replaceChildren(title, h('ul', { class: 'list', id: 'vault-files' }, files.length ? files.map(f => h('li', {}, h('span', { class: 'mono', translate: 'no' }, f.path), ' ', h('span', { class: 'muted' }, bytesLabel(f.size || 0)), ' ', take(f))) : h('li', { class: 'muted' }, 'No files yet.')))
             status(says, ''); title.focus({ preventScroll: true })
-        } catch (e) { if (mine === turn) { failed(says, e); here.disabled = false } }
+        } catch (e) { ends(); if (mine === turn) { failed(says, e); here.disabled = false } }
     }, '', { id: 'vault-open-here' })
 
     const window_ = button('Open it in a new window', () => {

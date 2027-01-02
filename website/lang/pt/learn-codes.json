@@ -23,7 +23,7 @@
  "are written down on the API's site.": "estão escritos no site da API.",
  "has the research.": "tem a investigação.",
  "here: the fragment grammar, the token derivations and the word list are the same, copied from the SG/Send repository and held by tests.": "aqui: a forma da parte depois do #, a maneira de tirar a chave de um código e a lista de palavras são as mesmas, copiadas do repositório do SG/Send e confirmadas por testes.",
- "in the browser you used to send the file. Choose \"Stop it for everybody\" if available, then confirm. \"Forget it here\" only removes the entry from this list. Anyone who saved a copy still has it.": "no navegador que usaste para enviar o ficheiro. Escolhe \"Parar para toda a gente\" se a opção aparecer e confirma. \"Esquecer aqui\" só retira a entrada desta lista. Quem guardou uma cópia continua a tê-la.",
+ "in the browser you used to send the file. Choose \"Stop it for everybody\" if available, then confirm. \"Take it off this list\" stops nothing. Anyone who saved a copy still has it.": "no navegador que usaste para enviar o ficheiro. Escolhe \"Parar para toda a gente\" se a opção aparecer e confirma. \"Tirar desta lista\" não para nada. Quem guardou uma cópia continua a tê-la.",
  "may come back in a stronger form.": "pode voltar numa forma mais forte.",
  "the code is only the way to our page: it leads to": "o código é só o caminho para a nossa página: leva a",
  "the reality file": "O que já existe",

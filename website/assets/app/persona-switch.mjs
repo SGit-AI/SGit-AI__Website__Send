@@ -1,4 +1,4 @@
-/* persona-switch.mjs: what stands behind the chip of the persona in the bar (Issues__Send #665). openPersonas(anchor) reads the personas of this browser
+/* persona-switch.mjs: what stands behind "You" in the bar (Issues__Send #665, #1331), with a persona or without one. openPersonas(anchor) reads the personas of this browser
  * at the press, and gives them to the menu of cl-1.send.design (persona-menu.mjs). The list is only in the menu, and is gone from the page when it closes
  * (security, plan of #665). It protects against a shared screen, and not against a fault in a page of this address, which can read all of its storage.
  *
@@ -30,9 +30,13 @@ export async function press(anchor) {
     } finally { busy = false }
 }
 
-export function openPersonas(anchor, { area = `${LANG}/login/` } = {}) {
-    const here = current(), away = () => location.assign(`${area}?new`)
-    return openMenu({ anchor, personas: personas(here), current: here?.id ?? null, half: half(), area, on: {
+/** Keys or contacts from before, asked at the press: the dot is not there for who said "Not here" once, nor before the page is quiet. It counts them and reads none (cl-2.send.persona, #1331). */
+const before = async () => { try { return await (await import('./first-persona.mjs')).oldHere() } catch { return false } }
+
+export async function openPersonas(anchor, { area = `${LANG}/login/` } = {}) {
+    const here = current(), away = () => location.assign(`${area}?new`), cr = document.querySelector('a.cr')          // not on a closed page, nor on the page that opens: there is no amount, so the menu has none
+    const back = !here && (anchor.hasAttribute('data-back') || await before())
+    return openMenu({ anchor, personas: personas(here), current: here?.id ?? null, half: half(), area, back, used: cr && { left: [...cr.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim(), href: cr.getAttribute('href') }, views: !!document.querySelector('[data-theme-pick]'), on: {
         change: id => { use(id); location.reload() },          // this tab, on the same page; the other tabs stay who they are
         newTab: id => { startNext(id); open(location.origin + location.pathname, '_blank', 'noopener') },          // the same page and nothing after it: a key or a link in the address stays here (security); the new tab begins with it
         fresh: () => here?.ends === 'tab' ? open(`${area}?new`, '_blank', 'noopener') : away(),          // a persona of one tab is never ended by a press here

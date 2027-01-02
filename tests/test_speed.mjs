@@ -129,7 +129,7 @@ test('/open/ with a link: the button is there with the page, one press is kept a
     const link = await store()
     for (const pressed of [true, false]) {
         const gate = until(), v = await slow(() => gate.wait), { page } = v; page.goto(link).catch(() => {}); await painted(page); const was = await page.locator('#get-early').boundingBox()
-        if (pressed) { await page.tap('#get-early'); await waits(page); assert.equal(await page.innerText('#get-early'), 'Downloading') } else await page.focus('#get-early')
+        if (pressed) { await page.tap('#get-early'); await waits(page); assert.equal(await page.innerText('#get-early'), 'Opening') } else await page.focus('#get-early')
         await page.waitForTimeout(300); assert.deepEqual(talked(v), []); gate.go()
         if (pressed) { await page.waitForSelector('#save-file', { timeout: WAIT }); assert.equal(await page.innerText('#file-text'), 'made-up words'); assert.equal(talked(v).filter(u => u.includes('/download/')).length, 1) }
         else { await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(talked(v), []); assert.equal(await page.evaluate(() => document.activeElement.id), 'get', 'the keyboard stays on the button'); const is = await page.locator('#get').boundingBox(); assert.ok(Math.abs(is.y - was.y) < 2 && Math.abs(is.height - was.height) < 2, `the button does not jump: ${JSON.stringify([was, is])}`) }

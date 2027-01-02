@@ -34,7 +34,7 @@ const hand = document.querySelector('.h-hand'), wide = matchMedia('(min-width: 9
 function place() {
     const live = document.getElementById('live'), field = document.getElementById('a-secret'); if (!live || !field || !hand) return
     const beside = wide.matches && document.documentElement.dataset.stage === 'secret'
-    if (beside) hand.append(live); else field.after(live)
+    if (beside) hand.append(live); else (document.documentElement.dataset.stage === 'secret' && document.getElementById('progress') || field).after(live)          // below the buttons, so that they are in sight (#1324)
     if (beside) { hand.removeAttribute('role'); hand.removeAttribute('aria-label') } else { hand.setAttribute('role', 'img'); hand.setAttribute('aria-label', handSays) }          // an image has nothing inside it for a screen reader
 }
 wide.addEventListener('change', place)

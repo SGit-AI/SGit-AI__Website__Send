@@ -8,7 +8,7 @@
  "Copied. Paste it anywhere: it is not secret.": "Copiada. Cola-a onde quiseres: não é secreta.",
  "Copy the private key": "Copiar a chave privada",
  "Copy the public key": "Copiar a chave pública",
- "Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.": "Cria uma chave pública e uma chave privada no teu navegador, RSA de 4096 bits ou ECDSA P-256, em ficheiros PEM com a sua impressão digital. Grátis. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios, sem conta.",
+ "Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free*. Nothing that you type or make is sent or kept, no ads, no account.": "Cria uma chave pública e uma chave privada no teu navegador, RSA de 4096 bits ou ECDSA P-256, em ficheiros PEM com a sua impressão digital. Grátis*. Nada do que escreves ou fazes é enviado ou guardado, sem anúncios, sem conta.",
  "Do you have something for somebody else?": "Tens uma coisa para outra pessoa?",
  "Encrypting the backup, in this browser.": "A encriptar a cópia de segurança, neste navegador.",
  "Fingerprint, the name of this pair": "Impressão digital, o nome deste par",

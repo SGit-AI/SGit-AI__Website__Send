@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/> · send.sgit.ai v0.2.87*
 
-# Ferramentas grátis para fotografias, palavras-passe e chaves, send.sgit.ai
+# Ferramentas grátis* para fotografias, palavras-passe e chaves, send.sgit.ai
 
-> Tira a localização das fotografias, cria uma palavra-passe, palavras secretas ou um par de chaves, ou verifica uma chave. Grátis no teu navegador, sem conta.
+> Tira a localização das fotografias, cria uma palavra-passe, palavras secretas ou um par de chaves, ou verifica uma chave. Grátis* no teu navegador, sem conta.
 
 ---
 

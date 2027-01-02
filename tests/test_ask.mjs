@@ -83,7 +83,7 @@ describe('Ask Send: who may do what', () => {
     }
     /** Everything through which the panel could reach something, from what is built, and not from what somebody says. */
     const reaches = ({ panel, page, tools }) => {
-        const rules = Object.fromEntries((/http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(panel)?.[1] ?? '').split(';').map(r => r.trim().split(/\s+/)).map(([k, ...v]) => [k, v.join(' ')])), least = { 'default-src': "'none'", 'script-src': "'self'", 'style-src': "'self'", 'base-uri': "'none'", 'form-action': "'none'", 'require-trusted-types-for': "'script'", 'trusted-types': "'none'" }
+        const rules = Object.fromEntries((/http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(panel)?.[1] ?? '').split(';').map(r => r.trim().split(/\s+/)).map(([k, ...v]) => [k, v.join(' ')])), least = { 'default-src': "'none'", 'script-src': "'self'", 'worker-src': "'none'", 'style-src': "'self'", 'base-uri': "'none'", 'form-action': "'none'", 'require-trusted-types-for': "'script'", 'trusted-types': "'none'" }
         return Object.keys({ ...rules, ...least }).some(k => rules[k] !== least[k]) || !page.includes("const FRAME = '/ask/panel.htm'") || !page.includes("setAttribute('sandbox', 'allow-scripts')") || (page.match(/make\('iframe'/g) ?? []).length !== 1 || /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/.test(page) || tools.some(t => t.leaves.en !== 'nothing')
     }
     const built = { panel: PANEL, page: raw(path.join(own, 'ask/page.mjs')), tools: TOOLS }, HOLDS = Object.keys(PAGES).filter(p => PAGES[p].holds)

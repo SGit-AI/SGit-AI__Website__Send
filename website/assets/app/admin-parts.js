@@ -30,5 +30,11 @@ export function ago(d) {
 export function asOf(d) { const known = !isNaN(d), old = known && Date.now() - d > 86400000; return el('span', { className: old || !known ? 'a-old' : '' }, !known ? 'It does not say from when it is' : `${old ? 'It can be old: as' : 'As'} of ${clock(d)}`) }
 /** A row of buttons with their numbers, one of them pressed. of: [name, title, number] */
 export const choice = (label, of, now, press) => el('div', { className: 'a-choice', role: 'group', 'aria-label': label }, of.map(([k, title, n]) => el('button', { type: 'button', 'aria-pressed': String(k === now), onclick: e => { for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); press(k) } }, `${title} ${n}`)))
+/** The number beside "Waits for you" on the first page of Admin: everything that stands under it, from the two files that fill it (needs.js, admin.js). n: how many, or null for a part that did not come or not whole: then a "+" says that there can be more. */
+const parts = new Map()
+export function beside(part, n, some = 0) {
+    parts.set(part, { n: n ?? some, open: n === null }); const all = [...parts.values()], sum = all.reduce((s, p) => s + p.n, 0), at = document.querySelector('#waits-n')
+    if (at) { at.textContent = sum + (all.some(p => p.open) ? '+' : ''); at.hidden = !sum }
+}
 /** What stands on the page when a file did not come. */
 export const lost = (again, ...more) => el('div', { className: 'a-lost', role: 'alert' }, el('p', { className: 'a-bad' }, `This did not load. Last try: ${clock(new Date())}`), el('p', {}, el('button', { type: 'button', className: 'btn', onclick: again }, 'Try again'), ' ', more))

@@ -1,6 +1,6 @@
 ---
 title: How to take the location out of a photo before you send it
-description: On an iPhone, press Options while you share, and switch Location off. On any phone or computer, a free page takes it off in your browser. The steps for both.
+description: On an iPhone, press Options while you share, and switch Location off. On any phone or computer, a free* page takes it off in your browser. The steps for both.
 ---
 
 # How do I take the location out of a photo?

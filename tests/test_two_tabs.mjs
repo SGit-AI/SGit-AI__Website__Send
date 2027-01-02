@@ -10,7 +10,7 @@ before(M.start); after(M.end)
 
 const home = async page => { await go(page, '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
 /** Who this tab is, as its bar says it on every page. */
-const bar = async page => (await page.locator('nav.site [data-identity]').getAttribute('aria-label', { timeout: WAIT })).replace('User area: ', '')
+const bar = async page => (await page.locator('nav.site [data-identity]').getAttribute('aria-label', { timeout: WAIT })).replace('You: ', '')
 /** A new persona in this tab: a tab begins with the one used last, so it signs out of that first. Gives its name. */
 async function identity(page) {
     await go(page, '/login/'); await page.waitForSelector('#sign-out, #new-identity, #start', { timeout: WAIT })
@@ -21,7 +21,7 @@ async function identity(page) {
 async function card(page) {
     const name = await bar(page); await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name, #swap-picture img', { timeout: WAIT })
     assert.equal(await page.locator('#swap-first-name, #swap-make').count(), 0, 'no question and no Make my key in a persona'); await page.waitForSelector('#swap-id-name', { timeout: WAIT })
-    assert.match(await page.innerText('#swap-id-name'), /Your card has the name of this persona/); await page.waitForSelector(`#swap-picture img[alt*="${name}"]`, { timeout: WAIT })
+    assert.match(await page.innerText('#swap-id-name'), /Your key has the name of this persona/); await page.waitForSelector(`#swap-picture img[alt*="${name}"]`, { timeout: WAIT })
     await page.waitForSelector('#swap-picture img', { timeout: WAIT }); return M.picture((await M.saved(page, () => page.click('#save-card'))).body, 'card.png')
 }
 const give = async (page, picture) => { await home(page); await page.setInputFiles('#file', picture) }
@@ -34,7 +34,8 @@ const contacts = async page => { await go(page, '/contacts/'); await page.waitFo
 
 describe('two personas of one person, in two tabs of one browser', () => {
     let v, one, two, first, second, letter
-    before(async () => { v = await M.visitor(); one = v.page; two = await v.context.newPage() })
+    before(async () => { v = await M.visitor(); one = v.page; two = await v.context.newPage()
+        for (const [page, name] of [[one, 'Quiet Heron'], [two, 'Bright Otter']]) await page.route('**/app/made-up-name.mjs', r => r.fulfill({ contentType: 'text/javascript', body: `export const madeUpName = () => '${name}'` })) })          // there are 256 names, and by chance both get the same
     test('each tab makes its persona with one press and no other question; the bar of each tab names its own, on every page', async () => {
         first = await identity(one); second = await identity(two); assert.ok(first && second); assert.notEqual(first, second)
         for (const at of ['/', '/open/', '/contacts/', '/keys/', '/login/']) for (const [page, name] of [[one, first], [two, second]]) { await go(page, at); assert.equal(await bar(page), name, at) }
@@ -77,7 +78,7 @@ test('with a name in the bar the number of the version stays, and the name stand
     const { page, context } = await M.visitor({ viewport: { width: 1324, height: 800 } }); await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#sign-out', { timeout: WAIT }); await page.click('#rename'); await page.fill('#identity-name', 'Maren on Laptop 1'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Maren on Laptop 1', null, { timeout: WAIT })
     for (const width of [1300, 1324, 1600]) {
         await page.setViewportSize({ width, height: 800 }); await go(page, '/keys/'); const badge = page.locator('.sg-badge'); assert.ok(await badge.evaluate(b => parseFloat(getComputedStyle(b).fontSize)) >= 10, `the number can be read at ${width}`); assert.match(await badge.innerText(), /^v\d+\.\d+\.\d+ beta$/)
-        assert.equal(await page.innerText('nav.site .sign'), 'Maren on Laptop 1'); assert.ok(await page.locator('nav.site .sign span').evaluate(x => x.scrollWidth <= x.clientWidth), `the whole name at ${width}`); assert.ok((await page.locator('nav.site').boundingBox()).height < 80)
+        assert.equal(await page.innerText('nav.site .sign'), 'You'); assert.equal(await page.getAttribute('nav.site .sign', 'aria-label'), 'You: Maren on Laptop 1'); assert.ok((await page.locator('nav.site').boundingBox()).height < 80)
     }
     await context.close()
 })

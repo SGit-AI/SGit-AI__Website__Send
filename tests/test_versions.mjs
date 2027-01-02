@@ -5,8 +5,9 @@
  *   SEND_API=<checkout> node --test tests/test_versions.mjs */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile, readdir } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import * as M from './browser.mjs'
@@ -97,7 +98,8 @@ test('the version history: one page for each line, every version once, and each 
     assert.deepEqual(seen, all.map(v => v.version))
 })
 test('the version history says when each version went live, in UTC, newest first; the newest one takes its time from the server', async () => {
-    const { versions: all } = JSON.parse(await readFile(path.join(M.ROOT, 'website/data/versions.json'), 'utf8')), live = all.filter(v => v.released)
+    const { versions: all } = JSON.parse(await readFile(path.join(M.ROOT, 'website/data/versions.json'), 'utf8')), gone = all.filter(v => v.released), live = gone.filter(v => v.released !== true)
+    assert.deepEqual(gone.map(v => v.released === true).sort().reverse(), gone.map(v => v.released === true), 'true, for a minute that is not known yet, stands only above every version that has its minute')
     for (const v of live) assert.match(v.released, /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/, v.version)
     assert.deepEqual(live.map(v => v.released), live.map(v => v.released).sort().reverse())
     const html = await readFile(path.join(M.WWW, 'versions/index.html'), 'utf8'); for (const v of live.filter(v => v.version.startsWith('v0.2.'))) assert.ok(html.includes(`<strong>${v.version}</strong></td><td>${v.released.slice(0, 10)}, ${v.released.slice(11, 16)}</td>`), v.version)
@@ -106,6 +108,15 @@ test('the version history says when each version went live, in UTC, newest first
         await v.context.route('**/versions/', async r => { const got = await r.fetch(); await r.fulfill({ response: got, headers: { ...got.headers(), 'last-modified': header } }) })
         await v.page.goto(M.origin + '/versions/', { waitUntil: 'load' }); assert.match(await v.page.locator('main tbody td:nth-child(2)').first().innerText(), shows); assert.deepEqual(v.faults, []); await v.context.close()
     }
+})
+test('a version whose minute is not known yet, and is not the newest: its day, its own code, what changed since the one before, and never as part of another version (issue 1276)', async () => {
+    const at = await mkdtemp(path.join(tmpdir(), 'versions-')), v = (n, more) => ({ version: `v0.2.${n}`, date: '2027-01-01', title: 'Made up', notes: 'Nothing.', ...more })
+    try {
+        await mkdir(path.join(at, 'website/data'), { recursive: true }); await writeFile(path.join(at, 'website/data/versions.json'), JSON.stringify({ links: {}, versions: [v(5), v(4, { released: true }), v(3, { released: true }), v(2), v(1, { released: '2027-01-01T09:05Z' })] }))
+        const out = execFileSync('python3', ['-B', '-c', `import sys, types; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import sitekit; print(sitekit.Site.versions_md(types.SimpleNamespace(root=Path(sys.argv[2]), cfg={'source': 'https://x.example'}, pages=[]), '0.2'))`, path.join(M.ROOT, 'tools'), at], { encoding: 'utf8' })
+        const own = (n, before) => `[v0.2.${n}](https://x.example/tree/v0.2.${n})` + (before ? `, [what changed](https://x.example/compare/v0.2.${before}...v0.2.${n})` : ''), rows = out.trim().split('\n').slice(2).map(r => { const c = r.split(' | '); return [c[1], c[3].replace(/ \|$/, '')] })
+        assert.deepEqual(rows, [['2027-01-01', own(5, 4)], ['2027-01-01', own(4, 3)], ['2027-01-01', own(3, 1)], ['2027-01-01', 'with [v0.2.3](https://x.example/tree/v0.2.3)'], ['2027-01-01, 09:05', own(1)]])
+    } finally { await rm(at, { recursive: true, force: true }) }
 })
 const dropOn = async (page, at = 'body') => {
     const dt = await page.evaluateHandle(() => { const d = new DataTransfer(); d.items.add(new File(['made-up words'], 'made-up-tulips.txt', { type: 'text/plain' })); return d })

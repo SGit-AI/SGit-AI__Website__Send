@@ -50,7 +50,7 @@ export function cardWords({ opens, print = '', name = '', size, place, until, pa
         title: part ? `The key to a file, ${size}` : `A file for you, ${size}`,
         who: name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : part ? 'It opens the file for whoever also has the link.' : 'Whoever has this picture can open the file.',
         alarm: !!name || opens === 'open',
-        how: part ? 'Click the link that you got. Then drop this picture there.' : 'Open this picture at send.sgit.ai',
+        how: part ? 'Click the link that you got. Then drop this picture there.' : 'Save this picture, then open it at send.sgit.ai',
         note: part ? 'The link has to start with https://send.sgit.ai/' : person ? `Encrypted for the key ${print}` : at, mono: person && !part,          // with the slash: a link to send.sgit.ai.example.com is not ours (#722)
         until: `${part && person ? `Encrypted for the key ${print}. ` : person || part ? `${at} ` : ''}${until.replace(/\.$/, '')}. Beta.`,
     }

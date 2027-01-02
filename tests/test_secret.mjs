@@ -19,7 +19,7 @@ import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { parts } from './stop.mjs'
 import { CODE } from './code.mjs'
 import { NOWHERE, chromium } from './chromium.mjs'
-import { start as begin, end, visitor as someone, choice, look as lookAt, pin, origin, send, ROOT, WWW, WAIT, oldLock, onClipboard } from './browser.mjs'
+import { start as begin, end, visitor as someone, choice, look as lookAt, pin, origin, send, ROOT, WWW, WAIT, oldLock, onClipboard, noFault } from './browser.mjs'
 const ASSETS = path.join(CODE, 'secret')
 const { seal, fromText, toText, checksum } = send.secret, { WORDS } = send.words, { modules } = send.qr
 const DAY = 86400000, LIMIT = 240, PHRASE = 'maple otter lemon ridge cobalt wind'
@@ -299,7 +299,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
     test('on a phone the main button copies, and beside it is one that shares the picture, with the plain message', async () => {
         const v = await visitor({ isMobile: true, hasTouch: true }), { page } = v
         await v.context.addInitScript(() => { navigator.canShare = d => d.files?.every(f => f.type === 'image/png'); navigator.share = async d => { if (window.stop1) throw new DOMException('x', 'AbortError'); if (window.late) { window.late = false; throw new DOMException('x', 'NotAllowedError') } window.shared = { text: d.text, url: d.url, title: d.title, n: d.files.length, name: d.files[0].name, b64: btoa(Array.from(new Uint8Array(await d.files[0].arrayBuffer()), c => String.fromCharCode(c)).join('')) } } })
-        await sender(page); await page.fill('#secret', 'tulip-ladder-42'); const words = await page.inputValue('#words'), second = id => page.locator(id).evaluate(b => b.classList.contains('second')); assert.deepEqual([await second('#copy-picture'), await second('#share-picture'), await second('#save-picture')], [false, true, true])
+        await sender(page); await page.fill('#secret', 'tulip-ladder-42'); const words = await page.inputValue('#words'), second = id => page.locator(id).evaluate(b => b.classList.contains('second')); assert.deepEqual([await second('#copy-picture'), await second('#share-picture'), await second('#save-picture')], [true, false, true], 'one large button: to share, where the phone can (#1324)')
         await page.evaluate(() => { window.stop1 = true }); await page.tap('#share-picture'); await page.getByText('Nothing was shared.').waitFor(); assert.ok(await page.isVisible('#make')); await page.evaluate(() => { window.stop1 = false; window.late = true })
         await page.tap('#share-picture'); await page.getByText('The picture is ready now. Press Share once more.').waitFor(); const png = await page.evaluate(async () => { const i = document.getElementById('card'), c = document.createElement('canvas'); c.width = 1200; c.height = 1500; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL() })
         await page.tap('#share-picture'); await on(page, 'say'); assert.equal(await page.innerText('#say-status'), 'Picture shared.'); assert.equal(await page.textContent('#say-words'), words)
@@ -393,7 +393,7 @@ describe('drawings: to choose from', { concurrency: 2, skip: skip('drawings') },
         const { page } = await visitor(); await page.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
         for (const [more, want] of [[{ gmail: true }, [/A Gmail password for you/, /It asks for the words\. The sender has them/]], [{ off: true }, [/A secret for you/, /Whoever has this can read it/]]]) {
             const { words } = await makePicture(page, more), said = (await page.evaluate(() => window.said)).join(' '), alt = await page.getAttribute('#card', 'alt')
-            for (const text of [said, alt]) { for (const w of [...want, /Open this picture at send\.sgit\.ai\/open\//, /Not sure who sent you this\? Call them first/, /Our page opens it until \d+ \w+ \d{4}\. Beta\./, /The ring is the message\. Start behind the planet, go clockwise, inside to outside/]) assert.match(text, w); assert.ok(!text.includes('tulip') && !(words && text.includes(words.split(' ').slice(0, 3).join(' ')))) }
+            for (const text of [said, alt]) { for (const w of [...want, /Save this picture, then open it at send\.sgit\.ai\/open\//, /Not sure who sent you this\? Call them first/, /Our page opens it until \d+ \w+ \d{4}\. Beta\./, /The ring is the message\. Start behind the planet, go clockwise, inside to outside/]) assert.match(text, w); assert.ok(!text.includes('tulip') && !(words && text.includes(words.split(' ').slice(0, 3).join(' ')))) }
         }
     })
 })
@@ -547,14 +547,27 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
             await open.page.clock.setFixedTime(start + n * DAY); await open.page.fill('#phrase', words); await open.page.click('#ask-button'); await on(open.page, 'ended')
         }))
     })
+    for (const lang of ['', '?lang=pt']) for (const [width, height] of [[390, 664], [320, 568]]) test(`on a phone of ${width} by ${height}${lang && ', in Portuguese'}: after typing, the button to share is in sight, with who can read it above it; after sharing, nobody is asked to send it again (#1324)`, async () => {
+        const v = await visitor({ viewport: { width, height }, hasTouch: true, isMobile: true }), { page } = v; await v.context.addInitScript(() => { navigator.canShare = () => true; navigator.share = async d => { window.gave = { files: d.files.length, text: d.text } } })
+        await page.goto(home + 'secret/share/' + lang); await on(page, 'make'); if (lang) await page.waitForFunction(() => /^Partilhar/.test(document.querySelector('#share-picture').textContent), null, { timeout: WAIT })
+        await page.fill('#secret', 'tulip-ladder-42'); await live(page); await page.evaluate(() => scrollTo(0, 0))
+        const [warn, share, copied, kept] = await page.evaluate(() => ['lock-off', 'share-picture', 'copy-picture', 'save-picture'].map(id => { const e = document.getElementById(id), r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, width: r.width, high: r.height, second: e.classList.contains('second') } }))
+        assert.ok(warn.top > 0 && warn.bottom <= share.top && share.bottom <= height, JSON.stringify([warn, share, height])); assert.equal(share.second, false); for (const b of [copied, kept]) assert.ok(b.second && b.top >= share.bottom && b.width < share.width && b.high >= 44, JSON.stringify(b))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing is wider than the screen'); await noFault(page, `the sender on a phone ${width}${lang}`, ['wcag2a', 'wcag2aa'])
+        await page.tap('#share-picture'); await on(page, 'send'); assert.equal((await page.evaluate(() => window.gave)).files, 1)
+        const then = await page.innerText('#send'), shared = lang ? JSON.parse(await readFile(path.join(ROOT, 'website/lang/pt/secret-page.json'), 'utf8'))['Picture shared'] : 'Picture shared'; assert.ok(then.startsWith(shared), then); assert.match(then.slice(shared.length), lang ? /^\s+Chegou\?/ : /^\s+Did it arrive\?/); assert.doesNotMatch(then, /Now send it|can read it|Agora envia|pode lê-l/)
+        assert.ok((await page.title()).startsWith(`${shared},`), await page.title())
+        await page.click('#back-open'); await on(page, 'make'); assert.equal(await page.inputValue('#secret'), 'tulip-ladder-42', 'and back, to share it again')
+    })
     test('no passphrase to choose (#522 e): the picture with its key from the start, security\'s sentence with the last day before the picture goes, and it opens with nothing more', async () => {
         const a = await visitor(), b = await visitor(); await a.page.goto(base); await on(a.page, 'open'); await a.page.click(TO_MAKE); await on(a.page, 'make')
         assert.equal(await a.page.locator('[role=switch], label[for=lock]').count(), 0, 'no switch'); assert.ok(await a.page.isHidden('#words')); assert.equal(await a.page.isChecked('#lock'), false)
-        const says = /^Anyone who gets this picture can read it, also after \d+ \w+ \d{4}, when our pages stop opening it\. Send it only where the right person alone will see it\.$/
+        const says = /^Anyone who gets this picture, or a backup of it, can read it\. So can the chat or e-mail service, unless it is end-to-end encrypted\. Send it only to the right person\.$/, ends = /^Our page opens it until \d+ \w+ \d{4}\. Other tools can read it after that too\.$/
         { const [warn, take] = await a.page.evaluate(() => ['#lock-off', '#ways'].map(q => document.querySelector(q).getBoundingClientRect())); assert.ok(warn.bottom <= take.top, 'who can read it stands before the buttons that take the picture') }
-        assert.match(await a.page.innerText('#lock-off'), says); const seven = await a.page.innerText('#lock-off'); await more(a.page); await a.page.getByLabel('30 days', { exact: true }).check(); assert.match(await a.page.innerText('#lock-off'), says); assert.notEqual(await a.page.innerText('#lock-off'), seven, 'the day follows the choice')
+        assert.match(await a.page.innerText('#lock-off'), says); const seven = await a.page.innerText('#until'); assert.match(seven, ends); await more(a.page); await a.page.getByLabel('30 days', { exact: true }).check(); assert.match(await a.page.innerText('#until'), ends); assert.notEqual(await a.page.innerText('#until'), seven, 'the day follows the choice')
+        await a.page.getByLabel('1 day', { exact: true }).check(); assert.match(await a.page.innerText('#until'), /^Our page opens it until .+, your time\. Other tools/, 'a day: the moment, and not a day that is over'); await a.page.getByLabel('7 days', { exact: true }).check()
         await a.page.fill('#secret', 'tulip-ladder-42'); const png = await save(a.page)
-        assert.match(await a.page.innerText('#send-open'), /This picture is the secret, with its key\. Anyone who has it can read it\. So can the chat or e-mail service that carries it, unless the chat is end-to-end encrypted, and so can whoever has its backups\.$/); assert.ok(await a.page.isVisible('#send-open')); assert.ok(await a.page.isHidden('#say')); assert.equal(await a.page.locator('#lock-it').count(), 0)
+        assert.equal(await a.page.innerText('#send-title'), 'Now send it to them'); assert.ok(await a.page.isHidden('#send-arrived')); assert.doesNotMatch(await a.page.innerText('#send'), /can read it/, 'who can read it was said before the picture went, and not twice (#1324)'); assert.ok(await a.page.isHidden('#say')); assert.equal(await a.page.locator('#lock-it').count(), 0)
         await b.page.goto(base); await choose(b.page, png); await on(b.page, 'read')
         assert.equal(await b.page.textContent('#read-text'), 'tulip-ladder-42'); assert.equal(await b.page.innerText('#read-open'), 'Anyone else who has this picture can read it too. So can the chat or e-mail service that carried it, unless the chat is end-to-end encrypted, and so can whoever has its backups.'); assert.ok(await b.page.isVisible('#read-open')); assert.doesNotMatch(await body(b.page), /service that carrie[sd] (the picture|it) keeps it encrypted, and cannot read it|They cannot read it/, 'an open picture: nothing says the chat cannot read it (#950)'); assert.ok(await b.page.isVisible('#given'))
         await b.page.click('#hide'); assert.equal(await b.page.textContent('#read-text'), 'Hidden'); assert.ok(!(await body(b.page)).includes('tulip')); await b.page.click('#hide'); assert.equal(await b.page.textContent('#read-text'), 'tulip-ladder-42')
@@ -742,7 +755,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
     })
     test('the text version of the page says there are no words to give, and gives two pictures as their own way (#522 e)', async () => {
         const text = await readFile(path.join(WWW, 'secret/index.md'), 'utf8'), part = title => text.split(`## ${title}\n`)[1].split('\n## ')[0], one = part('Make the picture'), two = part('Two pictures, for two different chats')
-        assert.match(text, /There are no words to give/); assert.match(one, /Anyone who gets this picture can read it/); assert.doesNotMatch(one, /six words|Next: the passphrase|switch/i)
+        assert.match(text, /There are no words to give/); assert.match(one, /Anyone who gets this picture, or a backup of it, can read it/); assert.doesNotMatch(one, /six words|Next: the passphrase|switch/i)
         assert.match(two, /Send it in two halves/); assert.match(two, /one alone opens nothing/)
     })
     test('5, 7, 8 and 9: the reason, who is asking, the badge and the end date', async () => {
@@ -856,7 +869,7 @@ describe('Back: each step is an entry, and what a sender made is still there (is
     test('the picture is beside or below the text box, the box and the main button are near it, and typing moves nothing', { skip: AWAY && 'that page has a title above it' }, async () => {
         for (const [width, height] of [[390, 844], [390, 664], [320, 640], [1280, 720]]) {
             const { page } = await visitor({ viewport: { width, height } }); await page.goto(home + 'secret/share/'); await on(page, 'make'); await live(page, 'example'); const box = async at => page.locator(at).boundingBox()
-            const text = await box('#secret'), art = await box('#card'), button = await box('#copy-picture'), at = JSON.stringify([width, height, text, art, button]); assert.ok(text.y + text.height < height, at); assert.ok(width > 900 ? art.x + art.width < text.x && art.y + art.height < height : text.y + text.height < art.y && art.y + art.height < button.y, at); if (height > 700) assert.ok(button.y + button.height < height, at)
+            const text = await box('#secret'), art = await box('#card'), button = await box('#copy-picture'), at = JSON.stringify([width, height, text, art, button]); assert.ok(text.y + text.height < height, at); assert.ok(width > 900 ? art.x + art.width < text.x && art.y + art.height < height : text.y + text.height < button.y && button.y + button.height < art.y, at); assert.ok(button.y + button.height < height, at)
             const places = () => page.evaluate(() => JSON.stringify([scrollY, ...['secret', 'card', 'copy-picture'].map(id => document.getElementById(id).getBoundingClientRect().toJSON())])), was = await places()
             await page.focus('#secret'); for (const c of 'tulip-ladder-42') { await page.keyboard.type(c); assert.equal(await places(), was) } await live(page); assert.equal(await places(), was)
         }

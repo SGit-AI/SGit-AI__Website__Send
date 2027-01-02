@@ -17,6 +17,7 @@ import { pretend, SCOPE, CLIENT, KEY, UNIT } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
 import { CODE } from './code.mjs'
+import { pt } from './lang.mjs'
 import { start, end, visitor as someone, choice, openAndSave, look, countSteps, pin, origin, send as api, ROOT, WWW, stepsNow, keyFromBackup } from './browser.mjs'
 
 process.env.LC_ALL ??= 'C.UTF-8'          // Chromium reads the names of files on the disk with it
@@ -57,12 +58,49 @@ before(start)
 after(async () => { for (const f of cleanup) f(); await end() })
 
 describe('google: a file through the sender\'s own Google Drive', { concurrency: 4, skip: parts('google').skip('google') }, () => {
-    for (const width of [390, 1280]) test(`from the home page, ${width} px: drop a file, Google is chosen already, sign in, the card shows who, send, and another browser opens it (#385)`, async () => {
+    test('a first visit: the persona is there only while the person is at Google. One sign-in is enough, and the persona has it (#843)', async () => {
+        const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), { page } = a; let asked = 0, let_ = null; const held = new Promise(ok => { let_ = ok })
+        await a.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* the pretend Google's own page */ } }); a.context.on('page', () => { asked++ })
+        await a.context.route('**/app/persona-keys.mjs', async r => { await held; await r.fallback() })          // a slow phone: its key is not made yet when the person presses
+        await page.goto(origin + '/'); await page.waitForLoadState('load'); await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 }); await choice(page, 'input[name=via][value=google]')
+        const before = asked; const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); assert.ok(!await page.evaluate(() => globalThis.sendFirst?.pending), 'no persona yet at the press')
+        let_(); await page.waitForFunction(() => globalThis.sendFirst?.pending, null, { timeout: 30000 }); await p.click('#yes')
+        assert.match(await oldLink(page), /#g\.[\w-]+/, 'sent'); assert.equal(asked - before, 1, 'Google was asked once')
+        const s = await page.evaluate(() => ({ ids: JSON.parse(localStorage.getItem('send.sgit.ai.accts') ?? '[]').map(x => x.id), signed: Object.keys(localStorage).filter(k => k.endsWith('send.sgit.ai.google.signed')) }))
+        assert.equal(s.ids.length, 1, 'sending is the first act: the persona is kept'); assert.deepEqual(s.signed, [`send.sgit.ai.acct.${s.ids[0]}/send.sgit.ai.google.signed`], 'the sign-in is with the persona, and nowhere else')
+        assert.ok(!JSON.stringify(await kept(a)).includes(g.token), 'and never as it is'); await page.reload(); await page.waitForSelector('#signed-as:not(.hidden)', { state: 'attached' }); await a.context.close()
+    })
+    for (const way of ['another tab makes the persona', 'the person says no']) test(`a first visit, and while the person is at Google ${way}: the sign-in goes to no persona that this page did not make (#658, #843)`, async () => {
+        const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), { page } = a; let let_ = null; const held = new Promise(ok => { let_ = ok })
+        await a.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* the pretend Google's own page */ } })
+        await a.context.route('**/app/persona-keys.mjs', async r => { await held; await r.fallback() }); await page.goto(origin + '/'); await page.waitForLoadState('load')
+        await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 }); await choice(page, 'input[name=via][value=google]')
+        const press = async () => { const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); return p }, p = await press(); let_(); await page.waitForFunction(() => globalThis.sendFirst?.pending, null, { timeout: 30000 })
+        const signed = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.endsWith('send.sgit.ai.google.signed'))), ids = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts') ?? '[]').map(x => x.id))
+        if (way === 'the person says no') {
+            await p.click('#no'); await says(page, '#google-says', /You did not agree/); assert.deepEqual([await signed(), g.files.size], [[], 0]); const q = await press()
+            assert.equal((await ids()).length, 1); assert.deepEqual(await signed(), [], 'nothing of a no goes along'); await q.click('#yes'); assert.match(await oldLink(page), /#g\.[\w-]+/); return a.context.close()
+        }
+        // the narrow moment: the person has agreed, and the other tab is first in the line of those who make the persona of this browser
+        const other = await a.context.newPage(); await other.goto(origin + '/learn/'); await other.waitForFunction(() => globalThis.sendFirst?.pending, null, { timeout: 30000 })
+        await other.evaluate(() => { navigator.locks.request('send.sgit.ai.first-persona', () => new Promise(ok => { window.letGo = ok })); window.making = globalThis.sendFirst.keep() }); await page.bringToFront()
+        const again = page.waitForEvent('popup', { timeout: 15000 }); await p.click('#yes'); for (const t = Date.now(); await page.evaluate(async () => (await navigator.locks.query()).pending.length) < 2;) { assert.ok(Date.now() - t < 15000, 'this page waits for its turn'); await page.waitForTimeout(50) }; assert.deepEqual(await signed(), ['send.sgit.ai.google.signed'], 'agreed, and no persona yet')
+        await other.evaluate(async () => { window.letGo(); await window.making }); await (await again).waitForSelector('#yes')
+        assert.equal((await ids()).length, 1, 'one persona, of the other tab'); assert.deepEqual(await signed(), [], 'it did not get the sign-in of this page'); assert.equal(g.files.size, 0); await a.context.close()
+    })
+    test('a sign-in that this browser had from before is not given to a new persona: Google is asked again (#658, #843)', async () => {
+        const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), { page } = a
+        await ready(a); await signIn(a); await a.context.addInitScript(() => { try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* the pretend Google's own page */ } })
+        await page.goto(origin + '/send/'); await page.waitForFunction(() => globalThis.sendFirst?.pending, null, { timeout: 30000 }); await more(page); await choice(page, 'input[name=where][value=google]'); await page.waitForSelector('#signed-as:not(.hidden)', { state: 'attached' })
+        await page.setInputFiles('#file', file); await page.waitForSelector('#send-form[data-stage="file"]'); const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); assert.equal(g.files.size, 0, 'nothing is sent before the person agrees')
+        await p.click('#yes'); assert.match(await oldLink(page), /#g\.[\w-]+/); await a.context.close()
+    })
+    for (const width of [390, 1280]) test(`from the home page, ${width} px: drop a file, choose Google, sign in, the card shows who, send, and another browser opens it (#385)`, async () => {
         const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { viewport: { width, height: 900 } }), { page } = a, at = `home-${width}`
         await countSteps(a.context)      // the steps, written down (#385)
         await page.goto(origin + '/'); await page.waitForLoadState('networkidle'); await look(page, `${at}-1-start`)
         await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
-        assert.ok(await page.isChecked('input[name=via][value=google]'), 'no access key: Google is chosen already'); assert.ok(await page.isHidden('#token-notice'), 'no brown box for somebody new'); await look(page, `${at}-2-file`)
+        assert.ok(await page.isChecked('input[name=via][value=picture]'), 'no access key, and it fits: a picture stands first (Dinis, 1 January 2027)'); assert.ok(await page.isHidden('#token-notice'), 'no brown box for somebody new'); await page.check('input[name=via][value=google]');  await look(page, `${at}-2-file`)
         assert.deepEqual(elsewhere(a).filter(o => o === g.base), [], 'Google is asked nothing before the press')
         assert.equal(await page.innerText('#go'), 'Sign in with Google and send'); assert.ok(await page.isHidden('#google-sign-in'), 'one main button')
         const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')      // one press, then it encrypts and sends by itself
@@ -71,6 +109,24 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         assert.ok(!(await kept(a)).includes('maren'), 'the name stays in the memory of the page'); await look(page, `${at}-4-signed-in`)
         const b = await visitor(g); await b.page.goto(link); await b.page.waitForSelector('#get'); const d = await openAndSave(b.page); assert.ok(d.body.equals(file.buffer), 'byte for byte')
         assert.deepEqual(a.faults, []); assert.deepEqual(b.faults, [])
+    })
+    test('a file that fits in a picture goes in a picture first, with "Sign in with Google" in sight under it; a larger one, and a Drive that is connected, go to Google first; and what the person chose stays (Dinis, 1 January 2027)', async () => {
+        const chosen = page => page.evaluate(() => [document.querySelector('input[name=where]:checked').value, document.querySelector('#go').textContent]), size = mb => ({ name: 'made-up.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(mb * 1048576, 7) })
+        for (const lang of ['', '/pt']) {
+            const t = x => lang ? pt(x) : x, file = size(1), v = await visitor(await pretendGoogle({ size: lockedSize(file) }), { viewport: { width: 390, height: 844 }, ...lang && { locale: 'pt-PT' } }), { page } = v; await page.goto(origin + lang + '/send/'); await page.waitForSelector('input[name=where][value=google]:enabled', { state: 'attached' })
+            await page.setInputFiles('#file', file); await page.waitForSelector('#google-next'); assert.deepEqual(await chosen(page), ['picture', t('Make the picture')]); assert.ok(await page.isEnabled('#go')); await page.waitForFunction(() => document.querySelector('#google-shared').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 15000 })          // on the first screen, with both its sentences, once the small picture of the file is there
+            const [go, door] = await page.evaluate(() => ['#go', '#google-next'].map(x => document.querySelector(x).getBoundingClientRect().toJSON())); assert.ok(door.top >= go.bottom && door.top - go.bottom < 40, 'right under the large button'); assert.ok(door.height >= 44 && go.width > door.width)
+            // who else can see the files is said before the press, with nothing chosen by hand: once, right under the button, in sight with it and with "Make the picture"
+            const told = () => page.evaluate(() => { const all = document.querySelectorAll('#google-shared'), s = all[0]; return [all.length, s.parentElement.id, s.checkVisibility()] }); assert.deepEqual(await told(), [1, 'go-row', true]); assert.equal(await page.innerText('#google-shared'), ['Google treats Send and some other sites of ours as one app: each of them can see the files that the others made in your Drive. Send changes and deletes only the files that it made.', 'More about this'].map(x => lang ? pt(x) : x).join(' '))
+            assert.equal(await page.getAttribute('#google-next', 'aria-describedby'), 'google-brings google-shared'); const at = await page.evaluate(() => ['#go', '#google-next', '#google-shared', '.sg-header'].map(x => document.querySelector(x).getBoundingClientRect().toJSON())); assert.ok(at[0].top >= at[3].bottom && at[2].top - at[1].bottom < 100 && at[2].bottom <= 844, JSON.stringify(at))
+            await page.check('input[name=via][value=google]'); assert.deepEqual(await told(), [1, 'google-what', true], 'chosen by hand: it goes back to its place, and stands there once'); await page.check('input[name=via][value=picture]'); assert.deepEqual(await told(), [1, 'go-row', true]); await page.reload(); await page.waitForSelector('input[name=where][value=google]:enabled', { state: 'attached' }); await page.setInputFiles('#file', file); await page.waitForSelector('#google-next')          // and from here on nothing was chosen by hand again
+            assert.equal(await page.innerText('#google-next'), t('Sign in with Google')); assert.equal(await page.innerText('#google-brings'), t('Your own Google Drive takes files up to 100 MB, and you can remove them later.')); await look(page, `picture-first${lang.replace('/', '-')}`)
+            await page.setInputFiles('#file', size(21)); await page.waitForFunction(() => document.querySelector('input[name=where][value=google]').checked); assert.deepEqual(await chosen(page), ['google', t('Sign in with Google and send')]); assert.ok(await page.isHidden('#google-door'), 'one button for Google, not two'); assert.deepEqual(await told(), [1, 'google-what', true], 'a large file: it is said before that sign-in too'); assert.ok(await page.isEnabled('#go'))
+            await page.setInputFiles('#file', file); await page.waitForFunction(() => document.querySelector('input[name=where][value=picture]').checked); assert.ok(await page.isVisible('#google-next'))
+            const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#google-next')]); await p.waitForSelector('#yes'); await p.click('#yes'); await page.waitForSelector('#signed-as:not(.hidden)', { state: 'attached' }); await page.waitForFunction(t => document.querySelector('#go').textContent === t, t('Encrypt and send')); assert.equal((await chosen(page))[0], 'google'); assert.equal(await page.locator('#sent-note').count(), 0, 'signing in sends nothing')
+            await page.check('input[name=via][value=picture]'); await page.setInputFiles('#file', size(2)); await page.waitForFunction(() => document.querySelector('#picked').textContent.includes('2.')); assert.equal((await chosen(page))[0], 'picture', 'what the person chose stays, also with a Drive that is connected'); assert.ok(await page.isHidden('#google-door'), 'signed in: nothing to offer'); assert.deepEqual(await told(), [1, 'google-what', false])
+            await page.reload(); await page.waitForSelector('input[name=where][value=google]:enabled', { state: 'attached' }); await v.context.close()
+        }
     })
     for (const remembers of [false, true]) test(`offline just before the press, 390 px${remembers ? ', in a browser that never asks again for a module that failed once, as Chromium 153' : ''}: the page says so in plain words, opens no Google window, and the file is still there; back online, one press goes on`, async () => {
         const file = fileOf(400), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { lost: true, viewport: { width: 390, height: 844 } }), { page } = a
@@ -83,7 +139,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         })
         await page.goto(origin + '/send/'); await page.waitForSelector('#google-sign-in', { state: 'attached' }); await page.waitForLoadState('networkidle'); await line(true)
         await page.evaluate(() => document.querySelector('#google-sign-in').click()); await says(page, '#google-says', /^There is no connection now\. Connect again, and press once more\.$/)          // the box's own button, with no file: no file is spoken of
-        await line(false); await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
+        await line(false); await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 }); await page.check('input[name=via][value=google]')
         await line(true); await page.click('#go'); await says(page, '#google-says', /^There is no connection now\. Your file is still here: connect again, and press once more\.$/)
         assert.equal(windows, 0, 'no Google window, which would show only an error of the browser'); assert.match(await page.innerText('#picked'), /quarterly-tulips/, 'the file is still chosen')
         await line(false); const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')
@@ -364,7 +420,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g), c = await visitor(g), { page } = b
         await keyFromBackup(page);          // a key outside of a persona, from its backup (#843 c)
         await page.waitForSelector('#receive-key', { state: 'attached' }); const theirs = await page.textContent('#receive-key'), compare = await page.innerText('.compare')
-        await a.page.goto(`${origin}/send/#${theirs}`); await a.page.waitForSelector('#their-print'); assert.equal(await a.page.innerText('#their-key-says .compare'), compare); await a.page.setInputFiles('#file', file); assert.ok(await a.page.isChecked('input[name=via][value=google]')); assert.ok(await a.page.isHidden('#token-notice')); await signIn(a); const link = await send(a); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
+        await a.page.goto(`${origin}/send/#${theirs}`); await a.page.waitForSelector('#their-print'); assert.equal(await a.page.innerText('#their-key-says .compare'), compare); await a.page.setInputFiles('#file', file); await a.page.check('input[name=via][value=google]'); assert.ok(await a.page.isHidden('#token-notice')); await signIn(a); const link = await send(a); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
         assert.match(await a.page.innerText('#result'), /Only the owner of the key[\s\S]*For somebody who has only the text of this key, compare this/); await page.goto(link); await page.waitForSelector('#get-row:not(.hidden), #get:visible'); const d = await openAndSave(page); assert.ok(d.body.equals(file.buffer))
         await c.page.goto(link); await c.page.waitForSelector('#no-key'); assert.ok(await c.page.isHidden('#get')); assert.deepEqual(elsewhere(c), []); assert.deepEqual([...a.faults, ...b.faults, ...c.faults], [])
     })
@@ -546,7 +602,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const at = await folderOf('Beach 2026', { ...files, '.DS_Store': Buffer.from('names of other files'), 'many/._1.txt': Buffer.from('x') }), g = await pretendGoogle({}), a = await visitor(g), { page } = a; await zipSize(a); const zipAsked = []; page.on('request', r => { if (/\/(several|zip)\.js/.test(r.url())) zipAsked.push(r.url()) })
         await countSteps(a.context)
         await page.goto(origin + '/'); await page.waitForSelector('#vault-pick option', { state: 'attached' }); await page.waitForTimeout(300); assert.deepEqual(zipAsked, [], 'the code of the zip comes when it is needed'); await dropPaths(a, [at], 'h1'); await picked(page, /Beach 2026\.zip 134 files, /); assert.ok(await page.evaluate(() => { const r = document.querySelector('#picked').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'dropped on the headline, and what came of it is in sight'); assert.match(await page.locator('#several li').first().textContent(), /Beach 2026\//); assert.ok(!/DS_Store|\._1/.test(await page.locator('#several').textContent())); await look(page, 'home-folder')
-        g.o.size = 0; const zip = await page.evaluate(() => window.zipSize); g.o.size = lockedSize({ buffer: { length: zip }, name: 'Beach 2026.zip' }); const p = await popup(a, '#go'); await p.click('#yes'); const link = await oldLink(page); assert.deepEqual(await stepsNow(page, 5), [['file.chosen'], ['file.sent'], ['file.size', 'u1m'], ['file.type', 'archive'], ['file.way', 'drive']], 'the zip is one file, an archive: no names and not how many')
+        g.o.size = 0; const zip = await page.evaluate(() => window.zipSize); g.o.size = lockedSize({ buffer: { length: zip }, name: 'Beach 2026.zip' }); await page.check('input[name=via][value=google]'); const p = await popup(a, '#go'); await p.click('#yes'); const link = await oldLink(page); assert.deepEqual(await stepsNow(page, 5), [['file.chosen'], ['file.sent'], ['file.size', 'u1m'], ['file.type', 'archive'], ['file.way', 'drive']], 'the zip is one file, an archive: no names and not how many')
         const b = await visitor(g); await b.page.goto(link); const d = await openAndSave(b.page); assert.equal(d.name, 'Beach 2026.zip'); assert.ok(await b.page.isVisible('#zip')); assert.match(await b.page.innerText('#open-box'), /134 files/)
         const got = await b.page.evaluate(async b64 => { const { readZip, unpack } = await import('/assets/app/zip.js'), bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), out = {}; for (const f of readZip(bytes).files) out[f.path] = btoa(Array.from(await unpack(bytes, f), c => String.fromCharCode(c)).join('')); return out }, (d.body).toString('base64'))
         assert.deepEqual(Object.keys(got).sort(), Object.keys(files).map(f => 'Beach 2026/' + f).sort()); for (const [f, bytes] of Object.entries(files)) assert.ok(Buffer.from(got['Beach 2026/' + f], 'base64').equals(bytes), f)
@@ -571,6 +627,6 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await c.page.goto(origin + '/send/'); await look(c.page, `coming-${at}`); await c.page.goto(origin + '/google/'); await look(c.page, `back-${at}`)
         await ready(a, file); await look(a.page, `send-${at}`); await signIn(a); await send(a); await look(a.page, `sent-${at}`); const key = await a.page.innerText('#key-apart'), link = await a.page.textContent('#address-link')
         await b.page.goto(link); await asText(b.page); await look(b.page, `asks-${at}`); await b.page.fill('#key', key); await openAndSave(b.page); await look(b.page, `opened-${at}`)
-        await a.page.click('.take-back > summary').then(() => a.page.click('#take-back')); await says(a.page, '#result', /Taken back/); await look(a.page, `taken-back-${at}`)
+        await a.page.click('.take-back > summary').then(() => a.page.click('#take-back')); await says(a.page, '#result', /Taken back/); const seen = await a.page.locator('#taken-back').evaluate(x => { const r = x.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, high: innerHeight, here: x === document.activeElement } }); assert.ok(seen.top >= 0 && seen.bottom <= seen.high && seen.here, 'it is in sight, and the keyboard is there (#1324): ' + JSON.stringify(seen)); await look(a.page, `taken-back-${at}`)
     })
 })

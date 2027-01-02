@@ -83,6 +83,12 @@ test('when a new version came while the page stood open: it says that it is from
     assert.deepEqual(await shown(page), [], 'no file is called old or changed'); assert.equal(await page.locator('#repair-box').isVisible(), false); assert.deepEqual(v.faults, []); await v.context.close()
 })
 /* The next three are by cl-2.send.qa, 31 December 2026: found by hand on the join of v0.2.80. */
+test('a list that is not the one that /files.json names, as in the first minutes after a release: it says to try again in ten minutes, and never that all is well', async () => {
+    for (const at of ['/check/', '/pt/check/']) {
+        const v = await visitor(), { page } = v; await v.context.route('**' + current.list, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...list, version: 'v0.0.1' }) })); await go(page, at); await page.click('#check'); await page.waitForSelector('#result .c-bad', { timeout: WAIT })
+        assert.match(await page.innerText('#result'), at === '/check/' ? /does not match its SHA-256\. A new version may just have come out, so try again in ten minutes\. If this stays, please tell us\./ : /tenta de novo daqui a dez minutos/); assert.equal(await page.locator('#result .c-ok').count(), 0); assert.ok(await page.isHidden('#repair-box')); assert.ok(await page.isEnabled('#check')); await v.context.close()
+    }
+})
 test('a connection that hangs in the middle has an end: the files are said as not read, the button works again, and one more press makes it right', async () => {
     const v = await plain({ lost: true, viewport: { width: 390, height: 844 } }), { page } = v; let hangs = true, asked = 0; await page.clock.install()
     await v.context.route(u => u.origin === origin && u.pathname.startsWith(`/r/${list.build}/`) && !u.pathname.endsWith('files.json'), r => hangs && r.request().headers()['x-test-cache'] === 'default' && ++asked > 40 ? undefined : r.fallback())

@@ -11,7 +11,7 @@ function press(button, work) {
     button.addEventListener('click', async () => {
         const line = says(button); if (button.ariaBusy === 'true') return
         button.ariaBusy = 'true'; line.textContent = 'Getting it from the vault…'
-        try { line.textContent = await work() ?? '' } catch (e) { line.textContent = noAnswer(e) ? 'We got no answer, so it did not come. Look if your internet works, and press again.' : `It did not come: ${e.message}. Press again.` }
+        try { line.textContent = await work() ?? '' } catch (e) { line.textContent = noAnswer(e) ? 'We got no answer, so it did not come. Look if your internet works, and press again.' : e.whole ? e.message : `It did not come: ${e.message}. Press again.` }
         button.ariaBusy = 'false'
     })
 }

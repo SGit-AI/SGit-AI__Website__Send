@@ -119,11 +119,12 @@ export function googleWay({ send, cfg, el, allHere, again, redraw = () => {} }) 
                 status(tells, 'Taking it back…')
                 const { binned, gone } = await google.remove(fileId); if (previewId) await google.remove(previewId)
                 cfg.ring.update(entry.id, { label: `${file.name} (taken back)`, revoked: new Date().toISOString(), link: null })
+                const head = h('h2', { id: 'taken-back', tabindex: '-1' }, 'Taken back')
                 again(
-                    h('h2', {}, 'Taken back'),
+                    head,
                     h('p', {}, `What you gave out for ${file.name} does not open any more. ${gone ? 'The encrypted file was not in your Drive any more.' : binned ? 'The encrypted file is in the bin of your Google Drive.' : `We could not put the encrypted file in the bin. It is still in your Drive, as ${name}, and it is not shared.`}`),
                     h('p', { class: 'muted' }, 'Google can take a moment to stop everywhere.'))
-                draw()
+                draw(); head.scrollIntoView({ block: 'center' }); head.focus({ preventScroll: true })         // the page became shorter, and a phone stayed below it (#1324)
             } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }
         })
         return [h('p', {}, 'This stops the sharing and puts the encrypted file in the bin of your Drive. It cannot undo a copy that somebody already has.'),
@@ -133,5 +134,5 @@ export function googleWay({ send, cfg, el, allHere, again, redraw = () => {} }) 
     drawTop()      // "Sign in" is in the bar from the start
     const me = accountNow(); if (me?.drive && me.storage.getItem('send.sgit.ai.in-step')) import('./drive-step.mjs').then(m => m.follow({ google, place: el.result })).catch(() => {})          // its persona in Drive, in step by itself (#866)
     const anew = () => { redraw(); draw() }; google.ready.then(() => { if (google.isSignedIn()) anew() }); google.onChange(anew)          // a sign-in that this browser kept, and another tab that signed in or out (#658)
-    return { MOST: google.MAX_BYTES, radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }
+    return { MOST: google.MAX_BYTES, radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, along: google.along, signIn }
 }

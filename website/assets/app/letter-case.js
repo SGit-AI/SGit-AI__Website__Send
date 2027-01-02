@@ -13,10 +13,10 @@ loadApi().catch(() => {})          // it comes at once, and a press before it is
 start.addEventListener('click', async () => {
     start.disabled = true; start.classList.add('going')
     const send = await loadApi().catch(() => null); if (!send) { start.disabled = false; start.classList.remove('going'); return }          // api.js said why
-    /** Their answer, or their card: read in this browser, as /open/ does. false: it is neither, and the panel says so and stays. */
+    /** Their answer, their card or a letter: read in this browser, as /open/ does. false: it is none of them, and the panel says so and stays. */
     const sendTo = text => { if (leaveNote(text, 'to')) location.href = `${/^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''}/send/` }          // in the language of this page, as in contacts.js
     const given = async file => {
-        const found = await (await import('./picture.js')).look(file); if (found.kind !== 'card' && found.kind !== 'answer') return false
+        const found = await (await import('./picture.js')).look(file); if (found.kind === 'letter') return { letter: found.letter }; if (found.kind !== 'card' && found.kind !== 'answer') return false
         await (await import('./swap.js'))[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place: box, sendTo }); return true
     }
     document.addEventListener('paste', e => {          // only while the panel asks for it, and never a text

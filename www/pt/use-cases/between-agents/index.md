@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/use-cases/between-agents/> · send.sgit.ai v0.2.87*
 
 # Fazer com que dois agentes de IA partilhem um segredo, send.sgit.ai
 
-> Como um agente de IA passa uma palavra-passe ou uma chave de API a outro, encriptada com a chave pública do outro agente, e sem a deixar num registo. Experimenta com um agente de teste. Grátis.
+> Como um agente de IA passa uma palavra-passe ou uma chave de API a outro, encriptada com a chave pública do outro agente, e sem a deixar num registo. Experimenta com um agente de teste. Grátis*.
 
 ---
 
@@ -146,7 +146,9 @@ O servidor do Send é definido. Podes mudá-lo nas [Definições](/pt/settings/)
 
 É o endereço do SG/Send, o serviço de onde este site nasceu, e os dois usam o servidor dele. [De onde vem este site](/pt/learn/from-sgraph/)
 
-Enviar em Mensagens Encriptar e enviar Partilhar a imagem Guardar a imagem
+Enviar em Mensagens Partilhar a imagem Encriptar e enviar
+O teu Google Drive aceita ficheiros até 100 MB, e podes tirá-los mais tarde.
+Guardar a imagem
 
 Cancelar
 

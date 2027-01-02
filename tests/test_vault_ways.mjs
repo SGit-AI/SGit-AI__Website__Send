@@ -15,7 +15,7 @@ const { seal, toText } = send.secret, HOST = 'https://vaults.example.test', AT =
 let full, read, mine
 before(async () => {
     await start()
-    const v = await visitor({ token: true }), p = v.page; await go(p, '/vaults/'); await p.fill('#new-name', 'Garden'); await p.click('#create'); await p.waitForSelector('#vault-box .link a', { timeout: WAIT })
+    const v = await visitor({ token: true }), p = v.page; await go(p, '/vaults/'); await p.fill('#new-name', 'Garden'); await p.click('#create'); await p.waitForSelector('#vault-box .link a', { state: 'attached', timeout: WAIT })
     await p.setInputFiles('#add-files', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from('made up') }); await p.click('#add'); await p.waitForFunction(() => document.querySelector('#files')?.textContent.includes('plan'), null, { timeout: WAIT })
     read = new URL(await p.$eval('#vault-box .link a', a => a.href)).hash.slice(1); full = await p.evaluate(() => Object.values(localStorage).map(x => /sgit_private_vault_[^"\\]+/.exec(x)?.[0]).find(Boolean)); assert.ok(read && full); await v.context.close()
     const { publicKey, privateKey } = await send.keys.makeKeyPair(); mine = { publicKey, text: await send.keys.publicKeyText(publicKey), backup: Buffer.from(await send.keys.backupKey({ privateKey, passphrase: WORDS })) }
@@ -51,7 +51,7 @@ for (const [what, key] of [['a vault key', () => full], ['a read key', () => rea
     assert.deepEqual(v.asked536, [], 'no server is asked before the press'); await nowhere(v, p, key()); await look(p, `${what}, two ways to open the vault`)
     await p.click('#vault-open-here'); await listed(p)
     assert.match(await p.innerText('#vault-files'), /plan <b>one<\/b>\.txt/, 'the name of a file is text'); assert.equal(await p.locator('#vault-files b').count(), 0)
-    assert.equal(await p.evaluate(() => document.activeElement.id), 'vault-here-title'); assert.ok(v.asked536.length && v.asked536.every(r => !/x-sgraph-access-token":"[^"]/.test(r) && !/write-key/.test(r)), 'only read, with no access key')
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'vault-here-title'); assert.ok(v.asked536.length && v.asked536.every(r => !/x-sgraph-access-token":"[^"]/.test(r) && !/write-key/.test(r)), 'only read, with no access key'); assert.equal(await p.evaluate(() => localStorage.getItem('send.sgit.ai.clone-branch')), null, 'no name of a branch is written')
     const got = await saved(p, () => p.click('#vault-files button')); assert.equal(got.body.toString(), 'made up'); await nowhere(v, p, key()); await look(p, `${what}, the vault is open here`)
     await p.click('#close-secret'); await p.waitForFunction(() => !document.querySelector('#vault-ways'), null, { timeout: WAIT }); assert.ok(!(await p.innerText('body')).includes('plan <b>'), 'the list goes with Close it')
     calm(v); firstOnly(v); await v.context.close()

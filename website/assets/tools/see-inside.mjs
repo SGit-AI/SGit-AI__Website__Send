@@ -1,11 +1,11 @@
 /* see-inside.mjs: /tools/see-inside/, "See what is inside a picture" (Issues__Send #977, issue 821). The viewer is not ours: it is the viewer of
- * images.tool.sovereignweb.site at v0.2.0, copied byte for byte into ../vendor/see-inside/v0.2.0/ and held to the hashes of its files.json
+ * images.tool.sovereignweb.site at v0.2.1, copied byte for byte into ../vendor/see-inside/v0.2.1/ and held to the hashes of its files.json
  * (tests/test_see_inside.mjs). It brings its own words in English and Portuguese. This page adds only what Send knows (cl-1.send.design): that a
  * picture is one of ours ("Open it", which takes it to /open/), and the way to the photo tool with the photo. Both hand the picture on as
  * ../app/photo-in.js does: encrypted in this browser, the key in the note of the tab alone. The page can reach no address: its policy allows no
  * connection, so even its example comes from a module of this site. What it counts: the view of the page, as every page, and nothing else. */
-import { seeInside } from '../vendor/see-inside/v0.2.0/viewer.mjs'
-import { words } from '../vendor/see-inside/v0.2.0/words.mjs'
+import { seeInside } from '../vendor/see-inside/v0.2.1/viewer.mjs'
+import { words } from '../vendor/see-inside/v0.2.1/words.mjs'
 
 const root = document.getElementById('see'), OURS = ['png', 'jpeg', 'webp']
 root.classList.add('si-auto'); root.setAttribute('translate', 'no')          // si-auto: its dark look follows the device, as this page does (a strict page keeps no theme)          // the viewer's own words, in the language of the page; the few of Send go through our lists below
@@ -38,13 +38,18 @@ async function above(blob, seen) {
     go.addEventListener('click', () => handTo(blob, 'picture.png', 'look', '/open/', said))
     return el('div', { class: 'si-group', id: 'see-ours' }, el('p', {}, el('strong', {}, t('This is a picture of Send.')), ' ', t('Something was encrypted into it. The page that opens pictures opens it, and keeps nothing.')), el('div', { class: 'si-row' }, go), said)
 }
+/** The name of the photo, for the photo tool. It is the word of a stranger: no sign that one does not see, no folder, at most 100 letters. And it ends as the file is by its own kind, or the photo tool saves a PNG as .jpg. */
+function named(name, type) {
+    const ends = { 'image/png': ['png'], 'image/webp': ['webp'] }[type] ?? ['jpg', 'jpeg'], [, body, end = ''] = /^(.*?)(?:\.([a-z0-9]{1,5}))?$/is.exec(String(name ?? '').replace(/[\p{C}\p{Zl}\p{Zp}\uFFFD/\\]/gu, ''))
+    return `${[...body].slice(0, 100).join('').trim() || 'photo'}.${ends.includes(end.toLowerCase()) ? end : ends[0]}`
+}
 const photoSaid = el('p', { class: 'si-soft', role: 'status', id: 'see-photo-said' })
 seeInside(root, {
     words: own,
     examples: [{ name: 'plan.png', title: t('A picture with a plan'), line: t('Three files behind the drawing'), get: () => import('./see-inside-example.mjs').then(m => new Blob([m.bytes], { type: 'image/png' })) }],
     line: el('p', {}, t('To put a file inside a picture yourself, use Send:'), ' ', el('a', { href: globalThis.sgPage?.('/send/') ?? '/send/' }, t('send a file'))),
     above,
-    photo: blob => handTo(blob, { 'image/png': 'photo.png', 'image/webp': 'photo.webp' }[blob.type] ?? 'photo.jpg', 'look-photo', '/tools/photo-data/', photoSaid),          // its own kind in its name, or the photo tool saves a PNG as .jpg (cl-1.send.tools)
+    photo: (blob, name) => handTo(blob, named(name, blob.type), 'look-photo', '/tools/photo-data/', photoSaid),
     photoWords: t('See what it says, or take it out'),
 })
 root.after(photoSaid)

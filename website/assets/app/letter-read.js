@@ -64,9 +64,9 @@ export async function letterGiven({ send, bytes, place }) {
     /** They stood in the contacts with this very card before this letter came: then the name is the one that the person gave them, and no name out of the letter (#1046, 14). Another card under a known key is still "somebody who calls themselves". */
     const known = sameCard && !!r.contact
     const ticks = ['Only your key opens it, and it was written for your key.', 'Signed with the key inside it: nobody changed it on the way.', back && 'It answers your last letter: your number came back.',
-        r.contact ? (was ? `You know this key: ${r.contact.name}.` : `${r.contact.name} is in your contacts now, not compared yet.`) : ''].filter(Boolean)
+        r.contact ? (was ? `You know this key: ${r.contact.name}.` : warn ? `${r.contact.name} is in your contacts now, not compared yet.` : `You have ${r.contact.name} in your contacts now.`) : ''].filter(Boolean)
     place.replaceChildren(
-        h('h2', { tabindex: '-1', id: 'letter-title' }, compared ? `A letter from ${r.contact.name}, compared` : known ? `A letter from ${r.contact.name}, in your contacts, not compared yet` : `A letter from somebody who calls themselves ${card.name}`),
+        h('h2', { tabindex: '-1', id: 'letter-title' }, compared ? `A letter from ${r.contact.name}, compared` : known ? warn ? `A letter from ${r.contact.name}, in your contacts, not compared yet` : `A letter from ${r.contact.name}, in your contacts` : `A letter from somebody who calls themselves ${card.name}`),
         warn || '', again ? h('p', { class: 'muted', id: 'letter-again' }, 'You opened this same letter before.') : '', late ? h('p', { class: 'sg-danger', id: 'letter-late' }, 'This letter is older than the last one from them. Somebody may have sent it again.') : '',
         h('div', { class: 'letter-text', id: 'letter-text' }, text),
         withBefore,
@@ -74,7 +74,7 @@ export async function letterGiven({ send, bytes, place }) {
         stamp(drawPattern, card),
         r.conflict ? replaceBox(r.conflict, cardBytes, extra, c => { kept = c }) : '',
         r.contact ? writeBack(send, r.contact) : '', opened.until ? done(opened) : '',
-        ...(compared ? [] : [h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'),
+        ...(compared ? [] : [h('p', { class: 'muted', id: 'letter-compare' }, warn ? 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.' : 'The signature says that the letter and the key inside it come from the same person, and not who that is. To be sure, compare the number with them on a call.'),
             r.contact || r.conflict ? await compareBox({ read: card, me, keep: async () => { if (!kept) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept }, label: 'We compared it', open: !!warn, done: () => { place.querySelector('#letter-title').textContent = `A letter from ${kept.name}, compared`; for (const e of place.querySelectorAll('#letter-compare, [data-until-compared]')) e.remove() } }) : '']))          // the number for both keys, with It is the same, as after a swap (cl-1.send.crm, live)
     place.append(h('p', { class: 'muted' }, h('a', { href: '/learn/what-a-letter-proves/', id: 'letter-what' }, 'What a letter proves, and what it does not')))          // #576 P2
     place.querySelector('#letter-title').focus()

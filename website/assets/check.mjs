@@ -59,9 +59,9 @@ async function theList() {
     try { current = JSON.parse(new TextDecoder().decode(await get('/files.json', 'no-store'))); bytes = await get(current.list, 'no-store') }
     catch { throw new Error('The list of our files could not be read. Check that this browser is online, and press again.') }
     const build = String(current.build ?? '')
-    if (!/^[0-9a-f]{10}$/.test(build) || current.list !== `/r/${build}/files.json` || await sha256(bytes) !== current.sha256) throw new Error('The list of our files does not match its SHA-256. Load this page again, and if this stays, please tell us.')
+    if (!/^[0-9a-f]{10}$/.test(build) || current.list !== `/r/${build}/files.json` || await sha256(bytes) !== current.sha256) throw new Error('The list of our files does not match its SHA-256. A new version may just have come out, so try again in ten minutes. If this stays, please tell us.')
     const list = JSON.parse(new TextDecoder().decode(bytes)), files = Array.isArray(list.files) ? list.files : []
-    if (list.build !== build || !files.length || files.some(f => typeof f.path !== 'string' || !f.path.startsWith(`/r/${build}/`) || f.path.includes('..') || !/^[0-9a-f]{64}$/.test(f.sha256) || !Number.isInteger(f.size))) throw new Error('The list of our files does not match its SHA-256. Load this page again, and if this stays, please tell us.')
+    if (list.build !== build || !files.length || files.some(f => typeof f.path !== 'string' || !f.path.startsWith(`/r/${build}/`) || f.path.includes('..') || !/^[0-9a-f]{64}$/.test(f.sha256) || !Number.isInteger(f.size))) throw new Error('The list of our files does not match its SHA-256. A new version may just have come out, so try again in ten minutes. If this stays, please tell us.')
     return { version: String(list.version), build, sha: current.sha256, files, at: current.list }
 }
 

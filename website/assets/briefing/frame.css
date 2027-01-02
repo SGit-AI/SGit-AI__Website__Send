@@ -4,7 +4,9 @@
 .o-link .o-top .u-side:has(.briefing-frame) { max-width: 72rem; }
 .o-link .o-panel:has(.briefing-frame) { padding: clamp(10px, 2vw, 22px); }
 .o-panel:has(.briefing-frame) #link-title { font-size: 1.3rem; }
-.o-panel:has(.briefing-frame) > :is(#print-note, .o-safe, #next-back) { display: none; }
+.o-panel:has(.briefing-frame) > :is(#print-note, .o-safe) { display: none; }
+/* a picture given as it is has nobody to answer; a file that somebody sent keeps "Send them something back", below the briefing (#1323) */
+.o-panel:has(.briefing-frame):not(:has(#inside-says)) > #next-back { display: none; }
 /* who only opens a debrief is not told how it would be sent on: that line comes with "Send it on as a file" */
 #send-form:has(.briefing-frame) #photo-data { display: none; }
 /* the question before a link of the briefing opens (leave.mjs) */

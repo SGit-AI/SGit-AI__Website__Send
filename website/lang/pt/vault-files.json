@@ -1,6 +1,8 @@
 {
  "It did not come: {}. Press again.": "Não veio: {}. Carrega outra vez.",
+ "This file did not come: the place where large files are kept did not give it. Smaller files still work. Try again later.": "Este ficheiro não veio: o sítio onde os ficheiros grandes estão guardados não o deu. Os ficheiros mais pequenos continuam a funcionar. Tenta mais tarde.",
  "We got no answer, so it did not come. Look if your internet works, and press again.": "Não tivemos resposta, por isso não veio. Vê se tens internet, e carrega outra vez.",
  "the file in the vault is not the one on our list, so it is not shown": "o ficheiro do cofre não é o da nossa lista, por isso não é mostrado",
+ "the server did not give it": "o servidor não o deu",
  "these files are on {}, and Settings has another server": "estes ficheiros estão em {}, e as Definições têm outro servidor"
 }

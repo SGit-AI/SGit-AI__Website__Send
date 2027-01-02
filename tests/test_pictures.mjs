@@ -42,7 +42,7 @@ async function fill(page, opens, text = TEXT) {
 async function make(v, opens, text) {
     const { page } = v; await toSend(page); const words = await fill(page, opens, text), locked = await lockedText(page), png = await saved(page, () => page.click('#save-picture')); assert.equal(png.name, 'send-secret.png')
     const days = Number(await page.inputValue('#secret-days')), long = page.locator('#result .how-long'); assert.ok(await long.locator('p').isVisible())
-    assert.equal(await long.locator('p').innerText(), days ? `Our page opens it until ${lastDay(Date.now() + days * 864e5)}, and may open it up to two days longer. Nobody can take it back. This page kept no copy.` : 'It has no end date. Nobody can take it back. This page kept no copy.', 'the page names the day of the picture (#749 item 2)')
+    assert.equal(await long.locator('p').innerText(), days ? `Our page opens it until ${lastDay(secret.inspect(secret.fromText(locked)).endsAt)}, and may open it up to two days longer. Nobody can take it back. This page kept no copy.` : 'It has no end date. Nobody can take it back. This page kept no copy.', 'the page names the day of the picture (#749 item 2)')
     return { text: locked, png: png.body, words }
 }
 const sealed = async (opens, more = {}) => secret.toText(await secret.seal({ text: TEXT, opens, passphrase: opens === 'passphrase' ? WORDS : undefined, to: opens === 'person' ? me.publicKey : undefined, endsAt: null, ...more }))
@@ -93,12 +93,18 @@ async function opened(page, opens, words, want = TEXT) {
 }
 
 describe('a secret goes as a picture', { concurrency: 1, skip: skip('ways') }, () => {
+    test('at any minute, the page that makes the picture names the same day as the page that opens it: the end is rounded up, and from 11:45 to 12:00 UTC that is another day', async () => {
+        const at = new Date('2027-01-05T11:46:00Z'); assert.notEqual(lastDay(at.getTime() + 7 * 864e5), lastDay(Date.parse('2027-01-12T12:00:00Z')), 'a minute at which the two differ')
+        const v = await visitor(); await v.page.clock.setFixedTime(at); const made = await make(v, 'open'), { endsAt } = secret.inspect(secret.fromText(made.text)); assert.equal(endsAt.toISOString(), '2027-01-12T12:00:00.000Z')
+        assert.match(await v.page.innerText('#result .how-long p'), /^Our page opens it until 11 January 2027,/)
+        const o = await visitor(); await o.page.clock.setFixedTime(at); await go(o.page, '/open/'); await o.page.setInputFiles('#open-picture', picture(made.png)); await o.page.getByText(TEXT).first().waitFor({ timeout: WAIT }); assert.match(await o.page.innerText('main'), /11 January 2027/); await v.context.close(); await o.context.close()
+    })
     // One at a time: the browsers of this test share one clipboard.
     for (const opens of ALL) test(`/send/, ${opens}: a picture, a plain address, a message and the encrypted text, and whatever is pressed there is no link`, async () => {
         const v = await visitor(), { page } = v; await toSend(page); const words = await fill(page, opens); assert.equal(await page.innerText('#go'), 'Copy the picture'); assert.doesNotMatch(await page.innerText('#who-box .tiles'), /link/)      // fewer words, and who can open it is under "More choices" (#385)
         const text = await lockedText(page); assert.match(text, /^s\.[\w-]+$/); assert.equal(await page.inputValue('#secret-text'), ''); assert.ok(await page.isVisible('#secret-picture')); assert.ok(await page.isHidden('#locked-text'), 'behind a press')
         assert.equal(await page.innerText('#opens-at'), where(opens)); const message = await page.inputValue('#message'); assert.ok(message.includes(where(opens) + '\n')); assert.ok(!message.includes('#'))
-        const result = await page.textContent('#result'); assert.match(result, { open: /This picture is the secret/, passphrase: /not in the same chat as the picture/, person: /Only the owner of the key/ }[opens]); assert.match(result, /Nobody can take it back/); if (words) assert.ok(result.includes(words))      // how long it works is behind one line (#385)
+        const result = await page.textContent('#result'); if (opens === 'open') assert.doesNotMatch(result, /This picture is the secret/, 'said once, above the button (#1324)'); assert.match(result, { open: /This page kept no copy/, passphrase: /not in the same chat as the picture/, person: /Only the owner of the key/ }[opens]); assert.match(result, /Nobody can take it back/); if (words) assert.ok(result.includes(words))      // how long it works is behind one line (#385)
         await noLink(page, text, opens); await pressAll(page, '#result', text, opens)
         await page.click('#copy-locked'); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), text); await page.click('#copy-message'); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), message)
         await page.click('#copy-picture'); await says(page, '#picture-says', /Picture copied/); assert.deepEqual((await onClipboard(page)).types, ['image/png'])

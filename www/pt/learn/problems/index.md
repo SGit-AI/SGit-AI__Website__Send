@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/learn/problems/> · send.sgit.ai v0.2.87*
 
 # Quando alguma coisa corre mal, send.sgit.ai
 
@@ -73,6 +73,7 @@ Não conseguimos encontrar a parte que falta. Não a temos.
 **Vês** uma destas frases:
 
 - "Não encontrámos nenhum segredo nesta imagem. Pode faltar-lhe uma parte, ou não é uma das nossas."
+- "Não encontrámos nada do Send nesta imagem. Pode faltar-lhe uma parte, ou não é uma das nossas."
 - "Pode haver um código nesta imagem, mas não o conseguimos ler."
 - "Esta imagem é muito pequena, e não a conseguimos ler."
 - "Não encontramos nenhum segredo nesta imagem."
@@ -144,7 +145,7 @@ Se já ninguém tem as palavras, não há nada a fazer. A página não as guarda
 - "Este segredo já passou da data"
 - "Este segredo acabou em", e depois o dia
 
-Na nossa página para ficheiros, vês isto depois de carregares em "Descarregar". A palavra em maiúsculas no fim é para quem escreve programas.
+Na nossa página para ficheiros, vês isto depois de carregares em "Abrir". A palavra em maiúsculas no fim é para quem escreve programas.
 
 **Porquê:** quem envia escolhe durante quanto tempo um link funciona, e quantas vezes o ficheiro pode ser aberto. Se era uma vez, a primeira gastou-o. Quem enviou também pode parar um link. E o servidor não encontra nada quando a primeira parte de um link tem um erro.
 
@@ -313,15 +314,15 @@ Isto é sobre um ficheiro no Google Drive de alguém.
 
 **Um ficheiro no nosso servidor: podes pará-lo.**
 
-- Vai a [O que enviaste](/pt/sent/) no navegador que usaste.
+- Vai a [O que enviaste](/pt/sent/) no navegador que usaste. No menu: "Os teus ficheiros", e depois "Partilhar outra vez, ver se funciona, ou parar" no ficheiro.
 - Carrega em "Ver se ainda funcionam". Se o link ainda funcionar, "Ainda ninguém o abriu" significa que houve zero transferências. Uma transferência não te diz quem leu o ficheiro.
 - Carrega em "Parar para toda a gente". O servidor apaga o ficheiro encriptado. Depois disso, quem abrir a imagem ou o link vê "O servidor não tem este ficheiro. O link tem um erro, ou alguém o terminou. ENOTFOUND".
 
-Para isso é precisa a tua chave de acesso no mesmo navegador. Sem ela esse botão não está lá, e a página diz isso. "Esquecer aqui" não para nada: só tira o ficheiro da tua lista.
+Para isso é precisa a tua chave de acesso no mesmo navegador. Sem ela esse botão não está lá, e a página diz isso. "Tirar desta lista" não para nada: o ficheiro continua a funcionar para quem tiver a imagem.
 
 [Chaves](/pt/keys/) tem o mesmo com mais pormenor. "Já foi aberto?" diz "Vezes que foi aberto". "Parar este envio" para o ficheiro, e depois a página diz "o servidor apagou-o", ou "Para parar é precisa a chave de acesso".
 
-**Um ficheiro no teu próprio Google Drive: também o podes parar.** Em [O que enviaste](/pt/sent/), carrega em "abre-o no teu Google Drive". Deixa de o partilhar lá, ou apaga-o.
+**Um ficheiro no teu próprio Google Drive: também o podes parar.** Em [O que enviaste](/pt/sent/), carrega em "Parar no teu Google Drive". Deixa de o partilhar lá, ou apaga-o.
 
 **Um ficheiro que está inteiro dentro da imagem: ninguém o pode parar.** Não há nada dele num servidor. Se tem palavras secretas e ainda não as disseste, não as digas.
 

@@ -1,8 +1,8 @@
-*<https://send.sgit.ai/pt/tools/see-inside/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/tools/see-inside/> · send.sgit.ai v0.2.87*
 
 # Ver o que há dentro de uma imagem: ficheiros, notas e dados escondidos, send.sgit.ai
 
-> Uma ferramenta gratuita que mostra o que uma imagem leva além do desenho: ficheiros guardados por trás, as notas de uma câmara ou de um programa, e bytes depois do fim. Lida no teu navegador, não é enviada, sem anúncios.
+> Uma ferramenta grátis* que mostra o que uma imagem leva além do desenho: ficheiros guardados por trás, as notas de uma câmara ou de um programa, e bytes depois do fim. Lida no teu navegador, não é enviada, sem anúncios.
 
 ---
 

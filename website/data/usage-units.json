@@ -50,7 +50,7 @@
    "value": "Somebody has my file, and nobody else could read it on the way",
    "page": "/send/",
    "today": 50,
-   "price_by": "Dinis Cruz, 31 December 2026, 13:47:28Z, event 347b2dd2-6637-4dd8-be70-81f56fde2fd5: \"Keep it at 5p\". The split into steps was proposed by cl-1.send.billing",
+   "price_by": "Dinis Cruz, 31 December 2026, 13:47:28Z, event 347b2dd2-6637-4dd8-be70-81f56fde2fd5 in session_018yvwtMNPdbC4oWmXmdeFjW: \"Keep it at 5p\", to the question \"should sending a file cost 10p in all, as in your example, or stay at 5p?\" Opened at source by cl-1.maestro, 1 January 2027. The split into steps was proposed by cl-1.send.billing",
    "proof": {
     "what": "The picture or the link was copied, shared or saved",
     "sure": "left-here"
@@ -94,7 +94,7 @@
    "value": "A password went to somebody, and does not stay readable in a chat",
    "page": "/send/",
    "today": 20,
-   "price_by": "Dinis Cruz, 30 December 2026, 09:49 UTC, yes to the counter as built with 2p, as cl-1.send.conductor writes on Issues__Send 82. The split into steps was proposed by cl-1.send.billing",
+   "price_by": "Dinis Cruz, 30 December 2026, 09:49:00Z, event ca991b3b-4bc8-8604-997f-f99a2a549894 in session_018yvwtN5qVuGEcxh5KuyA1R: \"Yes, release the counter as built\", to the question \"May the counter go live as built, with the line that paying is not open yet?\" in a message that says \"a file 5p, a password or short text 2p\". Opened at source by cl-1.maestro, 1 January 2027. The split into steps was proposed by cl-1.send.billing",
    "proof": {
     "what": "The picture was copied, shared, saved or dragged",
     "sure": "left-here"
@@ -326,7 +326,7 @@
    "on": true,
    "state": "live",
    "today": 10,
-   "price_by": "Dinis Cruz, 31 December 2026, 17:24:33Z, event c12abd8e-97c7-8b38-98e5-4db24ac46df8: \"Yes to the three\"",
+   "price_by": "Dinis Cruz, 31 December 2026, 17:24:33Z, event c12abd8e-97c7-8b38-98e5-4db24ac46df8 in session_018yvwtMNPdbC4oWmXmdeFjW: \"Yes to the three\", to the question \"may billing go live with 1p a page, 0.1p a press and the first-visit line above?\" Opened at source by cl-1.maestro, 1 January 2027",
    "note": "Each time. Not when it is a step of a job"
   },
   {
@@ -337,7 +337,7 @@
    "on": true,
    "state": "live",
    "today": 1,
-   "price_by": "Dinis Cruz, 31 December 2026, 17:24:33Z, event c12abd8e-97c7-8b38-98e5-4db24ac46df8: \"Yes to the three\"",
+   "price_by": "Dinis Cruz, 31 December 2026, 17:24:33Z, event c12abd8e-97c7-8b38-98e5-4db24ac46df8 in session_018yvwtMNPdbC4oWmXmdeFjW: \"Yes to the three\", to the question \"may billing go live with 1p a page, 0.1p a press and the first-visit line above?\" Opened at source by cl-1.maestro, 1 January 2027",
    "note": "Not when it is a step of a job"
   },
   {

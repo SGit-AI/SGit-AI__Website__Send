@@ -3,8 +3,8 @@
  * today, the file of #486 later.
  *
  * Nothing leaves the browser when the page opens. "Check if they still work" asks our server about each file by its address, never with its
- * key, and that counts as no download. Google is not asked. No key is shown here: /keys/ does that. "Forget it here" and "Stop it for
- * everybody" are two buttons with two questions, because the first one stops nothing. */
+ * key, and that counts as no download. Google is not asked. No key is shown here: /keys/ does that. "Take it off this list" and
+ * "Stop it for everybody" are two buttons with two questions, because the first one stops nothing. */
 import { loadApi, settings, accountNow } from './api.js'
 import { $, h, button, status, failed, bytesLabel, sure } from './ui.js'
 import { leaveNote } from '../secret/pass-on.mjs'
@@ -108,15 +108,16 @@ function one(r) {
         again.disabled = false
     }, '', { 'data-again': e.id, 'aria-expanded': 'false', ...which('Share again') })
     const why = [], stop = alive && stoppable(e) && button('Stop it for everybody', () => stopIt(e, name, at, stop), 'danger', { 'data-stop': e.id, ...which('Stop it for everybody') })
+    const inDrive = alive && google(e) && e.fileId && h('a', { class: 'btn danger', 'data-drive': e.id, href: `https://drive.google.com/file/d/${encodeURIComponent(e.fileId)}/view`, target: '_blank', rel: 'noopener noreferrer', ...which('Stop it in your Google Drive') }, 'Stop it in your Google Drive')
     const pick = stop && h('input', { type: 'checkbox', class: 'sent-pick', 'data-pick': e.id, ...which('Choose to stop with others') })
     if (pick) { pick.checked = chosen.has(e.id); pick.addEventListener('change', () => { if (pick.checked) chosen.add(e.id); else chosen.delete(e.id); draw(); el.box.querySelector(`[data-pick="${CSS.escape(e.id)}"]`)?.focus({ preventScroll: true }) }) }
     if (alive && !bare(e)) why.push('You cannot share it again from here. It was encrypted with a passphrase or for one person, and this browser keeps only the encrypted key. Send the file again.')
-    if (alive && google(e)) why.push(['To stop it for everybody, ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(e.fileId)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'open it in your Google Drive'), '. Stop sharing it there, or delete it.'])
+    if (alive && google(e)) why.push('To stop it for everybody, stop sharing it in your Google Drive, or delete it there.')
     else if (alive && !stop) why.push(!e.deleteSecret ? 'You cannot stop it from here.' : [`To stop it for everybody, you need an access key for ${host(e)}. Put it in `, h('a', { href: '/settings/' }, 'Settings'), '. ', e.ends ? 'Or wait: it ends by itself.' : ''])
     if (r.people.length) why.unshift(`For ${r.people[0]}.`)
     return h('li', { 'data-state': state, 'data-file': e.id }, h('div', { class: 'sent-head' }, pick || '', h('h3', { translate: 'no' }, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
         h('p', {}, says), why.map(w => h('p', { class: 'muted' }, w)),
-        h('div', { class: 'row-actions' }, openFile, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
+        h('div', { class: 'row-actions' }, openFile, again, stop, inDrive, button('Take it off this list', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Take it off this list') })), place)          // what stops it stands first: the other one stops nothing (#1324)
 }
 
 /** Keep the filter. Let the keyboard clear a name with Escape or a status with All.
@@ -139,8 +140,8 @@ function onTo(at) {
 function marked(e) { let a = null; try { a = accountNow() } catch { return } if (a?.drive) import('./accounts.mjs').then(A => A.removed(a.storage, e.kind === 'send-transfer' ? 'sent' : 'other', e.id)).catch(() => {}) }
 function forget(e, name, at, alive) {
     const here = [...el.box.querySelectorAll('[data-forget]')].findIndex(b => b.dataset.forget === e.id)
-    if (!sure(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
-    ring.remove(e.id); marked(e); checks(); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })          // marked: in an identity kept in Drive, the removal travels (#605 piece E)
+    if (!sure(`Take "${name}", sent on ${at}, off this list?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
+    ring.remove(e.id); marked(e); checks(); draw(); onTo(here); status(el.prog, `Off this list: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })          // marked: in an identity kept in Drive, the removal travels (#605 piece E)
 }
 
 async function stopIt(e, name, at, pressed) {

@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/problems/letter/> · send.sgit.ai v0.2.86*
+*<https://send.sgit.ai/pt/learn/problems/letter/> · send.sgit.ai v0.2.87*
 
 # Não consigo abrir uma carta, send.sgit.ai
 

@@ -6,7 +6,13 @@
  * The settings are those of browser.mjs: SEND_API, AXE, SHOTS. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { WAIT, start, end, visitor, look, go } from './browser.mjs'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { ROOT, WAIT, start, end, visitor, look, go } from './browser.mjs'
+
+const MEDIA = JSON.parse(await readFile(path.join(ROOT, 'website/data/media.json'), 'utf8')).items.filter(i => i.state === 'waiting').length
+/** The number beside "Waits for you", when it is the one that it has to be: n questions, what waits in Media, and "+" because the file of the decisions does not come in these tests. */
+const beside = (page, n) => page.waitForFunction(([words]) => { const e = document.querySelector('#waits-n'); return words ? !e.hidden && e.textContent === words : e.hidden }, [n + MEDIA ? `${n + MEDIA}+` : ''], { timeout: 10000 })
 
 const back = h => new Date(Date.now() - h * 3600000).toISOString().slice(0, 19) + 'Z', OUR = 'riskmandate-agent'
 const issue = (number, hours, body, more = {}) => ({ number, title: `Made-up issue ${number}`, body, comments: 0, created_at: back(hours), user: { login: 'DinisCruz' }, html_url: 'javascript:alert(1)', ...more })
@@ -32,7 +38,7 @@ describe('What needs Dinis, from our issues', { concurrency: 3 }, () => {
             asked: found([issue(6, 400, 'x'), issue(9, 2, 'x')]), talks: { 6: [says(5, 'Something'), says(3, ASK)], 9: [says(71, '**Blocking question** for Dinis: may this go?')] } }), { page } = v
         assert.deepEqual(await rows(page), [['/admin/issues/?issue=9', 'May this go?'], ['/admin/issues/?issue=6', 'Shall we go on with v0.2.99 as drawn?'], ['/admin/issues/?issue=4', 'Open the settings, then choose "Our team".'], ['/admin/issues/?issue=3', 'Do you agree with the table?']])
         assert.deepEqual(await page.$$eval('#needs > h3, #needs > ul', a => a.map(x => x.tagName === 'H3' ? x.textContent : x.children.length)), ['The last three days', 2, 'Older', 2])
-        assert.equal(await page.innerText('#waits-n'), '4'); assert.match(await page.innerText('#needs'), /Made-up issue 6 · asked 3 hours ago/); assert.match(await page.innerText('#needs'), /Made-up issue 3 · issue of 8 days ago/)
+        await beside(page, 4); assert.match(await page.innerText('#needs'), /Made-up issue 6 · asked 3 hours ago/); assert.match(await page.innerText('#needs'), /Made-up issue 3 · issue of 8 days ago/)
         assert.match(await page.innerText('#needs .a-from'), /^1 more issue is marked for you, with no question at the top\. From our issues at GitHub, read now, and only what our own accounts wrote\. GitHub sees your address\.$/)
         assert.deepEqual(v.read.sort(), ['/repos/SovereignWebsite/Issues__Send/issues/6/comments 1 GET', '/repos/SovereignWebsite/Issues__Send/issues/9/comments 1 GET', '/search/issues repo:SovereignWebsite/Issues__Send is:issue is:open in:comments "Blocking question for Dinis" GET', '/search/issues repo:SovereignWebsite/Issues__Send is:issue is:open label:"dinis:voice","dinis:computer" GET'])
         assert.ok(await page.evaluate(() => document.querySelector('#needs').getBoundingClientRect().top < document.querySelector('#waiting').getBoundingClientRect().top)); assert.deepEqual(v.faults, []); await v.context.close()
@@ -56,7 +62,7 @@ describe('What needs Dinis, from our issues', { concurrency: 3 }, () => {
         const v = await open({ asked: found([issue(7, 9, '', { comments: 201 })]), talks: { 7: [says(1, ASK)] } }); assert.deepEqual(v.read.filter(x => x.startsWith('/repos')).sort(), [2, 3].map(p => `/repos/SovereignWebsite/Issues__Send/issues/7/comments ${p} GET`)); await v.context.close()
     })
     test('what did not come is said, and never "nothing waits": GitHub has enough, another form, the comments of one, or not all of them', async () => {
-        for (const [asked, words] of [[403, /This did not load[^]*Wait a minute, and try again/], [500, /This did not load/], [{ items: [] }, /This did not load/], [found([issue('7', 1, '')]), /This did not load/]]) { const v = await open({ asked }); assert.match(await v.page.innerText('#needs'), words); assert.doesNotMatch(await v.page.innerText('#needs'), /No question/); assert.ok(await v.page.isHidden('#waits-n')); await v.context.close() }
+        for (const [asked, words] of [[403, /This did not load[^]*Wait a minute, and try again/], [500, /This did not load/], [{ items: [] }, /This did not load/], [found([issue('7', 1, '')]), /This did not load/]]) { const v = await open({ asked }); assert.match(await v.page.innerText('#needs'), words); assert.doesNotMatch(await v.page.innerText('#needs'), /No question/); await beside(v.page, 0); await v.context.close() }
         const v = await open({ asked: found([issue(7, 9, ''), issue(8, 9, '')]), talks: { 7: [says(1, ASK)], 8: 500 } }); assert.equal((await rows(v.page)).length, 1); assert.match(await v.page.innerText('#needs'), /GitHub did not give the comments of 8\. A question can be there\./); await v.context.close()
         const w = await open({ asked: found([], { incomplete_results: true }) }); assert.match(await w.page.innerText('#needs'), /No question was found\.\s+GitHub did not give all of them/); await w.context.close(); const many = Array.from({ length: 13 }, (_, i) => issue(i + 1, 9, '')), x = await open({ asked: found(many), talks: Object.fromEntries(many.map(i => [i.number, []])) }); assert.match(await x.page.innerText('#needs'), /did not give all of them/); assert.equal(x.read.filter(r => r.startsWith('/repos')).length, 12); await x.context.close()
         const y = await open({ asked: 500 }); await y.context.route('https://api.github.com/**', r => y.reply(r, found([]))); await y.page.locator('#needs').getByRole('button', { name: 'Try again' }).click(); await y.page.waitForFunction(() => /No question waits on our issues/.test(document.querySelector('#needs').textContent)); await y.context.close()
