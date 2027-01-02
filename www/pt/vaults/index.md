@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/vaults/> · send.sgit.ai v0.2.87*
+*<https://send.sgit.ai/pt/vaults/> · send.sgit.ai v0.2.88*
 
 # Cofres, send.sgit.ai
 

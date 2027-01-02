@@ -3,6 +3,7 @@
 .first-line :is(a, .link) { color: inherit; font-weight: 650; text-decoration: underline; }
 .first-line a { display: inline-block; margin: -13px 0; padding: 13px 0; white-space: nowrap; }          /* 44 to press, and the lines stay close */
 .first-line .do { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; font-weight: 650; margin: -13px 0; min-width: 44px; padding: 13px 0; text-decoration: underline; white-space: nowrap; }
+.first-line #first-copy { display: inline; margin: 0; padding: 0; position: relative; z-index: 1; }          /* a part of the sentence, above the room to press of the row below, so the two presses stay in one row */
 .first-line .first-acts { white-space: nowrap; } .first-line .first-acts > * + * { margin-inline-start: 18px; }
 .first-line .link { background: none; border: 0; cursor: pointer; font-size: 1.1rem; height: 44px; padding: 0; position: absolute; right: 6px; text-decoration: none; top: calc(50% - 22px); width: 44px; }
 .first-line :focus-visible { outline: 3px solid var(--first-ink); outline-offset: -3px; }
@@ -11,6 +12,14 @@ body:has(.first-line) .fb-button { bottom: 100px; }          /* the feedback but
 @media (max-width: 760px) { .first-line { font-size: .9rem; padding: 9px 50px 9px 14px; text-align: start; } .first-line .link { right: 3px; } }
 /* What things cost (usage/first.mjs) takes four lines on a phone, and lay over the main button of many pages. There it stands in the page, under the bar, and scrolls away with it (#1174) */
 @media (max-width: 760px) { #used-first { border-bottom: 1px solid var(--first-edge); border-top: 0; position: relative; } #used-first .link { top: 8px; } }
+/* Who one is and what things cost, both on a first visit with a phone: one box in the page, under the bar, with one cross for both, so that nothing lies over a button (cl-2.send.conductor) */
+@media (max-width: 760px) {
+    .first-line[data-says=kept] .first-acts { display: block; }          /* the two presses in a row of their own */
+    #first-line:has(+ #used-first) { border: 0; padding-bottom: 0; position: relative; } #first-line:has(+ #used-first) .link { top: 8px; }
+    #first-line + #used-first { padding-right: 14px; padding-top: 4px; } #first-line + #used-first .link { display: none; }
+}
+/* On a wide window the two lines have the same edge: what things cost lies above the one that says who one is (--first-high: first-persona.mjs) */
+@media (min-width: 761px) { #used-first { bottom: var(--first-high, 0px); } }
 @media print { .first-line { display: none; } }
 /* once something is in the box, its button has the lower edge of a small screen */
 body:has(#send-form:is([data-stage="file"], [data-stage="secret"])) .first-line:not(#used-first) { display: none; }

@@ -128,7 +128,7 @@ try {
             idLink.removeAttribute('data-back'); idLink.setAttribute('data-identity', '')
             idLink.setAttribute('aria-label', idLink.textContent + ': ' + (name || (/^pt/.test(document.documentElement.lang) ? 'a tua persona' : 'your persona')))
             idLink.title = name || ''
-            idLink.setAttribute('data-letters', (name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0].toUpperCase() }).join(''))
+            idLink.setAttribute('data-letters', /^Persona [0-9A-F]{4}$/.test(name) ? name.slice(8, 10) : (name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0].toUpperCase() }).join(''))
         }
     }
     idLink.setAttribute('role', 'button'); idLink.setAttribute('aria-haspopup', 'dialog'); idLink.setAttribute('aria-expanded', 'false'); idLink.setAttribute('data-corner', '')
@@ -139,14 +139,14 @@ try {
     })
     // the code of the menu, all at once and before the press: fetched, not run
     var idWarm = function () {
-        ('/assets/persona.css /assets/app/persona-switch.mjs /assets/app/accounts.mjs /assets/app/persona-menu.mjs /assets/app/ui.js /assets/app/persona-look.mjs /assets/app/icons.mjs /assets/secret/name-rule.mjs' + (idLink.hasAttribute('data-identity') ? '' : ' /assets/app/first-persona.mjs /assets/app/made-up-name.mjs /assets/app/identity-store.mjs')).split(' ').forEach(function (f, i) {
+        ('/assets/persona.css /assets/app/persona-switch.mjs /assets/app/accounts.mjs /assets/app/persona-menu.mjs /assets/app/ui.js /assets/app/persona-look.mjs /assets/app/icons.mjs /assets/secret/name-rule.mjs' + (idLink.hasAttribute('data-identity') ? '' : ' /assets/app/first-persona.mjs /assets/app/identity-store.mjs')).split(' ').forEach(function (f, i) {
             var l = document.createElement('link'); l.rel = i ? 'modulepreload' : 'preload'; if (!i) l.as = 'style'; l.href = f; document.head.append(l)
         })
     }
     ;['pointerenter', 'touchstart', 'focus'].forEach(function (on) { idLink.addEventListener(on, idWarm, { passive: true, once: true }) })
     idLink.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); idLink.click() } })
 } catch (e) { /* no storage: no identity */ }
-// #843: app/first-persona.mjs, once the page has loaded and is quiet, where there is no persona yet; it turns robots away itself, and a driven browser never loads it
+// #843: app/first-persona.mjs, once the page has loaded and is quiet, where there is no persona yet, or one that was kept by itself and whose line is not closed; it turns robots away itself. sendNobody: our own checks want none
 try {
-    if (!(navigator.webdriver && !localStorage.getItem('send.sgit.ai.first.test')) && !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab')) addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 500) })(function () { import('/assets/app/first-persona.mjs').then(function (m) { return m.offer() }).catch(function () {}) }, { timeout: 3000 }) })
+    if (!(window.sendNobody && !localStorage.getItem('send.sgit.ai.first.test')) && (localStorage.getItem('send.sgit.ai.first.here') || !localStorage.getItem('send.sgit.ai.accts') && !localStorage.getItem('send.sgit.ai.first.no') && !sessionStorage.getItem('send.sgit.ai.acct.tab'))) addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 500) })(function () { import('/assets/app/first-persona.mjs').then(function (m) { return m.offer() }).catch(function () {}) }, { timeout: 3000 }) })
 } catch (e) {}

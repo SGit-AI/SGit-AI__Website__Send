@@ -23,7 +23,7 @@ async function saveOne(page) {
         return { name: A.current().name, fingerprint: k.fingerprint, card: k.card, compare: (await (await import('/assets/secret/key-card.mjs')).readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).compare }
     }, sent)
     await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }); assert.match(await page.innerText('#take-file-says'), /not encrypted\. Whoever has it is you, with your contacts and any access keys kept here/)
-    const file = await M.saved(page, () => page.click('#take-file')); await says(page, '#take-file-status', /Whoever has this file is you/)
+    const file = await M.saved(page, () => page.click('#take-file'), '#take-file-status'); await says(page, '#take-file-status', /Whoever has this file is you/)
     const body = String(file.body); return { me, file, body, json: JSON.parse(body.slice(body.indexOf('\n{') + 1)) }
 }
 async function bring(page, body, name = 'made-up.send-identity.json') {
@@ -51,7 +51,7 @@ describe('the file of a persona (605 piece F)', () => {
     })
     test('the language of a persona is in its file, and comes in with it; a file without one, from an older page, comes in with none, and one that is not ours is left out (#74)', async () => {
         const v = await visitor(), { page } = v; await saveOne(page); await go(page, '/login/'); await page.click('.sg-lang a[lang="pt"]'); await page.waitForURL(/\/pt\/login\//); await page.waitForFunction(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].look.lang === 'pt', null, { timeout: WAIT })
-        await go(page, '/pt/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }); const body = String((await M.saved(page, () => page.click('#take-file'))).body), json = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.equal(json.identity.look.lang, 'pt'); clean(v); await v.context.close()
+        await go(page, '/pt/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }); const body = String((await M.saved(page, () => page.click('#take-file'), '#take-file-status')).body), json = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.equal(json.identity.look.lang, 'pt'); clean(v); await v.context.close()
         const { lang, ...rest } = json.identity.look, as = look => JSON.stringify({ ...json, identity: { ...json.identity, look } })
         for (const [text, want] of [[body, 'pt'], [as(rest), undefined], [as({ ...rest, lang: 'fr' }), undefined], [as({ ...rest, lang: ['pt'] }), undefined], [as({ ...rest, lang: '../../x' }), undefined]]) {
             const w = await visitor(); await go(w.page, '/login/'); await w.page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT }); await bring(w.page, text); await w.page.waitForSelector('#mine', { timeout: WAIT }); const [a] = await accounts(w.page)
@@ -80,7 +80,7 @@ describe('the file of a persona (605 piece F)', () => {
             await page.evaluate(sent => { const A = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); localStorage.setItem(`send.sgit.ai.acct.${A[0].id}/send.sgit.ai.keyring.v1`, JSON.stringify({ version: 1, entries: [sent, { ...sent, id: 'elsewhere', label: 'elsewhere.txt', endpoint: 'https://made-up.example' }] })) }, sent)
             await page.reload(); await page.waitForSelector('#take-file', { timeout: WAIT })
             if (!yes) { let downloaded = false; page.on('download', () => { downloaded = true }); await page.click('#take-file'); await says(page, '#take-file-status', /Not saved: elsewhere\.txt cannot go into the file\. Something in this file points at a server that Send does not use\./); assert.equal(downloaded, false) }
-            else { const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.deepEqual(f.sent.map(e => e.label), ['made-up.txt'], 'the one entry left out, the rest saved') }
+            else { const file = await M.saved(page, () => page.click('#take-file'), '#take-file-status'), body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.deepEqual(f.sent.map(e => e.label), ['made-up.txt'], 'the one entry left out, the rest saved') }
             clean(v); await v.context.close()
         }
     })
@@ -91,7 +91,7 @@ describe('the file of a persona (605 piece F)', () => {
     })
     test('a persona of one tab leaves as a file too, with its key, now that its key lasts as long as the tab (security rounds 235 and 239)', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
-        const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1))
+        const file = await M.saved(page, () => page.click('#take-file'), '#take-file-status'), body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1))
         assert.equal(f.keys.length, 1, 'its key is in it'); assert.equal(f.identity.ends, 'never', 'a file is never of one tab: it comes in as a persona that stays'); clean(v); await v.context.close()
     })
     test('a key that is in this browser already: asked first, and nothing is kept when the person says no', async () => {

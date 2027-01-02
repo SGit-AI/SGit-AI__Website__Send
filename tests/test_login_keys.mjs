@@ -85,6 +85,10 @@ describe('a persona on /login/ and its key', { concurrency: 2 }, () => {
             const print = old ?? (await stores(q)).all[`${OLD}.${a.id}`][0]; assert.deepEqual(await where(q, print), [`${OLD}.${a.id}`], `${how}: the only copy is in the new persona`)
             give(); await progress(page, STAYS); await ready(page); await page.waitForTimeout(500); assert.deepEqual((await accounts(q)).map(x => x.id), [a.id], how); assert.deepEqual(await where(q, print), [`${OLD}.${a.id}`], `${how}: it is still there`); await v.context.close()
         }
+        {          // nothing fails, and both come at the same moment: one persona, one key
+            const v = await visitor(), { page } = v; await go(page, '/404.html'); let give; const wait = new Promise(ok => { give = ok }); await page.route('**/send-api.js', async r => { await wait; await r.fallback() }); await go(page, '/login/?new'); await page.click('#start', { timeout: WAIT }); await page.waitForFunction(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').length === 1, null, { timeout: WAIT })
+            const q = await v.context.newPage(); await go(q, '/keys/'); await q.waitForSelector('#about-my-key', { timeout: WAIT, state: 'attached' }); const [a] = await accounts(q), print = (await stores(q)).all[`${OLD}.${a.id}`]; assert.equal(print.length, 1); give(); await ready(page); assert.deepEqual((await stores(page)).all[`${OLD}.${a.id}`], print, 'the key that the second tab shows is the one'); await v.context.close()
+        }
         {          // the other way round: the press fails first, while the second tab is about to write the key. The persona goes, and no key is written into what is gone
             const v = await visitor(), { page } = v; await go(page, '/404.html'); const { give, held } = await slow(page); await go(page, '/login/?new'); await page.click('#start', { timeout: WAIT }); await held; const [a] = await accounts(page)
             const q = await v.context.newPage(); await q.addInitScript(() => { const real = SubtleCrypto.prototype.exportKey; globalThis.goOn = null; SubtleCrypto.prototype.exportKey = async function (...x) { if (x[0] === 'spki' && !globalThis.goOn) { await new Promise(ok => { globalThis.goOn = ok }) } return real.apply(this, x) } }); await go(q, '/keys/'); await q.waitForFunction(() => globalThis.goOn, null, { timeout: WAIT })
@@ -109,7 +113,7 @@ describe('a persona on /login/ and its key', { concurrency: 2 }, () => {
     })
 
     test('a persona from its file, then another with Start on the page of the ways in: each has its own key', async () => {
-        const a = await fresh(); await a.page.click('#start'); await ready(a.page); const { body } = await saved(a.page, () => a.page.click('#take-file')); await a.context.close()
+        const a = await fresh(); await a.page.click('#start'); await ready(a.page); const { body } = await saved(a.page, () => a.page.click('#take-file'), '#take-file-status'); await a.context.close()
         const v = await fresh(), { page } = v; await page.click('#from-file summary'); await page.setInputFiles('#from-file-input', { name: 'mine.txt', mimeType: 'text/plain', buffer: body }); await ready(page); await whole(page, 'from its file'); await page.click('#remove'); await page.click('#end-now'); await progress(page, /^Deleted\./)
         await page.click('#start'); await ready(page); const k = await whole(page, 'Start after it'); assert.deepEqual(await inFile(page), [k]); clean(v); await v.context.close()
     })
@@ -170,7 +174,7 @@ describe('a persona on /login/ and its key', { concurrency: 2 }, () => {
     })
 
     test('a file that does not fit into a nearly full browser: this tab stays who it was, with its key', async () => {
-        const a = await fresh(); await a.page.click('#start'); await ready(a.page); const { body } = await saved(a.page, () => a.page.click('#take-file')); await a.context.close()
+        const a = await fresh(); await a.page.click('#start'); await ready(a.page); const { body } = await saved(a.page, () => a.page.click('#take-file'), '#take-file-status'); await a.context.close()
         for (const ends of ['tab', 'never']) {
             const v = await fresh(), { page } = v; if (ends === 'tab') { await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]') } await page.click('#start'); await ready(page); const k = await whole(page, 'the first'), { here } = await stores(page)
             await go(page, '/login/?new'); await page.waitForSelector('#start', { timeout: WAIT }); await page.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (name, value) { if (name.endsWith('/send.sgit.ai.keyring.v1')) { Storage.prototype.setItem = set; throw new DOMException('no', 'QuotaExceededError') } return set.call(this, name, value) } })

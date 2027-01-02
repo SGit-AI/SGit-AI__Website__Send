@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/kept/> · send.sgit.ai v0.2.87*
+*<https://send.sgit.ai/pt/kept/> · send.sgit.ai v0.2.88*
 
 # O que o Send guarda, e onde, send.sgit.ai
 

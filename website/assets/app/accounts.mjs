@@ -62,13 +62,13 @@ const under = (base, id) => ({ getItem: k => base.getItem(prefix(id) + k), setIt
 
 /** What a tab holds of the persona that was in it, outside of its names: a letter that was begun, and who was chosen for the next send. It goes when the persona ends; whoever only signs out keeps the letter. */
 const IN_TAB = ['send.sgit.ai.letter-draft', 'send.sgit.ai.letter-back', 'send.sgit.ai.contact', 'send.sgit.ai.for'], clearTab = session => { for (const k of IN_TAB) session.removeItem(k) }
-/** Two notes of this browser that hold the id of a persona, for a while (first-persona.mjs, login.js). */
-const NOTES = ['send.sgit.ai.first.new', 'send.sgit.ai.acct.moving-contacts']
+/** Notes of this browser that hold the id of a persona, for a while (first-persona.mjs, login.js). */
+const NOTES = ['send.sgit.ai.first.new', 'send.sgit.ai.first.here', 'send.sgit.ai.acct.moving-contacts']
 /** Ends one account of the list: marked first, then its names, then its database, then it leaves the list. Run again, it finishes. */
 function finish(id, local, idb) {
     const list = all(local), a = list.find(x => x.id === id)
     if (a && !a.ending) local.setItem(ACCOUNTS, JSON.stringify(list.map(x => x === a ? { id, ending: true } : x)))          // the mark is shorter than what it takes the place of: a browser that is full to the last letter takes it too, and deleting is what makes room there
-    for (const k of [...names(local, id), ...NOTES.filter(k => local.getItem(k) === id)]) local.removeItem(k)
+    for (const k of [...names(local, id), ...NOTES.filter(k => local.getItem(k)?.split(' ')[0] === id)]) local.removeItem(k)
     try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } noMessages(id, idb); noFiles(id, idb); unsign(id, idb)
     if (local.getItem(HERE) === id) local.removeItem(HERE)
     local.setItem(ACCOUNTS, JSON.stringify(all(local).filter(x => x.id !== id)))

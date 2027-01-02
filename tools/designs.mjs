@@ -20,6 +20,7 @@ const browser = await chromium.launch().catch(() => chromium.launch({ executable
 for (const d of tabs[0].designs) {
     if (only.length && !only.includes(String(d.n))) continue
     const context = await browser.newContext({ locale: 'en-GB', colorScheme: 'light', reducedMotion: 'reduce', bypassCSP: true, viewport: { width: 1280, height: 800 } }), page = await context.newPage()
+    await context.addInitScript(() => { globalThis.sendNobody = true })                              // no line about a persona in a picture of a design
     await context.route('**/*', r => r.request().url().startsWith(origin) ? r.continue() : r.abort())
     await page.goto(origin + d.href, { waitUntil: 'networkidle' })
     await page.addStyleTag({ content: '.ver { visibility: hidden }' })                              // the number would soon be an old one

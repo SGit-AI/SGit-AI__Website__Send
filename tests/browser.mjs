@@ -73,7 +73,7 @@ const PERSON = 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like 
  *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. watch: when a wait fails and the page does not answer, say where its code stands (the debugger is on, so not for a test of speed). lost: requests get lost on purpose, and what the console says of them is no fault. */
 export async function visitor({ person = false, refuses = null, token = false, accept = true, clipboard = false, server = true, lost = false, watch = false, from = browser, ...options } = {}) {
     const context = await (clipboard ? await apart(browser) : from).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...person ? { userAgent: PERSON } : {}, ...options })
-    if (person) await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }) })
+    if (person) await context.addInitScript(() => { delete globalThis.sendNobody; Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }) })
     const v = { context, sent: [], faults: [], said: [], asked: '', accept, refuses, open: new Map() }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
     context.on('request', r => v.open.set(r, Date.now())); for (const over of ['requestfinished', 'requestfailed']) context.on(over, r => v.open.delete(r))
@@ -135,7 +135,12 @@ export async function takePicture(page) { const got = await saved(page, () => pa
 export const picture = (buffer, name = 'picture.png', mimeType = 'image/png') => ({ name, mimeType, buffer })
 export const agentFile = f => readFile(path.join(WWW, 'test-agents', f))
 /** What a press on a button saves. */
-export async function saved(page, press) { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), press()]); return { name: d.suggestedFilename(), body: await readFile(await d.path()) } }
+/** says: the line that tells the person that it was saved. The page writes down that there is a file only after the file went, so a test that reads on has to wait for it. */
+export async function saved(page, press, says = null) {
+    if (says) await page.evaluate(at => document.querySelector(at)?.replaceChildren(), says)
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), press()]); if (says) await page.waitForFunction(at => document.querySelector(at)?.textContent, says, { timeout: WAIT })
+    return { name: d.suggestedFilename(), body: await readFile(await d.path()) }
+}
 /** On /open/: presses, waits until the file is shown, and presses Save. Nothing may be saved before that (issue 393). */
 export async function openAndSave(page, press = () => page.click('#get', { timeout: WAIT })) {
     let early = 0; const count = () => { early++ }; page.on('download', count); await press(); await page.waitForSelector('#save-file', { timeout: WAIT }); await page.waitForTimeout(200); page.off('download', count)
@@ -167,6 +172,8 @@ export async function noFault(page, name, rules) {
  *  noteBlobs before the page is opened: it writes down what the page gives an address, and what it takes back. */
 export const noteBlobs = v => v.context.addInitScript(() => { const give = URL.createObjectURL, take = URL.revokeObjectURL, all = window.blobs = new Set(); URL.createObjectURL = x => { const u = give.call(URL, x); all.add(u); return u }; URL.revokeObjectURL = u => { all.delete(u); return take.call(URL, u) } })
 export const held = (page, urls) => page.evaluate(all => all.map(u => window.blobs.has(u) ? 'there' : 'gone'), urls)
+/** Playwright's own looks at a page count as a press of the person (userActivation): here only a real press does. */
+export const pressesOnly = context => context.addInitScript(() => { let pressed = false; for (const on of ['pointerdown', 'keydown']) addEventListener(on, e => { if (e.isTrusted) pressed = true }, true); if (globalThis.UserActivation) Object.defineProperty(UserActivation.prototype, 'hasBeenActive', { get: () => pressed, configurable: true }) })
 /** Goes to a page as a new visit, also when only the part after # differs. */
 export const go = async (page, to) => { await page.goto('about:blank').catch(e => { if (!/interrupted by another navigation/.test(e.message)) throw e }); await page.goto(to.startsWith('http') ? to : origin + to) }
 /** /send/ when its code runs. */

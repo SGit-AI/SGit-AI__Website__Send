@@ -28,6 +28,7 @@ function keepHere(b, reach) {
             if (r.request().method() !== 'GET' || !reach.includes(new URL(r.request().url()).host)) return r.fulfill({ status: 204, headers: ANY })
             try { await r.fulfill({ response: await r.fetch({ maxRedirects: 0, maxRetries: 2 }) }) } catch { await r.abort().catch(() => {}) }          // the page may be gone by then
         })
+        await c.addInitScript(() => { globalThis.sendNobody = true })          // a persona is made on the first page of every browser, also of one that a program drives (#1064). Our own checks want none, unless a test says so (first-persona.mjs TEST)
         if (LATE) {
             const since = new WeakMap()          // for each frame: its page, and when that asked for its first code. All of its code is held until one moment, and not file after file, which would add up to minutes
             await c.route(u => here(u) && /\.m?js$/.test(u.pathname), async r => {

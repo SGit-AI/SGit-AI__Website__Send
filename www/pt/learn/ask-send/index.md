@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/learn/ask-send/> · send.sgit.ai v0.2.87*
+*<https://send.sgit.ai/pt/learn/ask-send/> · send.sgit.ai v0.2.88*
 
 # Como funciona o Pergunta ao Send, send.sgit.ai
 

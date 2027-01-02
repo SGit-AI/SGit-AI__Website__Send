@@ -109,7 +109,7 @@ describe('the key on /keys/, in a persona (605)', () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
         const once = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.remove(k.fingerprint); const k = await (await import('/assets/app/swap.js')).mine(send, 'Made Up', true); return { print: k.fingerprint, out: await crypto.subtle.exportKey('pkcs8', k.privateKey).then(() => 'out', () => 'kept in') } })
         assert.equal(once.out, 'kept in'); await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: M.WAIT })
-        const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body); assert.ok(!body.includes(once.print), 'not in the file'); clean(v); await v.context.close()
+        const file = await M.saved(page, () => page.click('#take-file'), '#take-file-status'), body = String(file.body); assert.ok(!body.includes(once.print), 'not in the file'); clean(v); await v.context.close()
     })
     test('a tab whose persona was swept while it slept says so plainly, and nothing fails (security round 235, 7)', async () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await page.evaluate(() => localStorage.setItem('send.sgit.ai.acct.tabs', '{}'))

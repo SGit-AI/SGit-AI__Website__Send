@@ -46,6 +46,7 @@
  "Try it: send yourself something": "Experimenta: envia-te alguma coisa",
  "With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.": "Com uma chave tua, podem enviar-te uma coisa que só tu consegues abrir. É o teu navegador que a faz, e a metade privada fica aqui. Tu dás às pessoas uma imagem com a outra metade.",
  "Without a backup, clearing this browser loses the key, and nobody can open what was encrypted for it any more. Not you, and not us. Some browsers clear by themselves: Safari does it when you do not use a site for 7 days.": "Sem uma cópia de segurança, limpar este navegador perde a chave, e ninguém mais consegue abrir o que foi encriptado para ela. Nem tu, nem nós. Alguns navegadores limpam sozinhos: o Safari fá-lo quando não usas um site durante 7 dias.",
+ "You can keep it in your own Google Drive too.": "Também a podes guardar no teu Google Drive.",
  "You saved one. Keep the file, and keep its words somewhere else.": "Guardaste uma. Fica com o ficheiro, e guarda as palavras noutro sítio.",
  "Your browser makes your key. One half is a picture to give away. The other half stays here.": "O teu navegador faz a tua chave. Uma metade é uma imagem para dares. A outra metade fica aqui.",
  "Your card for swapping keys": "O teu cartão para trocar chaves",

@@ -89,6 +89,7 @@ describe('accounts: which one, where its things are, and its end', () => {
         const local = new Store(), session = new Store(), a = A.start('never', { local, session, now: T0, idb: idb() }), b = A.start('never', { local, session, now: T0, idb: idb() }); hold(session); local.setItem('send.sgit.ai.first.new', a.id); local.setItem('send.sgit.ai.acct.moving-contacts', b.id)
         A.end(a.id, { local, session, idb: idb() }); assert.equal(has(session), 2, 'the persona of this tab is another one'); assert.equal(local.getItem('send.sgit.ai.first.new'), null); assert.equal(local.getItem('send.sgit.ai.acct.moving-contacts'), b.id)
         A.leave(b.id, { local, session, idb: idb() }); assert.equal(has(session), 2)
+        local.setItem('send.sgit.ai.first.new', `${b.id} read`); A.end(b.id, { local, session, idb: idb() }); assert.equal(local.getItem('send.sgit.ai.first.new'), null, 'also when a page read its key')
     })
     test('an ending cut off halfway is finished at the next look, before anything is read', () => {
         const local = new Store(BEFORE), session = new Store(), a = A.start('never', { local, session, now: T0 })

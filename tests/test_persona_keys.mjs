@@ -22,6 +22,6 @@ test('made in memory: RSA-OAEP 4096 and P-256, a card that reads with the same n
         assert.equal(await send.keys.fingerprint(read.encryptKey), p.fingerprint, 'the card holds this key')
         assert.ok(p.ms >= 0); assert.deepEqual(asked, [], 'nothing is sent')
         assert.equal(typeof globalThis.localStorage, 'undefined', 'and there is no storage here that it could have used')
-        const q = await makeInMemory(send); assert.match(q.name, /^[A-Z][a-z]+ [A-Z][a-z]+$/); assert.notEqual(q.fingerprint, p.fingerprint)
+        const q = await makeInMemory(send); assert.match(q.name, /^Persona [0-9A-F]{4}$/); assert.notEqual(q.fingerprint, p.fingerprint)
     } finally { globalThis.fetch = was }
 })

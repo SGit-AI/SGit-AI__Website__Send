@@ -2,7 +2,7 @@
 
 > How an agent makes a key, writes a letter that opens on send.sgit.ai/open/, opens the answer, and gets the number to compare, with letters.mjs and nothing but Node.
 
-*Source: <https://send.sgit.ai/test-agents/letters/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/test-agents/letters/> · send.sgit.ai v0.2.88 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,10 +14,10 @@ It needs Node 20.19 or newer, or 22.7 or newer, and git. It needs no packages. W
 
 ## Before the first command: get the code
 
-letters.mjs uses the code of the site itself, so that a letter is made exactly as the page makes it. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.87. They are the same as for [send.mjs](/agents/send/), so one copy is enough for both:
+letters.mjs uses the code of the site itself, so that a letter is made exactly as the page makes it. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.88. They are the same as for [send.mjs](/agents/send/), so one copy is enough for both:
 
 ```
-git clone --depth 1 --branch v0.2.87 \
+git clone --depth 1 --branch v0.2.88 \
     --filter=blob:none --sparse \
     https://github.com/SGit-AI/SGit-AI__Website__Send \
     send-site
@@ -43,7 +43,7 @@ git rev-parse \
 It has to say exactly these four lines, in this order. If it does not, do not run the program:
 
 ```
-fb6aa8877fd3c59c006b04cf06fbd2f1f3403411
+50e3ec5631bdbfbd678898eb156ee12606ae9970
 6b7625d66a81d93a935f40d7bb331419d013479f
 f265c4016933457bd8bb570a0339884121a6a4ec
 a1c8bc7f82f04e556690b1b0b500ef47af2b374f

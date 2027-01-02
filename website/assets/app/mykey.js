@@ -33,7 +33,10 @@ const keyFileName = (name, print) => { const said = name.normalize('NFKD').repla
 export async function firstKey(send) {
     const to = current()?.keys, pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
     const entry = { fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false }
-    const put = async () => { if (to && current()?.keys !== to) throw new Error('Your persona is not here any more, so no key was made in it.'); return myKeys.put(entry) }          // another tab started it, failed, and ended it while this key was made
+    const put = async () => {
+        if (to && current()?.keys !== to) throw new Error('Your persona is not here any more, so no key was made in it.')          // another tab started it, failed, and ended it while this key was made
+        const has = to && (await myKeys.list()).find(k => !k.until && !k.before); return has || myKeys.put(entry)          // another tab was first: that one is the key of this persona, and it has no second one
+    }
     const go = () => Promise.race([over, put()])
     return await (navigator.locks ? navigator.locks.request('send.sgit.ai.move', go) : go()) ?? never          // one tab at a time (identity-store.mjs). After "Remove everything" here there is no key and no fault, and no other tab waits for this page
 }
@@ -84,7 +87,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         if (date(k.filed)) return `In the file of your persona, if you still have it: one was saved from this browser on ${date(k.filed)}. If this browser is cleared, that file brings the key back.`
         if (account?.drive) return 'In the copy of your persona in your Google Drive, once it is in step with this browser: Bring it in step now, on its Google Drive page.'          // what the page knows of Drive: that the persona is kept there, not what the copy holds now
         if (saved) return `The file that you saved from this browser on ${saved} does not have this key yet. Save your persona again with Take it with you.`          // a key made or brought in after that file (cl-3.maestro)
-        return 'None yet. Save your persona as a file with Take it with you: if this browser is cleared without one, this key is lost, with everything encrypted for it.'
+        return ['None yet. Save your persona as a file with Take it with you: if this browser is cleared without one, this key is lost, with everything encrypted for it.', ' ', h('a', { id: 'copy-drive', href: '/login/drive/' }, 'You can keep it in your own Google Drive too.')]
     }
     const numbers = k => [compareLine(k), k.alone && k.alone !== k.compare && h('div', { id: 'text-only-compare' }, compareLine({ compare: k.alone, textOnly: true })), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
         k.card && !job.message && h('p', { id: 'swapped-compare' }, 'Did you swap keys with them? Then compare the number beside their name in ', h('a', { href: '/contacts/' }, 'your contacts'), '. They see the same one.')].filter(Boolean)

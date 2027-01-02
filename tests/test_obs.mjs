@@ -359,7 +359,7 @@ test('Remove everything with the counting on: the number goes, this page writes 
     assert.ok(await kept(page), 'a number for counting visits is kept, before')
     await page.reload(); await settle(page); await page.click('#remove-all', { timeout: 10000 }); await page.click('#remove-yes', { timeout: 10000 }); await page.waitForSelector('#removed', { timeout: 10000 })
     assert.equal(await page.innerText('#removed h1'), 'Everything is removed', await page.innerText('#removed'))
-    assert.match(await page.innerText('#count-again'), /If you open a page of Send in this browser again, it gets a new random number for counting visits, and you can pause that on What this site counts\./)
+    assert.match(await page.innerText('#count-again'), /If you open a page of Send in this browser again, it gets a new random number for counting visits, and a new persona with a key is made\. To have none, press "Not here" on the line that says so\. You can pause the counting, and read about the persona, on What this site counts\./)
     assert.equal(await page.getAttribute('#count-again a', 'href'), '/about/privacy/')
     await page.evaluate(() => window.SGObs.event('made-up-after'))          // a note after the removal goes without a number
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(300)

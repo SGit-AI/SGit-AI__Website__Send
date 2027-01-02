@@ -68,8 +68,18 @@ export function place(name) {
     }
 }
 
-/** A page reads the keys, so it can give one away: "Not here" on the line of the first visit asks from then on (first-persona.mjs NEW). */
-const touched = () => { try { localStorage.removeItem('send.sgit.ai.first.new') } catch { /* no storage */ } }
+/** A page reads the keys, so it can give one away: "Not here" on the line of the first visit asks from then on (first-persona.mjs NEW), and the browser is asked to hold on to the key, which at the first visit it was not.
+ *  Firefox can put that question to the person, so it comes with a press: with this one, or with the next one on a page that reads the keys. Until then the note stays, with " read" behind the id. */
+const NEW = 'send.sgit.ai.first.new'; let asked = false, waits = false
+export const touched = () => {
+    try {
+        const id = localStorage.getItem(NEW); if (id === null) return; if (asked || navigator.userActivation?.isActive) { localStorage.removeItem(NEW); return holdOn() }
+        if (!id.endsWith(' read')) try { localStorage.setItem(NEW, `${id} read`) } catch { localStorage.removeItem(NEW) }          // never left as it was: "Not here" would not ask
+        if (!waits) { waits = true; addEventListener('click', function press(e) { if (!e.isTrusted || e.target.closest?.('#first-line')) return; removeEventListener('click', press, true); try { localStorage.removeItem(NEW) } catch { /* no storage */ } holdOn() }, true) }          // a press on the line can be the one that deletes the key
+    } catch { /* no storage */ }
+}
+/** The first act with a key that was kept without a press (first-persona.mjs keep()), or the first press after a page read it: once on a page. */
+export const holdOn = () => { if (!asked) { asked = true; stay() } }
 /** The keys of the person at this browser, by fingerprint. Only a private key that cannot be taken out is let in. */
 const mine = place('mine')
 export const myKeys = {
@@ -85,10 +95,10 @@ export const myKeys = {
         touched(); const k = await mine.get(id); if (!k?.until || k.until >= Date.now()) return k
         await mine.remove(k.fingerprint).catch(() => {}); return null
     },
-    async put(entry) {
+    async put(entry, { quiet = false } = {}) {
         if (!acct() && (entry.privateKey?.extractable !== false || entry.signingKey && entry.signingKey.extractable !== false)) throw new TypeError('a private key that can be taken out is not kept')
         await mine.put(entry)
-        stay()
+        if (!quiet) { asked = true; stay() }
         return entry
     },
 }

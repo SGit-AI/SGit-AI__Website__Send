@@ -1,1 +1,1 @@
-export default "v0.2.87"
+export default "v0.2.88"

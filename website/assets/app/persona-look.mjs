@@ -19,7 +19,9 @@ const parts = text => globalThis.Intl?.Segmenter ? [...new Intl.Segmenter().segm
 const two = text => typeof text === 'string' ? parts(text.replace(/[\s\p{Cc}\p{Cf}]+/gu, '')).slice(0, 2).join('').slice(0, 16) : ''
 /** A look as it may be used: what is not on our lists becomes the usual one. It can come from a file that somebody else made. lang (#74) is there only when it was chosen: without it the persona has the language of the browser. */
 export const tidyLook = look => ({ colour: has(COLOURS, look?.colour) ? look.colour : 'teal', mode: has(MODES, look?.mode) ? look.mode : '', band: has(BANDS, look?.band) ? look.band : 'hills', tab: two(look?.tab), ...has(LANGS, look?.lang) && { lang: look.lang } })
+/** A persona without a name yet, "Persona FB27" (persona-keys.mjs): the first two of its four, because all of them begin with P (cl-2.send.design). The same in nav.js. */
 export function letters(name) {
+    const four = /^Persona ([0-9A-F]{2})[0-9A-F]{2}$/.exec(name ?? ''); if (four) return four[1]
     const first = word => parts(word)[0].toUpperCase()
     return String(name ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(first).join('') || '?'
 }

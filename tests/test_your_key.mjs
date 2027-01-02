@@ -2,16 +2,18 @@
  *   SEND_API=<checkout> node --test tests/test_your_key.mjs */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, go, says, saved, onClipboard, picture, WAIT } from './browser.mjs'
+import { pressesOnly, start, end, visitor, go, says, saved, onClipboard, picture, WAIT } from './browser.mjs'
 import { pt } from './lang.mjs'
 
 /** The place, with the ids of the page. When the home page has it itself, that one is used. */
 const PLACE = [['img', { id: 'k-pic', alt: '', width: 320, height: 400 }], ['label', { for: 'k-name' }, 'Your name on it'], ['input', { id: 'k-name', maxlength: 40 }], ['a', { id: 'k-give', class: 'btn', href: '/keys/' }, 'Your key'], ['button', { type: 'button', id: 'k-beside' }, 'They are beside me'], ['button', { type: 'button', id: 'k-got' }, 'I got a key from somebody'], ['button', { type: 'button', id: 'k-no' }, 'I do not want it'], ['p', { id: 'k-says', role: 'status' }]]
-const asTest = v => v.context.addInitScript(place => {
+/** A browser that asks not to be followed, where nothing is kept before the person acts; byItself: as most people come, kept at the first visit. */
+const asTest = async v => { await byItself(v); await v.context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true, configurable: true })) }
+const byItself = async v => { await pressesOnly(v.context); await v.context.addInitScript(place => {
     if (self.origin === 'null') return          // a sandboxed frame has no storage
     try { localStorage.setItem('send.sgit.ai.first.test', '1') } catch { /* none */ }
     if (/^(\/pt)?\/$/.test(location.pathname)) addEventListener('DOMContentLoaded', () => { if (document.getElementById('your-key')) return; const s = document.createElement('section'); s.id = 'your-key'; for (const [tag, set, text = ''] of place) { const e = document.createElement(tag); for (const [k, x] of Object.entries(set)) e.setAttribute(k, x); e.textContent = text; s.append(e) } document.querySelector('main').prepend(s); import('/assets/app/your-key.mjs') })
-}, PLACE)
+}, PLACE) }
 const ready = page => page.waitForSelector('#your-key[data-state=ready]', { timeout: WAIT }), name = page => page.inputValue('#k-name')
 const kept = page => page.evaluate(async () => { const A = await import('/assets/app/accounts.mjs'), S = await import('/assets/app/identity-store.mjs'), a = A.current(), k = a ? await S.keysIn(a.keys) : []; return { personas: A.list().map(x => [x.name, !!x.unnamed]), keys: k.map(x => [x.name, x.card]), dbs: (await indexedDB.databases()).map(d => d.name).filter(n => n.startsWith('send.sgit.ai.keys')), no: localStorage.getItem('send.sgit.ai.first.no') } })
 /** The card in a picture, as the page of whoever gets it reads it. */
@@ -38,7 +40,7 @@ describe('the key on the home page (#1063)', { concurrency: 2 }, () => {
         assert.deepEqual(low, []); await v.context.close()
     })
     test('a look keeps nothing; one press on a computer keeps the persona, and the picture in the clipboard is its card', async () => {
-        const v = await visitor({ clipboard: true }); await asTest(v); const { page } = v; await go(page, '/'); await ready(page); const n = await name(page); assert.match(n, /^[A-Z][a-z]+ [A-Z][a-z]+$/)
+        const v = await visitor({ clipboard: true }); await asTest(v); const { page } = v; await go(page, '/'); await ready(page); const n = await name(page); assert.match(n, /^Persona [0-9A-F]{4}$/)
         assert.equal(await page.innerText('#k-give'), `Give the key of ${n}`); assert.ok(await page.evaluate(() => { const i = document.querySelector('#k-pic'); return i.complete && i.naturalWidth > 600 && !!i.alt })); assert.equal(await page.locator('#first-line').count(), 0, 'the page shows the key: no line beside it'); assert.equal(await page.isVisible('#k-beside'), false)
         const none = await kept(page); assert.deepEqual([none.personas, none.dbs, none.no], [[], [], null], 'nothing before the press'); assert.ok(!v.sent.some(r => r.includes(n)))
         await page.click('#k-give'); await says(page, '#k-says', /^The picture is copied\. Paste it in your chat\./); const c = await onClipboard(page), got = await inside(page, c.png), k = await kept(page)
@@ -102,5 +104,11 @@ describe('the key on the home page (#1063)', { concurrency: 2 }, () => {
         const make = 'Your key: make it, and give it away', yours = 'This is your key. Give it away.', state = p => p.waitForSelector('#your-key[data-state=link]', { timeout: WAIT }), head = p => p.innerText('#your-key h2')
         const w = await visitor(); await asTest(w); await go(w.page, '/404.html'); await w.page.evaluate(() => import('/assets/app/accounts.mjs').then(A => A.start('never', { name: 'No Key Made-Up' }))); await go(w.page, '/'); await state(w.page); await w.page.waitForTimeout(500); assert.deepEqual((await kept(w.page)).keys, [], 'none is made by a look'); assert.equal(await head(w.page), make); assert.equal(await w.page.innerText('#k-give'), 'Make my key'); await go(w.page, '/pt/'); await state(w.page); await says(w.page, '#your-key h2', new RegExp(`^${pt(make)}$`)); await w.page.click('#k-give'); await w.page.waitForURL('**/keys/', { timeout: WAIT }); await w.context.close()
         const o = await visitor(); await go(o.page, '/404.html'); await o.page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(); await (await import('/assets/app/swap.js')).mine(send, 'Before Made-Up', true) }); await asTest(o); await go(o.page, '/'); await state(o.page); assert.equal(await head(o.page), yours, 'a key from before, and no persona: it is on Keys'); await o.page.click('#k-give'); await o.page.waitForURL('**/keys/', { timeout: WAIT }); assert.deepEqual([...v.faults, ...w.faults, ...o.faults], []); await v.context.close(); await o.context.close()
+    })
+    test('kept at the first visit: the key that is shown is the one that is kept, a press gives it, and another name is on both', async () => {
+        const v = await visitor(phone); await byItself(v); await menu(v); const { page } = v; await go(page, '/'); await ready(page); const n = await name(page); let k = await kept(page); assert.deepEqual(k.personas, [[n, true]]); assert.equal(k.keys.length, 1); await page.click('#k-give'); await says(page, '#k-says', /^Shared\./); let got = await inside(page, Buffer.from(await page.evaluate(() => gave[0].png), 'base64')); assert.deepEqual(k.keys, [[n, got.card]])
+        await page.fill('#k-name', 'Ana Made-Up'); await says(page, '#k-give', /^Give the key of Ana Made-Up$/); await page.click('#k-give'); await page.waitForFunction(() => gave.length === 2, null, { timeout: WAIT }); got = await inside(page, Buffer.from(await page.evaluate(() => gave[1].png), 'base64')); k = await kept(page); assert.deepEqual(k.keys, [['Ana Made-Up', got.card]]); assert.deepEqual(k.personas, [['Ana Made-Up', false]])
+        v.accept = false; await page.click('#k-no'); await page.waitForTimeout(400); assert.match(v.asked, /^Delete this key from this browser\?/, 'it was given: a question'); assert.deepEqual(v.faults, []); await v.context.close()
+        const w = await visitor(phone); await byItself(w); await go(w.page, '/'); await ready(w.page); await w.page.click('#k-no'); await says(w.page, '#k-says', /^Deleted\./); assert.equal(w.asked, '', 'nobody has it: one press'); assert.deepEqual((await kept(w.page)).personas, []); await w.context.close()
     })
 })

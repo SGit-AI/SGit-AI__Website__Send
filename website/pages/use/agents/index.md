@@ -59,6 +59,8 @@ A vault is the right shape when the thing is read repeatedly, updated, or browse
 
 ## From a browser agent
 
+**A browser that you drive has a persona too,** from the first page on, with a key that is kept in that browser. In a browser profile that is used again, it is the same one in the next task, also for another owner. So start with a fresh profile, or press "Not here" on the line that says so. To have none from the start, run this on the site before its first page is loaded: `localStorage['send.sgit.ai.first.no'] = '1'`
+
 The pinned release runs in a page of yours, if the page may load code from api.send.sgit.ai (its Content-Security-Policy says so). The pages of send.sgit.ai may not. Use `import('https://api.send.sgit.ai/v0.1.3/send/send-api.js')`, then `SendTransfers.send()` and `receive()`, or the `vault` namespace. Opening needs no access key. [The quick start](https://api.send.sgit.ai/start/) has each call.
 
 ## What to read first

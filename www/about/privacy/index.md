@@ -2,7 +2,7 @@
 
 > send.sgit.ai counts page views, six steps, five counts of the files chosen and sent, what was begun and not finished, and when its own code does not load, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.88 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -79,6 +79,38 @@ No name, email, account or internet address. A second random number, new each ti
 Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
 **How long we keep it:** we keep the notes and the daily totals for as long as this site runs. Notes sent before 29 December 2026 are taken out of our records after 400 days, as this page promised then; the vault keeps a history, so older versions of it still hold them. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
+
+## The key that your browser makes for you
+
+When you open a page of Send, your browser makes a persona for you: a name such as "Persona FB27", and two pairs of keys. They are kept in this browser before you press anything, once the page has loaded. A line on the page says so until you close it. You are then the same one on every page, and somebody can send you something that only you can open, with no account.
+
+- **Who gets it: nobody.** No server of ours is told that it was made, or what it is called. It is not in the notes above, and we never use it to recognise you.
+
+- **The private halves of the keys** leave this browser only when you save your persona as a file, or keep it in your Google Drive. If you choose that it keeps itself in step with your Drive, it does so from then on without a press. Somebody else gets the public halves when you give them your key, or send something that carries it.
+
+- **How long:** until you delete it, or the browser does. We cannot reach it. Safari deletes what a site keeps after seven days on which you used Safari and pressed nothing on that site. Whoever uses this browser can use the key.
+
+- **How to delete it:** press "Not here" on that line, or "Delete this persona" on [the page of your persona](/login/). After either, this browser makes no other one until you ask for it, and keeps a note of that.
+
+- **"Remove everything from this browser"** on [Keys](/keys/) deletes that note too. So when you open a page of Send here again, a new persona is made. To have none, press "Not here" then.
+
+- **None is made by itself** on the secret pages, on Open, on Keys and on the page of your persona. If your browser sends Do Not Track or Global Privacy Control, the line asks first, and nothing of this is kept until you press something.
+
+## A chave que o teu navegador faz para ti
+
+Quando abres uma página do Send, o teu navegador faz uma persona para ti: um nome como "Persona FB27" e dois pares de chaves. Ficam guardados neste navegador antes de carregares em alguma coisa, depois de a página abrir. Uma linha na página diz isso até a fechares. Assim és a mesma pessoa em todas as páginas, e alguém te pode enviar uma coisa que só tu abres, sem conta.
+
+- **Quem a recebe: ninguém.** Nenhum servidor nosso fica a saber que foi feita, nem como se chama. Não está nas notas acima, e nunca a usamos para te reconhecer.
+
+- **As metades privadas das chaves** só saem deste navegador quando guardas a tua persona num ficheiro, ou no teu Google Drive. Se escolheres que ela se mantenha a par com o teu Drive, a partir daí fá-lo sem carregares em nada. Outra pessoa recebe as metades públicas quando lhe dás a tua chave, ou quando envias uma coisa que a leva.
+
+- **Por quanto tempo:** até a apagares, ou até o navegador a apagar. Nós não lhe chegamos. O Safari apaga o que um site guarda depois de sete dias em que usaste o Safari e não carregaste em nada nesse site. Quem usar este navegador pode usar a chave.
+
+- **Como a apagar:** carrega em "Aqui não" nessa linha, ou em "Apagar esta persona" na [página da tua persona](/pt/login/). Depois disso, este navegador não faz outra até a pedires, e guarda uma nota a dizê-lo.
+
+- **"Tirar tudo deste navegador"** em [Chaves](/pt/keys/) apaga também essa nota. Por isso, quando abrires aqui de novo uma página do Send, é feita uma nova persona. Para não teres nenhuma, carrega então em "Aqui não".
+
+- **Nenhuma é feita por si** nas páginas de segredos, em Abrir, em Chaves e na página da tua persona. Se o teu navegador enviar Do Not Track ou Global Privacy Control, a linha pergunta primeiro, e nada disto fica guardado até carregares em alguma coisa.
 
 ## The number at the top
 

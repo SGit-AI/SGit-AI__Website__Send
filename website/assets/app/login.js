@@ -278,9 +278,10 @@ async function area({ fresh = false, said = '' } = {}) {
     if (fresh) { status(prog, said || 'Your persona is ready, in this browser.', 'ok'); box.querySelector('#mine').focus() }
     else if (Array.isArray(said)) { status(prog, '', 'ok'); tellParts(prog, said) } else if (said) { status(prog, said, 'ok') }
     let toTake = false; try { toTake = /"noun":"take"/.test(sessionStorage.getItem('send.sgit.ai.pass-on') ?? '') } catch { /* no storage */ }
-    if (!fresh && toTake && (await import('../secret/pass-on.mjs')).takeNote(['take'])) { const at = box.querySelector('#h-where'); at?.focus({ preventScroll: true }); at?.scrollIntoView({ block: 'start' }) }          // the section at the top, so that the button is in sight on a laptop too (#1031); from the link beside the warning on Keys: at "Take it with you", by a note and not by a # (#291, hashes.json)
+    if (!fresh && toTake && (await import('../secret/pass-on.mjs')).takeNote(['take'])) toWhere()          // the section at the top, so that the button is in sight on a laptop too (#1031); from the link beside the warning on Keys: at "Take it with you", by a note and not by a # (#291, hashes.json)
 }
 
+const toWhere = () => { const at = box.querySelector('#h-where'); at?.focus({ preventScroll: true }); at?.scrollIntoView({ block: 'start' }) }
 /** The name of the identity, changed in place (#605). */
 function nameField(account) {
     const field = h('input', { type: 'text', id: 'identity-name', value: account.name || '', maxlength: '40', autocomplete: 'off', 'aria-label': 'The name of this persona' })
@@ -348,8 +349,10 @@ let here = null; try { here = current() } catch { status(prog, 'Your persona can
 if (localStorage.getItem(MOVING) && here?.id === localStorage.getItem(MOVING)) await moveContacts().catch(e => status(prog, e.message, 'error'))
 const gone = endedBefore(), swept = sweptBefore()
 const fresh = new URLSearchParams(location.search).get('new')          // "A new persona" (?new) or "Bring one in from a file" (?new=file) in the menu of the bar (#665): the ways in, also with a persona in this tab
+const toCopy = new URLSearchParams(location.search).has('copy')          // "Keep a copy" there: "Where this is kept" has both ways, as a file and in Google Drive
+const toName = new URLSearchParams(location.search).has('name')          // "Give it a name" in the line of the first page (?name, first-persona.mjs)
 if (fresh !== null) { history.replaceState(null, '', location.pathname); ways(); const d = fresh === 'file' && box.querySelector('details[id="from-file"]'); if (d) { d.open = true; d.querySelector('summary')?.focus() } }
-else if (current()) await area()
+else if (current()) { await area(); if (toName) { history.replaceState(null, '', location.pathname); box.querySelector('#rename')?.click() } else if (toCopy) { history.replaceState(null, '', location.pathname); toWhere() } }
 else if (mayOffer(globalThis, { here: true }) && await nothingBefore()) await preview()          // a browser with nothing of Send sees here who it would be; it is kept only at a press (#843)
 else if (!swept && !gone && !list().some(a => a.ends !== 'tab') && await fromBefore().then(old => old && back(old).then(() => true), () => false)) { /* "Welcome back" (#843). Not for somebody who is signed out: their personas stand first, and what is from before is offered inside of each, and after "Start" (#1171) */ }
 else ways(swept === 'gone' ? 'This tab\'s persona was removed in another page of it, so this page stopped. What was made in it is gone.' : swept ? 'This tab\'s persona was removed after 14 days unused. What was made in it is gone.' : gone ? `A persona of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

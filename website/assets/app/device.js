@@ -106,7 +106,7 @@ export function thisDevice({ send, ring, box, counted, identity, tabOnly }) {
         main.replaceChildren(h('div', { id: 'removed' }, title,
             rest.length ? [h('p', { class: 'sg-danger' }, 'This browser did not let us remove all of it. Close every other tab of Send, load this page again, and try once more.'), h('ul', {}, rest.map(r => h('li', { class: 'mono' }, r)))]
                 : h('p', { class: 'sg-lead' }, 'This browser keeps nothing of Send any more. We looked again to be sure.'),
-            h('p', { id: 'count-again' }, 'If you open a page of Send in this browser again, it gets a new random number for counting visits, and you can pause that on ', h('a', { href: '/about/privacy/' }, 'What this site counts'), '.'),
+            h('p', { id: 'count-again' }, 'If you open a page of Send in this browser again, it gets a new random number for counting visits, and a new persona with a key is made. To have none, press "Not here" on the line that says so. You can pause the counting, and read about the persona, on ', h('a', { href: '/about/privacy/' }, 'What this site counts'), '.'),
             h('h2', {}, 'What we cannot remove'),
             h('ul', {}, h('li', {}, 'Files and pictures that you saved: look in the folder for downloads.'),
                 h('li', {}, h('strong', {}, 'The history of this browser.'), ' A link to a file has its key in the address. Clear the history too, if somebody else can use this computer.'),

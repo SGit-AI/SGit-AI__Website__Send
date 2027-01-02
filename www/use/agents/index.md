@@ -2,7 +2,7 @@
 
 > How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 
-*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.2.87 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.2.88 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -61,6 +61,8 @@ The receiver makes a key and gives you its public half. Then the sender has no w
 A vault is the right shape when the thing is read repeatedly, updated, or browsed: use `sgit` ([the skill is on sgit.ai](https://sgit.ai/skills/)) with the vault key you were given, commit, push, and hand the **read key** to whoever should see it. Never paste a vault key into a chat; [sgit.ai's key management page](https://sgit.ai/docs/key-management.html) has the flow that sends one to a registry sealed to its public key instead.
 
 ## From a browser agent
+
+**A browser that you drive has a persona too,** from the first page on, with a key that is kept in that browser. In a browser profile that is used again, it is the same one in the next task, also for another owner. So start with a fresh profile, or press "Not here" on the line that says so. To have none from the start, run this on the site before its first page is loaded: `localStorage['send.sgit.ai.first.no'] = '1'`
 
 The pinned release runs in a page of yours, if the page may load code from api.send.sgit.ai (its Content-Security-Policy says so). The pages of send.sgit.ai may not. Use `import('https://api.send.sgit.ai/v0.1.3/send/send-api.js')`, then `SendTransfers.send()` and `receive()`, or the `vault` namespace. Opening needs no access key. [The quick start](https://api.send.sgit.ai/start/) has each call.
 

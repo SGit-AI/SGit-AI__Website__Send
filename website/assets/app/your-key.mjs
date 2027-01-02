@@ -6,7 +6,7 @@
  *   #your-key, and in it: k-pic an <img>, k-name a field, k-give the large button (an <a>), k-got a button, k-no a button, k-says a line with role=status. k-beside: hidden, until it does something
  * It starts when the place comes near the screen. Nothing is sent to us, and nothing is counted. */
 import { status, saveAs } from './ui.js'
-import { DECLINED, mayOffer, oldHere, leave, anew, used } from './first-persona.mjs'
+import { DECLINED, mayOffer, oldHere, leave, anew, used, seen, named } from './first-persona.mjs'
 import { fits } from '../secret/name-rule.mjs'
 
 const LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? '', at = id => document.getElementById(id)
@@ -35,7 +35,7 @@ async function draw() {
     const p = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, who.card), name: who.name, compare, filename: `public-key${plain && '-of-' + plain}.png`, image: true }); if (mine !== round) return
     made = p; const img = at('k-pic'), old = img.src; img.src = p.canvas.src; img.alt = p.canvas.alt; img.removeAttribute('aria-label'); if (old.startsWith('blob:')) URL.revokeObjectURL(old)
     const field = at('k-name'); if (document.activeElement !== field) field.value = who.name
-    const go = at('k-give'); go.textContent = `Give the key of ${who.name}`; go.setAttribute('role', 'button'); at('k-no').hidden = false; at('your-key').dataset.state = 'ready'; words()
+    const go = at('k-give'); go.textContent = `Give the key of ${who.name}`; go.setAttribute('role', 'button'); at('k-no').hidden = false; at('your-key').dataset.state = 'ready'; words(); if (held && who.id) seen()
 }
 const redraw = () => drawing = draw().catch(e => { made = null; says(e.message, 'error') })
 /** No key to give here: 'waiting', the one in memory is not made yet; 'none', the person said no, and the large button makes another; 'link', the large button leads to Keys. there: a key of theirs is on Keys, so the words of the page
@@ -87,14 +87,19 @@ async function rename() {
     clearTimeout(typed); if (!other()) return
     const name = fits(at('k-name').value); made = null; says('')
     if (!who.id) await globalThis.sendFirst?.rename(name)
-    else { const A = await import('./accounts.mjs'); if (A.current()?.id === who.id) { A.rename(who.id, name); await (await import('./api.js')).rebind(); globalThis.sendBar?.(name) } }
+    else { const A = await import('./accounts.mjs'); if (A.current()?.id === who.id) { A.rename(who.id, name); await (await import('./api.js')).rebind(); globalThis.sendBar?.(name); named() } }
     await redraw()
 }
+
+/** The picture is an image like any other, so the browser's own menu copies, saves or shares it, and it can be dragged out. No page hears of that, only of the press before it: a finger or a mouse that goes down on the picture counts, as not each
+ *  phone tells of its menu. From then on "Not here" asks (cl-2.security.semgrep). out: the menu, a drag or a copy. Then a key that is in memory only is kept too: somebody can have it in a moment. */
+let held = false
+function hold(out) { if (!made) return; held = true; if (who?.id) seen(); else if (out) kept().then(seen, () => {}) }
 
 /** "Not here": as in the line of the other pages (first-persona.mjs leave). */
 async function no() {
     if (!who || !await leave()) return
-    round++; who = made = drawing = null; const img = at('k-pic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.removeAttribute('src'); img.alt = ''; at('k-name').value = ''; none(); says('Deleted. No key is kept here.', 'ok')
+    round++; who = made = drawing = null; held = false; const img = at('k-pic'); if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src); img.removeAttribute('src'); img.alt = ''; at('k-name').value = ''; none(); says('Deleted. No key is kept here.', 'ok')
 }
 
 /** Their key, as a picture: read here, and answered in the box that sends. */
@@ -116,6 +121,7 @@ function start() {
     at('k-give').addEventListener('click', give); at('k-give').addEventListener('keydown', e => { if (e.key === ' ' && at('k-give').getAttribute('role') === 'button') { e.preventDefault(); at('k-give').click() } })
     at('k-name').addEventListener('input', () => { clearTimeout(typed); typed = setTimeout(() => rename().catch(e => says(e.message, 'error')), 500) }); at('k-name').addEventListener('change', () => rename().catch(e => says(e.message, 'error')))
     at('k-got').addEventListener('click', got); at('k-no').addEventListener('click', () => no().catch(e => says(e.message, 'error'))); if (at('k-beside')) at('k-beside').hidden = true
+    const pic = at('k-pic'); pic.addEventListener('pointerdown', () => hold(false)); for (const e of ['contextmenu', 'dragstart']) pic.addEventListener(e, () => hold(true)); document.addEventListener('copy', () => { if (getSelection()?.containsNode(pic, true)) hold(true) })
     document.addEventListener('send-first', redraw); redraw()          // the key in memory comes when the page has been quiet: drawn when it is there
 }
 const place = at('your-key')

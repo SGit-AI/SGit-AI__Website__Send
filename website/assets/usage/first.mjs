@@ -6,8 +6,13 @@ export const GONE = 'send-used-first'
 const pence = t => `${t / 10}p`, make = (tag, set, ...in_) => { const e = Object.assign(document.createElement(tag), set); e.append(...in_); return e }
 let line = null
 function hide() { line?.remove(); line = null; dispatchEvent(new Event(GONE)) }
-/** Under the bar; and where somebody opens what they got, after it and its buttons ([data-costs-after]), because what one reads first there is the letter (#1174, #1127). Whoever has scrolled already sees nothing move: the browser holds the page, and where it cannot, we do. */
-function place() { const y = scrollY, first = document.querySelector('[data-costs-after]'), above = first ?? document.querySelector('nav.site').closest('header'); if (line.previousElementSibling === above) return; above.after(line); if (y > 0 && (!first || line.getBoundingClientRect().top < 0) && !CSS.supports('overflow-anchor', 'auto') && getComputedStyle(line).position !== 'fixed') scrollBy({ top: line.offsetHeight, behavior: 'instant' }) }
+/** Under the bar; and where somebody opens what they got, after it and its buttons ([data-costs-after]), because what one reads first there is the letter (#1174, #1127). Whoever has scrolled already sees nothing move: the browser holds the page, and where it cannot, we do.
+ *  The line that says who one is (app/first-persona.mjs), when it is there first, comes to stand above this one: on a phone the two are one box with one cross. */
+function place() {
+    const y = scrollY, first = document.querySelector('[data-costs-after]'), above = first ?? document.querySelector('nav.site').closest('header'), who = document.getElementById('first-line'); if (line.previousElementSibling === above || who && who.previousElementSibling === above && who.nextElementSibling === line) return
+    const main = document.querySelector('main'), at = main?.getBoundingClientRect().top, high = document.documentElement.scrollHeight; above.after(line); if (who) line.before(who)
+    if (y > 0 && !CSS.supports('overflow-anchor', 'auto')) { const by = first ? (line.getBoundingClientRect().top < 0 ? document.documentElement.scrollHeight - high : 0) : main ? main.getBoundingClientRect().top - at : 0; if (by) scrollBy({ top: by, behavior: 'instant' }) }
+}
 export async function tell() {
     if (line || !document.querySelector('nav.site')) return; const pt = document.documentElement.lang.startsWith('pt'), at = `${pt ? '/pt' : ''}/use/credit/`
     if (location.pathname === at) return agree()          // that page says all of it

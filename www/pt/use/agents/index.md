@@ -1,4 +1,4 @@
-*<https://send.sgit.ai/pt/use/agents/> · send.sgit.ai v0.2.87*
+*<https://send.sgit.ai/pt/use/agents/> · send.sgit.ai v0.2.88*
 
 # Para agentes, send.sgit.ai
 
@@ -61,6 +61,8 @@ Quem recebe faz uma chave e dá-te a metade pública. Assim, quem envia não tem
 Se vais consultar, atualizar ou percorrer os ficheiros várias vezes, usa um cofre. Executa `sgit` ([a skill está em sgit.ai](https://sgit.ai/skills/)) com a chave do cofre que recebeste, faz commit e push e entrega a **chave de leitura** a quem deve ver os ficheiros. Nunca coles a chave de um cofre num chat. Consulta [a página do sgit.ai sobre a gestão de chaves](https://sgit.ai/docs/key-management.html) para saber como enviar a chave para um registo depois de a encriptares com a chave pública desse registo.
 
 ## A partir de um agente no navegador
+
+**Um navegador que tu conduzes também tem uma persona,** desde a primeira página, com uma chave que fica guardada nesse navegador. Num perfil de navegador que volta a ser usado, é a mesma na tarefa seguinte, também para outro dono. Por isso, começa com um perfil novo, ou carrega em "Aqui não" na linha que o diz. Para não teres nenhuma desde o início, corre isto no site antes de a primeira página abrir: `localStorage['send.sgit.ai.first.no'] = '1'`
 
 A versão fixa corre numa página tua, se a página puder carregar código de api.send.sgit.ai (é a Content-Security-Policy dela que o diz). As páginas de send.sgit.ai não podem. Usa `import('https://api.send.sgit.ai/v0.1.3/send/send-api.js')`, e depois `SendTransfers.send()` e `receive()`, ou usa o espaço de nomes `vault` para trabalhar com cofres. Não precisas de chave de acesso para abrir. [O início rápido](https://api.send.sgit.ai/start/) tem cada chamada.
 
